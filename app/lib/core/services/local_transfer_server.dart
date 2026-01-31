@@ -1,0 +1,44 @@
+import 'dart:io';
+import 'package:shelf/shelf.dart';
+import 'package:shelf/shelf_io.dart' as shelf_io;
+import 'package:shelf_router/shelf_router.dart';
+
+class LocalTransferServer {
+  HttpServer? _server;
+  final int _port = 0; // 0 lets OS choose an available port
+
+  Future<int> startServer(String filePath) async {
+    final app = Router();
+
+    app.get('/download', (Request request) {
+      final file = File(filePath);
+      if (!file.existsSync()) {
+        return Response.notFound('File not found');
+      }
+
+      final stream = file.openRead();
+      final length = file.lengthSync();
+
+      return Response.ok(
+        stream,
+        headers: {
+          'Content-Type': 'application/octet-stream',
+          'Content-Length': length.toString(),
+          'Content-Disposition':
+              'attachment; filename="${file.uri.pathSegments.last}"',
+        },
+      );
+    });
+
+    final handler = Pipeline().addMiddleware(logRequests()).addHandler(app);
+
+    _server = await shelf_io.serve(handler, InternetAddress.anyIPv4, _port);
+    print('Serving at http://${_server!.address.host}:${_server!.port}');
+    return _server!.port;
+  }
+
+  Future<void> stopServer() async {
+    await _server?.close(force: true);
+    _server = null;
+  }
+}
