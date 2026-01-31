@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:nsd/nsd.dart' as nsd;
 import 'package:uuid/uuid.dart';
 
@@ -35,10 +36,11 @@ class LocalDiscoveryService {
     _servicesController.add([]);
   }
 
-  Future<void> registerService(int port, {String? name}) async {
+  Future<void> registerService(int port,
+      {String? name, Map<String, Uint8List>? txt}) async {
     final serviceName = name ?? 'UniShare-${Uuid().v4().substring(0, 8)}';
     _registration = await nsd.register(
-      nsd.Service(name: serviceName, type: _serviceType, port: port),
+      nsd.Service(name: serviceName, type: _serviceType, port: port, txt: txt),
     );
   }
 

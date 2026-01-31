@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../../../core/services/auth_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/custom_button.dart';
 import '../../../../core/widgets/custom_text_field.dart';
+import '../../home/screens/home_screen.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -15,6 +19,7 @@ class _SignupScreenState extends State<SignupScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -24,10 +29,31 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
-  void _handleSignup() {
+  Future<void> _handleSignup() async {
     if (_formKey.currentState?.validate() ?? false) {
-      // TODO: Implement signup logic
-      Navigator.pop(context);
+      setState(() => _isLoading = true);
+      try {
+        final authService = Get.find<AuthService>();
+        await authService.createUserWithEmailAndPassword(
+          _emailController.text.trim(),
+          _passwordController.text.trim(),
+        );
+        await authService.updateDisplayName(_usernameController.text.trim());
+
+        Get.offAll(() => const HomeScreen());
+      } catch (e) {
+        Get.snackbar(
+          'Signup Failed',
+          e.toString(),
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red.withValues(alpha: 0.8),
+          colorText: Colors.white,
+        );
+      } finally {
+        if (mounted) {
+          setState(() => _isLoading = false);
+        }
+      }
     }
   }
 
@@ -45,7 +71,10 @@ class _SignupScreenState extends State<SignupScreen> {
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
-          child: Form(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: Form(
             key: _formKey,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -114,6 +143,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 const SizedBox(height: 32),
                 CustomButton(
                   text: 'Sign Up',
+                      isLoading: _isLoading,
                   onPressed: _handleSignup,
                 ),
                 const SizedBox(height: 16),
@@ -139,6 +169,8 @@ class _SignupScreenState extends State<SignupScreen> {
           ),
         ),
       ),
-    );
+        ),
+      ),
+);
   }
 }

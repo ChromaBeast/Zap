@@ -10,6 +10,8 @@ set(BINARY_NAME "unishare_app")
 # versions of CMake.
 cmake_policy(VERSION 3.14...3.25)
 
+set(CMAKE_POLICY_VERSION_MINIMUM "3.5")
+
 # Define build configuration option.
 get_property(IS_MULTICONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
 if(IS_MULTICONFIG)

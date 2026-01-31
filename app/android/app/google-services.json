@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "648089645835",
+    "project_id": "unishare-sheersh",
+    "storage_bucket": "unishare-sheersh.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:648089645835:android:960bf9c75131957105e80e",
+        "android_client_info": {
+          "package_name": "com.sheersh.unishare"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "648089645835-u2fgmp2ff8902sch9v49g3k4fkgqebja.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCXfJDnb7Q3nv2t2aKqb43aBB1bSH8luFA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "648089645835-u2fgmp2ff8902sch9v49g3k4fkgqebja.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "648089645835-32cgrp10delklhtgvhdatuuoataonbi5.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.sheersh.unishare"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

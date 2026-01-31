@@ -4,7 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 class AppTheme {
   static const Color primaryColor = Color(0xFF135BEC);
   static const Color secondaryColor = Color(0xFF5C87F2);
-  static const Color backgroundColor = Color(0xFFF8F9FD);
   static const Color surfaceColor = Colors.white;
   static const Color errorColor = Color(0xFFE53935);
 
@@ -18,12 +17,11 @@ class AppTheme {
         seedColor: primaryColor,
         primary: primaryColor,
         secondary: secondaryColor,
-        background: backgroundColor,
         surface: surfaceColor,
         error: errorColor,
         brightness: Brightness.light,
       ),
-      scaffoldBackgroundColor: backgroundColor,
+      scaffoldBackgroundColor: surfaceColor,
       textTheme: GoogleFonts.manropeTextTheme().apply(
         bodyColor: textPrimary,
         displayColor: textPrimary,

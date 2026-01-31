@@ -1,4 +1,4 @@
-package com.example.unishare_app
+package com.sheersh.unishare
 
 import io.flutter.embedding.android.FlutterActivity
 
