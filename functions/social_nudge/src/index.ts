@@ -84,8 +84,20 @@ export const SocialNudge = functions.https.onCall(
         success: true,
         message: "Social Nudge sent successfully",
       };
-    } catch (error) {
+    } catch (error: any) {
       functions.logger.error("Social nudge failed:", error);
+
+      // Handle specific FCM errors
+      if (error.code === "messaging/registration-token-not-registered" || 
+          error.code === "messaging/invalid-registration-token") {
+        functions.logger.warn(`Stale token for device ${recipientId}. Clearing.`);
+        await admin.database().ref(`users/${senderId}/devices/${recipientId}/fcmToken`).remove();
+        
+        throw new functions.https.HttpsError(
+          "failed-precondition",
+          "Recipient device has an invalid FCM token. It has been cleared; please ask them to re-open the app."
+        );
+      }
 
       if (error instanceof functions.https.HttpsError) {
         throw error;
@@ -94,7 +106,7 @@ export const SocialNudge = functions.https.onCall(
       throw new functions.https.HttpsError(
         "internal",
         "Failed to send social nudge",
-        error
+        error.message || error
       );
     }
   }

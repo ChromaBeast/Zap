@@ -11,6 +11,7 @@ import 'package:unishare_app/features/remote_share/controllers/remote_share_cont
 import 'package:unishare_app/features/home/widgets/nearby_device_item.dart';
 import 'package:unishare_app/features/home/widgets/transfer_progress_item.dart';
 import 'package:unishare_app/features/home/widgets/remote_device_item.dart';
+import 'package:unishare_app/core/widgets/app_loading.dart';
 
 class HomeScreen extends GetView<LocalShareController> {
   const HomeScreen({super.key});
@@ -122,7 +123,12 @@ class HomeScreen extends GetView<LocalShareController> {
                 _buildSectionHeader(
                     context, 'Nearby Downloads', Icons.download_rounded),
                 const SizedBox(height: 16),
-                if (nearbyDevices.isEmpty)
+                if (controller.isLoading && nearbyDevices.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: AppLoading(message: 'Searching for nearby files...'),
+                  )
+                else if (nearbyDevices.isEmpty)
                   _buildEmptyState(
                       'No files being shared nearby.\nTap "Broadcast File" to share.',
                       Icons.radar)
@@ -151,7 +157,12 @@ class HomeScreen extends GetView<LocalShareController> {
                     context, 'My Devices', Icons.devices_other),
                 const SizedBox(height: 16),
                 
-                if (myDevices.isEmpty)
+                if (deviceService.isLoading && myDevices.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: AppLoading(message: 'Syncing your devices...'),
+                  )
+                else if (myDevices.isEmpty)
                   _buildEmptyState(
                       'No other devices logged in.\nLog in on another device to send files directly.',
                       Icons.devices)

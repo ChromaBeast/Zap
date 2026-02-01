@@ -7,12 +7,20 @@ class AuthService extends GetxService {
   AuthService({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance;
 
   final _user = Rxn<User>();
+  final _isReady = false.obs;
+  
   User? get user => _user.value;
+  bool get isReady => _isReady.value;
 
   @override
   void onInit() {
     super.onInit();
     _user.bindStream(_auth.authStateChanges());
+    
+    // Set isReady once we get the first value from the stream
+    _auth.authStateChanges().first.then((_) {
+      _isReady.value = true;
+    });
   }
 
   Stream<User?> get userChanges => _auth.authStateChanges();

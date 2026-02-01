@@ -4,6 +4,9 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get/get.dart';
+import 'package:unishare_app/core/routes/app_routes.dart';
+import 'package:unishare_app/core/theme/app_theme.dart';
+import 'package:unishare_app/core/services/device_service.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -85,7 +88,25 @@ class NotificationService extends GetxService {
       _handleMessageData(initialMessage.data);
     }
 
+    // 7. Listen to Token Refresh
+    _fcm.onTokenRefresh.listen((newToken) {
+      Get.log('FCM: Token refreshed');
+      _syncTokenToDatabase(newToken);
+    });
+
+    // 8. Initial Token Sync
+    final currentToken = await getToken();
+    if (currentToken != null) {
+      _syncTokenToDatabase(currentToken);
+    }
+
     return this;
+  }
+
+  void _syncTokenToDatabase(String token) {
+    if (Get.isRegistered<DeviceService>()) {
+      Get.find<DeviceService>().updateFcmToken(token);
+    }
   }
 
   void _showLocalNotification(RemoteMessage message) async {
@@ -119,6 +140,24 @@ class NotificationService extends GetxService {
       final filename = data['filename'];
 
       Get.log('Social Nudge received for $filename from $senderId');
+
+      // Navigate to Home screen if not already there
+      final currentRoute = Get.currentRoute;
+      if (currentRoute != AppRoutes.home) {
+        Get.toNamed(AppRoutes.home);
+      }
+
+      // Show a snackbar to inform the user
+      Get.snackbar(
+        'Incoming Transfer',
+        '$filename is being shared with you',
+        snackPosition: SnackPosition.TOP,
+        duration: const Duration(seconds: 5),
+        backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
+        onTap: (_) {
+          // You could add logic here to jump to a specific tab if needed
+        },
+      );
     }
   }
 

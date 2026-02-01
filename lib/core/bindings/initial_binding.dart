@@ -8,7 +8,7 @@ class InitialBinding extends Bindings {
     // Controllers are still lazy loaded when needed
     
     // Controllers
-    Get.lazyPut(() => LocalShareController());
-    Get.lazyPut(() => RemoteShareController());
+    Get.put(LocalShareController());
+    Get.put(RemoteShareController());
   }
 }

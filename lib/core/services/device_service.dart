@@ -22,7 +22,10 @@ class DeviceService extends GetxService {
         _auth = auth ?? FirebaseAuth.instance;
 
   final _myDevices = <DeviceModel>[].obs;
+  final _isLoading = false.obs;
+
   RxList<DeviceModel> get myDevices => _myDevices;
+  bool get isLoading => _isLoading.value;
   String? get currentDeviceId => _currentDeviceId;
 
   StreamSubscription? _devicesSub;
@@ -136,6 +139,16 @@ class DeviceService extends GetxService {
     });
   }
 
+  Future<void> updateFcmToken(String token) async {
+    final user = _auth.currentUser;
+    if (user == null || _currentDeviceId == null) return;
+
+    await _db.ref('users/${user.uid}/devices/$_currentDeviceId').update({
+      'fcmToken': token,
+    });
+    Get.log('FCM token updated in database');
+  }
+
   Future<void> updateSharingStatus(int port, String fileName) async {
     final user = _auth.currentUser;
     if (user == null || _currentDeviceId == null) return;
@@ -168,7 +181,9 @@ class DeviceService extends GetxService {
 
   void _listenToDevices(String uid) {
     _devicesSub?.cancel();
+    _isLoading.value = true;
     _devicesSub = _db.ref('users/$uid/devices').onValue.listen((event) {
+      _isLoading.value = false;
       final data = event.snapshot.value as Map<dynamic, dynamic>?;
       if (data == null) {
         _myDevices.clear();

@@ -51,10 +51,10 @@ class WebRTCManager extends GetxService {
   StreamSubscription? _authSub;
   final Map<String, dynamic> _config = {
     'iceServers': [
-      // Google's public STUN server
       {'urls': 'stun:stun.l.google.com:19302'},
-      
-      // Free public TURN servers (OpenRelay)
+      {'urls': 'stun:stun1.l.google.com:19302'},
+      {'urls': 'stun:stun2.l.google.com:19302'},
+      {'urls': 'stun:stun.cloudflare.com:3478'},
       {
         'urls': [
           'turn:openrelay.metered.ca:80',
@@ -65,6 +65,7 @@ class WebRTCManager extends GetxService {
         'credential': 'openrelayproject',
       },
     ],
+    'iceTransportPolicy': 'all',
   };
 
   // Transfer State
@@ -79,8 +80,24 @@ class WebRTCManager extends GetxService {
 
   void Function(double progress)? onProgress;
   void Function(String path)? onFileReceived;
+  
   void Function(String fileName, String deviceId, int size)?
-      onIncomingFileRequest;
+      _onIncomingFileRequest;
+
+  Map<String, dynamic>? _bufferedIncomingRequest;
+
+  set onIncomingFileRequest(void Function(String, String, int)? value) {
+    _onIncomingFileRequest = value;
+    if (value != null && _bufferedIncomingRequest != null) {
+      Get.log('WebRTC: Flushing buffered incoming request');
+      value(
+        _bufferedIncomingRequest!['fileName'],
+        _bufferedIncomingRequest!['deviceId'],
+        _bufferedIncomingRequest!['size'],
+      );
+      _bufferedIncomingRequest = null;
+    }
+  }
 
   Completer<bool>? _transferAcceptanceCompleter;
 
@@ -160,7 +177,18 @@ class WebRTCManager extends GetxService {
 
     await _peerConnection?.close();
     _peerConnection = await createPeerConnection(_config);
-    _flushCandidateQueue(); // Flush any buffered candidates (fix for NPE)
+    
+    _peerConnection!.onConnectionState = (state) {
+      Get.log('WebRTC: Connection state changed: $state');
+    };
+    _peerConnection!.onIceConnectionState = (state) {
+      Get.log('WebRTC: ICE Connection state changed: $state');
+    };
+    _peerConnection!.onIceGatheringState = (state) {
+      Get.log('WebRTC: ICE Gathering state changed: $state');
+    };
+
+    // Removed early flush
 
     _dataChannel = await _peerConnection!.createDataChannel(
       'fileTransfer',
@@ -192,7 +220,18 @@ class WebRTCManager extends GetxService {
   Future<void> _handleOffer(RTCSessionDescription offer) async {
     await _peerConnection?.close();
     _peerConnection = await createPeerConnection(_config);
-    _flushCandidateQueue(); // Flush any buffered candidates (fix for NPE)
+
+    _peerConnection!.onConnectionState = (state) {
+      Get.log('WebRTC: Connection state changed: $state');
+    };
+    _peerConnection!.onIceConnectionState = (state) {
+      Get.log('WebRTC: ICE Connection state changed: $state');
+    };
+    _peerConnection!.onIceGatheringState = (state) {
+      Get.log('WebRTC: ICE Gathering state changed: $state');
+    };
+
+    // Removed early flush
 
     _peerConnection!.onDataChannel = (channel) {
       _setupDataChannel(channel);
@@ -209,6 +248,7 @@ class WebRTCManager extends GetxService {
     };
 
     await _peerConnection!.setRemoteDescription(offer);
+    _flushCandidateQueue(); // Flush candidates AFTER remote description is set
     final answer = await _peerConnection!.createAnswer();
     await _peerConnection!.setLocalDescription(answer);
 
@@ -222,15 +262,30 @@ class WebRTCManager extends GetxService {
 
   Future<void> _handleAnswer(RTCSessionDescription answer) async {
     await _peerConnection!.setRemoteDescription(answer);
+    _flushCandidateQueue(); // Important: Flush candidates after answer is set
   }
 
   Future<void> _handleRemoteCandidate(RTCIceCandidate candidate) async {
     if (_peerConnection == null) {
-      Get.log('PeerConnection not ready, queueing candidate');
+      Get.log('WebRTC: PC not ready, queueing candidate');
       _queuedCandidates.add(candidate);
       return;
     }
-    await _peerConnection!.addCandidate(candidate);
+    
+    // Check if remote description is set before adding candidate
+    final remoteDesc = await _peerConnection!.getRemoteDescription();
+    if (remoteDesc == null) {
+      Get.log('WebRTC: Remote description not set, queueing candidate');
+      _queuedCandidates.add(candidate);
+      return;
+    }
+
+    try {
+      await _peerConnection!.addCandidate(candidate);
+      Get.log('WebRTC: Candidate added successfully');
+    } catch (e) {
+      Get.log('WebRTC: Error adding candidate: $e');
+    }
   }
 
   void _flushCandidateQueue() {
@@ -365,12 +420,16 @@ class WebRTCManager extends GetxService {
     }
 
     // Otherwise (Push/Upload), ask for permission
-    if (onIncomingFileRequest != null) {
-      onIncomingFileRequest!(
+    if (_onIncomingFileRequest != null) {
+      _onIncomingFileRequest!(
           _incomingFileName!, _remoteDeviceId ?? 'Unknown', _expectedSize);
     } else {
-      // Auto-reject if no listener
-      rejectIncomingTransfer();
+      Get.log('WebRTC: No listener for incoming request, buffering...');
+      _bufferedIncomingRequest = {
+        'fileName': _incomingFileName,
+        'deviceId': _remoteDeviceId ?? 'Unknown',
+        'size': _expectedSize,
+      };
     }
   }
 

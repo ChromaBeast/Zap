@@ -34,12 +34,14 @@ class LocalShareController extends GetxController {
         _deviceService = deviceService ?? Get.find<DeviceService>();
 
   final _isSharing = false.obs;
+  final _isLoading = false.obs;
   final _sharedFileName = Rx<String?>(null);
   final _serverPort = Rx<int?>(null);
   final _discoveredServices = <nsd.Service>[].obs;
   final _activeTransfers = <Map<String, dynamic>>[].obs;
 
   bool get isSharing => _isSharing.value;
+  bool get isLoading => _isLoading.value;
   String? get sharedFileName => _sharedFileName.value;
   List<nsd.Service> get discoveredServices => _discoveredServices;
   List<Map<String, dynamic>> get activeTransfers => _activeTransfers;
@@ -112,8 +114,14 @@ class LocalShareController extends GetxController {
 
   Future<void> startDiscovery() async {
     try {
+      _isLoading.value = true;
       await _discoveryService.startDiscovery();
+      // Discovery is ongoing, but we can stop "loading" after a short delay or first result
+      Future.delayed(const Duration(seconds: 2), () {
+        _isLoading.value = false;
+      });
     } catch (e) {
+      _isLoading.value = false;
       Get.log('Error starting discovery: $e');
     }
   }

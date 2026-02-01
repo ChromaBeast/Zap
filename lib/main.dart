@@ -12,6 +12,7 @@ import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/features/auth/screens/login_screen.dart';
 import 'package:unishare_app/features/home/screens/home_screen.dart';
 import 'package:unishare_app/core/services/notification_service.dart';
+import 'package:unishare_app/core/widgets/app_loading.dart';
 import 'package:unishare_app/firebase_options.dart';
 
 void main() async {
@@ -23,9 +24,10 @@ void main() async {
   
   // Initialize global services early
   Get.put(AuthService(), permanent: true);
+  final notificationService = Get.put(NotificationService(), permanent: true);
+  await notificationService.init();
   Get.put(DeviceService(), permanent: true);
   Get.put(WebRTCManager(), permanent: true);
-  await Get.putAsync(() => NotificationService().init(), permanent: true);
   
   runApp(const UniShareApp());
 }
@@ -54,6 +56,11 @@ class AuthWrapper extends GetView<AuthService> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
+      if (!controller.isReady) {
+        return const AppLoading(
+            isFullScreen: true, message: 'Starting UniShare...');
+      }
+      
       if (controller.user != null) {
         return const HomeScreen();
       }
