@@ -1,5 +1,5 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
-import 'dart:typed_data';
 import 'package:nsd/nsd.dart' as nsd;
 import 'package:uuid/uuid.dart';
 
@@ -17,6 +17,8 @@ class LocalDiscoveryService {
   Stream<List<nsd.Service>> get servicesStream => _servicesController.stream;
 
   Future<void> startDiscovery() async {
+    if (kIsWeb) return;
+    
     _discoveredServices.clear();
     _servicesController.add([]);
 
@@ -33,6 +35,7 @@ class LocalDiscoveryService {
   }
 
   Future<void> stopDiscovery() async {
+    if (kIsWeb || _discovery == null) return;
     await nsd.stopDiscovery(_discovery!);
     _discovery = null;
     _discoveredServices.clear();
@@ -41,6 +44,7 @@ class LocalDiscoveryService {
 
   Future<void> registerService(int port,
       {String? name, Map<String, Uint8List>? txt}) async {
+    if (kIsWeb) return;
     final serviceName = name ?? 'UniShare-${Uuid().v4().substring(0, 8)}';
     _registration = await nsd.register(
       nsd.Service(name: serviceName, type: _serviceType, port: port, txt: txt),
@@ -48,6 +52,7 @@ class LocalDiscoveryService {
   }
 
   Future<void> unregisterService() async {
+    if (kIsWeb) return;
     if (_registration != null) {
       await nsd.unregister(_registration!);
       _registration = null;

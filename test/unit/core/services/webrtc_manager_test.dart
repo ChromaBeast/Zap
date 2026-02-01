@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:mockito/annotations.dart';
@@ -19,13 +18,14 @@ void main() {
 
   group('WebRTCManager', () {
     test('init should listen to signaling', () async {
-      await manager.init();
-      verify(mockSignaling.listen()).called(1);
+      await manager.init('test-device');
+      verify(mockSignaling.listen('test-device')).called(1);
     });
 
-    test('sendFile should throw error if data channel is null', () async {
-      final file = File('dummy.txt');
-      expect(() => manager.sendFile(file), throwsA(isA<Exception>()));
+    test('sendData should throw error if data channel is null', () async {
+      final stream = const Stream<List<int>>.empty();
+      expect(() => manager.sendData(stream, 'test.txt', 100),
+          throwsA(isA<Exception>()));
     });
 
     test('dispose should close signaling', () {

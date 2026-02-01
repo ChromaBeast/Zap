@@ -1,29 +1,36 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
-import 'dart:io';
+import 'dart:io' show File, InternetAddress;
 import 'dart:convert';
-import 'dart:typed_data';
 import 'package:get/get.dart';
 import '../../../core/services/local_discovery_service.dart';
 import '../../../core/services/local_transfer_server.dart';
 import '../../../core/services/file_picker_service.dart';
+import '../../../core/services/webrtc_manager.dart';
 
 import 'package:nsd/nsd.dart' as nsd;
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
+import '../../../core/services/device_service.dart';
+
+import 'package:url_launcher/url_launcher.dart';
 
 class LocalShareController extends GetxController {
   final LocalDiscoveryService _discoveryService;
   final LocalTransferServer _transferServer;
   final FilePickerService _filePickerService;
+  final DeviceService _deviceService;
 
   LocalShareController({
     LocalDiscoveryService? discoveryService,
     LocalTransferServer? transferServer,
     FilePickerService? filePickerService,
+    DeviceService? deviceService,
   })  : _discoveryService = discoveryService ?? LocalDiscoveryService(),
         _transferServer = transferServer ?? LocalTransferServer(),
-        _filePickerService = filePickerService ?? Get.put(FilePickerService());
+        _filePickerService = filePickerService ?? Get.put(FilePickerService()),
+        _deviceService = deviceService ?? Get.find<DeviceService>();
 
   final _isSharing = false.obs;
   final _sharedFileName = Rx<String?>(null);
@@ -43,10 +50,52 @@ class LocalShareController extends GetxController {
     startDiscovery();
   }
 
+  final _nsdServices = <nsd.Service>[];
+  
   void _setupDiscoveryListener() {
     _discoveryService.servicesStream.listen((services) {
-      _discoveredServices.assignAll(services);
+      _nsdServices.clear();
+      _nsdServices.addAll(services);
+      _updateDiscoveredServices();
     });
+
+    ever(_deviceService.myDevices, (_) {
+      _updateDiscoveredServices();
+    });
+  }
+
+  void _updateDiscoveredServices() {
+    final allServices = <nsd.Service>[];
+    allServices.addAll(_nsdServices);
+
+    for (var device in _deviceService.myDevices) {
+      if (device.isOnline &&
+          device.ipAddress != null &&
+          device.sharingPort != null &&
+          device.sharedFileName != null) {
+        if (allServices.any((s) => s.name == device.name)) continue;
+
+        try {
+          final txMap = {
+            'file': Uint8List.fromList(utf8.encode(device.sharedFileName!)),
+            'ip': Uint8List.fromList(utf8.encode(device.ipAddress!)),
+          };
+
+          final service = nsd.Service(
+            name: device.name,
+            type: '_unishare._tcp',
+            port: device.sharingPort,
+            txt: txMap,
+            addresses: kIsWeb ? null : [InternetAddress(device.ipAddress!)],
+          );
+          allServices.add(service);
+        } catch (e) {
+          Get.log('Error creating service from device: $e');
+        }
+      }
+    }
+
+    _discoveredServices.assignAll(allServices);
   }
 
   @override
@@ -76,6 +125,7 @@ class LocalShareController extends GetxController {
     try {
       await _transferServer.stopServer();
       await _discoveryService.unregisterService();
+      await _deviceService.clearSharingStatus();
       _isSharing.value = false;
       _sharedFileName.value = null;
       _serverPort.value = null;
@@ -87,35 +137,55 @@ class LocalShareController extends GetxController {
 
   Future<void> startSharingFile() async {
     try {
-      // 1. Pick File
       final result = await _filePickerService.pickFile();
-      if (result == null || result.files.single.path == null) return;
+      if (result == null) return;
 
-      final file = File(result.files.single.path!);
       final fileName = result.files.single.name;
 
-      _isSharing.value = true;
+      if (kIsWeb) {
+        // Hosting from Web uses WebRTCManager
+        WebRTCManager.to.setHostedFile(result.files.single);
+        _isSharing.value = true;
+        _sharedFileName.value = fileName;
+        _serverPort.value = 0; // Special port for Web/WebRTC
 
-      // 2. Start Server
-      final port = await _transferServer.startServer(file.path);
-      _serverPort.value = port;
-      _sharedFileName.value = fileName;
+        // Update Firebase status
+        await _deviceService.updateSharingStatus(0, fileName);
+        
+        Get.snackbar(
+          'Sharing Started',
+          'Sharing $fileName via WebRTC. Others can now see you.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.8),
+          colorText: Colors.white,
+        );
+      } else {
+        if (result.files.single.path == null) return;
+        final file = File(result.files.single.path!);
 
-      // 3. Register Service (Advertise)
-      await _discoveryService.registerService(
-        port,
-        txt: {
-          'file': Uint8List.fromList(utf8.encode(fileName)),
-        },
-      );
+        _isSharing.value = true;
 
-      Get.snackbar(
-        'Sharing Started',
-        'Sharing $fileName. Others can now see you.',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.8),
-        colorText: Colors.white,
-      );
+        final port = await _transferServer.startServer(file.path);
+        _serverPort.value = port;
+        _sharedFileName.value = fileName;
+
+        await _discoveryService.registerService(
+          port,
+          txt: {
+            'file': Uint8List.fromList(utf8.encode(fileName)),
+          },
+        );
+
+        await _deviceService.updateSharingStatus(port, fileName);
+
+        Get.snackbar(
+          'Sharing Started',
+          'Sharing $fileName. Others can now see you.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.8),
+          colorText: Colors.white,
+        );
+      }
     } catch (e) {
       _isSharing.value = false;
       Get.snackbar(
@@ -132,10 +202,29 @@ class LocalShareController extends GetxController {
         ? utf8.decode(service.txt!['file']!)
         : 'downloaded_file';
 
-    final host = service.addresses?.first.address;
+    String? host;
+    if (service.addresses != null && service.addresses!.isNotEmpty) {
+      host = service.addresses!.first.address;
+    } else if (service.txt?['ip'] != null) {
+      host = utf8.decode(service.txt!['ip']!);
+    }
+
     final port = service.port;
     if (host == null || port == null) {
       Get.snackbar('Error', 'Could not determine device address');
+      return;
+    }
+
+    final url = 'http://$host:$port/download';
+
+    if (kIsWeb) {
+      final uri = Uri.parse(url);
+      try {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+        Get.snackbar('Downloading', 'Download started in your browser');
+      } catch (e) {
+        Get.snackbar('Error', 'Could not start download: $e');
+      }
       return;
     }
 
@@ -156,7 +245,7 @@ class LocalShareController extends GetxController {
       final savePath = '${directory.path}/$fileName';
 
       await dio.download(
-        'http://$host:$port/download',
+        url,
         savePath,
         onReceiveProgress: (received, total) {
           if (total != -1) {
@@ -171,7 +260,7 @@ class LocalShareController extends GetxController {
 
       Get.snackbar(
         'Success',
-        'Downloaded $fileName to $savePath',
+        'Downloaded $fileName',
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (e) {
@@ -181,9 +270,6 @@ class LocalShareController extends GetxController {
         'Failed to download $fileName: $e',
         snackPosition: SnackPosition.BOTTOM,
       );
-    } finally {
-      // Keep it in the list for a while so user sees completion, or remove it.
-      // For now, let's keep it until they leave the screen or we add a "clear" button.
     }
   }
 }

@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:network_info_plus/network_info_plus.dart';
 import 'package:get/get.dart';
 import '../models/device_model.dart';
 
@@ -10,13 +12,15 @@ class DeviceService extends GetxService {
   final FirebaseDatabase _db;
   final FirebaseAuth _auth;
   final DeviceInfoPlugin _deviceInfo = DeviceInfoPlugin();
+  String? _currentDeviceId;
 
   DeviceService({FirebaseDatabase? db, FirebaseAuth? auth})
       : _db = db ?? FirebaseDatabase.instance,
         _auth = auth ?? FirebaseAuth.instance;
 
   final _myDevices = <DeviceModel>[].obs;
-  List<DeviceModel> get myDevices => _myDevices;
+  RxList<DeviceModel> get myDevices => _myDevices;
+  String? get currentDeviceId => _currentDeviceId;
 
   StreamSubscription? _devicesSub;
 
@@ -25,6 +29,12 @@ class DeviceService extends GetxService {
     super.onInit();
     _auth.authStateChanges().listen((user) {
       if (user != null) {
+        // Safe check for desktop where Firebase DB might be unsupported
+        if (!kIsWeb) {
+          if (Platform.isWindows || Platform.isLinux) {
+            return;
+          }
+        }
         _registerCurrentDevice(user.uid);
         _listenToDevices(user.uid);
       } else {
@@ -39,7 +49,12 @@ class DeviceService extends GetxService {
     String deviceName = '';
     String os = '';
 
-    if (Platform.isAndroid) {
+    if (kIsWeb) {
+      final webInfo = await _deviceInfo.webBrowserInfo;
+      deviceId = webInfo.userAgent ?? 'web-unknown';
+      deviceName = webInfo.browserName.name;
+      os = 'web';
+    } else if (Platform.isAndroid) {
       final androidInfo = await _deviceInfo.androidInfo;
       deviceId = androidInfo.id;
       deviceName = androidInfo.model;
@@ -61,8 +76,19 @@ class DeviceService extends GetxService {
       os = 'macos';
     }
 
+    String? ipAddress;
+    try {
+      if (!kIsWeb) {
+        final info = NetworkInfo();
+        ipAddress = await info.getWifiIP();
+      }
+    } catch (e) {
+      Get.log('Error getting IP: $e');
+    }
+
     // Sanitize deviceId for Firebase path (no dots, etc)
     deviceId = deviceId.replaceAll(RegExp(r'[.#$\[\]]'), '_');
+    _currentDeviceId = deviceId;
 
     final deviceRef = _db.ref('users/$uid/devices/$deviceId');
 
@@ -72,6 +98,7 @@ class DeviceService extends GetxService {
       'os': os,
       'lastSeen': ServerValue.timestamp,
       'isOnline': true,
+      'ipAddress': ipAddress,
     });
 
     // When I disconnect, set isOnline to false
@@ -80,6 +107,36 @@ class DeviceService extends GetxService {
       'lastSeen': ServerValue.timestamp,
     });
   }
+
+  Future<void> updateSharingStatus(int port, String fileName) async {
+    final user = _auth.currentUser;
+    if (user == null || _currentDeviceId == null) return;
+
+    if (!kIsWeb) {
+      if (Platform.isWindows || Platform.isLinux) return;
+    }
+
+    await _db.ref('users/${user.uid}/devices/$_currentDeviceId').update({
+      'sharingPort': port,
+      'sharedFileName': fileName,
+    });
+  }
+
+  Future<void> clearSharingStatus() async {
+    final user = _auth.currentUser;
+    if (user == null || _currentDeviceId == null) return;
+
+    if (!kIsWeb) {
+      if (Platform.isWindows || Platform.isLinux) return;
+    }
+
+    await _db.ref('users/${user.uid}/devices/$_currentDeviceId').update({
+      'sharingPort': null,
+      'sharedFileName': null,
+    });
+  }
+
+
 
   void _listenToDevices(String uid) {
     _devicesSub?.cancel();

@@ -13,6 +13,7 @@ import 'package:mockito/mockito.dart';
 import 'package:mockito/annotations.dart';
 
 import 'package:unishare_app/core/services/file_picker_service.dart';
+import 'package:unishare_app/core/models/device_model.dart';
 
 @GenerateNiceMocks([
   MockSpec<AuthService>(),
@@ -22,7 +23,7 @@ import 'package:unishare_app/core/services/file_picker_service.dart';
   MockSpec<WebRTCManager>(),
   MockSpec<FilePickerService>(),
 ])
-import 'home_screen_test.mocks.dart';
+import '../../../mocks.dart';
 
 void main() {
   late MockAuthService mockAuth;
@@ -37,15 +38,14 @@ void main() {
     mockDevice = MockDeviceService();
     mockDiscovery = MockLocalDiscoveryService();
     mockServer = MockLocalTransferServer();
-    mockWebRTC = MockWebRTCManager();
     mockFilePicker = MockFilePickerService();
 
     // Stubbing required streams/lists/methods/lifecycle
     when(mockDiscovery.servicesStream).thenAnswer((_) => const Stream.empty());
     when(mockDiscovery.startDiscovery()).thenAnswer((_) async => {});
-    when(mockDevice.myDevices).thenReturn([]);
+    when(mockDevice.myDevices).thenReturn(<DeviceModel>[].obs);
     when(mockAuth.currentUser).thenReturn(null);
-    when(mockWebRTC.init()).thenAnswer((_) async => {});
+    when(mockWebRTC.init(any)).thenAnswer((_) async => {});
     when(mockWebRTC.dispose()).thenReturn({});
 
     // GetX Lifecycle stubs - onStart/onDelete are Getters returning InternalFinalCallback
@@ -56,31 +56,32 @@ void main() {
     when(mockDevice.onDelete).thenReturn(voidCallback);
 
     Get.put<AuthService>(mockAuth);
+    mockWebRTC = MockWebRTCManager();
+    Get.put<WebRTCManager>(mockWebRTC);
     Get.put<DeviceService>(mockDevice);
 
-    Get.put(LocalShareController(
-      discoveryService: mockDiscovery,
-      transferServer: mockServer,
-      filePickerService: mockFilePicker,
-    ));
+    Get.put(
+      LocalShareController(
+        discoveryService: mockDiscovery,
+        transferServer: mockServer,
+        filePickerService: mockFilePicker,
+        deviceService: mockDevice,
+      ),
+    );
 
-    Get.put(RemoteShareController(
-      authService: mockAuth,
-      webRTCManager: mockWebRTC,
-    ));
+    Get.put(
+      RemoteShareController(authService: mockAuth, deviceService: mockDevice),
+    );
   });
 
   tearDown(() {
     Get.reset();
   });
 
-  testWidgets('HomeScreen shows Local and Remote tabs',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(
-      const GetMaterialApp(
-        home: HomeScreen(),
-      ),
-    );
+  testWidgets('HomeScreen shows Local and Remote tabs', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const GetMaterialApp(home: HomeScreen()));
 
     expect(find.text('Local Share'), findsOneWidget);
     expect(find.text('Remote Share'), findsOneWidget);

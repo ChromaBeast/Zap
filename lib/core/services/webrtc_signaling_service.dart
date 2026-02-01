@@ -5,17 +5,19 @@ typedef SignalingCallback = void Function(Map<String, dynamic> data);
 
 class WebRTCSignalingService {
   final FirebaseDatabase _db = FirebaseDatabase.instance;
-  final String _currentUserId;
+  final String _userId;
   StreamSubscription? _subscription;
 
   SignalingCallback? onOffer;
   SignalingCallback? onAnswer;
   SignalingCallback? onIceCandidate;
 
-  WebRTCSignalingService(this._currentUserId);
+  WebRTCSignalingService(this._userId);
 
-  void listen() {
-    _subscription = _db.ref('signaling/$_currentUserId').onChildAdded.listen((
+  void listen(String deviceId) {
+    _subscription?.cancel();
+    _subscription =
+        _db.ref('signaling/$_userId/$deviceId').onChildAdded.listen((
       event,
     ) {
       final data = Map<String, dynamic>.from(event.snapshot.value as Map);
@@ -32,37 +34,37 @@ class WebRTCSignalingService {
           onIceCandidate?.call(data);
           break;
       }
-      // Remove handled signal to keep clean
+      // Remove handled signal
       event.snapshot.ref.remove();
     });
   }
 
-  Future<void> sendOffer(String peerId, Map<String, dynamic> offerData) async {
-    await _db.ref('signaling/$peerId').push().set({
+  Future<void> sendOffer(String targetDeviceId, String senderDeviceId,
+      Map<String, dynamic> offerData) async {
+    await _db.ref('signaling/$_userId/$targetDeviceId').push().set({
       'type': 'offer',
-      'senderId': _currentUserId,
+      'senderId': _userId,
+      'senderDeviceId': senderDeviceId,
       ...offerData,
     });
   }
 
-  Future<void> sendAnswer(
-    String peerId,
-    Map<String, dynamic> answerData,
-  ) async {
-    await _db.ref('signaling/$peerId').push().set({
+  Future<void> sendAnswer(String targetDeviceId, String senderDeviceId,
+      Map<String, dynamic> answerData) async {
+    await _db.ref('signaling/$_userId/$targetDeviceId').push().set({
       'type': 'answer',
-      'senderId': _currentUserId,
+      'senderId': _userId,
+      'senderDeviceId': senderDeviceId,
       ...answerData,
     });
   }
 
-  Future<void> sendCandidate(
-    String peerId,
-    Map<String, dynamic> candidateData,
-  ) async {
-    await _db.ref('signaling/$peerId').push().set({
+  Future<void> sendCandidate(String targetDeviceId, String senderDeviceId,
+      Map<String, dynamic> candidateData) async {
+    await _db.ref('signaling/$_userId/$targetDeviceId').push().set({
       'type': 'candidate',
-      'senderId': _currentUserId,
+      'senderId': _userId,
+      'senderDeviceId': senderDeviceId,
       ...candidateData,
     });
   }

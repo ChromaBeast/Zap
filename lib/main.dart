@@ -4,8 +4,9 @@ import 'package:get/get.dart';
 
 import 'core/bindings/initial_binding.dart';
 import 'core/routes/app_pages.dart';
-import 'core/routes/app_routes.dart';
 import 'core/services/auth_service.dart';
+import 'core/services/device_service.dart';
+import 'core/services/webrtc_manager.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/home/screens/home_screen.dart';
@@ -18,11 +19,18 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
   
+  // Initialize global services early
+  Get.put(AuthService(), permanent: true);
+  Get.put(DeviceService(), permanent: true);
+  Get.put(WebRTCManager(), permanent: true);
+  
   runApp(const UniShareApp());
 }
 
 class UniShareApp extends StatelessWidget {
-  const UniShareApp({super.key});
+  final Bindings? initialBinding;
+
+  const UniShareApp({super.key, this.initialBinding});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +38,7 @@ class UniShareApp extends StatelessWidget {
       title: 'UniShare',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      initialBinding: InitialBinding(),
+      initialBinding: initialBinding ?? InitialBinding(),
       getPages: AppPages.routes,
       home: const AuthWrapper(),
     );

@@ -4,7 +4,6 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _i4;
-import 'dart:io' as _i13;
 import 'dart:typed_data' as _i10;
 
 import 'package:file_picker/file_picker.dart' as _i15;
@@ -203,11 +202,42 @@ class MockAuthService extends _i1.Mock implements _i3.AuthService {
 /// See the documentation for Mockito's code generation for more information.
 class MockDeviceService extends _i1.Mock implements _i6.DeviceService {
   @override
-  List<_i7.DeviceModel> get myDevices => (super.noSuchMethod(
+  _i2.RxList<_i7.DeviceModel> get myDevices => (super.noSuchMethod(
         Invocation.getter(#myDevices),
-        returnValue: <_i7.DeviceModel>[],
-        returnValueForMissingStub: <_i7.DeviceModel>[],
-      ) as List<_i7.DeviceModel>);
+        returnValue: _i2.RxList<_i7.DeviceModel>([]),
+        returnValueForMissingStub: _i2.RxList<_i7.DeviceModel>([]),
+      ) as _i2.RxList<_i7.DeviceModel>);
+
+  @override
+  String? get currentDeviceId => (super.noSuchMethod(
+        Invocation.getter(#currentDeviceId),
+        returnValue: null,
+        returnValueForMissingStub: null,
+      ) as String?);
+
+  @override
+  _i4.Future<void> updateSharingStatus(int? port, String? fileName) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #updateSharingStatus,
+          [
+            port,
+            fileName,
+          ],
+        ),
+        returnValue: _i4.Future<void>.value(),
+        returnValueForMissingStub: _i4.Future<void>.value(),
+      ) as _i4.Future<void>);
+
+  @override
+  _i4.Future<void> clearSharingStatus() => (super.noSuchMethod(
+        Invocation.method(
+          #clearSharingStatus,
+          [],
+        ),
+        returnValue: _i4.Future<void>.value(),
+        returnValueForMissingStub: _i4.Future<void>.value(),
+      ) as _i4.Future<void>);
 
   @override
   _i2.InternalFinalCallback<void> get onStart => (super.noSuchMethod(
@@ -397,10 +427,10 @@ class MockWebRTCManager extends _i1.Mock implements _i12.WebRTCManager {
       );
 
   @override
-  _i4.Future<void> init() => (super.noSuchMethod(
+  _i4.Future<void> init(String? myDeviceId) => (super.noSuchMethod(
         Invocation.method(
           #init,
-          [],
+          [myDeviceId],
         ),
         returnValue: _i4.Future<void>.value(),
         returnValueForMissingStub: _i4.Future<void>.value(),
@@ -417,10 +447,19 @@ class MockWebRTCManager extends _i1.Mock implements _i12.WebRTCManager {
       ) as _i4.Future<void>);
 
   @override
-  _i4.Future<void> sendFile(_i13.File? file) => (super.noSuchMethod(
+  _i4.Future<void> sendData(
+    _i4.Stream<List<int>>? stream,
+    String? name,
+    int? size,
+  ) =>
+      (super.noSuchMethod(
         Invocation.method(
-          #sendFile,
-          [file],
+          #sendData,
+          [
+            stream,
+            name,
+            size,
+          ],
         ),
         returnValue: _i4.Future<void>.value(),
         returnValueForMissingStub: _i4.Future<void>.value(),

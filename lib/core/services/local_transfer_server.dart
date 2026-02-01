@@ -10,6 +10,14 @@ class LocalTransferServer {
   Future<int> startServer(String filePath) async {
     final app = Router();
 
+    app.options('/download', (Request request) {
+      return Response.ok(null, headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, OPTIONS',
+        'Access-Control-Allow-Headers': '*',
+      });
+    });
+
     app.get('/download', (Request request) {
       final file = File(filePath);
       if (!file.existsSync()) {
@@ -26,6 +34,7 @@ class LocalTransferServer {
           'Content-Length': length.toString(),
           'Content-Disposition':
               'attachment; filename="${file.uri.pathSegments.last}"',
+          'Access-Control-Allow-Origin': '*',
         },
       );
     });

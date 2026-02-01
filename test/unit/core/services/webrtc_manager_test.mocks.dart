@@ -61,24 +61,26 @@ class MockWebRTCSignalingService extends _i1.Mock
       );
 
   @override
-  void listen() => super.noSuchMethod(
+  void listen(String? deviceId) => super.noSuchMethod(
         Invocation.method(
           #listen,
-          [],
+          [deviceId],
         ),
         returnValueForMissingStub: null,
       );
 
   @override
   _i3.Future<void> sendOffer(
-    String? peerId,
+    String? targetDeviceId,
+    String? senderDeviceId,
     Map<String, dynamic>? offerData,
   ) =>
       (super.noSuchMethod(
         Invocation.method(
           #sendOffer,
           [
-            peerId,
+            targetDeviceId,
+            senderDeviceId,
             offerData,
           ],
         ),
@@ -88,14 +90,16 @@ class MockWebRTCSignalingService extends _i1.Mock
 
   @override
   _i3.Future<void> sendAnswer(
-    String? peerId,
+    String? targetDeviceId,
+    String? senderDeviceId,
     Map<String, dynamic>? answerData,
   ) =>
       (super.noSuchMethod(
         Invocation.method(
           #sendAnswer,
           [
-            peerId,
+            targetDeviceId,
+            senderDeviceId,
             answerData,
           ],
         ),
@@ -105,14 +109,16 @@ class MockWebRTCSignalingService extends _i1.Mock
 
   @override
   _i3.Future<void> sendCandidate(
-    String? peerId,
+    String? targetDeviceId,
+    String? senderDeviceId,
     Map<String, dynamic>? candidateData,
   ) =>
       (super.noSuchMethod(
         Invocation.method(
           #sendCandidate,
           [
-            peerId,
+            targetDeviceId,
+            senderDeviceId,
             candidateData,
           ],
         ),

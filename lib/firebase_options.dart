@@ -49,6 +49,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '648089645835',
     projectId: 'unishare-sheersh',
     authDomain: 'unishare-sheersh.firebaseapp.com',
+    databaseURL: 'https://unishare-sheersh-default-rtdb.firebaseio.com',
     storageBucket: 'unishare-sheersh.firebasestorage.app',
   );
 
@@ -57,6 +58,7 @@ class DefaultFirebaseOptions {
     appId: '1:648089645835:android:960bf9c75131957105e80e',
     messagingSenderId: '648089645835',
     projectId: 'unishare-sheersh',
+    databaseURL: 'https://unishare-sheersh-default-rtdb.firebaseio.com',
     storageBucket: 'unishare-sheersh.firebasestorage.app',
   );
 
@@ -65,6 +67,7 @@ class DefaultFirebaseOptions {
     appId: '1:648089645835:ios:72791364c735a3ad05e80e',
     messagingSenderId: '648089645835',
     projectId: 'unishare-sheersh',
+    databaseURL: 'https://unishare-sheersh-default-rtdb.firebaseio.com',
     storageBucket: 'unishare-sheersh.firebasestorage.app',
     iosClientId: '648089645835-32cgrp10delklhtgvhdatuuoataonbi5.apps.googleusercontent.com',
     iosBundleId: 'com.sheersh.unishare',
@@ -76,6 +79,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '648089645835',
     projectId: 'unishare-sheersh',
     authDomain: 'unishare-sheersh.firebaseapp.com',
+    databaseURL: 'https://unishare-sheersh-default-rtdb.firebaseio.com',
     storageBucket: 'unishare-sheersh.firebasestorage.app',
   );
 
