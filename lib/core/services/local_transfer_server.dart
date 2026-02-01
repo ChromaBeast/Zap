@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:get/get.dart' as get_x;
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_router/shelf_router.dart';
@@ -39,10 +40,12 @@ class LocalTransferServer {
       );
     });
 
-    final handler = Pipeline().addMiddleware(logRequests()).addHandler(app);
+    final handler =
+        Pipeline().addMiddleware(logRequests()).addHandler(app.call);
 
     _server = await shelf_io.serve(handler, InternetAddress.anyIPv4, _port);
-    print('Serving at http://${_server!.address.host}:${_server!.port}');
+    get_x.Get.log(
+        'Serving at http://${_server!.address.host}:${_server!.port}');
     return _server!.port;
   }
 

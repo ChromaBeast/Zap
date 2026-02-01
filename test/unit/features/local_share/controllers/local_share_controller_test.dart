@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
-import 'package:mockito/annotations.dart';
 import 'package:unishare_app/features/local_share/controllers/local_share_controller.dart';
-import 'package:unishare_app/core/services/local_discovery_service.dart';
-import 'package:unishare_app/core/services/local_transfer_server.dart';
-import 'package:unishare_app/core/services/file_picker_service.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:nsd/nsd.dart' as nsd;
 import 'package:unishare_app/core/services/webrtc_manager.dart';
@@ -44,7 +40,7 @@ void main() {
     when(mockDevice.myDevices).thenReturn(<DeviceModel>[].obs);
     when(mockDevice.updateSharingStatus(any, any)).thenAnswer((_) async => {});
     when(mockDevice.clearSharingStatus()).thenAnswer((_) async => {});
-    when(mockWebRTC.setHostedFile(any)).thenReturn({});
+    when(mockWebRTC.setHostedFile(any)).thenAnswer((_) {});
     when(mockWebRTC.init(any)).thenAnswer((_) async => {});
 
     controller = LocalShareController(

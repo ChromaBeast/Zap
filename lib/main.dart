@@ -11,6 +11,7 @@ import 'package:unishare_app/core/services/webrtc_manager.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/features/auth/screens/login_screen.dart';
 import 'package:unishare_app/features/home/screens/home_screen.dart';
+import 'package:unishare_app/core/services/notification_service.dart';
 import 'package:unishare_app/firebase_options.dart';
 
 void main() async {
@@ -24,6 +25,7 @@ void main() async {
   Get.put(AuthService(), permanent: true);
   Get.put(DeviceService(), permanent: true);
   Get.put(WebRTCManager(), permanent: true);
+  await Get.putAsync(() => NotificationService().init(), permanent: true);
   
   runApp(const UniShareApp());
 }

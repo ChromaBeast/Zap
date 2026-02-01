@@ -51,7 +51,19 @@ class WebRTCManager extends GetxService {
   StreamSubscription? _authSub;
   final Map<String, dynamic> _config = {
     'iceServers': [
+      // Google's public STUN server
       {'urls': 'stun:stun.l.google.com:19302'},
+      
+      // Free public TURN servers (OpenRelay)
+      {
+        'urls': [
+          'turn:openrelay.metered.ca:80',
+          'turn:openrelay.metered.ca:443',
+          'turn:openrelay.metered.ca:443?transport=tcp',
+        ],
+        'username': 'openrelayproject',
+        'credential': 'openrelayproject',
+      },
     ],
   };
 

@@ -7,6 +7,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/models/device_model.dart';
+import 'package:unishare_app/core/services/notification_service.dart';
 import 'package:unishare_app/core/services/webrtc_manager.dart';
 
 class DeviceService extends GetxService {
@@ -96,11 +97,20 @@ class DeviceService extends GetxService {
       Get.log('Error getting IP: $e');
     }
 
-    // Sanitize deviceId for Firebase path (no dots, etc)
-    deviceId = deviceId.replaceAll(RegExp(r'[.#$\[\]]'), '_');
+    // Sanitize deviceId for Firebase path (no slashes, dots, etc)
+    // Replace all non-alphanumeric characters (except underscores and hyphens) with underscores to be safe
+    deviceId = deviceId.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
     _currentDeviceId = deviceId;
 
     final deviceRef = _db.ref('users/$uid/devices/$deviceId');
+
+    // Get FCM Token
+    String? fcmToken;
+    try {
+      fcmToken = await NotificationService.to.getToken();
+    } catch (e) {
+      Get.log('Error getting FCM token: $e');
+    }
 
     // Set online status and handle disconnection
     await deviceRef.update({
@@ -109,6 +119,7 @@ class DeviceService extends GetxService {
       'lastSeen': ServerValue.timestamp,
       'isOnline': true,
       'ipAddress': ipAddress,
+      'fcmToken': fcmToken,
     });
 
     // Initialize WebRTC signaling

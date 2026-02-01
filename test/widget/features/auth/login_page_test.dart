@@ -6,7 +6,6 @@ import 'package:unishare_app/features/auth/screens/login_screen.dart';
 import 'package:unishare_app/core/services/auth_service.dart';
 
 import '../../../fakes.dart';
-import '../../../mocks.dart';
 
 void main() {
   late FakeAuthService mockAuth;

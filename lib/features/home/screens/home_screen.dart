@@ -16,23 +16,18 @@ class HomeScreen extends GetView<LocalShareController> {
   const HomeScreen({super.key});
 
   @override
+  @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: _buildAppBar(context),
-        body: TabBarView(
-          children: [
-            _buildDashboard(context),
-            _buildRemoteShare(context),
-          ],
-        ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => controller.startSharingFile(),
-          backgroundColor: AppTheme.primaryColor,
-          icon: const Icon(Icons.send_rounded, color: Colors.white),
-          label: const Text('Send File', style: TextStyle(color: Colors.white)),
-        ),
+    return Scaffold(
+      appBar: _buildAppBar(context),
+      body: _buildUnifiedDashboard(context),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => controller.startSharingFile(),
+        backgroundColor: AppTheme.primaryColor,
+        icon: const Icon(Icons.send_rounded, color: Colors.white),
+        label:
+            const Text('Broadcast File', style: TextStyle(color: Colors.white)),
+        tooltip: 'Host a file for others to download',
       ),
     );
   }
@@ -51,43 +46,20 @@ class HomeScreen extends GetView<LocalShareController> {
       actions: [
         IconButton(
           icon: const Icon(Icons.logout),
-          color: AppTheme.textPrimary,
+          color: AppTheme.textSecondary,
           onPressed: () {
             Get.find<AuthService>().signOut();
             Get.offAllNamed(AppRoutes.login);
           },
         ),
       ],
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(60),
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
-          ),
-          child: TabBar(
-            indicator: BoxDecoration(
-              color: AppTheme.primaryColor,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            indicatorSize: TabBarIndicatorSize.tab,
-            dividerColor: Colors.transparent,
-            labelColor: Colors.white,
-            unselectedLabelColor: AppTheme.textSecondary,
-            labelStyle: const TextStyle(fontWeight: FontWeight.w600),
-            tabs: const [
-              Tab(text: 'Local Share'),
-              Tab(text: 'Remote Share'),
-            ],
-          ),
-        ),
-      ),
     );
   }
 
-  Widget _buildDashboard(BuildContext context) {
+  Widget _buildUnifiedDashboard(BuildContext context) {
+    final deviceService = Get.find<DeviceService>();
+    final remoteController = Get.find<RemoteShareController>();
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth > 800;
@@ -95,21 +67,65 @@ class HomeScreen extends GetView<LocalShareController> {
           padding: const EdgeInsets.all(16),
           child: Obx(() {
             final activeTransfers = controller.activeTransfers;
+            final activeRemoteTransfers =
+                remoteController.activeRemoteTransfers;
             final nearbyDevices = controller.discoveredServices;
+            final myDevices = deviceService.myDevices;
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // 1. Current Hosting Status
                 if (controller.isSharing) ...[
                   _buildCurrentSharingStatus(context),
                   const SizedBox(height: 32),
                 ],
+
+                // 2. Active Transfers Section (Merged)
+                if (activeTransfers.isNotEmpty ||
+                    activeRemoteTransfers.isNotEmpty) ...[
+                  _buildSectionHeader(
+                      context, 'Active Transfers', Icons.swap_horiz),
+                  const SizedBox(height: 16),
+
+                  // Local Transfers
+                  if (activeTransfers.isNotEmpty)
+                    ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: activeTransfers.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) => TransferProgressItem(
+                        transfer: activeTransfers[index],
+                      ),
+                    ),
+
+                  if (activeTransfers.isNotEmpty &&
+                      activeRemoteTransfers.isNotEmpty)
+                    const SizedBox(height: 12),
+
+                  // Remote Transfers
+                  if (activeRemoteTransfers.isNotEmpty)
+                    ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: activeRemoteTransfers.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) => TransferProgressItem(
+                        transfer: activeRemoteTransfers[index],
+                      ),
+                    ),
+                  const SizedBox(height: 32),
+                ],
+
+                // 3. Nearby Shares (Downloadable)
                 _buildSectionHeader(
-                    context, 'Nearby Devices', Icons.wifi_tethering),
+                    context, 'Nearby Downloads', Icons.download_rounded),
                 const SizedBox(height: 16),
                 if (nearbyDevices.isEmpty)
                   _buildEmptyState(
-                      'Scanning for nearby devices...', Icons.radar)
+                      'No files being shared nearby.\nTap "Broadcast File" to share.',
+                      Icons.radar)
                 else
                   GridView.builder(
                     shrinkWrap: true,
@@ -127,21 +143,28 @@ class HomeScreen extends GetView<LocalShareController> {
                           controller.downloadFile(nearbyDevices[index]),
                     ),
                   ),
+
                 const SizedBox(height: 32),
+
+                // 4. My Devices (Direct Send)
                 _buildSectionHeader(
-                    context, 'Active Transfers', Icons.swap_horiz),
+                    context, 'My Devices', Icons.devices_other),
                 const SizedBox(height: 16),
-                if (activeTransfers.isEmpty)
+                
+                if (myDevices.isEmpty)
                   _buildEmptyState(
-                      'No active transfers', Icons.swap_horiz_outlined)
+                      'No other devices logged in.\nLog in on another device to send files directly.',
+                      Icons.devices)
                 else
                   ListView.separated(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    itemCount: activeTransfers.length,
+                    itemCount: myDevices.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) => TransferProgressItem(
-                      transfer: activeTransfers[index],
+                    itemBuilder: (context, index) => RemoteDeviceItem(
+                      device: myDevices[index],
+                      onSend: () =>
+                          remoteController.sendFileToDevice(myDevices[index]),
                     ),
                   ),
               ],
@@ -149,102 +172,6 @@ class HomeScreen extends GetView<LocalShareController> {
           }),
         );
       },
-    );
-  }
-
-  Widget _buildSectionHeader(
-      BuildContext context, String title, IconData icon) {
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: AppTheme.primaryColor),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildEmptyState(String message, IconData icon) {
-    return AppCard(
-      padding: const EdgeInsets.all(24),
-      child: Center(
-        child: Column(
-          children: [
-            Icon(icon,
-                size: 48, color: AppTheme.textSecondary.withValues(alpha: 0.3)),
-            const SizedBox(height: 16),
-            Text(
-              message,
-              style: TextStyle(color: AppTheme.textSecondary),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRemoteShare(BuildContext context) {
-    final deviceService = Get.find<DeviceService>();
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'My Devices',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-          ),
-          const SizedBox(height: 16),
-          Obx(() {
-            final devices = deviceService.myDevices;
-            if (devices.isEmpty) {
-              return _buildEmptyState(
-                  'No other devices found.\nLog in on another device to see it here.',
-                  Icons.devices_other);
-            }
-
-            final remoteTransfers =
-                Get.find<RemoteShareController>().activeRemoteTransfers;
-
-            return Column(
-              children: [
-                if (remoteTransfers.isNotEmpty) ...[
-                  _buildSectionHeader(
-                      context, 'Active Remote Transfers', Icons.cloud_sync),
-                  const SizedBox(height: 12),
-                  ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: remoteTransfers.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) => TransferProgressItem(
-                      transfer: remoteTransfers[index],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                ],
-                ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: devices.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) => RemoteDeviceItem(
-                    device: devices[index],
-                    onSend: () => Get.find<RemoteShareController>()
-                        .sendFileToDevice(devices[index]),
-                  ),
-                ),
-              ],
-            );
-          }),
-        ],
-      ),
     );
   }
 
@@ -293,6 +220,42 @@ class HomeScreen extends GetView<LocalShareController> {
               icon: const Icon(Icons.stop_circle_outlined),
               color: Colors.red,
               tooltip: 'Stop Sharing',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader(
+      BuildContext context, String title, IconData icon) {
+    return Row(
+      children: [
+        Icon(icon, size: 20, color: AppTheme.primaryColor),
+        const SizedBox(width: 8),
+        Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEmptyState(String message, IconData icon) {
+    return AppCard(
+      padding: const EdgeInsets.all(24),
+      child: Center(
+        child: Column(
+          children: [
+            Icon(icon,
+                size: 48, color: AppTheme.textSecondary.withValues(alpha: 0.3)),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              style: TextStyle(color: AppTheme.textSecondary),
+              textAlign: TextAlign.center,
             ),
           ],
         ),

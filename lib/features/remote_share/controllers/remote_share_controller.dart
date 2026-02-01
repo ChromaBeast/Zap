@@ -31,19 +31,8 @@ class RemoteShareController extends GetxController {
   }
 
   void _initWebRTC() {
-    // WebRTCManager is now a permanent service
-    
-    // Wait for device ID to be ready before initializing WebRTC
-    if (_deviceService.currentDeviceId != null) {
-      _webRTCManager.init(_deviceService.currentDeviceId!);
-    } else {
-      // Listen for when it becomes available
-      ever(_deviceService.myDevices, (_) {
-        if (_deviceService.currentDeviceId != null) {
-          _webRTCManager.init(_deviceService.currentDeviceId!);
-        }
-      });
-    }
+    // WebRTCManager is initialized by DeviceService
+    // We only need to attach UI callbacks
 
     _webRTCManager.onProgress = (progress) {
       if (_activeRemoteTransfers.isNotEmpty) {

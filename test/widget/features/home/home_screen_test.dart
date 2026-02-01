@@ -47,7 +47,7 @@ void main() {
     when(mockAuth.currentUser).thenReturn(null);
     mockWebRTC = MockWebRTCManager();
     when(mockWebRTC.init(any)).thenAnswer((_) async => {});
-    when(mockWebRTC.dispose()).thenReturn({});
+    when(mockWebRTC.dispose()).thenAnswer((_) {});
 
     // GetX Lifecycle stubs - onStart/onDelete are Getters returning InternalFinalCallback
     final voidCallback = InternalFinalCallback<void>(callback: () async {});
@@ -80,12 +80,17 @@ void main() {
     Get.reset();
   });
 
-  testWidgets('HomeScreen shows Local and Remote tabs', (
+  testWidgets('HomeScreen shows Unified Dashboard sections', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const GetMaterialApp(home: HomeScreen()));
 
-    expect(find.text('Local Share'), findsOneWidget);
-    expect(find.text('Remote Share'), findsOneWidget);
+    // Instead of Tabs, we expect Section Headers
+    expect(find.text('Nearby Downloads'), findsOneWidget);
+    expect(find.text('My Devices'), findsOneWidget);
+
+    // We also expect the Floating Action Button
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(find.text('Broadcast File'), findsOneWidget);
   });
 }

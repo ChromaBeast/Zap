@@ -30,13 +30,7 @@
   "functions": [
     {
       "source": "functions/social_nudge",
-      "codebase": "social_nudge",
-      "ignore": [
-        "node_modules",
-        ".git",
-        "firebase-debug.log",
-        "firebase-debug.*.log"
-      ]
+      "codebase": "social_nudge"
     }
   ],
   "hosting": {

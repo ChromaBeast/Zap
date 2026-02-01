@@ -3,8 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:mockito/mockito.dart';
 import 'package:unishare_app/core/models/device_model.dart';
-import 'package:unishare_app/core/services/auth_service.dart';
-import 'package:unishare_app/core/services/device_service.dart';
 import 'package:unishare_app/core/services/webrtc_manager.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
 import '../../../../mocks.dart';
