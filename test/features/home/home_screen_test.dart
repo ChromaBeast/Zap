@@ -1,0 +1,88 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:unishare_app/features/home/screens/home_screen.dart';
+import 'package:unishare_app/features/local_share/controllers/local_share_controller.dart';
+import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
+import 'package:unishare_app/core/services/auth_service.dart';
+import 'package:unishare_app/core/services/device_service.dart';
+import 'package:unishare_app/core/services/local_discovery_service.dart';
+import 'package:unishare_app/core/services/local_transfer_server.dart';
+import 'package:unishare_app/core/services/webrtc_manager.dart';
+import 'package:mockito/mockito.dart';
+import 'package:mockito/annotations.dart';
+
+import 'package:unishare_app/core/services/file_picker_service.dart';
+
+@GenerateNiceMocks([
+  MockSpec<AuthService>(),
+  MockSpec<DeviceService>(),
+  MockSpec<LocalDiscoveryService>(),
+  MockSpec<LocalTransferServer>(),
+  MockSpec<WebRTCManager>(),
+  MockSpec<FilePickerService>(),
+])
+import 'home_screen_test.mocks.dart';
+
+void main() {
+  late MockAuthService mockAuth;
+  late MockDeviceService mockDevice;
+  late MockLocalDiscoveryService mockDiscovery;
+  late MockLocalTransferServer mockServer;
+  late MockWebRTCManager mockWebRTC;
+  late MockFilePickerService mockFilePicker;
+
+  setUp(() {
+    mockAuth = MockAuthService();
+    mockDevice = MockDeviceService();
+    mockDiscovery = MockLocalDiscoveryService();
+    mockServer = MockLocalTransferServer();
+    mockWebRTC = MockWebRTCManager();
+    mockFilePicker = MockFilePickerService();
+
+    // Stubbing required streams/lists/methods/lifecycle
+    when(mockDiscovery.servicesStream).thenAnswer((_) => const Stream.empty());
+    when(mockDiscovery.startDiscovery()).thenAnswer((_) async => {});
+    when(mockDevice.myDevices).thenReturn([]);
+    when(mockAuth.currentUser).thenReturn(null);
+    when(mockWebRTC.init()).thenAnswer((_) async => {});
+    when(mockWebRTC.dispose()).thenReturn({});
+
+    // GetX Lifecycle stubs - onStart/onDelete are Getters returning InternalFinalCallback
+    final voidCallback = InternalFinalCallback<void>(callback: () async {});
+    when(mockAuth.onStart).thenReturn(voidCallback);
+    when(mockAuth.onDelete).thenReturn(voidCallback);
+    when(mockDevice.onStart).thenReturn(voidCallback);
+    when(mockDevice.onDelete).thenReturn(voidCallback);
+
+    Get.put<AuthService>(mockAuth);
+    Get.put<DeviceService>(mockDevice);
+
+    Get.put(LocalShareController(
+      discoveryService: mockDiscovery,
+      transferServer: mockServer,
+      filePickerService: mockFilePicker,
+    ));
+
+    Get.put(RemoteShareController(
+      authService: mockAuth,
+      webRTCManager: mockWebRTC,
+    ));
+  });
+
+  tearDown(() {
+    Get.reset();
+  });
+
+  testWidgets('HomeScreen shows Local and Remote tabs',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const GetMaterialApp(
+        home: HomeScreen(),
+      ),
+    );
+
+    expect(find.text('Local Share'), findsOneWidget);
+    expect(find.text('Remote Share'), findsOneWidget);
+  });
+}
