@@ -1,20 +1,21 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_theme.dart';
+import 'package:unishare_app/core/theme/app_theme.dart';
 import 'dart:io' show File, InternetAddress;
 import 'dart:convert';
 import 'package:get/get.dart';
-import '../../../core/services/local_discovery_service.dart';
-import '../../../core/services/local_transfer_server.dart';
-import '../../../core/services/file_picker_service.dart';
-import '../../../core/services/webrtc_manager.dart';
+import 'package:unishare_app/core/services/local_discovery_service.dart';
+import 'package:unishare_app/core/services/local_transfer_server.dart';
+import 'package:unishare_app/core/services/file_picker_service.dart';
+import 'package:unishare_app/core/services/webrtc_manager.dart';
 
 import 'package:nsd/nsd.dart' as nsd;
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
-import '../../../core/services/device_service.dart';
-
-import 'package:url_launcher/url_launcher.dart';
+import 'package:unishare_app/core/services/device_service.dart';
+import 'package:unishare_app/core/utils/web_file_saver.dart'
+    if (dart.library.js_interop) 'package:unishare_app/core/utils/web_file_saver_web.dart'
+    if (dart.library.io) 'package:unishare_app/core/utils/web_file_saver_io.dart';
 
 class LocalShareController extends GetxController {
   final LocalDiscoveryService _discoveryService;
@@ -70,7 +71,7 @@ class LocalShareController extends GetxController {
 
     for (var device in _deviceService.myDevices) {
       if (device.isOnline &&
-          device.ipAddress != null &&
+          (device.ipAddress != null || device.sharingPort == 0) &&
           device.sharingPort != null &&
           device.sharedFileName != null) {
         if (allServices.any((s) => s.name == device.name)) continue;
@@ -78,7 +79,9 @@ class LocalShareController extends GetxController {
         try {
           final txMap = {
             'file': Uint8List.fromList(utf8.encode(device.sharedFileName!)),
-            'ip': Uint8List.fromList(utf8.encode(device.ipAddress!)),
+            if (device.ipAddress != null)
+              'ip': Uint8List.fromList(utf8.encode(device.ipAddress!)),
+            'id': Uint8List.fromList(utf8.encode(device.id)),
           };
 
           final service = nsd.Service(
@@ -86,7 +89,9 @@ class LocalShareController extends GetxController {
             type: '_unishare._tcp',
             port: device.sharingPort,
             txt: txMap,
-            addresses: kIsWeb ? null : [InternetAddress(device.ipAddress!)],
+            addresses: (kIsWeb || device.ipAddress == null)
+                ? null
+                : [InternetAddress(device.ipAddress!)],
           );
           allServices.add(service);
         } catch (e) {
@@ -163,6 +168,9 @@ class LocalShareController extends GetxController {
         if (result.files.single.path == null) return;
         final file = File(result.files.single.path!);
 
+        // Also make it available via WebRTC for Web peers
+        WebRTCManager.to.setHostedFile(result.files.single);
+
         _isSharing.value = true;
 
         final port = await _transferServer.startServer(file.path);
@@ -210,6 +218,18 @@ class LocalShareController extends GetxController {
     }
 
     final port = service.port;
+
+    // Handle WebRTC/Web Hosted files (port 0)
+    if (port == 0) {
+      final targetDeviceId =
+          service.txt?['id'] != null ? utf8.decode(service.txt!['id']!) : null;
+      if (targetDeviceId != null) {
+        Get.snackbar('Connecting', 'Connecting to WebRTC host...');
+        await WebRTCManager.to.startConnection(targetDeviceId);
+        return;
+      }
+    }
+
     if (host == null || port == null) {
       Get.snackbar('Error', 'Could not determine device address');
       return;
@@ -218,12 +238,29 @@ class LocalShareController extends GetxController {
     final url = 'http://$host:$port/download';
 
     if (kIsWeb) {
-      final uri = Uri.parse(url);
+      // Prioritize WebRTC if it's a web-to-web or web-to-any connection
+      final targetDeviceId =
+          service.txt?['id'] != null ? utf8.decode(service.txt!['id']!) : null;
+
+      if (targetDeviceId != null) {
+        Get.snackbar('Connecting', 'Connecting to host via WebRTC...');
+        await WebRTCManager.to.startConnection(targetDeviceId);
+        return;
+      }
+
       try {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-        Get.snackbar('Downloading', 'Download started in your browser');
+        final dio = Dio();
+        final response = await dio.get(
+          url,
+          options: Options(responseType: ResponseType.bytes),
+        );
+
+        if (response.data != null) {
+          WebFileSaver.saveFile(response.data as List<int>, fileName);
+          Get.snackbar('Success', 'Downloaded $fileName');
+        }
       } catch (e) {
-        Get.snackbar('Error', 'Could not start download: $e');
+        Get.snackbar('Error', 'Failed to download $fileName: $e');
       }
       return;
     }

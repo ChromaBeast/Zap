@@ -1,12 +1,13 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get/get.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'dart:io' show File;
-import '../../../core/services/auth_service.dart';
-import '../../../core/services/webrtc_manager.dart';
-import '../../../core/services/device_service.dart';
-import '../../../core/models/device_model.dart';
+import 'package:unishare_app/core/services/auth_service.dart';
+import 'package:unishare_app/core/services/webrtc_manager.dart';
+import 'package:unishare_app/core/services/device_service.dart';
+import 'package:unishare_app/core/models/device_model.dart';
 
 class RemoteShareController extends GetxController {
   final AuthService _authService;
@@ -57,6 +58,46 @@ class RemoteShareController extends GetxController {
       Get.snackbar('File Received', 'Saved to: $path',
           snackPosition: SnackPosition.BOTTOM);
     };
+
+    _webRTCManager.onIncomingFileRequest = (fileName, deviceId, size) {
+      _showAcceptDialog(fileName, deviceId, size);
+    };
+  }
+
+  void _showAcceptDialog(String fileName, String senderId, int size) {
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Incoming File Request'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Device: $senderId'),
+            const SizedBox(height: 8),
+            Text('File: $fileName'),
+            Text('Size: ${(size / 1024 / 1024).toStringAsFixed(2)} MB'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              _webRTCManager.rejectIncomingTransfer();
+              Get.back(); // Close dialog
+            },
+            child: const Text('Reject', style: TextStyle(color: Colors.red)),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              _webRTCManager.acceptIncomingTransfer();
+              Get.back(); // Close dialog
+              Get.snackbar('Transfer Started', 'Downloading $fileName...');
+            },
+            child: const Text('Accept'),
+          ),
+        ],
+      ),
+      barrierDismissible: false,
+    );
   }
 
   Future<void> sendFileToDevice(DeviceModel device) async {
@@ -105,7 +146,7 @@ class RemoteShareController extends GetxController {
       // Wait for connection to be ESTABLISHED
       await _webRTCManager.waitUntilConnected();
 
-      _activeRemoteTransfers.last['status'] = 'Transferring...';
+      _activeRemoteTransfers.last['status'] = 'Waiting for acceptance...';
       _activeRemoteTransfers.refresh();
 
       // 5. Send Data

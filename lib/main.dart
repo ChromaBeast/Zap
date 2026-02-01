@@ -1,19 +1,20 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:get/get.dart';
 
-import 'core/bindings/initial_binding.dart';
-import 'core/routes/app_pages.dart';
-import 'core/services/auth_service.dart';
-import 'core/services/device_service.dart';
-import 'core/services/webrtc_manager.dart';
-import 'core/theme/app_theme.dart';
-import 'features/auth/screens/login_screen.dart';
-import 'features/home/screens/home_screen.dart';
-import 'features/local_share/controllers/local_share_controller.dart';
-import 'firebase_options.dart';
+import 'package:unishare_app/core/bindings/initial_binding.dart';
+import 'package:unishare_app/core/routes/app_pages.dart';
+import 'package:unishare_app/core/services/auth_service.dart';
+import 'package:unishare_app/core/services/device_service.dart';
+import 'package:unishare_app/core/services/webrtc_manager.dart';
+import 'package:unishare_app/core/theme/app_theme.dart';
+import 'package:unishare_app/features/auth/screens/login_screen.dart';
+import 'package:unishare_app/features/home/screens/home_screen.dart';
+import 'package:unishare_app/firebase_options.dart';
 
 void main() async {
+  usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
@@ -52,11 +53,6 @@ class AuthWrapper extends GetView<AuthService> {
   Widget build(BuildContext context) {
     return Obx(() {
       if (controller.user != null) {
-        // If we are at the root and logged in, we should ensure Home dependencies are loaded
-        // and show the HomeScreen.
-        if (!Get.isRegistered<LocalShareController>()) {
-          Get.lazyPut(() => LocalShareController());
-        }
         return const HomeScreen();
       }
       return const LoginScreen();

@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:nsd/nsd.dart' as nsd;
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/app_card.dart';
+import 'package:unishare_app/core/theme/app_theme.dart';
+import 'package:unishare_app/core/widgets/app_card.dart';
 
 class NearbyDeviceItem extends StatelessWidget {
   final nsd.Service service;

@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../../core/routes/app_routes.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../../../core/services/auth_service.dart';
-import '../../../../core/services/device_service.dart';
-import '../../local_share/controllers/local_share_controller.dart';
-import '../../remote_share/controllers/remote_share_controller.dart';
-import '../widgets/nearby_device_item.dart';
-import '../widgets/transfer_progress_item.dart';
-import '../widgets/remote_device_item.dart';
+import 'package:unishare_app/core/routes/app_routes.dart';
+import 'package:unishare_app/core/theme/app_theme.dart';
+import 'package:unishare_app/core/widgets/app_card.dart';
+import 'package:unishare_app/core/services/auth_service.dart';
+import 'package:unishare_app/core/services/device_service.dart';
+import 'package:unishare_app/features/local_share/controllers/local_share_controller.dart';
+import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
+import 'package:unishare_app/features/home/widgets/nearby_device_item.dart';
+import 'package:unishare_app/features/home/widgets/transfer_progress_item.dart';
+import 'package:unishare_app/features/home/widgets/remote_device_item.dart';
 
 class HomeScreen extends GetView<LocalShareController> {
   const HomeScreen({super.key});
@@ -100,6 +100,10 @@ class HomeScreen extends GetView<LocalShareController> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (controller.isSharing) ...[
+                  _buildCurrentSharingStatus(context),
+                  const SizedBox(height: 32),
+                ],
                 _buildSectionHeader(
                     context, 'Nearby Devices', Icons.wifi_tethering),
                 const SizedBox(height: 16),
@@ -240,6 +244,58 @@ class HomeScreen extends GetView<LocalShareController> {
             );
           }),
         ],
+      ),
+    );
+  }
+
+  Widget _buildCurrentSharingStatus(BuildContext context) {
+    return AppCard(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.share, color: AppTheme.primaryColor),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Currently Sharing',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: AppTheme.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Obx(() => Text(
+                        controller.sharedFileName ?? 'Unknown file',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      )),
+                ],
+              ),
+            ),
+            IconButton(
+              onPressed: () => controller.stopSharing(),
+              icon: const Icon(Icons.stop_circle_outlined),
+              color: Colors.red,
+              tooltip: 'Stop Sharing',
+            ),
+          ],
+        ),
       ),
     );
   }

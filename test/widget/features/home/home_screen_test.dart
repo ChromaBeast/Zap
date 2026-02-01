@@ -45,6 +45,7 @@ void main() {
     when(mockDiscovery.startDiscovery()).thenAnswer((_) async => {});
     when(mockDevice.myDevices).thenReturn(<DeviceModel>[].obs);
     when(mockAuth.currentUser).thenReturn(null);
+    mockWebRTC = MockWebRTCManager();
     when(mockWebRTC.init(any)).thenAnswer((_) async => {});
     when(mockWebRTC.dispose()).thenReturn({});
 
@@ -54,9 +55,10 @@ void main() {
     when(mockAuth.onDelete).thenReturn(voidCallback);
     when(mockDevice.onStart).thenReturn(voidCallback);
     when(mockDevice.onDelete).thenReturn(voidCallback);
+    when(mockWebRTC.onStart).thenReturn(voidCallback);
+    when(mockWebRTC.onDelete).thenReturn(voidCallback);
 
     Get.put<AuthService>(mockAuth);
-    mockWebRTC = MockWebRTCManager();
     Get.put<WebRTCManager>(mockWebRTC);
     Get.put<DeviceService>(mockDevice);
 

@@ -13,7 +13,7 @@ import '../utils/web_file_saver.dart'
     if (dart.library.io) '../utils/web_file_saver_io.dart';
 
 import 'package:get/get.dart';
-import 'auth_service.dart';
+import 'package:unishare_app/core/services/auth_service.dart';
 
 class WebRTCManager extends GetxService {
   WebRTCSignalingService? _signaling;
@@ -27,14 +27,28 @@ class WebRTCManager extends GetxService {
   @override
   void onInit() {
     super.onInit();
-    if (_signaling == null) {
-      final auth = Get.find<AuthService>();
-      final user = auth.currentUser;
-      if (user != null) {
+    final auth = Get.find<AuthService>();
+    
+    // Listen for auth state changes to initialize signaling
+    _authSub = auth.userChanges.listen((user) {
+      if (user != null && _signaling == null) {
         _signaling = WebRTCSignalingService(user.uid);
+        if (_myDeviceId != null) {
+          _signaling?.listen(_myDeviceId!);
+        }
+      } else if (user == null) {
+        _signaling?.dispose();
+        _signaling = null;
       }
+    });
+
+    final user = auth.currentUser;
+    if (user != null) {
+      _signaling = WebRTCSignalingService(user.uid);
     }
   }
+
+  StreamSubscription? _authSub;
   final Map<String, dynamic> _config = {
     'iceServers': [
       {'urls': 'stun:stun.l.google.com:19302'},
@@ -47,13 +61,21 @@ class WebRTCManager extends GetxService {
   int _expectedSize = 0;
   String? _incomingFileName;
   final List<int> _webReceivedChunks = [];
+  
+  // Buffering for race conditions
+  final List<RTCIceCandidate> _queuedCandidates = [];
 
   void Function(double progress)? onProgress;
   void Function(String path)? onFileReceived;
+  void Function(String fileName, String deviceId, int size)?
+      onIncomingFileRequest;
+
+  Completer<bool>? _transferAcceptanceCompleter;
 
 
   String? _myDeviceId;
   String? _remoteDeviceId;
+  bool _isInitiator = false;
 
   // Hosting state
   PlatformFile? _hostedFile;
@@ -96,6 +118,7 @@ class WebRTCManager extends GetxService {
 
   Future<void> init(String myDeviceId) async {
     _myDeviceId = myDeviceId;
+    _isInitiator = false; // Reset
     _signaling?.listen(myDeviceId);
 
     _signaling?.onOffer = (data) async {
@@ -121,9 +144,11 @@ class WebRTCManager extends GetxService {
 
   Future<void> startConnection(String targetDeviceId) async {
     _remoteDeviceId = targetDeviceId;
+    _isInitiator = true; // We started this connection
 
     await _peerConnection?.close();
     _peerConnection = await createPeerConnection(_config);
+    _flushCandidateQueue(); // Flush any buffered candidates (fix for NPE)
 
     _dataChannel = await _peerConnection!.createDataChannel(
       'fileTransfer',
@@ -155,6 +180,7 @@ class WebRTCManager extends GetxService {
   Future<void> _handleOffer(RTCSessionDescription offer) async {
     await _peerConnection?.close();
     _peerConnection = await createPeerConnection(_config);
+    _flushCandidateQueue(); // Flush any buffered candidates (fix for NPE)
 
     _peerConnection!.onDataChannel = (channel) {
       _setupDataChannel(channel);
@@ -187,7 +213,22 @@ class WebRTCManager extends GetxService {
   }
 
   Future<void> _handleRemoteCandidate(RTCIceCandidate candidate) async {
+    if (_peerConnection == null) {
+      Get.log('PeerConnection not ready, queueing candidate');
+      _queuedCandidates.add(candidate);
+      return;
+    }
     await _peerConnection!.addCandidate(candidate);
+  }
+
+  void _flushCandidateQueue() {
+    if (_queuedCandidates.isNotEmpty && _peerConnection != null) {
+      Get.log('Flushing ${_queuedCandidates.length} queued candidates');
+      for (var candidate in _queuedCandidates) {
+        _peerConnection!.addCandidate(candidate);
+      }
+      _queuedCandidates.clear();
+    }
   }
 
   Future<void> sendData(Stream<List<int>> stream, String name, int size) async {
@@ -203,41 +244,83 @@ class WebRTCManager extends GetxService {
       'size': size,
     })));
 
-    // 2. Stream Content in Chunks
+    Get.log('Metadata sent, waiting for acceptance...');
+
+    // 2. Wait for Acceptance
+    _transferAcceptanceCompleter = Completer<bool>();
+    try {
+      final accepted = await _transferAcceptanceCompleter!.future
+          .timeout(const Duration(minutes: 1)); // 1 minute to accept
+
+      if (!accepted) {
+        throw Exception('Transfer rejected by receiver');
+      }
+    } catch (e) {
+      _transferAcceptanceCompleter = null;
+      throw Exception('Transfer failed or timed out: $e');
+    }
+    _transferAcceptanceCompleter = null;
+
+    Get.log('Transfer accepted, starting stream...');
+
+    // 3. Stream Content in Chunks
     int sent = 0;
     const chunkSize = 16384; // 16KB
 
     await for (final chunk in stream) {
-      // Flow control: wait if buffer is full
-      while (_dataChannel!.bufferedAmount! > chunkSize * 20) {
-        await Future.delayed(const Duration(milliseconds: 50));
-      }
+      int offset = 0;
+      while (offset < chunk.length) {
+        final end = (offset + chunkSize < chunk.length)
+            ? offset + chunkSize
+            : chunk.length;
+        final subChunk = chunk.sublist(offset, end);
 
-      _dataChannel!
-          .send(RTCDataChannelMessage.fromBinary(Uint8List.fromList(chunk)));
-      sent += chunk.length;
-      onProgress?.call(sent / size);
+        // Flow control: wait if buffer is full
+        while (_dataChannel!.bufferedAmount! > chunkSize * 20) {
+          await Future.delayed(const Duration(milliseconds: 50));
+        }
+
+        _dataChannel!.send(
+            RTCDataChannelMessage.fromBinary(Uint8List.fromList(subChunk)));
+        offset = end;
+        sent += subChunk.length;
+        onProgress?.call(sent / size);
+      }
     }
 
-    // 3. Signal End
+    // 4. Signal End
     _dataChannel!.send(RTCDataChannelMessage(jsonEncode({'type': 'end'})));
   }
 
   void _setupDataChannel(RTCDataChannel channel) {
     _dataChannel = channel;
+    Get.log('Data channel setup: ${channel.label}');
+
+    void maybeSendData() async {
+      if (channel.state == RTCDataChannelState.RTCDataChannelOpen &&
+          _hostedFile != null) {
+        Get.log('Data channel open, sending hosted file: ${_hostedFile?.name}');
+        final fileToUpload = _hostedFile!;
+        final stream = kIsWeb
+            ? fileToUpload.readStream ??
+                Stream.value(fileToUpload.bytes!.toList())
+            : File(fileToUpload.path!).openRead();
+
+        try {
+          await sendData(stream, fileToUpload.name, fileToUpload.size);
+          _hostedFile = null; // Clear after sending
+        } catch (e) {
+          Get.log('Error sending hosted file: $e');
+        }
+      }
+    }
 
     channel.onDataChannelState = (state) {
-      if (state == RTCDataChannelState.RTCDataChannelOpen &&
-          _hostedFile != null) {
-        // If we are hosting a file and someone connected, send it!
-        final stream = kIsWeb
-            ? _hostedFile!.readStream ??
-                Stream.value(_hostedFile!.bytes!.toList())
-            : File(_hostedFile!.path!).openRead();
-
-        sendData(stream, _hostedFile!.name, _hostedFile!.size);
-      }
+      Get.log('Data channel state changed: $state');
+      maybeSendData();
     };
+
+    maybeSendData(); // Check immediately
 
     channel.onMessage = (RTCDataChannelMessage message) async {
       if (!message.isBinary) {
@@ -246,6 +329,10 @@ class WebRTCManager extends GetxService {
           _handleIncomingMetadata(data);
         } else if (data['type'] == 'end') {
           await _finalizeFile();
+        } else if (data['type'] == 'accept') {
+          _transferAcceptanceCompleter?.complete(true);
+        } else if (data['type'] == 'reject') {
+          _transferAcceptanceCompleter?.complete(false);
         }
       } else {
         _handleIncomingChunk(message.binary);
@@ -258,6 +345,29 @@ class WebRTCManager extends GetxService {
     _expectedSize = data['size'];
     _receivedBytes = 0;
 
+    // If we initiated the connection (Pull/Download), auto-accept
+    if (_isInitiator) {
+      Get.log('Auto-accepting requested file (Initiator)');
+      acceptIncomingTransfer();
+      return;
+    }
+
+    // Otherwise (Push/Upload), ask for permission
+    if (onIncomingFileRequest != null) {
+      onIncomingFileRequest!(
+          _incomingFileName!, _remoteDeviceId ?? 'Unknown', _expectedSize);
+    } else {
+      // Auto-reject if no listener
+      rejectIncomingTransfer();
+    }
+  }
+
+  void acceptIncomingTransfer() async {
+    if (_incomingFileName == null) return;
+
+    Get.log('Accepting transfer: $_incomingFileName');
+
+    // Initialize Sink
     if (kIsWeb) {
       _webReceivedChunks.clear();
       _fileSink = true; // Flag that we are receiving
@@ -266,6 +376,22 @@ class WebRTCManager extends GetxService {
       final tempPath = '${dir.path}/incoming_$_incomingFileName';
       final file = File(tempPath);
       _fileSink = file.openWrite();
+    }
+
+    // Send Accept Signal
+    if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
+      _dataChannel!.send(RTCDataChannelMessage(jsonEncode({'type': 'accept'})));
+    }
+  }
+
+  void rejectIncomingTransfer() {
+    Get.log('Rejecting transfer');
+    _incomingFileName = null;
+    _expectedSize = 0;
+    _fileSink = null;
+
+    if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
+      _dataChannel!.send(RTCDataChannelMessage(jsonEncode({'type': 'reject'})));
     }
   }
 
@@ -302,6 +428,7 @@ class WebRTCManager extends GetxService {
   }
 
   void dispose() {
+    _authSub?.cancel();
     _peerConnection?.close();
     _signaling?.dispose();
   }

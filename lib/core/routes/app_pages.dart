@@ -1,9 +1,10 @@
 import 'package:get/get.dart';
-import '../../features/auth/screens/login_screen.dart';
-import '../../features/auth/screens/signup_screen.dart';
-import '../../features/home/screens/home_screen.dart';
-import '../../features/home/bindings/home_binding.dart';
-import 'app_routes.dart';
+import 'package:unishare_app/features/auth/screens/login_screen.dart';
+import 'package:unishare_app/features/auth/screens/signup_screen.dart';
+import 'package:unishare_app/features/home/screens/home_screen.dart';
+import 'package:unishare_app/features/home/bindings/home_binding.dart';
+import 'package:unishare_app/core/routes/app_routes.dart';
+import 'package:unishare_app/core/middleware/auth_middleware.dart';
 
 class AppPages {
   static const initial = AppRoutes.root;
@@ -21,6 +22,7 @@ class AppPages {
       name: AppRoutes.home,
       page: () => const HomeScreen(),
       binding: HomeBinding(),
+      middlewares: [AuthMiddleware()],
     ),
   ];
 }

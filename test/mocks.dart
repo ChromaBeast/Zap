@@ -427,6 +427,16 @@ class MockWebRTCManager extends _i1.Mock implements _i12.WebRTCManager {
       );
 
   @override
+  set onIncomingFileRequest(void Function(String, String, int)? value) =>
+      super.noSuchMethod(
+        Invocation.setter(
+          #onIncomingFileRequest,
+          value,
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
   _i4.Future<void> init(String? myDeviceId) => (super.noSuchMethod(
         Invocation.method(
           #init,
@@ -435,6 +445,24 @@ class MockWebRTCManager extends _i1.Mock implements _i12.WebRTCManager {
         returnValue: _i4.Future<void>.value(),
         returnValueForMissingStub: _i4.Future<void>.value(),
       ) as _i4.Future<void>);
+
+  @override
+  void acceptIncomingTransfer() => super.noSuchMethod(
+        Invocation.method(
+          #acceptIncomingTransfer,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  void rejectIncomingTransfer() => super.noSuchMethod(
+        Invocation.method(
+          #rejectIncomingTransfer,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
 
   @override
   _i4.Future<void> startConnection(String? peerId) => (super.noSuchMethod(
@@ -464,6 +492,32 @@ class MockWebRTCManager extends _i1.Mock implements _i12.WebRTCManager {
         returnValue: _i4.Future<void>.value(),
         returnValueForMissingStub: _i4.Future<void>.value(),
       ) as _i4.Future<void>);
+
+  @override
+  _i2.InternalFinalCallback<void> get onStart => (super.noSuchMethod(
+        Invocation.getter(#onStart),
+        returnValue: _FakeInternalFinalCallback_0<void>(
+          this,
+          Invocation.getter(#onStart),
+        ),
+        returnValueForMissingStub: _FakeInternalFinalCallback_0<void>(
+          this,
+          Invocation.getter(#onStart),
+        ),
+      ) as _i2.InternalFinalCallback<void>);
+
+  @override
+  _i2.InternalFinalCallback<void> get onDelete => (super.noSuchMethod(
+        Invocation.getter(#onDelete),
+        returnValue: _FakeInternalFinalCallback_0<void>(
+          this,
+          Invocation.getter(#onDelete),
+        ),
+        returnValueForMissingStub: _FakeInternalFinalCallback_0<void>(
+          this,
+          Invocation.getter(#onDelete),
+        ),
+      ) as _i2.InternalFinalCallback<void>);
 
   @override
   void dispose() => super.noSuchMethod(

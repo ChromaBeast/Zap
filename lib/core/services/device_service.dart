@@ -6,13 +6,15 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:get/get.dart';
-import '../models/device_model.dart';
+import 'package:unishare_app/core/models/device_model.dart';
+import 'package:unishare_app/core/services/webrtc_manager.dart';
 
 class DeviceService extends GetxService {
   final FirebaseDatabase _db;
   final FirebaseAuth _auth;
   final DeviceInfoPlugin _deviceInfo = DeviceInfoPlugin();
   String? _currentDeviceId;
+  String? _lastRegisteredUid;
 
   DeviceService({FirebaseDatabase? db, FirebaseAuth? auth})
       : _db = db ?? FirebaseDatabase.instance,
@@ -35,9 +37,17 @@ class DeviceService extends GetxService {
             return;
           }
         }
+        
+        // Prevent redundant registration if UID hasn't changed
+        if (_lastRegisteredUid == user.uid && _currentDeviceId != null) {
+          return;
+        }
+
+        _lastRegisteredUid = user.uid;
         _registerCurrentDevice(user.uid);
         _listenToDevices(user.uid);
       } else {
+        _lastRegisteredUid = null;
         _devicesSub?.cancel();
         _myDevices.clear();
       }
@@ -101,6 +111,13 @@ class DeviceService extends GetxService {
       'ipAddress': ipAddress,
     });
 
+    // Initialize WebRTC signaling
+    try {
+      WebRTCManager.to.init(deviceId);
+    } catch (e) {
+      Get.log('Error initializing WebRTCManager: $e');
+    }
+
     // When I disconnect, set isOnline to false
     deviceRef.onDisconnect().update({
       'isOnline': false,
@@ -148,8 +165,11 @@ class DeviceService extends GetxService {
       }
 
       final devices = data.entries.map((e) {
-        return DeviceModel.fromJson(e.key as String, e.value as Map<dynamic, dynamic>);
-      }).toList();
+            return DeviceModel.fromJson(
+                e.key as String, e.value as Map<dynamic, dynamic>);
+          })
+          .where((element) => element.id != _currentDeviceId)
+          .toList();
 
       // Sort by last seen
       devices.sort((a, b) => b.lastSeen.compareTo(a.lastSeen));

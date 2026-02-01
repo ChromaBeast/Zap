@@ -17,7 +17,9 @@ class WebFileSaver {
     anchor.download = fileName;
     anchor.click();
     
-    // Clean up
-    web.URL.revokeObjectURL(url);
+    // Clean up with a delay to ensure the browser has started the download
+    Future.delayed(const Duration(milliseconds: 500), () {
+      web.URL.revokeObjectURL(url);
+    });
   }
 }

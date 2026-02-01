@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/app_card.dart';
+import 'package:unishare_app/core/theme/app_theme.dart';
+import 'package:unishare_app/core/widgets/app_card.dart';
 
 class TransferProgressItem extends StatelessWidget {
   final Map<String, dynamic> transfer;
