@@ -1,23 +1,20 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/widgets/app_card.dart';
 import 'package:unishare_app/core/services/auth_service.dart';
-import 'package:unishare_app/core/services/device_service.dart';
 import 'package:unishare_app/features/local_share/controllers/local_share_controller.dart';
-import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
-import 'package:unishare_app/features/home/widgets/nearby_device_item.dart';
-import 'package:unishare_app/features/home/widgets/transfer_progress_item.dart';
-import 'package:unishare_app/features/home/widgets/remote_device_item.dart';
-import 'package:unishare_app/core/widgets/app_loading.dart';
+import 'package:unishare_app/features/home/widgets/current_sharing_status.dart';
+import 'package:unishare_app/features/home/widgets/active_transfers_section.dart';
+import 'package:unishare_app/features/home/widgets/nearby_downloads_section.dart';
+import 'package:unishare_app/features/home/widgets/my_devices_section.dart';
 
+/// HomeScreen with optimized Obx usage.
+/// Each section now has its own localized Obx to minimize rebuilds.
 class HomeScreen extends GetView<LocalShareController> {
   const HomeScreen({super.key});
 
-  @override
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -59,251 +56,38 @@ class HomeScreen extends GetView<LocalShareController> {
   }
 
   Widget _buildUnifiedDashboard(BuildContext context) {
-    final deviceService = Get.find<DeviceService>();
-    final remoteController = Get.find<RemoteShareController>();
-
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth > 800;
 
-        return Obx(() {
-          final activeTransfers = controller.activeTransfers;
-          final activeRemoteTransfers = remoteController.activeRemoteTransfers;
-          final nearbyDevices = controller.discoveredServices;
-          final myDevices = deviceService.myDevices;
-
-          return CustomScrollView(
+        // Pull-to-refresh wraps the entire scrollable content
+        return RefreshIndicator(
+          onRefresh: () => controller.refreshDiscovery(),
+          color: AppTheme.primaryColor,
+          child: CustomScrollView(
             slivers: [
               SliverPadding(
                 padding: const EdgeInsets.all(16),
                 sliver: SliverMainAxisGroup(
                   slivers: [
-                    // 1. Current Hosting Status
-                    if (controller.isSharing) ...[
-                      SliverToBoxAdapter(
-                        child: _buildCurrentSharingStatus(context),
-                      ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 32)),
-                    ],
+                    // 1. Current Hosting Status (has its own Obx)
+                    const CurrentSharingStatus(),
 
-                    // 2. Active Transfers Section (Merged)
-                    if (activeTransfers.isNotEmpty ||
-                        activeRemoteTransfers.isNotEmpty) ...[
-                      SliverToBoxAdapter(
-                        child: _buildSectionHeader(
-                            context, 'Active Transfers', Icons.swap_horiz),
-                      ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                    // 2. Active Transfers Section (has its own Obx)
+                    const ActiveTransfersSection(),
 
-                      // Local Transfers
-                      if (activeTransfers.isNotEmpty)
-                        SliverList(
-                          delegate: SliverChildBuilderDelegate(
-                            (context, index) {
-                              if (index.isOdd) {
-                                return const SizedBox(height: 12);
-                              }
-                              return TransferProgressItem(
-                                transfer: activeTransfers[index ~/ 2],
-                              );
-                            },
-                            childCount: math.max(0, activeTransfers.length * 2 - 1),
-                          ),
-                        ),
+                    // 3. Nearby Shares (has its own Obx)
+                    NearbyDownloadsSection(isWide: isWide),
 
-                      if (activeTransfers.isNotEmpty &&
-                          activeRemoteTransfers.isNotEmpty)
-                        const SliverToBoxAdapter(child: SizedBox(height: 12)),
-
-                      // Remote Transfers
-                      if (activeRemoteTransfers.isNotEmpty)
-                        SliverList(
-                          delegate: SliverChildBuilderDelegate(
-                            (context, index) {
-                              if (index.isOdd) {
-                                return const SizedBox(height: 12);
-                              }
-                              return TransferProgressItem(
-                                transfer: activeRemoteTransfers[index ~/ 2],
-                              );
-                            },
-                            childCount: math.max(0, activeRemoteTransfers.length * 2 - 1),
-                          ),
-                        ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 32)),
-                    ],
-
-                    // 3. Nearby Shares (Downloadable)
-                    SliverToBoxAdapter(
-                      child: _buildSectionHeader(
-                          context, 'Nearby Downloads', Icons.download_rounded),
-                    ),
-                    const SliverToBoxAdapter(child: SizedBox(height: 16)),
-
-                    if (controller.isLoading && nearbyDevices.isEmpty)
-                      const SliverToBoxAdapter(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 24),
-                          child: AppLoading(message: 'Searching for nearby files...'),
-                        ),
-                      )
-                    else if (nearbyDevices.isEmpty)
-                      SliverToBoxAdapter(
-                        child: _buildEmptyState(
-                            'No files being shared nearby.\nTap "Broadcast File" to share.',
-                            Icons.radar),
-                      )
-                    else
-                      SliverGrid(
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: isWide ? 3 : 1,
-                          crossAxisSpacing: 16,
-                          mainAxisSpacing: 16,
-                          mainAxisExtent: 80,
-                        ),
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) => NearbyDeviceItem(
-                            service: nearbyDevices[index],
-                            onDownload: () =>
-                                controller.downloadFile(nearbyDevices[index]),
-                          ),
-                          childCount: nearbyDevices.length,
-                        ),
-                      ),
-
-                    const SliverToBoxAdapter(child: SizedBox(height: 32)),
-
-                    // 4. My Devices (Direct Send)
-                    SliverToBoxAdapter(
-                      child: _buildSectionHeader(
-                          context, 'My Devices', Icons.devices_other),
-                    ),
-                    const SliverToBoxAdapter(child: SizedBox(height: 16)),
-
-                    if (deviceService.isLoading && myDevices.isEmpty)
-                      const SliverToBoxAdapter(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 24),
-                          child: AppLoading(message: 'Syncing your devices...'),
-                        ),
-                      )
-                    else if (myDevices.isEmpty)
-                      SliverToBoxAdapter(
-                        child: _buildEmptyState(
-                            'No other devices logged in.\nLog in on another device to send files directly.',
-                            Icons.devices),
-                      )
-                    else
-                      SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) {
-                            if (index.isOdd) {
-                              return const SizedBox(height: 12);
-                            }
-                            return RemoteDeviceItem(
-                              device: myDevices[index ~/ 2],
-                              onSend: () => remoteController
-                                  .sendFileToDevice(myDevices[index ~/ 2]),
-                            );
-                          },
-                          childCount: math.max(0, myDevices.length * 2 - 1),
-                        ),
-                      ),
+                    // 4. My Devices (has its own Obx)
+                    const MyDevicesSection(),
                   ],
                 ),
               ),
             ],
-          );
-        });
+          ),
+        );
       },
-    );
-  }
-
-  Widget _buildCurrentSharingStatus(BuildContext context) {
-    return AppCard(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.share, color: AppTheme.primaryColor),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Currently Sharing',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Obx(() => Text(
-                        controller.sharedFileName ?? 'Unknown file',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      )),
-                ],
-              ),
-            ),
-            IconButton(
-              onPressed: () => controller.stopSharing(),
-              icon: const Icon(Icons.stop_circle_outlined),
-              color: Colors.red,
-              tooltip: 'Stop Sharing',
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSectionHeader(
-      BuildContext context, String title, IconData icon) {
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: AppTheme.primaryColor),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildEmptyState(String message, IconData icon) {
-    return AppCard(
-      padding: const EdgeInsets.all(24),
-      child: Center(
-        child: Column(
-          children: [
-            Icon(icon,
-                size: 48, color: AppTheme.textSecondary.withValues(alpha: 0.3)),
-            const SizedBox(height: 16),
-            Text(
-              message,
-              style: TextStyle(color: AppTheme.textSecondary),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

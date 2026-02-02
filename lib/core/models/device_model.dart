@@ -8,6 +8,9 @@ class DeviceModel {
   final int? sharingPort;
   final String? sharedFileName;
 
+  /// Devices are considered stale after 60 seconds without updates
+  static const staleTTLSeconds = 60;
+
   DeviceModel({
     required this.id,
     required this.name,
@@ -18,6 +21,14 @@ class DeviceModel {
     this.sharingPort,
     this.sharedFileName,
   });
+
+  /// Returns true if device is online AND was seen within the TTL window.
+  /// This handles edge cases where devices crash without setting isOnline=false.
+  bool get isRecentlyActive {
+    if (!isOnline) return false;
+    final elapsed = DateTime.now().difference(lastSeen).inSeconds;
+    return elapsed < staleTTLSeconds;
+  }
 
   Map<String, dynamic> toJson() {
     return {

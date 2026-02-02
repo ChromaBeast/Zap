@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
@@ -40,6 +41,16 @@ class LocalShareController extends GetxController {
   final _discoveredServices = <nsd.Service>[].obs;
   final _activeTransfers = <Map<String, dynamic>>[].obs;
 
+  // Timer management for proper cleanup
+  Timer? _loadingTimer;
+  Timer? _discoveryTimeoutTimer;
+  static const _discoveryTimeoutSeconds = 30;
+
+  // Transfer list management
+  static const _maxTransfers = 10;
+  static const _completedTransferCleanupSeconds = 30;
+  final Map<String, Timer> _transferCleanupTimers = {};
+
   bool get isSharing => _isSharing.value;
   bool get isLoading => _isLoading.value;
   String? get sharedFileName => _sharedFileName.value;
@@ -72,7 +83,8 @@ class LocalShareController extends GetxController {
     allServices.addAll(_nsdServices);
 
     for (var device in _deviceService.myDevices) {
-      if (device.isOnline &&
+      // Use isRecentlyActive for TTL-based filtering (60s stale threshold)
+      if (device.isRecentlyActive &&
           (device.ipAddress != null || device.sharingPort == 0) &&
           device.sharingPort != null &&
           device.sharedFileName != null) {
@@ -107,31 +119,67 @@ class LocalShareController extends GetxController {
 
   @override
   void onClose() {
+    // Cancel all timers to prevent memory leaks
+    _loadingTimer?.cancel();
+    _discoveryTimeoutTimer?.cancel();
+    // Cancel all transfer cleanup timers
+    for (final timer in _transferCleanupTimers.values) {
+      timer.cancel();
+    }
+    _transferCleanupTimers.clear();
     stopSharing();
     stopDiscovery();
     super.onClose();
   }
 
+  /// Starts network discovery for nearby file shares.
+  /// Discovery auto-stops after [_discoveryTimeoutSeconds] to save battery.
   Future<void> startDiscovery() async {
+    // Cancel any existing timers
+    _loadingTimer?.cancel();
+    _discoveryTimeoutTimer?.cancel();
+
     try {
       _isLoading.value = true;
       await _discoveryService.startDiscovery();
-      // Discovery is ongoing, but we can stop "loading" after a short delay or first result
-      Future.delayed(const Duration(seconds: 2), () {
+
+      // Stop loading spinner after 2 seconds (but discovery continues)
+      _loadingTimer = Timer(const Duration(seconds: 2), () {
         _isLoading.value = false;
       });
+
+      // Auto-stop discovery after timeout to save battery
+      _discoveryTimeoutTimer = Timer(
+        Duration(seconds: _discoveryTimeoutSeconds),
+        () {
+          Get.log('Discovery timeout - stopping to save battery');
+          stopDiscovery();
+        },
+      );
     } catch (e) {
       _isLoading.value = false;
       Get.log('Error starting discovery: $e');
     }
   }
 
+  /// Stops network discovery and cleans up timers.
   Future<void> stopDiscovery() async {
+    _loadingTimer?.cancel();
+    _discoveryTimeoutTimer?.cancel();
+    _isLoading.value = false;
+
     try {
       await _discoveryService.stopDiscovery();
     } catch (e) {
       Get.log('Error stopping discovery: $e');
     }
+  }
+
+  /// Refreshes discovery - useful for pull-to-refresh.
+  Future<void> refreshDiscovery() async {
+    _discoveredServices.clear();
+    _nsdServices.clear();
+    await startDiscovery();
   }
 
   Future<void> stopSharing() async {
@@ -282,7 +330,7 @@ class LocalShareController extends GetxController {
       'isDownload': true,
     }.obs;
 
-    _activeTransfers.add(transfer);
+    _addTransfer(transfer);
 
     try {
       final dio = Dio();
@@ -303,6 +351,9 @@ class LocalShareController extends GetxController {
       transfer['status'] = 'Completed';
       transfer['progress'] = 1.0;
 
+      // Schedule auto-removal of completed transfer
+      _scheduleTransferCleanup(transferId);
+
       Get.snackbar(
         'Success',
         'Downloaded $fileName',
@@ -316,5 +367,33 @@ class LocalShareController extends GetxController {
         snackPosition: SnackPosition.BOTTOM,
       );
     }
+  }
+
+  /// Adds a transfer to the list, enforcing max limit.
+  void _addTransfer(Map<String, dynamic> transfer) {
+    // Remove oldest transfers if at limit
+    while (_activeTransfers.length >= _maxTransfers) {
+      final oldest = _activeTransfers.first;
+      final id = oldest['id'] as String?;
+      if (id != null) {
+        _transferCleanupTimers[id]?.cancel();
+        _transferCleanupTimers.remove(id);
+      }
+      _activeTransfers.removeAt(0);
+    }
+    _activeTransfers.add(transfer);
+  }
+
+  /// Schedules auto-removal of a completed transfer.
+  void _scheduleTransferCleanup(String transferId) {
+    _transferCleanupTimers[transferId]?.cancel();
+    _transferCleanupTimers[transferId] = Timer(
+      const Duration(seconds: _completedTransferCleanupSeconds),
+      () {
+        _activeTransfers.removeWhere((t) => t['id'] == transferId);
+        _transferCleanupTimers.remove(transferId);
+        Get.log('Auto-removed completed transfer: $transferId');
+      },
+    );
   }
 }

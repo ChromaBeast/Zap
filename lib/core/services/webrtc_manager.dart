@@ -11,6 +11,7 @@ import 'webrtc_signaling_service.dart';
 import '../utils/web_file_saver.dart'
     if (dart.library.js_interop) '../utils/web_file_saver_web.dart'
     if (dart.library.io) '../utils/web_file_saver_io.dart';
+import '../utils/compression_utils.dart';
 
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/auth_service.dart';
@@ -73,6 +74,7 @@ class WebRTCManager extends GetxService {
   int _receivedBytes = 0;
   int _expectedSize = 0;
   String? _incomingFileName;
+  bool _isCompressed = false; // Track if incoming file is compressed
   final List<int> _webReceivedChunks = [];
   
   // Buffering for race conditions
@@ -148,15 +150,18 @@ class WebRTCManager extends GetxService {
   Future<void> init(String myDeviceId) async {
     _myDeviceId = myDeviceId;
     _isInitiator = false; // Reset
-    _signaling?.listen(myDeviceId);
 
+    // IMPORTANT: Set up callbacks BEFORE listen() to avoid race condition
+    // where signals arrive before handlers are ready
     _signaling?.onOffer = (data) async {
+      Get.log('WebRTC: Received offer from ${data['senderDeviceId']}');
       _remoteDeviceId = data['senderDeviceId'];
       final offer = RTCSessionDescription(data['sdp'], data['sdpType']);
       await _handleOffer(offer);
     };
 
     _signaling?.onAnswer = (data) async {
+      Get.log('WebRTC: Received answer');
       final answer = RTCSessionDescription(data['sdp'], data['sdpType']);
       await _handleAnswer(answer);
     };
@@ -169,6 +174,10 @@ class WebRTCManager extends GetxService {
       );
       await _handleRemoteCandidate(candidate);
     };
+
+    // Now start listening (after callbacks are ready)
+    _signaling?.listen(myDeviceId);
+    Get.log('WebRTC: Listening for signals on device $myDeviceId');
   }
 
   Future<void> startConnection(String targetDeviceId) async {
@@ -304,14 +313,19 @@ class WebRTCManager extends GetxService {
       throw Exception('Data channel not open. Wait for connection.');
     }
 
-    // 1. Send Metadata
+    // Check if file should be compressed
+    final shouldCompress = CompressionUtils.shouldCompress(name) && size > 1024;
+
+    // 1. Send Metadata (include compression flag)
     _dataChannel!.send(RTCDataChannelMessage(jsonEncode({
       'type': 'metadata',
       'name': name,
       'size': size,
+      'compressed': shouldCompress,
     })));
 
-    Get.log('Metadata sent, waiting for acceptance...');
+    Get.log(
+        'Metadata sent (compressed: $shouldCompress), waiting for acceptance...');
 
     // 2. Wait for Acceptance
     _transferAcceptanceCompleter = Completer<bool>();
@@ -330,17 +344,22 @@ class WebRTCManager extends GetxService {
 
     Get.log('Transfer accepted, starting stream...');
 
-    // 3. Stream Content in Chunks
+    // 3. Stream Content in Chunks (with optional compression)
     int sent = 0;
     const chunkSize = 16384; // 16KB
 
     await for (final chunk in stream) {
+      // Compress chunk if enabled
+      final processedChunk = shouldCompress
+          ? CompressionUtils.compress(chunk)
+          : Uint8List.fromList(chunk);
+      
       int offset = 0;
-      while (offset < chunk.length) {
-        final end = (offset + chunkSize < chunk.length)
+      while (offset < processedChunk.length) {
+        final end = (offset + chunkSize < processedChunk.length)
             ? offset + chunkSize
-            : chunk.length;
-        final subChunk = chunk.sublist(offset, end);
+            : processedChunk.length;
+        final subChunk = processedChunk.sublist(offset, end);
 
         // Flow control: wait if buffer is full
         while (_dataChannel!.bufferedAmount! > chunkSize * 20) {
@@ -410,7 +429,10 @@ class WebRTCManager extends GetxService {
   Future<void> _handleIncomingMetadata(Map<String, dynamic> data) async {
     _incomingFileName = data['name'];
     _expectedSize = data['size'];
+    _isCompressed = data['compressed'] ?? false;
     _receivedBytes = 0;
+
+    Get.log('Incoming file: $_incomingFileName (compressed: $_isCompressed)');
 
     // If we initiated the connection (Pull/Download), auto-accept
     if (_isInitiator) {
@@ -483,7 +505,11 @@ class WebRTCManager extends GetxService {
 
   Future<void> _finalizeFile() async {
     if (kIsWeb) {
-      WebFileSaver.saveFile(_webReceivedChunks, _incomingFileName ?? 'file');
+      // Decompress if needed
+      final finalData = _isCompressed
+          ? CompressionUtils.decompress(_webReceivedChunks)
+          : _webReceivedChunks;
+      WebFileSaver.saveFile(finalData, _incomingFileName ?? 'file');
       _webReceivedChunks.clear();
       onFileReceived?.call('Browser Downloads');
     } else {
@@ -492,10 +518,25 @@ class WebRTCManager extends GetxService {
       await sink?.close();
       
       final dir = await getApplicationDocumentsDirectory();
-      final path = '${dir.path}/incoming_$_incomingFileName';
-      onFileReceived?.call(path);
+      final tempPath = '${dir.path}/incoming_$_incomingFileName';
+
+      // Decompress file if needed
+      if (_isCompressed) {
+        final compressedFile = File(tempPath);
+        final compressedBytes = await compressedFile.readAsBytes();
+        final decompressedBytes = CompressionUtils.decompress(compressedBytes);
+        final finalPath = '${dir.path}/$_incomingFileName';
+        await File(finalPath).writeAsBytes(decompressedBytes);
+        await compressedFile.delete(); // Clean up temp file
+        onFileReceived?.call(finalPath);
+      } else {
+        final finalPath = '${dir.path}/$_incomingFileName';
+        await File(tempPath).rename(finalPath);
+        onFileReceived?.call(finalPath);
+      }
     }
     _fileSink = null;
+    _isCompressed = false;
   }
 
   void dispose() {

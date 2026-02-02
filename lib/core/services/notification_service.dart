@@ -19,6 +19,9 @@ class NotificationService extends GetxService {
   final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
 
+  /// Cached token to prevent redundant database writes
+  String? _cachedToken;
+
   static NotificationService get to => Get.find<NotificationService>();
 
   Future<NotificationService> init() async {
@@ -94,7 +97,7 @@ class NotificationService extends GetxService {
       _syncTokenToDatabase(newToken);
     });
 
-    // 8. Initial Token Sync
+    // 8. Initial Token Sync (only if changed)
     final currentToken = await getToken();
     if (currentToken != null) {
       _syncTokenToDatabase(currentToken);
@@ -103,9 +106,20 @@ class NotificationService extends GetxService {
     return this;
   }
 
+  /// Syncs FCM token to database only if it has changed.
+  /// This reduces unnecessary Firebase writes on every app launch.
   void _syncTokenToDatabase(String token) {
+    // Skip if token hasn't changed
+    if (_cachedToken == token) {
+      Get.log('FCM: Token unchanged, skipping sync');
+      return;
+    }
+
+    _cachedToken = token;
+
     if (Get.isRegistered<DeviceService>()) {
       Get.find<DeviceService>().updateFcmToken(token);
+      Get.log('FCM: Token synced to database');
     }
   }
 

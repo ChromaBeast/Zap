@@ -130,5 +130,9 @@ void main() {
 
     // Since we have many items, some should be off-screen initially, but scrolling brings them into view.
     // Or we just verify no crash.
+
+    // Clean up pending timers by stopping discovery
+    await localController.stopDiscovery();
+    await tester.pumpAndSettle();
   });
 }

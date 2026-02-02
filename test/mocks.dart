@@ -216,6 +216,14 @@ class MockDeviceService extends _i1.Mock implements _i6.DeviceService {
       ) as String?);
 
   @override
+  bool get isLoading => (super.noSuchMethod(
+        Invocation.getter(#isLoading),
+        returnValue: false,
+        returnValueForMissingStub: false,
+      ) as bool);
+
+
+  @override
   _i4.Future<void> updateSharingStatus(int? port, String? fileName) =>
       (super.noSuchMethod(
         Invocation.method(
