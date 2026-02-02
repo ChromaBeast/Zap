@@ -19,14 +19,14 @@ class LocalTransferServer {
       });
     });
 
-    app.get('/download', (Request request) {
+    app.get('/download', (Request request) async {
       final file = File(filePath);
-      if (!file.existsSync()) {
+      if (!await file.exists()) {
         return Response.notFound('File not found');
       }
 
       final stream = file.openRead();
-      final length = file.lengthSync();
+      final length = await file.length();
 
       return Response.ok(
         stream,
