@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -64,124 +65,156 @@ class HomeScreen extends GetView<LocalShareController> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth > 800;
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Obx(() {
-            final activeTransfers = controller.activeTransfers;
-            final activeRemoteTransfers =
-                remoteController.activeRemoteTransfers;
-            final nearbyDevices = controller.discoveredServices;
-            final myDevices = deviceService.myDevices;
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 1. Current Hosting Status
-                if (controller.isSharing) ...[
-                  _buildCurrentSharingStatus(context),
-                  const SizedBox(height: 32),
-                ],
+        return Obx(() {
+          final activeTransfers = controller.activeTransfers;
+          final activeRemoteTransfers = remoteController.activeRemoteTransfers;
+          final nearbyDevices = controller.discoveredServices;
+          final myDevices = deviceService.myDevices;
 
-                // 2. Active Transfers Section (Merged)
-                if (activeTransfers.isNotEmpty ||
-                    activeRemoteTransfers.isNotEmpty) ...[
-                  _buildSectionHeader(
-                      context, 'Active Transfers', Icons.swap_horiz),
-                  const SizedBox(height: 16),
-
-                  // Local Transfers
-                  if (activeTransfers.isNotEmpty)
-                    ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: activeTransfers.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) => TransferProgressItem(
-                        transfer: activeTransfers[index],
+          return CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.all(16),
+                sliver: SliverMainAxisGroup(
+                  slivers: [
+                    // 1. Current Hosting Status
+                    if (controller.isSharing) ...[
+                      SliverToBoxAdapter(
+                        child: _buildCurrentSharingStatus(context),
                       ),
-                    ),
+                      const SliverToBoxAdapter(child: SizedBox(height: 32)),
+                    ],
 
-                  if (activeTransfers.isNotEmpty &&
-                      activeRemoteTransfers.isNotEmpty)
-                    const SizedBox(height: 12),
-
-                  // Remote Transfers
-                  if (activeRemoteTransfers.isNotEmpty)
-                    ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: activeRemoteTransfers.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) => TransferProgressItem(
-                        transfer: activeRemoteTransfers[index],
+                    // 2. Active Transfers Section (Merged)
+                    if (activeTransfers.isNotEmpty ||
+                        activeRemoteTransfers.isNotEmpty) ...[
+                      SliverToBoxAdapter(
+                        child: _buildSectionHeader(
+                            context, 'Active Transfers', Icons.swap_horiz),
                       ),
-                    ),
-                  const SizedBox(height: 32),
-                ],
+                      const SliverToBoxAdapter(child: SizedBox(height: 16)),
 
-                // 3. Nearby Shares (Downloadable)
-                _buildSectionHeader(
-                    context, 'Nearby Downloads', Icons.download_rounded),
-                const SizedBox(height: 16),
-                if (controller.isLoading && nearbyDevices.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 24),
-                    child: AppLoading(message: 'Searching for nearby files...'),
-                  )
-                else if (nearbyDevices.isEmpty)
-                  _buildEmptyState(
-                      'No files being shared nearby.\nTap "Broadcast File" to share.',
-                      Icons.radar)
-                else
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: isWide ? 3 : 1,
-                      crossAxisSpacing: 16,
-                      mainAxisSpacing: 16,
-                      mainAxisExtent: 80,
-                    ),
-                    itemCount: nearbyDevices.length,
-                    itemBuilder: (context, index) => NearbyDeviceItem(
-                      service: nearbyDevices[index],
-                      onDownload: () =>
-                          controller.downloadFile(nearbyDevices[index]),
-                    ),
-                  ),
+                      // Local Transfers
+                      if (activeTransfers.isNotEmpty)
+                        SliverList(
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                              if (index.isOdd) {
+                                return const SizedBox(height: 12);
+                              }
+                              return TransferProgressItem(
+                                transfer: activeTransfers[index ~/ 2],
+                              );
+                            },
+                            childCount: math.max(0, activeTransfers.length * 2 - 1),
+                          ),
+                        ),
 
-                const SizedBox(height: 32),
+                      if (activeTransfers.isNotEmpty &&
+                          activeRemoteTransfers.isNotEmpty)
+                        const SliverToBoxAdapter(child: SizedBox(height: 12)),
 
-                // 4. My Devices (Direct Send)
-                _buildSectionHeader(
-                    context, 'My Devices', Icons.devices_other),
-                const SizedBox(height: 16),
-                
-                if (deviceService.isLoading && myDevices.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 24),
-                    child: AppLoading(message: 'Syncing your devices...'),
-                  )
-                else if (myDevices.isEmpty)
-                  _buildEmptyState(
-                      'No other devices logged in.\nLog in on another device to send files directly.',
-                      Icons.devices)
-                else
-                  ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: myDevices.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) => RemoteDeviceItem(
-                      device: myDevices[index],
-                      onSend: () =>
-                          remoteController.sendFileToDevice(myDevices[index]),
+                      // Remote Transfers
+                      if (activeRemoteTransfers.isNotEmpty)
+                        SliverList(
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                              if (index.isOdd) {
+                                return const SizedBox(height: 12);
+                              }
+                              return TransferProgressItem(
+                                transfer: activeRemoteTransfers[index ~/ 2],
+                              );
+                            },
+                            childCount: math.max(0, activeRemoteTransfers.length * 2 - 1),
+                          ),
+                        ),
+                      const SliverToBoxAdapter(child: SizedBox(height: 32)),
+                    ],
+
+                    // 3. Nearby Shares (Downloadable)
+                    SliverToBoxAdapter(
+                      child: _buildSectionHeader(
+                          context, 'Nearby Downloads', Icons.download_rounded),
                     ),
-                  ),
-              ],
-            );
-          }),
-        );
+                    const SliverToBoxAdapter(child: SizedBox(height: 16)),
+
+                    if (controller.isLoading && nearbyDevices.isEmpty)
+                      const SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 24),
+                          child: AppLoading(message: 'Searching for nearby files...'),
+                        ),
+                      )
+                    else if (nearbyDevices.isEmpty)
+                      SliverToBoxAdapter(
+                        child: _buildEmptyState(
+                            'No files being shared nearby.\nTap "Broadcast File" to share.',
+                            Icons.radar),
+                      )
+                    else
+                      SliverGrid(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: isWide ? 3 : 1,
+                          crossAxisSpacing: 16,
+                          mainAxisSpacing: 16,
+                          mainAxisExtent: 80,
+                        ),
+                        delegate: SliverChildBuilderDelegate(
+                          (context, index) => NearbyDeviceItem(
+                            service: nearbyDevices[index],
+                            onDownload: () =>
+                                controller.downloadFile(nearbyDevices[index]),
+                          ),
+                          childCount: nearbyDevices.length,
+                        ),
+                      ),
+
+                    const SliverToBoxAdapter(child: SizedBox(height: 32)),
+
+                    // 4. My Devices (Direct Send)
+                    SliverToBoxAdapter(
+                      child: _buildSectionHeader(
+                          context, 'My Devices', Icons.devices_other),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 16)),
+
+                    if (deviceService.isLoading && myDevices.isEmpty)
+                      const SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 24),
+                          child: AppLoading(message: 'Syncing your devices...'),
+                        ),
+                      )
+                    else if (myDevices.isEmpty)
+                      SliverToBoxAdapter(
+                        child: _buildEmptyState(
+                            'No other devices logged in.\nLog in on another device to send files directly.',
+                            Icons.devices),
+                      )
+                    else
+                      SliverList(
+                        delegate: SliverChildBuilderDelegate(
+                          (context, index) {
+                            if (index.isOdd) {
+                              return const SizedBox(height: 12);
+                            }
+                            return RemoteDeviceItem(
+                              device: myDevices[index ~/ 2],
+                              onSend: () => remoteController
+                                  .sendFileToDevice(myDevices[index ~/ 2]),
+                            );
+                          },
+                          childCount: math.max(0, myDevices.length * 2 - 1),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        });
       },
     );
   }
