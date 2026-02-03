@@ -27,15 +27,21 @@ void main() async {
   // Enable Firebase Realtime Database persistence (mobile only)
   // This caches data locally for offline support and reduces reads
   if (!kIsWeb) {
-    FirebaseDatabase.instance.setPersistenceEnabled(true);
+    try {
+      FirebaseDatabase.instance.setPersistenceEnabled(true);
+    } catch (e) {
+      Get.log('Firebase Persistence error (safe to ignore on hot restart): $e');
+    }
   }
   
   // Initialize global services early
   Get.put(AuthService(), permanent: true);
-  final notificationService = Get.put(NotificationService(), permanent: true);
-  await notificationService.init();
-  Get.put(DeviceService(), permanent: true);
   Get.put(WebRTCManager(), permanent: true);
+  Get.put(DeviceService(), permanent: true);
+  Get.put(NotificationService(), permanent: true).init().catchError((e) {
+    Get.log('NotificationService init error: $e');
+    return Get.find<NotificationService>();
+  });
   
   runApp(const UniShareApp());
 }

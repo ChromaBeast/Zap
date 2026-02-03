@@ -35,13 +35,6 @@ class DeviceService extends GetxService {
     super.onInit();
     _auth.authStateChanges().listen((user) {
       if (user != null) {
-        // Safe check for desktop where Firebase DB might be unsupported
-        if (!kIsWeb) {
-          if (Platform.isWindows || Platform.isLinux) {
-            return;
-          }
-        }
-        
         // Prevent redundant registration if UID hasn't changed
         if (_lastRegisteredUid == user.uid && _currentDeviceId != null) {
           return;
@@ -88,6 +81,10 @@ class DeviceService extends GetxService {
       deviceId = macInfo.systemGUID ?? 'macos-unknown';
       deviceName = macInfo.computerName;
       os = 'macos';
+    } else if (Platform.isLinux) {
+      deviceId = 'linux-unknown';
+      deviceName = 'Linux Device';
+      os = 'linux';
     }
 
     String? ipAddress;
@@ -101,7 +98,6 @@ class DeviceService extends GetxService {
     }
 
     // Sanitize deviceId for Firebase path (no slashes, dots, etc)
-    // Replace all non-alphanumeric characters (except underscores and hyphens) with underscores to be safe
     deviceId = deviceId.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
     _currentDeviceId = deviceId;
 
@@ -153,10 +149,6 @@ class DeviceService extends GetxService {
     final user = _auth.currentUser;
     if (user == null || _currentDeviceId == null) return;
 
-    if (!kIsWeb) {
-      if (Platform.isWindows || Platform.isLinux) return;
-    }
-
     await _db.ref('users/${user.uid}/devices/$_currentDeviceId').update({
       'sharingPort': port,
       'sharedFileName': fileName,
@@ -166,10 +158,6 @@ class DeviceService extends GetxService {
   Future<void> clearSharingStatus() async {
     final user = _auth.currentUser;
     if (user == null || _currentDeviceId == null) return;
-
-    if (!kIsWeb) {
-      if (Platform.isWindows || Platform.isLinux) return;
-    }
 
     await _db.ref('users/${user.uid}/devices/$_currentDeviceId').update({
       'sharingPort': null,
@@ -182,7 +170,10 @@ class DeviceService extends GetxService {
   void _listenToDevices(String uid) {
     _devicesSub?.cancel();
     _isLoading.value = true;
-    _devicesSub = _db.ref('users/$uid/devices').onValue.listen((event) {
+    final devicesRef = _db.ref('users/$uid/devices');
+    devicesRef.keepSynced(true);
+
+    _devicesSub = devicesRef.onValue.listen((event) {
       _isLoading.value = false;
       final data = event.snapshot.value as Map<dynamic, dynamic>?;
       if (data == null) {

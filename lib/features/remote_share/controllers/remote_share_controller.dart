@@ -95,6 +95,19 @@ class RemoteShareController extends GetxController {
               _webRTCManager.acceptIncomingTransfer();
               Get.back();
               Get.snackbar('Transfer Started', 'Downloading $fileName...');
+
+              // Add to active transfers so progress is shown
+              final transferId =
+                  DateTime.now().millisecondsSinceEpoch.toString();
+              final transfer = {
+                'id': transferId,
+                'fileName': fileName,
+                // We assume 'Connecting...' or 'Downloading...' until onProgress updates it
+                'status': 'Downloading...',
+                'progress': 0.0,
+                'isDownload': true,
+              };
+              _addTransfer(transfer);
             },
             child: const Text('Accept'),
           ),
@@ -228,7 +241,6 @@ class RemoteShareController extends GetxController {
       timer.cancel();
     }
     _transferCleanupTimers.clear();
-    _webRTCManager.dispose();
     super.onClose();
   }
 }

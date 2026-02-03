@@ -4,19 +4,15 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _i4;
-import 'dart:typed_data' as _i10;
 
 import 'package:file_picker/file_picker.dart' as _i15;
 import 'package:firebase_auth/firebase_auth.dart' as _i5;
 import 'package:get/get.dart' as _i2;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:nsd/nsd.dart' as _i9;
 import 'package:unishare_app/core/models/device_model.dart' as _i7;
 import 'package:unishare_app/core/services/auth_service.dart' as _i3;
 import 'package:unishare_app/core/services/device_service.dart' as _i6;
 import 'package:unishare_app/core/services/file_picker_service.dart' as _i14;
-import 'package:unishare_app/core/services/local_discovery_service.dart' as _i8;
-import 'package:unishare_app/core/services/local_transfer_server.dart' as _i11;
 import 'package:unishare_app/core/services/webrtc_manager.dart' as _i12;
 
 // ignore_for_file: type=lint
@@ -324,93 +320,6 @@ class MockDeviceService extends _i1.Mock implements _i6.DeviceService {
       );
 }
 
-/// A class which mocks [LocalDiscoveryService].
-///
-/// See the documentation for Mockito's code generation for more information.
-class MockLocalDiscoveryService extends _i1.Mock
-    implements _i8.LocalDiscoveryService {
-  @override
-  _i4.Stream<List<_i9.Service>> get servicesStream => (super.noSuchMethod(
-        Invocation.getter(#servicesStream),
-        returnValue: _i4.Stream<List<_i9.Service>>.empty(),
-        returnValueForMissingStub: _i4.Stream<List<_i9.Service>>.empty(),
-      ) as _i4.Stream<List<_i9.Service>>);
-
-  @override
-  _i4.Future<void> startDiscovery() => (super.noSuchMethod(
-        Invocation.method(
-          #startDiscovery,
-          [],
-        ),
-        returnValue: _i4.Future<void>.value(),
-        returnValueForMissingStub: _i4.Future<void>.value(),
-      ) as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> stopDiscovery() => (super.noSuchMethod(
-        Invocation.method(
-          #stopDiscovery,
-          [],
-        ),
-        returnValue: _i4.Future<void>.value(),
-        returnValueForMissingStub: _i4.Future<void>.value(),
-      ) as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> registerService(
-    int? port, {
-    String? name,
-    Map<String, _i10.Uint8List>? txt,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #registerService,
-          [port],
-          {
-            #name: name,
-            #txt: txt,
-          },
-        ),
-        returnValue: _i4.Future<void>.value(),
-        returnValueForMissingStub: _i4.Future<void>.value(),
-      ) as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> unregisterService() => (super.noSuchMethod(
-        Invocation.method(
-          #unregisterService,
-          [],
-        ),
-        returnValue: _i4.Future<void>.value(),
-        returnValueForMissingStub: _i4.Future<void>.value(),
-      ) as _i4.Future<void>);
-}
-
-/// A class which mocks [LocalTransferServer].
-///
-/// See the documentation for Mockito's code generation for more information.
-class MockLocalTransferServer extends _i1.Mock
-    implements _i11.LocalTransferServer {
-  @override
-  _i4.Future<int> startServer(String? filePath) => (super.noSuchMethod(
-        Invocation.method(
-          #startServer,
-          [filePath],
-        ),
-        returnValue: _i4.Future<int>.value(0),
-        returnValueForMissingStub: _i4.Future<int>.value(0),
-      ) as _i4.Future<int>);
-
-  @override
-  _i4.Future<void> stopServer() => (super.noSuchMethod(
-        Invocation.method(
-          #stopServer,
-          [],
-        ),
-        returnValue: _i4.Future<void>.value(),
-        returnValueForMissingStub: _i4.Future<void>.value(),
-      ) as _i4.Future<void>);
-}
 
 /// A class which mocks [WebRTCManager].
 ///
