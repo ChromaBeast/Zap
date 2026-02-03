@@ -185,6 +185,7 @@ class WebRTCManager extends GetxService {
     _isInitiator = true; // We started this connection
 
     await _peerConnection?.close();
+    _peerConnection = null;
     _peerConnection = await createPeerConnection(_config);
     
     _peerConnection!.onConnectionState = (state) {
@@ -228,6 +229,7 @@ class WebRTCManager extends GetxService {
 
   Future<void> _handleOffer(RTCSessionDescription offer) async {
     await _peerConnection?.close();
+    _peerConnection = null;
     _peerConnection = await createPeerConnection(_config);
 
     _peerConnection!.onConnectionState = (state) {
@@ -257,7 +259,7 @@ class WebRTCManager extends GetxService {
     };
 
     await _peerConnection!.setRemoteDescription(offer);
-    _flushCandidateQueue(); // Flush candidates AFTER remote description is set
+    await _flushCandidateQueue(); // Flush candidates AFTER remote description is set
     final answer = await _peerConnection!.createAnswer();
     await _peerConnection!.setLocalDescription(answer);
 
@@ -271,7 +273,7 @@ class WebRTCManager extends GetxService {
 
   Future<void> _handleAnswer(RTCSessionDescription answer) async {
     await _peerConnection!.setRemoteDescription(answer);
-    _flushCandidateQueue(); // Important: Flush candidates after answer is set
+    await _flushCandidateQueue(); // Important: Flush candidates after answer is set
   }
 
   Future<void> _handleRemoteCandidate(RTCIceCandidate candidate) async {
@@ -281,27 +283,32 @@ class WebRTCManager extends GetxService {
       return;
     }
     
-    // Check if remote description is set before adding candidate
-    final remoteDesc = await _peerConnection!.getRemoteDescription();
-    if (remoteDesc == null) {
-      Get.log('WebRTC: Remote description not set, queueing candidate');
-      _queuedCandidates.add(candidate);
-      return;
-    }
-
     try {
+      // Check if remote description is set before adding candidate
+      final remoteDesc = await _peerConnection!.getRemoteDescription();
+      if (remoteDesc == null) {
+        Get.log('WebRTC: Remote description not set, queueing candidate');
+        _queuedCandidates.add(candidate);
+        return;
+      }
+
       await _peerConnection!.addCandidate(candidate);
       Get.log('WebRTC: Candidate added successfully');
     } catch (e) {
-      Get.log('WebRTC: Error adding candidate: $e');
+      Get.log('WebRTC: Error checking desc or adding candidate: $e');
+      _queuedCandidates.add(candidate); // Fallback queue
     }
   }
 
-  void _flushCandidateQueue() {
+  Future<void> _flushCandidateQueue() async {
     if (_queuedCandidates.isNotEmpty && _peerConnection != null) {
       Get.log('Flushing ${_queuedCandidates.length} queued candidates');
       for (var candidate in _queuedCandidates) {
-        _peerConnection!.addCandidate(candidate);
+        try {
+          await _peerConnection!.addCandidate(candidate);
+        } catch (e) {
+          Get.log('WebRTC: Error flushing candidate: $e');
+        }
       }
       _queuedCandidates.clear();
     }
