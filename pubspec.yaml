@@ -14,10 +14,7 @@ dependencies:
   
   # Core
   path_provider: ^2.1.5
-  # Local Path
-  nsd: ^4.1.0
-  shelf: ^1.4.2
-  shelf_router: ^1.1.4
+  # Local Path (Removed)
   dio: ^5.9.1
 
   # Remote Path
