@@ -382,29 +382,37 @@ class MockWebRTCManager extends _i1.Mock implements _i12.WebRTCManager {
       );
 
   @override
-  _i4.Future<void> startConnection(String? peerId) => (super.noSuchMethod(
+  _i4.Future<void> startConnection(
+    String? targetDeviceId, {
+    String? targetUserId,
+  }) =>
+      (super.noSuchMethod(
         Invocation.method(
           #startConnection,
-          [peerId],
+          [targetDeviceId],
+          {#targetUserId: targetUserId},
         ),
         returnValue: _i4.Future<void>.value(),
         returnValueForMissingStub: _i4.Future<void>.value(),
       ) as _i4.Future<void>);
 
   @override
-  _i4.Future<void> sendData(
-    _i4.Stream<List<int>>? stream,
-    String? name,
-    int? size,
-  ) =>
+  _i4.Future<void> sendData({
+    required String? name,
+    required int? size,
+    required _i4.Stream<List<int>> Function(int)? createStream,
+    String? transferId,
+  }) =>
       (super.noSuchMethod(
         Invocation.method(
           #sendData,
-          [
-            stream,
-            name,
-            size,
-          ],
+          [],
+          {
+            #name: name,
+            #size: size,
+            #createStream: createStream,
+            #transferId: transferId,
+          },
         ),
         returnValue: _i4.Future<void>.value(),
         returnValueForMissingStub: _i4.Future<void>.value(),

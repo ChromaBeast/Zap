@@ -45,5 +45,15 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	
+	<!-- Permissions -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>UniShare needs access to photos to share them.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>UniShare needs camera access to scan QR codes.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>UniShare needs local network access to discover devices.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>UniShare needs microphone access for WebRTC connections.</string>
 </dict>
 </plist>

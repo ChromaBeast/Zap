@@ -18,17 +18,12 @@ class HomeScreen extends GetView<RemoteShareController> {
     return Scaffold(
       appBar: _buildAppBar(context),
       body: _buildUnifiedDashboard(context),
-      // Local sharing broadcast removed for now
-      /* 
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => controller.startSharingFile(),
+        onPressed: () => Get.toNamed(AppRoutes.showQr),
         backgroundColor: AppTheme.primaryColor,
-        icon: const Icon(Icons.send_rounded, color: Colors.white),
-        label:
-            const Text('Broadcast File', style: TextStyle(color: Colors.white)),
-        tooltip: 'Host a file for others to download',
+        icon: const Icon(Icons.qr_code, color: Colors.white),
+        label: const Text('My QR Code', style: TextStyle(color: Colors.white)),
       ),
-      */
     );
   }
 
@@ -44,6 +39,16 @@ class HomeScreen extends GetView<RemoteShareController> {
             ),
       ),
       actions: [
+        IconButton(
+          icon: const Icon(Icons.qr_code_scanner),
+          tooltip: 'Scan QR',
+          onPressed: () => Get.toNamed(AppRoutes.scanQr),
+        ),
+        IconButton(
+          icon: const Icon(Icons.history),
+          tooltip: 'History',
+          onPressed: () => Get.toNamed(AppRoutes.history),
+        ),
         IconButton(
           icon: const Icon(Icons.logout),
           color: AppTheme.textSecondary,

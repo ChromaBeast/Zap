@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:get/get.dart';
 
 class AuthService extends GetxService {
@@ -56,10 +57,24 @@ class AuthService extends GetxService {
         email: email,
         password: password,
       );
+      
+      // Save to directory for lookup
+      if (credential.user != null) {
+        await Get.find<FirebaseDatabase>()
+            .ref('user_directory/${credential.user!.uid}')
+            .set({
+          'email': email,
+          'uid': credential.user!.uid,
+        });
+      }
       return credential.user;
     } catch (e) {
       rethrow;
     }
+  }
+
+  Future<void> sendPasswordResetEmail(String email) async {
+    await _auth.sendPasswordResetEmail(email: email);
   }
 
   Future<void> updateDisplayName(String name) async {
