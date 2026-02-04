@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:unishare_app/features/history/controllers/history_controller.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
+import 'package:unishare_app/core/widgets/empty_state_widget.dart';
 
 class HistoryScreen extends GetView<HistoryController> {
   const HistoryScreen({super.key});
@@ -25,8 +26,11 @@ class HistoryScreen extends GetView<HistoryController> {
       ),
       body: Obx(() {
         if (controller.history.isEmpty) {
-          return const Center(
-            child: Text('No transfer history yet.'),
+          return const EmptyStateWidget(
+            icon: Icons.history,
+            title: 'No History Yet',
+            message:
+                'Your file transfer history will appear here once you start sharing.',
           );
         }
         return ListView.separated(
