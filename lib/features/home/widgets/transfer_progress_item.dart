@@ -61,6 +61,21 @@ class TransferProgressItem extends StatelessWidget {
               color: AppTheme.primaryColor,
               borderRadius: BorderRadius.circular(4),
             ),
+            const SizedBox(height: 8),
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Icon(Icons.lock_outline, size: 12, color: Colors.green),
+                SizedBox(width: 4),
+                Text(
+                  'End-to-End Encrypted',
+                  style: TextStyle(
+                      fontSize: 10,
+                      color: Colors.green,
+                      fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
           ],
         ),
       );
