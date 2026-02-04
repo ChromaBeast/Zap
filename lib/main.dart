@@ -14,7 +14,10 @@ import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/features/auth/screens/login_screen.dart';
 import 'package:unishare_app/features/home/screens/home_screen.dart';
 import 'package:unishare_app/core/services/notification_service.dart';
+import 'package:unishare_app/core/services/permission_service.dart';
+import 'package:unishare_app/core/services/history_service.dart';
 import 'package:unishare_app/core/widgets/app_loading.dart';
+// import 'package:unishare_app/core/services/background_service.dart';
 import 'package:unishare_app/firebase_options.dart';
 
 void main() async {
@@ -29,15 +32,21 @@ void main() async {
   if (!kIsWeb) {
     try {
       FirebaseDatabase.instance.setPersistenceEnabled(true);
+      // await BackgroundServiceHelper.initialize(); // Temporarily disabled
     } catch (e) {
-      Get.log('Firebase Persistence error (safe to ignore on hot restart): $e');
+      Get.log('Firebase Persistence/Background Service error: $e');
     }
   }
+  
   
   // Initialize global services early
   Get.put(AuthService(), permanent: true);
   Get.put(WebRTCManager(), permanent: true);
   Get.put(DeviceService(), permanent: true);
+  Get.put(PermissionService(), permanent: true);
+  // Async init for database
+  await Get.putAsync(() => HistoryService().init(), permanent: true);
+  
   Get.put(NotificationService(), permanent: true).init().catchError((e) {
     Get.log('NotificationService init error: $e');
     return Get.find<NotificationService>();

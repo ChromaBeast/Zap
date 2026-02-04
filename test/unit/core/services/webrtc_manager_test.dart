@@ -24,7 +24,12 @@ void main() {
 
     test('sendData should throw error if data channel is null', () async {
       final stream = const Stream<List<int>>.empty();
-      expect(() => manager.sendData(stream, 'test.txt', 100),
+      expect(
+          () => manager.sendData(
+                name: 'test.txt',
+                size: 100,
+                createStream: (offset) => stream,
+              ),
           throwsA(isA<Exception>()));
     });
 

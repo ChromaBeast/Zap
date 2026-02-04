@@ -4,20 +4,25 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get/get.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:cloud_functions/cloud_functions.dart';
-import 'dart:io' show File;
+import 'dart:io' show File, Platform;
 import 'package:unishare_app/core/services/auth_service.dart';
 import 'package:unishare_app/core/services/webrtc_manager.dart';
 import 'package:unishare_app/core/services/device_service.dart';
 import 'package:unishare_app/core/models/device_model.dart';
+// import 'package:unishare_app/core/services/background_service.dart';
+import 'package:unishare_app/core/services/transfer_request_service.dart';
 
 class RemoteShareController extends GetxController {
   final AuthService _authService;
   final DeviceService _deviceService;
+  final TransferRequestService _requestService;
   RemoteShareController({
     AuthService? authService,
     DeviceService? deviceService,
+    TransferRequestService? requestService,
   })  : _authService = authService ?? Get.find<AuthService>(),
-        _deviceService = deviceService ?? Get.find<DeviceService>();
+        _deviceService = deviceService ?? Get.find<DeviceService>(),
+        _requestService = requestService ?? Get.find<TransferRequestService>();
 
   WebRTCManager get _webRTCManager => WebRTCManager.to;
 
@@ -34,10 +39,186 @@ class RemoteShareController extends GetxController {
   static const _nudgeDebounceSeconds = 30;
   final Map<String, DateTime> _lastNudgeTimes = {};
 
+
   @override
   void onInit() {
     super.onInit();
     _initWebRTC();
+    
+    // Manage background service based on active transfers
+    // Temporarily disabled
+    /*
+    ever(_activeRemoteTransfers, (transfers) {
+      if (!kIsWeb) {
+        if (transfers.isNotEmpty) {
+          BackgroundServiceHelper.start();
+        } else {
+          BackgroundServiceHelper.stop();
+        }
+      }
+    });
+    */
+
+    // Listen for incoming transfer requests from other users
+    ever(_requestService.incomingRequests,
+        (List<Map<String, dynamic>> requests) {
+      if (requests.isEmpty) return;
+      // Handle the latest pending request that hasn't been handled yet
+      final pending =
+          requests.firstWhereOrNull((r) => r['status'] == 'pending');
+      if (pending != null) {
+        _showRequestDialog(pending);
+      } else {
+        // If all pending requests are gone (accepted/rejected by other device), close dialog if open
+        if (Get.isDialogOpen ?? false) {
+          // We might need a tag to know if it's OUR dialog, but for now simple check
+          // Better: check if we are showing a request dialog
+          Get.back();
+        }
+      }
+    });
+  }
+
+  void _showRequestDialog(Map<String, dynamic> request) {
+    if (Get.isDialogOpen ?? false) return;
+
+    Get.defaultDialog(
+      title: 'Receive File?',
+      content: Column(
+        children: [
+          Text('${request['senderName']} wants to send you a file.'),
+          const SizedBox(height: 10),
+          Text('File: ${request['fileName']}'),
+          Text(
+              'Size: ${(request['fileSize'] / 1024 / 1024).toStringAsFixed(1)} MB'),
+        ],
+      ),
+      textConfirm: 'Accept',
+      textCancel: 'Reject',
+      onConfirm: () {
+        Get.back(); // Close dialog first
+        _acceptRequest(request);
+      },
+      onCancel: () {
+        _requestService.rejectRequest(request['id']);
+      },
+      barrierDismissible: false,
+    );
+  }
+
+  Future<void> _acceptRequest(Map<String, dynamic> request) async {
+    final deviceId = _deviceService.currentDeviceId;
+    if (deviceId == null) return;
+
+    await _requestService.acceptRequest(request['id'], deviceId);
+    Get.snackbar('Accepted', 'Waiting for connection...');
+    // WebRTC connection will be initiated by Sender connecting to us.
+    // We just wait.
+  }
+
+  Future<void> initiateTransferByEmail(PlatformFile file, String email) async {
+    try {
+      Get.dialog(const Center(child: CircularProgressIndicator()),
+          barrierDismissible: false);
+
+      final user = await _requestService.searchUserByEmail(email);
+      Get.back(); // Close loading
+
+      if (user == null) {
+        Get.snackbar('Error', 'User with email $email not found');
+        return;
+      }
+
+      await initiateUserTransfer(file, user['uid']!);
+    } catch (e) {
+      if (Get.isDialogOpen ?? false) Get.back();
+      Get.snackbar('Error', 'Failed to resolve user: $e');
+    }
+  }
+
+  Future<void> initiateUserTransfer(PlatformFile file, String targetUid) async {
+    try {
+      final requestId = await _requestService.sendRequest(
+        recipientUid: targetUid,
+        fileName: file.name,
+        fileSize: file.size,
+      );
+
+      Get.dialog(
+        const Center(child: CircularProgressIndicator()),
+        barrierDismissible: false,
+      );
+
+      // Listen for response
+      final streamSub =
+          _requestService.watchRequest(targetUid, requestId).listen((event) {
+        final data = event.snapshot.value as Map?;
+        if (data == null) return;
+
+        final status = data['status'];
+        if (status == 'accepted') {
+          final targetDeviceId = data['acceptedDeviceId'];
+          Get.back(); // Close loading
+          // Start Transfer
+          _startTransferToUserDevice(file, targetUid, targetDeviceId);
+        } else if (status == 'rejected') {
+          Get.back();
+          Get.snackbar('Rejected', 'User rejected the transfer');
+        }
+      });
+
+      // Cleanup listener after 60s or managed elsewhere
+      Future.delayed(const Duration(seconds: 60), () {
+        streamSub.cancel();
+      });
+    } catch (e) {
+      Get.back();
+      Get.snackbar('Error', 'Failed to send request: $e');
+    }
+  }
+
+  Future<void> _startTransferToUserDevice(
+      PlatformFile file, String targetUid, String targetDeviceId) async {
+    // 1. Connection
+    await _webRTCManager.startConnection(targetDeviceId,
+        targetUserId: targetUid);
+
+    // 2. Track Transfer
+    final transferId = DateTime.now().millisecondsSinceEpoch.toString();
+    final transfer = {
+      'id': transferId,
+      'fileName': file.name,
+      'status': 'Connecting...',
+      'progress': 0.0,
+      'isDownload': false,
+    };
+    _addTransfer(transfer);
+
+    // 3. Wait for WebRTC
+    try {
+      await _webRTCManager.waitUntilConnected();
+
+      _activeRemoteTransfers.last['status'] = 'Sending...';
+      _activeRemoteTransfers.refresh();
+
+      // 4. Send Data
+      await _webRTCManager.sendData(
+        transferId: transferId,
+        name: file.name,
+        size: file.size,
+        createStream: (offset) {
+          if (kIsWeb) {
+            return file.readStream ?? Stream.value(file.bytes!.toList());
+          } else {
+            return File(file.path!).openRead(offset);
+          }
+        },
+      );
+    } catch (e) {
+      _activeRemoteTransfers.last['status'] = 'Failed: $e';
+      _activeRemoteTransfers.refresh();
+      Get.log('User transfer failed: $e');
+    }
   }
 
   void _initWebRTC() {
@@ -128,24 +309,102 @@ class RemoteShareController extends GetxController {
       // 1. Pick File
       final result = await FilePicker.platform.pickFiles(
         withReadStream: kIsWeb,
+        allowMultiple: true, 
       );
       if (result == null) return;
 
-      final fileName = result.files.single.name;
-      final size = result.files.single.size;
-
-      Stream<List<int>> stream;
-      if (kIsWeb) {
-        stream = result.files.single.readStream!;
-      } else {
-        stream = File(result.files.single.path!).openRead();
+      for (final file in result.files) {
+        await _initiateTransfer(file, device);
       }
+    } catch (e) {
+      Get.snackbar('Error', 'Remote transfer failed: $e',
+          snackPosition: SnackPosition.BOTTOM);
+      if (_activeRemoteTransfers.isNotEmpty) {
+        _activeRemoteTransfers.last['status'] = 'Failed';
+        _activeRemoteTransfers.refresh();
+      }
+    }
+  }
 
+  /// Handles incoming files from Share Intent (ShareService).
+  void onFilesShared(List<dynamic> files) {
+    if (files.isEmpty) return;
+
+    // Show Device Selection Dialog for ALL files
+    // Ideally we batch them, but for now we'll send sequentially after selection
+
+    // Just show dialog once, then iterate
+    final count = files.length;
+    final firstName = files.first.path.split(Platform.pathSeparator).last;
+    final title = count > 1 ? '$count files' : firstName;
+
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Share File'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Sharing: $title'),
+            const SizedBox(height: 16),
+            const Text('Select a device to send to:'),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 200,
+              width: double.maxFinite,
+              child: Obx(() {
+                final devices = _deviceService.myDevices;
+                if (devices.isEmpty) {
+                  return const Center(child: Text('No devices found'));
+                }
+                return ListView.builder(
+                  itemCount: devices.length,
+                  itemBuilder: (context, index) {
+                    final device = devices[index];
+                    return ListTile(
+                      leading: Icon(Icons.devices, color: Colors.blue),
+                      title: Text(device.name),
+                      subtitle: Text(device.isOnline ? 'Online' : 'Offline'),
+                      onTap: () async {
+                        Get.back(); // Close dialog
+                        
+                        for (final file in files) {
+                          final path = file.path;
+                          final name = path.split(Platform.pathSeparator).last;
+                          final fileFile = File(path);
+                          final size = await fileFile.length();
+                          final platformFile = PlatformFile(
+                            name: name,
+                            size: size,
+                            path: path,
+                          );
+                          await _initiateTransfer(platformFile, device);
+                        }
+                      },
+                    );
+                  },
+                );
+              }),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _initiateTransfer(PlatformFile file, DeviceModel device) async {
+      
       // 2. Add to active transfers (with limit enforcement)
       final transferId = DateTime.now().millisecondsSinceEpoch.toString();
       final transfer = {
         'id': transferId,
-        'fileName': fileName,
+      'fileName': file.name,
         'status': 'Connecting...',
         'progress': 0.0,
         'isDownload': false,
@@ -153,7 +412,7 @@ class RemoteShareController extends GetxController {
       _addTransfer(transfer);
 
       // 3. Social Nudge (with debounce)
-      await _sendSocialNudge(device.id, fileName);
+    await _sendSocialNudge(device.id, file.name);
 
       // 4. Start WebRTC Connection
       _activeRemoteTransfers.last['status'] = 'Connecting...';
@@ -168,16 +427,18 @@ class RemoteShareController extends GetxController {
       _activeRemoteTransfers.refresh();
 
       // 5. Send Data
-      await _webRTCManager.sendData(stream, fileName, size);
-      
-    } catch (e) {
-      Get.snackbar('Error', 'Remote transfer failed: $e',
-          snackPosition: SnackPosition.BOTTOM);
-      if (_activeRemoteTransfers.isNotEmpty) {
-        _activeRemoteTransfers.last['status'] = 'Failed';
-        _activeRemoteTransfers.refresh();
-      }
-    }
+    await _webRTCManager.sendData(
+      transferId: transferId,
+      name: file.name,
+      size: file.size,
+      createStream: (offset) {
+        if (kIsWeb) {
+          return file.readStream ?? Stream.value(file.bytes!.toList());
+        } else {
+          return File(file.path!).openRead(offset);
+        }
+      },
+    );
   }
 
   /// Sends Social Nudge with debounce (max 1 per device per 30 seconds).
