@@ -80,10 +80,12 @@ jobs:
         working-directory: android
         
     - name: Create API Key
-      run: echo "${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON }}" > android/fastlane/api-key.json
+      run: printf '%s' "${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON }}" > android/fastlane/api-key.json
       
-    - name: Verify Key Creation
-      run: ls -l android/fastlane/api-key.json
+    - name: Verify Key Creation and Validate JSON
+      run: |
+        ls -l android/fastlane/api-key.json
+        cat android/fastlane/api-key.json | jq . > /dev/null && echo "✓ JSON is valid" || echo "✗ JSON is invalid"
       
     - name: Decode Keystore
       run: |
