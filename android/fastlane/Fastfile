@@ -16,8 +16,8 @@ platform :android do
       track: 'internal',
       release_status: 'draft',
       aab: aab_path,
-      # Using a standardized key name, or rely on Appfile/ENV
-      json_key: "./api-key.json", 
+      # Use absolute path for the service account key
+      json_key: File.join(__dir__, "api-key.json"), 
       skip_upload_metadata: true,
       skip_upload_images: true,
       skip_upload_screenshots: true
