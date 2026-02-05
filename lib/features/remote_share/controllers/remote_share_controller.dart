@@ -16,15 +16,17 @@ class RemoteShareController extends GetxController {
   final AuthService _authService;
   final DeviceService _deviceService;
   final TransferRequestService _requestService;
+  final WebRTCManager _webRTCManager;
+
   RemoteShareController({
     AuthService? authService,
     DeviceService? deviceService,
     TransferRequestService? requestService,
+    WebRTCManager? webRTCManager,
   })  : _authService = authService ?? Get.find<AuthService>(),
         _deviceService = deviceService ?? Get.find<DeviceService>(),
-        _requestService = requestService ?? Get.find<TransferRequestService>();
-
-  WebRTCManager get _webRTCManager => WebRTCManager.to;
+        _requestService = requestService ?? Get.find<TransferRequestService>(),
+        _webRTCManager = webRTCManager ?? WebRTCManager.to;
 
   final _activeRemoteTransfers = <Map<String, dynamic>>[].obs;
   List<Map<String, dynamic>> get activeRemoteTransfers =>

@@ -13,7 +13,7 @@ void main() {
 
   setUp(() {
     mockSignaling = MockWebRTCSignalingService();
-    manager = WebRTCManager(mockSignaling);
+    manager = WebRTCManager(signaling: mockSignaling);
   });
 
   group('WebRTCManager', () {
