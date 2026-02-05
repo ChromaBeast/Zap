@@ -17,7 +17,7 @@ platform :android do
       release_status: 'draft',
       aab: aab_path,
       # Use absolute path for the service account key
-      json_key: File.join(__dir__, "api-key.json"), 
+      json_key: File.expand_path("api-key.json", __dir__), 
       skip_upload_metadata: true,
       skip_upload_images: true,
       skip_upload_screenshots: true

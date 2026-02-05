@@ -5,10 +5,16 @@ import 'package:unishare_app/core/database/database.dart';
 class HistoryService extends GetxService {
   late AppDatabase _db;
 
-  Future<HistoryService> init() async {
-    _db = AppDatabase();
+  HistoryService({AppDatabase? db}) {
+    if (db != null) _db = db;
+  }
+
+  Future<HistoryService> init([AppDatabase? db]) async {
+    _db = db ?? AppDatabase();
     // Register database with GetX so other services can access it
-    Get.put<AppDatabase>(_db, permanent: true);
+    if (!Get.isRegistered<AppDatabase>()) {
+      Get.put<AppDatabase>(_db, permanent: true);
+    }
     return this;
   }
 

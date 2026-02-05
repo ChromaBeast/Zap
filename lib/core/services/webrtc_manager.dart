@@ -22,19 +22,20 @@ import 'package:get/get.dart';
 import 'package:unishare_app/core/services/auth_service.dart';
 
 class WebRTCManager extends GetxService {
-
+  final AuthService? _auth;
   WebRTCSignalingService? _signaling;
   RTCPeerConnection? _peerConnection;
   RTCDataChannel? _dataChannel;
   
   static WebRTCManager get to => Get.find<WebRTCManager>();
 
-  WebRTCManager([WebRTCSignalingService? signaling]) : _signaling = signaling;
+  WebRTCManager({AuthService? auth, WebRTCSignalingService? signaling}) 
+      : _auth = auth, _signaling = signaling;
 
   @override
   void onInit() {
     super.onInit();
-    final auth = Get.find<AuthService>();
+    final auth = _auth ?? Get.find<AuthService>();
     
     // Listen for auth state changes to initialize signaling
     _authSub = auth.userChanges.listen((user) {
@@ -181,7 +182,8 @@ class WebRTCManager extends GetxService {
   Future<void> startConnection(String targetDeviceId,
       {String? targetUserId}) async {
     _remoteDeviceId = targetDeviceId;
-    _remoteUserId = targetUserId ?? Get.find<AuthService>().currentUser?.uid;
+    final auth = _auth ?? Get.find<AuthService>();
+    _remoteUserId = targetUserId ?? auth.currentUser?.uid;
     _isInitiator = true; // We started this connection
 
     _peerConnection = null;

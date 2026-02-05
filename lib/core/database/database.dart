@@ -21,7 +21,7 @@ class TransferHistoryTable extends Table {
 @DriftDatabase(
     tables: [TransferHistoryTable, FriendsTable, FriendRequestsTable])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(impl.openConnection());
+  AppDatabase([QueryExecutor? e]) : super(e ?? impl.openConnection());
 
   @override
   int get schemaVersion => 2;
