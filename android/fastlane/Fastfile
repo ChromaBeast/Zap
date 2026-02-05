@@ -1,0 +1,21 @@
+default_platform(:android)
+
+platform :android do
+  desc "Deploy to the internal track on Google Play"
+  lane :internal do
+    # Build the AAB
+    # Navigate to project root (../../) from android/fastlane/
+    sh "cd ../.. && flutter clean && flutter build appbundle --release"
+
+    upload_to_play_store(
+      track: 'internal',
+      release_status: 'draft',
+      aab: "../../build/app/outputs/bundle/release/app-release.aab",
+      # Using a standardized key name, or rely on Appfile/ENV
+      json_key: "./api-key.json", 
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+end

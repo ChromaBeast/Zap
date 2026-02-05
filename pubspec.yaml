@@ -20,6 +20,7 @@ dependencies:
   # Remote Path
   firebase_core: ^4.4.0
   firebase_database: ^12.1.2
+  cloud_firestore: ^6.1.2
   cloud_functions: ^6.0.6
   flutter_webrtc: ^1.3.0
   firebase_auth: ^6.1.4
@@ -44,6 +45,7 @@ dependencies:
   sqlite3_flutter_libs: ^0.5.41
   drift_dev: ^2.31.0
   build_runner: ^2.10.5
+  firebase_app_check: ^0.4.1+4
   # flutter_background_service: ^5.1.0  # Temporarily disabled - consider workmanager or flutter_foreground_task
 
 dev_dependencies:

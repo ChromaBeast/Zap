@@ -1,6 +1,8 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:flutter/foundation.dart'
+    show kIsWeb, kDebugMode, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:get/get.dart';
@@ -23,18 +25,46 @@ import 'package:unishare_app/firebase_options.dart';
 void main() async {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
+  // Initialize Firebase
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
   
   // Enable Firebase Realtime Database persistence (mobile only)
-  // This caches data locally for offline support and reduces reads
-  if (!kIsWeb) {
+  // IMPORTANT: Must be called BEFORE any other RTDB usage
+  if (!kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS)) {
     try {
       FirebaseDatabase.instance.setPersistenceEnabled(true);
-      // await BackgroundServiceHelper.initialize(); // Temporarily disabled
     } catch (e) {
-      Get.log('Firebase Persistence/Background Service error: $e');
+      // Ignore on hot restart - Firebase already initialized
+      Get.log('Firebase Persistence error (safe to ignore on hot restart): $e');
+    }
+  }
+
+  // Register Firebase Database instance AFTER persistence is enabled
+  Get.put<FirebaseDatabase>(FirebaseDatabase.instance, permanent: true);
+
+  // Firebase App Check (Run only on supported platforms)
+  if (!kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.macOS)) {
+    try {
+      await FirebaseAppCheck.instance.activate(
+        // You can also use a specific key for web
+        // webRecaptchaSiteKey: 'recaptcha-v3-site-key',
+        // Default provider for Android is Play Integrity
+        androidProvider:
+            kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
+        // Default provider for iOS is DeviceCheck or AppAttest
+        appleProvider:
+            kDebugMode ? AppleProvider.debug : AppleProvider.appAttest,
+      );
+      Get.log('Firebase App Check Activated');
+    } catch (e) {
+      Get.log('Firebase App Check Error: $e');
     }
   }
   

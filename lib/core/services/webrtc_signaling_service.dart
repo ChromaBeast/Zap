@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:get/get.dart';
 
 typedef SignalingCallback = void Function(Map<String, dynamic> data);
 
 class WebRTCSignalingService {
-  final FirebaseDatabase _db = FirebaseDatabase.instance;
+  final FirebaseDatabase _db;
   final String _userId;
   StreamSubscription? _subscription;
 
@@ -12,7 +13,8 @@ class WebRTCSignalingService {
   SignalingCallback? onAnswer;
   SignalingCallback? onIceCandidate;
 
-  WebRTCSignalingService(this._userId);
+  WebRTCSignalingService(this._userId, {FirebaseDatabase? db})
+      : _db = db ?? Get.find<FirebaseDatabase>();
 
   void listen(String deviceId) {
     _subscription?.cancel();

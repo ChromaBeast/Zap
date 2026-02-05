@@ -7,6 +7,8 @@ class HistoryService extends GetxService {
 
   Future<HistoryService> init() async {
     _db = AppDatabase();
+    // Register database with GetX so other services can access it
+    Get.put<AppDatabase>(_db, permanent: true);
     return this;
   }
 

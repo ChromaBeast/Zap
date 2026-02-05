@@ -6,4 +6,8 @@ abstract class AppRoutes {
   static const history = '/history';
   static const scanQr = '/scan-qr';
   static const showQr = '/show-qr';
+  static const fileSelection = '/file-selection';
+  static const profile = '/profile';
+  static const friends = '/friends';
+  static const addFriend = '/add-friend';
 }

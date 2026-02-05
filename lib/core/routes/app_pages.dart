@@ -8,6 +8,11 @@ import 'package:unishare_app/core/middleware/auth_middleware.dart';
 import 'package:unishare_app/features/history/screens/history_screen.dart';
 import 'package:unishare_app/features/qr_share/screens/scan_screen.dart';
 import 'package:unishare_app/features/qr_share/screens/show_qr_screen.dart';
+import 'package:unishare_app/features/transfer/screens/file_selection_screen.dart';
+import 'package:unishare_app/features/profile/screens/profile_screen.dart';
+import 'package:unishare_app/features/friends/screens/friends_screen.dart';
+import 'package:unishare_app/features/friends/screens/add_friend_screen.dart';
+import 'package:unishare_app/features/friends/bindings/friends_binding.dart';
 
 class AppPages {
   static const initial = AppRoutes.root;
@@ -40,6 +45,28 @@ class AppPages {
     GetPage(
       name: AppRoutes.showQr,
       page: () => const ShowQrScreen(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: AppRoutes.fileSelection,
+      page: () => const FileSelectionScreen(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: AppRoutes.profile,
+      page: () => const ProfileScreen(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: AppRoutes.friends,
+      page: () => const FriendsScreen(),
+      binding: FriendsBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: AppRoutes.addFriend,
+      page: () => const AddFriendScreen(),
+      binding: FriendsBinding(),
       middlewares: [AuthMiddleware()],
     ),
   ];
