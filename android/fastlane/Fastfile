@@ -3,14 +3,19 @@ default_platform(:android)
 platform :android do
   desc "Deploy to the internal track on Google Play"
   lane :internal do
+    # Get the absolute path to the project root
+    project_root = File.expand_path('../..', __dir__)
+    
     # Build the AAB
-    # Navigate to project root (../../) from android/fastlane/
-    sh "cd ../.. && flutter clean && flutter build appbundle --release"
+    sh "cd #{project_root} && flutter clean && flutter build appbundle --release"
 
+    # Use absolute path for the AAB file
+    aab_path = File.join(project_root, 'build', 'app', 'outputs', 'bundle', 'release', 'app-release.aab')
+    
     upload_to_play_store(
       track: 'internal',
       release_status: 'draft',
-      aab: "../../build/app/outputs/bundle/release/app-release.aab",
+      aab: aab_path,
       # Using a standardized key name, or rely on Appfile/ENV
       json_key: "./api-key.json", 
       skip_upload_metadata: true,
