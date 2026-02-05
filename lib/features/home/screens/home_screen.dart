@@ -3,10 +3,12 @@ import 'package:get/get.dart';
 
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/services/auth_service.dart';
+
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
 import 'package:unishare_app/features/home/widgets/active_transfers_section.dart';
 import 'package:unishare_app/features/home/widgets/my_devices_section.dart';
+import 'package:unishare_app/features/home/widgets/home_header.dart';
+import 'package:unishare_app/features/home/widgets/action_buttons_section.dart';
 
 /// HomeScreen with optimized Obx usage.
 /// Each section now has its own localized Obx to minimize rebuilds.
@@ -16,74 +18,72 @@ class HomeScreen extends GetView<RemoteShareController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: _buildAppBar(context),
-      body: _buildUnifiedDashboard(context),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Get.toNamed(AppRoutes.showQr),
-        backgroundColor: AppTheme.primaryColor,
-        icon: const Icon(Icons.qr_code, color: Colors.white),
-        label: const Text('My QR Code', style: TextStyle(color: Colors.white)),
-      ),
-    );
-  }
-
-  PreferredSizeWidget _buildAppBar(BuildContext context) {
-    return AppBar(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      title: Text(
-        'UniShare',
-        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: AppTheme.primaryColor,
-            ),
-      ),
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.qr_code_scanner),
-          tooltip: 'Scan QR',
-          onPressed: () => Get.toNamed(AppRoutes.scanQr),
-        ),
-        IconButton(
-          icon: const Icon(Icons.history),
-          tooltip: 'History',
-          onPressed: () => Get.toNamed(AppRoutes.history),
-        ),
-        IconButton(
-          icon: const Icon(Icons.logout),
-          color: AppTheme.textSecondary,
-          onPressed: () {
-            Get.find<AuthService>().signOut();
-            Get.offAllNamed(AppRoutes.login);
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildUnifiedDashboard(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-
-        // Simply return a CustomScrollView with sections
-        return CustomScrollView(
+      backgroundColor: AppTheme.surfaceColor,
+      body: SafeArea(
+        child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
+            const SliverToBoxAdapter(child: HomeHeader()),
+            const SliverToBoxAdapter(child: ActionButtonsSection()),
+            
             SliverPadding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(20),
               sliver: SliverMainAxisGroup(
                 slivers: [
-                  // 1. Active Transfers Section
                   const ActiveTransfersSection(),
-
-                  // 2. My Devices Section
+                  const SliverToBoxAdapter(child: SizedBox(height: 24)),
                   const MyDevicesSection(),
                 ],
               ),
             ),
+            const SliverToBoxAdapter(
+                child: SizedBox(height: 80)), // Bottom padding
           ],
-        );
-      },
+        ),
+      ),
+      bottomNavigationBar: _buildBottomNav(context),
+    );
+  }
+
+  Widget _buildBottomNav(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 20,
+            offset: const Offset(0, -5),
+          ),
+        ],
+      ),
+      child: NavigationBar(
+        height: 70,
+        elevation: 0,
+        backgroundColor: AppTheme.surfaceColor,
+        indicatorColor: AppTheme.primaryColor.withValues(alpha: 0.1),
+        selectedIndex: 0,
+        onDestinationSelected: (index) {
+          if (index == 1) {
+            Get.toNamed(AppRoutes.friends);
+          } else if (index == 2) {
+            Get.toNamed(AppRoutes.history);
+          }
+        },
+        destinations: const [
+          NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home, color: AppTheme.primaryColor),
+              label: 'Home'),
+          NavigationDestination(
+              icon: Icon(Icons.people_outline),
+              selectedIcon: Icon(Icons.people, color: AppTheme.primaryColor),
+              label: 'Friends'),
+          NavigationDestination(
+              icon: Icon(Icons.history_outlined),
+              selectedIcon: Icon(Icons.history, color: AppTheme.primaryColor),
+              label: 'History'),
+        ],
+      ),
     );
   }
 }

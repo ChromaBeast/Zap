@@ -1,11 +1,14 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_database/firebase_database.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 
 class AuthService extends GetxService {
   final FirebaseAuth _auth;
+  final FirebaseFirestore _firestore;
 
-  AuthService({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance;
+  AuthService({FirebaseAuth? auth, FirebaseFirestore? firestore})
+      : _auth = auth ?? FirebaseAuth.instance,
+        _firestore = firestore ?? FirebaseFirestore.instance;
 
   final _user = Rxn<User>();
   final _isReady = false.obs;
@@ -22,6 +25,13 @@ class AuthService extends GetxService {
     _auth.authStateChanges().first.then((_) {
       _isReady.value = true;
     });
+
+    // Sync user to Firestore whenever auth state changes to logged in
+    ever(_user, (User? u) {
+      if (u != null) {
+        _createOrUpdateUserDocument(u);
+      }
+    });
   }
 
   Stream<User?> get userChanges => _auth.authStateChanges();
@@ -30,6 +40,10 @@ class AuthService extends GetxService {
   Future<User?> signInAnonymously() async {
     try {
       final userCredential = await _auth.signInAnonymously();
+      // Sync anonymous user too (though they won't have email)
+      if (userCredential.user != null) {
+        await _createOrUpdateUserDocument(userCredential.user!);
+      }
       return userCredential.user;
     } catch (e) {
       Get.log('Sign in failed: $e');
@@ -44,6 +58,11 @@ class AuthService extends GetxService {
         email: email,
         password: password,
       );
+      
+      // Sync user to Firestore on explicit sign in
+      if (credential.user != null) {
+        await _createOrUpdateUserDocument(credential.user!);
+      }
       return credential.user;
     } catch (e) {
       rethrow;
@@ -58,19 +77,27 @@ class AuthService extends GetxService {
         password: password,
       );
       
-      // Save to directory for lookup
+      // Create user document in Firestore
       if (credential.user != null) {
-        await Get.find<FirebaseDatabase>()
-            .ref('user_directory/${credential.user!.uid}')
-            .set({
-          'email': email,
-          'uid': credential.user!.uid,
-        });
+        await _createOrUpdateUserDocument(credential.user!);
       }
       return credential.user;
     } catch (e) {
       rethrow;
     }
+  }
+
+  /// Create or update user document in Firestore user directory
+  Future<void> _createOrUpdateUserDocument(User user) async {
+    await _firestore.collection('users').doc(user.uid).set({
+      'uid': user.uid,
+      'email': user.email,
+      'searchableEmail': user.email?.toLowerCase(),
+      'displayName': user.displayName ?? '',
+      'photoURL': user.photoURL,
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
   }
 
   Future<void> sendPasswordResetEmail(String email) async {
@@ -81,6 +108,8 @@ class AuthService extends GetxService {
     final user = _auth.currentUser;
     if (user != null) {
       await user.updateDisplayName(name);
+      // Sync to Firestore
+      await _createOrUpdateUserDocument(user);
     }
   }
 

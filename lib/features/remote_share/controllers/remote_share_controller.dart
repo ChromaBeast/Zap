@@ -30,6 +30,10 @@ class RemoteShareController extends GetxController {
   List<Map<String, dynamic>> get activeRemoteTransfers =>
       _activeRemoteTransfers;
 
+  // New: Selected files for the "Select Files" screen
+  final selectedFiles = <PlatformFile>[].obs;
+
+
   // Transfer list management
   static const _maxTransfers = 10;
   static const _completedTransferCleanupSeconds = 30;
@@ -325,6 +329,90 @@ class RemoteShareController extends GetxController {
       }
     }
   }
+
+  Future<void> pickFiles({FileType type = FileType.any}) async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: type,
+        withReadStream: kIsWeb,
+        allowMultiple: true,
+      );
+      if (result != null) {
+        selectedFiles.addAll(result.files);
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to pick files: $e');
+    }
+  }
+
+  void removeSelectedFile(PlatformFile file) {
+    selectedFiles.remove(file);
+  }
+
+  void showDeviceSelectionDialog() {
+    if (selectedFiles.isEmpty) {
+      Get.snackbar('No files', 'Please select files to share first');
+      return;
+    }
+
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Select Device'),
+        content: SizedBox(
+          height: 300,
+          width: double.maxFinite,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Expanded(
+                child: Obx(() {
+                  final devices = _deviceService.myDevices;
+                  if (devices.isEmpty) {
+                    return const Center(child: Text('No devices found'));
+                  }
+                  return ListView.builder(
+                    itemCount: devices.length,
+                    itemBuilder: (context, index) {
+                      final device = devices[index];
+                      return ListTile(
+                        leading: const Icon(Icons.devices, color: Colors.blue),
+                        title: Text(device.name),
+                        subtitle: Text(device.isOnline ? 'Online' : 'Offline'),
+                        onTap: () {
+                          Get.back();
+                          sendSelectedFilesToDevice(device);
+                        },
+                      );
+                    },
+                  );
+                }),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> sendSelectedFilesToDevice(DeviceModel device) async {
+    for (final file in selectedFiles) {
+      await _initiateTransfer(file, device);
+    }
+    // Optional: clear selection after sending?
+    // selectedFiles.clear();
+    // Maybe ask user or just clear. Let's clear for now or navigate back.
+    Get.snackbar(
+        'Success', 'Sending ${selectedFiles.length} files to ${device.name}');
+    selectedFiles.clear();
+    Get.back(); // Go back to Home if we were on File Selection screen?
+  }
+
 
   /// Handles incoming files from Share Intent (ShareService).
   void onFilesShared(List<dynamic> files) {

@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:get/get.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
@@ -25,20 +26,28 @@ class NotificationService extends GetxService {
   static NotificationService get to => Get.find<NotificationService>();
 
   Future<NotificationService> init() async {
-    // 1. Request Permission
-    NotificationSettings settings = await _fcm.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
-
-    if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-      Get.log('User granted permission');
+    // 1. Request Permission (Skip on Windows/Linux as FCM/Permission handler might not support or be needed the same way)
+    if (!kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.windows ||
+            defaultTargetPlatform == TargetPlatform.linux)) {
+      Get.log('Skipping Notification Permission request on Desktop');
     } else {
-      Get.log('User declined or has not accepted permission');
+      NotificationSettings settings = await _fcm.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+
+      if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+        Get.log('User granted permission');
+      } else {
+        Get.log('User declined or has not accepted permission');
+      }
     }
 
-    if (!kIsWeb) {
+    if (!kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS)) {
       // 2. Local Notifications Setup (Mobile only)
       const AndroidInitializationSettings initializationSettingsAndroid =
           AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -63,44 +72,61 @@ class NotificationService extends GetxService {
       );
     }
 
-    // 3. Listen to Foreground Messages
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      Get.log('Got a message whilst in the foreground!');
-      Get.log('Message data: ${message.data}');
+    // 3. Listen to Foreground Messages (Skip on Desktop if plugin throws)
+    if (kIsWeb ||
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS ||
+            defaultTargetPlatform == TargetPlatform.macOS)) {
+      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+        Get.log('Got a message whilst in the foreground!');
+        Get.log('Message data: ${message.data}');
 
-      if (!kIsWeb && message.notification != null) {
-        // On mobile, FCM foreground messages don't show heads-up by default
-        _showLocalNotification(message);
+        if (!kIsWeb && message.notification != null) {
+          // On mobile, FCM foreground messages don't show heads-up by default
+          _showLocalNotification(message);
+        }
+
+        _handleMessageData(message.data);
+      });
+
+      // 4. Background Handler
+      try {
+        FirebaseMessaging.onBackgroundMessage(
+            _firebaseMessagingBackgroundHandler);
+      } catch (e) {
+        Get.log(
+            'Background message handler not supported on this platform: $e');
       }
 
-      _handleMessageData(message.data);
-    });
+      // 5. Handle App Opened from Notification
+      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+        Get.log('App opened from notification!');
+        _handleMessageData(message.data);
+      });
 
-    // 4. Background Handler
-    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      // 6. Handle Initial Message (if app was terminated)
+      try {
+        RemoteMessage? initialMessage = await _fcm.getInitialMessage();
+        if (initialMessage != null) {
+          _handleMessageData(initialMessage.data);
+        }
+      } catch (e) {
+        Get.log('getInitialMessage error: $e');
+      }
 
-    // 5. Handle App Opened from Notification
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      Get.log('App opened from notification!');
-      _handleMessageData(message.data);
-    });
+      // 7. Listen to Token Refresh
+      _fcm.onTokenRefresh.listen((newToken) {
+        Get.log('FCM: Token refreshed');
+        _syncTokenToDatabase(newToken);
+      });
 
-    // 6. Handle Initial Message (if app was terminated)
-    RemoteMessage? initialMessage = await _fcm.getInitialMessage();
-    if (initialMessage != null) {
-      _handleMessageData(initialMessage.data);
-    }
-
-    // 7. Listen to Token Refresh
-    _fcm.onTokenRefresh.listen((newToken) {
-      Get.log('FCM: Token refreshed');
-      _syncTokenToDatabase(newToken);
-    });
-
-    // 8. Initial Token Sync (only if changed)
-    final currentToken = await getToken();
-    if (currentToken != null) {
-      _syncTokenToDatabase(currentToken);
+      // 8. Initial Token Sync (only if changed)
+      final currentToken = await getToken();
+      if (currentToken != null) {
+        _syncTokenToDatabase(currentToken);
+      }
+    } else {
+      Get.log('Skipping FCM listeners on Desktop (Windows/Linux)');
     }
 
     return this;
@@ -189,6 +215,13 @@ class NotificationService extends GetxService {
         Get.log('Web getToken failed: $e');
         return null;
       }
+    }
+    if (!kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.windows ||
+            defaultTargetPlatform == TargetPlatform.linux ||
+            defaultTargetPlatform == TargetPlatform.macOS)) {
+      Get.log('Skipping getToken on Desktop');
+      return null;
     }
     return await _fcm.getToken();
   }
