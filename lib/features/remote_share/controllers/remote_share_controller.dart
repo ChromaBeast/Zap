@@ -246,8 +246,29 @@ class RemoteShareController extends GetxController {
     };
 
     _webRTCManager.onFileReceived = (path) {
-      Get.snackbar('File Received', 'Saved to: $path',
-          snackPosition: SnackPosition.BOTTOM);
+      Get.dialog(
+        AlertDialog(
+          title: const Text('File Received'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('File saved successfully to:'),
+              const SizedBox(height: 8),
+              SelectableText(path,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 16),
+              const Text('Check your Downloads/UniShare folder.'),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Get.back(),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
     };
 
     _webRTCManager.onIncomingFileRequest = (fileName, deviceId, size) {

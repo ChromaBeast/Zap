@@ -145,6 +145,18 @@ class DeviceService extends GetxService {
     Get.log('FCM token updated in database');
   }
 
+  /// Clears the FCM token from the current device's database entry.
+  /// Call this when user logs out to stop receiving notifications.
+  Future<void> clearFcmToken() async {
+    final user = _auth.currentUser;
+    if (user == null || _currentDeviceId == null) return;
+
+    await _db.ref('users/${user.uid}/devices/$_currentDeviceId').update({
+      'fcmToken': null,
+    });
+    Get.log('FCM token cleared from database');
+  }
+
   Future<void> updateSharingStatus(int port, String fileName) async {
     final user = _auth.currentUser;
     if (user == null || _currentDeviceId == null) return;

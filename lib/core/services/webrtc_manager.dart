@@ -153,8 +153,10 @@ class WebRTCManager extends GetxService {
     // IMPORTANT: Set up callbacks BEFORE listen() to avoid race condition
     // where signals arrive before handlers are ready
     _signaling?.onOffer = (data) async {
-      Get.log('WebRTC: Received offer from ${data['senderDeviceId']}');
+      Get.log(
+          'WebRTC: Received offer from ${data['senderDeviceId']} (User: ${data['senderId']})');
       _remoteDeviceId = data['senderDeviceId'];
+      _remoteUserId = data['senderId'];
       final offer = RTCSessionDescription(data['sdp'], data['sdpType']);
       await _handleOffer(offer);
     };

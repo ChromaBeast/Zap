@@ -55,5 +55,24 @@
 	<string>UniShare needs local network access to discover devices.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>UniShare needs microphone access for WebRTC connections.</string>
+
+	<!-- File Sharing Support -->
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>All Files</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.item</string>
+				<string>public.content</string>
+				<string>public.data</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
