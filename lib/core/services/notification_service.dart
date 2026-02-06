@@ -225,4 +225,21 @@ class NotificationService extends GetxService {
     }
     return await _fcm.getToken();
   }
+
+  /// Clears the FCM token from the device's database entry.
+  /// Call this when user logs out to stop receiving notifications.
+  Future<void> clearFcmToken() async {
+    _cachedToken = null;
+
+    if (Get.isRegistered<DeviceService>()) {
+      await Get.find<DeviceService>().clearFcmToken();
+      Get.log('FCM: Token cleared from database');
+    }
+  }
+
+  /// Cleanup method to be called on logout
+  void cleanup() {
+    _cachedToken = null;
+    Get.log('NotificationService: Cleaned up');
+  }
 }

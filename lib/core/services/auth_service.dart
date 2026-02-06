@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
+import 'package:unishare_app/core/services/notification_service.dart';
 
 class AuthService extends GetxService {
   final FirebaseAuth _auth;
@@ -114,6 +115,16 @@ class AuthService extends GetxService {
   }
 
   Future<void> signOut() async {
+    // Clear FCM token from database before signing out
+    if (Get.isRegistered<NotificationService>()) {
+      try {
+        await Get.find<NotificationService>().clearFcmToken();
+        Get.find<NotificationService>().cleanup();
+      } catch (e) {
+        Get.log('Error clearing FCM token on logout: $e');
+      }
+    }
+    
     await _auth.signOut();
   }
 }

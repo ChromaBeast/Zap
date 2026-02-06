@@ -57,18 +57,24 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
-            // Shrinking/obfuscation config if needed
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // Enable code shrinking and obfuscation with R8
+            isMinifyEnabled = true
+            // Enable resource shrinking
+            isShrinkResources = true
+            // ProGuard rules
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 
     splits {
         abi {
-            isEnable = false
+            // Enable split APKs per architecture
+            isEnable = true
             reset()
+            // Include common architectures
             include("armeabi-v7a", "arm64-v8a", "x86_64")
-            isUniversalApk = true
+            // Don't build universal APK (saves ~60-80 MB)
+            isUniversalApk = false
         }
     }
 }

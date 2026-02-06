@@ -21,6 +21,7 @@ import 'package:unishare_app/core/services/history_service.dart';
 import 'package:unishare_app/core/widgets/app_loading.dart';
 // import 'package:unishare_app/core/services/background_service.dart';
 import 'package:unishare_app/firebase_options.dart';
+import 'package:unishare_app/core/services/share_service.dart';
 
 void main() async {
   usePathUrlStrategy();
@@ -81,6 +82,9 @@ void main() async {
     Get.log('NotificationService init error: $e');
     return Get.find<NotificationService>();
   });
+  
+  // Initialize ShareService
+  Get.put(ShareService(), permanent: true);
   
   runApp(const UniShareApp());
 }
