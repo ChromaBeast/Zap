@@ -57,9 +57,11 @@ void main() async {
         // You can also use a specific key for web
         // webRecaptchaSiteKey: 'recaptcha-v3-site-key',
         // Default provider for Android is Play Integrity
+        // ignore: deprecated_member_use
         androidProvider:
             kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
         // Default provider for iOS is DeviceCheck or AppAttest
+        // ignore: deprecated_member_use
         appleProvider:
             kDebugMode ? AppleProvider.debug : AppleProvider.appAttest,
       );
