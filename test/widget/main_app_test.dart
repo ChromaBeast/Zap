@@ -7,7 +7,7 @@ import 'package:unishare_app/core/services/device_service.dart';
 import 'package:unishare_app/features/auth/screens/login_screen.dart';
 
 import '../fakes.dart';
-import '../mocks.dart';
+import '../mocks.mocks.dart';
 
 class TestBinding extends Bindings {
   final FakeAuthService mockAuth;
@@ -31,12 +31,9 @@ void main() {
     mockDevice = MockDeviceService();
 
     final voidCallback = InternalFinalCallback<void>(callback: () async {});
-    when(mockAuth.onStart).thenReturn(voidCallback);
-    when(mockAuth.onDelete).thenReturn(voidCallback);
+    // FakeAuthService is a real GetxService, no need to stub onStart/onDelete
     when(mockDevice.onStart).thenReturn(voidCallback);
     when(mockDevice.onDelete).thenReturn(voidCallback);
-
-    // FakeAuthService handles user logic via Rx
 
     Get.reset();
   });

@@ -171,7 +171,7 @@ class HistoryScreen extends GetView<HistoryController> {
                 ),
               ),
             ),
-            ...items.map((item) => _buildHistoryItem(item)).toList(),
+            ...items.map((item) => _buildHistoryItem(item)),
             if (sectionIndex < keys.length - 1) const SizedBox(height: 8),
           ],
         );

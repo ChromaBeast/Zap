@@ -1,10 +1,9 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
-import 'package:mockito/mockito.dart';
-import 'package:unishare_app/core/services/file_picker_service.dart';
 
 @GenerateMocks([FilePicker])
+// ignore: unused_import
 import 'file_picker_service_test.mocks.dart';
 
 void main() {

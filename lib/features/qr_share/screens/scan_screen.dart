@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:unishare_app/core/services/device_service.dart';
 import 'package:unishare_app/core/services/webrtc_manager.dart';
 
 class ScanScreen extends StatefulWidget {
@@ -13,7 +12,6 @@ class ScanScreen extends StatefulWidget {
 
 class _ScanScreenState extends State<ScanScreen> {
   final MobileScannerController _scannerController = MobileScannerController();
-  final DeviceService _deviceService = Get.find<DeviceService>();
   bool _isProcessing = false;
 
   @override
@@ -42,8 +40,8 @@ class _ScanScreenState extends State<ScanScreen> {
   Future<void> _processConnection(String uriString) async {
     try {
       final uri = Uri.parse(uriString);
-      final ip = uri.queryParameters['ip'];
-      final portStr = uri.queryParameters['port'];
+      // final ip = uri.queryParameters['ip'];
+      // final portStr = uri.queryParameters['port'];
       final id = uri.queryParameters['id'];
       final name = uri.queryParameters['name'];
       final uid = uri.queryParameters['uid'];
