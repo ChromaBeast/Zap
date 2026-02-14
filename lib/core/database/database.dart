@@ -39,4 +39,28 @@ class AppDatabase extends _$AppDatabase {
           }
         },
       );
+
+  /// Verify that the database is properly initialized
+  Future<bool> verifyInitialization() async {
+    try {
+      // Try to query the database to ensure it's accessible
+      await customSelect('SELECT 1').get();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /// Get the current schema version from the database
+  Future<int> getCurrentSchemaVersion() async {
+    try {
+      final result = await customSelect('PRAGMA user_version').get();
+      if (result.isNotEmpty) {
+        return result.first.read<int>('user_version');
+      }
+      return 0;
+    } catch (e) {
+      return 0;
+    }
+  }
 }

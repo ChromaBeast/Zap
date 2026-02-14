@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:unishare_app/core/services/webrtc_manager.dart';
+import 'package:unishare_app/core/services/qr_module_manager.dart';
 
+/// Screen for scanning QR codes to connect to other devices.
+///
+/// This screen uses the QRModuleManager to handle platform-specific
+/// QR scanning behavior. On platforms without camera support,
+/// it will show an alternative connection method.
 class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key});
 
@@ -11,56 +15,44 @@ class ScanScreen extends StatefulWidget {
 }
 
 class _ScanScreenState extends State<ScanScreen> {
-  final MobileScannerController _scannerController = MobileScannerController();
+  final QRModuleManager _qrManager = QRModuleManager.to;
   bool _isProcessing = false;
 
   @override
-  void dispose() {
-    _scannerController.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    _startScanning();
   }
 
-  void _handleBarcode(BarcodeCapture capture) {
+  Future<void> _startScanning() async {
     if (_isProcessing) return;
+    _isProcessing = true;
 
-    final List<Barcode> barcodes = capture.barcodes;
-    for (final barcode in barcodes) {
-      if (barcode.rawValue != null) {
-        final String code = barcode.rawValue!;
-        // Expected format: unishare://connect?ip=192.168.1.5&port=4000&id=DEVICE_ID&name=DeviceName
-        if (code.startsWith('unishare://connect')) {
-          _isProcessing = true;
-          _processConnection(code);
-          break;
-        }
-      }
-    }
-  }
-
-  Future<void> _processConnection(String uriString) async {
     try {
-      final uri = Uri.parse(uriString);
-      // final ip = uri.queryParameters['ip'];
-      // final portStr = uri.queryParameters['port'];
-      final id = uri.queryParameters['id'];
-      final name = uri.queryParameters['name'];
-      final uid = uri.queryParameters['uid'];
+      final String? code = await _qrManager.scanQRCode();
 
-      if (id != null) {
-        Get.snackbar(
-            'Device Found', 'Connecting to ${name ?? "Unknown Device"}...');
-
-        // Initiate WebRTC connection
-        WebRTCManager.to.startConnection(id, targetUserId: uid);
-
-        await Future.delayed(const Duration(seconds: 1));
-        if (mounted) {
+      if (code != null && code.isNotEmpty) {
+        final success = await _qrManager.processConnectionUri(code);
+        if (success && mounted) {
+          await Future.delayed(const Duration(seconds: 1));
           Get.back(result: true);
+        } else if (mounted) {
+          // If processing failed, allow retry
+          _isProcessing = false;
         }
+      } else if (mounted) {
+        // User cancelled scanning
+        Get.back(result: false);
       }
     } catch (e) {
-      Get.snackbar('Error', 'Invalid QR Code');
-      _isProcessing = false;
+      if (mounted) {
+        Get.snackbar(
+          'Error',
+          'Failed to scan QR code: $e',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        Get.back(result: false);
+      }
     }
   }
 
@@ -68,9 +60,8 @@ class _ScanScreenState extends State<ScanScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Scan QR Code')),
-      body: MobileScanner(
-        controller: _scannerController,
-        onDetect: _handleBarcode,
+      body: const Center(
+        child: CircularProgressIndicator(),
       ),
     );
   }

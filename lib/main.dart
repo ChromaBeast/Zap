@@ -1,8 +1,4 @@
-import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
-import 'package:flutter/foundation.dart'
-    show kIsWeb, kDebugMode, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:get/get.dart';
@@ -11,6 +7,7 @@ import 'package:unishare_app/core/bindings/initial_binding.dart';
 import 'package:unishare_app/core/routes/app_pages.dart';
 import 'package:unishare_app/core/services/auth_service.dart';
 import 'package:unishare_app/core/services/device_service.dart';
+import 'package:unishare_app/core/services/firebase_service_manager.dart';
 import 'package:unishare_app/core/services/webrtc_manager.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/features/auth/screens/login_screen.dart';
@@ -19,57 +16,23 @@ import 'package:unishare_app/core/services/notification_service.dart';
 import 'package:unishare_app/core/services/permission_service.dart';
 import 'package:unishare_app/core/services/history_service.dart';
 import 'package:unishare_app/core/widgets/app_loading.dart';
-// import 'package:unishare_app/core/services/background_service.dart';
-import 'package:unishare_app/firebase_options.dart';
 import 'package:unishare_app/core/services/share_service.dart';
+import 'package:unishare_app/core/services/qr_module_manager.dart';
 
 void main() async {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
-  // Initialize Firebase
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
   
-  // Enable Firebase Realtime Database persistence (mobile only)
-  // IMPORTANT: Must be called BEFORE any other RTDB usage
-  if (!kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS)) {
-    try {
-      FirebaseDatabase.instance.setPersistenceEnabled(true);
-    } catch (e) {
-      // Ignore on hot restart - Firebase already initialized
-      Get.log('Firebase Persistence error (safe to ignore on hot restart): $e');
-    }
+  // Initialize Firebase with platform-specific configuration
+  final firebaseManager = FirebaseServiceManager();
+  final firebaseInitialized = await firebaseManager.initialize();
+  
+  if (!firebaseInitialized) {
+    Get.log('WARNING: Firebase initialization failed - app may not function correctly');
   }
 
-  // Register Firebase Database instance AFTER persistence is enabled
+  // Register Firebase Database instance AFTER Firebase is initialized
   Get.put<FirebaseDatabase>(FirebaseDatabase.instance, permanent: true);
-
-  // Firebase App Check (Run only on supported platforms)
-  if (!kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS ||
-          defaultTargetPlatform == TargetPlatform.macOS)) {
-    try {
-      await FirebaseAppCheck.instance.activate(
-        // You can also use a specific key for web
-        // webRecaptchaSiteKey: 'recaptcha-v3-site-key',
-        // Default provider for Android is Play Integrity
-        // ignore: deprecated_member_use
-        androidProvider:
-            kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
-        // Default provider for iOS is DeviceCheck or AppAttest
-        // ignore: deprecated_member_use
-        appleProvider:
-            kDebugMode ? AppleProvider.debug : AppleProvider.appAttest,
-      );
-      Get.log('Firebase App Check Activated');
-    } catch (e) {
-      Get.log('Firebase App Check Error: $e');
-    }
-  }
   
   
   // Initialize global services early
@@ -77,6 +40,7 @@ void main() async {
   Get.put(WebRTCManager(), permanent: true);
   Get.put(DeviceService(), permanent: true);
   Get.put(PermissionService(), permanent: true);
+  Get.put(QRModuleManager(), permanent: true);
   // Async init for database
   await Get.putAsync(() => HistoryService().init(), permanent: true);
   

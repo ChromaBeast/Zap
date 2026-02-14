@@ -1,0 +1,44 @@
+═══════════════════════════════════════════════════════
+           Play Store Validation Report
+═══════════════════════════════════════════════════════
+
+Summary: 6 passed, 1 failed
+Overall Status: ❌ NOT READY
+
+───────────────────────────────────────────────────────
+Detailed Results:
+───────────────────────────────────────────────────────
+
+❌ FAIL - Signing Configuration
+  Message: Keystore file not found: upload-keystore.jks
+  Recommendations:
+    - Generate a keystore file using keytool
+    - Place the keystore file in the android/ directory
+    - Update storeFile path in key.properties
+
+
+✅ PASS - Permission Declaration
+  Message: All required permissions are declared
+
+
+✅ PASS - Firebase Configuration
+  Message: Firebase configuration files are present and valid
+
+
+✅ PASS - App Versioning
+  Message: Version is set to 1.0.1 (build 2)
+
+
+✅ PASS - Build Configuration
+  Message: Build configuration is properly set up
+
+
+✅ PASS - Target SDK Version
+  Message: Target SDK is 35 (meets Play Store requirement)
+
+
+✅ PASS - ProGuard Rules
+  Message: ProGuard rules file exists with custom rules
+
+
+═══════════════════════════════════════════════════════

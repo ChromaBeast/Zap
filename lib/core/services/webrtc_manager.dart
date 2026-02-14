@@ -31,6 +31,93 @@ class WebRTCManager extends GetxService {
 
   WebRTCManager({AuthService? auth, WebRTCSignalingService? signaling}) 
       : _auth = auth, _signaling = signaling;
+  // Platform-specific network handling
+  StreamSubscription? _networkSubscription;
+  bool _isNetworkAvailable = true;
+
+  /// Handle network state changes across platforms
+  Future<void> handleNetworkChange() async {
+    try {
+      if (kIsWeb) {
+        // Web: Check navigator.onLine
+        _isNetworkAvailable = true; // Simplified for web
+      } else if (Platform.isAndroid || Platform.isIOS) {
+        // Mobile: Check network connectivity
+        // Note: In production, use connectivity_plus package
+        _isNetworkAvailable = true;
+      } else if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+        // Desktop: Check network availability
+        _isNetworkAvailable = true;
+      }
+
+      // If network is back and connection was lost, attempt reconnection
+      if (_isNetworkAvailable && _peerConnection != null) {
+        final iceState = await _peerConnection!.iceConnectionState;
+        if (iceState == RTCIceConnectionState.RTCIceConnectionStateDisconnected ||
+            iceState == RTCIceConnectionState.RTCIceConnectionStateFailed) {
+          Get.log('WebRTC: Network restored, attempting ICE restart');
+          await _restartIce();
+        }
+      }
+    } catch (e) {
+      Get.log('WebRTC: Error handling network change: $e');
+    }
+  }
+
+  /// Restart ICE connection for reconnection
+  Future<void> _restartIce() async {
+    if (_peerConnection == null) return;
+
+    try {
+      // Create new offer with ICE restart
+      final offer = await _peerConnection!.createOffer({
+        'iceRestart': true,
+      });
+      await _peerConnection!.setLocalDescription(offer);
+
+      // Send new offer to remote peer
+      if (_myDeviceId != null &&
+          _remoteDeviceId != null &&
+          _remoteUserId != null) {
+        await _signaling?.sendOffer(_remoteUserId!, _remoteDeviceId!, _myDeviceId!, {
+          'sdp': offer.sdp,
+          'sdpType': offer.type,
+        });
+      }
+    } catch (e) {
+      Get.log('WebRTC: Error restarting ICE: $e');
+    }
+  }
+
+  /// Verify peer connection can be established on current platform
+  Future<bool> verifyPeerConnectionSupport() async {
+    try {
+      // Attempt to create a test peer connection
+      final testPc = await createPeerConnection(_config);
+      await testPc.close();
+      return true;
+    } catch (e) {
+      Get.log('WebRTC: Platform does not support peer connections: $e');
+      return false;
+    }
+  }
+
+  /// Check if platform requires specific network permissions
+  bool requiresNetworkPermissions() {
+    if (kIsWeb) return false;
+
+    // Android requires INTERNET and ACCESS_NETWORK_STATE permissions
+    if (Platform.isAndroid) return true;
+
+    // iOS handles permissions automatically
+    if (Platform.isIOS) return false;
+
+    // Windows may require firewall approval
+    if (Platform.isWindows) return true;
+
+    return false;
+  }
+
 
   @override
   void onInit() {
@@ -714,6 +801,7 @@ class WebRTCManager extends GetxService {
 
   void dispose() {
     _authSub?.cancel();
+    _networkSubscription?.cancel();
     _peerConnection?.close();
     _signaling?.dispose();
   }

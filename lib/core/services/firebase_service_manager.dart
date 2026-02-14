@@ -1,0 +1,109 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_database/firebase_database.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:get/get.dart';
+
+import '../utils/capability_detector.dart';
+import '../../firebase_options.dart';
+
+/// Manages Firebase service initialization with platform-specific configuration.
+/// 
+/// This service handles:
+/// - Platform-specific Firebase initialization
+/// - App Check initialization for supported platforms (Android, iOS, macOS)
+/// - RTDB persistence configuration for mobile platforms
+/// - Graceful error handling for initialization failures
+class FirebaseServiceManager {
+  static bool _isInitialized = false;
+  
+  /// Initializes Firebase services with platform-specific configuration.
+  /// 
+  /// This method should be called once during app startup, before any
+  /// Firebase services are used.
+  /// 
+  /// Returns true if initialization was successful, false otherwise.
+  /// Throws no exceptions - all errors are caught and logged.
+  Future<bool> initialize() async {
+    if (_isInitialized) {
+      Get.log('Firebase already initialized');
+      return true;
+    }
+
+    try {
+      // Initialize Firebase with platform-specific options
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      Get.log('Firebase initialized successfully');
+
+      // Initialize App Check for supported platforms
+      if (CapabilityDetector.hasFirebaseAppCheckSupport()) {
+        await _initializeAppCheck();
+      } else {
+        Get.log('Firebase App Check not supported on this platform');
+      }
+
+      // Enable RTDB persistence for mobile platforms
+      if (CapabilityDetector.hasFirebasePersistenceSupport()) {
+        await _enableDatabasePersistence();
+      } else {
+        Get.log('Firebase RTDB persistence not supported on this platform');
+      }
+
+      _isInitialized = true;
+      return true;
+    } catch (e, stackTrace) {
+      Get.log('Firebase initialization error: $e');
+      Get.log('Stack trace: $stackTrace');
+      return false;
+    }
+  }
+
+  /// Initializes Firebase App Check for security.
+  /// 
+  /// App Check is only supported on Android, iOS, and macOS platforms.
+  /// Uses debug provider in debug mode, production providers otherwise.
+  Future<void> _initializeAppCheck() async {
+    try {
+      await FirebaseAppCheck.instance.activate(
+        // Default provider for Android is Play Integrity
+        // ignore: deprecated_member_use
+        androidProvider:
+            kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
+        // Default provider for iOS/macOS is DeviceCheck or AppAttest
+        // ignore: deprecated_member_use
+        appleProvider:
+            kDebugMode ? AppleProvider.debug : AppleProvider.appAttest,
+      );
+      Get.log('Firebase App Check activated successfully');
+    } catch (e, stackTrace) {
+      Get.log('Firebase App Check activation error: $e');
+      Get.log('Stack trace: $stackTrace');
+      // Non-fatal error - app can continue without App Check
+    }
+  }
+
+  /// Enables Firebase Realtime Database persistence for offline support.
+  /// 
+  /// Persistence is only supported on Android and iOS platforms.
+  /// Must be called BEFORE any other RTDB usage.
+  Future<void> _enableDatabasePersistence() async {
+    try {
+      FirebaseDatabase.instance.setPersistenceEnabled(true);
+      Get.log('Firebase RTDB persistence enabled successfully');
+    } catch (e) {
+      // This error is expected on hot restart when Firebase is already initialized
+      Get.log('Firebase RTDB persistence error (safe to ignore on hot restart): $e');
+      // Non-fatal error - app can continue without persistence
+    }
+  }
+
+  /// Returns true if Firebase has been successfully initialized.
+  bool get isInitialized => _isInitialized;
+
+  /// Resets the initialization state (primarily for testing purposes).
+  static void resetForTesting() {
+    _isInitialized = false;
+  }
+}
