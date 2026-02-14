@@ -1,0 +1,336 @@
+{
+  "generatedAt": "2026-02-14T19:40:25.581981",
+  "totalFeatures": 22,
+  "features": {
+    "Firebase Auth": {
+      "featureName": "Firebase Auth",
+      "android": {
+        "status": "supported",
+        "note": "Firebase Authentication is fully supported on all platforms"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "Firebase Authentication is fully supported on all platforms"
+      },
+      "windows": {
+        "status": "supported",
+        "note": "Firebase Authentication is fully supported on all platforms"
+      }
+    },
+    "Firebase Realtime Database": {
+      "featureName": "Firebase Realtime Database",
+      "android": {
+        "status": "supported",
+        "note": "Full support with offline persistence enabled"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "Full support with offline persistence enabled"
+      },
+      "windows": {
+        "status": "platformSpecific",
+        "note": "Supported but persistence is disabled (not available on Windows)"
+      }
+    },
+    "Firebase Firestore": {
+      "featureName": "Firebase Firestore",
+      "android": {
+        "status": "supported",
+        "note": "Firestore is fully supported on all platforms"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "Firestore is fully supported on all platforms"
+      },
+      "windows": {
+        "status": "supported",
+        "note": "Firestore is fully supported on all platforms"
+      }
+    },
+    "Firebase Functions": {
+      "featureName": "Firebase Functions",
+      "android": {
+        "status": "supported",
+        "note": "Cloud Functions can be called from all platforms"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "Cloud Functions can be called from all platforms"
+      },
+      "windows": {
+        "status": "supported",
+        "note": "Cloud Functions can be called from all platforms"
+      }
+    },
+    "Firebase Messaging": {
+      "featureName": "Firebase Messaging",
+      "android": {
+        "status": "supported",
+        "note": "Full FCM support with background notifications"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "Full FCM support with APNs integration"
+      },
+      "windows": {
+        "status": "unsupported",
+        "note": "FCM not supported - in-app status updates used as fallback"
+      }
+    },
+    "Firebase App Check": {
+      "featureName": "Firebase App Check",
+      "android": {
+        "status": "supported",
+        "note": "Play Integrity provider used for production"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "App Attest provider used for production"
+      },
+      "windows": {
+        "status": "unsupported",
+        "note": "App Check not available on Windows"
+      }
+    },
+    "WebRTC P2P Connections": {
+      "featureName": "WebRTC P2P Connections",
+      "android": {
+        "status": "supported",
+        "note": "WebRTC peer-to-peer connections work on all platforms"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "WebRTC peer-to-peer connections work on all platforms"
+      },
+      "windows": {
+        "status": "supported",
+        "note": "May require Windows Firewall approval on first use"
+      }
+    },
+    "WebRTC File Transfer": {
+      "featureName": "WebRTC File Transfer",
+      "android": {
+        "status": "supported",
+        "note": "File transfers work between any combination of platforms"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "File transfers work between any combination of platforms"
+      },
+      "windows": {
+        "status": "supported",
+        "note": "File transfers work between any combination of platforms"
+      }
+    },
+    "QR Code Scanning": {
+      "featureName": "QR Code Scanning",
+      "android": {
+        "status": "supported",
+        "note": "Full camera-based QR scanning with permission handling"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "Full camera-based QR scanning with permission handling"
+      },
+      "windows": {
+        "status": "unsupported",
+        "note": "QR scanning unavailable - manual code entry provided as alternative"
+      }
+    },
+    "QR Code Generation": {
+      "featureName": "QR Code Generation",
+      "android": {
+        "status": "supported",
+        "note": "QR code generation works on all platforms"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "QR code generation works on all platforms"
+      },
+      "windows": {
+        "status": "supported",
+        "note": "QR code generation works on all platforms"
+      }
+    },
+    "File Picker": {
+      "featureName": "File Picker",
+      "android": {
+        "status": "supported",
+        "note": "Scoped storage support for API 29+"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "Document picker with app sandbox support"
+      },
+      "windows": {
+        "status": "supported",
+        "note": "Standard Windows file picker"
+      }
+    },
+    "Share Handler": {
+      "featureName": "Share Handler",
+      "android": {
+        "status": "supported",
+        "note": "Full share intent support for receiving files"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "Share extension support for receiving files"
+      },
+      "windows": {
+        "status": "platformSpecific",
+        "note": "Limited support - standard file picker used as alternative"
+      }
+    },
+    "File Path Handling": {
+      "featureName": "File Path Handling",
+      "android": {
+        "status": "supported",
+        "note": "Handles content:// URIs and file:// paths"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "Handles app sandbox paths"
+      },
+      "windows": {
+        "status": "supported",
+        "note": "Handles Windows paths including UNC paths"
+      }
+    },
+    "Local Notifications": {
+      "featureName": "Local Notifications",
+      "android": {
+        "status": "supported",
+        "note": "Full local notification support"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "Full local notification support"
+      },
+      "windows": {
+        "status": "unsupported",
+        "note": "Not supported - in-app status updates used instead"
+      }
+    },
+    "Push Notifications": {
+      "featureName": "Push Notifications",
+      "android": {
+        "status": "supported",
+        "note": "FCM push notifications with background handling"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "FCM push notifications via APNs"
+      },
+      "windows": {
+        "status": "unsupported",
+        "note": "Not supported - in-app status updates used instead"
+      }
+    },
+    "Camera Permission": {
+      "featureName": "Camera Permission",
+      "android": {
+        "status": "supported",
+        "note": "Runtime camera permission for QR scanning"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "Runtime camera permission for QR scanning"
+      },
+      "windows": {
+        "status": "unsupported",
+        "note": "Not applicable - no camera features"
+      }
+    },
+    "Storage Permission": {
+      "featureName": "Storage Permission",
+      "android": {
+        "status": "platformSpecific",
+        "note": "API 33+: READ_MEDIA_* permissions; API <33: READ_EXTERNAL_STORAGE"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "Handled through document picker - no explicit permission needed"
+      },
+      "windows": {
+        "status": "unsupported",
+        "note": "Not applicable - standard file picker used"
+      }
+    },
+    "Notification Permission": {
+      "featureName": "Notification Permission",
+      "android": {
+        "status": "platformSpecific",
+        "note": "POST_NOTIFICATIONS required for API 33+ (Android 13+)"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "Notification permission requested at runtime"
+      },
+      "windows": {
+        "status": "unsupported",
+        "note": "Not applicable - no notification features"
+      }
+    },
+    "Local Database (Drift)": {
+      "featureName": "Local Database (Drift)",
+      "android": {
+        "status": "supported",
+        "note": "SQLite with sqlite3_flutter_libs for native support"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "SQLite with sqlite3_flutter_libs for native support"
+      },
+      "windows": {
+        "status": "supported",
+        "note": "SQLite with appropriate Windows bindings"
+      }
+    },
+    "Database Migrations": {
+      "featureName": "Database Migrations",
+      "android": {
+        "status": "supported",
+        "note": "Database migrations execute consistently across all platforms"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "Database migrations execute consistently across all platforms"
+      },
+      "windows": {
+        "status": "supported",
+        "note": "Database migrations execute consistently across all platforms"
+      }
+    },
+    "Device Info": {
+      "featureName": "Device Info",
+      "android": {
+        "status": "supported",
+        "note": "Device information available on all platforms"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "Device information available on all platforms"
+      },
+      "windows": {
+        "status": "supported",
+        "note": "Device information available on all platforms"
+      }
+    },
+    "Network Info": {
+      "featureName": "Network Info",
+      "android": {
+        "status": "supported",
+        "note": "Network information available on all platforms"
+      },
+      "ios": {
+        "status": "supported",
+        "note": "Network information available on all platforms"
+      },
+      "windows": {
+        "status": "supported",
+        "note": "Network information available on all platforms"
+      }
+    }
+  }
+}
