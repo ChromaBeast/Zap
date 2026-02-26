@@ -24,15 +24,12 @@
 
 
     <application
-        android:label="Unishare"
+        android:label="UniShare"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:enableOnBackInvokedCallback="true">
         
-        <service 
-            android:name="id.flutter.flutter_background_service.BackgroundService"
-            android:foregroundServiceType="dataSync" 
-        />
+
         
         <activity
             android:name=".MainActivity"

@@ -11,8 +11,8 @@ class CapabilityDetector {
 
   /// Returns true if the platform supports local and push notifications
   static bool hasNotificationSupport() {
-    // Notification support is available on mobile platforms (Android and iOS)
-    return PlatformDetector.isMobile;
+    // Notification support is available on both mobile and desktop platforms
+    return PlatformDetector.isMobile || PlatformDetector.isDesktop;
   }
 
   /// Returns true if the platform supports background services

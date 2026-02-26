@@ -51,18 +51,10 @@ void main() {
     test('WebRTC Manager file transfer callbacks should be consistent', () {
       // Verify that callbacks can be set and retrieved consistently
       final webrtcManager = WebRTCManager();
-      
-      bool progressCalled = false;
-      bool fileReceivedCalled = false;
-      
-      webrtcManager.onProgress = (progress) {
-        progressCalled = true;
-      };
-      
-      webrtcManager.onFileReceived = (path) {
-        fileReceivedCalled = true;
-      };
-      
+
+      webrtcManager.onProgress = (progress) {};
+      webrtcManager.onFileReceived = (path) {};
+
       // Callbacks should be set (we can't easily test them being called without a full connection)
       expect(webrtcManager.onProgress, isNotNull,
           reason: 'onProgress callback should be set');

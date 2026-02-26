@@ -2,9 +2,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/widgets/app_card.dart';
 import 'package:unishare_app/core/widgets/app_loading.dart';
+import 'package:unishare_app/core/widgets/section_header.dart';
 import 'package:unishare_app/core/services/device_service.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
 import 'package:unishare_app/features/home/widgets/remote_device_item.dart';
@@ -22,7 +21,7 @@ class MyDevicesSection extends StatelessWidget {
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
-          child: _buildSectionHeader(context, 'My Devices', Icons.devices_other),
+          child: SectionHeader(title: 'My Devices', icon: Icons.devices_other),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 16)),
         Obx(() => _buildContent(context, deviceService, remoteController)),
@@ -48,9 +47,25 @@ class MyDevicesSection extends StatelessWidget {
 
     if (myDevices.isEmpty) {
       return SliverToBoxAdapter(
-        child: _buildEmptyState(
-          'No other devices logged in.\nLog in on another device to send files directly.',
-          Icons.devices,
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              Icon(
+                Icons.devices,
+                size: 48,
+                color: Theme.of(context).dividerColor,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'No other devices logged in.\nLog in on another device to send files directly.',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).disabledColor,
+                    ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -71,37 +86,4 @@ class MyDevicesSection extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionHeader(BuildContext context, String title, IconData icon) {
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: AppTheme.primaryColor),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildEmptyState(String message, IconData icon) {
-    return AppCard(
-      padding: const EdgeInsets.all(24),
-      child: Center(
-        child: Column(
-          children: [
-            Icon(icon, size: 48, color: AppTheme.textSecondary.withValues(alpha: 0.3)),
-            const SizedBox(height: 16),
-            Text(
-              message,
-              style: TextStyle(color: AppTheme.textSecondary),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

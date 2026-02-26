@@ -66,6 +66,8 @@ class UniShareApp extends StatelessWidget {
       title: 'UniShare',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.system,
       initialBinding: initialBinding ?? InitialBinding(),
       getPages: AppPages.routes,
       home: const AuthWrapper(),

@@ -13,77 +13,98 @@ class TransferProgressItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // If it's an RxMap, Obx will track internal changes.
-    // If not, it will just show the initial state.
-    Widget content() {
-      final double progress = transfer['progress'] ?? 0.0;
-      final String fileName = transfer['fileName'] ?? 'Unknown File';
-      final String status = transfer['status'] ?? 'Unknown';
-      final bool isDownload = transfer['isDownload'] ?? true;
+    if (transfer is RxMap) return Obx(() => _content(context));
+    return _content(context);
+  }
 
-      return AppCard(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Icon(
-                  isDownload ? Icons.file_download : Icons.file_upload,
-                  color: AppTheme.primaryColor,
+  Widget _content(BuildContext context) {
+    final double progress = (transfer['progress'] as double?) ?? 0.0;
+    final String fileName = (transfer['fileName'] as String?) ?? 'Unknown File';
+    final String status = (transfer['status'] as String?) ?? 'Transferring';
+    final bool isDownload = (transfer['isDownload'] as bool?) ?? true;
+
+    final barColor = isDownload ? AppTheme.accentTeal : AppTheme.primaryColor;
+    final iconBg = barColor.withValues(alpha: 0.1);
+    final icon =
+        isDownload ? Icons.file_download_rounded : Icons.file_upload_rounded;
+
+    return AppCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: iconBg,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        fileName,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+                child: Icon(icon, color: barColor, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      fileName,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      status,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.textSecondary,
                       ),
-                      Text(
-                        status,
-                        style: TextStyle(
-                            fontSize: 12, color: AppTheme.textSecondary),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                Text(
-                  '${(progress * 100).toInt()}%',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${(progress * 100).toInt()}%',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                  color: barColor,
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            LinearProgressIndicator(
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
               value: progress,
-              backgroundColor: Colors.grey.withValues(alpha: 0.1),
-              color: AppTheme.primaryColor,
-              borderRadius: BorderRadius.circular(4),
+              backgroundColor: barColor.withValues(alpha: 0.12),
+              valueColor: AlwaysStoppedAnimation<Color>(barColor),
+              minHeight: 8,
             ),
-            const SizedBox(height: 8),
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Icon(Icons.lock_outline, size: 12, color: Colors.green),
-                SizedBox(width: 4),
-                Text(
-                  'End-to-End Encrypted',
-                  style: TextStyle(
-                      fontSize: 10,
-                      color: Colors.green,
-                      fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Icon(Icons.lock_rounded, size: 11, color: Colors.green.shade600),
+              const SizedBox(width: 4),
+              Text(
+                'End-to-End Encrypted',
+                style: TextStyle(
+                  fontSize: 10,
+                  color: Colors.green.shade600,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.3,
                 ),
-              ],
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (transfer is RxMap) {
-      return Obx(() => content());
-    }
-    return content();
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }

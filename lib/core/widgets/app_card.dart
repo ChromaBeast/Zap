@@ -28,7 +28,7 @@ class AppCard extends StatelessWidget {
           ),
         ],
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.5),
+          color: Theme.of(context).dividerColor,
           width: 1,
         ),
       ),
