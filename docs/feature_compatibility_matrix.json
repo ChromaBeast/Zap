@@ -1,9 +1,8 @@
 {
-  "generatedAt": "2026-02-14T19:40:25.581981",
+  "generatedAt": "2026-02-26T19:24:37.659777",
   "totalFeatures": 22,
   "features": {
     "Firebase Auth": {
-      "featureName": "Firebase Auth",
       "android": {
         "status": "supported",
         "note": "Firebase Authentication is fully supported on all platforms"
@@ -18,7 +17,6 @@
       }
     },
     "Firebase Realtime Database": {
-      "featureName": "Firebase Realtime Database",
       "android": {
         "status": "supported",
         "note": "Full support with offline persistence enabled"
@@ -33,7 +31,6 @@
       }
     },
     "Firebase Firestore": {
-      "featureName": "Firebase Firestore",
       "android": {
         "status": "supported",
         "note": "Firestore is fully supported on all platforms"
@@ -48,7 +45,6 @@
       }
     },
     "Firebase Functions": {
-      "featureName": "Firebase Functions",
       "android": {
         "status": "supported",
         "note": "Cloud Functions can be called from all platforms"
@@ -63,7 +59,6 @@
       }
     },
     "Firebase Messaging": {
-      "featureName": "Firebase Messaging",
       "android": {
         "status": "supported",
         "note": "Full FCM support with background notifications"
@@ -78,7 +73,6 @@
       }
     },
     "Firebase App Check": {
-      "featureName": "Firebase App Check",
       "android": {
         "status": "supported",
         "note": "Play Integrity provider used for production"
@@ -93,7 +87,6 @@
       }
     },
     "WebRTC P2P Connections": {
-      "featureName": "WebRTC P2P Connections",
       "android": {
         "status": "supported",
         "note": "WebRTC peer-to-peer connections work on all platforms"
@@ -108,7 +101,6 @@
       }
     },
     "WebRTC File Transfer": {
-      "featureName": "WebRTC File Transfer",
       "android": {
         "status": "supported",
         "note": "File transfers work between any combination of platforms"
@@ -123,7 +115,6 @@
       }
     },
     "QR Code Scanning": {
-      "featureName": "QR Code Scanning",
       "android": {
         "status": "supported",
         "note": "Full camera-based QR scanning with permission handling"
@@ -138,7 +129,6 @@
       }
     },
     "QR Code Generation": {
-      "featureName": "QR Code Generation",
       "android": {
         "status": "supported",
         "note": "QR code generation works on all platforms"
@@ -153,7 +143,6 @@
       }
     },
     "File Picker": {
-      "featureName": "File Picker",
       "android": {
         "status": "supported",
         "note": "Scoped storage support for API 29+"
@@ -168,7 +157,6 @@
       }
     },
     "Share Handler": {
-      "featureName": "Share Handler",
       "android": {
         "status": "supported",
         "note": "Full share intent support for receiving files"
@@ -183,7 +171,6 @@
       }
     },
     "File Path Handling": {
-      "featureName": "File Path Handling",
       "android": {
         "status": "supported",
         "note": "Handles content:// URIs and file:// paths"
@@ -198,7 +185,6 @@
       }
     },
     "Local Notifications": {
-      "featureName": "Local Notifications",
       "android": {
         "status": "supported",
         "note": "Full local notification support"
@@ -208,12 +194,11 @@
         "note": "Full local notification support"
       },
       "windows": {
-        "status": "unsupported",
-        "note": "Not supported - in-app status updates used instead"
+        "status": "supported",
+        "note": "Full local notification support via local_notifier"
       }
     },
     "Push Notifications": {
-      "featureName": "Push Notifications",
       "android": {
         "status": "supported",
         "note": "FCM push notifications with background handling"
@@ -228,7 +213,6 @@
       }
     },
     "Camera Permission": {
-      "featureName": "Camera Permission",
       "android": {
         "status": "supported",
         "note": "Runtime camera permission for QR scanning"
@@ -243,7 +227,6 @@
       }
     },
     "Storage Permission": {
-      "featureName": "Storage Permission",
       "android": {
         "status": "platformSpecific",
         "note": "API 33+: READ_MEDIA_* permissions; API <33: READ_EXTERNAL_STORAGE"
@@ -258,7 +241,6 @@
       }
     },
     "Notification Permission": {
-      "featureName": "Notification Permission",
       "android": {
         "status": "platformSpecific",
         "note": "POST_NOTIFICATIONS required for API 33+ (Android 13+)"
@@ -273,14 +255,13 @@
       }
     },
     "Local Database (Drift)": {
-      "featureName": "Local Database (Drift)",
       "android": {
         "status": "supported",
-        "note": "SQLite with sqlite3_flutter_libs for native support"
+        "note": "SQLite with native sqlite3 package support"
       },
       "ios": {
         "status": "supported",
-        "note": "SQLite with sqlite3_flutter_libs for native support"
+        "note": "SQLite with native sqlite3 package support"
       },
       "windows": {
         "status": "supported",
@@ -288,7 +269,6 @@
       }
     },
     "Database Migrations": {
-      "featureName": "Database Migrations",
       "android": {
         "status": "supported",
         "note": "Database migrations execute consistently across all platforms"
@@ -303,7 +283,6 @@
       }
     },
     "Device Info": {
-      "featureName": "Device Info",
       "android": {
         "status": "supported",
         "note": "Device information available on all platforms"
@@ -318,7 +297,6 @@
       }
     },
     "Network Info": {
-      "featureName": "Network Info",
       "android": {
         "status": "supported",
         "note": "Network information available on all platforms"

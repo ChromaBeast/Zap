@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:unishare_app/core/database/database.dart';
 import 'package:unishare_app/core/utils/platform_detector.dart';

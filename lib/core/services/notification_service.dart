@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/services/device_service.dart';
+import 'package:local_notifier/local_notifier.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -29,8 +30,17 @@ class NotificationService extends GetxService {
     // 1. Request Permission (Skip on Windows/Linux as FCM/Permission handler might not support or be needed the same way)
     if (!kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.windows ||
-            defaultTargetPlatform == TargetPlatform.linux)) {
-      Get.log('Skipping Notification Permission request on Desktop');
+            defaultTargetPlatform == TargetPlatform.linux ||
+            defaultTargetPlatform == TargetPlatform.macOS)) {
+      Get.log('Configuring local_notifier for Desktop');
+      try {
+        await localNotifier.setup(
+          appName: 'UniShare',
+          shortcutPolicy: ShortcutPolicy.requireCreate,
+        );
+      } catch (e) {
+        Get.log('Error setting up local_notifier: $e');
+      }
     } else {
       NotificationSettings settings = await _fcm.requestPermission(
         alert: true,
@@ -172,6 +182,54 @@ class NotificationService extends GetxService {
       notificationDetails: platformChannelSpecifics,
       payload: jsonEncode(message.data),
     );
+  }
+
+  Future<void> showTransferNotification({
+    required String title,
+    required String body,
+    Map<String, dynamic>? data,
+  }) async {
+    if (kIsWeb) return;
+
+    if (defaultTargetPlatform == TargetPlatform.windows ||
+        defaultTargetPlatform == TargetPlatform.linux ||
+        defaultTargetPlatform == TargetPlatform.macOS) {
+      try {
+        LocalNotification notification = LocalNotification(
+          title: title,
+          body: body,
+        );
+        notification.onClick = () {
+          if (data != null) {
+            _handleMessageData(data);
+          }
+        };
+        await notification.show();
+      } catch (e) {
+        Get.log('Error showing desktop notification: $e');
+      }
+    } else {
+      const AndroidNotificationDetails androidDetails =
+          AndroidNotificationDetails(
+        'unishare_transfers_manual',
+        'Manual Transfers',
+        channelDescription: 'Notifications for manual file transfers',
+        importance: Importance.max,
+        priority: Priority.high,
+        showWhen: true,
+      );
+
+      const NotificationDetails platformDetails =
+          NotificationDetails(android: androidDetails);
+
+      await _localNotifications.show(
+        id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+        title: title,
+        body: body,
+        notificationDetails: platformDetails,
+        payload: data != null ? jsonEncode(data) : null,
+      );
+    }
   }
 
   void _handleMessageData(Map<String, dynamic> data) {

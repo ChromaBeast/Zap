@@ -59,8 +59,6 @@ class HomeScreen extends GetView<RemoteShareController> {
       child: NavigationBar(
         height: 70,
         elevation: 0,
-        backgroundColor: AppTheme.surfaceColor,
-        indicatorColor: AppTheme.primaryColor.withValues(alpha: 0.1),
         selectedIndex: 0,
         onDestinationSelected: (index) {
           if (index == 1) {

@@ -1,7 +1,5 @@
 import 'dart:convert';
 import 'package:get/get.dart';
-import '../utils/platform_detector.dart';
-import '../utils/capability_detector.dart';
 
 /// Analyzes and documents feature compatibility across platforms.
 ///
@@ -203,11 +201,11 @@ class CompatibilityAuditor extends GetxService {
         featureName: 'Local Notifications',
         androidStatus: PlatformStatus.supported,
         iosStatus: PlatformStatus.supported,
-        windowsStatus: PlatformStatus.unsupported,
+        windowsStatus: PlatformStatus.supported,
         notes: {
           'android': 'Full local notification support',
           'ios': 'Full local notification support',
-          'windows': 'Not supported - in-app status updates used instead',
+          'windows': 'Full local notification support via local_notifier',
         },
       ),
       'Push Notifications': PlatformCompatibility(
@@ -277,8 +275,8 @@ class CompatibilityAuditor extends GetxService {
         iosStatus: PlatformStatus.supported,
         windowsStatus: PlatformStatus.supported,
         notes: {
-          'android': 'SQLite with sqlite3_flutter_libs for native support',
-          'ios': 'SQLite with sqlite3_flutter_libs for native support',
+          'android': 'SQLite with native sqlite3 package support',
+          'ios': 'SQLite with native sqlite3 package support',
           'windows': 'SQLite with appropriate Windows bindings',
         },
       ),

@@ -5,7 +5,9 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart' show EdgeInsets;
 import 'package:get/get.dart';
+import 'package:local_notifier/local_notifier.dart';
 import 'package:unishare_app/core/utils/capability_detector.dart';
+import 'package:unishare_app/core/utils/platform_detector.dart';
 
 /// Background message handler for Firebase Cloud Messaging
 @pragma('vm:entry-point')
@@ -73,6 +75,15 @@ class NotificationManager extends GetxService {
     if (!isSupported) return;
 
     try {
+      if (PlatformDetector.isDesktop) {
+        await localNotifier.setup(
+          appName: 'UniShare',
+          shortcutPolicy: ShortcutPolicy.requireCreate,
+        );
+        Get.log('NotificationManager: Desktop local_notifier initialized');
+        return;
+      }
+
       const AndroidInitializationSettings initializationSettingsAndroid =
           AndroidInitializationSettings('@mipmap/ic_launcher');
 
@@ -193,6 +204,26 @@ class NotificationManager extends GetxService {
     }
 
     try {
+      if (PlatformDetector.isDesktop) {
+        LocalNotification notification = LocalNotification(
+          title: title,
+          body: body,
+        );
+        notification.onClick = () {
+          if (payload != null) {
+            try {
+              final data = jsonDecode(payload);
+              _handleMessageData(data);
+            } catch (e) {
+              Get.log('Error parsing desktop notification payload: $e');
+            }
+          }
+        };
+        await notification.show();
+        Get.log('NotificationManager: Desktop Notification shown - $title');
+        return;
+      }
+
       const AndroidNotificationDetails androidDetails =
           AndroidNotificationDetails(
         'unishare_default',

@@ -20,6 +20,7 @@ import 'package:unishare_app/core/database/database.dart';
 
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/auth_service.dart';
+import 'package:unishare_app/core/services/notification_service.dart';
 
 class WebRTCManager extends GetxService {
   final AuthService? _auth;
@@ -52,7 +53,7 @@ class WebRTCManager extends GetxService {
 
       // If network is back and connection was lost, attempt reconnection
       if (_isNetworkAvailable && _peerConnection != null) {
-        final iceState = await _peerConnection!.iceConnectionState;
+        final iceState = _peerConnection!.iceConnectionState;
         if (iceState == RTCIceConnectionState.RTCIceConnectionStateDisconnected ||
             iceState == RTCIceConnectionState.RTCIceConnectionStateFailed) {
           Get.log('WebRTC: Network restored, attempting ICE restart');
@@ -634,6 +635,18 @@ class WebRTCManager extends GetxService {
       Get.log('Auto-accepting requested file (Initiator)');
       acceptIncomingTransfer();
       return;
+    }
+
+    // Show local notification as fallback or alert
+    try {
+      if (Get.isRegistered<NotificationService>()) {
+        Get.find<NotificationService>().showTransferNotification(
+          title: 'Incoming Transfer',
+          body: '$_incomingFileName is being shared with you',
+        );
+      }
+    } catch (e) {
+      Get.log('Error showing local notification: $e');
     }
 
     // Otherwise (Push/Upload), ask for permission

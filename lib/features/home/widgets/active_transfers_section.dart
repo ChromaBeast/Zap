@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'package:unishare_app/core/widgets/section_header.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
 import 'package:unishare_app/features/home/widgets/transfer_progress_item.dart';
 
@@ -24,8 +25,8 @@ class ActiveTransfersSection extends StatelessWidget {
       return SliverMainAxisGroup(
         slivers: [
           SliverToBoxAdapter(
-            child: _buildSectionHeader(
-                context, 'Active Transfers', Icons.swap_horiz),
+            child: SectionHeader(
+                title: 'Active Transfers', icon: Icons.swap_horiz),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: 16)),
 
@@ -49,19 +50,4 @@ class ActiveTransfersSection extends StatelessWidget {
     });
   }
 
-  Widget _buildSectionHeader(
-      BuildContext context, String title, IconData icon) {
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: Theme.of(context).primaryColor),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-        ),
-      ],
-    );
-  }
 }

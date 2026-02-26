@@ -239,7 +239,7 @@ UniShare is a cross-platform P2P file sharing application built with Flutter, su
 - **iOS:** ✅ Fully Supported
 - **Windows:** ✅ Fully Supported
 - **Notes:**
-  - Android/iOS: SQLite with sqlite3_flutter_libs for native support
+  - Android/iOS: SQLite with native sqlite3 package support
   - Windows: SQLite with appropriate Windows bindings
   - All platforms use drift for type-safe database access
 
