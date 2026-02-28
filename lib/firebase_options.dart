@@ -69,7 +69,8 @@ class DefaultFirebaseOptions {
     projectId: 'unishare-sheersh',
     databaseURL: 'https://unishare-sheersh-default-rtdb.firebaseio.com',
     storageBucket: 'unishare-sheersh.firebasestorage.app',
-    iosClientId: '648089645835-32cgrp10delklhtgvhdatuuoataonbi5.apps.googleusercontent.com',
+    iosClientId:
+        '648089645835-32cgrp10delklhtgvhdatuuoataonbi5.apps.googleusercontent.com',
     iosBundleId: 'com.sheersh.unishare',
   );
 
@@ -82,5 +83,4 @@ class DefaultFirebaseOptions {
     databaseURL: 'https://unishare-sheersh-default-rtdb.firebaseio.com',
     storageBucket: 'unishare-sheersh.firebasestorage.app',
   );
-
 }

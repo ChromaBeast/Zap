@@ -11,13 +11,13 @@ class PermissionService extends GetxService {
     if (Platform.isAndroid) {
       final androidInfo = await _deviceInfo.androidInfo;
       if (androidInfo.version.sdkInt >= 33) {
-         // Android 13+
+        // Android 13+
         final photos = await Permission.photos.request();
         final videos = await Permission.videos.request();
         final audio = await Permission.audio.request();
-        
-        // We consider it "granted" if we have at least partial access, 
-        // or if the user granted the specific ones we need. 
+
+        // We consider it "granted" if we have at least partial access,
+        // or if the user granted the specific ones we need.
         // For simplicity, checking if photos or videos are granted.
         return photos.isGranted || videos.isGranted || audio.isGranted;
       } else {

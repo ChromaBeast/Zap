@@ -21,7 +21,8 @@ class PlayStoreValidator extends GetxService {
     results.add(await validateTargetSDK());
     results.add(await validateProguardRules());
 
-    Get.log('PlayStoreValidator: Validation complete - ${results.length} checks performed');
+    Get.log(
+        'PlayStoreValidator: Validation complete - ${results.length} checks performed');
 
     return ValidationReport(results: results);
   }
@@ -47,7 +48,12 @@ class PlayStoreValidator extends GetxService {
 
       // Read and validate key.properties content
       final content = await keyPropertiesFile.readAsString();
-      final requiredKeys = ['storePassword', 'keyPassword', 'keyAlias', 'storeFile'];
+      final requiredKeys = [
+        'storePassword',
+        'keyPassword',
+        'keyAlias',
+        'storeFile'
+      ];
       final missingKeys = <String>[];
 
       for (final key in requiredKeys) {
@@ -60,7 +66,8 @@ class PlayStoreValidator extends GetxService {
         return ValidationResult(
           checkName: 'Signing Configuration',
           passed: false,
-          message: 'key.properties is missing required keys: ${missingKeys.join(", ")}',
+          message:
+              'key.properties is missing required keys: ${missingKeys.join(", ")}',
           recommendations: [
             'Add missing keys to key.properties file',
             'Ensure all signing configuration is complete',
@@ -131,12 +138,18 @@ class PlayStoreValidator extends GetxService {
       final requiredPermissions = {
         'android.permission.INTERNET': 'Required for network communication',
         'android.permission.CAMERA': 'Required for QR code scanning',
-        'android.permission.READ_MEDIA_IMAGES': 'Required for file access (API 33+)',
-        'android.permission.READ_MEDIA_VIDEO': 'Required for file access (API 33+)',
-        'android.permission.READ_MEDIA_AUDIO': 'Required for file access (API 33+)',
-        'android.permission.READ_EXTERNAL_STORAGE': 'Required for file access (API < 33)',
-        'android.permission.POST_NOTIFICATIONS': 'Required for notifications (API 33+)',
-        'android.permission.FOREGROUND_SERVICE': 'Required for background file transfers',
+        'android.permission.READ_MEDIA_IMAGES':
+            'Required for file access (API 33+)',
+        'android.permission.READ_MEDIA_VIDEO':
+            'Required for file access (API 33+)',
+        'android.permission.READ_MEDIA_AUDIO':
+            'Required for file access (API 33+)',
+        'android.permission.READ_EXTERNAL_STORAGE':
+            'Required for file access (API < 33)',
+        'android.permission.POST_NOTIFICATIONS':
+            'Required for notifications (API 33+)',
+        'android.permission.FOREGROUND_SERVICE':
+            'Required for background file transfers',
       };
 
       final missingPermissions = <String, String>{};
@@ -158,7 +171,8 @@ class PlayStoreValidator extends GetxService {
         return ValidationResult(
           checkName: 'Permission Declaration',
           passed: false,
-          message: 'Missing ${missingPermissions.length} required permission(s)',
+          message:
+              'Missing ${missingPermissions.length} required permission(s)',
           recommendations: recommendations,
         );
       }
@@ -269,7 +283,8 @@ class PlayStoreValidator extends GetxService {
       final content = await pubspecFile.readAsString();
 
       // Check for version field
-      final versionMatch = RegExp(r'version:\s*(\d+\.\d+\.\d+)\+(\d+)').firstMatch(content);
+      final versionMatch =
+          RegExp(r'version:\s*(\d+\.\d+\.\d+)\+(\d+)').firstMatch(content);
       if (versionMatch == null) {
         return ValidationResult(
           checkName: 'App Versioning',
@@ -398,7 +413,8 @@ class PlayStoreValidator extends GetxService {
       final content = await buildGradleFile.readAsString();
 
       // Check target SDK version
-      final targetSdkMatch = RegExp(r'targetSdk\s*=\s*(\d+)').firstMatch(content);
+      final targetSdkMatch =
+          RegExp(r'targetSdk\s*=\s*(\d+)').firstMatch(content);
       if (targetSdkMatch == null) {
         return ValidationResult(
           checkName: 'Target SDK Version',
@@ -449,7 +465,7 @@ class PlayStoreValidator extends GetxService {
 
     try {
       final proguardFile = File('android/app/proguard-rules.pro');
-      
+
       // ProGuard file is optional but recommended
       if (!await proguardFile.exists()) {
         return ValidationResult(

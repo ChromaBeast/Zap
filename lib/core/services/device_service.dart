@@ -177,8 +177,6 @@ class DeviceService extends GetxService {
     });
   }
 
-
-
   void _listenToDevices(String uid) {
     _devicesSub?.cancel();
     _isLoading.value = true;
@@ -193,7 +191,8 @@ class DeviceService extends GetxService {
         return;
       }
 
-      final devices = data.entries.map((e) {
+      final devices = data.entries
+          .map((e) {
             return DeviceModel.fromJson(
                 e.key as String, e.value as Map<dynamic, dynamic>);
           })

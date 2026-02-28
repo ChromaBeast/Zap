@@ -103,10 +103,10 @@ class AddFriendScreen extends GetView<FriendsController> {
                             width: 200,
                             height: 200,
                             decoration: BoxDecoration(
-                              color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                              color: AppTheme.iconBackgroundColor,
                               borderRadius: BorderRadius.circular(16),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.qr_code,
                               size: 100,
                               color: AppTheme.primaryColor,

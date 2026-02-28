@@ -15,7 +15,7 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppTheme.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppTheme.textPrimary),
           onPressed: () => Get.back(),
         ),
         title: Text(
@@ -33,13 +33,17 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
               // Category Chips
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 child: Row(
                   children: [
                     _buildCategoryChip('Images', Icons.image, FileType.image),
-                    _buildCategoryChip('Videos', Icons.videocam, FileType.video),
-                    _buildCategoryChip('Audio', Icons.audiotrack, FileType.audio),
-                    _buildCategoryChip('Docs', Icons.description, FileType.any), // any for now
+                    _buildCategoryChip(
+                        'Videos', Icons.videocam, FileType.video),
+                    _buildCategoryChip(
+                        'Audio', Icons.audiotrack, FileType.audio),
+                    _buildCategoryChip(
+                        'Docs', Icons.description, FileType.any), // any for now
                     _buildCategoryChip('All', Icons.folder, FileType.any),
                   ],
                 ),
@@ -47,7 +51,8 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
 
               // Add Files Zone
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 child: InkWell(
                   onTap: () => controller.pickFiles(type: FileType.any),
                   borderRadius: BorderRadius.circular(20),
@@ -58,23 +63,25 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
                       border: Border.all(
                         color: AppTheme.primaryColor.withValues(alpha: 0.3),
                         width: 2,
-                        style: BorderStyle.none, // Dashed requires custom painter probably, sticking to solid/light for now or standard
+                        style: BorderStyle
+                            .none, // Dashed requires custom painter probably, sticking to solid/light for now or standard
                       ),
                       color: AppTheme.primaryColor.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     // Use a Dashed border plugin if available or just clean solid line
-                     // For simplicity, using a subtle solid border for now as standard Flutter doesn't have dashed out-of-box easy
+                    // For simplicity, using a subtle solid border for now as standard Flutter doesn't have dashed out-of-box easy
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.add_circle, size: 40, color: AppTheme.primaryColor),
+                        Icon(Icons.add_circle,
+                            size: 40, color: AppTheme.primaryColor),
                         const SizedBox(height: 8),
                         Text(
                           'Tap to add files',
                           style: TextStyle(
-                             color: AppTheme.primaryColor,
-                             fontWeight: FontWeight.bold,
+                            color: AppTheme.primaryColor,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ],
@@ -117,10 +124,12 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
                           leading: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                              color:
+                                  AppTheme.primaryColor.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: Icon(Icons.insert_drive_file, color: AppTheme.primaryColor),
+                            child: Icon(Icons.insert_drive_file,
+                                color: AppTheme.primaryColor),
                           ),
                           title: Text(
                             file.name,
@@ -131,7 +140,8 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
                           subtitle: Text(_formatSize(file.size)),
                           trailing: IconButton(
                             icon: const Icon(Icons.close, color: Colors.grey),
-                            onPressed: () => controller.removeSelectedFile(file),
+                            onPressed: () =>
+                                controller.removeSelectedFile(file),
                           ),
                         ),
                       );
@@ -149,7 +159,7 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
             left: 20,
             right: 20,
             child: SizedBox(
-               height: 56,
+              height: 56,
               child: ElevatedButton.icon(
                 onPressed: () => controller.showDeviceSelectionDialog(),
                 style: ElevatedButton.styleFrom(
@@ -182,7 +192,8 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
         backgroundColor: Colors.white,
         side: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.1)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        labelStyle: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600),
+        labelStyle:
+            TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600),
         onPressed: () => controller.pickFiles(type: type),
       ),
     );

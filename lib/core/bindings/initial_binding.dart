@@ -7,7 +7,7 @@ class InitialBinding extends Bindings {
   void dependencies() {
     // Services - ShareService is already registered in main.dart
     Get.put(TransferRequestService());
-    
+
     // Controllers
     Get.put(RemoteShareController());
   }

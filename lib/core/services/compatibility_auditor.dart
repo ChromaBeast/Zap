@@ -22,7 +22,8 @@ class CompatibilityAuditor extends GetxService {
     features.addAll(await auditDatabase());
     features.addAll(await auditDeviceAndNetworkInfo());
 
-    Get.log('CompatibilityAuditor: Audit complete - ${features.length} features analyzed');
+    Get.log(
+        'CompatibilityAuditor: Audit complete - ${features.length} features analyzed');
 
     return FeatureMatrix(features: features);
   }
@@ -49,7 +50,8 @@ class CompatibilityAuditor extends GetxService {
         notes: {
           'android': 'Full support with offline persistence enabled',
           'ios': 'Full support with offline persistence enabled',
-          'windows': 'Supported but persistence is disabled (not available on Windows)',
+          'windows':
+              'Supported but persistence is disabled (not available on Windows)',
         },
       ),
       'Firebase Firestore': PlatformCompatibility(
@@ -78,7 +80,8 @@ class CompatibilityAuditor extends GetxService {
         notes: {
           'android': 'Full FCM support with background notifications',
           'ios': 'Full FCM support with APNs integration',
-          'windows': 'FCM not supported - in-app status updates used as fallback',
+          'windows':
+              'FCM not supported - in-app status updates used as fallback',
         },
       ),
       'Firebase App Check': PlatformCompatibility(
@@ -175,7 +178,8 @@ class CompatibilityAuditor extends GetxService {
         notes: {
           'android': 'Full share intent support for receiving files',
           'ios': 'Share extension support for receiving files',
-          'windows': 'Limited support - standard file picker used as alternative',
+          'windows':
+              'Limited support - standard file picker used as alternative',
         },
       ),
       'File Path Handling': PlatformCompatibility(
@@ -246,7 +250,8 @@ class CompatibilityAuditor extends GetxService {
         notes: {
           'android':
               'API 33+: READ_MEDIA_* permissions; API <33: READ_EXTERNAL_STORAGE',
-          'ios': 'Handled through document picker - no explicit permission needed',
+          'ios':
+              'Handled through document picker - no explicit permission needed',
           'windows': 'Not applicable - standard file picker used',
         },
       ),
@@ -286,7 +291,8 @@ class CompatibilityAuditor extends GetxService {
         iosStatus: PlatformStatus.supported,
         windowsStatus: PlatformStatus.supported,
         notes: {
-          'all': 'Database migrations execute consistently across all platforms',
+          'all':
+              'Database migrations execute consistently across all platforms',
         },
       ),
     };
@@ -440,10 +446,8 @@ class FeatureMatrix {
     buffer.writeln();
     buffer.writeln('## Feature Matrix');
     buffer.writeln();
-    buffer.writeln(
-        '| Feature | Android | iOS | Windows | Notes |');
-    buffer.writeln(
-        '|---------|---------|-----|---------|-------|');
+    buffer.writeln('| Feature | Android | iOS | Windows | Notes |');
+    buffer.writeln('|---------|---------|-----|---------|-------|');
 
     // Sort features by name for consistent output
     final sortedFeatures = features.entries.toList()

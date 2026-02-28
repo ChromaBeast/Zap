@@ -22,19 +22,19 @@ import 'package:unishare_app/core/services/qr_module_manager.dart';
 void main() async {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Initialize Firebase with platform-specific configuration
   final firebaseManager = FirebaseServiceManager();
   final firebaseInitialized = await firebaseManager.initialize();
-  
+
   if (!firebaseInitialized) {
-    Get.log('WARNING: Firebase initialization failed - app may not function correctly');
+    Get.log(
+        'WARNING: Firebase initialization failed - app may not function correctly');
   }
 
   // Register Firebase Database instance AFTER Firebase is initialized
   Get.put<FirebaseDatabase>(FirebaseDatabase.instance, permanent: true);
-  
-  
+
   // Initialize global services early
   Get.put(AuthService(), permanent: true);
   Get.put(WebRTCManager(), permanent: true);
@@ -43,15 +43,15 @@ void main() async {
   Get.put(QRModuleManager(), permanent: true);
   // Async init for database
   await Get.putAsync(() => HistoryService().init(), permanent: true);
-  
+
   Get.put(NotificationService(), permanent: true).init().catchError((e) {
     Get.log('NotificationService init error: $e');
     return Get.find<NotificationService>();
   });
-  
+
   // Initialize ShareService
   Get.put(ShareService(), permanent: true);
-  
+
   runApp(const UniShareApp());
 }
 
@@ -85,7 +85,7 @@ class AuthWrapper extends GetView<AuthService> {
         return const AppLoading(
             isFullScreen: true, message: 'Starting UniShare...');
       }
-      
+
       if (controller.user != null) {
         return const HomeScreen();
       }

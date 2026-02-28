@@ -116,7 +116,8 @@ class NotificationManager extends GetxService {
 
       Get.log('NotificationManager: Local notifications initialized');
     } catch (e) {
-      Get.log('NotificationManager: Local notification initialization error: $e');
+      Get.log(
+          'NotificationManager: Local notification initialization error: $e');
       rethrow;
     }
   }

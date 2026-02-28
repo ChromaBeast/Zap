@@ -13,7 +13,7 @@ class AuthService extends GetxService {
 
   final _user = Rxn<User>();
   final _isReady = false.obs;
-  
+
   User? get user => _user.value;
   bool get isReady => _isReady.value;
 
@@ -21,7 +21,7 @@ class AuthService extends GetxService {
   void onInit() {
     super.onInit();
     _user.bindStream(_auth.authStateChanges());
-    
+
     // Set isReady once we get the first value from the stream
     _auth.authStateChanges().first.then((_) {
       _isReady.value = true;
@@ -59,7 +59,7 @@ class AuthService extends GetxService {
         email: email,
         password: password,
       );
-      
+
       // Sync user to Firestore on explicit sign in
       if (credential.user != null) {
         await _createOrUpdateUserDocument(credential.user!);
@@ -77,7 +77,7 @@ class AuthService extends GetxService {
         email: email,
         password: password,
       );
-      
+
       // Create user document in Firestore
       if (credential.user != null) {
         await _createOrUpdateUserDocument(credential.user!);
@@ -124,7 +124,7 @@ class AuthService extends GetxService {
         Get.log('Error clearing FCM token on logout: $e');
       }
     }
-    
+
     await _auth.signOut();
   }
 }
