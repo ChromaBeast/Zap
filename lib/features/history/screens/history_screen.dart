@@ -57,8 +57,7 @@ class HistoryScreen extends GetView<HistoryController> {
                     ),
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline,
-                    color: AppTheme.errorColor),
+                icon: Icon(Icons.delete_outline, color: AppTheme.errorColor),
                 onPressed: () => _confirmClearHistory(context),
                 tooltip: 'Clear History',
               ),
@@ -82,7 +81,7 @@ class HistoryScreen extends GetView<HistoryController> {
                 color: AppTheme.textSecondary.withValues(alpha: 0.1),
               ),
             ),
-            child: const TextField(
+            child: TextField(
               decoration: InputDecoration(
                 hintText: 'Search transfers...',
                 border: InputBorder.none,
@@ -203,7 +202,7 @@ class HistoryScreen extends GetView<HistoryController> {
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: item.isSender
-                  ? AppTheme.primaryColor.withValues(alpha: 0.1)
+                  ? AppTheme.iconBackgroundColor
                   : Colors.green.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
@@ -238,7 +237,7 @@ class HistoryScreen extends GetView<HistoryController> {
               if (isSuccess)
                 const Icon(Icons.check_circle, color: Colors.green, size: 18)
               else if (isFailed)
-                const Icon(Icons.error, color: AppTheme.errorColor, size: 18)
+                Icon(Icons.error, color: AppTheme.errorColor, size: 18)
               else
                 const SizedBox(
                     width: 12,

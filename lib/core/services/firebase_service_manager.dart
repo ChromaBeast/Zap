@@ -8,7 +8,7 @@ import '../utils/capability_detector.dart';
 import '../../firebase_options.dart';
 
 /// Manages Firebase service initialization with platform-specific configuration.
-/// 
+///
 /// This service handles:
 /// - Platform-specific Firebase initialization
 /// - App Check initialization for supported platforms (Android, iOS, macOS)
@@ -16,12 +16,12 @@ import '../../firebase_options.dart';
 /// - Graceful error handling for initialization failures
 class FirebaseServiceManager {
   static bool _isInitialized = false;
-  
+
   /// Initializes Firebase services with platform-specific configuration.
-  /// 
+  ///
   /// This method should be called once during app startup, before any
   /// Firebase services are used.
-  /// 
+  ///
   /// Returns true if initialization was successful, false otherwise.
   /// Throws no exceptions - all errors are caught and logged.
   Future<bool> initialize() async {
@@ -61,7 +61,7 @@ class FirebaseServiceManager {
   }
 
   /// Initializes Firebase App Check for security.
-  /// 
+  ///
   /// App Check is only supported on Android, iOS, and macOS platforms.
   /// Uses debug provider in debug mode, production providers otherwise.
   Future<void> _initializeAppCheck() async {
@@ -85,7 +85,7 @@ class FirebaseServiceManager {
   }
 
   /// Enables Firebase Realtime Database persistence for offline support.
-  /// 
+  ///
   /// Persistence is only supported on Android and iOS platforms.
   /// Must be called BEFORE any other RTDB usage.
   Future<void> _enableDatabasePersistence() async {
@@ -94,7 +94,8 @@ class FirebaseServiceManager {
       Get.log('Firebase RTDB persistence enabled successfully');
     } catch (e) {
       // This error is expected on hot restart when Firebase is already initialized
-      Get.log('Firebase RTDB persistence error (safe to ignore on hot restart): $e');
+      Get.log(
+          'Firebase RTDB persistence error (safe to ignore on hot restart): $e');
       // Non-fatal error - app can continue without persistence
     }
   }

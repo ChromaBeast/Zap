@@ -27,11 +27,12 @@ class WebRTCManager extends GetxService {
   WebRTCSignalingService? _signaling;
   RTCPeerConnection? _peerConnection;
   RTCDataChannel? _dataChannel;
-  
+
   static WebRTCManager get to => Get.find<WebRTCManager>();
 
-  WebRTCManager({AuthService? auth, WebRTCSignalingService? signaling}) 
-      : _auth = auth, _signaling = signaling;
+  WebRTCManager({AuthService? auth, WebRTCSignalingService? signaling})
+      : _auth = auth,
+        _signaling = signaling;
   // Platform-specific network handling
   StreamSubscription? _networkSubscription;
   bool _isNetworkAvailable = true;
@@ -54,7 +55,8 @@ class WebRTCManager extends GetxService {
       // If network is back and connection was lost, attempt reconnection
       if (_isNetworkAvailable && _peerConnection != null) {
         final iceState = _peerConnection!.iceConnectionState;
-        if (iceState == RTCIceConnectionState.RTCIceConnectionStateDisconnected ||
+        if (iceState ==
+                RTCIceConnectionState.RTCIceConnectionStateDisconnected ||
             iceState == RTCIceConnectionState.RTCIceConnectionStateFailed) {
           Get.log('WebRTC: Network restored, attempting ICE restart');
           await _restartIce();
@@ -80,7 +82,8 @@ class WebRTCManager extends GetxService {
       if (_myDeviceId != null &&
           _remoteDeviceId != null &&
           _remoteUserId != null) {
-        await _signaling?.sendOffer(_remoteUserId!, _remoteDeviceId!, _myDeviceId!, {
+        await _signaling
+            ?.sendOffer(_remoteUserId!, _remoteDeviceId!, _myDeviceId!, {
           'sdp': offer.sdp,
           'sdpType': offer.type,
         });
@@ -119,12 +122,11 @@ class WebRTCManager extends GetxService {
     return false;
   }
 
-
   @override
   void onInit() {
     super.onInit();
     final auth = _auth ?? Get.find<AuthService>();
-    
+
     // Listen for auth state changes to initialize signaling
     _authSub = auth.userChanges.listen((user) {
       if (user != null && _signaling == null) {
@@ -162,13 +164,13 @@ class WebRTCManager extends GetxService {
   String? _incomingFileName;
   bool _isCompressed = false; // Track if incoming file is compressed
   final List<int> _webReceivedChunks = [];
-  
+
   // Buffering for race conditions
   final List<RTCIceCandidate> _queuedCandidates = [];
 
   void Function(double progress)? onProgress;
   void Function(String path)? onFileReceived;
-  
+
   void Function(String fileName, String deviceId, int size)?
       _onIncomingFileRequest;
 
@@ -188,7 +190,6 @@ class WebRTCManager extends GetxService {
   }
 
   Completer<int>? _transferAcceptanceCompleter;
-
 
   String? _myDeviceId;
   String? _remoteDeviceId;
@@ -278,7 +279,7 @@ class WebRTCManager extends GetxService {
 
     _peerConnection = null;
     _peerConnection = await createPeerConnection(_config);
-    
+
     _peerConnection!.onConnectionState = (state) {
       Get.log('WebRTC: Connection state changed: $state');
     };
@@ -294,7 +295,7 @@ class WebRTCManager extends GetxService {
       RTCDataChannelInit(),
     );
     _setupDataChannel(_dataChannel!);
-    
+
     _peerConnection!.onIceCandidate = (candidate) {
       if (_myDeviceId != null &&
           _remoteDeviceId != null &&
@@ -386,7 +387,7 @@ class WebRTCManager extends GetxService {
       _queuedCandidates.add(candidate);
       return;
     }
-    
+
     try {
       // Check if remote description is set before adding candidate
       final remoteDesc = await _peerConnection!.getRemoteDescription();
@@ -482,14 +483,14 @@ class WebRTCManager extends GetxService {
     // For this implementation: We only compress if offset == 0.
     // If we resume, we send raw bytes (implies the original transfer was also raw? or we can't resume compressed).
     // Let's assume for now we don't compress if we care about resume.
-    
+
     await for (final chunk in stream) {
       // Logic for compression would go here
       final processedChunk =
           (shouldCompress && offset == 0) // Only compress if full transfer
-          ? CompressionUtils.compress(chunk)
-          : Uint8List.fromList(chunk);
-      
+              ? CompressionUtils.compress(chunk)
+              : Uint8List.fromList(chunk);
+
       int chunkOffset = 0;
       while (chunkOffset < processedChunk.length) {
         final end = (chunkOffset + chunkSize < processedChunk.length)
@@ -506,7 +507,7 @@ class WebRTCManager extends GetxService {
             RTCDataChannelMessage.fromBinary(Uint8List.fromList(subChunk)));
         chunkOffset = end;
         sent += subChunk.length;
-        
+
         // Use double check to avoid division by zero
         if (size > 0) onProgress?.call(sent / size);
       }
@@ -540,7 +541,7 @@ class WebRTCManager extends GetxService {
           _hostedFile != null) {
         Get.log('Data channel open, sending hosted file: ${_hostedFile?.name}');
         final fileToUpload = _hostedFile!;
-        
+
         try {
           await sendData(
               name: fileToUpload.name,
@@ -598,17 +599,17 @@ class WebRTCManager extends GetxService {
 
     // Security: Check max file size (Disabled by user request)
     // const int maxFileSize = 2 * 1024 * 1024 * 1024; // 2GB
-    
+
     // Check for partial file to resume
     int partialSize = 0;
     if (!kIsWeb) {
       try {
         final dir = await getApplicationDocumentsDirectory();
-        
+
         // Security: Check available disk space (Mock for now, or use a package like disk_space if added)
         // For strict real-world usage, add 'disk_space' package.
         // Here we just ensure we are not blindly writing.
-        
+
         final tempPath = '${dir.path}/incoming_$_incomingFileName';
         final file = File(tempPath);
         if (await file.exists()) {
@@ -718,7 +719,7 @@ class WebRTCManager extends GetxService {
 
   Future<void> _finalizeFile() async {
     String? savedPath;
-    
+
     if (kIsWeb) {
       // Decompress if needed
       final finalData = _isCompressed
@@ -759,7 +760,7 @@ class WebRTCManager extends GetxService {
 
       final dir = await getApplicationDocumentsDirectory();
       final tempPath = '${dir.path}/incoming_$_incomingFileName';
-      
+
       // Use fallback if downloadDir failed
       final finalDir = downloadDir ?? dir;
       final finalPath = '${finalDir.path}/$_incomingFileName';

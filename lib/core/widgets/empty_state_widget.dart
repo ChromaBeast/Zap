@@ -28,7 +28,7 @@ class EmptyStateWidget extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                color: AppTheme.iconBackgroundColor,
                 shape: BoxShape.circle,
               ),
               child: Icon(

@@ -1,7 +1,7 @@
 name: unishare_app
 description: A hybrid P2P file sharing app.
 publish_to: 'none'
-version: 1.0.1+2
+version: 1.0.2+3
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
@@ -14,8 +14,6 @@ dependencies:
   
   # Core
   path_provider: ^2.1.5
-  # Local Path (Removed)
-  dio: ^5.9.1
 
   # Remote Path
   firebase_core: ^4.4.0
@@ -30,7 +28,6 @@ dependencies:
   device_info_plus: ^12.3.0
   package_info_plus: ^9.0.0
   network_info_plus: ^7.0.0
-  url_launcher: 6.3.2
   uuid: 4.5.2
   web: ^1.1.1
   firebase_messaging: ^16.1.1
@@ -42,8 +39,6 @@ dependencies:
   intl: ^0.20.2
   path: ^1.9.1
   drift: ^2.31.0
-  drift_dev: ^2.31.0
-  build_runner: ^2.11.1
   firebase_app_check: ^0.4.1+4
   local_notifier: ^0.1.6
 
@@ -52,6 +47,8 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   mockito: ^5.6.3
+  drift_dev: ^2.31.0
+  build_runner: ^2.11.1
 
 flutter:
   uses-material-design: true

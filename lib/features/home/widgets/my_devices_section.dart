@@ -78,12 +78,12 @@ class MyDevicesSection extends StatelessWidget {
           }
           return RemoteDeviceItem(
             device: myDevices[index ~/ 2],
-            onSend: () => remoteController.sendFileToDevice(myDevices[index ~/ 2]),
+            onSend: () =>
+                remoteController.sendFileToDevice(myDevices[index ~/ 2]),
           );
         },
         childCount: math.max(0, myDevices.length * 2 - 1),
       ),
     );
   }
-
 }

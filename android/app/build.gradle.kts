@@ -69,12 +69,12 @@ android {
     splits {
         abi {
             // Enable split APKs per architecture
-            isEnable = false
+            isEnable = true
             reset()
             // Include common architectures
             include("arm64-v8a",)
             // Don't build universal APK (saves ~60-80 MB)
-            isUniversalApk = true
+            isUniversalApk = false
         }
     }
 }

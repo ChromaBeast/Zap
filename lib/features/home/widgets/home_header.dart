@@ -64,8 +64,8 @@ class _AppLogo extends StatelessWidget {
       width: 44,
       height: 44,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppTheme.primaryColor, Color(0xFF4A8FE8)],
+        gradient: LinearGradient(
+          colors: [AppTheme.primaryColor, const Color(0xFF4A8FE8)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -97,7 +97,7 @@ class _ProfileAvatar extends StatelessWidget {
         backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.12),
         child: Text(
           initial,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppTheme.primaryColor,
             fontWeight: FontWeight.w700,
             fontSize: 17,

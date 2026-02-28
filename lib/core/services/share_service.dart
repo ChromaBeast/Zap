@@ -28,8 +28,6 @@ class ShareService extends GetxService {
       },
     );
 
-
-
     // Listen for shared files when app is closed (initial intent)
     handler.getInitialSharedMedia().then((
       SharedMedia? value,
@@ -50,7 +48,7 @@ class ShareService extends GetxService {
     if (Get.currentRoute != AppRoutes.home) {
       Get.offAllNamed(AppRoutes.home);
     }
-   
+
     // Convert attachments to File objects
     // RemoteShareController expects objects with a .path property
     final files =

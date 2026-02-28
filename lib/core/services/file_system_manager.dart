@@ -55,13 +55,13 @@ class FileSystemManager extends GetxService {
       // Windows: Handle UNC paths and drive letters
       // Ensure backslashes are used consistently
       normalized = normalized.replaceAll('/', '\\');
-      
+
       // Handle UNC paths (\\server\share)
       if (normalized.startsWith('\\\\')) {
         // UNC path - keep as is
         return normalized;
       }
-      
+
       // Ensure drive letter is uppercase
       if (normalized.length >= 2 && normalized[1] == ':') {
         normalized = normalized[0].toUpperCase() + normalized.substring(1);
@@ -70,7 +70,7 @@ class FileSystemManager extends GetxService {
       // Unix-like systems (Android, iOS, Linux, macOS)
       // Ensure forward slashes are used
       normalized = normalized.replaceAll('\\', '/');
-      
+
       // Ensure absolute paths start with /
       if (!normalized.startsWith('/') && !PlatformDetector.isWeb) {
         normalized = '/$normalized';
@@ -112,10 +112,10 @@ class FileSystemManager extends GetxService {
     if (filePath.contains('\x00')) {
       return false;
     }
-    
+
     // Check for invalid characters in Windows paths
     final invalidChars = RegExp(r'[<>:"|?*]');
-    
+
     // UNC path validation (\\server\share\path)
     if (filePath.startsWith('\\\\')) {
       // Must have at least server and share name
@@ -134,12 +134,12 @@ class FileSystemManager extends GetxService {
           driveLetter.codeUnitAt(0) > 'Z'.codeUnitAt(0)) {
         return false;
       }
-      
+
       // Check separator after drive letter
       if (filePath[2] != '\\' && filePath[2] != '/') {
         return false;
       }
-      
+
       // Check for invalid characters in the rest of the path
       return !invalidChars.hasMatch(filePath.substring(3));
     }
@@ -164,7 +164,7 @@ class FileSystemManager extends GetxService {
   /// Validates a mobile platform file path (Android, iOS)
   bool _validateMobilePath(String filePath) {
     // Mobile paths follow Unix conventions but with additional restrictions
-    
+
     // Cannot contain null bytes
     if (filePath.contains('\x00')) {
       return false;
@@ -176,12 +176,12 @@ class FileSystemManager extends GetxService {
         // Content URIs are valid
         return true;
       }
-      
+
       // Android: Check for file:// URIs
       if (filePath.startsWith('file://')) {
         return true;
       }
-      
+
       // Regular file paths should be absolute
       if (!filePath.startsWith('/')) {
         return false;
@@ -213,13 +213,13 @@ class FileSystemManager extends GetxService {
     }
 
     final validFiles = <File>[];
-    
+
     for (final file in sharedFiles) {
       final filePath = file.path;
-      
+
       // Normalize the path
       final normalizedPath = normalizePath(filePath);
-      
+
       // Validate the path
       if (!validatePath(normalizedPath)) {
         Get.log('FileSystemManager: Invalid shared file path: $filePath');
@@ -229,14 +229,16 @@ class FileSystemManager extends GetxService {
       // Check if file exists
       final normalizedFile = File(normalizedPath);
       if (!normalizedFile.existsSync()) {
-        Get.log('FileSystemManager: Shared file does not exist: $normalizedPath');
+        Get.log(
+            'FileSystemManager: Shared file does not exist: $normalizedPath');
         continue;
       }
 
       validFiles.add(normalizedFile);
     }
 
-    Get.log('FileSystemManager: Processed ${validFiles.length} valid shared files');
+    Get.log(
+        'FileSystemManager: Processed ${validFiles.length} valid shared files');
     return validFiles;
   }
 
@@ -248,12 +250,13 @@ class FileSystemManager extends GetxService {
   /// Returns a list of selected files
   Future<List<File>> selectFilesForWindows() async {
     if (!PlatformDetector.isWindows) {
-      Get.log('FileSystemManager: selectFilesForWindows called on non-Windows platform');
+      Get.log(
+          'FileSystemManager: selectFilesForWindows called on non-Windows platform');
       return [];
     }
 
     final platformFiles = await pickFiles(allowMultiple: true);
-    
+
     if (platformFiles.isEmpty) {
       return [];
     }

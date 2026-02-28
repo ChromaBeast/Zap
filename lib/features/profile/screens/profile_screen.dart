@@ -18,44 +18,46 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.surfaceColor,
       appBar: AppBar(
-        title: const Text('Profile',
-            style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text('Profile',
+            style: TextStyle(
+                fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
         centerTitle: true,
         backgroundColor: Colors.transparent,
         elevation: 0,
+        iconTheme: IconThemeData(color: AppTheme.textPrimary),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
             // Avatar Section
-            _buildProfileHeader(userName, userEmail),
+            ProfileHeader(name: userName, email: userEmail),
             const SizedBox(height: 30),
 
             // Storage Card
-            _buildStorageCard(storageUsed),
+            const StorageCard(progress: storageUsed),
             const SizedBox(height: 30),
 
             // Settings List
-            _buildSettingsTile(
+            SettingsTile(
               icon: Icons.devices,
               title: 'My Devices',
               subtitle: 'Manage paired devices',
               onTap: () {},
             ),
-            _buildSettingsTile(
+            SettingsTile(
               icon: Icons.notifications_outlined,
               title: 'Notifications',
               subtitle: 'Customize alerts',
               onTap: () {},
             ),
-            _buildSettingsTile(
+            SettingsTile(
               icon: Icons.data_usage,
               title: 'Data & Storage',
               subtitle: 'Manage app data',
               onTap: () {},
             ),
-            _buildSettingsTile(
+            SettingsTile(
               icon: Icons.help_outline,
               title: 'Help & Support',
               subtitle: 'FAQs and contact',
@@ -72,7 +74,7 @@ class ProfileScreen extends StatelessWidget {
               },
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppTheme.errorColor,
-                side: const BorderSide(color: AppTheme.errorColor),
+                side: BorderSide(color: AppTheme.errorColor),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16)),
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -86,8 +88,20 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildProfileHeader(String name, String email) {
+class ProfileHeader extends StatelessWidget {
+  final String name;
+  final String email;
+
+  const ProfileHeader({
+    super.key,
+    required this.name,
+    required this.email,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       children: [
         Stack(
@@ -113,7 +127,7 @@ class ProfileScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppTheme.primaryColor,
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
+                  border: Border.all(color: AppTheme.surfaceColor, width: 2),
                 ),
                 child: const Icon(Icons.edit, color: Colors.white, size: 16),
               ),
@@ -123,7 +137,7 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: 16),
         Text(
           name,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
             color: AppTheme.textPrimary,
@@ -140,12 +154,22 @@ class ProfileScreen extends StatelessWidget {
       ],
     );
   }
+}
 
-  Widget _buildStorageCard(double progress) {
+class StorageCard extends StatelessWidget {
+  final double progress;
+
+  const StorageCard({
+    super.key,
+    required this.progress,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardColor,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -161,16 +185,17 @@ class ProfileScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Storage Used',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
+                  color: AppTheme.textPrimary,
                 ),
               ),
               Text(
                 '${(progress * 100).toInt()}%',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: AppTheme.primaryColor,
                 ),
@@ -182,9 +207,9 @@ class ProfileScreen extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             child: LinearProgressIndicator(
               value: progress,
-              backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
+              backgroundColor: AppTheme.iconBackgroundColor,
               valueColor:
-                  const AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
+                  AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
               minHeight: 8,
             ),
           ),
@@ -200,17 +225,28 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildSettingsTile({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
+class SettingsTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const SettingsTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -226,14 +262,14 @@ class ProfileScreen extends StatelessWidget {
         leading: Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: AppTheme.primaryColor.withValues(alpha: 0.1),
+            color: AppTheme.iconBackgroundColor,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(icon, color: AppTheme.primaryColor),
         ),
         title: Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.bold,
             color: AppTheme.textPrimary,
           ),
@@ -242,7 +278,7 @@ class ProfileScreen extends StatelessWidget {
           subtitle,
           style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
         ),
-        trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+        trailing: Icon(Icons.chevron_right, color: AppTheme.textSecondary),
       ),
     );
   }

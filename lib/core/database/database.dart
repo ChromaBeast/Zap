@@ -13,7 +13,7 @@ class TransferHistoryTable extends Table {
   DateTimeColumn get timestamp => dateTime()();
   TextColumn get status => text()(); // 'completed', 'failed', 'cancelled'
   TextColumn get filePath => text().nullable()();
-  
+
   @override
   Set<Column> get primaryKey => {id};
 }

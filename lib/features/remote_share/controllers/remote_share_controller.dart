@@ -35,7 +35,6 @@ class RemoteShareController extends GetxController {
   // New: Selected files for the "Select Files" screen
   final selectedFiles = <PlatformFile>[].obs;
 
-
   // Transfer list management
   static const _maxTransfers = 10;
   static const _completedTransferCleanupSeconds = 30;
@@ -45,12 +44,11 @@ class RemoteShareController extends GetxController {
   static const _nudgeDebounceSeconds = 30;
   final Map<String, DateTime> _lastNudgeTimes = {};
 
-
   @override
   void onInit() {
     super.onInit();
     _initWebRTC();
-    
+
     // Manage background service based on active transfers
     // Temporarily disabled
     /*
@@ -336,7 +334,7 @@ class RemoteShareController extends GetxController {
       // 1. Pick File
       final result = await FilePicker.platform.pickFiles(
         withReadStream: kIsWeb,
-        allowMultiple: true, 
+        allowMultiple: true,
       );
       if (result == null) return;
 
@@ -436,7 +434,6 @@ class RemoteShareController extends GetxController {
     Get.back(); // Go back to Home if we were on File Selection screen?
   }
 
-
   /// Handles incoming files from Share Intent (ShareService).
   void onFilesShared(List<dynamic> files) {
     if (files.isEmpty) return;
@@ -478,7 +475,7 @@ class RemoteShareController extends GetxController {
                       subtitle: Text(device.isOnline ? 'Online' : 'Offline'),
                       onTap: () async {
                         Get.back(); // Close dialog
-                        
+
                         for (final file in files) {
                           final path = file.path;
                           final name = path.split(Platform.pathSeparator).last;
@@ -510,34 +507,33 @@ class RemoteShareController extends GetxController {
   }
 
   Future<void> _initiateTransfer(PlatformFile file, DeviceModel device) async {
-      
-      // 2. Add to active transfers (with limit enforcement)
-      final transferId = DateTime.now().millisecondsSinceEpoch.toString();
-      final transfer = {
-        'id': transferId,
+    // 2. Add to active transfers (with limit enforcement)
+    final transferId = DateTime.now().millisecondsSinceEpoch.toString();
+    final transfer = {
+      'id': transferId,
       'fileName': file.name,
-        'status': 'Connecting...',
-        'progress': 0.0,
-        'isDownload': false,
-      };
-      _addTransfer(transfer);
+      'status': 'Connecting...',
+      'progress': 0.0,
+      'isDownload': false,
+    };
+    _addTransfer(transfer);
 
-      // 3. Social Nudge (with debounce)
+    // 3. Social Nudge (with debounce)
     await _sendSocialNudge(device.id, file.name);
 
-      // 4. Start WebRTC Connection
-      _activeRemoteTransfers.last['status'] = 'Connecting...';
-      _activeRemoteTransfers.refresh();
+    // 4. Start WebRTC Connection
+    _activeRemoteTransfers.last['status'] = 'Connecting...';
+    _activeRemoteTransfers.refresh();
 
-      await _webRTCManager.startConnection(device.id);
+    await _webRTCManager.startConnection(device.id);
 
-      // Wait for connection to be ESTABLISHED
-      await _webRTCManager.waitUntilConnected();
+    // Wait for connection to be ESTABLISHED
+    await _webRTCManager.waitUntilConnected();
 
-      _activeRemoteTransfers.last['status'] = 'Waiting for acceptance...';
-      _activeRemoteTransfers.refresh();
+    _activeRemoteTransfers.last['status'] = 'Waiting for acceptance...';
+    _activeRemoteTransfers.refresh();
 
-      // 5. Send Data
+    // 5. Send Data
     await _webRTCManager.sendData(
       transferId: transferId,
       name: file.name,

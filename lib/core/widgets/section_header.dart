@@ -24,7 +24,7 @@ class SectionHeader extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(7),
           decoration: BoxDecoration(
-            color: AppTheme.primaryColor.withValues(alpha: 0.1),
+            color: AppTheme.iconBackgroundColor,
             borderRadius: BorderRadius.circular(9),
           ),
           child: Icon(icon, size: 17, color: AppTheme.primaryColor),
@@ -41,7 +41,7 @@ class SectionHeader extends StatelessWidget {
         if (actionLabel != null)
           GestureDetector(
             onTap: onActionTap,
-            child: const Text(
+            child: Text(
               'See all',
               style: TextStyle(
                 fontSize: 13,
