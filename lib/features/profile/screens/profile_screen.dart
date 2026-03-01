@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/services/auth_service.dart';
-
+import 'package:unishare_app/features/profile/widgets/theme_toggle_tile.dart';
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -57,6 +57,7 @@ class ProfileScreen extends StatelessWidget {
               subtitle: 'Manage app data',
               onTap: () {},
             ),
+            const ThemeToggleTile(),
             SettingsTile(
               icon: Icons.help_outline,
               title: 'Help & Support',
@@ -208,8 +209,7 @@ class StorageCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress,
               backgroundColor: AppTheme.iconBackgroundColor,
-              valueColor:
-                  AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
+              valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
               minHeight: 8,
             ),
           ),
