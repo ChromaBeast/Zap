@@ -72,7 +72,7 @@ android {
             isEnable = true
             reset()
             // Include common architectures
-            include("arm64-v8a",)
+            include("armeabi-v7a", "arm64-v8a", "x86_64")
             // Don't build universal APK (saves ~60-80 MB)
             isUniversalApk = false
         }

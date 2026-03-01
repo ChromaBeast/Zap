@@ -11,7 +11,7 @@ import 'package:unishare_app/core/services/firebase_service_manager.dart';
 import 'package:unishare_app/core/services/webrtc_manager.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/features/auth/screens/login_screen.dart';
-import 'package:unishare_app/features/home/screens/home_screen.dart';
+import 'package:unishare_app/features/main/screens/main_screen.dart';
 import 'package:unishare_app/core/services/notification_service.dart';
 import 'package:unishare_app/core/services/permission_service.dart';
 import 'package:unishare_app/core/services/history_service.dart';
@@ -87,7 +87,7 @@ class AuthWrapper extends GetView<AuthService> {
       }
 
       if (controller.user != null) {
-        return const HomeScreen();
+        return const MainScreen();
       }
       return const LoginScreen();
     });

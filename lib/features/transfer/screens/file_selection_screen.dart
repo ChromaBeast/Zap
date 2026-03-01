@@ -110,7 +110,7 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
                       final file = files[index];
                       return Container(
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppTheme.cardColor,
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [
                             BoxShadow(
@@ -189,7 +189,7 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
       child: ActionChip(
         avatar: Icon(icon, size: 18, color: AppTheme.primaryColor),
         label: Text(label),
-        backgroundColor: Colors.white,
+        backgroundColor: AppTheme.cardColor,
         side: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.1)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         labelStyle:
