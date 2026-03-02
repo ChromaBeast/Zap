@@ -16,44 +16,50 @@ class HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = Get.find<AuthService>().currentUser;
-    final name = user?.displayName?.split(' ').first ??
-        user?.email?.split('@').first ??
-        'there';
-    final initial = name.isNotEmpty ? name[0].toUpperCase() : 'U';
+    // Fix #16: wrap in Obx so the greeting updates when displayName changes
+    return Obx(() {
+      final authService = Get.find<AuthService>();
+      // Access reactive user to register the dependency
+      authService.user; // reactive read
+      final user = authService.currentUser;
+      final name = user?.displayName?.split(' ').first ??
+          user?.email?.split('@').first ??
+          'there';
+      final initial = name.isNotEmpty ? name[0].toUpperCase() : 'U';
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-      child: Row(
-        children: [
-          _AppLogo(),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${_greeting()}, $name',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  'UniShare',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppTheme.primaryColor,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                      ),
-                ),
-              ],
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+        child: Row(
+          children: [
+            _AppLogo(),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${_greeting()}, $name',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    'UniShare',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppTheme.primaryColor,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
+                        ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          _ProfileAvatar(initial: initial),
-        ],
-      ),
-    );
+            _ProfileAvatar(initial: initial),
+          ],
+        ),
+      );
+    });
   }
 }
 

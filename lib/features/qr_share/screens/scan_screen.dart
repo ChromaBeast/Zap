@@ -17,6 +17,8 @@ class ScanScreen extends StatefulWidget {
 class _ScanScreenState extends State<ScanScreen> {
   final QRModuleManager _qrManager = QRModuleManager.to;
   bool _isProcessing = false;
+  // Fix #11: track error message to display in-screen instead of just logging
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -26,7 +28,10 @@ class _ScanScreenState extends State<ScanScreen> {
 
   Future<void> _startScanning() async {
     if (_isProcessing) return;
-    _isProcessing = true;
+    setState(() {
+      _isProcessing = true;
+      _errorMessage = null;
+    });
 
     try {
       final String? code = await _qrManager.scanQRCode();
@@ -37,8 +42,12 @@ class _ScanScreenState extends State<ScanScreen> {
           await Future.delayed(const Duration(seconds: 1));
           Get.back(result: true);
         } else if (mounted) {
-          // If processing failed, allow retry
-          _isProcessing = false;
+          // Processing failed — allow retry
+          setState(() {
+            _isProcessing = false;
+            _errorMessage =
+                'Could not connect to the scanned device. Try again.';
+          });
         }
       } else if (mounted) {
         // User cancelled scanning
@@ -46,12 +55,11 @@ class _ScanScreenState extends State<ScanScreen> {
       }
     } catch (e) {
       if (mounted) {
-        Get.snackbar(
-          'Error',
-          'Failed to scan QR code: $e',
-          snackPosition: SnackPosition.BOTTOM,
-        );
-        Get.back(result: false);
+        // Fix #11: show error inline, then allow manual retry or dismiss
+        setState(() {
+          _isProcessing = false;
+          _errorMessage = 'Scan failed: $e';
+        });
       }
     }
   }
@@ -60,9 +68,48 @@ class _ScanScreenState extends State<ScanScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Scan QR Code')),
-      body: const Center(
-        child: CircularProgressIndicator(),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: _isProcessing
+              ? const Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircularProgressIndicator(),
+                    SizedBox(height: 16),
+                    Text('Scanning…'),
+                  ],
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_errorMessage != null) ...[
+                      Icon(Icons.error_outline,
+                          color: Theme.of(context).colorScheme.error, size: 48),
+                      const SizedBox(height: 12),
+                      Text(
+                        _errorMessage!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            color: Theme.of(context).colorScheme.error),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+                    FilledButton.icon(
+                      onPressed: _startScanning,
+                      icon: const Icon(Icons.qr_code_scanner),
+                      label: const Text('Scan Again'),
+                    ),
+                    const SizedBox(height: 12),
+                    TextButton(
+                      onPressed: () => Get.back(result: false),
+                      child: const Text('Cancel'),
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }
 }
+

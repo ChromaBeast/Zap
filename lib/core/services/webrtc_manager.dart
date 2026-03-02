@@ -35,35 +35,21 @@ class WebRTCManager extends GetxService {
         _signaling = signaling;
   // Platform-specific network handling
   StreamSubscription? _networkSubscription;
-  bool _isNetworkAvailable = true;
 
   /// Handle network state changes across platforms
   Future<void> handleNetworkChange() async {
-    try {
-      if (kIsWeb) {
-        // Web: Check navigator.onLine
-        _isNetworkAvailable = true; // Simplified for web
-      } else if (Platform.isAndroid || Platform.isIOS) {
-        // Mobile: Check network connectivity
-        // Note: In production, use connectivity_plus package
-        _isNetworkAvailable = true;
-      } else if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-        // Desktop: Check network availability
-        _isNetworkAvailable = true;
+    // Fix #10: removed always-true stubs — real connectivity requires connectivity_plus.
+    // If network is back and connection was lost, attempt ICE restart.
+    if (_peerConnection != null) {
+      // Only restart if connection is in a failed/disconnected state
+      final connectionState = _peerConnection!.iceConnectionState;
+      if (connectionState ==
+              RTCIceConnectionState.RTCIceConnectionStateDisconnected ||
+          connectionState ==
+              RTCIceConnectionState.RTCIceConnectionStateFailed) {
+        Get.log('WebRTC: Network may be restored, attempting ICE restart');
+        await _restartIce();
       }
-
-      // If network is back and connection was lost, attempt reconnection
-      if (_isNetworkAvailable && _peerConnection != null) {
-        final iceState = _peerConnection!.iceConnectionState;
-        if (iceState ==
-                RTCIceConnectionState.RTCIceConnectionStateDisconnected ||
-            iceState == RTCIceConnectionState.RTCIceConnectionStateFailed) {
-          Get.log('WebRTC: Network restored, attempting ICE restart');
-          await _restartIce();
-        }
-      }
-    } catch (e) {
-      Get.log('WebRTC: Error handling network change: $e');
     }
   }
 
@@ -147,12 +133,22 @@ class WebRTCManager extends GetxService {
   }
 
   StreamSubscription? _authSub;
+  // Fix #9: added TURN servers for networks where STUN alone fails (symmetric NAT)
   final Map<String, dynamic> _config = {
     'iceServers': [
       {'urls': 'stun:stun.l.google.com:19302'},
       {'urls': 'stun:stun1.l.google.com:19302'},
       {'urls': 'stun:stun2.l.google.com:19302'},
       {'urls': 'stun:stun.cloudflare.com:3478'},
+      {
+        'urls': [
+          'turn:openrelay.metered.ca:80',
+          'turn:openrelay.metered.ca:443',
+          'turn:openrelay.metered.ca:443?transport=tcp',
+        ],
+        'username': 'openrelayproject',
+        'credential': 'openrelayproject',
+      },
     ],
     'iceTransportPolicy': 'all',
   };
@@ -194,6 +190,7 @@ class WebRTCManager extends GetxService {
   String? _myDeviceId;
   String? _remoteDeviceId;
   String? _remoteUserId; // Added for cross-user support
+  String? _remoteDisplayName; // Fix #11: human-readable name for history
   bool _isInitiator = false;
 
   // Hosting state
@@ -202,35 +199,29 @@ class WebRTCManager extends GetxService {
 
   RTCDataChannelState? get dataChannelState => _dataChannel?.state;
 
+  /// Fix #8: use polling instead of overwriting onDataChannelState callback.
   Future<void> waitUntilConnected({int timeoutSeconds = 15}) async {
-    final completer = Completer<void>();
-    Timer? timer;
+    if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) return;
 
-    void check() {
+    final completer = Completer<void>();
+    Timer? pollTimer;
+    Timer? timeoutTimer;
+
+    pollTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
       if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
-        timer?.cancel();
+        pollTimer?.cancel();
+        timeoutTimer?.cancel();
         if (!completer.isCompleted) completer.complete();
       }
-    }
+    });
 
-    // Initial check
-    check();
-
-    if (!completer.isCompleted) {
-      // Setup listener
-      _dataChannel!.onDataChannelState = (state) {
-        if (state == RTCDataChannelState.RTCDataChannelOpen) {
-          if (!completer.isCompleted) completer.complete();
-        }
-      };
-
-      timer = Timer(Duration(seconds: timeoutSeconds), () {
-        if (!completer.isCompleted) {
-          completer
-              .completeError(TimeoutException('WebRTC connection timed out'));
-        }
-      });
-    }
+    timeoutTimer = Timer(Duration(seconds: timeoutSeconds), () {
+      pollTimer?.cancel();
+      if (!completer.isCompleted) {
+        completer.completeError(TimeoutException(
+            'WebRTC connection timed out after ${timeoutSeconds}s'));
+      }
+    });
 
     return completer.future;
   }
@@ -271,8 +262,18 @@ class WebRTCManager extends GetxService {
   }
 
   Future<void> startConnection(String targetDeviceId,
-      {String? targetUserId}) async {
+      {String? targetUserId, String? displayName}) async {
+    // Fix #3: reuse existing open connection if already connected to same peer
+    if (_remoteDeviceId == targetDeviceId &&
+        _peerConnection != null &&
+        _dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
+      Get.log('WebRTC: Reusing existing open connection to $targetDeviceId');
+      _remoteDisplayName = displayName ?? _remoteDisplayName;
+      return;
+    }
+
     _remoteDeviceId = targetDeviceId;
+    _remoteDisplayName = displayName; // Fix #11
     final auth = _auth ?? Get.find<AuthService>();
     _remoteUserId = targetUserId ?? auth.currentUser?.uid;
     _isInitiator = true; // We started this connection
@@ -516,13 +517,14 @@ class WebRTCManager extends GetxService {
     // 4. Signal End
     _dataChannel!.send(RTCDataChannelMessage(jsonEncode({'type': 'end'})));
 
+    // Log History — Fix #11: use _remoteDisplayName if available
     try {
       final historyService = Get.find<HistoryService>();
       await historyService.addEntry(TransferHistoryTableCompanion.insert(
         id: transferId ?? const Uuid().v4(),
         fileName: name,
         fileSize: size,
-        userOrDeviceName: _remoteDeviceId ?? 'Unknown',
+        userOrDeviceName: _remoteDisplayName ?? _remoteDeviceId ?? 'Unknown',
         isSender: true,
         timestamp: DateTime.now(),
         status: 'completed',
@@ -793,14 +795,14 @@ class WebRTCManager extends GetxService {
       }
     }
 
-    // Log History
+    // Log History — Fix #11: use _remoteDisplayName if available
     try {
       final historyService = Get.find<HistoryService>();
       await historyService.addEntry(TransferHistoryTableCompanion.insert(
         id: const Uuid().v4(),
         fileName: _incomingFileName ?? 'unknown',
         fileSize: _expectedSize,
-        userOrDeviceName: _remoteDeviceId ?? 'Unknown',
+        userOrDeviceName: _remoteDisplayName ?? _remoteDeviceId ?? 'Unknown',
         isSender: false,
         timestamp: DateTime.now(),
         status: 'completed',

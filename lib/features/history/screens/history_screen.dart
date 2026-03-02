@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:unishare_app/features/history/controllers/history_controller.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
+import 'package:unishare_app/core/theme/theme_controller.dart';
 import 'package:unishare_app/core/database/database.dart';
 
 class HistoryScreen extends GetView<HistoryController> {
@@ -10,24 +11,27 @@ class HistoryScreen extends GetView<HistoryController> {
 
   @override
   Widget build(BuildContext context) {
-    Get.put(HistoryController());
-
-    return Scaffold(
-      backgroundColor: AppTheme.surfaceColor,
+    // Fix #5: removed Get.put(HistoryController()) from build() —
+    // causes double-registration on every rebuild. The binding handles registration.
+    return GetBuilder<ThemeController>(
+      builder: (themeCtrl) => Scaffold(
+        backgroundColor: AppTheme.surfaceColor,
       body: SafeArea(
         child: Column(
           children: [
             _buildHeader(context),
             Expanded(
               child: Obx(() {
-                if (controller.history.isEmpty) {
+                  if (controller.filteredHistory.isEmpty) {
                   return _buildEmptyState();
                 }
-                return _buildTimelineList(context, controller.history);
+                  return _buildTimelineList(
+                      context, controller.filteredHistory);
               }),
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -82,6 +86,7 @@ class HistoryScreen extends GetView<HistoryController> {
               ),
             ),
             child: TextField(
+              onChanged: (value) => controller.searchQuery.value = value,
               decoration: InputDecoration(
                 hintText: 'Search transfers...',
                 border: InputBorder.none,

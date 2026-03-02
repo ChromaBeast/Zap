@@ -7,6 +7,18 @@ class HistoryController extends GetxController {
 
   // Use the generated class from Drift
   final history = <TransferHistoryTableData>[].obs;
+  // Fix #13: search query reactive string
+  final searchQuery = ''.obs;
+
+  List<TransferHistoryTableData> get filteredHistory {
+    final q = searchQuery.value.trim().toLowerCase();
+    if (q.isEmpty) return history;
+    return history
+        .where((e) =>
+            e.fileName.toLowerCase().contains(q) ||
+            e.userOrDeviceName.toLowerCase().contains(q))
+        .toList();
+  }
 
   @override
   void onInit() {
@@ -18,9 +30,15 @@ class HistoryController extends GetxController {
     history.value = await _historyService.getHistory();
   }
 
+  // Fix #8: await clearHistory and handle errors
   Future<void> clearHistory() async {
-    await _historyService.clearHistory();
-    loadHistory();
+    try {
+      await _historyService.clearHistory();
+      await loadHistory();
+    } catch (e) {
+      Get.log('HistoryController: clearHistory failed: $e');
+      Get.snackbar('Error', 'Failed to clear history: $e');
+    }
   }
 
   void refreshHistory() {

@@ -25,28 +25,34 @@ class FirebaseServiceManager {
   /// Returns true if initialization was successful, false otherwise.
   /// Throws no exceptions - all errors are caught and logged.
   Future<bool> initialize() async {
-    if (_isInitialized) {
-      Get.log('Firebase already initialized');
-      return true;
-    }
-
     try {
-      // Initialize Firebase with platform-specific options
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
-      Get.log('Firebase initialized successfully');
+      // On hot restart the Dart VM resets statics but the native Firebase
+      // instance stays alive. Guard with Firebase.apps to avoid double-init.
+      final alreadyInitialized = Firebase.apps.isNotEmpty;
 
-      // Initialize App Check for supported platforms
+      if (!alreadyInitialized) {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
+        Get.log('Firebase initialized successfully');
+      } else {
+        Get.log('Firebase already initialized (hot restart)');
+      }
+
+      // App Check — safe to call multiple times (idempotent)
       if (CapabilityDetector.hasFirebaseAppCheckSupport()) {
         await _initializeAppCheck();
       } else {
         Get.log('Firebase App Check not supported on this platform');
       }
 
-      // Enable RTDB persistence for mobile platforms
-      if (CapabilityDetector.hasFirebasePersistenceSupport()) {
+      // Persistence must be set before any RTDB usage — skip if already live
+      if (!alreadyInitialized &&
+          CapabilityDetector.hasFirebasePersistenceSupport()) {
         await _enableDatabasePersistence();
+      } else if (alreadyInitialized) {
+        Get.log(
+            'Firebase RTDB persistence skipped (native instance already live)');
       } else {
         Get.log('Firebase RTDB persistence not supported on this platform');
       }

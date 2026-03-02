@@ -62,21 +62,31 @@ class ShareService extends GetxService {
       return;
     }
 
-    // Get RemoteShareController and trigger file selection
     Get.log(
         "ShareService: Passing ${files.length} files to RemoteShareController");
 
-    // Ensure controller is available before calling
+    // Fix #6: retry with exponential backoff instead of silently dropping
+    _dispatchFiles(files, attempt: 0);
+  }
+
+  void _dispatchFiles(List<File> files, {required int attempt}) {
     if (Get.isRegistered<RemoteShareController>()) {
       final controller = Get.find<RemoteShareController>();
       // Small delay to ensure UI is ready if we just navigated
       Future.delayed(const Duration(milliseconds: 500), () {
         controller.onFilesShared(files);
       });
+    } else if (attempt < 5) {
+      // Retry with exponential backoff (500ms, 1s, 2s, 4s, 8s)
+      final delay = Duration(milliseconds: 500 * (1 << attempt));
+      Get.log(
+          'ShareService: controller not ready, retrying in ${delay.inMilliseconds}ms (attempt $attempt)');
+      Future.delayed(delay, () => _dispatchFiles(files, attempt: attempt + 1));
     } else {
-      // If controller isn't ready, wait a bit or navigate again to ensure binding
-      Get.log("ShareService: RemoteShareController not found!");
-      // In a real scenario, might need to wait for binding
+      Get.log(
+          'ShareService: gave up waiting for RemoteShareController after $attempt retries');
+      Get.snackbar(
+          'Share', 'Could not open the app in time. Please try sharing again.');
     }
   }
 

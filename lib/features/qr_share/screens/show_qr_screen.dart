@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/services/auth_service.dart';
 import 'package:unishare_app/core/services/device_service.dart';
 import 'package:unishare_app/core/services/qr_module_manager.dart';
 
@@ -16,15 +15,14 @@ class ShowQrScreen extends StatelessWidget {
     final devService = Get.find<DeviceService>();
     final myId = devService.currentDeviceId ?? 'unknown';
 
-    // Construct URI: unishare://connect?id=...&name=...&uid=...
-    final auth = Get.find<AuthService>();
-    final uid = auth.currentUser?.uid ?? '';
+    // Fix #15: omit raw Firebase UID from QR data — deviceId is sufficient
+    // for establishing a WebRTC connection. Exposing the UID is a privacy risk.
     final name =
         devService.myDevices.firstWhereOrNull((d) => d.id == myId)?.name ??
             'Unknown Device';
 
     final data =
-        'unishare://connect?id=$myId&name=${Uri.encodeComponent(name)}&uid=$uid';
+        'unishare://connect?id=$myId&name=${Uri.encodeComponent(name)}';
 
     final qrManager = QRModuleManager.to;
 

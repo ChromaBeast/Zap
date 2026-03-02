@@ -1,0 +1,71 @@
+import 'package:get/get.dart';
+import 'package:unishare_app/core/services/auth_service.dart';
+import 'package:unishare_app/core/services/history_service.dart';
+import 'package:unishare_app/core/services/friends_service.dart';
+import 'package:unishare_app/core/services/device_service.dart';
+
+class ProfileController extends GetxController {
+  // ── Services ──────────────────────────────────────────────────────────────
+  final AuthService _auth = Get.find<AuthService>();
+  final HistoryService _history = Get.find<HistoryService>();
+
+  // ── Reactive state ─────────────────────────────────────────────────────────
+  final totalFiles = 0.obs;
+  final totalBytesSent = 0.obs;
+  final totalBytesReceived = 0.obs;
+  final isUpdatingName = false.obs;
+
+  // ── Computed ──────────────────────────────────────────────────────────────
+  int get totalBytes => totalBytesSent.value + totalBytesReceived.value;
+
+  int get friendCount {
+    if (!Get.isRegistered<FriendsService>()) return 0;
+    return Get.find<FriendsService>().friends.length;
+  }
+
+  int get deviceCount {
+    if (!Get.isRegistered<DeviceService>()) return 0;
+    return Get.find<DeviceService>().myDevices.length;
+  }
+
+  // ── Lifecycle ─────────────────────────────────────────────────────────────
+  @override
+  void onInit() {
+    super.onInit();
+    loadStats();
+  }
+
+  Future<void> loadStats() async {
+    final entries = await _history.getHistory();
+    int sent = 0, received = 0;
+    for (final e in entries) {
+      if (e.isSender) {
+        sent += e.fileSize;
+      } else {
+        received += e.fileSize;
+      }
+    }
+    totalFiles.value = entries.length;
+    totalBytesSent.value = sent;
+    totalBytesReceived.value = received;
+  }
+
+  Future<void> updateDisplayName(String name) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return;
+    isUpdatingName.value = true;
+    try {
+      await _auth.updateDisplayName(trimmed);
+      update(); // rebuild ProfileScreen header
+    } catch (e) {
+      Get.snackbar('Error', 'Could not update name: $e');
+    } finally {
+      isUpdatingName.value = false;
+    }
+  }
+
+  Future<void> clearHistory() async {
+    await _history.clearHistory();
+    await loadStats();
+  }
+}

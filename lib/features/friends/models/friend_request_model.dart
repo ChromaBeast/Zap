@@ -8,6 +8,7 @@ class FriendRequest {
   final String fromEmail;
   final String fromDisplayName;
   final String toUserId;
+  final String toEmail;
   final String status; // 'pending', 'accepted', 'rejected', 'cancelled'
   final DateTime createdAt;
 
@@ -17,6 +18,7 @@ class FriendRequest {
     required this.fromEmail,
     required this.fromDisplayName,
     required this.toUserId,
+    this.toEmail = '',
     required this.status,
     required this.createdAt,
   });
@@ -47,6 +49,7 @@ class FriendRequest {
       fromEmail: data['fromEmail'] as String? ?? '',
       fromDisplayName: data['fromDisplayName'] as String? ?? '',
       toUserId: data['toUserId'] as String? ?? '',
+      toEmail: data['toEmail'] as String? ?? '',
       status: data['status'] as String? ?? 'pending',
       createdAt: DateTime.fromMillisecondsSinceEpoch(
           data['createdAt'] as int? ?? DateTime.now().millisecondsSinceEpoch),
@@ -61,6 +64,7 @@ class FriendRequest {
       fromEmail: data['fromEmail'] as String? ?? '',
       fromDisplayName: data['fromDisplayName'] as String? ?? '',
       toUserId: data['toUserId'] as String? ?? '',
+      toEmail: data['toEmail'] as String? ?? '',
       status: data['status'] as String? ?? 'pending',
       createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
@@ -73,6 +77,7 @@ class FriendRequest {
       'fromEmail': fromEmail,
       'fromDisplayName': fromDisplayName,
       'toUserId': toUserId,
+      'toEmail': toEmail,
       'status': status,
       'createdAt': createdAt.millisecondsSinceEpoch,
     };
@@ -97,6 +102,7 @@ class FriendRequest {
     String? fromEmail,
     String? fromDisplayName,
     String? toUserId,
+    String? toEmail,
     String? status,
     DateTime? createdAt,
   }) {
@@ -106,6 +112,7 @@ class FriendRequest {
       fromEmail: fromEmail ?? this.fromEmail,
       fromDisplayName: fromDisplayName ?? this.fromDisplayName,
       toUserId: toUserId ?? this.toUserId,
+      toEmail: toEmail ?? this.toEmail,
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
     );

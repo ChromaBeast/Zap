@@ -11,7 +11,7 @@ class MainScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final MainController controller = Get.put(MainController());
+    final MainController controller = Get.find<MainController>();
 
     final List<Widget> pages = [
       const HomeScreen(),

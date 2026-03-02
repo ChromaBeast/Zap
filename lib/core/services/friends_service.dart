@@ -36,7 +36,8 @@ class FriendsService extends GetxService {
   bool get isLoading => _isLoading.value;
 
   StreamSubscription? _friendsSubscription;
-  StreamSubscription? _requestsSubscription;
+  // Fix #2: store ALL request subscriptions so both are cancelled on close
+  final List<StreamSubscription> _requestSubscriptions = [];
 
   @override
   void onInit() {
@@ -48,7 +49,11 @@ class FriendsService extends GetxService {
   @override
   void onClose() {
     _friendsSubscription?.cancel();
-    _requestsSubscription?.cancel();
+    // Fix #2: cancel all request subscriptions
+    for (final sub in _requestSubscriptions) {
+      sub.cancel();
+    }
+    _requestSubscriptions.clear();
     super.onClose();
   }
 
@@ -63,9 +68,8 @@ class FriendsService extends GetxService {
         .collection('friends')
         .snapshots()
         .listen((snapshot) async {
-      final friendsList = <Friend>[];
-
-      for (var doc in snapshot.docs) {
+      // Fix #3: fetch all presence statuses in parallel instead of serially
+      final futures = snapshot.docs.map((doc) async {
         final data = doc.data();
         final friend = Friend(
           id: doc.id,
@@ -76,14 +80,10 @@ class FriendsService extends GetxService {
           isFavorite: data['isFavorite'] as bool? ?? false,
           addedAt: (data['addedAt'] as Timestamp).toDate(),
         );
-
-        // Get online status from RTDB
-        final isOnline = await _checkOnlineStatus(friend.friendUserId);
-        friend.isOnline = isOnline;
-
-        friendsList.add(friend);
-      }
-
+        friend.isOnline = await _checkOnlineStatus(friend.friendUserId);
+        return friend;
+      });
+      final friendsList = await Future.wait(futures);
       _friends.value = friendsList;
 
       // Sync to local database
@@ -100,29 +100,33 @@ class FriendsService extends GetxService {
     final userId = _auth.currentUser?.uid;
     if (userId == null) return;
 
-    // Listen to incoming requests
-    _firestore
-        .collection('friendRequests')
-        .where('toUserId', isEqualTo: userId)
-        .where('status', isEqualTo: 'pending')
-        .snapshots()
-        .listen((snapshot) {
-      _incomingRequests.value = snapshot.docs
-          .map((doc) => FriendRequest.fromFirestore(doc.data(), doc.id))
-          .toList();
-    });
+    // Fix #2: push each subscription into the list so both are cancelled
+    _requestSubscriptions.clear();
+    _requestSubscriptions.add(
+      _firestore
+          .collection('friendRequests')
+          .where('toUserId', isEqualTo: userId)
+          .where('status', isEqualTo: 'pending')
+          .snapshots()
+          .listen((snapshot) {
+        _incomingRequests.value = snapshot.docs
+            .map((doc) => FriendRequest.fromFirestore(doc.data(), doc.id))
+            .toList();
+      }),
+    );
 
-    // Listen to outgoing requests
-    _firestore
-        .collection('friendRequests')
-        .where('fromUserId', isEqualTo: userId)
-        .where('status', isEqualTo: 'pending')
-        .snapshots()
-        .listen((snapshot) {
-      _outgoingRequests.value = snapshot.docs
-          .map((doc) => FriendRequest.fromFirestore(doc.data(), doc.id))
-          .toList();
-    });
+    _requestSubscriptions.add(
+      _firestore
+          .collection('friendRequests')
+          .where('fromUserId', isEqualTo: userId)
+          .where('status', isEqualTo: 'pending')
+          .snapshots()
+          .listen((snapshot) {
+        _outgoingRequests.value = snapshot.docs
+            .map((doc) => FriendRequest.fromFirestore(doc.data(), doc.id))
+            .toList();
+      }),
+    );
   }
 
   /// Check if a user is online using RTDB
@@ -278,14 +282,13 @@ class FriendsService extends GetxService {
     }
   }
 
-  /// Reject a friend request
+  /// Reject a friend request.
+  /// Fix #17: delete the document instead of marking it 'rejected' to prevent
+  /// accumulation of stale documents in Firestore.
   Future<void> rejectFriendRequest(FriendRequest request) async {
     _isLoading.value = true;
     try {
-      await _firestore.collection('friendRequests').doc(request.id).update({
-        'status': 'rejected',
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+      await _firestore.collection('friendRequests').doc(request.id).delete();
       Get.snackbar('Success', 'Friend request rejected');
     } catch (e) {
       Get.snackbar('Error', 'Failed to reject request: $e');
