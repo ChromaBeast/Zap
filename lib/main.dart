@@ -12,12 +12,17 @@ import 'package:unishare_app/core/services/webrtc_manager.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/features/auth/screens/login_screen.dart';
 import 'package:unishare_app/features/main/screens/main_screen.dart';
+import 'package:unishare_app/features/main/controllers/main_controller.dart';
+import 'package:unishare_app/core/services/friends_service.dart';
+import 'package:unishare_app/features/friends/controllers/friends_controller.dart';
+import 'package:unishare_app/features/history/controllers/history_controller.dart';
 import 'package:unishare_app/core/services/notification_service.dart';
 import 'package:unishare_app/core/services/permission_service.dart';
 import 'package:unishare_app/core/services/history_service.dart';
 import 'package:unishare_app/core/widgets/app_loading.dart';
 import 'package:unishare_app/core/services/share_service.dart';
 import 'package:unishare_app/core/services/qr_module_manager.dart';
+import 'package:unishare_app/core/theme/theme_controller.dart';
 
 void main() async {
   usePathUrlStrategy();
@@ -41,6 +46,8 @@ void main() async {
   Get.put(DeviceService(), permanent: true);
   Get.put(PermissionService(), permanent: true);
   Get.put(QRModuleManager(), permanent: true);
+  // Theme controller — must be permanent so the root widget always finds it
+  Get.put(ThemeController(), permanent: true);
   // Async init for database
   await Get.putAsync(() => HistoryService().init(), permanent: true);
 
@@ -52,6 +59,14 @@ void main() async {
   // Initialize ShareService
   Get.put(ShareService(), permanent: true);
 
+  // Tab controllers — permanent so GetX never auto-disposes on tab switch.
+  // Registered here because AuthWrapper renders MainScreen as a widget
+  // (not via Get.toNamed), so HomeBinding never fires.
+  Get.put<MainController>(MainController(), permanent: true);
+  Get.put<FriendsService>(FriendsService(), permanent: true);
+  Get.put<FriendsController>(FriendsController(), permanent: true);
+  Get.put<HistoryController>(HistoryController(), permanent: true);
+
   runApp(const UniShareApp());
 }
 
@@ -62,15 +77,17 @@ class UniShareApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(
-      title: 'UniShare',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
-      initialBinding: initialBinding ?? InitialBinding(),
-      getPages: AppPages.routes,
-      home: const AuthWrapper(),
+    return GetBuilder<ThemeController>(
+      builder: (theme) => GetMaterialApp(
+        title: 'UniShare',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: theme.mode,
+        initialBinding: initialBinding ?? InitialBinding(),
+        getPages: AppPages.routes,
+        home: const AuthWrapper(),
+      ),
     );
   }
 }

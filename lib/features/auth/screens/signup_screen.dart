@@ -38,6 +38,8 @@ class _SignupScreenState extends State<SignupScreen> {
           _emailController.text.trim(),
           _passwordController.text.trim(),
         );
+        // Fix #1: set display name BEFORE Firestore sync so the document
+        // is written with the correct name (not empty string).
         await authService.updateDisplayName(_usernameController.text.trim());
 
         Get.offAllNamed(AppRoutes.home);

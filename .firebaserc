@@ -1,5 +1,13 @@
 {
   "projects": {},
-  "targets": {},
+  "targets": {
+    "unishare-sheersh": {
+      "hosting": {
+        "privacy": [
+          "unishare-privacy-policy"
+        ]
+      }
+    }
+  },
   "etags": {}
 }

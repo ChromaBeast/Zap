@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get/get.dart';
@@ -40,6 +41,12 @@ class RemoteShareController extends GetxController {
   static const _completedTransferCleanupSeconds = 30;
   final Map<String, Timer> _transferCleanupTimers = {};
 
+  // Fix #4: track which transfer is currently active in WebRTC
+  String? _currentTransferId;
+
+  // Fix #7: track which incoming request IDs we already showed a dialog for
+  final Set<String> _shownRequestIds = {};
+
   // Social Nudge debounce - max 1 per device per 30 seconds
   static const _nudgeDebounceSeconds = 30;
   final Map<String, DateTime> _lastNudgeTimes = {};
@@ -67,18 +74,15 @@ class RemoteShareController extends GetxController {
     ever(_requestService.incomingRequests,
         (List<Map<String, dynamic>> requests) {
       if (requests.isEmpty) return;
-      // Handle the latest pending request that hasn't been handled yet
-      final pending =
-          requests.firstWhereOrNull((r) => r['status'] == 'pending');
-      if (pending != null) {
-        _showRequestDialog(pending);
-      } else {
-        // If all pending requests are gone (accepted/rejected by other device), close dialog if open
-        if (Get.isDialogOpen ?? false) {
-          // We might need a tag to know if it's OUR dialog, but for now simple check
-          // Better: check if we are showing a request dialog
-          Get.back();
-        }
+      // Fix #7: show a dialog for each pending request we haven't seen yet
+      for (final req in requests) {
+        final id = req['id'] as String?;
+        if (id == null) continue;
+        if (req['status'] != 'pending') continue;
+        if (_shownRequestIds.contains(id)) continue;
+        _shownRequestIds.add(id);
+        _showRequestDialog(req);
+        break; // Only one dialog at a time; next will show when this closes
       }
     });
   }
@@ -153,8 +157,16 @@ class RemoteShareController extends GetxController {
         barrierDismissible: false,
       );
 
-      // Listen for response
-      final streamSub =
+      // Fix #2: cancel the subscription immediately on accept/reject
+      StreamSubscription<DatabaseEvent>? streamSub;
+      Timer? fallbackTimer;
+
+      void cancelListeners() {
+        streamSub?.cancel();
+        fallbackTimer?.cancel();
+      }
+
+      streamSub =
           _requestService.watchRequest(targetUid, requestId).listen((event) {
         final data = event.snapshot.value as Map?;
         if (data == null) return;
@@ -162,21 +174,28 @@ class RemoteShareController extends GetxController {
         final status = data['status'];
         if (status == 'accepted') {
           final targetDeviceId = data['acceptedDeviceId'];
+          cancelListeners();
           Get.back(); // Close loading
-          // Start Transfer
+          // Clean up the request node (Fix #6)
+          _requestService.deleteRequest(requestId);
           _startTransferToUserDevice(file, targetUid, targetDeviceId);
         } else if (status == 'rejected') {
+          cancelListeners();
+          // Clean up the request node (Fix #6)
+          _requestService.deleteRequest(requestId);
           Get.back();
           Get.snackbar('Rejected', 'User rejected the transfer');
         }
       });
 
-      // Cleanup listener after 60s or managed elsewhere
-      Future.delayed(const Duration(seconds: 60), () {
-        streamSub.cancel();
+      // Fallback timeout of 60 s
+      fallbackTimer = Timer(const Duration(seconds: 60), () {
+        streamSub?.cancel();
+        if (Get.isDialogOpen ?? false) Get.back();
+        Get.snackbar('Timed Out', 'No response from recipient');
       });
     } catch (e) {
-      Get.back();
+      if (Get.isDialogOpen ?? false) Get.back();
       Get.snackbar('Error', 'Failed to send request: $e');
     }
   }
@@ -187,8 +206,9 @@ class RemoteShareController extends GetxController {
     await _webRTCManager.startConnection(targetDeviceId,
         targetUserId: targetUid);
 
-    // 2. Track Transfer
+    // 2. Track Transfer (Fix #4: store transferId explicitly)
     final transferId = DateTime.now().millisecondsSinceEpoch.toString();
+    _currentTransferId = transferId;
     final transfer = {
       'id': transferId,
       'fileName': file.name,
@@ -202,8 +222,7 @@ class RemoteShareController extends GetxController {
     try {
       await _webRTCManager.waitUntilConnected();
 
-      _activeRemoteTransfers.last['status'] = 'Sending...';
-      _activeRemoteTransfers.refresh();
+      _updateTransfer(transferId, status: 'Sending...');
 
       // 4. Send Data
       await _webRTCManager.sendData(
@@ -219,27 +238,26 @@ class RemoteShareController extends GetxController {
         },
       );
     } catch (e) {
-      _activeRemoteTransfers.last['status'] = 'Failed: $e';
-      _activeRemoteTransfers.refresh();
+      _updateTransfer(transferId, status: 'Failed: $e');
       Get.log('User transfer failed: $e');
     }
   }
 
   void _initWebRTC() {
     _webRTCManager.onProgress = (progress) {
-      if (_activeRemoteTransfers.isNotEmpty) {
-        final transfer = _activeRemoteTransfers.last;
-        transfer['progress'] = progress;
-        transfer['status'] = progress >= 1.0 ? 'Completed' : 'Transferring...';
-        _activeRemoteTransfers.refresh();
+      // Fix #4: look up by _currentTransferId, not .last
+      final id = _currentTransferId;
+      if (id == null) return;
+      final idx = _activeRemoteTransfers.indexWhere((t) => t['id'] == id);
+      if (idx == -1) return;
+      final transfer = _activeRemoteTransfers[idx];
+      transfer['progress'] = progress;
+      transfer['status'] = progress >= 1.0 ? 'Completed' : 'Transferring...';
+      _activeRemoteTransfers.refresh();
 
-        // Schedule cleanup if completed
-        if (progress >= 1.0) {
-          final id = transfer['id'] as String?;
-          if (id != null) {
-            _scheduleTransferCleanup(id);
-          }
-        }
+      if (progress >= 1.0) {
+        _scheduleTransferCleanup(id);
+        _currentTransferId = null;
       }
     };
 
@@ -344,17 +362,20 @@ class RemoteShareController extends GetxController {
     } catch (e) {
       Get.snackbar('Error', 'Remote transfer failed: $e',
           snackPosition: SnackPosition.BOTTOM);
-      if (_activeRemoteTransfers.isNotEmpty) {
-        _activeRemoteTransfers.last['status'] = 'Failed';
-        _activeRemoteTransfers.refresh();
+      // Fix #4: look up by ID rather than .last
+      final id = _currentTransferId;
+      if (id != null) {
+        _updateTransfer(id, status: 'Failed');
       }
     }
   }
 
-  Future<void> pickFiles({FileType type = FileType.any}) async {
+  Future<void> pickFiles(
+      {FileType type = FileType.any, List<String>? allowedExtensions}) async {
     try {
       final result = await FilePicker.platform.pickFiles(
         type: type,
+        allowedExtensions: type == FileType.custom ? allowedExtensions : null,
         withReadStream: kIsWeb,
         allowMultiple: true,
       );
@@ -425,13 +446,10 @@ class RemoteShareController extends GetxController {
     for (final file in selectedFiles) {
       await _initiateTransfer(file, device);
     }
-    // Optional: clear selection after sending?
-    // selectedFiles.clear();
-    // Maybe ask user or just clear. Let's clear for now or navigate back.
     Get.snackbar(
         'Success', 'Sending ${selectedFiles.length} files to ${device.name}');
+    // Fix #12: don't pop unconditionally — caller navigates
     selectedFiles.clear();
-    Get.back(); // Go back to Home if we were on File Selection screen?
   }
 
   /// Handles incoming files from Share Intent (ShareService).
@@ -507,8 +525,9 @@ class RemoteShareController extends GetxController {
   }
 
   Future<void> _initiateTransfer(PlatformFile file, DeviceModel device) async {
-    // 2. Add to active transfers (with limit enforcement)
+    // 2. Add to active transfers (Fix #4: track current ID)
     final transferId = DateTime.now().millisecondsSinceEpoch.toString();
+    _currentTransferId = transferId;
     final transfer = {
       'id': transferId,
       'fileName': file.name,
@@ -522,16 +541,14 @@ class RemoteShareController extends GetxController {
     await _sendSocialNudge(device.id, file.name);
 
     // 4. Start WebRTC Connection
-    _activeRemoteTransfers.last['status'] = 'Connecting...';
-    _activeRemoteTransfers.refresh();
+    _updateTransfer(transferId, status: 'Connecting...');
 
     await _webRTCManager.startConnection(device.id);
 
     // Wait for connection to be ESTABLISHED
     await _webRTCManager.waitUntilConnected();
 
-    _activeRemoteTransfers.last['status'] = 'Waiting for acceptance...';
-    _activeRemoteTransfers.refresh();
+    _updateTransfer(transferId, status: 'Waiting for acceptance...');
 
     // 5. Send Data
     await _webRTCManager.sendData(
@@ -546,6 +563,15 @@ class RemoteShareController extends GetxController {
         }
       },
     );
+  }
+
+  /// Look up a transfer by ID and update its fields.
+  void _updateTransfer(String transferId, {String? status, double? progress}) {
+    final idx = _activeRemoteTransfers.indexWhere((t) => t['id'] == transferId);
+    if (idx == -1) return;
+    if (status != null) _activeRemoteTransfers[idx]['status'] = status;
+    if (progress != null) _activeRemoteTransfers[idx]['progress'] = progress;
+    _activeRemoteTransfers.refresh();
   }
 
   /// Sends Social Nudge with debounce (max 1 per device per 30 seconds).

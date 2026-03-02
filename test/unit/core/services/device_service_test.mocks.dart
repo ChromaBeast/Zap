@@ -2049,12 +2049,13 @@ class MockWebRTCManager extends _i1.Mock implements _i11.WebRTCManager {
   _i8.Future<void> startConnection(
     String? targetDeviceId, {
     String? targetUserId,
+    String? displayName,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
           #startConnection,
           [targetDeviceId],
-          {#targetUserId: targetUserId},
+          {#targetUserId: targetUserId, #displayName: displayName},
         ),
         returnValue: _i8.Future<void>.value(),
         returnValueForMissingStub: _i8.Future<void>.value(),

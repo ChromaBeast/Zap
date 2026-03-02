@@ -7,6 +7,7 @@ class FriendListTile extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onFavorite;
   final VoidCallback? onRemove;
+  final VoidCallback? onSendFile;
 
   const FriendListTile({
     super.key,
@@ -14,6 +15,7 @@ class FriendListTile extends StatelessWidget {
     this.onTap,
     this.onFavorite,
     this.onRemove,
+    this.onSendFile,
   });
 
   @override
@@ -22,38 +24,7 @@ class FriendListTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: Stack(
-          children: [
-            CircleAvatar(
-              radius: 28,
-              backgroundColor: AppTheme.iconBackgroundColor,
-              child: Text(
-                friend.friendDisplayName.isNotEmpty
-                    ? friend.friendDisplayName[0].toUpperCase()
-                    : '?',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.primaryColor,
-                ),
-              ),
-            ),
-            if (friend.isOnline)
-              Positioned(
-                bottom: 0,
-                right: 0,
-                child: Container(
-                  width: 14,
-                  height: 14,
-                  decoration: BoxDecoration(
-                    color: Colors.green,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppTheme.cardColor, width: 2),
-                  ),
-                ),
-              ),
-          ],
-        ),
+        leading: _OnlineAvatarBadge(friend: friend),
         title: Row(
           children: [
             Expanded(
@@ -66,74 +37,169 @@ class FriendListTile extends StatelessWidget {
               ),
             ),
             if (friend.isFavorite)
-              const Icon(
-                Icons.star,
-                color: Colors.amber,
-                size: 20,
-              ),
+              const Icon(Icons.star, color: Colors.amber, size: 20),
           ],
         ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 4),
-            Text(
-              friend.friendEmail,
-              style: TextStyle(
-                color: AppTheme.textSecondary,
-                fontSize: 14,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              friend.isOnline ? 'Online' : 'Offline',
-              style: TextStyle(
-                color: friend.isOnline ? Colors.green : AppTheme.textSecondary,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-        trailing: PopupMenuButton<String>(
-          icon: const Icon(Icons.more_vert),
-          onSelected: (value) {
-            if (value == 'favorite' && onFavorite != null) {
-              onFavorite!();
-            } else if (value == 'remove' && onRemove != null) {
-              onRemove!();
-            }
-          },
-          itemBuilder: (context) => [
-            PopupMenuItem(
-              value: 'favorite',
-              child: Row(
-                children: [
-                  Icon(
-                    friend.isFavorite ? Icons.star : Icons.star_border,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 12),
-                  Text(friend.isFavorite
-                      ? 'Remove from Favorites'
-                      : 'Add to Favorites'),
-                ],
-              ),
-            ),
-            const PopupMenuItem(
-              value: 'remove',
-              child: Row(
-                children: [
-                  Icon(Icons.person_remove, size: 20, color: Colors.red),
-                  SizedBox(width: 12),
-                  Text('Remove Friend', style: TextStyle(color: Colors.red)),
-                ],
-              ),
-            ),
-          ],
+        subtitle: _FriendSubtitle(friend: friend),
+        trailing: _FriendMenuButton(
+          friend: friend,
+          onFavorite: onFavorite,
+          onRemove: onRemove,
+          onSendFile: onSendFile,
         ),
         onTap: onTap,
       ),
+    );
+  }
+}
+
+class _OnlineAvatarBadge extends StatelessWidget {
+  final Friend friend;
+
+  const _OnlineAvatarBadge({required this.friend});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        CircleAvatar(
+          radius: 28,
+          backgroundColor: AppTheme.iconBackgroundColor,
+          child: Text(
+            friend.friendDisplayName.isNotEmpty
+                ? friend.friendDisplayName[0].toUpperCase()
+                : '?',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.primaryColor,
+            ),
+          ),
+        ),
+        if (friend.isOnline)
+          Positioned(
+            bottom: 0,
+            right: 0,
+            child: Container(
+              width: 14,
+              height: 14,
+              decoration: BoxDecoration(
+                color: Colors.green,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppTheme.cardColor, width: 2),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _FriendSubtitle extends StatelessWidget {
+  final Friend friend;
+
+  const _FriendSubtitle({required this.friend});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 4),
+        Text(
+          friend.friendEmail,
+          style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          friend.isOnline ? 'Online' : 'Offline',
+          style: TextStyle(
+            color: friend.isOnline ? Colors.green : AppTheme.textSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FriendMenuButton extends StatelessWidget {
+  final Friend friend;
+  final VoidCallback? onFavorite;
+  final VoidCallback? onRemove;
+  final VoidCallback? onSendFile;
+
+  const _FriendMenuButton({
+    required this.friend,
+    this.onFavorite,
+    this.onRemove,
+    this.onSendFile,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<String>(
+      icon: const Icon(Icons.more_vert),
+      onSelected: (value) {
+        switch (value) {
+          case 'send':
+            onSendFile?.call();
+          case 'favorite':
+            onFavorite?.call();
+          case 'remove':
+            onRemove?.call();
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: 'send',
+          enabled: friend.isOnline,
+          child: Row(
+            children: [
+              Icon(
+                Icons.send,
+                size: 20,
+                color: friend.isOnline
+                    ? AppTheme.primaryColor
+                    : AppTheme.textSecondary,
+              ),
+              const SizedBox(width: 12),
+              Text(
+                'Send File',
+                style: TextStyle(
+                  color: friend.isOnline ? null : AppTheme.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'favorite',
+          child: Row(
+            children: [
+              Icon(
+                friend.isFavorite ? Icons.star : Icons.star_border,
+                size: 20,
+              ),
+              const SizedBox(width: 12),
+              Text(friend.isFavorite
+                  ? 'Remove from Favorites'
+                  : 'Add to Favorites'),
+            ],
+          ),
+        ),
+        const PopupMenuItem(
+          value: 'remove',
+          child: Row(
+            children: [
+              Icon(Icons.person_remove, size: 20, color: Colors.red),
+              SizedBox(width: 12),
+              Text('Remove Friend', style: TextStyle(color: Colors.red)),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

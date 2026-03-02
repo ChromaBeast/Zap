@@ -181,12 +181,15 @@ class MockRemoteShareController extends _i1.Mock
       ) as _i6.Future<void>);
 
   @override
-  _i6.Future<void> pickFiles({_i5.FileType? type = _i5.FileType.any}) =>
+  _i6.Future<void> pickFiles({
+    _i5.FileType type = _i5.FileType.any,
+    List<String>? allowedExtensions,
+  }) =>
       (super.noSuchMethod(
         Invocation.method(
           #pickFiles,
           [],
-          {#type: type},
+          {#type: type, #allowedExtensions: allowedExtensions},
         ),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),

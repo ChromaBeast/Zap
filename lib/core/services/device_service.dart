@@ -6,6 +6,8 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/core/services/notification_service.dart';
 import 'package:unishare_app/core/services/webrtc_manager.dart';
@@ -58,7 +60,16 @@ class DeviceService extends GetxService {
 
     if (kIsWeb) {
       final webInfo = await _deviceInfo.webBrowserInfo;
-      deviceId = webInfo.userAgent ?? 'web-unknown';
+      // Fix #18: use a persisted UUID instead of userAgent to avoid
+      // collision after sanitisation between similar browsers.
+      final prefs = await SharedPreferences.getInstance();
+      const prefKey = 'unishare_web_device_id';
+      String? storedId = prefs.getString(prefKey);
+      if (storedId == null) {
+        storedId = const Uuid().v4();
+        await prefs.setString(prefKey, storedId);
+      }
+      deviceId = storedId;
       deviceName = webInfo.browserName.name;
       os = 'web';
     } else if (Platform.isAndroid) {
@@ -130,6 +141,18 @@ class DeviceService extends GetxService {
 
     // When I disconnect, set isOnline to false
     deviceRef.onDisconnect().update({
+      'isOnline': false,
+      'lastSeen': ServerValue.timestamp,
+    });
+  }
+
+  /// Fix #7: explicitly mark device offline in RTDB.
+  /// Called by AuthService.signOut() before the SDK disconnects cleanly,
+  /// because onDisconnect only fires on connection loss, not clean close.
+  Future<void> goOffline() async {
+    final user = _auth.currentUser;
+    if (user == null || _currentDeviceId == null) return;
+    await _db.ref('users/${user.uid}/devices/$_currentDeviceId').update({
       'isOnline': false,
       'lastSeen': ServerValue.timestamp,
     });

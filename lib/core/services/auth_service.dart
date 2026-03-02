@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
+import 'package:unishare_app/core/services/device_service.dart';
 import 'package:unishare_app/core/services/notification_service.dart';
 
 class AuthService extends GetxService {
@@ -26,13 +27,9 @@ class AuthService extends GetxService {
     _auth.authStateChanges().first.then((_) {
       _isReady.value = true;
     });
-
-    // Sync user to Firestore whenever auth state changes to logged in
-    ever(_user, (User? u) {
-      if (u != null) {
-        _createOrUpdateUserDocument(u);
-      }
-    });
+    // Fix #9: removed ever(_user, ...) — it was syncing Firestore on every
+    // auth state event (including token refresh). Explicit calls in
+    // signIn/signup/updateDisplayName handle the sync instead.
   }
 
   Stream<User?> get userChanges => _auth.authStateChanges();
@@ -88,17 +85,23 @@ class AuthService extends GetxService {
     }
   }
 
-  /// Create or update user document in Firestore user directory
+  /// Create or update user document in Firestore user directory.
+  /// Fix #9: separates createdAt (only on first write) from updatedAt.
   Future<void> _createOrUpdateUserDocument(User user) async {
-    await _firestore.collection('users').doc(user.uid).set({
+    final ref = _firestore.collection('users').doc(user.uid);
+    final snap = await ref.get();
+    final Map<String, Object?> data = {
       'uid': user.uid,
       'email': user.email,
       'searchableEmail': user.email?.toLowerCase(),
       'displayName': user.displayName ?? '',
       'photoURL': user.photoURL,
-      'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+    };
+    if (!snap.exists) {
+      data['createdAt'] = FieldValue.serverTimestamp();
+    }
+    await ref.set(data, SetOptions(merge: true));
   }
 
   Future<void> sendPasswordResetEmail(String email) async {
@@ -115,6 +118,17 @@ class AuthService extends GetxService {
   }
 
   Future<void> signOut() async {
+    // Fix #7: signal DeviceService to set isOnline=false before disconnecting
+    // so friends see the user go offline immediately rather than waiting for
+    // the RTDB onDisconnect handler (which only fires on connection loss).
+    try {
+      if (Get.isRegistered<DeviceService>()) {
+        await Get.find<DeviceService>().goOffline();
+      }
+    } catch (e) {
+      Get.log('Error setting offline status: $e');
+    }
+
     // Clear FCM token from database before signing out
     if (Get.isRegistered<NotificationService>()) {
       try {

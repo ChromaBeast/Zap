@@ -52,17 +52,16 @@ class TransferRequestService extends GetxService {
       data.forEach((key, value) {
         final map = Map<String, dynamic>.from(value as Map);
         map['id'] = key;
-
-        // Filter out old or handled requests
-        // A request is relevant if status is pending
-        // OR if status IS accepted/rejected recently (to show feedback)
-        // For simplicity, we just sync all and let UI filter.
-        requests.add(map);
+        // Only surface pending requests — accepted/rejected nodes stay in DB
+        // until explicitly deleted, but should not trigger dialogs.
+        if (map['status'] == 'pending') {
+          requests.add(map);
+        }
       });
 
-      // Sort by timestamp desc
+      // Sort by timestamp asc — handle oldest first
       requests
-          .sort((a, b) => (b['timestamp'] ?? 0).compareTo(a['timestamp'] ?? 0));
+          .sort((a, b) => (a['timestamp'] ?? 0).compareTo(b['timestamp'] ?? 0));
       _incomingRequests.assignAll(requests);
     });
   }
@@ -112,6 +111,14 @@ class TransferRequestService extends GetxService {
   // Sender listens to a specific request key to see if it's accepted
   Stream<DatabaseEvent> watchRequest(String recipientUid, String requestId) {
     return _db.ref('users/$recipientUid/transfer_requests/$requestId').onValue;
+  }
+
+  /// Deletes a finished request node from RTDB to prevent unbounded growth
+  /// and avoid stale re-triggers on the next app start.
+  Future<void> deleteRequest(String requestId) async {
+    final uid = _authService.currentUser?.uid;
+    if (uid == null) return;
+    await _db.ref('users/$uid/transfer_requests/$requestId').remove();
   }
 
   Future<Map<String, String>?> searchUserByEmail(String email) async {

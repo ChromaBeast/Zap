@@ -7,6 +7,7 @@ import 'package:unishare_app/features/home/bindings/home_binding.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/middleware/auth_middleware.dart';
 import 'package:unishare_app/features/history/screens/history_screen.dart';
+import 'package:unishare_app/features/history/bindings/history_binding.dart';
 import 'package:unishare_app/features/qr_share/screens/scan_screen.dart';
 import 'package:unishare_app/features/qr_share/screens/show_qr_screen.dart';
 import 'package:unishare_app/features/transfer/screens/file_selection_screen.dart';
@@ -14,6 +15,7 @@ import 'package:unishare_app/features/profile/screens/profile_screen.dart';
 import 'package:unishare_app/features/friends/screens/friends_screen.dart';
 import 'package:unishare_app/features/friends/screens/add_friend_screen.dart';
 import 'package:unishare_app/features/friends/bindings/friends_binding.dart';
+import 'package:unishare_app/features/profile/bindings/profile_binding.dart';
 
 class AppPages {
   static const initial = AppRoutes.root;
@@ -36,6 +38,7 @@ class AppPages {
     GetPage(
       name: AppRoutes.history,
       page: () => const HistoryScreen(),
+      binding: HistoryBinding(),
       middlewares: [AuthMiddleware()],
     ),
     GetPage(
@@ -56,6 +59,7 @@ class AppPages {
     GetPage(
       name: AppRoutes.profile,
       page: () => const ProfileScreen(),
+      binding: ProfileBinding(),
       middlewares: [AuthMiddleware()],
     ),
     GetPage(

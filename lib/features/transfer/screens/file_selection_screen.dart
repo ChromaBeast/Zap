@@ -42,8 +42,21 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
                         'Videos', Icons.videocam, FileType.video),
                     _buildCategoryChip(
                         'Audio', Icons.audiotrack, FileType.audio),
+                    // Fix #12: use FileType.custom for docs so the picker
+                    // actually filters to document extensions
                     _buildCategoryChip(
-                        'Docs', Icons.description, FileType.any), // any for now
+                        'Docs', Icons.description, FileType.custom,
+                        allowedExtensions: [
+                          'pdf',
+                          'doc',
+                          'docx',
+                          'xls',
+                          'xlsx',
+                          'ppt',
+                          'pptx',
+                          'txt',
+                          'csv',
+                        ]),
                     _buildCategoryChip('All', Icons.folder, FileType.any),
                   ],
                 ),
@@ -183,7 +196,8 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
     );
   }
 
-  Widget _buildCategoryChip(String label, IconData icon, FileType type) {
+  Widget _buildCategoryChip(String label, IconData icon, FileType type,
+      {List<String>? allowedExtensions}) {
     return Padding(
       padding: const EdgeInsets.only(right: 12),
       child: ActionChip(
@@ -194,7 +208,8 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         labelStyle:
             TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600),
-        onPressed: () => controller.pickFiles(type: type),
+        onPressed: () => controller.pickFiles(
+            type: type, allowedExtensions: allowedExtensions),
       ),
     );
   }
