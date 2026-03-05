@@ -5,13 +5,48 @@
         ".read": "auth != null && auth.uid == $uid",
         ".write": "auth != null && auth.uid == $uid",
         "devices": {
-          ".read": "auth != null"
+          "$deviceId": {
+            "isOnline": {
+              ".read": "auth != null"
+            },
+            "lastSeen": {
+              ".read": "auth != null"
+            },
+            "name": {
+              ".read": "auth != null"
+            },
+            "os": {
+              ".read": "auth != null"
+            },
+            "private": {
+              ".read": "auth != null && auth.uid == $uid",
+              ".write": "auth != null && auth.uid == $uid"
+            }
+          }
         },
         "transfer_requests": {
           "$requestId": {
-            ".read": "auth != null",
-            ".write": "auth != null",
-            ".validate": "newData.hasChildren(['senderId', 'senderName', 'fileName', 'fileSize', 'timestamp', 'status'])"
+            ".read": "auth != null && (auth.uid == $uid || (data.exists() && data.child('senderId').val() == auth.uid))",
+            ".write": "auth != null && ((!data.exists() && newData.child('senderId').val() == auth.uid) || (data.exists() && auth.uid == $uid))",
+            ".validate": "newData.hasChildren(['senderId', 'senderName', 'fileName', 'fileSize', 'timestamp', 'status'])",
+            "senderId": {
+              ".validate": "!data.exists() || data.val() == newData.val()"
+            },
+            "senderName": {
+              ".validate": "!data.exists() || data.val() == newData.val()"
+            },
+            "fileName": {
+              ".validate": "!data.exists() || data.val() == newData.val()"
+            },
+            "fileSize": {
+              ".validate": "!data.exists() || data.val() == newData.val()"
+            },
+            "timestamp": {
+              ".validate": "!data.exists() || data.val() == newData.val()"
+            },
+            "status": {
+              ".validate": "newData.val() == 'pending' || newData.val() == 'accepted' || newData.val() == 'rejected' || newData.val() == 'cancelled' || newData.val() == 'expired'"
+            }
           }
         }
       }
@@ -30,7 +65,22 @@
     },
     "user_directory": {
       ".read": "auth != null",
-      ".write": "auth != null"
+      ".write": false
+    },
+    "transfers": {
+      "$senderUid": {
+        "$transferId": {
+          ".read": "auth != null && (auth.uid == $senderUid || data.child('recipientUid').val() == auth.uid)",
+          ".write": "auth != null && auth.uid == $senderUid"
+        }
+      }
+    },
+    "discovery": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "!newData.exists() || (newData.hasChildren(['displayName','deviceId','expiresAt']) && newData.child('expiresAt').isNumber())"
+      }
     }
   }
 }

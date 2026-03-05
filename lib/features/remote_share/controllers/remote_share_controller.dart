@@ -12,6 +12,8 @@ import 'package:unishare_app/core/services/device_service.dart';
 import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/core/services/transfer_request_service.dart';
 import 'package:unishare_app/core/services/friends_service.dart';
+import 'package:unishare_app/features/local_share/controllers/local_share_controller.dart';
+import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
 
 class RemoteShareController extends GetxController {
   final AuthService _authService;
@@ -492,11 +494,12 @@ class RemoteShareController extends GetxController {
   }
 
   Future<void> sendSelectedFilesToDevice(DeviceModel device) async {
+    final localCtrl = Get.find<LocalShareController>();
     for (final file in selectedFiles) {
-      await _initiateTransfer(file, device);
+      await localCtrl.sendToDevice(file, device);
     }
-    Get.snackbar(
-        'Success', 'Sending ${selectedFiles.length} files to ${device.name}');
+    Get.snackbar('Sending', '${selectedFiles.length} file(s) → ${device.name}',
+        snackPosition: SnackPosition.BOTTOM);
     // Fix #12: don't pop unconditionally — caller navigates
     selectedFiles.clear();
   }
@@ -562,11 +565,11 @@ class RemoteShareController extends GetxController {
 
   Future<void> sendSelectedFilesToFriend(
       String targetUid, String friendName) async {
+    final friendCtrl = Get.find<FriendShareController>();
     for (final file in selectedFiles) {
-      await initiateUserTransfer(file, targetUid);
+      // Run each transfer independently (don't await — they run concurrently).
+      unawaited(friendCtrl.sendToFriend(file, targetUid));
     }
-    // Don't show a premature 'Success' — initiateUserTransfer is async
-    // and the transfer may not have started yet at this point.
     selectedFiles.clear();
   }
 

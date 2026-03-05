@@ -11,19 +11,27 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    // User profiles — readable by any authenticated user (for friend lookup),
-    // writable only by the owner.
+    function isFriend(userId) {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/users/$(userId)/friends/$(request.auth.uid));
+    }
+
+    // Full user profile — owner-only read/write.
+    // Other authenticated users may only read the minimal /public sub-document.
     match /users/{userId} {
-      allow read: if isAuthenticated();
-      allow create: if isOwner(userId);
+      allow read:          if isOwner(userId) || isFriend(userId);
+      allow create:        if isOwner(userId);
       allow update, delete: if isOwner(userId);
 
+      // Minimal public profile readable by ANY authenticated user.
+      // Contains only: displayName, email, photoURL, uid.
+      // Used by friend-lookup and directory email search.
+      match /public/{doc} {
+        allow read:   if isAuthenticated();
+        allow write:  if isOwner(userId);
+      }
+
       // Friends list.
-      // - Owner can do anything (read, write, delete).
-      // - A user may CREATE an entry for themselves inside another user's
-      //   friends list — this happens during accept, where user A writes
-      //   users/{B}/friends/{A}. The userId field in the doc must match the
-      //   caller so nobody can impersonate someone else.
       match /friends/{friendId} {
         allow read, update, delete: if isOwner(userId);
         allow create: if isOwner(userId) ||
@@ -33,9 +41,6 @@ service cloud.firestore {
       }
 
       // Incoming friend requests (stored under the RECIPIENT's path).
-      // - Recipient (owner) can read and delete (accept / reject).
-      // - Sender (fromUserId == doc ID) can CREATE and also DELETE their own
-      //   incoming doc when cancelling the request from their side.
       match /incomingRequests/{fromUserId} {
         allow read:   if isOwner(userId);
         allow delete: if isOwner(userId) ||
@@ -47,9 +52,6 @@ service cloud.firestore {
       }
 
       // Outgoing friend requests (stored under the SENDER's path).
-      // - Sender (owner) can read, create, and delete (cancel).
-      // - Recipient (toUserId == doc ID) can DELETE the sender's outgoing doc
-      //   when they accept or reject — keeps both subcollections in sync.
       match /outgoingRequests/{toUserId} {
         allow read:   if isOwner(userId);
         allow delete: if isOwner(userId) ||

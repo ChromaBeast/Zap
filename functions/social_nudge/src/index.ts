@@ -43,21 +43,57 @@ export const SocialNudge = functions.https.onCall(
       );
     }
 
+    // 2. Friendship check — sender must be friends with recipient.
+    // Self-nudges (own devices) are always allowed.
+    if (senderId !== recipientUid) {
+      const firestore = admin.firestore();
+      const friendDoc = await firestore
+        .collection("users")
+        .doc(senderId)
+        .collection("friends")
+        .doc(recipientUid)
+        .get();
+
+      if (!friendDoc.exists) {
+        functions.logger.warn(
+          `SocialNudge blocked: ${senderId} is not friends with ${recipientUid}`
+        );
+        throw new functions.https.HttpsError(
+          "permission-denied",
+          "You can only send file requests to friends"
+        );
+      }
+    }
+
     const db = admin.database();
 
-    // 2. Collect all FCM tokens from every device registered under recipientUid
-    const devicesSnap = await db.ref(`users/${recipientUid}/devices`).once("value");
+    // 3. Collect all FCM tokens from devices/$deviceId/private/fcmToken
+    //    (private sub-node — only writable/readable by the account owner,
+    //     but the Admin SDK bypasses rules so this works from Cloud Functions.)
+    const devicesSnap = await db
+      .ref(`users/${recipientUid}/devices`)
+      .once("value");
 
     if (!devicesSnap.exists()) {
       functions.logger.warn(`No devices found for recipient ${recipientUid}`);
       return { success: false, message: "Recipient has no registered devices" };
     }
 
-    const devices = devicesSnap.val() as Record<string, Record<string, unknown>>;
+    const devices = devicesSnap.val() as Record<
+      string,
+      Record<string, unknown>
+    >;
     const tokens: string[] = [];
 
     for (const [deviceId, deviceData] of Object.entries(devices)) {
-      const token = deviceData["fcmToken"] as string | undefined;
+      // Read from private sub-node; fall back to flat key for old entries.
+      const priv = deviceData["private"] as
+        | Record<string, unknown>
+        | undefined;
+      const token =
+        (priv?.["fcmToken"] as string | undefined) ??
+        (deviceData["fcmToken"] as string | undefined);
+
       if (token) {
         tokens.push(token);
       } else {
@@ -66,11 +102,16 @@ export const SocialNudge = functions.https.onCall(
     }
 
     if (tokens.length === 0) {
-      functions.logger.warn(`No FCM tokens available for recipient ${recipientUid}`);
-      return { success: false, message: "Recipient has no FCM tokens registered" };
+      functions.logger.warn(
+        `No FCM tokens available for recipient ${recipientUid}`
+      );
+      return {
+        success: false,
+        message: "Recipient has no FCM tokens registered",
+      };
     }
 
-    // 3. Get sender display name for a friendlier notification body
+    // 4. Get sender display name for a friendlier notification body
     let senderName = "Someone";
     try {
       const userRecord = await admin.auth().getUser(senderId);
@@ -79,7 +120,7 @@ export const SocialNudge = functions.https.onCall(
       // Non-fatal — fall back to "Someone"
     }
 
-    // 4. Multicast to all recipient devices
+    // 5. Multicast to all recipient devices
     const multicastMessage: admin.messaging.MulticastMessage = {
       tokens,
       data: {
@@ -98,16 +139,23 @@ export const SocialNudge = functions.https.onCall(
       },
     };
 
-    const response = await admin.messaging().sendEachForMulticast(multicastMessage);
+    const response = await admin
+      .messaging()
+      .sendEachForMulticast(multicastMessage);
     functions.logger.info(
       `Multicast result: ${response.successCount} sent, ${response.failureCount} failed`
     );
 
-    // 5. Clean up stale tokens
+    // 6. Clean up stale tokens (update private sub-node path)
     const cleanupTasks: Promise<void>[] = [];
     let tokenIndex = 0;
     for (const [deviceId, deviceData] of Object.entries(devices)) {
-      const token = deviceData["fcmToken"] as string | undefined;
+      const priv = deviceData["private"] as
+        | Record<string, unknown>
+        | undefined;
+      const token =
+        (priv?.["fcmToken"] as string | undefined) ??
+        (deviceData["fcmToken"] as string | undefined);
       if (!token) continue;
 
       const result = response.responses[tokenIndex++];
@@ -118,8 +166,13 @@ export const SocialNudge = functions.https.onCall(
           code === "messaging/invalid-registration-token"
         ) {
           functions.logger.warn(`Stale token for device ${deviceId} — clearing`);
+          // Clear from private sub-node (primary) and flat key (legacy)
           cleanupTasks.push(
-            db.ref(`users/${recipientUid}/devices/${deviceId}/fcmToken`).remove()
+            db
+              .ref(
+                `users/${recipientUid}/devices/${deviceId}/private/fcmToken`
+              )
+              .remove()
           );
         }
       }

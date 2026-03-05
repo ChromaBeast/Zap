@@ -70,6 +70,7 @@ class TransferRequestService extends GetxService {
     required String recipientUid,
     required String fileName,
     required int fileSize,
+    String? senderTransferId,
   }) async {
     final sender = _authService.currentUser;
     if (sender == null) throw Exception('Not authenticated');
@@ -82,6 +83,7 @@ class TransferRequestService extends GetxService {
       'fileSize': fileSize,
       'timestamp': ServerValue.timestamp,
       'status': 'pending',
+      if (senderTransferId != null) 'senderTransferId': senderTransferId,
     });
 
     return ref.key!;

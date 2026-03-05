@@ -22,8 +22,17 @@ class WebRTCSignalingService {
         _db.ref('signaling/$_userId/$deviceId').onChildAdded.listen((event) {
       try {
         final data = Map<String, dynamic>.from(event.snapshot.value as Map);
-        final type = data['type'];
 
+        // Security: drop messages with a missing or empty senderId —
+        // the RTDB rule already enforces this at write time, but we add a
+        // client-side guard for defence-in-depth.
+        final senderId = data['senderId'];
+        if (senderId == null || (senderId as String).trim().isEmpty) {
+          Get.log('WebRTC Signaling: Dropping message with missing senderId');
+          return;
+        }
+
+        final type = data['type'];
         switch (type) {
           case 'offer':
             onOffer?.call(data);
@@ -45,6 +54,7 @@ class WebRTCSignalingService {
       }
     });
   }
+
 
   Future<void> sendOffer(String targetUserId, String targetDeviceId,
       String senderDeviceId, Map<String, dynamic> offerData) async {

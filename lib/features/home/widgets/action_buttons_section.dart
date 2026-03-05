@@ -16,8 +16,7 @@ class ActionButtonsSection extends StatelessWidget {
               title: 'Send',
               subtitle: 'Share files fast',
               icon: Icons.arrow_upward_rounded,
-              gradientColors: const [Color(0xFF135BEC), Color(0xFF0A3FBF)],
-              shadowColor: Color(0xFF135BEC),
+              color: const Color(0xFF135BEC),
               onTap: () => Get.toNamed(AppRoutes.fileSelection),
             ),
           ),
@@ -27,8 +26,7 @@ class ActionButtonsSection extends StatelessWidget {
               title: 'Receive',
               subtitle: 'Accept incoming',
               icon: Icons.arrow_downward_rounded,
-              gradientColors: const [Color(0xFF00B8A9), Color(0xFF007A6E)],
-              shadowColor: Color(0xFF00B8A9),
+              color: const Color(0xFF00B8A9),
               onTap: () => Get.toNamed(AppRoutes.showQr),
             ),
           ),
@@ -42,16 +40,14 @@ class _ActionCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final IconData icon;
-  final List<Color> gradientColors;
-  final Color shadowColor;
+  final Color color;
   final VoidCallback onTap;
 
   const _ActionCard({
     required this.title,
     required this.subtitle,
     required this.icon,
-    required this.gradientColors,
-    required this.shadowColor,
+    required this.color,
     required this.onTap,
   });
 
@@ -60,19 +56,8 @@ class _ActionCard extends StatelessWidget {
     return Container(
       height: 160,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: gradientColors,
-        ),
+        color: color,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: shadowColor.withValues(alpha: 0.38),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
       child: Material(
         color: Colors.transparent,

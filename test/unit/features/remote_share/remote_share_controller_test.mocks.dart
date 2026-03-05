@@ -275,6 +275,16 @@ class MockDeviceService extends _i1.Mock implements _i6.DeviceService {
       );
 
   @override
+  _i4.Future<void> goOffline() => (super.noSuchMethod(
+        Invocation.method(
+          #goOffline,
+          [],
+        ),
+        returnValue: _i4.Future<void>.value(),
+        returnValueForMissingStub: _i4.Future<void>.value(),
+      ) as _i4.Future<void>);
+
+  @override
   _i4.Future<void> updateFcmToken(String? token) => (super.noSuchMethod(
         Invocation.method(
           #updateFcmToken,
@@ -411,6 +421,7 @@ class MockTransferRequestService extends _i1.Mock
     required String? recipientUid,
     required String? fileName,
     required int? fileSize,
+    String? senderTransferId,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -420,6 +431,7 @@ class MockTransferRequestService extends _i1.Mock
             #recipientUid: recipientUid,
             #fileName: fileName,
             #fileSize: fileSize,
+            #senderTransferId: senderTransferId,
           },
         ),
         returnValue: _i4.Future<String>.value(_i9.dummyValue<String>(
@@ -431,6 +443,7 @@ class MockTransferRequestService extends _i1.Mock
               #recipientUid: recipientUid,
               #fileName: fileName,
               #fileSize: fileSize,
+              #senderTransferId: senderTransferId,
             },
           ),
         )),
@@ -478,6 +491,16 @@ class MockTransferRequestService extends _i1.Mock
         ),
         returnValue: _i4.Stream<_i10.DatabaseEvent>.empty(),
       ) as _i4.Stream<_i10.DatabaseEvent>);
+
+  @override
+  _i4.Future<void> deleteRequest(String? requestId) => (super.noSuchMethod(
+        Invocation.method(
+          #deleteRequest,
+          [requestId],
+        ),
+        returnValue: _i4.Future<void>.value(),
+        returnValueForMissingStub: _i4.Future<void>.value(),
+      ) as _i4.Future<void>);
 
   @override
   _i4.Future<Map<String, String>?> searchUserByEmail(String? email) =>
@@ -589,9 +612,46 @@ class MockWebRTCManager extends _i1.Mock implements _i11.WebRTCManager {
       ) as bool);
 
   @override
+  _i4.Future<void> handleNetworkChange() => (super.noSuchMethod(
+        Invocation.method(
+          #handleNetworkChange,
+          [],
+        ),
+        returnValue: _i4.Future<void>.value(),
+        returnValueForMissingStub: _i4.Future<void>.value(),
+      ) as _i4.Future<void>);
+
+  @override
+  _i4.Future<bool> verifyPeerConnectionSupport() => (super.noSuchMethod(
+        Invocation.method(
+          #verifyPeerConnectionSupport,
+          [],
+        ),
+        returnValue: _i4.Future<bool>.value(false),
+      ) as _i4.Future<bool>);
+
+  @override
+  bool requiresNetworkPermissions() => (super.noSuchMethod(
+        Invocation.method(
+          #requiresNetworkPermissions,
+          [],
+        ),
+        returnValue: false,
+      ) as bool);
+
+  @override
   void onInit() => super.noSuchMethod(
         Invocation.method(
           #onInit,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  void setAutoAcceptNext() => super.noSuchMethod(
+        Invocation.method(
+          #setAutoAcceptNext,
           [],
         ),
         returnValueForMissingStub: null,
@@ -638,7 +698,10 @@ class MockWebRTCManager extends _i1.Mock implements _i11.WebRTCManager {
         Invocation.method(
           #startConnection,
           [targetDeviceId],
-          {#targetUserId: targetUserId, #displayName: displayName},
+          {
+            #targetUserId: targetUserId,
+            #displayName: displayName,
+          },
         ),
         returnValue: _i4.Future<void>.value(),
         returnValueForMissingStub: _i4.Future<void>.value(),
