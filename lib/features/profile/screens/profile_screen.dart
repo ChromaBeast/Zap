@@ -4,7 +4,6 @@ import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/services/auth_service.dart';
 import 'package:unishare_app/core/utils/file_size_formatter.dart';
-import 'package:unishare_app/core/theme/theme_controller.dart';
 import 'package:unishare_app/features/profile/controllers/profile_controller.dart';
 import 'package:unishare_app/features/profile/widgets/edit_name_dialog.dart';
 import 'package:unishare_app/features/profile/widgets/my_devices_sheet.dart';
@@ -24,98 +23,99 @@ class ProfileScreen extends StatelessWidget {
         final userEmail = user?.email ?? 'user@unishare.com';
         final userPhotoUrl = user?.photoURL;
 
-        return GetBuilder<ThemeController>(
-          builder: (themeCtrl) => Scaffold(
-            backgroundColor: AppTheme.surfaceColor,
-            appBar: AppBar(
-              title: Text('Profile',
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary)),
-              centerTitle: true,
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              iconTheme: IconThemeData(color: AppTheme.textPrimary),
-            ),
-            body: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                children: [
-                  ProfileHeader(
-                    name: userName,
-                    email: userEmail,
-                    photoUrl: userPhotoUrl,
-                    onEdit: () => showDialog(
-                      context: context,
-                      builder: (_) => EditNameDialog(currentName: userName),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Stats Row
-                  Obx(() => ProfileStatsRow(
-                        filesShared: ctrl.totalFiles.value,
-                        friendCount: ctrl.friendCount,
-                        deviceCount: ctrl.deviceCount,
-                      )),
-                  const SizedBox(height: 24),
-
-                  // Storage card
-                  Obx(() => StorageCard(
-                        totalBytes: ctrl.totalBytes,
-                        totalFiles: ctrl.totalFiles.value,
-                      )),
-                  const SizedBox(height: 24),
-
-                  // Settings tiles
-                  SettingsTile(
-                    icon: Icons.devices,
-                    title: 'My Devices',
-                    subtitle: 'View paired devices',
-                    onTap: MyDevicesSheet.show,
-                  ),
-                  SettingsTile(
-                    icon: Icons.notifications_outlined,
-                    title: 'Notifications',
-                    subtitle: 'Customize alerts',
-                    onTap: () => Get.snackbar('Coming Soon',
-                        'Notification settings will be available in a future update.'),
-                  ),
-                  SettingsTile(
-                    icon: Icons.data_usage,
-                    title: 'Data & Storage',
-                    subtitle: 'View transfer stats',
-                    onTap: DataStorageSheet.show,
-                  ),
-                  const ThemeToggleTile(),
-                  SettingsTile(
-                    icon: Icons.help_outline,
-                    title: 'Help & Support',
-                    subtitle: 'FAQs and contact',
-                    onTap: () => Get.snackbar('Coming Soon',
-                        'Help content will be available in a future update.'),
-                  ),
-
-                  const SizedBox(height: 40),
-
-                  OutlinedButton(
-                    onPressed: () {
-                      Get.find<AuthService>().signOut();
-                      Get.offAllNamed(AppRoutes.login);
-                    },
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppTheme.errorColor,
-                      side: BorderSide(color: AppTheme.errorColor),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16)),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      minimumSize: const Size(double.infinity, 50),
-                    ),
-                    child: const Text('Log Out',
-                        style: TextStyle(fontWeight: FontWeight.bold)),
-                  ),
-                ],
+        return Scaffold(
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          appBar: AppBar(
+            title: Text(
+              'Profile',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
+            ),
+            centerTitle: true,
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            iconTheme:
+                IconThemeData(color: Theme.of(context).colorScheme.onSurface),
+          ),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                ProfileHeader(
+                  name: userName,
+                  email: userEmail,
+                  photoUrl: userPhotoUrl,
+                  onEdit: () => showDialog(
+                    context: context,
+                    builder: (_) => EditNameDialog(currentName: userName),
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Stats Row
+                Obx(() => ProfileStatsRow(
+                      filesShared: ctrl.totalFiles.value,
+                      friendCount: ctrl.friendCount,
+                      deviceCount: ctrl.deviceCount,
+                    )),
+                const SizedBox(height: 24),
+
+                // Storage card
+                Obx(() => StorageCard(
+                      totalBytes: ctrl.totalBytes,
+                      totalFiles: ctrl.totalFiles.value,
+                    )),
+                const SizedBox(height: 24),
+
+                // Settings tiles
+                SettingsTile(
+                  icon: Icons.devices,
+                  title: 'My Devices',
+                  subtitle: 'View paired devices',
+                  onTap: MyDevicesSheet.show,
+                ),
+                SettingsTile(
+                  icon: Icons.notifications_outlined,
+                  title: 'Notifications',
+                  subtitle: 'Customize alerts',
+                  onTap: () => Get.snackbar('Coming Soon',
+                      'Notification settings will be available in a future update.'),
+                ),
+                SettingsTile(
+                  icon: Icons.data_usage,
+                  title: 'Data & Storage',
+                  subtitle: 'View transfer stats',
+                  onTap: DataStorageSheet.show,
+                ),
+                const ThemeToggleTile(),
+                SettingsTile(
+                  icon: Icons.help_outline,
+                  title: 'Help & Support',
+                  subtitle: 'FAQs and contact',
+                  onTap: () => Get.snackbar('Coming Soon',
+                      'Help content will be available in a future update.'),
+                ),
+                const SizedBox(height: 40),
+
+                OutlinedButton(
+                  onPressed: () {
+                    Get.find<AuthService>().signOut();
+                    Get.offAllNamed(AppRoutes.login);
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppTheme.errorColor,
+                    side: const BorderSide(color: AppTheme.errorColor),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16)),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    minimumSize: const Size(double.infinity, 50),
+                  ),
+                  child: const Text('Log Out',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                ),
+              ],
             ),
           ),
         );
@@ -166,7 +166,7 @@ class ProfileHeader extends StatelessWidget {
                           AppTheme.primaryColor.withValues(alpha: 0.12),
                       child: Text(
                         name.isNotEmpty ? name[0].toUpperCase() : 'U',
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 36,
                           fontWeight: FontWeight.bold,
                           color: AppTheme.primaryColor,
@@ -184,7 +184,10 @@ class ProfileHeader extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppTheme.primaryColor,
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppTheme.surfaceColor, width: 2),
+                    border: Border.all(
+                      color: Theme.of(context).scaffoldBackgroundColor,
+                      width: 2,
+                    ),
                   ),
                   child: const Icon(Icons.edit, color: Colors.white, size: 16),
                 ),
@@ -193,14 +196,22 @@ class ProfileHeader extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        Text(name,
-            style: TextStyle(
-                fontSize: 24,
+        Text(
+          name,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary)),
+              ),
+        ),
         const SizedBox(height: 4),
-        Text(email,
-            style: TextStyle(fontSize: 16, color: AppTheme.textSecondary)),
+        Text(
+          email,
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withValues(alpha: 0.55),
+              ),
+        ),
       ],
     );
   }
@@ -222,10 +233,11 @@ class StorageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final iconBg = AppTheme.primaryColor.withValues(alpha: 0.1);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppTheme.cardColor,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -240,10 +252,10 @@ class StorageCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppTheme.iconBackgroundColor,
+              color: iconBg,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(Icons.storage_outlined,
+            child: const Icon(Icons.storage_outlined,
                 color: AppTheme.primaryColor, size: 28),
           ),
           const SizedBox(width: 16),
@@ -253,16 +265,14 @@ class StorageCard extends StatelessWidget {
               children: [
                 Text(
                   'Total Data Moved',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                    color: AppTheme.textPrimary,
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   FileSizeFormatter.format(totalBytes),
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: AppTheme.primaryColor,
@@ -270,7 +280,12 @@ class StorageCard extends StatelessWidget {
                 ),
                 Text(
                   'across $totalFiles transfer${totalFiles == 1 ? '' : 's'}',
-                  style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withValues(alpha: 0.55),
+                      ),
                 ),
               ],
             ),
@@ -301,10 +316,14 @@ class SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final iconBg = AppTheme.primaryColor.withValues(alpha: 0.1);
+    final textColor = Theme.of(context).colorScheme.onSurface;
+    final subtitleColor = textColor.withValues(alpha: 0.55);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: AppTheme.cardColor,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -320,21 +339,20 @@ class SettingsTile extends StatelessWidget {
         leading: Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: AppTheme.iconBackgroundColor,
+            color: iconBg,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(icon, color: AppTheme.primaryColor),
         ),
         title: Text(
           title,
-          style: TextStyle(
-              fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+          style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
         ),
         subtitle: Text(
           subtitle,
-          style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+          style: TextStyle(color: subtitleColor, fontSize: 12),
         ),
-        trailing: Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+        trailing: Icon(Icons.chevron_right, color: subtitleColor),
       ),
     );
   }

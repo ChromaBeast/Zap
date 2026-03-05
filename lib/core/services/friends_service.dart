@@ -7,6 +7,13 @@ import 'package:unishare_app/core/database/database.dart';
 import 'package:unishare_app/features/friends/models/friend_model.dart';
 import 'package:unishare_app/features/friends/models/friend_request_model.dart';
 
+/// Manages friends and friend requests using a subcollection layout:
+///
+///   Incoming: users/{toUid}/incomingRequests/{fromUid}
+///   Outgoing: users/{fromUid}/outgoingRequests/{toUid}
+///
+/// Both subcollections are owned by their respective user, secured by
+/// `isOwner(userId)` rules — no composite indexes or broad list rules needed.
 class FriendsService extends GetxService {
   final FirebaseFirestore _firestore;
   final FirebaseDatabase _rtdb;
@@ -35,9 +42,18 @@ class FriendsService extends GetxService {
   RxList<FriendRequest> get outgoingRequests => _outgoingRequests;
   bool get isLoading => _isLoading.value;
 
-  StreamSubscription? _friendsSubscription;
-  // Fix #2: store ALL request subscriptions so both are cancelled on close
-  final List<StreamSubscription> _requestSubscriptions = [];
+  StreamSubscription? _friendsSub;
+  final List<StreamSubscription> _requestSubs = [];
+
+  // ── Subcollection path helpers ──────────────────────────────────────────────
+
+  CollectionReference _incomingCol(String uid) =>
+      _firestore.collection('users').doc(uid).collection('incomingRequests');
+
+  CollectionReference _outgoingCol(String uid) =>
+      _firestore.collection('users').doc(uid).collection('outgoingRequests');
+
+  // ── Lifecycle ───────────────────────────────────────────────────────────────
 
   @override
   void onInit() {
@@ -48,27 +64,26 @@ class FriendsService extends GetxService {
 
   @override
   void onClose() {
-    _friendsSubscription?.cancel();
-    // Fix #2: cancel all request subscriptions
-    for (final sub in _requestSubscriptions) {
+    _friendsSub?.cancel();
+    for (final sub in _requestSubs) {
       sub.cancel();
     }
-    _requestSubscriptions.clear();
+    _requestSubs.clear();
     super.onClose();
   }
 
-  /// Listen to friends list from Firestore
+  // ── Private listeners ───────────────────────────────────────────────────────
+
   void _listenToFriends() {
     final userId = _auth.currentUser?.uid;
     if (userId == null) return;
 
-    _friendsSubscription = _firestore
+    _friendsSub = _firestore
         .collection('users')
         .doc(userId)
         .collection('friends')
         .snapshots()
         .listen((snapshot) async {
-      // Fix #3: fetch all presence statuses in parallel instead of serially
       final futures = snapshot.docs.map((doc) async {
         final data = doc.data();
         final friend = Friend(
@@ -78,72 +93,54 @@ class FriendsService extends GetxService {
           friendEmail: data['email'] as String,
           friendDisplayName: data['displayName'] as String? ?? '',
           isFavorite: data['isFavorite'] as bool? ?? false,
-          addedAt: (data['addedAt'] as Timestamp).toDate(),
+          addedAt: (data['addedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
         );
         friend.isOnline = await _checkOnlineStatus(friend.friendUserId);
         return friend;
       });
-      final friendsList = await Future.wait(futures);
-      _friends.value = friendsList;
+      _friends.value = await Future.wait(futures);
 
-      // Sync to local database
-      for (var friend in friendsList) {
+      for (final f in _friends) {
         await _localDb.into(_localDb.friendsTable).insertOnConflictUpdate(
-              friend.toDriftCompanion(),
+              f.toDriftCompanion(),
             );
       }
     });
   }
 
-  /// Listen to friend requests from Firestore
   void _listenToFriendRequests() {
     final userId = _auth.currentUser?.uid;
     if (userId == null) return;
 
-    // Fix #2: push each subscription into the list so both are cancelled
-    _requestSubscriptions.clear();
-    _requestSubscriptions.add(
-      _firestore
-          .collection('friendRequests')
-          .where('toUserId', isEqualTo: userId)
-          .where('status', isEqualTo: 'pending')
-          .snapshots()
-          .listen((snapshot) {
+    _requestSubs.clear();
+
+    // Incoming: users/{me}/incomingRequests — secured by isOwner(me)
+    _requestSubs.add(
+      _incomingCol(userId).snapshots().listen((snapshot) {
         _incomingRequests.value = snapshot.docs
-            .map((doc) => FriendRequest.fromFirestore(doc.data(), doc.id))
-            .toList();
+            .map((doc) => FriendRequest.fromFirestore(
+                doc.data() as Map<String, dynamic>, doc.id))
+            .toList()
+          ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
       }),
     );
 
-    _requestSubscriptions.add(
-      _firestore
-          .collection('friendRequests')
-          .where('fromUserId', isEqualTo: userId)
-          .where('status', isEqualTo: 'pending')
-          .snapshots()
-          .listen((snapshot) {
+    // Outgoing: users/{me}/outgoingRequests — secured by isOwner(me)
+    _requestSubs.add(
+      _outgoingCol(userId).snapshots().listen((snapshot) {
         _outgoingRequests.value = snapshot.docs
-            .map((doc) => FriendRequest.fromFirestore(doc.data(), doc.id))
-            .toList();
+            .map((doc) => FriendRequest.fromFirestore(
+                doc.data() as Map<String, dynamic>, doc.id))
+            .toList()
+          ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
       }),
     );
   }
 
-  /// Check if a user is online using RTDB
-  Future<bool> _checkOnlineStatus(String userId) async {
-    try {
-      final snapshot = await _rtdb.ref('users/$userId/devices').get();
-      if (!snapshot.exists) return false;
+  // ── Public API ──────────────────────────────────────────────────────────────
 
-      final devices = Map<String, dynamic>.from(snapshot.value as Map);
-      return devices.values.any((device) => device['isOnline'] == true);
-    } catch (e) {
-      Get.log('Error checking online status: $e');
-      return false;
-    }
-  }
-
-  /// Send a friend request
+  /// Send a friend request.
+  /// Writes to both subcollections atomically so each side has the full data.
   Future<void> sendFriendRequest(String email) async {
     final currentUser = _auth.currentUser;
     if (currentUser == null) throw Exception('Not authenticated');
@@ -152,14 +149,13 @@ class FriendsService extends GetxService {
     try {
       Get.log('Searching for user: $email');
 
-      // Try exact match on 'email' first
+      // Resolve target user by email
       var userQuery = await _firestore
           .collection('users')
           .where('email', isEqualTo: email)
           .limit(1)
           .get();
 
-      // If not found, try case-insensitive match on 'searchableEmail'
       if (userQuery.docs.isEmpty) {
         userQuery = await _firestore
             .collection('users')
@@ -169,77 +165,88 @@ class FriendsService extends GetxService {
       }
 
       if (userQuery.docs.isEmpty) {
-        Get.log('User not found in Firestore');
         throw Exception(
             'User not found. Ask them to open the app to sync their profile.');
       }
 
-      final targetUser = userQuery.docs.first;
-      final targetUserId = targetUser.id;
+      final targetUserId = userQuery.docs.first.id;
+      final targetData = userQuery.docs.first.data();
 
-      // Check if already friends
+      if (targetUserId == currentUser.uid) {
+        throw Exception("You can't send a friend request to yourself.");
+      }
+
+      // Already friends? (single-doc read, no index needed)
       final existingFriend = await _firestore
           .collection('users')
           .doc(currentUser.uid)
           .collection('friends')
           .doc(targetUserId)
           .get();
-
       if (existingFriend.exists) {
         throw Exception('Already friends with this user');
       }
 
-      // Check for existing pending request
-      final existingRequest = await _firestore
-          .collection('friendRequests')
-          .where('fromUserId', isEqualTo: currentUser.uid)
-          .where('toUserId', isEqualTo: targetUserId)
-          .where('status', isEqualTo: 'pending')
-          .get();
-
-      if (existingRequest.docs.isNotEmpty) {
+      // Already sent a request? Check our own outgoing subcollection
+      final existingOutgoing =
+          await _outgoingCol(currentUser.uid).doc(targetUserId).get();
+      if (existingOutgoing.exists) {
         throw Exception('Friend request already sent');
       }
 
-      // Create friend request
-      await _firestore.collection('friendRequests').add({
-        'fromUserId': currentUser.uid,
-        'fromEmail': currentUser.email,
-        'fromDisplayName': currentUser.displayName ?? '',
-        'toUserId': targetUserId,
-        'toEmail': email,
-        'status': 'pending',
-        'createdAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+      // Did they send us one? Check our own incoming subcollection
+      final existingIncoming =
+          await _incomingCol(currentUser.uid).doc(targetUserId).get();
+      if (existingIncoming.exists) {
+        throw Exception(
+            'This user already sent you a friend request. Check the Requests tab.');
+      }
 
-      Get.snackbar('Success', 'Friend request sent');
-    } catch (e) {
-      Get.snackbar('Error', e.toString());
-      rethrow;
+      // Atomic write to both subcollections
+      final request = FriendRequest(
+        id: targetUserId,
+        fromUserId: currentUser.uid,
+        fromEmail: currentUser.email ?? '',
+        fromDisplayName: currentUser.displayName ?? '',
+        toUserId: targetUserId,
+        toEmail: targetData['email'] as String? ?? email,
+        createdAt: DateTime.now(),
+      );
+
+      final batch = _firestore.batch();
+
+      // Recipient gets an incoming request doc (doc ID = sender UID)
+      batch.set(
+        _incomingCol(targetUserId).doc(currentUser.uid),
+        request.toFirestore(),
+      );
+
+      // Sender gets an outgoing request doc (doc ID = recipient UID)
+      batch.set(
+        _outgoingCol(currentUser.uid).doc(targetUserId),
+        request.toFirestore(),
+      );
+
+      await batch.commit();
+      Get.snackbar('Success', 'Friend request sent! 🎉');
     } finally {
       _isLoading.value = false;
     }
   }
 
-  /// Accept a friend request
+  /// Accept an incoming friend request.
+  /// Deletes both subcollection docs and adds both users as friends.
   Future<void> acceptFriendRequest(FriendRequest request) async {
     final currentUser = _auth.currentUser;
     if (currentUser == null) return;
 
     _isLoading.value = true;
     try {
-      // Use batch write for atomicity
       final batch = _firestore.batch();
 
-      // Update request status
-      batch.update(
-        _firestore.collection('friendRequests').doc(request.id),
-        {
-          'status': 'accepted',
-          'updatedAt': FieldValue.serverTimestamp(),
-        },
-      );
+      // Remove both request docs
+      batch.delete(_incomingCol(currentUser.uid).doc(request.fromUserId));
+      batch.delete(_outgoingCol(request.fromUserId).doc(currentUser.uid));
 
       // Add to both users' friends subcollections
       batch.set(
@@ -282,13 +289,14 @@ class FriendsService extends GetxService {
     }
   }
 
-  /// Reject a friend request.
-  /// Fix #17: delete the document instead of marking it 'rejected' to prevent
-  /// accumulation of stale documents in Firestore.
+  /// Reject an incoming friend request — deletes both subcollection docs.
   Future<void> rejectFriendRequest(FriendRequest request) async {
     _isLoading.value = true;
     try {
-      await _firestore.collection('friendRequests').doc(request.id).delete();
+      final batch = _firestore.batch();
+      batch.delete(_incomingCol(request.toUserId).doc(request.fromUserId));
+      batch.delete(_outgoingCol(request.fromUserId).doc(request.toUserId));
+      await batch.commit();
       Get.snackbar('Success', 'Friend request rejected');
     } catch (e) {
       Get.snackbar('Error', 'Failed to reject request: $e');
@@ -298,11 +306,14 @@ class FriendsService extends GetxService {
     }
   }
 
-  /// Cancel an outgoing friend request
+  /// Cancel an outgoing friend request — deletes both subcollection docs.
   Future<void> cancelFriendRequest(FriendRequest request) async {
     _isLoading.value = true;
     try {
-      await _firestore.collection('friendRequests').doc(request.id).delete();
+      final batch = _firestore.batch();
+      batch.delete(_outgoingCol(request.fromUserId).doc(request.toUserId));
+      batch.delete(_incomingCol(request.toUserId).doc(request.fromUserId));
+      await batch.commit();
       Get.snackbar('Success', 'Friend request cancelled');
     } catch (e) {
       Get.snackbar('Error', 'Failed to cancel request: $e');
@@ -312,7 +323,7 @@ class FriendsService extends GetxService {
     }
   }
 
-  /// Remove a friend
+  /// Remove a friend from both users' friends subcollections.
   Future<void> removeFriend(Friend friend) async {
     final currentUser = _auth.currentUser;
     if (currentUser == null) return;
@@ -320,8 +331,6 @@ class FriendsService extends GetxService {
     _isLoading.value = true;
     try {
       final batch = _firestore.batch();
-
-      // Remove from both users' friends subcollections
       batch.delete(
         _firestore
             .collection('users')
@@ -329,7 +338,6 @@ class FriendsService extends GetxService {
             .collection('friends')
             .doc(friend.friendUserId),
       );
-
       batch.delete(
         _firestore
             .collection('users')
@@ -337,10 +345,8 @@ class FriendsService extends GetxService {
             .collection('friends')
             .doc(currentUser.uid),
       );
-
       await batch.commit();
 
-      // Remove from local database
       await (_localDb.delete(_localDb.friendsTable)
             ..where((tbl) => tbl.id.equals(friend.id)))
           .go();
@@ -354,7 +360,7 @@ class FriendsService extends GetxService {
     }
   }
 
-  /// Toggle favorite status
+  /// Toggle favorite status for a friend.
   Future<void> toggleFavorite(Friend friend) async {
     final currentUser = _auth.currentUser;
     if (currentUser == null) return;
@@ -372,7 +378,7 @@ class FriendsService extends GetxService {
     }
   }
 
-  /// Get friends list (for one-time reads)
+  /// One-time friends list fetch (for cases that don't need a live stream).
   Future<List<Friend>> getFriends() async {
     final userId = _auth.currentUser?.uid;
     if (userId == null) return [];
@@ -384,8 +390,7 @@ class FriendsService extends GetxService {
           .collection('friends')
           .get();
 
-      final friendsList = <Friend>[];
-      for (var doc in snapshot.docs) {
+      final futures = snapshot.docs.map((doc) async {
         final data = doc.data();
         final friend = Friend(
           id: doc.id,
@@ -396,17 +401,28 @@ class FriendsService extends GetxService {
           isFavorite: data['isFavorite'] as bool? ?? false,
           addedAt: (data['addedAt'] as Timestamp).toDate(),
         );
+        friend.isOnline = await _checkOnlineStatus(friend.friendUserId);
+        return friend;
+      });
 
-        final isOnline = await _checkOnlineStatus(friend.friendUserId);
-        friend.isOnline = isOnline;
-
-        friendsList.add(friend);
-      }
-
-      return friendsList;
+      return await Future.wait(futures);
     } catch (e) {
       Get.log('Error getting friends: $e');
       return [];
+    }
+  }
+
+  // ── Private helpers ─────────────────────────────────────────────────────────
+
+  Future<bool> _checkOnlineStatus(String userId) async {
+    try {
+      final snapshot = await _rtdb.ref('users/$userId/devices').get();
+      if (!snapshot.exists) return false;
+      final devices = Map<String, dynamic>.from(snapshot.value as Map);
+      return devices.values.any((d) => d['isOnline'] == true);
+    } catch (e) {
+      Get.log('Error checking online status: $e');
+      return false;
     }
   }
 }

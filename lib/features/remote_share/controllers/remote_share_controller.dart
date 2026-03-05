@@ -10,8 +10,8 @@ import 'package:unishare_app/core/services/auth_service.dart';
 import 'package:unishare_app/core/services/webrtc_manager.dart';
 import 'package:unishare_app/core/services/device_service.dart';
 import 'package:unishare_app/core/models/device_model.dart';
-// import 'package:unishare_app/core/services/background_service.dart';
 import 'package:unishare_app/core/services/transfer_request_service.dart';
+import 'package:unishare_app/core/services/friends_service.dart';
 
 class RemoteShareController extends GetxController {
   final AuthService _authService;
@@ -47,6 +47,10 @@ class RemoteShareController extends GetxController {
   // Fix #7: track which incoming request IDs we already showed a dialog for
   final Set<String> _shownRequestIds = {};
 
+  // Track the request ID currently shown in a dialog so we can dismiss it
+  // if another device accepts/rejects it first.
+  String? _activeDialogRequestId;
+
   // Social Nudge debounce - max 1 per device per 30 seconds
   static const _nudgeDebounceSeconds = 30;
   final Map<String, DateTime> _lastNudgeTimes = {};
@@ -73,6 +77,22 @@ class RemoteShareController extends GetxController {
     // Listen for incoming transfer requests from other users
     ever(_requestService.incomingRequests,
         (List<Map<String, dynamic>> requests) {
+      // Auto-dismiss if the currently active dialog's request is no longer
+      // pending — meaning another device accepted or rejected it.
+      final activeId = _activeDialogRequestId;
+      if (activeId != null) {
+        final stillPending = requests
+            .any((r) => r['id'] == activeId && r['status'] == 'pending');
+        if (!stillPending) {
+          _activeDialogRequestId = null;
+          // Close snackbars first so they don't intercept the dialog dismiss
+          Get.closeAllSnackbars();
+          if (Get.isDialogOpen ?? false) {
+            Get.back(); // Now this reliably closes the dialog
+          }
+        }
+      }
+
       if (requests.isEmpty) return;
       // Fix #7: show a dialog for each pending request we haven't seen yet
       for (final req in requests) {
@@ -90,6 +110,8 @@ class RemoteShareController extends GetxController {
   void _showRequestDialog(Map<String, dynamic> request) {
     if (Get.isDialogOpen ?? false) return;
 
+    _activeDialogRequestId = request['id'] as String?;
+
     Get.defaultDialog(
       title: 'Receive File?',
       content: Column(
@@ -104,10 +126,12 @@ class RemoteShareController extends GetxController {
       textConfirm: 'Accept',
       textCancel: 'Reject',
       onConfirm: () {
+        _activeDialogRequestId = null;
         Get.back(); // Close dialog first
         _acceptRequest(request);
       },
       onCancel: () {
+        _activeDialogRequestId = null;
         _requestService.rejectRequest(request['id']);
       },
       barrierDismissible: false,
@@ -118,10 +142,24 @@ class RemoteShareController extends GetxController {
     final deviceId = _deviceService.currentDeviceId;
     if (deviceId == null) return;
 
+    // Pre-authorize WebRTC to skip the second accept dialog — user already agreed here.
+    _webRTCManager.setAutoAcceptNext();
+
     await _requestService.acceptRequest(request['id'], deviceId);
-    Get.snackbar('Accepted', 'Waiting for connection...');
-    // WebRTC connection will be initiated by Sender connecting to us.
-    // We just wait.
+
+    // Add to active transfers list so progress UI shows immediately.
+    final transferId = DateTime.now().millisecondsSinceEpoch.toString();
+    _currentTransferId = transferId;
+    _addTransfer({
+      'id': transferId,
+      'fileName': request['fileName'],
+      'status': 'Waiting for sender...',
+      'progress': 0.0,
+      'isDownload': true,
+    });
+
+    Get.snackbar('Accepted', 'Waiting for connection...',
+        snackPosition: SnackPosition.BOTTOM);
   }
 
   Future<void> initiateTransferByEmail(PlatformFile file, String email) async {
@@ -146,6 +184,9 @@ class RemoteShareController extends GetxController {
 
   Future<void> initiateUserTransfer(PlatformFile file, String targetUid) async {
     try {
+      // Send push notification to all of the friend's devices immediately
+      await _sendFriendNudge(targetUid, file.name);
+
       final requestId = await _requestService.sendRequest(
         recipientUid: targetUid,
         fileName: file.name,
@@ -262,6 +303,14 @@ class RemoteShareController extends GetxController {
     };
 
     _webRTCManager.onFileReceived = (path) {
+      // Mark receiver transfer as completed before showing dialog.
+      final id = _currentTransferId;
+      if (id != null) {
+        _updateTransfer(id, status: 'Completed', progress: 1.0);
+        _scheduleTransferCleanup(id);
+        _currentTransferId = null;
+      }
+
       Get.dialog(
         AlertDialog(
           title: const Text('File Received'),
@@ -318,20 +367,20 @@ class RemoteShareController extends GetxController {
             onPressed: () {
               _webRTCManager.acceptIncomingTransfer();
               Get.back();
-              Get.snackbar('Transfer Started', 'Downloading $fileName...');
+              Get.snackbar('Transfer Started', 'Downloading $fileName...',
+                  snackPosition: SnackPosition.BOTTOM);
 
-              // Add to active transfers so progress is shown
+              // Track this download so onProgress and onFileReceived can update it.
               final transferId =
                   DateTime.now().millisecondsSinceEpoch.toString();
-              final transfer = {
+              _currentTransferId = transferId;
+              _addTransfer({
                 'id': transferId,
                 'fileName': fileName,
-                // We assume 'Connecting...' or 'Downloading...' until onProgress updates it
                 'status': 'Downloading...',
                 'progress': 0.0,
                 'isDownload': true,
-              };
-              _addTransfer(transfer);
+              });
             },
             child: const Text('Accept'),
           ),
@@ -449,6 +498,75 @@ class RemoteShareController extends GetxController {
     Get.snackbar(
         'Success', 'Sending ${selectedFiles.length} files to ${device.name}');
     // Fix #12: don't pop unconditionally — caller navigates
+    selectedFiles.clear();
+  }
+
+  void showFriendSelectionDialog() {
+    if (selectedFiles.isEmpty) {
+      Get.snackbar('No files', 'Please select files to share first');
+      return;
+    }
+
+    final friendsService = FriendsService.to;
+
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Select Friend'),
+        content: SizedBox(
+          height: 300,
+          width: double.maxFinite,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Expanded(
+                child: Obx(() {
+                  final friends = friendsService.friends;
+                  if (friends.isEmpty) {
+                    return const Center(child: Text('No friends found'));
+                  }
+                  return ListView.builder(
+                    itemCount: friends.length,
+                    itemBuilder: (context, index) {
+                      final friend = friends[index];
+                      final name = friend.friendDisplayName.isNotEmpty
+                          ? friend.friendDisplayName
+                          : friend.friendEmail;
+                      return ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: Colors.blue.withValues(alpha: 0.1),
+                          child: const Icon(Icons.person, color: Colors.blue),
+                        ),
+                        title: Text(name),
+                        subtitle: Text(friend.isOnline ? 'Online' : 'Offline'),
+                        onTap: () {
+                          Get.back();
+                          sendSelectedFilesToFriend(friend.friendUserId, name);
+                        },
+                      );
+                    },
+                  );
+                }),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> sendSelectedFilesToFriend(
+      String targetUid, String friendName) async {
+    for (final file in selectedFiles) {
+      await initiateUserTransfer(file, targetUid);
+    }
+    // Don't show a premature 'Success' — initiateUserTransfer is async
+    // and the transfer may not have started yet at this point.
     selectedFiles.clear();
   }
 
@@ -574,15 +692,15 @@ class RemoteShareController extends GetxController {
     _activeRemoteTransfers.refresh();
   }
 
-  /// Sends Social Nudge with debounce (max 1 per device per 30 seconds).
-  Future<void> _sendSocialNudge(String recipientId, String filename) async {
-    // Check debounce
-    final lastNudge = _lastNudgeTimes[recipientId];
+  /// Sends Social Nudge to one of YOUR OWN devices with debounce.
+  Future<void> _sendSocialNudge(
+      String recipientDeviceId, String filename) async {
+    final lastNudge = _lastNudgeTimes[recipientDeviceId];
     if (lastNudge != null) {
       final elapsed = DateTime.now().difference(lastNudge).inSeconds;
       if (elapsed < _nudgeDebounceSeconds) {
         Get.log(
-            'Social nudge debounced for $recipientId (${_nudgeDebounceSeconds - elapsed}s remaining)');
+            'Social nudge debounced for $recipientDeviceId (${_nudgeDebounceSeconds - elapsed}s remaining)');
         return;
       }
     }
@@ -591,13 +709,41 @@ class RemoteShareController extends GetxController {
       final callable = FirebaseFunctions.instance.httpsCallable('SocialNudge');
       await callable.call({
         'senderId': _authService.currentUser?.uid,
-        'recipientId': recipientId,
+        'recipientUid': _authService.currentUser?.uid, // own device → self UID
         'filename': filename,
       });
-      _lastNudgeTimes[recipientId] = DateTime.now();
-      Get.log('Social nudge sent to $recipientId');
+      _lastNudgeTimes[recipientDeviceId] = DateTime.now();
+      Get.log('Social nudge sent to own device $recipientDeviceId');
     } catch (e) {
       Get.log('Social nudge failed: $e');
+    }
+  }
+
+  /// Sends a push notification to ALL devices of a friend.
+  /// Uses the same SocialNudge Cloud Function which now multicasts by UID.
+  Future<void> _sendFriendNudge(String friendUid, String filename) async {
+    final lastNudge = _lastNudgeTimes[friendUid];
+    if (lastNudge != null) {
+      final elapsed = DateTime.now().difference(lastNudge).inSeconds;
+      if (elapsed < _nudgeDebounceSeconds) {
+        Get.log(
+            'Friend nudge debounced for $friendUid (${_nudgeDebounceSeconds - elapsed}s remaining)');
+        return;
+      }
+    }
+
+    try {
+      final callable = FirebaseFunctions.instance.httpsCallable('SocialNudge');
+      await callable.call({
+        'senderId': _authService.currentUser?.uid,
+        'recipientUid': friendUid,
+        'filename': filename,
+      });
+      _lastNudgeTimes[friendUid] = DateTime.now();
+      Get.log('Friend nudge sent to $friendUid');
+    } catch (e) {
+      // Non-fatal: the RTDB listener will still show the in-app dialog
+      Get.log('Friend nudge failed (non-fatal): $e');
     }
   }
 

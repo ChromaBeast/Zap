@@ -29,22 +29,23 @@ class _EditNameDialogState extends State<EditNameDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final cardColor = Theme.of(context).cardColor;
+    final textColor = Theme.of(context).colorScheme.onSurface;
+    final subtitleColor = textColor.withValues(alpha: 0.55);
+
     return AlertDialog(
-      backgroundColor: AppTheme.cardColor,
+      backgroundColor: cardColor,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: Text(
         'Edit Name',
-        style: TextStyle(
-          fontWeight: FontWeight.bold,
-          color: AppTheme.textPrimary,
-        ),
+        style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
       ),
       content: TextField(
         controller: _ctrl,
         autofocus: true,
         textCapitalization: TextCapitalization.words,
-        style: TextStyle(color: AppTheme.textPrimary),
-        decoration: InputDecoration(
+        style: TextStyle(color: textColor),
+        decoration: const InputDecoration(
           hintText: 'Your display name',
           prefixIcon: Icon(Icons.person_outline, color: AppTheme.primaryColor),
         ),
@@ -53,8 +54,7 @@ class _EditNameDialogState extends State<EditNameDialog> {
       actions: [
         TextButton(
           onPressed: () => Get.back(),
-          child: Text('Cancel',
-              style: TextStyle(color: AppTheme.textSecondary)),
+          child: Text('Cancel', style: TextStyle(color: subtitleColor)),
         ),
         Obx(() {
           final c = Get.find<ProfileController>();

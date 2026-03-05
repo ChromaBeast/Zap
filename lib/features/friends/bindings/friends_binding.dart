@@ -5,7 +5,7 @@ import 'package:unishare_app/features/friends/controllers/friends_controller.dar
 class FriendsBinding extends Bindings {
   @override
   void dependencies() {
-    Get.put<FriendsService>(FriendsService());
-    Get.put<FriendsController>(FriendsController());
+    Get.lazyPut<FriendsService>(() => FriendsService(), fenix: true);
+    Get.lazyPut<FriendsController>(() => FriendsController(), fenix: true);
   }
 }

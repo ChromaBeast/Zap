@@ -16,10 +16,8 @@ class HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Fix #16: wrap in Obx so the greeting updates when displayName changes
     return Obx(() {
       final authService = Get.find<AuthService>();
-      // Access reactive user to register the dependency
       authService.user; // reactive read
       final user = authService.currentUser;
       final name = user?.displayName?.split(' ').first ??
@@ -31,7 +29,7 @@ class HomeHeader extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
         child: Row(
           children: [
-            _AppLogo(),
+            const _AppLogo(),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -64,14 +62,16 @@ class HomeHeader extends StatelessWidget {
 }
 
 class _AppLogo extends StatelessWidget {
+  const _AppLogo();
+
   @override
   Widget build(BuildContext context) {
     return Container(
       width: 44,
       height: 44,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [AppTheme.primaryColor, const Color(0xFF4A8FE8)],
+        gradient: const LinearGradient(
+          colors: [AppTheme.primaryColor, Color(0xFF4A8FE8)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -103,7 +103,7 @@ class _ProfileAvatar extends StatelessWidget {
         backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.12),
         child: Text(
           initial,
-          style: TextStyle(
+          style: const TextStyle(
             color: AppTheme.primaryColor,
             fontWeight: FontWeight.w700,
             fontSize: 17,

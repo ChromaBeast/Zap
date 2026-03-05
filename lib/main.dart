@@ -22,11 +22,13 @@ import 'package:unishare_app/core/services/history_service.dart';
 import 'package:unishare_app/core/widgets/app_loading.dart';
 import 'package:unishare_app/core/services/share_service.dart';
 import 'package:unishare_app/core/services/qr_module_manager.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:unishare_app/core/theme/theme_controller.dart';
 
 void main() async {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
+  await GetStorage.init();
 
   // Initialize Firebase with platform-specific configuration
   final firebaseManager = FirebaseServiceManager();

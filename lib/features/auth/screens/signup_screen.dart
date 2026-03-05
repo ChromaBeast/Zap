@@ -95,7 +95,10 @@ class _SignupScreenState extends State<SignupScreen> {
                       'Join UniShare today.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: AppTheme.textSecondary,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withValues(alpha: 0.55),
                           ),
                     ),
                     const SizedBox(height: 48),
@@ -157,7 +160,10 @@ class _SignupScreenState extends State<SignupScreen> {
                           "Already have an account? ",
                           style:
                               Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: AppTheme.textSecondary,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurface
+                                        .withValues(alpha: 0.55),
                                   ),
                         ),
                         TextButton(

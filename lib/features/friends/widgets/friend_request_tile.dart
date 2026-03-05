@@ -24,12 +24,12 @@ class FriendRequestTile extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 28,
-              backgroundColor: AppTheme.iconBackgroundColor,
+              backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
               child: Text(
                 request.fromDisplayName.isNotEmpty
                     ? request.fromDisplayName[0].toUpperCase()
                     : '?',
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: AppTheme.primaryColor,
@@ -52,7 +52,10 @@ class FriendRequestTile extends StatelessWidget {
                   Text(
                     request.fromEmail,
                     style: TextStyle(
-                      color: AppTheme.textSecondary,
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withValues(alpha: 0.55),
                       fontSize: 14,
                     ),
                   ),

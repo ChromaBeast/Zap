@@ -19,9 +19,13 @@ class DataStorageSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<ProfileController>();
+    final cardColor = Theme.of(context).cardColor;
+    final dividerColor = Theme.of(context).dividerColor;
+    final textColor = Theme.of(context).colorScheme.onSurface;
+
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.cardColor,
+        color: cardColor,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
@@ -34,7 +38,7 @@ class DataStorageSheet extends StatelessWidget {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AppTheme.dividerColor,
+                color: dividerColor,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -45,7 +49,7 @@ class DataStorageSheet extends StatelessWidget {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
+              color: textColor,
             ),
           ),
           const SizedBox(height: 20),
@@ -103,10 +107,15 @@ class _StatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bgColor = Theme.of(context).scaffoldBackgroundColor;
+    final iconBg = AppTheme.primaryColor.withValues(alpha: 0.1);
+    final textColor = Theme.of(context).colorScheme.onSurface;
+    final subtitleColor = textColor.withValues(alpha: 0.55);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceColor,
+        color: bgColor,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -114,7 +123,7 @@ class _StatRow extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppTheme.iconBackgroundColor,
+              color: iconBg,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: AppTheme.primaryColor, size: 18),
@@ -123,14 +132,14 @@ class _StatRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
+              style: TextStyle(color: subtitleColor, fontSize: 14),
             ),
           ),
           Text(
             value,
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
+              color: textColor,
               fontSize: 14,
             ),
           ),
@@ -147,40 +156,44 @@ class _ClearHistoryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return OutlinedButton.icon(
-      onPressed: () => _confirm(controller),
+      onPressed: () => _confirm(context, controller),
       icon: const Icon(Icons.delete_sweep_outlined),
       label: const Text('Clear Transfer History'),
       style: OutlinedButton.styleFrom(
         foregroundColor: AppTheme.errorColor,
-        side: BorderSide(color: AppTheme.errorColor),
+        side: const BorderSide(color: AppTheme.errorColor),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         minimumSize: const Size(double.infinity, 50),
       ),
     );
   }
 
-  void _confirm(ProfileController controller) {
+  void _confirm(BuildContext context, ProfileController controller) {
+    final cardColor = Theme.of(context).cardColor;
+    final textColor = Theme.of(context).colorScheme.onSurface;
+    final subtitleColor = textColor.withValues(alpha: 0.55);
+
     Get.dialog(
       AlertDialog(
-        backgroundColor: AppTheme.cardColor,
+        backgroundColor: cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Clear History?',
-            style: TextStyle(
-                fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
+        title: Text(
+          'Clear History?',
+          style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
+        ),
         content: Text(
           'This will permanently delete all transfer history records.',
-          style: TextStyle(color: AppTheme.textSecondary),
+          style: TextStyle(color: subtitleColor),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child:
-                Text('Cancel', style: TextStyle(color: AppTheme.textSecondary)),
+            child: Text('Cancel', style: TextStyle(color: subtitleColor)),
           ),
           ElevatedButton(
             onPressed: () async {
-              Get.back(); // close confirm dialog
-              Get.back(); // close sheet
+              Get.back();
+              Get.back();
               await controller.clearHistory();
               Get.snackbar('Done', 'Transfer history cleared');
             },

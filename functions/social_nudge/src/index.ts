@@ -1,22 +1,25 @@
 import * as functions from "firebase-functions";
 import * as admin from "firebase-admin";
 
-// Initialize Firebase Admin
 admin.initializeApp();
 
-interface TransferRequest {
+interface SocialNudgeRequest {
   senderId: string;
-  recipientId: string; // This is the Device ID
+  /** UID of the friend to notify (all devices will receive the notification). */
+  recipientUid: string;
   filename: string;
 }
 
 /**
  * SocialNudge Cloud Function
- * Sends FCM notification for file transfer requests between own devices
+ *
+ * Sends an FCM multicast to every registered device of `recipientUid`.
+ * All devices get the push; whichever the user accepts on is the one
+ * that handles the WebRTC transfer.
  */
 export const SocialNudge = functions.https.onCall(
-  async (data: TransferRequest, context) => {
-    // 1. Verify authentication
+  async (data: SocialNudgeRequest, context) => {
+    // 1. Auth guard
     if (!context.auth) {
       throw new functions.https.HttpsError(
         "unauthenticated",
@@ -24,90 +27,109 @@ export const SocialNudge = functions.https.onCall(
       );
     }
 
-    const {senderId, recipientId, filename} = data;
+    const { senderId, recipientUid, filename } = data;
 
-    // 2. Validate input
-    if (!senderId || !recipientId || !filename) {
+    if (!senderId || !recipientUid || !filename) {
       throw new functions.https.HttpsError(
         "invalid-argument",
-        "Missing required fields: senderId, recipientId, filename"
+        "Missing required fields: senderId, recipientUid, filename"
       );
     }
 
-    // 3. Ensure sender is the authenticated user (basic security)
     if (senderId !== context.auth.uid) {
       throw new functions.https.HttpsError(
         "permission-denied",
-        "Sender ID must match authenticated user"
+        "senderId must match the authenticated user"
       );
     }
 
+    const db = admin.database();
+
+    // 2. Collect all FCM tokens from every device registered under recipientUid
+    const devicesSnap = await db.ref(`users/${recipientUid}/devices`).once("value");
+
+    if (!devicesSnap.exists()) {
+      functions.logger.warn(`No devices found for recipient ${recipientUid}`);
+      return { success: false, message: "Recipient has no registered devices" };
+    }
+
+    const devices = devicesSnap.val() as Record<string, Record<string, unknown>>;
+    const tokens: string[] = [];
+
+    for (const [deviceId, deviceData] of Object.entries(devices)) {
+      const token = deviceData["fcmToken"] as string | undefined;
+      if (token) {
+        tokens.push(token);
+      } else {
+        functions.logger.info(`Device ${deviceId} has no FCM token — skipping`);
+      }
+    }
+
+    if (tokens.length === 0) {
+      functions.logger.warn(`No FCM tokens available for recipient ${recipientUid}`);
+      return { success: false, message: "Recipient has no FCM tokens registered" };
+    }
+
+    // 3. Get sender display name for a friendlier notification body
+    let senderName = "Someone";
     try {
-      const db = admin.database();
-      
-      // 4. Get Recipient FCM Token from RTDB
-      // Path: users/{uid}/devices/{deviceId}/fcmToken
-      const tokenSnapshot = await db
-        .ref(`users/${senderId}/devices/${recipientId}/fcmToken`)
-        .once("value");
-
-      const fcmToken = tokenSnapshot.val();
-
-      if (!fcmToken) {
-        functions.logger.warn(`No FCM token found for device ${recipientId}`);
-        throw new functions.https.HttpsError(
-          "failed-precondition",
-          "Recipient device has no FCM token registered"
-        );
-      }
-
-      // 5. Send FCM Message
-      const message: admin.messaging.Message = {
-        token: fcmToken,
-        data: {
-          type: "transfer_request",
-          senderId: senderId,
-          filename: filename,
-        },
-        notification: {
-          title: "Incoming File Request",
-          body: `Transferring ${filename} to this device`,
-        },
-        android: {
-          priority: "high",
-        },
-      };
-
-      await admin.messaging().send(message);
-
-      return {
-        success: true,
-        message: "Social Nudge sent successfully",
-      };
-    } catch (error: any) {
-      functions.logger.error("Social nudge failed:", error);
-
-      // Handle specific FCM errors
-      if (error.code === "messaging/registration-token-not-registered" || 
-          error.code === "messaging/invalid-registration-token") {
-        functions.logger.warn(`Stale token for device ${recipientId}. Clearing.`);
-        await admin.database().ref(`users/${senderId}/devices/${recipientId}/fcmToken`).remove();
-        
-        throw new functions.https.HttpsError(
-          "failed-precondition",
-          "Recipient device has an invalid FCM token. It has been cleared; please ask them to re-open the app."
-        );
-      }
-
-      if (error instanceof functions.https.HttpsError) {
-        throw error;
-      }
-
-      throw new functions.https.HttpsError(
-        "internal",
-        "Failed to send social nudge",
-        error.message || error
-      );
+      const userRecord = await admin.auth().getUser(senderId);
+      senderName = userRecord.displayName ?? userRecord.email ?? "Someone";
+    } catch (_) {
+      // Non-fatal — fall back to "Someone"
     }
+
+    // 4. Multicast to all recipient devices
+    const multicastMessage: admin.messaging.MulticastMessage = {
+      tokens,
+      data: {
+        type: "transfer_request",
+        senderId,
+        recipientUid,
+        filename,
+      },
+      notification: {
+        title: "Incoming File Request",
+        body: `${senderName} wants to send you "${filename}"`,
+      },
+      android: { priority: "high" },
+      apns: {
+        headers: { "apns-priority": "10" },
+      },
+    };
+
+    const response = await admin.messaging().sendEachForMulticast(multicastMessage);
+    functions.logger.info(
+      `Multicast result: ${response.successCount} sent, ${response.failureCount} failed`
+    );
+
+    // 5. Clean up stale tokens
+    const cleanupTasks: Promise<void>[] = [];
+    let tokenIndex = 0;
+    for (const [deviceId, deviceData] of Object.entries(devices)) {
+      const token = deviceData["fcmToken"] as string | undefined;
+      if (!token) continue;
+
+      const result = response.responses[tokenIndex++];
+      if (!result.success && result.error) {
+        const code = (result.error as any).code as string | undefined;
+        if (
+          code === "messaging/registration-token-not-registered" ||
+          code === "messaging/invalid-registration-token"
+        ) {
+          functions.logger.warn(`Stale token for device ${deviceId} — clearing`);
+          cleanupTasks.push(
+            db.ref(`users/${recipientUid}/devices/${deviceId}/fcmToken`).remove()
+          );
+        }
+      }
+    }
+    await Promise.all(cleanupTasks);
+
+    return {
+      success: true,
+      sent: response.successCount,
+      failed: response.failureCount,
+    };
   }
 );

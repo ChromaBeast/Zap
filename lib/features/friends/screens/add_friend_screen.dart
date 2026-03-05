@@ -9,7 +9,7 @@ class AddFriendScreen extends GetView<FriendsController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.surfaceColor,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text(
           'Add Friend',
@@ -49,7 +49,7 @@ class AddFriendScreen extends GetView<FriendsController> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         filled: true,
-                        fillColor: AppTheme.surfaceColor,
+                        fillColor: Theme.of(context).scaffoldBackgroundColor,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -103,7 +103,8 @@ class AddFriendScreen extends GetView<FriendsController> {
                             width: 200,
                             height: 200,
                             decoration: BoxDecoration(
-                              color: AppTheme.iconBackgroundColor,
+                              color:
+                                  AppTheme.primaryColor.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(16),
                             ),
                             child: Icon(
@@ -116,7 +117,10 @@ class AddFriendScreen extends GetView<FriendsController> {
                           Text(
                             'QR Code feature coming soon',
                             style: TextStyle(
-                              color: AppTheme.textSecondary,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withValues(alpha: 0.55),
                               fontSize: 14,
                             ),
                           ),

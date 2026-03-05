@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:unishare_app/core/theme/app_theme.dart';
 
 class AppLoading extends StatelessWidget {
   final String? message;
@@ -23,7 +22,10 @@ class AppLoading extends StatelessWidget {
           Text(
             message!,
             style: TextStyle(
-              color: AppTheme.textSecondary,
+              color: Theme.of(context)
+                  .colorScheme
+                  .onSurface
+                  .withValues(alpha: 0.55),
               fontWeight: FontWeight.w500,
             ),
           ),

@@ -24,6 +24,8 @@ class TransferProgressItem extends StatelessWidget {
     final bool isDownload = (transfer['isDownload'] as bool?) ?? true;
 
     final barColor = isDownload ? AppTheme.accentTeal : AppTheme.primaryColor;
+    final secondaryText =
+        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5);
     final iconBg = barColor.withValues(alpha: 0.1);
     final icon =
         isDownload ? Icons.file_download_rounded : Icons.file_upload_rounded;
@@ -57,10 +59,7 @@ class TransferProgressItem extends StatelessWidget {
                     ),
                     Text(
                       status,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.textSecondary,
-                      ),
+                      style: TextStyle(fontSize: 12, color: secondaryText),
                     ),
                   ],
                 ),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/theme/theme_controller.dart';
 import 'package:unishare_app/features/friends/controllers/friends_controller.dart';
 
 import 'package:unishare_app/features/friends/widgets/friend_list_tile.dart';
@@ -14,11 +13,10 @@ class FriendsScreen extends GetView<FriendsController> {
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<ThemeController>(
-      builder: (themeCtrl) => DefaultTabController(
-        length: 2,
-        child: Scaffold(
-        backgroundColor: AppTheme.surfaceColor,
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
           title: const Text(
             'Friends',
@@ -37,7 +35,8 @@ class FriendsScreen extends GetView<FriendsController> {
           bottom: TabBar(
             indicatorColor: AppTheme.primaryColor,
             labelColor: AppTheme.primaryColor,
-            unselectedLabelColor: AppTheme.textSecondary,
+            unselectedLabelColor:
+                Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
             tabs: const [
               Tab(text: 'Friends'),
               Tab(text: 'Requests'),
@@ -50,7 +49,6 @@ class FriendsScreen extends GetView<FriendsController> {
             _RequestsTab(controller: controller),
           ],
         ),
-      ),
       ),
     );
   }
@@ -164,7 +162,8 @@ class _SectionHeader extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: AppTheme.textSecondary,
+            color:
+                Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
             letterSpacing: 0.5,
           ),
         ),
@@ -209,7 +208,8 @@ class _EmptyState extends StatelessWidget {
           Icon(
             icon,
             size: 80,
-            color: AppTheme.textSecondary.withValues(alpha: 0.5),
+            color:
+                Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
           ),
           const SizedBox(height: 16),
           Text(
@@ -217,13 +217,22 @@ class _EmptyState extends StatelessWidget {
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
-              color: AppTheme.textSecondary,
+              color: Theme.of(context)
+                  .colorScheme
+                  .onSurface
+                  .withValues(alpha: 0.55),
             ),
           ),
           const SizedBox(height: 8),
           Text(
             hint,
-            style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+            style: TextStyle(
+              fontSize: 14,
+              color: Theme.of(context)
+                  .colorScheme
+                  .onSurface
+                  .withValues(alpha: 0.55),
+            ),
           ),
         ],
       ),

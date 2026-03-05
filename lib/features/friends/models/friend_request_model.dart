@@ -1,7 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:unishare_app/core/database/database.dart';
 
-/// Model representing a friend request
+/// Model representing a pending friend request.
+///
+/// Storage layout (subcollection pattern):
+///   Incoming: users/{toUserId}/incomingRequests/{fromUserId}
+///   Outgoing: users/{fromUserId}/outgoingRequests/{toUserId}
+///
+/// Documents are deleted on accept / reject / cancel — no status field needed.
+/// The [id] field holds the OTHER user's UID (the document ID in the subcollection).
 class FriendRequest {
   final String id;
   final String fromUserId;
@@ -9,54 +16,19 @@ class FriendRequest {
   final String fromDisplayName;
   final String toUserId;
   final String toEmail;
-  final String status; // 'pending', 'accepted', 'rejected', 'cancelled'
   final DateTime createdAt;
 
-  FriendRequest({
+  const FriendRequest({
     required this.id,
     required this.fromUserId,
     required this.fromEmail,
     required this.fromDisplayName,
     required this.toUserId,
     this.toEmail = '',
-    required this.status,
     required this.createdAt,
   });
 
-  bool get isPending => status == 'pending';
-  bool get isAccepted => status == 'accepted';
-  bool get isRejected => status == 'rejected';
-  bool get isCancelled => status == 'cancelled';
-
-  /// Create from Drift database row
-  factory FriendRequest.fromDrift(FriendRequestsTableData data) {
-    return FriendRequest(
-      id: data.id,
-      fromUserId: data.fromUserId,
-      fromEmail: data.fromEmail,
-      fromDisplayName: data.fromDisplayName,
-      toUserId: data.toUserId,
-      status: data.status,
-      createdAt: data.createdAt,
-    );
-  }
-
-  /// Create from Firebase data
-  factory FriendRequest.fromFirebase(String id, Map<dynamic, dynamic> data) {
-    return FriendRequest(
-      id: id,
-      fromUserId: data['fromUserId'] as String? ?? '',
-      fromEmail: data['fromEmail'] as String? ?? '',
-      fromDisplayName: data['fromDisplayName'] as String? ?? '',
-      toUserId: data['toUserId'] as String? ?? '',
-      toEmail: data['toEmail'] as String? ?? '',
-      status: data['status'] as String? ?? 'pending',
-      createdAt: DateTime.fromMillisecondsSinceEpoch(
-          data['createdAt'] as int? ?? DateTime.now().millisecondsSinceEpoch),
-    );
-  }
-
-  /// Create from Firestore document
+  /// Create from a Firestore document snapshot inside the subcollection.
   factory FriendRequest.fromFirestore(Map<String, dynamic> data, String id) {
     return FriendRequest(
       id: id,
@@ -65,25 +37,35 @@ class FriendRequest {
       fromDisplayName: data['fromDisplayName'] as String? ?? '',
       toUserId: data['toUserId'] as String? ?? '',
       toEmail: data['toEmail'] as String? ?? '',
-      status: data['status'] as String? ?? 'pending',
       createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
   }
 
-  /// Convert to Firebase format
-  Map<String, dynamic> toFirebase() {
+  /// Create from a Drift database row.
+  factory FriendRequest.fromDrift(FriendRequestsTableData data) {
+    return FriendRequest(
+      id: data.id,
+      fromUserId: data.fromUserId,
+      fromEmail: data.fromEmail,
+      fromDisplayName: data.fromDisplayName,
+      toUserId: data.toUserId,
+      createdAt: data.createdAt,
+    );
+  }
+
+  /// Data written to BOTH subcollection documents so each side has full context.
+  Map<String, dynamic> toFirestore() {
     return {
       'fromUserId': fromUserId,
       'fromEmail': fromEmail,
       'fromDisplayName': fromDisplayName,
       'toUserId': toUserId,
       'toEmail': toEmail,
-      'status': status,
-      'createdAt': createdAt.millisecondsSinceEpoch,
+      'createdAt': FieldValue.serverTimestamp(),
     };
   }
 
-  /// Convert to Drift companion for insertion
+  /// Convert to Drift companion for local caching.
   FriendRequestsTableCompanion toDriftCompanion() {
     return FriendRequestsTableCompanion.insert(
       id: id,
@@ -91,7 +73,7 @@ class FriendRequest {
       fromEmail: fromEmail,
       fromDisplayName: fromDisplayName,
       toUserId: toUserId,
-      status: status,
+      status: 'pending',
       createdAt: createdAt,
     );
   }
@@ -103,7 +85,6 @@ class FriendRequest {
     String? fromDisplayName,
     String? toUserId,
     String? toEmail,
-    String? status,
     DateTime? createdAt,
   }) {
     return FriendRequest(
@@ -113,7 +94,6 @@ class FriendRequest {
       fromDisplayName: fromDisplayName ?? this.fromDisplayName,
       toUserId: toUserId ?? this.toUserId,
       toEmail: toEmail ?? this.toEmail,
-      status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
     );
   }

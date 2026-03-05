@@ -28,7 +28,7 @@ class RemoteDeviceItem extends StatelessWidget {
     }
   }
 
-  Color get _platformColor {
+  Color _platformColor(BuildContext context) {
     switch (device.os.toLowerCase()) {
       case 'android':
         return const Color(0xFF3DDC84);
@@ -45,8 +45,10 @@ class RemoteDeviceItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final secondaryText =
+        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5);
     final accentColor =
-        device.isOnline ? _platformColor : AppTheme.textSecondary;
+        device.isOnline ? _platformColor(context) : secondaryText;
 
     return AppCard(
       padding: const EdgeInsets.all(14),
@@ -78,9 +80,7 @@ class RemoteDeviceItem extends StatelessWidget {
                       width: 6,
                       height: 6,
                       decoration: BoxDecoration(
-                        color: device.isOnline
-                            ? Colors.green
-                            : AppTheme.textSecondary,
+                        color: device.isOnline ? Colors.green : secondaryText,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -91,9 +91,7 @@ class RemoteDeviceItem extends StatelessWidget {
                           : 'Last seen ${_formatTime(device.lastSeen)}',
                       style: TextStyle(
                         fontSize: 12,
-                        color: device.isOnline
-                            ? Colors.green
-                            : AppTheme.textSecondary,
+                        color: device.isOnline ? Colors.green : secondaryText,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
