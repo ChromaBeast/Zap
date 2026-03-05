@@ -4,8 +4,7 @@ import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/theme/theme_controller.dart';
 
 /// A settings tile that toggles between light and dark theme.
-/// Reads [ThemeController.mode] and calls [ThemeController.setMode] so the
-/// change propagates to [GetMaterialApp] via [GetBuilder] in [UniShareApp].
+/// Reads [ThemeController.isDark] and calls [ThemeController.toggle].
 class ThemeToggleTile extends StatelessWidget {
   const ThemeToggleTile({super.key});
 
@@ -14,10 +13,17 @@ class ThemeToggleTile extends StatelessWidget {
     return GetBuilder<ThemeController>(
       builder: (ctrl) {
         final isDark = ctrl.isDark;
+        final cardColor = Theme.of(context).cardColor;
+        final textColor = Theme.of(context).colorScheme.onSurface;
+        final subtitleColor =
+            Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
+        final iconBg =
+            AppTheme.primaryColor.withValues(alpha: isDark ? 0.22 : 0.1);
+
         return Container(
           margin: const EdgeInsets.only(bottom: 16),
           decoration: BoxDecoration(
-            color: AppTheme.cardColor,
+            color: cardColor,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
@@ -33,7 +39,7 @@ class ThemeToggleTile extends StatelessWidget {
             secondary: Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppTheme.iconBackgroundColor,
+                color: iconBg,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
@@ -45,16 +51,15 @@ class ThemeToggleTile extends StatelessWidget {
               'Dark Mode',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
+                color: textColor,
               ),
             ),
             subtitle: Text(
               'Toggle app theme',
-              style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+              style: TextStyle(color: subtitleColor, fontSize: 12),
             ),
             value: isDark,
-            onChanged: (value) =>
-                ctrl.setMode(value ? ThemeMode.dark : ThemeMode.light),
+            onChanged: (_) => ctrl.toggle(),
             activeThumbColor: AppTheme.primaryColor,
           ),
         );

@@ -3,25 +3,34 @@
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",
-        ".write": "auth != null && auth.uid == $uid"
+        ".write": "auth != null && auth.uid == $uid",
+        "devices": {
+          ".read": "auth != null"
+        },
+        "transfer_requests": {
+          "$requestId": {
+            ".read": "auth != null",
+            ".write": "auth != null",
+            ".validate": "newData.hasChildren(['senderId', 'senderName', 'fileName', 'fileSize', 'timestamp', 'status'])"
+          }
+        }
       }
     },
     "signaling": {
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",
-        ".write": "auth != null && newData.child('senderId').val() === auth.uid"
+        "$deviceId": {
+          ".write": "auth != null && auth.uid == $uid",
+          "$messageId": {
+            ".write": "auth != null && newData.child('senderId').val() === auth.uid",
+            ".validate": "!newData.exists() || (newData.hasChild('type') && newData.hasChild('senderId') && newData.child('senderId').val() === auth.uid)"
+          }
+        }
       }
     },
     "user_directory": {
       ".read": "auth != null",
       ".write": "auth != null"
-    },
-    "friendRequests": {
-      ".read": "auth != null",
-      ".write": "auth != null",
-      "$requestId": {
-        ".validate": "newData.hasChildren(['fromUserId', 'toUserId', 'status', 'createdAt'])"
-      }
     }
   }
 }

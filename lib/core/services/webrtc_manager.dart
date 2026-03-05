@@ -192,6 +192,12 @@ class WebRTCManager extends GetxService {
   String? _remoteUserId; // Added for cross-user support
   String? _remoteDisplayName; // Fix #11: human-readable name for history
   bool _isInitiator = false;
+  bool _autoAcceptNextTransfer = false;
+
+  /// Pre-authorize the next incoming file to be auto-accepted.
+  /// Call this when the user already agreed via an out-of-band dialog
+  /// (e.g. the RTDB friend transfer request dialog).
+  void setAutoAcceptNext() => _autoAcceptNextTransfer = true;
 
   // Hosting state
   PlatformFile? _hostedFile;
@@ -378,8 +384,18 @@ class WebRTCManager extends GetxService {
   }
 
   Future<void> _handleAnswer(RTCSessionDescription answer) async {
+    if (_peerConnection == null) return;
+
+    // Guard: if we already have a remote description (stable state),
+    // this is a stale RTDB replay — ignore it.
+    final existing = await _peerConnection!.getRemoteDescription();
+    if (existing != null) {
+      Get.log('WebRTC: Ignoring duplicate answer (already in stable state)');
+      return;
+    }
+
     await _peerConnection!.setRemoteDescription(answer);
-    await _flushCandidateQueue(); // Important: Flush candidates after answer is set
+    await _flushCandidateQueue();
   }
 
   Future<void> _handleRemoteCandidate(RTCIceCandidate candidate) async {
@@ -633,9 +649,10 @@ class WebRTCManager extends GetxService {
 
     Get.log('Incoming file: $_incomingFileName (compressed: $_isCompressed)');
 
-    // If we initiated the connection (Pull/Download), auto-accept
-    if (_isInitiator) {
-      Get.log('Auto-accepting requested file (Initiator)');
+    // Auto-accept if we initiated (pull), or were pre-authorized (friend transfer).
+    if (_isInitiator || _autoAcceptNextTransfer) {
+      _autoAcceptNextTransfer = false;
+      Get.log('Auto-accepting requested file (pre-authorized)');
       acceptIncomingTransfer();
       return;
     }

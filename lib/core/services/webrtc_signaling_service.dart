@@ -19,25 +19,30 @@ class WebRTCSignalingService {
   void listen(String deviceId) {
     _subscription?.cancel();
     _subscription =
-        _db.ref('signaling/$_userId/$deviceId').onChildAdded.listen((
-      event,
-    ) {
-      final data = Map<String, dynamic>.from(event.snapshot.value as Map);
-      final type = data['type'];
+        _db.ref('signaling/$_userId/$deviceId').onChildAdded.listen((event) {
+      try {
+        final data = Map<String, dynamic>.from(event.snapshot.value as Map);
+        final type = data['type'];
 
-      switch (type) {
-        case 'offer':
-          onOffer?.call(data);
-          break;
-        case 'answer':
-          onAnswer?.call(data);
-          break;
-        case 'candidate':
-          onIceCandidate?.call(data);
-          break;
+        switch (type) {
+          case 'offer':
+            onOffer?.call(data);
+            break;
+          case 'answer':
+            onAnswer?.call(data);
+            break;
+          case 'candidate':
+            onIceCandidate?.call(data);
+            break;
+        }
+      } catch (e) {
+        Get.log('WebRTC Signaling: Error handling message: $e');
+      } finally {
+        // Always try to remove — catch permission errors gracefully.
+        event.snapshot.ref.remove().catchError((e) {
+          Get.log('WebRTC Signaling: Could not delete signal: $e');
+        });
       }
-      // Remove handled signal
-      event.snapshot.ref.remove();
     });
   }
 

@@ -251,7 +251,7 @@ class NotificationService extends GetxService {
         '$filename is being shared with you',
         snackPosition: SnackPosition.TOP,
         duration: const Duration(seconds: 5),
-        backgroundColor: AppTheme.iconBackgroundColor,
+        backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
         onTap: (_) {
           // You could add logic here to jump to a specific tab if needed
         },

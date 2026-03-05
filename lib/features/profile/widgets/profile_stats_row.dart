@@ -19,22 +19,17 @@ class ProfileStatsRow extends StatelessWidget {
     return Row(
       children: [
         _StatCard(
-          icon: Icons.swap_horiz,
-          value: '$filesShared',
-          label: 'Transfers',
-        ),
+            icon: Icons.swap_horiz, value: '$filesShared', label: 'Transfers'),
         const SizedBox(width: 12),
         _StatCard(
-          icon: Icons.people_outline,
-          value: '$friendCount',
-          label: 'Friends',
-        ),
+            icon: Icons.people_outline,
+            value: '$friendCount',
+            label: 'Friends'),
         const SizedBox(width: 12),
         _StatCard(
-          icon: Icons.devices_outlined,
-          value: '$deviceCount',
-          label: 'Devices',
-        ),
+            icon: Icons.devices_outlined,
+            value: '$deviceCount',
+            label: 'Devices'),
       ],
     );
   }
@@ -53,11 +48,14 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textColor = Theme.of(context).colorScheme.onSurface;
+    final subtitleColor = textColor.withValues(alpha: 0.55);
+
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
-          color: AppTheme.cardColor,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
@@ -76,16 +74,13 @@ class _StatCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
+                color: textColor,
               ),
             ),
             const SizedBox(height: 2),
             Text(
               label,
-              style: TextStyle(
-                fontSize: 11,
-                color: AppTheme.textSecondary,
-              ),
+              style: TextStyle(fontSize: 11, color: subtitleColor),
             ),
           ],
         ),

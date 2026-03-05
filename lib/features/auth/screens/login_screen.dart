@@ -86,7 +86,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       'Welcome back, please login to your account.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: AppTheme.textSecondary,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withValues(alpha: 0.55),
                           ),
                     ),
                     const SizedBox(height: 48),
@@ -136,7 +139,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           "Don't have an account? ",
                           style:
                               Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: AppTheme.textSecondary,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurface
+                                        .withValues(alpha: 0.55),
                                   ),
                         ),
                         TextButton(

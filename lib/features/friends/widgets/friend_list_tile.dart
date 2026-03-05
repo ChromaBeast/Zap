@@ -64,12 +64,12 @@ class _OnlineAvatarBadge extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: 28,
-          backgroundColor: AppTheme.iconBackgroundColor,
+          backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
           child: Text(
             friend.friendDisplayName.isNotEmpty
                 ? friend.friendDisplayName[0].toUpperCase()
                 : '?',
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
               color: AppTheme.primaryColor,
@@ -86,7 +86,10 @@ class _OnlineAvatarBadge extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.green,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppTheme.cardColor, width: 2),
+                border: Border.all(
+                  color: Theme.of(context).cardColor,
+                  width: 2,
+                ),
               ),
             ),
           ),
@@ -108,13 +111,22 @@ class _FriendSubtitle extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           friend.friendEmail,
-          style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
+          style: TextStyle(
+            color:
+                Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
+            fontSize: 14,
+          ),
         ),
         const SizedBox(height: 4),
         Text(
           friend.isOnline ? 'Online' : 'Offline',
           style: TextStyle(
-            color: friend.isOnline ? Colors.green : AppTheme.textSecondary,
+            color: friend.isOnline
+                ? Colors.green
+                : Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withValues(alpha: 0.55),
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
@@ -162,13 +174,21 @@ class _FriendMenuButton extends StatelessWidget {
                 size: 20,
                 color: friend.isOnline
                     ? AppTheme.primaryColor
-                    : AppTheme.textSecondary,
+                    : Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.55),
               ),
               const SizedBox(width: 12),
               Text(
                 'Send File',
                 style: TextStyle(
-                  color: friend.isOnline ? null : AppTheme.textSecondary,
+                  color: friend.isOnline
+                      ? null
+                      : Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withValues(alpha: 0.55),
                 ),
               ),
             ],

@@ -1,7 +1,7 @@
 name: unishare_app
 description: A hybrid P2P file sharing app.
 publish_to: 'none'
-version: 1.0.4+5
+version: 1.0.9+10
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
@@ -42,6 +42,7 @@ dependencies:
   firebase_app_check: ^0.4.1+4
   local_notifier: ^0.1.6
   shared_preferences: ^2.5.4
+  get_storage: ^2.1.1
 
 dev_dependencies:
   flutter_test:

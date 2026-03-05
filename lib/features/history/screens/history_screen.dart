@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:unishare_app/features/history/controllers/history_controller.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/theme/theme_controller.dart';
 import 'package:unishare_app/core/database/database.dart';
 
 class HistoryScreen extends GetView<HistoryController> {
@@ -11,32 +10,31 @@ class HistoryScreen extends GetView<HistoryController> {
 
   @override
   Widget build(BuildContext context) {
-    // Fix #5: removed Get.put(HistoryController()) from build() —
-    // causes double-registration on every rebuild. The binding handles registration.
-    return GetBuilder<ThemeController>(
-      builder: (themeCtrl) => Scaffold(
-        backgroundColor: AppTheme.surfaceColor,
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(
           children: [
             _buildHeader(context),
             Expanded(
               child: Obx(() {
-                  if (controller.filteredHistory.isEmpty) {
-                  return _buildEmptyState();
+                if (controller.filteredHistory.isEmpty) {
+                  return _buildEmptyState(context);
                 }
-                  return _buildTimelineList(
-                      context, controller.filteredHistory);
+                return _buildTimelineList(context, controller.filteredHistory);
               }),
             ),
           ],
         ),
       ),
-      ),
     );
   }
 
   Widget _buildHeader(BuildContext context) {
+    final cardColor = Theme.of(context).cardColor;
+    final textColor = Theme.of(context).colorScheme.onSurface;
+    final subtitleColor = textColor.withValues(alpha: 0.1);
+
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -57,22 +55,21 @@ class HistoryScreen extends GetView<HistoryController> {
                 'History',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary,
                     ),
               ),
               IconButton(
-                icon: Icon(Icons.delete_outline, color: AppTheme.errorColor),
+                icon: const Icon(Icons.delete_outline,
+                    color: AppTheme.errorColor),
                 onPressed: () => _confirmClearHistory(context),
                 tooltip: 'Clear History',
               ),
             ],
           ),
           const SizedBox(height: 16),
-          // Glassmorphic Search Bar
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
-              color: AppTheme.cardColor,
+              color: cardColor,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -81,9 +78,7 @@ class HistoryScreen extends GetView<HistoryController> {
                   offset: const Offset(0, 4),
                 ),
               ],
-              border: Border.all(
-                color: AppTheme.textSecondary.withValues(alpha: 0.1),
-              ),
+              border: Border.all(color: subtitleColor),
             ),
             child: TextField(
               onChanged: (value) => controller.searchQuery.value = value,
@@ -93,7 +88,13 @@ class HistoryScreen extends GetView<HistoryController> {
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
                 errorBorder: InputBorder.none,
-                icon: Icon(Icons.search, color: AppTheme.textSecondary),
+                icon: Icon(
+                  Icons.search,
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withValues(alpha: 0.5),
+                ),
               ),
             ),
           ),
@@ -102,17 +103,18 @@ class HistoryScreen extends GetView<HistoryController> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(BuildContext context) {
+    final subtitleColor =
+        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.35);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.history_toggle_off,
-              size: 60, color: AppTheme.textSecondary.withValues(alpha: 0.3)),
+          Icon(Icons.history_toggle_off, size: 60, color: subtitleColor),
           const SizedBox(height: 16),
           Text(
             'No transfers yet',
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 16),
+            style: TextStyle(color: subtitleColor, fontSize: 16),
           ),
         ],
       ),
@@ -121,16 +123,14 @@ class HistoryScreen extends GetView<HistoryController> {
 
   Widget _buildTimelineList(
       BuildContext context, List<TransferHistoryTableData> history) {
-    // Grouping logic
     final Map<String, List<TransferHistoryTableData>> grouped = {};
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
 
     for (var item in history) {
-      final date = item.timestamp; // Start of day
+      final date = item.timestamp;
       final day = DateTime(date.year, date.month, date.day);
-
       String key;
       if (day == today) {
         key = 'Today';
@@ -139,17 +139,9 @@ class HistoryScreen extends GetView<HistoryController> {
       } else {
         key = 'Earlier';
       }
-
-      if (!grouped.containsKey(key)) {
-        grouped[key] = [];
-      }
-      grouped[key]!.add(item);
+      grouped.putIfAbsent(key, () => []).add(item);
     }
 
-    // Sort keys: Today, Yesterday, Earlier (Already implicitly doing this if we iterate linearly checking logic,
-    // but better to be checking map keys order?
-    // Since we insert in order of encounter and history is usually sorted by time desc,
-    // Today comes first. But let's enforce order for map iteration if keys exist.
     final keys = ['Today', 'Yesterday', 'Earlier']
         .where((k) => grouped.containsKey(k))
         .toList();
@@ -169,13 +161,16 @@ class HistoryScreen extends GetView<HistoryController> {
               child: Text(
                 key,
                 style: TextStyle(
-                  color: AppTheme.textSecondary,
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withValues(alpha: 0.55),
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
                 ),
               ),
             ),
-            ...items.map((item) => _buildHistoryItem(item)),
+            ...items.map((item) => _buildHistoryItem(context, item)),
             if (sectionIndex < keys.length - 1) const SizedBox(height: 8),
           ],
         );
@@ -183,15 +178,20 @@ class HistoryScreen extends GetView<HistoryController> {
     );
   }
 
-  Widget _buildHistoryItem(TransferHistoryTableData item) {
+  Widget _buildHistoryItem(
+      BuildContext context, TransferHistoryTableData item) {
     final isSuccess = item.status == 'completed';
     final isFailed = item.status == 'failed';
+    final cardColor = Theme.of(context).cardColor;
+    final subtitleColor =
+        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
+    final iconBg = AppTheme.primaryColor.withValues(alpha: 0.1);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardColor,
+        color: cardColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -206,9 +206,8 @@ class HistoryScreen extends GetView<HistoryController> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: item.isSender
-                  ? AppTheme.iconBackgroundColor
-                  : Colors.green.withValues(alpha: 0.1),
+              color:
+                  item.isSender ? iconBg : Colors.green.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -231,7 +230,7 @@ class HistoryScreen extends GetView<HistoryController> {
                 const SizedBox(height: 4),
                 Text(
                   '${item.isSender ? 'To' : 'From'}: ${item.userOrDeviceName}',
-                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                  style: TextStyle(color: subtitleColor, fontSize: 12),
                 ),
               ],
             ),
@@ -242,7 +241,7 @@ class HistoryScreen extends GetView<HistoryController> {
               if (isSuccess)
                 const Icon(Icons.check_circle, color: Colors.green, size: 18)
               else if (isFailed)
-                Icon(Icons.error, color: AppTheme.errorColor, size: 18)
+                const Icon(Icons.error, color: AppTheme.errorColor, size: 18)
               else
                 const SizedBox(
                     width: 12,
@@ -251,9 +250,7 @@ class HistoryScreen extends GetView<HistoryController> {
               const SizedBox(height: 4),
               Text(
                 DateFormat.jm().format(item.timestamp),
-                style: TextStyle(
-                    color: AppTheme.textSecondary.withValues(alpha: 0.6),
-                    fontSize: 12),
+                style: TextStyle(color: subtitleColor, fontSize: 12),
               ),
             ],
           ),

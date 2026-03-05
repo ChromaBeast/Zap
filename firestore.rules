@@ -2,43 +2,62 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Helper functions
+
     function isAuthenticated() {
       return request.auth != null;
     }
-    
+
     function isOwner(userId) {
       return isAuthenticated() && request.auth.uid == userId;
     }
-    
-    // User directory - read by all authenticated users, write by owner
+
+    // User profiles — readable by any authenticated user (for friend lookup),
+    // writable only by the owner.
     match /users/{userId} {
       allow read: if isAuthenticated();
       allow create: if isOwner(userId);
       allow update, delete: if isOwner(userId);
-      
-      // Friends subcollection - only owner can read/write
+
+      // Friends list.
+      // - Owner can do anything (read, write, delete).
+      // - A user may CREATE an entry for themselves inside another user's
+      //   friends list — this happens during accept, where user A writes
+      //   users/{B}/friends/{A}. The userId field in the doc must match the
+      //   caller so nobody can impersonate someone else.
       match /friends/{friendId} {
-        allow read, write: if isOwner(userId);
+        allow read, update, delete: if isOwner(userId);
+        allow create: if isOwner(userId) ||
+          (isAuthenticated() &&
+           request.auth.uid == friendId &&
+           request.resource.data.userId == friendId);
       }
-    }
-    
-    // Friend requests - users can read their own requests
-    match /friendRequests/{requestId} {
-      allow read: if isAuthenticated() && 
-        (resource.data.fromUserId == request.auth.uid || 
-         resource.data.toUserId == request.auth.uid);
-      
-      allow create: if isAuthenticated() && 
-        request.resource.data.fromUserId == request.auth.uid;
-      
-      allow update: if isAuthenticated() && 
-        (resource.data.fromUserId == request.auth.uid || 
-         resource.data.toUserId == request.auth.uid);
-      
-      allow delete: if isAuthenticated() && 
-        resource.data.fromUserId == request.auth.uid;
+
+      // Incoming friend requests (stored under the RECIPIENT's path).
+      // - Recipient (owner) can read and delete (accept / reject).
+      // - Sender (fromUserId == doc ID) can CREATE and also DELETE their own
+      //   incoming doc when cancelling the request from their side.
+      match /incomingRequests/{fromUserId} {
+        allow read:   if isOwner(userId);
+        allow delete: if isOwner(userId) ||
+          (isAuthenticated() && request.auth.uid == fromUserId);
+        allow create: if isAuthenticated() &&
+          request.auth.uid == fromUserId &&
+          request.resource.data.fromUserId == fromUserId;
+        allow update: if false; // immutable
+      }
+
+      // Outgoing friend requests (stored under the SENDER's path).
+      // - Sender (owner) can read, create, and delete (cancel).
+      // - Recipient (toUserId == doc ID) can DELETE the sender's outgoing doc
+      //   when they accept or reject — keeps both subcollections in sync.
+      match /outgoingRequests/{toUserId} {
+        allow read:   if isOwner(userId);
+        allow delete: if isOwner(userId) ||
+          (isAuthenticated() && request.auth.uid == toUserId);
+        allow create: if isOwner(userId) &&
+          request.resource.data.fromUserId == userId;
+        allow update: if false; // immutable
+      }
     }
   }
 }

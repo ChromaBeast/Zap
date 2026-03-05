@@ -10,19 +10,19 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.surfaceColor,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: AppTheme.textPrimary),
+          icon: Icon(Icons.arrow_back,
+              color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => Get.back(),
         ),
         title: Text(
           'Select Files',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
               ),
         ),
       ),
@@ -37,15 +37,16 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 child: Row(
                   children: [
-                    _buildCategoryChip('Images', Icons.image, FileType.image),
                     _buildCategoryChip(
-                        'Videos', Icons.videocam, FileType.video),
+                        context, 'Images', Icons.image, FileType.image),
                     _buildCategoryChip(
-                        'Audio', Icons.audiotrack, FileType.audio),
+                        context, 'Videos', Icons.videocam, FileType.video),
+                    _buildCategoryChip(
+                        context, 'Audio', Icons.audiotrack, FileType.audio),
                     // Fix #12: use FileType.custom for docs so the picker
                     // actually filters to document extensions
                     _buildCategoryChip(
-                        'Docs', Icons.description, FileType.custom,
+                        context, 'Docs', Icons.description, FileType.custom,
                         allowedExtensions: [
                           'pdf',
                           'doc',
@@ -57,7 +58,8 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
                           'txt',
                           'csv',
                         ]),
-                    _buildCategoryChip('All', Icons.folder, FileType.any),
+                    _buildCategoryChip(
+                        context, 'All', Icons.folder, FileType.any),
                   ],
                 ),
               ),
@@ -111,7 +113,12 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
                     return Center(
                       child: Text(
                         'No files selected',
-                        style: TextStyle(color: AppTheme.textSecondary),
+                        style: TextStyle(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withValues(alpha: 0.55),
+                        ),
                       ),
                     );
                   }
@@ -123,7 +130,7 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
                       final file = files[index];
                       return Container(
                         decoration: BoxDecoration(
-                          color: AppTheme.cardColor,
+                          color: Theme.of(context).cardColor,
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [
                             BoxShadow(
@@ -166,29 +173,60 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
             ],
           ),
 
-          // Floating "Find Nearby" Button
+          // Floating "Find Nearby" and "Send to friend" Buttons
           Positioned(
             bottom: 30,
             left: 20,
             right: 20,
-            child: SizedBox(
-              height: 56,
-              child: ElevatedButton.icon(
-                onPressed: () => controller.showDeviceSelectionDialog(),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primaryColor,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 56,
+                    child: ElevatedButton.icon(
+                      onPressed: () => controller.showDeviceSelectionDialog(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor:
+                            AppTheme.primaryColor.withValues(alpha: 0.1),
+                        foregroundColor: AppTheme.primaryColor,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        elevation: 0,
+                      ),
+                      icon: const Icon(Icons.radar),
+                      label: const Text(
+                        'Nearby',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                    ),
                   ),
-                  elevation: 5,
-                  shadowColor: AppTheme.primaryColor.withValues(alpha: 0.4),
                 ),
-                icon: const Icon(Icons.radar, color: Colors.white),
-                label: const Text(
-                  'Find Nearby',
-                  style: TextStyle(fontSize: 18, color: Colors.white),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: SizedBox(
+                    height: 56,
+                    child: ElevatedButton.icon(
+                      onPressed: () => controller.showFriendSelectionDialog(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.primaryColor,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        elevation: 5,
+                        shadowColor:
+                            AppTheme.primaryColor.withValues(alpha: 0.4),
+                      ),
+                      icon: const Icon(Icons.people, color: Colors.white),
+                      label: const Text(
+                        'Friend',
+                        style: TextStyle(fontSize: 18, color: Colors.white),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ],
@@ -196,18 +234,25 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
     );
   }
 
-  Widget _buildCategoryChip(String label, IconData icon, FileType type,
-      {List<String>? allowedExtensions}) {
+  Widget _buildCategoryChip(
+    BuildContext context,
+    String label,
+    IconData icon,
+    FileType type, {
+    List<String>? allowedExtensions,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(right: 12),
       child: ActionChip(
         avatar: Icon(icon, size: 18, color: AppTheme.primaryColor),
         label: Text(label),
-        backgroundColor: AppTheme.cardColor,
+        backgroundColor: Theme.of(context).cardColor,
         side: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.1)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        labelStyle:
-            TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600),
+        labelStyle: TextStyle(
+          color: Theme.of(context).colorScheme.onSurface,
+          fontWeight: FontWeight.w600,
+        ),
         onPressed: () => controller.pickFiles(
             type: type, allowedExtensions: allowedExtensions),
       ),

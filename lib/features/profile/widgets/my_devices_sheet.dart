@@ -18,9 +18,14 @@ class MyDevicesSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cardColor = Theme.of(context).cardColor;
+    final dividerColor = Theme.of(context).dividerColor;
+    final textColor = Theme.of(context).colorScheme.onSurface;
+    final subtitleColor = textColor.withValues(alpha: 0.55);
+
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.cardColor,
+        color: cardColor,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
@@ -33,7 +38,7 @@ class MyDevicesSheet extends StatelessWidget {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AppTheme.dividerColor,
+                color: dividerColor,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -44,27 +49,27 @@ class MyDevicesSheet extends StatelessWidget {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
+              color: textColor,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             'Other devices signed in to your account',
-            style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+            style: TextStyle(fontSize: 13, color: subtitleColor),
           ),
           const SizedBox(height: 20),
           Obx(() {
             if (!Get.isRegistered<DeviceService>()) {
-              return _EmptyDevices();
+              return const _EmptyDevices();
             }
             final devices = Get.find<DeviceService>().myDevices;
-            if (devices.isEmpty) return _EmptyDevices();
+            if (devices.isEmpty) return const _EmptyDevices();
             return ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: devices.length,
               separatorBuilder: (_, __) =>
-                  Divider(color: AppTheme.dividerColor, height: 1),
+                  Divider(color: dividerColor, height: 1),
               itemBuilder: (_, i) => _DeviceTile(device: devices[i]),
             );
           }),
@@ -75,20 +80,22 @@ class MyDevicesSheet extends StatelessWidget {
 }
 
 class _EmptyDevices extends StatelessWidget {
+  const _EmptyDevices();
+
   @override
   Widget build(BuildContext context) {
+    final subtitleColor =
+        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 32),
       child: Center(
         child: Column(
           children: [
-            Icon(Icons.devices_other,
-                size: 48,
-                color: AppTheme.textSecondary.withValues(alpha: 0.4)),
+            Icon(Icons.devices_other, size: 48, color: subtitleColor),
             const SizedBox(height: 12),
             Text(
               'No other devices',
-              style: TextStyle(color: AppTheme.textSecondary, fontSize: 15),
+              style: TextStyle(color: subtitleColor, fontSize: 15),
             ),
           ],
         ),
@@ -128,26 +135,28 @@ class _DeviceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textColor = Theme.of(context).colorScheme.onSurface;
+    final subtitleColor = textColor.withValues(alpha: 0.55);
+    final iconBg = AppTheme.primaryColor.withValues(alpha: 0.1);
+    final offlineBg = AppTheme.primaryColor.withValues(alpha: 0.08);
+
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(vertical: 8),
       leading: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: AppTheme.iconBackgroundColor,
+          color: iconBg,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Icon(_icon, color: AppTheme.primaryColor),
       ),
       title: Text(
         device.name,
-        style: TextStyle(
-          fontWeight: FontWeight.w600,
-          color: AppTheme.textPrimary,
-        ),
+        style: TextStyle(fontWeight: FontWeight.w600, color: textColor),
       ),
       subtitle: Text(
         device.os.capitalize ?? device.os,
-        style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+        style: TextStyle(fontSize: 12, color: subtitleColor),
       ),
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -158,7 +167,7 @@ class _DeviceTile extends StatelessWidget {
             decoration: BoxDecoration(
               color: device.isRecentlyActive
                   ? Colors.green.withValues(alpha: 0.15)
-                  : AppTheme.iconBackgroundColor,
+                  : offlineBg,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
@@ -166,16 +175,14 @@ class _DeviceTile extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: device.isRecentlyActive
-                    ? Colors.green
-                    : AppTheme.textSecondary,
+                color: device.isRecentlyActive ? Colors.green : subtitleColor,
               ),
             ),
           ),
           const SizedBox(height: 4),
           Text(
             _lastSeen,
-            style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+            style: TextStyle(fontSize: 11, color: subtitleColor),
           ),
         ],
       ),
