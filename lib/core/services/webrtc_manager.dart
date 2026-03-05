@@ -161,6 +161,10 @@ class WebRTCManager extends GetxService {
   bool _isCompressed = false; // Track if incoming file is compressed
   final List<int> _webReceivedChunks = [];
 
+  /// Hard cap on incoming file size to prevent disk-exhaustion attacks.
+  static const int _maxFileSizeBytes = 2 * 1024 * 1024 * 1024; // 2 GB
+
+
   // Buffering for race conditions
   final List<RTCIceCandidate> _queuedCandidates = [];
 
@@ -611,12 +615,22 @@ class WebRTCManager extends GetxService {
   Future<void> _handleIncomingMetadata(Map<String, dynamic> data) async {
     // Sanitize filename to prevent path traversal
     _incomingFileName = _sanitizeFilename(data['name']);
-    _expectedSize = data['size'];
+    _expectedSize = data['size'] as int? ?? 0;
     _isCompressed = data['compressed'] ?? false;
     _receivedBytes = 0;
 
-    // Security: Check max file size (Disabled by user request)
-    // const int maxFileSize = 2 * 1024 * 1024 * 1024; // 2GB
+    // Security: Reject oversized transfers to prevent disk exhaustion.
+    if (_expectedSize > _maxFileSizeBytes) {
+      Get.log(
+          'WebRTC: Rejecting transfer — size $_expectedSize exceeds cap $_maxFileSizeBytes');
+      if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
+        _dataChannel!
+            .send(RTCDataChannelMessage(jsonEncode({'type': 'reject'})));
+      }
+      _incomingFileName = null;
+      _expectedSize = 0;
+      return;
+    }
 
     // Check for partial file to resume
     int partialSize = 0;

@@ -44,15 +44,20 @@ class DeviceModel {
   }
 
   factory DeviceModel.fromJson(String id, Map<dynamic, dynamic> json) {
+    // Sensitive fields are stored under the 'private' sub-node (owner-only).
+    // Fall back to the flat key for backward compatibility with old data.
+    final priv = json['private'] as Map<dynamic, dynamic>?;
+
     return DeviceModel(
       id: id,
       name: json['name'] ?? 'Unknown Device',
       os: json['os'] ?? 'unknown',
       lastSeen: DateTime.fromMillisecondsSinceEpoch(json['lastSeen'] ?? 0),
       isOnline: json['isOnline'] ?? false,
-      ipAddress: json['ipAddress'],
-      sharingPort: json['sharingPort'],
-      sharedFileName: json['sharedFileName'],
+      ipAddress: priv?['ipAddress'] as String? ?? json['ipAddress'] as String?,
+      sharingPort: priv?['sharingPort'] as int? ?? json['sharingPort'] as int?,
+      sharedFileName: priv?['sharedFileName'] as String? ??
+          json['sharedFileName'] as String?,
     );
   }
 }

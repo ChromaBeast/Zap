@@ -309,6 +309,16 @@ class MockDeviceService extends _i1.Mock implements _i8.DeviceService {
       );
 
   @override
+  _i6.Future<void> goOffline() => (super.noSuchMethod(
+        Invocation.method(
+          #goOffline,
+          [],
+        ),
+        returnValue: _i6.Future<void>.value(),
+        returnValueForMissingStub: _i6.Future<void>.value(),
+      ) as _i6.Future<void>);
+
+  @override
   _i6.Future<void> updateFcmToken(String? token) => (super.noSuchMethod(
         Invocation.method(
           #updateFcmToken,
@@ -455,9 +465,46 @@ class MockWebRTCManager extends _i1.Mock implements _i10.WebRTCManager {
       ) as bool);
 
   @override
+  _i6.Future<void> handleNetworkChange() => (super.noSuchMethod(
+        Invocation.method(
+          #handleNetworkChange,
+          [],
+        ),
+        returnValue: _i6.Future<void>.value(),
+        returnValueForMissingStub: _i6.Future<void>.value(),
+      ) as _i6.Future<void>);
+
+  @override
+  _i6.Future<bool> verifyPeerConnectionSupport() => (super.noSuchMethod(
+        Invocation.method(
+          #verifyPeerConnectionSupport,
+          [],
+        ),
+        returnValue: _i6.Future<bool>.value(false),
+      ) as _i6.Future<bool>);
+
+  @override
+  bool requiresNetworkPermissions() => (super.noSuchMethod(
+        Invocation.method(
+          #requiresNetworkPermissions,
+          [],
+        ),
+        returnValue: false,
+      ) as bool);
+
+  @override
   void onInit() => super.noSuchMethod(
         Invocation.method(
           #onInit,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  void setAutoAcceptNext() => super.noSuchMethod(
+        Invocation.method(
+          #setAutoAcceptNext,
           [],
         ),
         returnValueForMissingStub: null,
@@ -504,7 +551,10 @@ class MockWebRTCManager extends _i1.Mock implements _i10.WebRTCManager {
         Invocation.method(
           #startConnection,
           [targetDeviceId],
-          {#targetUserId: targetUserId, #displayName: displayName},
+          {
+            #targetUserId: targetUserId,
+            #displayName: displayName,
+          },
         ),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
@@ -1070,6 +1120,26 @@ class MockNotificationService extends _i1.Mock
       ) as _i6.Future<_i4.NotificationService>);
 
   @override
+  _i6.Future<void> showTransferNotification({
+    required String? title,
+    required String? body,
+    Map<String, dynamic>? data,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #showTransferNotification,
+          [],
+          {
+            #title: title,
+            #body: body,
+            #data: data,
+          },
+        ),
+        returnValue: _i6.Future<void>.value(),
+        returnValueForMissingStub: _i6.Future<void>.value(),
+      ) as _i6.Future<void>);
+
+  @override
   _i6.Future<String?> getToken() => (super.noSuchMethod(
         Invocation.method(
           #getToken,
@@ -1451,6 +1521,7 @@ class MockTransferRequestService extends _i1.Mock
     required String? recipientUid,
     required String? fileName,
     required int? fileSize,
+    String? senderTransferId,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1460,6 +1531,7 @@ class MockTransferRequestService extends _i1.Mock
             #recipientUid: recipientUid,
             #fileName: fileName,
             #fileSize: fileSize,
+            #senderTransferId: senderTransferId,
           },
         ),
         returnValue: _i6.Future<String>.value(_i21.dummyValue<String>(
@@ -1471,6 +1543,7 @@ class MockTransferRequestService extends _i1.Mock
               #recipientUid: recipientUid,
               #fileName: fileName,
               #fileSize: fileSize,
+              #senderTransferId: senderTransferId,
             },
           ),
         )),
@@ -1518,6 +1591,16 @@ class MockTransferRequestService extends _i1.Mock
         ),
         returnValue: _i6.Stream<_i22.DatabaseEvent>.empty(),
       ) as _i6.Stream<_i22.DatabaseEvent>);
+
+  @override
+  _i6.Future<void> deleteRequest(String? requestId) => (super.noSuchMethod(
+        Invocation.method(
+          #deleteRequest,
+          [requestId],
+        ),
+        returnValue: _i6.Future<void>.value(),
+        returnValueForMissingStub: _i6.Future<void>.value(),
+      ) as _i6.Future<void>);
 
   @override
   _i6.Future<Map<String, String>?> searchUserByEmail(String? email) =>

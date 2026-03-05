@@ -49,13 +49,23 @@ class ShareService extends GetxService {
       Get.offAllNamed(AppRoutes.home);
     }
 
-    // Convert attachments to File objects
-    // RemoteShareController expects objects with a .path property
-    final files =
-        media.attachments?.where((att) => att != null).map((attachment) {
-              return File(attachment!.path);
-            }).toList() ??
-            [];
+    // Convert attachments to File objects, with intake validation.
+    // RemoteShareController expects objects with a .path property.
+    final files = <File>[];
+    for (final att in media.attachments ?? []) {
+      if (att == null) continue;
+      final path = att.path;
+      if (path.isEmpty) {
+        Get.log('ShareService: Skipping attachment with empty path');
+        continue;
+      }
+      final file = File(path);
+      if (!file.existsSync()) {
+        Get.log('ShareService: Skipping non-existent file at path: $path');
+        continue;
+      }
+      files.add(file);
+    }
 
     if (files.isEmpty) {
       Get.log("ShareService: No files found in shared media");

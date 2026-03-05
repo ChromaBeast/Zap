@@ -122,12 +122,17 @@ class DeviceService extends GetxService {
       Get.log('Error getting FCM token: $e');
     }
 
-    // Set online status and handle disconnection
+    // Write public presence fields (readable by any authenticated user).
     await deviceRef.update({
       'name': deviceName,
       'os': os,
       'lastSeen': ServerValue.timestamp,
       'isOnline': true,
+    });
+
+    // Write private fields (owner-only) into the 'private' sub-node.
+    // This matches the RTDB rule that locks devices/$deviceId/private to the owner.
+    await deviceRef.child('private').update({
       'ipAddress': ipAddress,
       'fcmToken': fcmToken,
     });
@@ -146,7 +151,7 @@ class DeviceService extends GetxService {
     });
   }
 
-  /// Fix #7: explicitly mark device offline in RTDB.
+  /// Explicitly mark device offline in RTDB.
   /// Called by AuthService.signOut() before the SDK disconnects cleanly,
   /// because onDisconnect only fires on connection loss, not clean close.
   Future<void> goOffline() async {
@@ -162,9 +167,9 @@ class DeviceService extends GetxService {
     final user = _auth.currentUser;
     if (user == null || _currentDeviceId == null) return;
 
-    await _db.ref('users/${user.uid}/devices/$_currentDeviceId').update({
-      'fcmToken': token,
-    });
+    await _db
+        .ref('users/${user.uid}/devices/$_currentDeviceId/private')
+        .update({'fcmToken': token});
     Get.log('FCM token updated in database');
   }
 
@@ -174,9 +179,9 @@ class DeviceService extends GetxService {
     final user = _auth.currentUser;
     if (user == null || _currentDeviceId == null) return;
 
-    await _db.ref('users/${user.uid}/devices/$_currentDeviceId').update({
-      'fcmToken': null,
-    });
+    await _db
+        .ref('users/${user.uid}/devices/$_currentDeviceId/private')
+        .update({'fcmToken': null});
     Get.log('FCM token cleared from database');
   }
 
@@ -184,20 +189,18 @@ class DeviceService extends GetxService {
     final user = _auth.currentUser;
     if (user == null || _currentDeviceId == null) return;
 
-    await _db.ref('users/${user.uid}/devices/$_currentDeviceId').update({
-      'sharingPort': port,
-      'sharedFileName': fileName,
-    });
+    await _db
+        .ref('users/${user.uid}/devices/$_currentDeviceId/private')
+        .update({'sharingPort': port, 'sharedFileName': fileName});
   }
 
   Future<void> clearSharingStatus() async {
     final user = _auth.currentUser;
     if (user == null || _currentDeviceId == null) return;
 
-    await _db.ref('users/${user.uid}/devices/$_currentDeviceId').update({
-      'sharingPort': null,
-      'sharedFileName': null,
-    });
+    await _db
+        .ref('users/${user.uid}/devices/$_currentDeviceId/private')
+        .update({'sharingPort': null, 'sharedFileName': null});
   }
 
   void _listenToDevices(String uid) {

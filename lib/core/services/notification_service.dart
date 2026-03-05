@@ -234,26 +234,32 @@ class NotificationService extends GetxService {
 
   void _handleMessageData(Map<String, dynamic> data) {
     if (data['type'] == 'transfer_request') {
-      final senderId = data['senderId'];
-      final filename = data['filename'];
+      final senderName = data['senderName'] as String? ?? 'Someone';
+      final filename = data['filename'] as String? ?? 'a file';
 
-      Get.log('Social Nudge received for $filename from $senderId');
+      Get.log('Social Nudge received for $filename from $senderName');
 
-      // Navigate to Home screen if not already there
+      // Navigate to home so the RTDB incomingRequests watcher in
+      // FriendShareController has a live context to show the dialog.
       final currentRoute = Get.currentRoute;
       if (currentRoute != AppRoutes.home) {
         Get.toNamed(AppRoutes.home);
       }
 
-      // Show a snackbar to inform the user
+      // Show a heads-up banner. The actual accept/reject dialog is driven
+      // by the RTDB incomingRequests watcher in FriendShareController.
       Get.snackbar(
-        'Incoming Transfer',
-        '$filename is being shared with you',
+        '📥 Incoming File',
+        '$senderName wants to send you "$filename"',
         snackPosition: SnackPosition.TOP,
-        duration: const Duration(seconds: 5),
-        backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
+        duration: const Duration(seconds: 6),
+        backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.12),
+        colorText: Get.theme.colorScheme.onSurface,
         onTap: (_) {
-          // You could add logic here to jump to a specific tab if needed
+          // Tapping the banner re-routes to home in case nav already moved.
+          if (Get.currentRoute != AppRoutes.home) {
+            Get.toNamed(AppRoutes.home);
+          }
         },
       );
     }
