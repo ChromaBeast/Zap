@@ -8,6 +8,8 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/core/services/webrtc_manager.dart';
 import 'package:unishare_app/core/services/auth_service.dart';
+import 'package:unishare_app/core/widgets/app_dialog.dart';
+import 'package:unishare_app/core/widgets/app_toast.dart';
 
 /// Handles file transfers between devices on the SAME account (local / LAN).
 ///
@@ -126,8 +128,7 @@ class LocalShareController extends GetxController {
         onAccept: () {
           _webRTCManager.acceptIncomingTransfer();
           _update(transferId, status: 'Downloading...');
-          Get.snackbar('Transfer Started', 'Downloading $fileName…',
-              snackPosition: SnackPosition.BOTTOM);
+          AppToast.loading('Downloading $fileName…');
         },
         onReject: () {
           _webRTCManager.rejectIncomingTransfer();
@@ -207,8 +208,8 @@ class _LocalAcceptDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sizeMb = (size / (1024 * 1024)).toStringAsFixed(2);
-    return AlertDialog(
-      title: const Text('Incoming File'),
+    return AppDialog(
+      titleText: 'Incoming File',
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

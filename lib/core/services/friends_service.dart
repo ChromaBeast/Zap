@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/database/database.dart';
+import 'package:unishare_app/core/widgets/app_toast.dart';
 import 'package:unishare_app/features/friends/models/friend_model.dart';
 import 'package:unishare_app/features/friends/models/friend_request_model.dart';
 
@@ -228,7 +229,7 @@ class FriendsService extends GetxService {
       );
 
       await batch.commit();
-      Get.snackbar('Success', 'Friend request sent! 🎉');
+      AppToast.success('Friend request sent! 🎉');
     } finally {
       _isLoading.value = false;
     }
@@ -280,9 +281,9 @@ class FriendsService extends GetxService {
       );
 
       await batch.commit();
-      Get.snackbar('Success', 'Friend request accepted');
+      AppToast.success('Friend request accepted');
     } catch (e) {
-      Get.snackbar('Error', 'Failed to accept request: $e');
+      AppToast.error('Failed to accept request', detail: e.toString());
       rethrow;
     } finally {
       _isLoading.value = false;
@@ -297,9 +298,9 @@ class FriendsService extends GetxService {
       batch.delete(_incomingCol(request.toUserId).doc(request.fromUserId));
       batch.delete(_outgoingCol(request.fromUserId).doc(request.toUserId));
       await batch.commit();
-      Get.snackbar('Success', 'Friend request rejected');
+      AppToast.success('Friend request rejected');
     } catch (e) {
-      Get.snackbar('Error', 'Failed to reject request: $e');
+      AppToast.error('Failed to reject request', detail: e.toString());
       rethrow;
     } finally {
       _isLoading.value = false;
@@ -314,9 +315,9 @@ class FriendsService extends GetxService {
       batch.delete(_outgoingCol(request.fromUserId).doc(request.toUserId));
       batch.delete(_incomingCol(request.toUserId).doc(request.fromUserId));
       await batch.commit();
-      Get.snackbar('Success', 'Friend request cancelled');
+      AppToast.success('Friend request cancelled');
     } catch (e) {
-      Get.snackbar('Error', 'Failed to cancel request: $e');
+      AppToast.error('Failed to cancel request', detail: e.toString());
       rethrow;
     } finally {
       _isLoading.value = false;
@@ -351,9 +352,9 @@ class FriendsService extends GetxService {
             ..where((tbl) => tbl.id.equals(friend.id)))
           .go();
 
-      Get.snackbar('Success', 'Friend removed');
+      AppToast.success('Friend removed');
     } catch (e) {
-      Get.snackbar('Error', 'Failed to remove friend: $e');
+      AppToast.error('Failed to remove friend', detail: e.toString());
       rethrow;
     } finally {
       _isLoading.value = false;
@@ -373,7 +374,7 @@ class FriendsService extends GetxService {
           .doc(friend.friendUserId)
           .update({'isFavorite': !friend.isFavorite});
     } catch (e) {
-      Get.snackbar('Error', 'Failed to update favorite: $e');
+      AppToast.error('Failed to update favourite', detail: e.toString());
       rethrow;
     }
   }

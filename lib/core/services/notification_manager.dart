@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart' show EdgeInsets;
 import 'package:get/get.dart';
 import 'package:local_notifier/local_notifier.dart';
+import 'package:unishare_app/core/widgets/app_toast.dart';
 import 'package:unishare_app/core/utils/capability_detector.dart';
 import 'package:unishare_app/core/utils/platform_detector.dart';
 
@@ -267,16 +267,7 @@ class NotificationManager extends GetxService {
   /// This is used on Windows and other desktop platforms where system notifications
   /// are not available or when notification display fails
   Future<void> showInAppStatus({required String message}) async {
-    Get.snackbar(
-      'Notification',
-      message,
-      snackPosition: SnackPosition.TOP,
-      duration: const Duration(seconds: 4),
-      backgroundColor: Get.theme.primaryColor.withValues(alpha: 0.9),
-      colorText: Get.theme.colorScheme.onPrimary,
-      margin: const EdgeInsets.all(8),
-    );
-
+    AppToast.info(message);
     Get.log('NotificationManager: In-app status shown - $message');
   }
 

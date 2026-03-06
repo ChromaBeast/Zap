@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
+import 'package:unishare_app/core/widgets/app_dialog.dart';
 import 'package:unishare_app/features/profile/controllers/profile_controller.dart';
 
 /// Dialog to edit the user's display name.
@@ -29,17 +30,11 @@ class _EditNameDialogState extends State<EditNameDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final cardColor = Theme.of(context).cardColor;
     final textColor = Theme.of(context).colorScheme.onSurface;
     final subtitleColor = textColor.withValues(alpha: 0.55);
 
-    return AlertDialog(
-      backgroundColor: cardColor,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: Text(
-        'Edit Name',
-        style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
-      ),
+    return AppDialog(
+      titleText: 'Edit Name',
       content: TextField(
         controller: _ctrl,
         autofocus: true,

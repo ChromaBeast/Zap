@@ -3,6 +3,7 @@ import 'package:unishare_app/core/services/auth_service.dart';
 import 'package:unishare_app/core/services/history_service.dart';
 import 'package:unishare_app/core/services/friends_service.dart';
 import 'package:unishare_app/core/services/device_service.dart';
+import 'package:unishare_app/core/widgets/app_toast.dart';
 
 class ProfileController extends GetxController {
   // ── Services ──────────────────────────────────────────────────────────────
@@ -58,7 +59,7 @@ class ProfileController extends GetxController {
       await _auth.updateDisplayName(trimmed);
       update(); // rebuild ProfileScreen header
     } catch (e) {
-      Get.snackbar('Error', 'Could not update name: $e');
+      AppToast.error('Could not update name', detail: e.toString());
     } finally {
       isUpdatingName.value = false;
     }

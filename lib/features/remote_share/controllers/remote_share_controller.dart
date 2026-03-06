@@ -14,6 +14,8 @@ import 'package:unishare_app/core/services/transfer_request_service.dart';
 import 'package:unishare_app/core/services/friends_service.dart';
 import 'package:unishare_app/features/local_share/controllers/local_share_controller.dart';
 import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
+import 'package:unishare_app/core/widgets/app_dialog.dart';
+import 'package:unishare_app/core/widgets/app_toast.dart';
 
 class RemoteShareController extends GetxController {
   final AuthService _authService;
@@ -114,28 +116,38 @@ class RemoteShareController extends GetxController {
 
     _activeDialogRequestId = request['id'] as String?;
 
-    Get.defaultDialog(
-      title: 'Receive File?',
-      content: Column(
-        children: [
-          Text('${request['senderName']} wants to send you a file.'),
-          const SizedBox(height: 10),
-          Text('File: ${request['fileName']}'),
-          Text(
-              'Size: ${(request['fileSize'] / 1024 / 1024).toStringAsFixed(1)} MB'),
+    Get.dialog(
+      AppDialog(
+        titleText: 'Receive File?',
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('${request['senderName']} wants to send you a file.'),
+            const SizedBox(height: 10),
+            Text('File: ${request['fileName']}'),
+            Text(
+                'Size: ${(request['fileSize'] / 1024 / 1024).toStringAsFixed(1)} MB'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              _activeDialogRequestId = null;
+              _requestService.rejectRequest(request['id']);
+              Get.back();
+            },
+            child: const Text('Reject', style: TextStyle(color: Colors.red)),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              _activeDialogRequestId = null;
+              Get.back(); // Close dialog first
+              _acceptRequest(request);
+            },
+            child: const Text('Accept'),
+          ),
         ],
       ),
-      textConfirm: 'Accept',
-      textCancel: 'Reject',
-      onConfirm: () {
-        _activeDialogRequestId = null;
-        Get.back(); // Close dialog first
-        _acceptRequest(request);
-      },
-      onCancel: () {
-        _activeDialogRequestId = null;
-        _requestService.rejectRequest(request['id']);
-      },
       barrierDismissible: false,
     );
   }
@@ -160,8 +172,7 @@ class RemoteShareController extends GetxController {
       'isDownload': true,
     });
 
-    Get.snackbar('Accepted', 'Waiting for connection...',
-        snackPosition: SnackPosition.BOTTOM);
+    AppToast.info('Waiting for connection…', detail: 'Transfer accepted');
   }
 
   Future<void> initiateTransferByEmail(PlatformFile file, String email) async {
@@ -173,14 +184,14 @@ class RemoteShareController extends GetxController {
       Get.back(); // Close loading
 
       if (user == null) {
-        Get.snackbar('Error', 'User with email $email not found');
+        AppToast.error('User with email $email not found');
         return;
       }
 
       await initiateUserTransfer(file, user['uid']!);
     } catch (e) {
       if (Get.isDialogOpen ?? false) Get.back();
-      Get.snackbar('Error', 'Failed to resolve user: $e');
+      AppToast.error('Failed to resolve user', detail: e.toString());
     }
   }
 
@@ -227,7 +238,7 @@ class RemoteShareController extends GetxController {
           // Clean up the request node (Fix #6)
           _requestService.deleteRequest(requestId);
           Get.back();
-          Get.snackbar('Rejected', 'User rejected the transfer');
+          AppToast.info('Transfer rejected by recipient');
         }
       });
 
@@ -235,11 +246,11 @@ class RemoteShareController extends GetxController {
       fallbackTimer = Timer(const Duration(seconds: 60), () {
         streamSub?.cancel();
         if (Get.isDialogOpen ?? false) Get.back();
-        Get.snackbar('Timed Out', 'No response from recipient');
+        AppToast.info('No response from recipient');
       });
     } catch (e) {
       if (Get.isDialogOpen ?? false) Get.back();
-      Get.snackbar('Error', 'Failed to send request: $e');
+      AppToast.error('Failed to send request', detail: e.toString());
     }
   }
 
@@ -314,8 +325,8 @@ class RemoteShareController extends GetxController {
       }
 
       Get.dialog(
-        AlertDialog(
-          title: const Text('File Received'),
+        AppDialog(
+          titleText: 'File Received',
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -345,8 +356,8 @@ class RemoteShareController extends GetxController {
 
   void _showAcceptDialog(String fileName, String senderId, int size) {
     Get.dialog(
-      AlertDialog(
-        title: const Text('Incoming File Request'),
+      AppDialog(
+        titleText: 'Incoming File Request',
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -369,8 +380,7 @@ class RemoteShareController extends GetxController {
             onPressed: () {
               _webRTCManager.acceptIncomingTransfer();
               Get.back();
-              Get.snackbar('Transfer Started', 'Downloading $fileName...',
-                  snackPosition: SnackPosition.BOTTOM);
+              AppToast.loading('Downloading $fileName…');
 
               // Track this download so onProgress and onFileReceived can update it.
               final transferId =
@@ -396,7 +406,7 @@ class RemoteShareController extends GetxController {
     try {
       final myDeviceId = _deviceService.currentDeviceId;
       if (myDeviceId == null) {
-        Get.snackbar('Error', 'Device not registered with Firebase yet');
+        AppToast.error('Device not registered yet, try again');
         return;
       }
 
@@ -411,8 +421,7 @@ class RemoteShareController extends GetxController {
         await _initiateTransfer(file, device);
       }
     } catch (e) {
-      Get.snackbar('Error', 'Remote transfer failed: $e',
-          snackPosition: SnackPosition.BOTTOM);
+      AppToast.error('Remote transfer failed', detail: e.toString());
       // Fix #4: look up by ID rather than .last
       final id = _currentTransferId;
       if (id != null) {
@@ -434,7 +443,7 @@ class RemoteShareController extends GetxController {
         selectedFiles.addAll(result.files);
       }
     } catch (e) {
-      Get.snackbar('Error', 'Failed to pick files: $e');
+      AppToast.error('Failed to pick files', detail: e.toString());
     }
   }
 
@@ -444,13 +453,13 @@ class RemoteShareController extends GetxController {
 
   void showDeviceSelectionDialog() {
     if (selectedFiles.isEmpty) {
-      Get.snackbar('No files', 'Please select files to share first');
+      AppToast.info('Please select files to share first');
       return;
     }
 
     Get.dialog(
-      AlertDialog(
-        title: const Text('Select Device'),
+      AppDialog(
+        titleText: 'Select Device',
         content: SizedBox(
           height: 300,
           width: double.maxFinite,
@@ -498,23 +507,23 @@ class RemoteShareController extends GetxController {
     for (final file in selectedFiles) {
       await localCtrl.sendToDevice(file, device);
     }
-    Get.snackbar('Sending', '${selectedFiles.length} file(s) → ${device.name}',
-        snackPosition: SnackPosition.BOTTOM);
+    AppToast.loading(
+        'Sending ${selectedFiles.length} file(s) → ${device.name}');
     // Fix #12: don't pop unconditionally — caller navigates
     selectedFiles.clear();
   }
 
   void showFriendSelectionDialog() {
     if (selectedFiles.isEmpty) {
-      Get.snackbar('No files', 'Please select files to share first');
+      AppToast.info('Please select files to share first');
       return;
     }
 
     final friendsService = FriendsService.to;
 
     Get.dialog(
-      AlertDialog(
-        title: const Text('Select Friend'),
+      AppDialog(
+        titleText: 'Select Friend',
         content: SizedBox(
           height: 300,
           width: double.maxFinite,
@@ -586,8 +595,8 @@ class RemoteShareController extends GetxController {
     final title = count > 1 ? '$count files' : firstName;
 
     Get.dialog(
-      AlertDialog(
-        title: const Text('Share File'),
+      AppDialog(
+        titleText: 'Share File',
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

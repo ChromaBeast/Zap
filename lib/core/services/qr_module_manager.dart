@@ -5,6 +5,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:unishare_app/core/utils/capability_detector.dart';
 import 'package:unishare_app/core/services/permission_service.dart';
 import 'package:unishare_app/core/services/webrtc_manager.dart';
+import 'package:unishare_app/core/widgets/app_dialog.dart';
+import 'package:unishare_app/core/widgets/app_toast.dart';
 
 /// QR Module Manager for handling QR code scanning and generation
 /// with platform-appropriate behavior.
@@ -39,11 +41,7 @@ class QRModuleManager extends GetxService {
     // Check camera permission before scanning
     final hasPermission = await _permissionService.requestCameraPermission();
     if (!hasPermission) {
-      Get.snackbar(
-        'Permission Required',
-        'Camera permission is required to scan QR codes',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppToast.info('Camera permission is required to scan QR codes');
       return null;
     }
 
@@ -87,8 +85,8 @@ class QRModuleManager extends GetxService {
     String? result;
 
     await Get.dialog(
-      AlertDialog(
-        title: const Text('Manual Connection'),
+      AppDialog(
+        titleText: 'Manual Connection',
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,11 +137,8 @@ class QRModuleManager extends GetxService {
   Future<bool> processConnectionUri(String uriString) async {
     try {
       if (!uriString.startsWith('unishare://connect')) {
-        Get.snackbar(
-          'Invalid Code',
-          'The connection code must start with "unishare://connect"',
-          snackPosition: SnackPosition.BOTTOM,
-        );
+        AppToast.error(
+            'The connection code must start with "unishare://connect"');
         return false;
       }
 
@@ -153,30 +148,18 @@ class QRModuleManager extends GetxService {
       final uid = uri.queryParameters['uid'];
 
       if (id == null || id.isEmpty) {
-        Get.snackbar(
-          'Invalid Code',
-          'The connection code is missing required information',
-          snackPosition: SnackPosition.BOTTOM,
-        );
+        AppToast.error('The connection code is missing required information');
         return false;
       }
 
-      Get.snackbar(
-        'Device Found',
-        'Connecting to ${name ?? "Unknown Device"}...',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppToast.info('Connecting to ${name ?? "Unknown Device"}…');
 
       // Initiate WebRTC connection
       WebRTCManager.to.startConnection(id, targetUserId: uid);
 
       return true;
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Failed to process connection code: $e',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppToast.error('Failed to process connection code', detail: e.toString());
       return false;
     }
   }
