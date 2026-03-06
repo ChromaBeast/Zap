@@ -76,8 +76,8 @@
       }
     },
     "discovery": {
+      ".read": "auth != null",
       "$uid": {
-        ".read": "auth != null",
         ".write": "auth != null && auth.uid == $uid",
         ".validate": "!newData.exists() || (newData.hasChildren(['displayName','deviceId','expiresAt']) && newData.child('expiresAt').isNumber())"
       }

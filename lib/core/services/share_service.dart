@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:get/get.dart';
 import 'package:share_handler/share_handler.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
+import 'package:unishare_app/core/widgets/app_toast.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
 
 import 'dart:io';
@@ -95,8 +96,8 @@ class ShareService extends GetxService {
     } else {
       Get.log(
           'ShareService: gave up waiting for RemoteShareController after $attempt retries');
-      Get.snackbar(
-          'Share', 'Could not open the app in time. Please try sharing again.');
+      AppToast.info(
+          'Could not open the app in time. Please try sharing again.');
     }
   }
 

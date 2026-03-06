@@ -11,6 +11,8 @@ import 'package:unishare_app/core/services/webrtc_manager.dart';
 import 'package:unishare_app/core/services/transfer_request_service.dart';
 import 'package:unishare_app/core/services/transfer_progress_service.dart';
 import 'package:unishare_app/core/services/device_service.dart';
+import 'package:unishare_app/core/widgets/app_dialog.dart';
+import 'package:unishare_app/core/widgets/app_toast.dart';
 
 /// Handles file transfers to FRIENDS (cross-account, Internet).
 ///
@@ -52,7 +54,9 @@ class FriendShareController extends GetxController {
   List<Map<String, dynamic>> get transfers => _transfers.values.toList();
 
   // Incoming request dialogs — track shown IDs to avoid duplicates.
-  final Set<String> _shownRequestIds = {};
+  // Only populated when the user actually makes a decision (accept/reject)
+  // so that a background RTDB trigger doesn't permanently silence a dialog.
+  final Set<String> _handledRequestIds = {};
   String? _activeDialogRequestId;
 
   // Social nudge debounce
@@ -141,7 +145,7 @@ class FriendShareController extends GetxController {
         await _progressService.markCancelled(transferId);
         _update(transferId, status: 'Rejected or timed out');
         _scheduleCleanup(transferId);
-        Get.snackbar('No Response', 'Friend did not accept the transfer');
+        AppToast.info('Friend did not accept the transfer');
         return;
       }
 
@@ -189,8 +193,21 @@ class FriendShareController extends GetxController {
     _requestService.incomingRequests.listen(_handleRequests);
   }
 
+  /// Force-check pending requests. Called from NotificationService when the
+  /// user taps a transfer_request notification and the app comes to foreground.
+  void recheckPendingRequests() {
+    _handleRequests(_requestService.incomingRequests);
+  }
+
   void _handleRequests(List<Map<String, dynamic>> requests) {
-    // Auto-dismiss dialog if another device accepted/rejected.
+    // If we thought a dialog was active but it's no longer open (e.g. app was
+    // backgrounded and the dialog was destroyed), reset so we can re-show it.
+    if (_activeDialogRequestId != null && !(Get.isDialogOpen ?? false)) {
+      _activeDialogRequestId = null;
+    }
+
+    // Auto-dismiss dialog if the active request is no longer pending
+    // (another device accepted, or the request was cancelled/expired).
     final activeId = _activeDialogRequestId;
     if (activeId != null) {
       final stillPending =
@@ -202,11 +219,13 @@ class FriendShareController extends GetxController {
       }
     }
 
+    // Show dialog for the first pending request not already handled.
+    if (_activeDialogRequestId != null) return; // already showing one
     for (final req in requests) {
       final id = req['id'] as String?;
       if (id == null || req['status'] != 'pending') continue;
-      if (_shownRequestIds.contains(id)) continue;
-      _shownRequestIds.add(id);
+      if (_handledRequestIds.contains(id)) continue; // user already decided
+      _activeDialogRequestId = id;
       _showIncomingRequestDialog(req);
       break;
     }
@@ -219,27 +238,41 @@ class FriendShareController extends GetxController {
     final sizeMb =
         ((request['fileSize'] as int? ?? 0) / (1024 * 1024)).toStringAsFixed(1);
 
-    Get.defaultDialog(
-      title: 'Receive File?',
-      content: Column(
-        children: [
-          Text('${request['senderName']} wants to send you:'),
-          const SizedBox(height: 8),
-          Text(request['fileName'] ?? ''),
-          Text('$sizeMb MB'),
+    Get.dialog(
+      AppDialog(
+        titleText: 'Receive File?',
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('${request['senderName']} wants to send you:'),
+            const SizedBox(height: 8),
+            Text(request['fileName'] ?? ''),
+            Text('$sizeMb MB'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              final id = request['id'] as String?;
+              if (id != null) _handledRequestIds.add(id);
+              _activeDialogRequestId = null;
+              _requestService.rejectRequest(request['id']);
+              Get.back();
+            },
+            child: const Text('Reject', style: TextStyle(color: Colors.red)),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final id = request['id'] as String?;
+              if (id != null) _handledRequestIds.add(id);
+              _activeDialogRequestId = null;
+              Get.back();
+              _acceptRequest(request);
+            },
+            child: const Text('Accept'),
+          ),
         ],
       ),
-      textConfirm: 'Accept',
-      textCancel: 'Reject',
-      onConfirm: () {
-        _activeDialogRequestId = null;
-        Get.back();
-        _acceptRequest(request);
-      },
-      onCancel: () {
-        _activeDialogRequestId = null;
-        _requestService.rejectRequest(request['id']);
-      },
       barrierDismissible: false,
     );
   }
@@ -283,8 +316,7 @@ class FriendShareController extends GetxController {
       );
     }
 
-    Get.snackbar('Accepted', 'Waiting for connection...',
-        snackPosition: SnackPosition.BOTTOM);
+    AppToast.info('Waiting for connection…', detail: 'Transfer accepted');
   }
 
   // ── WebRTC callbacks ──────────────────────────────────────────
@@ -305,8 +337,8 @@ class FriendShareController extends GetxController {
         _update(activeId, status: 'Completed', progress: 1.0);
         _scheduleCleanup(activeId);
       }
-      Get.dialog(AlertDialog(
-        title: const Text('File Received'),
+      Get.dialog(AppDialog(
+        titleText: 'File Received',
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

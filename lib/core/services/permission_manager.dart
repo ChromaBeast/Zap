@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../utils/capability_detector.dart';
 import '../utils/platform_detector.dart';
+import 'package:unishare_app/core/widgets/app_toast.dart';
 
 /// Permission Manager handles runtime permission requests appropriately
 /// for each platform with graceful handling of denials and platform-specific
@@ -221,12 +222,7 @@ class PermissionManager extends GetxService {
   ///
   /// Requirements: 7.4
   void _showPermissionDeniedGuidance(String permissionName, String message) {
-    Get.snackbar(
-      '$permissionName Permission Denied',
-      message,
-      snackPosition: SnackPosition.BOTTOM,
-      duration: const Duration(seconds: 5),
-    );
+    AppToast.info(message, detail: '$permissionName permission denied');
   }
 
   /// Shows user guidance when a permission is permanently denied
@@ -234,33 +230,22 @@ class PermissionManager extends GetxService {
   ///
   /// Requirements: 7.4
   void _showPermanentlyDeniedGuidance(String permissionName, String message) {
-    Get.snackbar(
-      '$permissionName Permission Required',
+    AppToast.error(
       message,
-      snackPosition: SnackPosition.BOTTOM,
-      duration: const Duration(seconds: 7),
-      mainButton: TextButton(
-        onPressed: () {
-          openAppSettings();
-        },
-        child: const Text('Open Settings'),
-      ),
+      detail: '$permissionName required — tap Settings to enable',
     );
+    // Also open settings so the user doesn't have to hunt for the button.
+    openAppSettings();
   }
 
   /// Handles errors that occur during permission requests.
   ///
   /// Requirements: 7.4
   void _handlePermissionError(String permissionName, Object error) {
-    Get.snackbar(
-      'Permission Error',
-      'An error occurred while requesting $permissionName permission. '
-          'Please try again or check your device settings.',
-      snackPosition: SnackPosition.BOTTOM,
-      duration: const Duration(seconds: 5),
+    AppToast.error(
+      '$permissionName permission error',
+      detail: error.toString(),
     );
-
-    // Log the error for debugging
     debugPrint(
         'PermissionManager: Error requesting $permissionName permission: $error');
   }

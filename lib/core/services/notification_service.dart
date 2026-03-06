@@ -6,9 +6,10 @@ import 'package:flutter/foundation.dart'
     show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:get/get.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
-import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/services/device_service.dart';
+import 'package:unishare_app/core/widgets/app_toast.dart';
 import 'package:local_notifier/local_notifier.dart';
+import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -246,22 +247,17 @@ class NotificationService extends GetxService {
         Get.toNamed(AppRoutes.home);
       }
 
-      // Show a heads-up banner. The actual accept/reject dialog is driven
-      // by the RTDB incomingRequests watcher in FriendShareController.
-      Get.snackbar(
-        '📥 Incoming File',
-        '$senderName wants to send you "$filename"',
-        snackPosition: SnackPosition.TOP,
-        duration: const Duration(seconds: 6),
-        backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.12),
-        colorText: Get.theme.colorScheme.onSurface,
-        onTap: (_) {
-          // Tapping the banner re-routes to home in case nav already moved.
-          if (Get.currentRoute != AppRoutes.home) {
-            Get.toNamed(AppRoutes.home);
-          }
-        },
-      );
+      // Force a recheck so the accept/reject dialog appears even if the RTDB
+      // fired while the app was backgrounded (dialog couldn't show then).
+      // microtask runs after the current frame so any pending navigation settles.
+      Future.microtask(() {
+        try {
+          Get.find<FriendShareController>().recheckPendingRequests();
+        } catch (_) {}
+      });
+
+      // Heads-up banner — actual accept/reject dialog comes from FriendShareController.
+      AppToast.info('$senderName wants to send you "$filename"');
     }
   }
 

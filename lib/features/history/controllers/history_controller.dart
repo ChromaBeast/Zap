@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/history_service.dart';
 import 'package:unishare_app/core/database/database.dart';
+import 'package:unishare_app/core/widgets/app_toast.dart';
 
 class HistoryController extends GetxController {
   final HistoryService _historyService = Get.find<HistoryService>();
@@ -37,7 +38,7 @@ class HistoryController extends GetxController {
       await loadHistory();
     } catch (e) {
       Get.log('HistoryController: clearHistory failed: $e');
-      Get.snackbar('Error', 'Failed to clear history: $e');
+      AppToast.error('Failed to clear history', detail: e.toString());
     }
   }
 

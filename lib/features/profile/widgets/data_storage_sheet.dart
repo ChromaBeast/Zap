@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/utils/file_size_formatter.dart';
+import 'package:unishare_app/core/widgets/app_dialog.dart';
+import 'package:unishare_app/core/widgets/app_toast.dart';
 import 'package:unishare_app/features/profile/controllers/profile_controller.dart';
 
 /// Bottom sheet showing data & storage statistics with a clear-history option.
@@ -169,22 +171,12 @@ class _ClearHistoryButton extends StatelessWidget {
   }
 
   void _confirm(BuildContext context, ProfileController controller) {
-    final cardColor = Theme.of(context).cardColor;
     final textColor = Theme.of(context).colorScheme.onSurface;
     final subtitleColor = textColor.withValues(alpha: 0.55);
-
     Get.dialog(
-      AlertDialog(
-        backgroundColor: cardColor,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          'Clear History?',
-          style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
-        ),
-        content: Text(
-          'This will permanently delete all transfer history records.',
-          style: TextStyle(color: subtitleColor),
-        ),
+      AppDialog(
+        titleText: 'Clear History?',
+        contentText: 'This will permanently delete all transfer history records.',
         actions: [
           TextButton(
             onPressed: () => Get.back(),
@@ -195,7 +187,7 @@ class _ClearHistoryButton extends StatelessWidget {
               Get.back();
               Get.back();
               await controller.clearHistory();
-              Get.snackbar('Done', 'Transfer history cleared');
+              AppToast.success('Transfer history cleared');
             },
             style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.errorColor),

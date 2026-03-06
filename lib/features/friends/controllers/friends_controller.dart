@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/friends_service.dart';
+import 'package:unishare_app/core/widgets/app_dialog.dart';
+import 'package:unishare_app/core/widgets/app_toast.dart';
 import 'package:unishare_app/features/friends/models/friend_model.dart';
 import 'package:unishare_app/features/friends/models/friend_request_model.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
@@ -23,12 +25,12 @@ class FriendsController extends GetxController {
   Future<void> sendFriendRequest() async {
     final email = emailController.text.trim();
     if (email.isEmpty) {
-      Get.snackbar('Error', 'Please enter an email address');
+      AppToast.error('Please enter an email address');
       return;
     }
 
     if (!GetUtils.isEmail(email)) {
-      Get.snackbar('Error', 'Please enter a valid email address');
+      AppToast.error('Please enter a valid email address');
       return;
     }
 
@@ -38,7 +40,7 @@ class FriendsController extends GetxController {
       emailController.clear();
       Get.back(); // Close add friend screen
     } catch (e) {
-      Get.snackbar('Error', e.toString());
+      AppToast.error(e.toString());
     } finally {
       isProcessing.value = false;
     }
@@ -49,7 +51,7 @@ class FriendsController extends GetxController {
       isProcessing.value = true;
       await _friendsService.acceptFriendRequest(request);
     } catch (e) {
-      Get.snackbar('Error', e.toString());
+      AppToast.error(e.toString());
     } finally {
       isProcessing.value = false;
     }
@@ -60,7 +62,7 @@ class FriendsController extends GetxController {
       isProcessing.value = true;
       await _friendsService.rejectFriendRequest(request);
     } catch (e) {
-      Get.snackbar('Error', e.toString());
+      AppToast.error(e.toString());
     } finally {
       isProcessing.value = false;
     }
@@ -71,7 +73,7 @@ class FriendsController extends GetxController {
       isProcessing.value = true;
       await _friendsService.cancelFriendRequest(request);
     } catch (e) {
-      Get.snackbar('Error', e.toString());
+      AppToast.error(e.toString());
     } finally {
       isProcessing.value = false;
     }
@@ -79,10 +81,9 @@ class FriendsController extends GetxController {
 
   Future<void> removeFriend(Friend friend) async {
     final confirmed = await Get.dialog<bool>(
-      AlertDialog(
-        title: const Text('Remove Friend'),
-        content: Text(
-            'Are you sure you want to remove ${friend.friendDisplayName}?'),
+      AppDialog(
+        titleText: 'Remove Friend',
+        contentText: 'Are you sure you want to remove ${friend.friendDisplayName}?',
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
@@ -101,7 +102,7 @@ class FriendsController extends GetxController {
         isProcessing.value = true;
         await _friendsService.removeFriend(friend);
       } catch (e) {
-        Get.snackbar('Error', e.toString());
+        AppToast.error(e.toString());
       } finally {
         isProcessing.value = false;
       }
@@ -112,7 +113,7 @@ class FriendsController extends GetxController {
     try {
       await _friendsService.toggleFavorite(friend);
     } catch (e) {
-      Get.snackbar('Error', e.toString());
+      AppToast.error(e.toString());
     }
   }
 
@@ -120,10 +121,8 @@ class FriendsController extends GetxController {
   /// Warns if friend appears offline (presence may be stale) but still attempts.
   Future<void> sendFileToFriend(Friend friend) async {
     if (!friend.isOnline) {
-      Get.snackbar(
-        'Friend May Be Offline',
+      AppToast.info(
         '${friend.friendDisplayName} appears offline. Sending request anyway.',
-        duration: const Duration(seconds: 3),
       );
     }
 
