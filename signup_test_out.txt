@@ -1,0 +1,20 @@
+00:00 +0: loading D:/Projects/UniShare/test/widget/features/auth/signup_screen_test.dart
+00:00 +0: SignupScreen Widget Tests renders all input fields and buttons
+00:00 +1: SignupScreen Widget Tests accepts username input
+00:00 +2: SignupScreen Widget Tests accepts email input
+00:00 +3: SignupScreen Widget Tests accepts password input
+00:00 +4: SignupScreen Widget Tests validates empty username field
+00:01 +5: SignupScreen Widget Tests validates empty email field
+00:01 +6: SignupScreen Widget Tests validates invalid email format
+00:01 +7: SignupScreen Widget Tests validates empty password field
+00:01 +8: SignupScreen Widget Tests validates password length
+00:01 +9: SignupScreen Widget Tests calls createUserWithEmailAndPassword on valid form submission
+00:01 +10: SignupScreen Widget Tests shows loading indicator during signup
+00:01 +11: SignupScreen Widget Tests navigates back when back button is tapped
+00:02 +12: SignupScreen Widget Tests navigates back when Login button is tapped
+00:02 +13: SignupScreen Widget Tests has username icon
+00:02 +14: SignupScreen Widget Tests has email icon
+00:02 +15: SignupScreen Widget Tests has password lock icon
+00:02 +16: SignupScreen Widget Tests form is scrollable
+00:02 +17: SignupScreen Widget Tests handles successful signup and navigation
+00:02 +18: All tests passed!

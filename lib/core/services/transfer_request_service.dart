@@ -40,8 +40,8 @@ class TransferRequestService extends GetxService {
     _requestsSub?.cancel();
     final ref = _db.ref('users/$uid/transfer_requests');
 
-    // Listen for added requests (PENDING)
-    _requestsSub = ref.onValue.listen((event) {
+    // Listen for pending requests only to avoid unbounded payload growth
+    _requestsSub = ref.orderByChild('status').equalTo('pending').onValue.listen((event) {
       final data = event.snapshot.value as Map<dynamic, dynamic>?;
       if (data == null) {
         _incomingRequests.clear();
@@ -52,8 +52,8 @@ class TransferRequestService extends GetxService {
       data.forEach((key, value) {
         final map = Map<String, dynamic>.from(value as Map);
         map['id'] = key;
-        // Only surface pending requests — accepted/rejected nodes stay in DB
-        // until explicitly deleted, but should not trigger dialogs.
+        // The server-side query should only return pending requests,
+        // but we double check defensively.
         if (map['status'] == 'pending') {
           requests.add(map);
         }

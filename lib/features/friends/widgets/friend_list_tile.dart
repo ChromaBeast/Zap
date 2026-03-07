@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/features/friends/models/friend_model.dart';
 
@@ -76,23 +77,27 @@ class _OnlineAvatarBadge extends StatelessWidget {
             ),
           ),
         ),
-        if (friend.isOnline)
-          Positioned(
-            bottom: 0,
-            right: 0,
-            child: Container(
-              width: 14,
-              height: 14,
-              decoration: BoxDecoration(
-                color: Colors.green,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Theme.of(context).cardColor,
-                  width: 2,
+        Obx(() {
+          if (friend.isOnline.value) {
+            return Positioned(
+              bottom: 0,
+              right: 0,
+              child: Container(
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(
+                  color: Colors.green,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Theme.of(context).cardColor,
+                    width: 2,
+                  ),
                 ),
               ),
-            ),
-          ),
+            );
+          }
+          return const SizedBox.shrink();
+        }),
       ],
     );
   }
@@ -118,10 +123,10 @@ class _FriendSubtitle extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
-          friend.isOnline ? 'Online' : 'Offline',
+        Obx(() => Text(
+          friend.isOnline.value ? 'Online' : 'Offline',
           style: TextStyle(
-            color: friend.isOnline
+            color: friend.isOnline.value
                 ? Colors.green
                 : Theme.of(context)
                     .colorScheme
@@ -130,7 +135,7 @@ class _FriendSubtitle extends StatelessWidget {
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
-        ),
+        )),
       ],
     );
   }
@@ -166,13 +171,13 @@ class _FriendMenuButton extends StatelessWidget {
       itemBuilder: (context) => [
         PopupMenuItem(
           value: 'send',
-          enabled: friend.isOnline,
+          enabled: friend.isOnline.value,
           child: Row(
             children: [
               Icon(
                 Icons.send,
                 size: 20,
-                color: friend.isOnline
+                color: friend.isOnline.value
                     ? AppTheme.primaryColor
                     : Theme.of(context)
                         .colorScheme
@@ -183,7 +188,7 @@ class _FriendMenuButton extends StatelessWidget {
               Text(
                 'Send File',
                 style: TextStyle(
-                  color: friend.isOnline
+                  color: friend.isOnline.value
                       ? null
                       : Theme.of(context)
                           .colorScheme

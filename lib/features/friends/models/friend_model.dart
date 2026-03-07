@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:get/get.dart' hide Value;
 import 'package:unishare_app/core/database/database.dart';
 
 /// Model representing a friend relationship
@@ -10,7 +11,7 @@ class Friend {
   final String friendDisplayName;
   final DateTime addedAt;
   final bool isFavorite;
-  bool isOnline;
+  final RxBool isOnline;
 
   Friend({
     required this.id,
@@ -20,8 +21,8 @@ class Friend {
     required this.friendDisplayName,
     required this.addedAt,
     this.isFavorite = false,
-    this.isOnline = false,
-  });
+    bool isOnline = false,
+  }) : isOnline = isOnline.obs;
 
   /// Create from Drift database row
   factory Friend.fromDrift(FriendsTableData data, {bool isOnline = false}) {
@@ -98,7 +99,7 @@ class Friend {
       friendDisplayName: friendDisplayName ?? this.friendDisplayName,
       addedAt: addedAt ?? this.addedAt,
       isFavorite: isFavorite ?? this.isFavorite,
-      isOnline: isOnline ?? this.isOnline,
+      isOnline: isOnline ?? this.isOnline.value,
     );
   }
 }

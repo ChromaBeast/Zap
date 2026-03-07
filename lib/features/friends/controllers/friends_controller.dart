@@ -120,7 +120,7 @@ class FriendsController extends GetxController {
   /// Pick files and send to a friend via WebRTC.
   /// Warns if friend appears offline (presence may be stale) but still attempts.
   Future<void> sendFileToFriend(Friend friend) async {
-    if (!friend.isOnline) {
+    if (!friend.isOnline.value) {
       AppToast.info(
         '${friend.friendDisplayName} appears offline. Sending request anyway.',
       );

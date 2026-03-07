@@ -2,7 +2,7 @@
            Play Store Validation Report
 ═══════════════════════════════════════════════════════
 
-Summary: 6 passed, 1 failed
+Summary: 5 passed, 2 failed
 Overall Status: ❌ NOT READY
 
 ───────────────────────────────────────────────────────
@@ -17,8 +17,10 @@ Detailed Results:
     - Update storeFile path in key.properties
 
 
-✅ PASS - Permission Declaration
-  Message: All required permissions are declared
+❌ FAIL - Permission Declaration
+  Message: Missing 1 required permission(s)
+  Recommendations:
+    - Add android.permission.FOREGROUND_SERVICE: Required for background file transfers
 
 
 ✅ PASS - Firebase Configuration
@@ -26,7 +28,7 @@ Detailed Results:
 
 
 ✅ PASS - App Versioning
-  Message: Version is set to 1.0.1 (build 2)
+  Message: Version is set to 1.0.10 (build 11)
 
 
 ✅ PASS - Build Configuration

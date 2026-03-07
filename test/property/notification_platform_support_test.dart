@@ -3,6 +3,7 @@ import 'package:unishare_app/core/utils/platform_detector.dart';
 import 'package:unishare_app/core/utils/capability_detector.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   group('Property 13: Notification Platform Support', () {
     // Feature: cross-platform-compatibility, Property 13: Notification Platform Support
     // **Validates: Requirements 6.1, 6.2, 6.3**
