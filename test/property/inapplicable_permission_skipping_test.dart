@@ -4,6 +4,7 @@ import 'package:unishare_app/core/utils/platform_detector.dart';
 import 'package:unishare_app/core/utils/capability_detector.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   group('Property 16: Inapplicable Permission Skipping', () {
     // Feature: cross-platform-compatibility, Property 16: Inapplicable Permission Skipping
     // **Validates: Requirements 7.5**

@@ -5,6 +5,7 @@ import 'package:unishare_app/main.dart';
 import 'package:unishare_app/core/services/auth_service.dart';
 import 'package:unishare_app/core/services/device_service.dart';
 import 'package:unishare_app/features/auth/screens/login_screen.dart';
+import 'package:unishare_app/core/theme/theme_controller.dart';
 
 import '../fakes.dart';
 import '../mocks.mocks.dart';
@@ -19,6 +20,7 @@ class TestBinding extends Bindings {
   void dependencies() {
     Get.put<AuthService>(mockAuth, permanent: true);
     Get.put<DeviceService>(mockDevice, permanent: true);
+    Get.put<ThemeController>(ThemeController(), permanent: true); // newly added
   }
 }
 
@@ -36,6 +38,7 @@ void main() {
     when(mockDevice.onDelete).thenReturn(voidCallback);
 
     Get.reset();
+    Get.put<ThemeController>(ThemeController(), permanent: true);
   });
 
   tearDown(() {

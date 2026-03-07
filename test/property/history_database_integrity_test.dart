@@ -46,7 +46,7 @@ void main() {
         ));
 
         // Query all entries and find by ID
-        final history = await service.getHistory();
+        final history = await service.getHistory(limit: 150);
         final entry = history.firstWhere((e) => e.id == id);
 
         // Verify all fields match
@@ -145,7 +145,7 @@ void main() {
         }
 
         // Verify count
-        var history = await service.getHistory();
+        var history = await service.getHistory(limit: 150);
         expect(history.length, expectedCount, 
           reason: 'Count should match after insertions in cycle $cycle');
 
@@ -154,7 +154,7 @@ void main() {
           await service.clearHistory();
           expectedCount = 0;
           
-          history = await service.getHistory();
+          history = await service.getHistory(limit: 150);
           expect(history.length, expectedCount, 
             reason: 'Count should be 0 after clear in cycle $cycle');
         }

@@ -45,6 +45,7 @@ class FriendsService extends GetxService {
 
   StreamSubscription? _friendsSub;
   final List<StreamSubscription> _requestSubs = [];
+  final Map<String, StreamSubscription> _presenceSubs = {};
 
   // ── Subcollection path helpers ──────────────────────────────────────────────
 
@@ -70,6 +71,10 @@ class FriendsService extends GetxService {
       sub.cancel();
     }
     _requestSubs.clear();
+    for (final sub in _presenceSubs.values) {
+      sub.cancel();
+    }
+    _presenceSubs.clear();
     super.onClose();
   }
 
@@ -85,21 +90,25 @@ class FriendsService extends GetxService {
         .collection('friends')
         .snapshots()
         .listen((snapshot) async {
-      final futures = snapshot.docs.map((doc) async {
+      final newFriends = snapshot.docs.map((doc) {
         final data = doc.data();
-        final friend = Friend(
+        final friendUserId = data['userId'] as String;
+        final existing = _friends.firstWhereOrNull((f) => f.friendUserId == friendUserId);
+
+        return Friend(
           id: doc.id,
           userId: userId,
-          friendUserId: data['userId'] as String,
+          friendUserId: friendUserId,
           friendEmail: data['email'] as String,
           friendDisplayName: data['displayName'] as String? ?? '',
           isFavorite: data['isFavorite'] as bool? ?? false,
           addedAt: (data['addedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          isOnline: existing?.isOnline.value ?? false,
         );
-        friend.isOnline = await _checkOnlineStatus(friend.friendUserId);
-        return friend;
-      });
-      _friends.value = await Future.wait(futures);
+      }).toList();
+      
+      _friends.value = newFriends;
+      _updatePresenceListeners(newFriends);
 
       for (final f in _friends) {
         await _localDb.into(_localDb.friendsTable).insertOnConflictUpdate(
@@ -107,6 +116,40 @@ class FriendsService extends GetxService {
             );
       }
     });
+  }
+
+  void _updatePresenceListeners(List<Friend> newFriends) {
+    final currentIds = newFriends.map((f) => f.friendUserId).toSet();
+    
+    // Remove old listeners
+    _presenceSubs.keys.toList().forEach((id) {
+      if (!currentIds.contains(id)) {
+        _presenceSubs[id]?.cancel();
+        _presenceSubs.remove(id);
+      }
+    });
+
+    // Add new listeners
+    for (final friend in newFriends) {
+      final friendUserId = friend.friendUserId;
+      if (!_presenceSubs.containsKey(friendUserId)) {
+        _presenceSubs[friendUserId] = _rtdb
+            .ref('users/$friendUserId/devices')
+            .onValue
+            .listen((event) {
+          final data = event.snapshot.value as Map?;
+          bool isOnline = false;
+          if (data != null) {
+            final devices = Map<String, dynamic>.from(data);
+            isOnline = devices.values.any((d) => d['isOnline'] == true);
+          }
+          final idx = _friends.indexWhere((f) => f.friendUserId == friendUserId);
+          if (idx != -1) {
+            _friends[idx].isOnline.value = isOnline;
+          }
+        });
+      }
+    }
   }
 
   void _listenToFriendRequests() {
@@ -393,16 +436,25 @@ class FriendsService extends GetxService {
 
       final futures = snapshot.docs.map((doc) async {
         final data = doc.data();
+        final friendUserId = data['userId'] as String;
         final friend = Friend(
           id: doc.id,
           userId: userId,
-          friendUserId: data['userId'] as String,
+          friendUserId: friendUserId,
           friendEmail: data['email'] as String,
           friendDisplayName: data['displayName'] as String? ?? '',
           isFavorite: data['isFavorite'] as bool? ?? false,
           addedAt: (data['addedAt'] as Timestamp).toDate(),
         );
-        friend.isOnline = await _checkOnlineStatus(friend.friendUserId);
+        
+        // Use cached online status if available to avoid N+1 queries
+        final existing = _friends.firstWhereOrNull((f) => f.friendUserId == friendUserId);
+        if (existing != null) {
+          friend.isOnline.value = existing.isOnline.value;
+        } else {
+          friend.isOnline.value = await _checkOnlineStatus(friendUserId);
+        }
+        
         return friend;
       });
 

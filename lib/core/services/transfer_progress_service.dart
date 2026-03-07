@@ -18,8 +18,10 @@ class TransferProgressService extends GetxService {
   // Sender side
   // ─────────────────────────────────────────
 
+  int _lastWriteTimeMs = 0;
   double _lastWrittenProgress = -1.0;
   static const _writeThreshold = 0.01; // only push every 1%
+  static const _minTimeBetweenWritesMs = 500; // max 2 writes per second
 
   /// Call once when the transfer starts.
   Future<void> createProgressNode({
@@ -31,6 +33,7 @@ class TransferProgressService extends GetxService {
     final uid = Get.find<AuthService>().currentUser?.uid;
     if (uid == null) return;
     _lastWrittenProgress = -1.0;
+    _lastWriteTimeMs = 0;
 
     await _db.ref('transfers/$uid/$transferId').set({
       'fileName': fileName,
@@ -44,10 +47,20 @@ class TransferProgressService extends GetxService {
 
   /// Throttled write — only hits RTDB when progress advanced ≥ 2%.
   Future<void> updateProgress(String transferId, double progress) async {
-    if (progress - _lastWrittenProgress < _writeThreshold && progress < 1.0) {
-      return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+
+    if (progress < 1.0) {
+      final timeSinceLastWrite = now - _lastWriteTimeMs;
+      final progressDiff = progress - _lastWrittenProgress;
+
+      if (progressDiff < _writeThreshold || timeSinceLastWrite < _minTimeBetweenWritesMs) {
+        return;
+      }
     }
+
     _lastWrittenProgress = progress;
+    _lastWriteTimeMs = now;
+    
     final uid = Get.find<AuthService>().currentUser?.uid;
     if (uid == null) return;
     await _db.ref('transfers/$uid/$transferId').update({

@@ -24,13 +24,14 @@ class HistoryService extends GetxService {
     return this;
   }
 
-  /// Get all history entries sorted by timestamp descending
-  Future<List<TransferHistoryTableData>> getHistory() async {
+  /// Get history entries sorted by timestamp descending, with optional pagination limit
+  Future<List<TransferHistoryTableData>> getHistory({int limit = 50}) async {
     return (_database.select(_database.transferHistoryTable)
           ..orderBy([
             (t) =>
                 OrderingTerm(expression: t.timestamp, mode: OrderingMode.desc)
-          ]))
+          ])
+          ..limit(limit))
         .get();
   }
 

@@ -996,11 +996,13 @@ class MockHistoryService extends _i1.Mock implements _i3.HistoryService {
       ) as _i6.Future<_i3.HistoryService>);
 
   @override
-  _i6.Future<List<_i15.TransferHistoryTableData>> getHistory() =>
+  _i6.Future<List<_i15.TransferHistoryTableData>> getHistory(
+          {int? limit = 50}) =>
       (super.noSuchMethod(
         Invocation.method(
           #getHistory,
           [],
+          {#limit: limit},
         ),
         returnValue: _i6.Future<List<_i15.TransferHistoryTableData>>.value(
             <_i15.TransferHistoryTableData>[]),

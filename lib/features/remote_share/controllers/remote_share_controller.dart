@@ -549,7 +549,7 @@ class RemoteShareController extends GetxController {
                           child: const Icon(Icons.person, color: Colors.blue),
                         ),
                         title: Text(name),
-                        subtitle: Text(friend.isOnline ? 'Online' : 'Offline'),
+                        subtitle: Text(friend.isOnline.value ? 'Online' : 'Offline'),
                         onTap: () {
                           Get.back();
                           sendSelectedFilesToFriend(friend.friendUserId, name);
