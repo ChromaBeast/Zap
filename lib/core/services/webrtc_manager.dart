@@ -4,6 +4,7 @@ import 'dart:io' show File, Directory, IOSink, Platform, FileMode;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:typed_data';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:file_picker/file_picker.dart';
 import 'webrtc_signaling_service.dart';
@@ -24,15 +25,21 @@ import 'package:unishare_app/core/services/notification_service.dart';
 
 class WebRTCManager extends GetxService {
   final AuthService? _auth;
+  final FirebaseDatabase _db;
   WebRTCSignalingService? _signaling;
   RTCPeerConnection? _peerConnection;
   RTCDataChannel? _dataChannel;
 
   static WebRTCManager get to => Get.find<WebRTCManager>();
 
-  WebRTCManager({AuthService? auth, WebRTCSignalingService? signaling})
+  WebRTCManager({
+    AuthService? auth,
+    WebRTCSignalingService? signaling,
+    FirebaseDatabase? db,
+  })
       : _auth = auth,
-        _signaling = signaling;
+        _signaling = signaling,
+        _db = db ?? FirebaseDatabase.instance;
   // Platform-specific network handling
   StreamSubscription? _networkSubscription;
 
@@ -67,9 +74,15 @@ class WebRTCManager extends GetxService {
       // Send new offer to remote peer
       if (_myDeviceId != null &&
           _remoteDeviceId != null &&
-          _remoteUserId != null) {
+          _remoteUserId != null &&
+          _activeTransferSessionId != null) {
         await _signaling
-            ?.sendOffer(_remoteUserId!, _remoteDeviceId!, _myDeviceId!, {
+            ?.sendOffer(
+                _remoteUserId!,
+                _remoteDeviceId!,
+                _myDeviceId!,
+                _activeTransferSessionId!,
+                {
           'sdp': offer.sdp,
           'sdpType': offer.type,
         });
@@ -197,6 +210,7 @@ class WebRTCManager extends GetxService {
   String? _remoteDisplayName; // Fix #11: human-readable name for history
   bool _isInitiator = false;
   bool _autoAcceptNextTransfer = false;
+  String? _activeTransferSessionId;
 
   /// Pre-authorize the next incoming file to be auto-accepted.
   /// Call this when the user already agreed via an out-of-band dialog
@@ -247,17 +261,43 @@ class WebRTCManager extends GetxService {
           'WebRTC: Received offer from ${data['senderDeviceId']} (User: ${data['senderId']})');
       _remoteDeviceId = data['senderDeviceId'];
       _remoteUserId = data['senderId'];
+      final transferId = data['transferId'] as String?;
+      if (transferId == null) {
+        Get.log('WebRTC: Offer missing transferId — ignoring');
+        return;
+      }
+      final isValid = await _validateSession(
+        senderUid: _remoteUserId!,
+        transferId: transferId,
+        recipientDeviceId: _myDeviceId,
+        senderDeviceIdFromSignal: _remoteDeviceId,
+      );
+      if (!isValid) {
+        Get.log('WebRTC: Invalid session for offer — ignoring');
+        return;
+      }
+      _activeTransferSessionId = transferId;
       final offer = RTCSessionDescription(data['sdp'], data['sdpType']);
       await _handleOffer(offer);
     };
 
     _signaling?.onAnswer = (data) async {
       Get.log('WebRTC: Received answer');
+      final transferId = data['transferId'] as String?;
+      if (transferId == null || transferId != _activeTransferSessionId) {
+        Get.log('WebRTC: Answer transferId mismatch — ignoring');
+        return;
+      }
       final answer = RTCSessionDescription(data['sdp'], data['sdpType']);
       await _handleAnswer(answer);
     };
 
     _signaling?.onIceCandidate = (data) async {
+      final transferId = data['transferId'] as String?;
+      if (transferId == null || transferId != _activeTransferSessionId) {
+        Get.log('WebRTC: Candidate transferId mismatch — ignoring');
+        return;
+      }
       final candidate = RTCIceCandidate(
         data['candidate'],
         data['sdpMid'],
@@ -272,7 +312,11 @@ class WebRTCManager extends GetxService {
   }
 
   Future<void> startConnection(String targetDeviceId,
-      {String? targetUserId, String? displayName}) async {
+      {String? targetUserId, String? displayName, String? transferSessionId}) async {
+    if (transferSessionId == null || transferSessionId.isEmpty) {
+      throw Exception('Transfer session is required for signaling');
+    }
+    _activeTransferSessionId = transferSessionId;
     // Fix #3: reuse existing open connection if already connected to same peer
     if (_remoteDeviceId == targetDeviceId &&
         _peerConnection != null &&
@@ -310,9 +354,15 @@ class WebRTCManager extends GetxService {
     _peerConnection!.onIceCandidate = (candidate) {
       if (_myDeviceId != null &&
           _remoteDeviceId != null &&
-          _remoteUserId != null) {
+          _remoteUserId != null &&
+          _activeTransferSessionId != null) {
         _signaling
-            ?.sendCandidate(_remoteUserId!, _remoteDeviceId!, _myDeviceId!, {
+            ?.sendCandidate(
+                _remoteUserId!,
+                _remoteDeviceId!,
+                _myDeviceId!,
+                _activeTransferSessionId!,
+                {
           'candidate': candidate.candidate,
           'sdpMid': candidate.sdpMid,
           'sdpMLineIndex': candidate.sdpMLineIndex,
@@ -325,9 +375,15 @@ class WebRTCManager extends GetxService {
 
     if (_myDeviceId != null &&
         _remoteDeviceId != null &&
-        _remoteUserId != null) {
+        _remoteUserId != null &&
+        _activeTransferSessionId != null) {
       await _signaling
-          ?.sendOffer(_remoteUserId!, _remoteDeviceId!, _myDeviceId!, {
+          ?.sendOffer(
+              _remoteUserId!,
+              _remoteDeviceId!,
+              _myDeviceId!,
+              _activeTransferSessionId!,
+              {
         'sdp': offer.sdp,
         'sdpType': offer.type,
       });
@@ -361,9 +417,15 @@ class WebRTCManager extends GetxService {
 
       if (_myDeviceId != null &&
           _remoteDeviceId != null &&
-          _remoteUserId != null) {
+          _remoteUserId != null &&
+          _activeTransferSessionId != null) {
         _signaling
-            ?.sendCandidate(_remoteUserId!, _remoteDeviceId!, _myDeviceId!, {
+            ?.sendCandidate(
+                _remoteUserId!,
+                _remoteDeviceId!,
+                _myDeviceId!,
+                _activeTransferSessionId!,
+                {
           'candidate': candidate.candidate,
           'sdpMid': candidate.sdpMid,
           'sdpMLineIndex': candidate.sdpMLineIndex,
@@ -378,9 +440,15 @@ class WebRTCManager extends GetxService {
 
     if (_myDeviceId != null &&
         _remoteDeviceId != null &&
-        _remoteUserId != null) {
+        _remoteUserId != null &&
+        _activeTransferSessionId != null) {
       await _signaling
-          ?.sendAnswer(_remoteUserId!, _remoteDeviceId!, _myDeviceId!, {
+          ?.sendAnswer(
+              _remoteUserId!,
+              _remoteDeviceId!,
+              _myDeviceId!,
+              _activeTransferSessionId!,
+              {
         'sdp': answer.sdp,
         'sdpType': answer.type,
       });
@@ -437,6 +505,51 @@ class WebRTCManager extends GetxService {
         }
       }
       _queuedCandidates.clear();
+    }
+  }
+
+  Future<bool> _validateSession({
+    required String senderUid,
+    required String transferId,
+    String? recipientDeviceId,
+    String? senderDeviceIdFromSignal,
+  }) async {
+    try {
+      final snap =
+          await _db.ref('transfer_sessions/$senderUid/$transferId').get();
+      if (!snap.exists || snap.value == null) return false;
+
+      final data = Map<String, dynamic>.from(snap.value as Map);
+      final recipientUid = data['recipientUid'] as String?;
+      if (recipientUid == null) return false;
+
+      final currentUid = (_auth ?? Get.find<AuthService>()).currentUser?.uid;
+      if (currentUid == null || recipientUid != currentUid) return false;
+
+      final expiresAt = data['expiresAt'] as int? ?? 0;
+      if (expiresAt > 0 &&
+          DateTime.now().millisecondsSinceEpoch > expiresAt) {
+        return false;
+      }
+
+      final allowedRecipientDevice = data['recipientDeviceId'] as String?;
+      if (allowedRecipientDevice != null &&
+          recipientDeviceId != null &&
+          allowedRecipientDevice != recipientDeviceId) {
+        return false;
+      }
+
+      final expectedSenderDevice = data['senderDeviceId'] as String?;
+      if (expectedSenderDevice != null &&
+          senderDeviceIdFromSignal != null &&
+          expectedSenderDevice != senderDeviceIdFromSignal) {
+        return false;
+      }
+
+      return true;
+    } catch (e) {
+      Get.log('WebRTC: Session validation failed: $e');
+      return false;
     }
   }
 

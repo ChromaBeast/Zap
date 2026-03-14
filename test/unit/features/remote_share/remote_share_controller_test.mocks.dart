@@ -493,10 +493,15 @@ class MockTransferRequestService extends _i1.Mock
       ) as _i4.Stream<_i10.DatabaseEvent>);
 
   @override
-  _i4.Future<void> deleteRequest(String? requestId) => (super.noSuchMethod(
+  _i4.Future<void> deleteRequest(
+    String? requestId, {
+    String? recipientUid,
+  }) =>
+      (super.noSuchMethod(
         Invocation.method(
           #deleteRequest,
           [requestId],
+          {#recipientUid: recipientUid},
         ),
         returnValue: _i4.Future<void>.value(),
         returnValueForMissingStub: _i4.Future<void>.value(),
@@ -693,6 +698,7 @@ class MockWebRTCManager extends _i1.Mock implements _i11.WebRTCManager {
     String? targetDeviceId, {
     String? targetUserId,
     String? displayName,
+    String? transferSessionId,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -701,6 +707,7 @@ class MockWebRTCManager extends _i1.Mock implements _i11.WebRTCManager {
           {
             #targetUserId: targetUserId,
             #displayName: displayName,
+            #transferSessionId: transferSessionId,
           },
         ),
         returnValue: _i4.Future<void>.value(),

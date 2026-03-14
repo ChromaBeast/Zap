@@ -5,6 +5,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/database/database.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
+import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/features/friends/models/friend_model.dart';
 import 'package:unishare_app/features/friends/models/friend_request_model.dart';
 
@@ -469,10 +470,17 @@ class FriendsService extends GetxService {
 
   Future<bool> _checkOnlineStatus(String userId) async {
     try {
-      final snapshot = await _rtdb.ref('users/$userId/devices').get();
+      final snapshot = await _rtdb.ref('presence/$userId').get();
       if (!snapshot.exists) return false;
       final devices = Map<String, dynamic>.from(snapshot.value as Map);
-      return devices.values.any((d) => d['isOnline'] == true);
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      final staleCutoffMs =
+          nowMs - (DeviceModel.staleTTLSeconds * 1000);
+      return devices.values.any((d) {
+        final isOnline = d['isOnline'] == true;
+        final lastSeen = d['lastSeen'] as int? ?? 0;
+        return isOnline && lastSeen >= staleCutoffMs;
+      });
     } catch (e) {
       Get.log('Error checking online status: $e');
       return false;

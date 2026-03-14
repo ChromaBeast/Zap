@@ -22,6 +22,7 @@ import 'package:unishare_app/core/services/history_service.dart';
 import 'package:unishare_app/core/widgets/app_loading.dart';
 import 'package:unishare_app/core/services/share_service.dart';
 import 'package:unishare_app/core/services/qr_module_manager.dart';
+import 'package:unishare_app/core/services/transfer_session_service.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:unishare_app/core/theme/theme_controller.dart';
 
@@ -45,6 +46,7 @@ void main() async {
   // Initialize global services early
   Get.put(AuthService(), permanent: true);
   Get.put(WebRTCManager(), permanent: true);
+  Get.put(TransferSessionService(), permanent: true);
   Get.put(DeviceService(), permanent: true);
   Get.put(PermissionService(), permanent: true);
   Get.put(QRModuleManager(), permanent: true);

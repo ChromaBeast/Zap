@@ -154,6 +154,7 @@ class MockWebRTCSignalingService extends _i1.Mock
     String? targetUserId,
     String? targetDeviceId,
     String? senderDeviceId,
+    String? transferId,
     Map<String, dynamic>? offerData,
   ) =>
       (super.noSuchMethod(
@@ -163,6 +164,7 @@ class MockWebRTCSignalingService extends _i1.Mock
             targetUserId,
             targetDeviceId,
             senderDeviceId,
+            transferId,
             offerData,
           ],
         ),
@@ -175,6 +177,7 @@ class MockWebRTCSignalingService extends _i1.Mock
     String? targetUserId,
     String? targetDeviceId,
     String? senderDeviceId,
+    String? transferId,
     Map<String, dynamic>? answerData,
   ) =>
       (super.noSuchMethod(
@@ -184,6 +187,7 @@ class MockWebRTCSignalingService extends _i1.Mock
             targetUserId,
             targetDeviceId,
             senderDeviceId,
+            transferId,
             answerData,
           ],
         ),
@@ -196,6 +200,7 @@ class MockWebRTCSignalingService extends _i1.Mock
     String? targetUserId,
     String? targetDeviceId,
     String? senderDeviceId,
+    String? transferId,
     Map<String, dynamic>? candidateData,
   ) =>
       (super.noSuchMethod(
@@ -205,6 +210,7 @@ class MockWebRTCSignalingService extends _i1.Mock
             targetUserId,
             targetDeviceId,
             senderDeviceId,
+            transferId,
             candidateData,
           ],
         ),

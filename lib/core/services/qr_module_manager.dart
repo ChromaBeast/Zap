@@ -5,6 +5,9 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:unishare_app/core/utils/capability_detector.dart';
 import 'package:unishare_app/core/services/permission_service.dart';
 import 'package:unishare_app/core/services/webrtc_manager.dart';
+import 'package:unishare_app/core/services/transfer_session_service.dart';
+import 'package:unishare_app/core/services/device_service.dart';
+import 'package:unishare_app/core/services/auth_service.dart';
 import 'package:unishare_app/core/widgets/app_dialog.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
 
@@ -151,11 +154,36 @@ class QRModuleManager extends GetxService {
         AppToast.error('The connection code is missing required information');
         return false;
       }
+      if (uid == null || uid.isEmpty) {
+        AppToast.error('The connection code is missing user information');
+        return false;
+      }
 
       AppToast.info('Connecting to ${name ?? "Unknown Device"}…');
 
+      final deviceService = Get.find<DeviceService>();
+      final authService = Get.find<AuthService>();
+      final sessionService = Get.find<TransferSessionService>();
+      final myDeviceId = deviceService.currentDeviceId;
+      if (myDeviceId == null) {
+        AppToast.error('Device not registered yet. Try again in a moment.');
+        return false;
+      }
+      final myUid = authService.currentUser?.uid;
+      if (myUid == null) {
+        AppToast.error('You must be signed in to connect');
+        return false;
+      }
+
+      final sessionId = await sessionService.createSession(
+        recipientUid: uid,
+        recipientDeviceId: id,
+        senderDeviceId: myDeviceId,
+      );
+
       // Initiate WebRTC connection
-      WebRTCManager.to.startConnection(id, targetUserId: uid);
+      WebRTCManager.to
+          .startConnection(id, targetUserId: uid, transferSessionId: sessionId);
 
       return true;
     } catch (e) {
@@ -250,3 +278,5 @@ class _QRScannerScreenState extends State<_QRScannerScreen> {
     );
   }
 }
+
+

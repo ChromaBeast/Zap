@@ -113,6 +113,7 @@ class DeviceService extends GetxService {
     _currentDeviceId = deviceId;
 
     final deviceRef = _db.ref('users/$uid/devices/$deviceId');
+    final presenceRef = _db.ref('presence/$uid/$deviceId');
 
     // Get FCM Token
     String? fcmToken;
@@ -137,6 +138,12 @@ class DeviceService extends GetxService {
       'fcmToken': fcmToken,
     });
 
+    // Minimal public presence (used for friends online status).
+    await presenceRef.update({
+      'isOnline': true,
+      'lastSeen': ServerValue.timestamp,
+    });
+
     // Initialize WebRTC signaling
     try {
       WebRTCManager.to.init(deviceId);
@@ -149,6 +156,10 @@ class DeviceService extends GetxService {
       'isOnline': false,
       'lastSeen': ServerValue.timestamp,
     });
+    presenceRef.onDisconnect().update({
+      'isOnline': false,
+      'lastSeen': ServerValue.timestamp,
+    });
   }
 
   /// Explicitly mark device offline in RTDB.
@@ -158,6 +169,10 @@ class DeviceService extends GetxService {
     final user = _auth.currentUser;
     if (user == null || _currentDeviceId == null) return;
     await _db.ref('users/${user.uid}/devices/$_currentDeviceId').update({
+      'isOnline': false,
+      'lastSeen': ServerValue.timestamp,
+    });
+    await _db.ref('presence/${user.uid}/$_currentDeviceId').update({
       'isOnline': false,
       'lastSeen': ServerValue.timestamp,
     });

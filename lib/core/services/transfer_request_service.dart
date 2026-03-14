@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/auth_service.dart';
@@ -8,12 +10,18 @@ enum TransferRequestStatus { pending, accepted, rejected, cancelled, expired }
 class TransferRequestService extends GetxService {
   final FirebaseDatabase _db;
   final AuthService _authService;
+  final FirebaseFirestore _firestore;
+  final FirebaseFunctions _functions;
 
   TransferRequestService({
     FirebaseDatabase? db,
     AuthService? authService,
+    FirebaseFirestore? firestore,
+    FirebaseFunctions? functions,
   })  : _db = db ?? FirebaseDatabase.instance,
-        _authService = authService ?? Get.find<AuthService>();
+        _authService = authService ?? Get.find<AuthService>(),
+        _firestore = firestore ?? FirebaseFirestore.instance,
+        _functions = functions ?? FirebaseFunctions.instance;
 
   StreamSubscription? _requestsSub;
   final _incomingRequests = <Map<String, dynamic>>[].obs;
@@ -75,28 +83,30 @@ class TransferRequestService extends GetxService {
     final sender = _authService.currentUser;
     if (sender == null) throw Exception('Not authenticated');
 
-    final ref = _db.ref('users/$recipientUid/transfer_requests').push();
-    await ref.set({
-      'senderId': sender.uid,
-      'senderName': sender.displayName ?? 'Unknown User',
+    final callable = _functions.httpsCallable('CreateTransferRequest');
+    final result = await callable.call({
+      'recipientUid': recipientUid,
       'fileName': fileName,
       'fileSize': fileSize,
-      'timestamp': ServerValue.timestamp,
-      'status': 'pending',
-      if (senderTransferId != null) 'senderTransferId': senderTransferId,
+      'senderTransferId': senderTransferId,
     });
 
-    return ref.key!;
+    final requestId = (result.data as Map?)?['requestId'] as String?;
+    if (requestId == null) {
+      throw Exception('Failed to create transfer request');
+    }
+    return requestId;
   }
 
   Future<void> acceptRequest(String requestId, String myDeviceId) async {
     final uid = _authService.currentUser?.uid;
     if (uid == null) return;
 
-    await _db.ref('users/$uid/transfer_requests/$requestId').update({
-      'status': 'accepted',
+    final callable = _functions.httpsCallable('RespondTransferRequest');
+    await callable.call({
+      'requestId': requestId,
+      'action': 'accepted',
       'acceptedDeviceId': myDeviceId,
-      'acceptedTimestamp': ServerValue.timestamp,
     });
   }
 
@@ -104,9 +114,10 @@ class TransferRequestService extends GetxService {
     final uid = _authService.currentUser?.uid;
     if (uid == null) return;
 
-    await _db.ref('users/$uid/transfer_requests/$requestId').update({
-      'status': 'rejected',
-      'rejectedTimestamp': ServerValue.timestamp,
+    final callable = _functions.httpsCallable('RespondTransferRequest');
+    await callable.call({
+      'requestId': requestId,
+      'action': 'rejected',
     });
   }
 
@@ -117,31 +128,46 @@ class TransferRequestService extends GetxService {
 
   /// Deletes a finished request node from RTDB to prevent unbounded growth
   /// and avoid stale re-triggers on the next app start.
-  Future<void> deleteRequest(String requestId) async {
+  Future<void> deleteRequest(String requestId, {String? recipientUid}) async {
     final uid = _authService.currentUser?.uid;
     if (uid == null) return;
-    await _db.ref('users/$uid/transfer_requests/$requestId').remove();
+    final callable = _functions.httpsCallable('RespondTransferRequest');
+    await callable.call({
+      'requestId': requestId,
+      'action': 'delete',
+      if (recipientUid != null) 'recipientUid': recipientUid,
+    });
   }
 
   Future<Map<String, String>?> searchUserByEmail(String email) async {
-    final snapshot = await _db
-        .ref('user_directory')
-        .orderByChild('email')
-        .equalTo(email)
-        .limitToFirst(1)
+    final normalized = email.trim().toLowerCase();
+    if (normalized.isEmpty) return null;
+
+    // Primary lookup by searchableEmail (lowercased)
+    var query = await _firestore
+        .collection('users')
+        .where('searchableEmail', isEqualTo: normalized)
+        .limit(1)
         .get();
 
-    if (snapshot.exists && snapshot.value != null) {
-      final Map<dynamic, dynamic> values =
-          snapshot.value as Map<dynamic, dynamic>;
-      final key = values.keys.first;
-      final data = Map<String, dynamic>.from(values[key] as Map);
-      return {
-        'uid': data['uid'] as String,
-        'email': data['email'] as String,
-      };
+    // Fallback to exact email match if searchableEmail is missing
+    if (query.docs.isEmpty) {
+      query = await _firestore
+          .collection('users')
+          .where('email', isEqualTo: email.trim())
+          .limit(1)
+          .get();
     }
-    return null;
+
+    if (query.docs.isEmpty) return null;
+
+    final doc = query.docs.first;
+    final data = doc.data();
+    final foundEmail = (data['email'] as String?) ?? email.trim();
+    return {
+      'uid': doc.id,
+      'email': foundEmail,
+    };
   }
 
   @override
