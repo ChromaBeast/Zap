@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import 'package:unishare_app/core/widgets/section_header.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
+import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
 import 'package:unishare_app/features/home/widgets/transfer_progress_item.dart';
 
 /// Reusable widget for displaying active transfers section.
@@ -14,11 +15,17 @@ class ActiveTransfersSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final remoteController = Get.find<RemoteShareController>();
+    final friendController = Get.find<FriendShareController>();
 
     return Obx(() {
       final activeRemoteTransfers = remoteController.activeRemoteTransfers;
+      final activeFriendTransfers = friendController.transfers;
+      final combined = [
+        ...activeRemoteTransfers,
+        ...activeFriendTransfers,
+      ];
 
-      if (activeRemoteTransfers.isEmpty) {
+      if (combined.isEmpty) {
         return const SliverToBoxAdapter(child: SizedBox.shrink());
       }
 
@@ -38,10 +45,10 @@ class ActiveTransfersSection extends StatelessWidget {
                   return const SizedBox(height: 12);
                 }
                 return TransferProgressItem(
-                  transfer: activeRemoteTransfers[index ~/ 2],
+                  transfer: combined[index ~/ 2],
                 );
               },
-              childCount: math.max(0, activeRemoteTransfers.length * 2 - 1),
+              childCount: math.max(0, combined.length * 2 - 1),
             ),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: 32)),

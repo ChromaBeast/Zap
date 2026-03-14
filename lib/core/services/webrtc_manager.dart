@@ -183,6 +183,7 @@ class WebRTCManager extends GetxService {
 
   void Function(double progress)? onProgress;
   void Function(String path)? onFileReceived;
+  void Function(int receivedBytes, int totalBytes)? onResume;
 
   void Function(String fileName, String deviceId, int size)?
       _onIncomingFileRequest;
@@ -209,13 +210,17 @@ class WebRTCManager extends GetxService {
   String? _remoteUserId; // Added for cross-user support
   String? _remoteDisplayName; // Fix #11: human-readable name for history
   bool _isInitiator = false;
-  bool _autoAcceptNextTransfer = false;
+  int _autoAcceptRemaining = 0;
   String? _activeTransferSessionId;
 
   /// Pre-authorize the next incoming file to be auto-accepted.
   /// Call this when the user already agreed via an out-of-band dialog
   /// (e.g. the RTDB friend transfer request dialog).
-  void setAutoAcceptNext() => _autoAcceptNextTransfer = true;
+  void setAutoAcceptNext() => _autoAcceptRemaining = 1;
+  void setAutoAcceptForCount(int count) {
+    if (count <= 0) return;
+    _autoAcceptRemaining = count;
+  }
 
   // Hosting state
   PlatformFile? _hostedFile;
@@ -773,12 +778,19 @@ class WebRTCManager extends GetxService {
       }
     }
     _receivedBytes = partialSize;
+    if (_receivedBytes > 0 && _expectedSize > 0) {
+      onResume?.call(_receivedBytes, _expectedSize);
+      Get.log(
+          'WebRTC: Resuming transfer at $_receivedBytes / $_expectedSize bytes');
+    }
 
     Get.log('Incoming file: $_incomingFileName (compressed: $_isCompressed)');
 
     // Auto-accept if we initiated (pull), or were pre-authorized (friend transfer).
-    if (_isInitiator || _autoAcceptNextTransfer) {
-      _autoAcceptNextTransfer = false;
+    if (_isInitiator || _autoAcceptRemaining > 0) {
+      if (_autoAcceptRemaining > 0) {
+        _autoAcceptRemaining -= 1;
+      }
       Get.log('Auto-accepting requested file (pre-authorized)');
       acceptIncomingTransfer();
       return;
