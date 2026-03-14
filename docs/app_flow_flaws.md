@@ -142,3 +142,37 @@ The highest-risk issues are in Realtime Database authorization and transfer trus
 4. Add file-size and storage guardrails before transfer acceptance and during streaming.
 5. Add anti-spam controls to SocialNudge and relationship checks server-side.
 6. Tighten Android share intake validation and telemetry for rejected payloads.
+
+## Hardening checklist
+
+**Access control**
+- [ ] RTDB `transfer_requests`: sender-only create, recipient-only accept/reject, immutable fields enforced.
+- [ ] RTDB `user_directory`: client writes denied; backend-only updates with schema validation.
+- [ ] RTDB `devices`: split public presence vs private metadata; lock down `fcmToken` and IP.
+- [ ] Firestore `users`: restrict readable fields or move to public profile collection.
+
+**Transfer session integrity**
+- [ ] Issue server-signed session IDs and store session state server-side.
+- [ ] Verify signaling messages are bound to active sessions before processing.
+- [ ] Validate `acceptedDeviceId` belongs to recipient before starting WebRTC.
+- [ ] Add rate limits and audit logs for request status transitions.
+
+**File transfer safety**
+- [ ] Enforce max file size before accept; reject oversize metadata.
+- [ ] Preflight available disk space and handle low-space errors.
+- [ ] Cap concurrent transfers and enforce backpressure.
+- [ ] Add content hash or chunk hash for resume/integrity checks.
+
+**Notification abuse controls**
+- [ ] SocialNudge: require friendship/allowlist check on server.
+- [ ] Apply per-sender and per-recipient rate limits with abuse logging.
+
+**Share intake validation**
+- [ ] Restrict accepted MIME types where feasible.
+- [ ] Validate and resolve Android content URIs securely.
+- [ ] Add guardrails for malformed payloads and log rejects.
+
+**Tests and monitoring**
+- [ ] Add RTDB/Firestore rules tests for transfer and directory paths.
+- [ ] Add integration tests for spoofed request/accept flows.
+- [ ] Track transfer failure rates and alert on anomaly spikes.

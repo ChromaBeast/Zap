@@ -12,6 +12,7 @@ import 'package:unishare_app/core/services/device_service.dart';
 import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/core/services/transfer_request_service.dart';
 import 'package:unishare_app/core/services/friends_service.dart';
+import 'package:unishare_app/core/services/transfer_session_service.dart';
 import 'package:unishare_app/features/local_share/controllers/local_share_controller.dart';
 import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
 import 'package:unishare_app/core/widgets/app_dialog.dart';
@@ -22,16 +23,19 @@ class RemoteShareController extends GetxController {
   final DeviceService _deviceService;
   final TransferRequestService _requestService;
   final WebRTCManager _webRTCManager;
+  final TransferSessionService _sessionService;
 
   RemoteShareController({
     AuthService? authService,
     DeviceService? deviceService,
     TransferRequestService? requestService,
     WebRTCManager? webRTCManager,
+    TransferSessionService? sessionService,
   })  : _authService = authService ?? Get.find<AuthService>(),
         _deviceService = deviceService ?? Get.find<DeviceService>(),
         _requestService = requestService ?? Get.find<TransferRequestService>(),
-        _webRTCManager = webRTCManager ?? WebRTCManager.to;
+        _webRTCManager = webRTCManager ?? WebRTCManager.to,
+        _sessionService = sessionService ?? Get.find<TransferSessionService>();
 
   final _activeRemoteTransfers = <Map<String, dynamic>>[].obs;
   List<Map<String, dynamic>> get activeRemoteTransfers =>
@@ -231,12 +235,12 @@ class RemoteShareController extends GetxController {
           cancelListeners();
           Get.back(); // Close loading
           // Clean up the request node (Fix #6)
-          _requestService.deleteRequest(requestId);
+          _requestService.deleteRequest(requestId, recipientUid: targetUid);
           _startTransferToUserDevice(file, targetUid, targetDeviceId);
         } else if (status == 'rejected') {
           cancelListeners();
           // Clean up the request node (Fix #6)
-          _requestService.deleteRequest(requestId);
+          _requestService.deleteRequest(requestId, recipientUid: targetUid);
           Get.back();
           AppToast.info('Transfer rejected by recipient');
         }
@@ -248,6 +252,16 @@ class RemoteShareController extends GetxController {
         if (Get.isDialogOpen ?? false) Get.back();
         AppToast.info('No response from recipient');
       });
+    } on FirebaseFunctionsException catch (e) {
+      if (Get.isDialogOpen ?? false) Get.back();
+      if (e.code == 'resource-exhausted') {
+        AppToast.info(
+          'Too many requests',
+          detail: e.message ?? 'Please wait a minute and try again.',
+        );
+        return;
+      }
+      AppToast.error('Failed to send request', detail: e.message ?? e.toString());
     } catch (e) {
       if (Get.isDialogOpen ?? false) Get.back();
       AppToast.error('Failed to send request', detail: e.toString());
@@ -256,9 +270,21 @@ class RemoteShareController extends GetxController {
 
   Future<void> _startTransferToUserDevice(
       PlatformFile file, String targetUid, String targetDeviceId) async {
+    final myDeviceId = _deviceService.currentDeviceId;
+    if (myDeviceId == null) {
+      _updateTransfer(_currentTransferId ?? '', status: 'Failed: no device id');
+      return;
+    }
+
+    final sessionId = await _sessionService.createSession(
+      recipientUid: targetUid,
+      recipientDeviceId: targetDeviceId,
+      senderDeviceId: myDeviceId,
+    );
+
     // 1. Connection
     await _webRTCManager.startConnection(targetDeviceId,
-        targetUserId: targetUid);
+        targetUserId: targetUid, transferSessionId: sessionId);
 
     // 2. Track Transfer (Fix #4: store transferId explicitly)
     final transferId = DateTime.now().millisecondsSinceEpoch.toString();
@@ -673,7 +699,21 @@ class RemoteShareController extends GetxController {
     // 4. Start WebRTC Connection
     _updateTransfer(transferId, status: 'Connecting...');
 
-    await _webRTCManager.startConnection(device.id);
+    final myDeviceId = _deviceService.currentDeviceId;
+    final myUid = _authService.currentUser?.uid;
+    if (myDeviceId == null || myUid == null) {
+      _updateTransfer(transferId, status: 'Failed: not ready');
+      return;
+    }
+
+    final sessionId = await _sessionService.createSession(
+      recipientUid: myUid,
+      recipientDeviceId: device.id,
+      senderDeviceId: myDeviceId,
+    );
+
+    await _webRTCManager.startConnection(device.id,
+        targetUserId: myUid, transferSessionId: sessionId);
 
     // Wait for connection to be ESTABLISHED
     await _webRTCManager.waitUntilConnected();

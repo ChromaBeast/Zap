@@ -9,7 +9,7 @@ import 'package:unishare_app/features/home/widgets/action_buttons_section.dart';
 import 'package:unishare_app/features/home/widgets/discovery_mode_selector.dart';
 import 'package:unishare_app/features/home/widgets/discovery_mode_banner.dart';
 
-/// HomeScreen — MainScreen's GetBuilder<ThemeController> drives full rebuilds.
+/// HomeScreen — MainScreen's `GetBuilder<ThemeController>` drives full rebuilds.
 /// Uses Theme.of(context) for all colors.
 class HomeScreen extends GetView<RemoteShareController> {
   const HomeScreen({super.key});

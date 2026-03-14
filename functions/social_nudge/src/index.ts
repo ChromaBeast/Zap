@@ -1,4 +1,4 @@
-import * as functions from "firebase-functions";
+import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
 
 admin.initializeApp();
@@ -8,6 +8,55 @@ interface SocialNudgeRequest {
   /** UID of the friend to notify (all devices will receive the notification). */
   recipientUid: string;
   filename: string;
+}
+
+interface TransferSessionRequest {
+  recipientUid: string;
+  recipientDeviceId?: string;
+  senderDeviceId?: string;
+  transferId?: string;
+}
+
+interface TransferRequestCreate {
+  recipientUid: string;
+  fileName: string;
+  fileSize: number;
+  senderTransferId?: string;
+}
+
+interface TransferRequestRespond {
+  requestId: string;
+  action: "accepted" | "rejected" | "delete" | "cancelled";
+  acceptedDeviceId?: string;
+  recipientUid?: string;
+}
+
+const MAX_REQUESTS_PER_MINUTE = 3;
+const RATE_WINDOW_MS = 60 * 1000;
+const SESSION_TTL_MS = 15 * 60 * 1000;
+
+async function assertFriendsOrSelf(
+  senderId: string,
+  recipientUid: string
+): Promise<void> {
+  if (senderId === recipientUid) return;
+  const firestore = admin.firestore();
+  const friendDoc = await firestore
+    .collection("users")
+    .doc(senderId)
+    .collection("friends")
+    .doc(recipientUid)
+    .get();
+
+  if (!friendDoc.exists) {
+    functions.logger.warn(
+      `Blocked: ${senderId} is not friends with ${recipientUid}`
+    );
+    throw new functions.https.HttpsError(
+      "permission-denied",
+      "You can only send file requests to friends"
+    );
+  }
 }
 
 /**
@@ -186,3 +235,261 @@ export const SocialNudge = functions.https.onCall(
     };
   }
 );
+
+/**
+ * CreateTransferSession Cloud Function
+ *
+ * Issues a server-side transfer session used to validate signaling.
+ */
+export const CreateTransferSession = functions.https.onCall(
+  async (data: TransferSessionRequest, context) => {
+    if (!context.auth) {
+      throw new functions.https.HttpsError(
+        "unauthenticated",
+        "User must be authenticated"
+      );
+    }
+
+    const senderId = context.auth.uid;
+    const { recipientUid, recipientDeviceId, senderDeviceId, transferId } =
+      data;
+
+    if (!recipientUid) {
+      throw new functions.https.HttpsError(
+        "invalid-argument",
+        "Missing required field: recipientUid"
+      );
+    }
+
+    await assertFriendsOrSelf(senderId, recipientUid);
+
+    const db = admin.database();
+    const senderRef = db.ref(`transfer_sessions/${senderId}`);
+    const transferRef = transferId ? senderRef.child(transferId) : senderRef.push();
+    const sessionId = transferId ?? transferRef.key;
+    if (!sessionId) {
+      throw new functions.https.HttpsError(
+        "internal",
+        "Failed to create transfer session"
+      );
+    }
+
+    const now = Date.now();
+    const expiresAt = now + SESSION_TTL_MS;
+
+    await transferRef.set({
+      recipientUid,
+      recipientDeviceId: recipientDeviceId ?? null,
+      senderDeviceId: senderDeviceId ?? null,
+      createdAt: admin.database.ServerValue.TIMESTAMP,
+      expiresAt,
+      status: "pending",
+    });
+
+    return { transferId: sessionId, expiresAt };
+  }
+);
+
+/**
+ * CreateTransferRequest Cloud Function
+ *
+ * Creates a transfer request with server-side rate limiting and audit logging.
+ */
+export const CreateTransferRequest = functions.https.onCall(
+  async (data: TransferRequestCreate, context) => {
+    if (!context.auth) {
+      throw new functions.https.HttpsError(
+        "unauthenticated",
+        "User must be authenticated"
+      );
+    }
+
+    const senderId = context.auth.uid;
+    const { recipientUid, fileName, fileSize, senderTransferId } = data;
+
+    if (!recipientUid || !fileName || !fileSize) {
+      throw new functions.https.HttpsError(
+        "invalid-argument",
+        "Missing required fields: recipientUid, fileName, fileSize"
+      );
+    }
+
+    if (fileSize <= 0 || fileSize > 2 * 1024 * 1024 * 1024) {
+      throw new functions.https.HttpsError(
+        "invalid-argument",
+        "Invalid fileSize"
+      );
+    }
+
+    await assertFriendsOrSelf(senderId, recipientUid);
+
+    const db = admin.database();
+    const rateRef = db.ref(
+      `transfer_request_rate/${senderId}/${recipientUid}`
+    );
+
+    const now = Date.now();
+    const rateSnap = await rateRef.get();
+    let windowStart = rateSnap.child("windowStart").val() as number | null;
+    let count = rateSnap.child("count").val() as number | null;
+
+    if (!windowStart || now - windowStart > RATE_WINDOW_MS) {
+      windowStart = now;
+      count = 0;
+    }
+
+    if ((count ?? 0) >= MAX_REQUESTS_PER_MINUTE) {
+      throw new functions.https.HttpsError(
+        "resource-exhausted",
+        "Too many requests. Please wait and try again."
+      );
+    }
+
+    await rateRef.set({
+      windowStart,
+      count: (count ?? 0) + 1,
+      lastSentAt: now,
+    });
+
+    const senderName = context.auth.token.name || "Unknown User";
+    const requestRef = db
+      .ref(`users/${recipientUid}/transfer_requests`)
+      .push();
+
+    await requestRef.set({
+      senderId,
+      senderName,
+      fileName,
+      fileSize,
+      timestamp: admin.database.ServerValue.TIMESTAMP,
+      status: "pending",
+      senderTransferId: senderTransferId ?? null,
+    });
+
+    const requestId = requestRef.key;
+    if (!requestId) {
+      throw new functions.https.HttpsError(
+        "internal",
+        "Failed to create request"
+      );
+    }
+
+    const auditRef = db
+      .ref(`transfer_request_audit/${recipientUid}/${requestId}`)
+      .push();
+    await auditRef.set({
+      event: "created",
+      actorUid: senderId,
+      timestamp: admin.database.ServerValue.TIMESTAMP,
+    });
+
+    return { requestId };
+  }
+);
+
+/**
+ * RespondTransferRequest Cloud Function
+ *
+ * Accepts, rejects, cancels, or deletes a transfer request with audit logging.
+ */
+export const RespondTransferRequest = functions.https.onCall(
+  async (data: TransferRequestRespond, context) => {
+    if (!context.auth) {
+      throw new functions.https.HttpsError(
+        "unauthenticated",
+        "User must be authenticated"
+      );
+    }
+
+    const actorUid = context.auth.uid;
+    const { requestId, action, acceptedDeviceId, recipientUid } = data;
+    if (!requestId || !action) {
+      throw new functions.https.HttpsError(
+        "invalid-argument",
+        "Missing required fields: requestId, action"
+      );
+    }
+
+    const targetRecipient = recipientUid ?? actorUid;
+    const db = admin.database();
+    const requestRef = db.ref(
+      `users/${targetRecipient}/transfer_requests/${requestId}`
+    );
+    const requestSnap = await requestRef.get();
+    if (!requestSnap.exists()) {
+      throw new functions.https.HttpsError("not-found", "Request not found");
+    }
+
+    const senderId = requestSnap.child("senderId").val() as string | null;
+    if (!senderId) {
+      throw new functions.https.HttpsError(
+        "failed-precondition",
+        "Request missing senderId"
+      );
+    }
+
+    const isRecipient = actorUid === targetRecipient;
+    const isSender = actorUid === senderId;
+
+    if (action === "accepted" || action === "rejected") {
+      if (!isRecipient) {
+        throw new functions.https.HttpsError(
+          "permission-denied",
+          "Only the recipient can accept or reject"
+        );
+      }
+    } else if (action === "cancelled") {
+      if (!isSender) {
+        throw new functions.https.HttpsError(
+          "permission-denied",
+          "Only the sender can cancel"
+        );
+      }
+    } else if (action === "delete") {
+      if (!isRecipient && !isSender) {
+        throw new functions.https.HttpsError(
+          "permission-denied",
+          "Only sender or recipient can delete"
+        );
+      }
+    }
+
+    if (action === "accepted") {
+      if (!acceptedDeviceId) {
+        throw new functions.https.HttpsError(
+          "invalid-argument",
+          "acceptedDeviceId is required"
+        );
+      }
+      await requestRef.update({
+        status: "accepted",
+        acceptedDeviceId,
+        acceptedTimestamp: admin.database.ServerValue.TIMESTAMP,
+      });
+    } else if (action === "rejected") {
+      await requestRef.update({
+        status: "rejected",
+        rejectedTimestamp: admin.database.ServerValue.TIMESTAMP,
+      });
+    } else if (action === "cancelled") {
+      await requestRef.update({
+        status: "cancelled",
+        cancelledTimestamp: admin.database.ServerValue.TIMESTAMP,
+      });
+    } else if (action === "delete") {
+      await requestRef.remove();
+    }
+
+    const auditRef = db
+      .ref(`transfer_request_audit/${targetRecipient}/${requestId}`)
+      .push();
+    await auditRef.set({
+      event: action,
+      actorUid,
+      timestamp: admin.database.ServerValue.TIMESTAMP,
+    });
+
+    return { success: true };
+  }
+);
+

@@ -8,6 +8,8 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/core/services/webrtc_manager.dart';
 import 'package:unishare_app/core/services/auth_service.dart';
+import 'package:unishare_app/core/services/device_service.dart';
+import 'package:unishare_app/core/services/transfer_session_service.dart';
 import 'package:unishare_app/core/widgets/app_dialog.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
 
@@ -22,12 +24,18 @@ import 'package:unishare_app/core/widgets/app_toast.dart';
 class LocalShareController extends GetxController {
   final WebRTCManager _webRTCManager;
   final AuthService _authService;
+  final DeviceService _deviceService;
+  final TransferSessionService _sessionService;
 
   LocalShareController({
     WebRTCManager? webRTCManager,
     AuthService? authService,
+    DeviceService? deviceService,
+    TransferSessionService? sessionService,
   })  : _webRTCManager = webRTCManager ?? WebRTCManager.to,
-        _authService = authService ?? Get.find<AuthService>();
+        _authService = authService ?? Get.find<AuthService>(),
+        _deviceService = deviceService ?? Get.find<DeviceService>(),
+        _sessionService = sessionService ?? Get.find<TransferSessionService>();
 
   // ─── Transfer State ───────────────────────────────────────────
   // Key: transferId → transfer map.
@@ -91,7 +99,21 @@ class LocalShareController extends GetxController {
     await _nudgeSelf(device.id, file.name);
 
     try {
-      await _webRTCManager.startConnection(device.id);
+      final myUid = _authService.currentUser?.uid;
+      final myDeviceId = _deviceService.currentDeviceId;
+      if (myUid == null || myDeviceId == null) {
+        _update(transferId, status: 'Failed: not ready');
+        return;
+      }
+
+      final sessionId = await _sessionService.createSession(
+        recipientUid: myUid,
+        recipientDeviceId: device.id,
+        senderDeviceId: myDeviceId,
+      );
+
+      await _webRTCManager.startConnection(device.id,
+          targetUserId: myUid, transferSessionId: sessionId);
       _update(transferId, status: 'Connecting...');
       await _webRTCManager.waitUntilConnected();
       _update(transferId, status: 'Waiting for acceptance...');

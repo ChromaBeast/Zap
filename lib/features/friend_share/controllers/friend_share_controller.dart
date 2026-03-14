@@ -11,6 +11,7 @@ import 'package:unishare_app/core/services/webrtc_manager.dart';
 import 'package:unishare_app/core/services/transfer_request_service.dart';
 import 'package:unishare_app/core/services/transfer_progress_service.dart';
 import 'package:unishare_app/core/services/device_service.dart';
+import 'package:unishare_app/core/services/transfer_session_service.dart';
 import 'package:unishare_app/core/widgets/app_dialog.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
 
@@ -33,6 +34,7 @@ class FriendShareController extends GetxController {
   final TransferProgressService _progressService;
   final DeviceService _deviceService;
   final AuthService _authService;
+  final TransferSessionService _sessionService;
 
   FriendShareController({
     WebRTCManager? webRTCManager,
@@ -40,12 +42,14 @@ class FriendShareController extends GetxController {
     TransferProgressService? progressService,
     DeviceService? deviceService,
     AuthService? authService,
+    TransferSessionService? sessionService,
   })  : _webRTCManager = webRTCManager ?? WebRTCManager.to,
         _requestService = requestService ?? Get.find<TransferRequestService>(),
         _progressService =
             progressService ?? Get.find<TransferProgressService>(),
         _deviceService = deviceService ?? Get.find<DeviceService>(),
-        _authService = authService ?? Get.find<AuthService>();
+        _authService = authService ?? Get.find<AuthService>(),
+        _sessionService = sessionService ?? Get.find<TransferSessionService>();
 
   // ── State ──────────────────────────────────────────────────────
   // transferId → transfer map. Sender and receiver each maintain their own
@@ -141,7 +145,7 @@ class FriendShareController extends GetxController {
       if (Get.isDialogOpen ?? false) Get.back();
 
       if (acceptedDeviceId == null) {
-        _requestService.deleteRequest(requestId);
+        _requestService.deleteRequest(requestId, recipientUid: friendUid);
         await _progressService.markCancelled(transferId);
         _update(transferId, status: 'Rejected or timed out');
         _scheduleCleanup(transferId);
@@ -149,13 +153,25 @@ class FriendShareController extends GetxController {
         return;
       }
 
-      _requestService.deleteRequest(requestId);
+      _requestService.deleteRequest(requestId, recipientUid: friendUid);
 
       // 4. WebRTC connect
 
       _update(transferId, status: 'Connecting...');
+      final myDeviceId = _deviceService.currentDeviceId;
+      if (myDeviceId == null) {
+        _update(transferId, status: 'Failed: no device id');
+        return;
+      }
+
+      final sessionId = await _sessionService.createSession(
+        recipientUid: friendUid,
+        recipientDeviceId: acceptedDeviceId,
+        senderDeviceId: myDeviceId,
+      );
+
       await _webRTCManager.startConnection(acceptedDeviceId,
-          targetUserId: friendUid);
+          targetUserId: friendUid, transferSessionId: sessionId);
       await _webRTCManager.waitUntilConnected();
       _update(transferId, status: 'Sending...');
 
@@ -177,6 +193,25 @@ class FriendShareController extends GetxController {
       _update(transferId, status: 'Completed', progress: 1.0);
       _scheduleCleanup(transferId);
       _activeSenderTransferId = null;
+    } on FirebaseFunctionsException catch (e) {
+      if (e.code == 'resource-exhausted') {
+        _update(transferId, status: 'Rate limited');
+        await _progressService.markCancelled(transferId);
+        _activeSenderTransferId = null;
+        _scheduleCleanup(transferId);
+        AppToast.info(
+          'Too many requests',
+          detail: e.message ?? 'Please wait a minute and try again.',
+        );
+        return;
+      }
+      _update(transferId, status: 'Failed');
+      await _progressService.markCancelled(transferId);
+      _activeSenderTransferId = null;
+      _scheduleCleanup(transferId);
+      AppToast.error('Transfer request failed', detail: e.message ?? e.code);
+      Get.log('FriendShare: sendToFriend failed: ${e.code} ${e.message}');
+      return;
     } catch (e) {
       _update(transferId, status: 'Failed');
       await _progressService.markCancelled(transferId);
@@ -279,11 +314,24 @@ class FriendShareController extends GetxController {
 
   Future<void> _acceptRequest(Map<String, dynamic> request) async {
     final deviceId = _deviceService.currentDeviceId;
-    if (deviceId == null) return;
+    if (deviceId == null) {
+      AppToast.error('Device not ready', detail: 'Please try again in a moment.');
+      return;
+    }
 
     // Pre-authorize so WebRTC skips its own accept dialog.
     _webRTCManager.setAutoAcceptNext();
-    await _requestService.acceptRequest(request['id'], deviceId);
+    try {
+      await _requestService.acceptRequest(request['id'], deviceId);
+    } on FirebaseFunctionsException catch (e) {
+      AppToast.error('Accept failed', detail: e.message ?? e.code);
+      Get.log('FriendShare: acceptRequest failed: ${e.code} ${e.message}');
+      return;
+    } catch (e) {
+      AppToast.error('Accept failed', detail: e.toString());
+      Get.log('FriendShare: acceptRequest failed: $e');
+      return;
+    }
 
     // Create a recipient-side transfer row.
     final transferId = '${DateTime.now().millisecondsSinceEpoch}_recv';

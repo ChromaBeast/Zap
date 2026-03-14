@@ -56,33 +56,48 @@ class WebRTCSignalingService {
   }
 
 
-  Future<void> sendOffer(String targetUserId, String targetDeviceId,
-      String senderDeviceId, Map<String, dynamic> offerData) async {
+  Future<void> sendOffer(
+      String targetUserId,
+      String targetDeviceId,
+      String senderDeviceId,
+      String transferId,
+      Map<String, dynamic> offerData) async {
     // Write to recipient's inbox
     await _db.ref('signaling/$targetUserId/$targetDeviceId').push().set({
       'type': 'offer',
       'senderId': _userId,
       'senderDeviceId': senderDeviceId,
+      'transferId': transferId,
       ...offerData,
     });
   }
 
-  Future<void> sendAnswer(String targetUserId, String targetDeviceId,
-      String senderDeviceId, Map<String, dynamic> answerData) async {
+  Future<void> sendAnswer(
+      String targetUserId,
+      String targetDeviceId,
+      String senderDeviceId,
+      String transferId,
+      Map<String, dynamic> answerData) async {
     await _db.ref('signaling/$targetUserId/$targetDeviceId').push().set({
       'type': 'answer',
       'senderId': _userId,
       'senderDeviceId': senderDeviceId,
+      'transferId': transferId,
       ...answerData,
     });
   }
 
-  Future<void> sendCandidate(String targetUserId, String targetDeviceId,
-      String senderDeviceId, Map<String, dynamic> candidateData) async {
+  Future<void> sendCandidate(
+      String targetUserId,
+      String targetDeviceId,
+      String senderDeviceId,
+      String transferId,
+      Map<String, dynamic> candidateData) async {
     await _db.ref('signaling/$targetUserId/$targetDeviceId').push().set({
       'type': 'candidate',
       'senderId': _userId,
       'senderDeviceId': senderDeviceId,
+      'transferId': transferId,
       ...candidateData,
     });
   }
