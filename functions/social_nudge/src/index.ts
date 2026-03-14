@@ -19,9 +19,14 @@ interface TransferSessionRequest {
 
 interface TransferRequestCreate {
   recipientUid: string;
-  fileName: string;
-  fileSize: number;
+  fileName?: string;
+  fileSize?: number;
   senderTransferId?: string;
+  files?: Array<{
+    fileName: string;
+    fileSize: number;
+    senderTransferId?: string;
+  }>;
 }
 
 interface TransferRequestRespond {
@@ -34,6 +39,8 @@ interface TransferRequestRespond {
 const MAX_REQUESTS_PER_MINUTE = 3;
 const RATE_WINDOW_MS = 60 * 1000;
 const SESSION_TTL_MS = 15 * 60 * 1000;
+const MAX_FILES_PER_REQUEST = 50;
+const MAX_TOTAL_BYTES = 2 * 1024 * 1024 * 1024;
 
 async function assertFriendsOrSelf(
   senderId: string,
@@ -305,20 +312,60 @@ export const CreateTransferRequest = functions.https.onCall(
     }
 
     const senderId = context.auth.uid;
-    const { recipientUid, fileName, fileSize, senderTransferId } = data;
+    const { recipientUid, fileName, fileSize, senderTransferId, files } = data;
 
-    if (!recipientUid || !fileName || !fileSize) {
+    const fileList = Array.isArray(files) ? files : [];
+    const hasFiles = fileList.length > 0;
+
+    if (!recipientUid || (!hasFiles && (!fileName || !fileSize))) {
       throw new functions.https.HttpsError(
         "invalid-argument",
         "Missing required fields: recipientUid, fileName, fileSize"
       );
     }
 
-    if (fileSize <= 0 || fileSize > 2 * 1024 * 1024 * 1024) {
-      throw new functions.https.HttpsError(
-        "invalid-argument",
-        "Invalid fileSize"
-      );
+    let summaryName = fileName;
+    let summarySize = fileSize ?? 0;
+    let totalSize = summarySize;
+
+    if (hasFiles) {
+      if (fileList.length > MAX_FILES_PER_REQUEST) {
+        throw new functions.https.HttpsError(
+          "invalid-argument",
+          `Too many files. Max ${MAX_FILES_PER_REQUEST} per request.`
+        );
+      }
+      totalSize = 0;
+      for (const f of fileList) {
+        if (!f.fileName || !f.fileSize) {
+          throw new functions.https.HttpsError(
+            "invalid-argument",
+            "Invalid files payload"
+          );
+        }
+        if (f.fileSize <= 0 || f.fileSize > MAX_TOTAL_BYTES) {
+          throw new functions.https.HttpsError(
+            "invalid-argument",
+            "Invalid fileSize"
+          );
+        }
+        totalSize += f.fileSize;
+      }
+      if (totalSize <= 0 || totalSize > MAX_TOTAL_BYTES) {
+        throw new functions.https.HttpsError(
+          "invalid-argument",
+          "Invalid total file size"
+        );
+      }
+      summaryName = summaryName ?? `${fileList.length} files`;
+      summarySize = totalSize;
+    } else {
+      if (!summarySize || summarySize <= 0 || summarySize > MAX_TOTAL_BYTES) {
+        throw new functions.https.HttpsError(
+          "invalid-argument",
+          "Invalid fileSize"
+        );
+      }
     }
 
     await assertFriendsOrSelf(senderId, recipientUid);
@@ -359,8 +406,15 @@ export const CreateTransferRequest = functions.https.onCall(
     await requestRef.set({
       senderId,
       senderName,
-      fileName,
-      fileSize,
+      fileName: summaryName,
+      fileSize: summarySize,
+      ...(hasFiles
+        ? {
+            files: fileList,
+            fileCount: fileList.length,
+            totalSize,
+          }
+        : {}),
       timestamp: admin.database.ServerValue.TIMESTAMP,
       status: "pending",
       senderTransferId: senderTransferId ?? null,

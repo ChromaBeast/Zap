@@ -71,6 +71,13 @@ class LocalShareController extends GetxController {
       }
     };
 
+    _webRTCManager.onResume = (receivedBytes, totalBytes) {
+      final activeId = _activeTransferId();
+      if (activeId == null || totalBytes <= 0) return;
+      final pct = ((receivedBytes / totalBytes) * 100).clamp(0, 100);
+      _update(activeId, status: 'Resuming... ${pct.toStringAsFixed(0)}%');
+    };
+
     _webRTCManager.onIncomingFileRequest = (fileName, deviceId, size) {
       _showAcceptDialog(fileName, deviceId, size);
     };

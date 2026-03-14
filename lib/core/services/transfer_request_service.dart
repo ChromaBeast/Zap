@@ -27,6 +27,15 @@ class TransferRequestService extends GetxService {
   final _incomingRequests = <Map<String, dynamic>>[].obs;
   RxList<Map<String, dynamic>> get incomingRequests => _incomingRequests;
 
+  static const int _clientRateLimitMax = 3;
+  static const Duration _clientRateLimitWindow = Duration(minutes: 1);
+  final Map<String, List<int>> _recentRequestTimes = {};
+  final Map<String, int> _cooldownUntilMs = {};
+  String? _rateLimitOwnerUid;
+
+  int get clientRateLimitMax => _clientRateLimitMax;
+  Duration get clientRateLimitWindow => _clientRateLimitWindow;
+
   // Callback when a request is accepted by SOMEONE (could be me or another device)
   // If it's ME, I will handle it in the UI/Controller logic.
   // If it's another device, I should dismiss the UI.
@@ -35,6 +44,11 @@ class TransferRequestService extends GetxService {
   void onInit() {
     super.onInit();
     _authService.userChanges.listen((user) {
+      if (user?.uid != _rateLimitOwnerUid) {
+        _rateLimitOwnerUid = user?.uid;
+        _recentRequestTimes.clear();
+        _cooldownUntilMs.clear();
+      }
       if (user != null) {
         _listenToRequests(user.uid);
       } else {
@@ -79,16 +93,20 @@ class TransferRequestService extends GetxService {
     required String fileName,
     required int fileSize,
     String? senderTransferId,
+    List<Map<String, dynamic>>? files,
   }) async {
     final sender = _authService.currentUser;
     if (sender == null) throw Exception('Not authenticated');
 
     final callable = _functions.httpsCallable('CreateTransferRequest');
-    final result = await callable.call({
-      'recipientUid': recipientUid,
-      'fileName': fileName,
-      'fileSize': fileSize,
-      'senderTransferId': senderTransferId,
+    final result = await _callWithRetry(() {
+      return callable.call({
+        'recipientUid': recipientUid,
+        'fileName': fileName,
+        'fileSize': fileSize,
+        'senderTransferId': senderTransferId,
+        if (files != null) 'files': files,
+      });
     });
 
     final requestId = (result.data as Map?)?['requestId'] as String?;
@@ -103,10 +121,12 @@ class TransferRequestService extends GetxService {
     if (uid == null) return;
 
     final callable = _functions.httpsCallable('RespondTransferRequest');
-    await callable.call({
-      'requestId': requestId,
-      'action': 'accepted',
-      'acceptedDeviceId': myDeviceId,
+    await _callWithRetry(() {
+      return callable.call({
+        'requestId': requestId,
+        'action': 'accepted',
+        'acceptedDeviceId': myDeviceId,
+      });
     });
   }
 
@@ -115,9 +135,11 @@ class TransferRequestService extends GetxService {
     if (uid == null) return;
 
     final callable = _functions.httpsCallable('RespondTransferRequest');
-    await callable.call({
-      'requestId': requestId,
-      'action': 'rejected',
+    await _callWithRetry(() {
+      return callable.call({
+        'requestId': requestId,
+        'action': 'rejected',
+      });
     });
   }
 
@@ -132,10 +154,12 @@ class TransferRequestService extends GetxService {
     final uid = _authService.currentUser?.uid;
     if (uid == null) return;
     final callable = _functions.httpsCallable('RespondTransferRequest');
-    await callable.call({
-      'requestId': requestId,
-      'action': 'delete',
-      if (recipientUid != null) 'recipientUid': recipientUid,
+    await _callWithRetry(() {
+      return callable.call({
+        'requestId': requestId,
+        'action': 'delete',
+        if (recipientUid != null) 'recipientUid': recipientUid,
+      });
     });
   }
 
@@ -174,5 +198,85 @@ class TransferRequestService extends GetxService {
   void onClose() {
     _requestsSub?.cancel();
     super.onClose();
+  }
+
+  Future<T> _callWithRetry<T>(Future<T> Function() action) async {
+    const retryable = {
+      'unavailable',
+      'deadline-exceeded',
+      'internal',
+    };
+    var attempt = 0;
+    var delayMs = 400;
+
+    while (true) {
+      try {
+        return await action();
+      } on FirebaseFunctionsException catch (e) {
+        attempt += 1;
+        if (!retryable.contains(e.code) || attempt >= 3) rethrow;
+        await Future.delayed(Duration(milliseconds: delayMs));
+        delayMs *= 2;
+      }
+    }
+  }
+
+  Duration? rateLimitRemaining(String recipientUid) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final key = _rateLimitKey(recipientUid);
+
+    final cooldownUntil = _cooldownUntilMs[key];
+    if (cooldownUntil != null) {
+      if (cooldownUntil > now) {
+        return Duration(milliseconds: cooldownUntil - now);
+      }
+      _cooldownUntilMs.remove(key);
+    }
+
+    _pruneOldEntries(key, now);
+    final times = _recentRequestTimes[key];
+    if (times == null || times.length < _clientRateLimitMax) {
+      return null;
+    }
+
+    times.sort();
+    final earliest = times.first;
+    final remainingMs =
+        _clientRateLimitWindow.inMilliseconds - (now - earliest);
+    if (remainingMs <= 0) return null;
+    return Duration(milliseconds: remainingMs);
+  }
+
+  void recordRequestSent(String recipientUid) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final key = _rateLimitKey(recipientUid);
+    _pruneOldEntries(key, now);
+    final times = _recentRequestTimes.putIfAbsent(key, () => []);
+    times.add(now);
+    times.sort();
+    if (times.length > _clientRateLimitMax) {
+      times.removeRange(0, times.length - _clientRateLimitMax);
+    }
+  }
+
+  void markRateLimited(String recipientUid) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final key = _rateLimitKey(recipientUid);
+    _cooldownUntilMs[key] = now + _clientRateLimitWindow.inMilliseconds;
+  }
+
+  String _rateLimitKey(String recipientUid) {
+    final uid = _authService.currentUser?.uid ?? _rateLimitOwnerUid ?? 'anon';
+    return '$uid:$recipientUid';
+  }
+
+  void _pruneOldEntries(String key, int now) {
+    final times = _recentRequestTimes[key];
+    if (times == null) return;
+    times.removeWhere(
+        (timestamp) => now - timestamp > _clientRateLimitWindow.inMilliseconds);
+    if (times.isEmpty) {
+      _recentRequestTimes.remove(key);
+    }
   }
 }

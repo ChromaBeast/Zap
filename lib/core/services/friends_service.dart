@@ -47,6 +47,8 @@ class FriendsService extends GetxService {
   StreamSubscription? _friendsSub;
   final List<StreamSubscription> _requestSubs = [];
   final Map<String, StreamSubscription> _presenceSubs = {};
+  static const int _stalePresenceMs =
+      DeviceModel.staleTTLSeconds * 1000;
 
   // ── Subcollection path helpers ──────────────────────────────────────────────
 
@@ -135,16 +137,13 @@ class FriendsService extends GetxService {
       final friendUserId = friend.friendUserId;
       if (!_presenceSubs.containsKey(friendUserId)) {
         _presenceSubs[friendUserId] = _rtdb
-            .ref('users/$friendUserId/devices')
+            .ref('presence/$friendUserId')
             .onValue
             .listen((event) {
           final data = event.snapshot.value as Map?;
-          bool isOnline = false;
-          if (data != null) {
-            final devices = Map<String, dynamic>.from(data);
-            isOnline = devices.values.any((d) => d['isOnline'] == true);
-          }
-          final idx = _friends.indexWhere((f) => f.friendUserId == friendUserId);
+          final isOnline = _isPresenceOnline(data);
+          final idx =
+              _friends.indexWhere((f) => f.friendUserId == friendUserId);
           if (idx != -1) {
             _friends[idx].isOnline.value = isOnline;
           }
@@ -472,18 +471,28 @@ class FriendsService extends GetxService {
     try {
       final snapshot = await _rtdb.ref('presence/$userId').get();
       if (!snapshot.exists) return false;
-      final devices = Map<String, dynamic>.from(snapshot.value as Map);
-      final nowMs = DateTime.now().millisecondsSinceEpoch;
-      final staleCutoffMs =
-          nowMs - (DeviceModel.staleTTLSeconds * 1000);
-      return devices.values.any((d) {
-        final isOnline = d['isOnline'] == true;
-        final lastSeen = d['lastSeen'] as int? ?? 0;
-        return isOnline && lastSeen >= staleCutoffMs;
-      });
+      return _isPresenceOnline(snapshot.value as Map?);
     } catch (e) {
       Get.log('Error checking online status: $e');
       return false;
     }
+  }
+
+  bool _isPresenceOnline(Map? data) {
+    if (data == null) return false;
+    final devices = Map<String, dynamic>.from(data);
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final staleCutoffMs = nowMs - _stalePresenceMs;
+    return devices.values.any((d) {
+      final isOnline = d['isOnline'] == true;
+      final lastSeen = d['lastSeen'] as int? ?? 0;
+      return isOnline && lastSeen >= staleCutoffMs;
+    });
+  }
+
+  bool isFriendOnline(String friendUid) {
+    final friend =
+        _friends.firstWhereOrNull((f) => f.friendUserId == friendUid);
+    return friend?.isOnline.value ?? false;
   }
 }

@@ -13,6 +13,7 @@ import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/core/services/transfer_request_service.dart';
 import 'package:unishare_app/core/services/friends_service.dart';
 import 'package:unishare_app/core/services/transfer_session_service.dart';
+import 'package:unishare_app/core/services/transfer_telemetry_service.dart';
 import 'package:unishare_app/features/local_share/controllers/local_share_controller.dart';
 import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
 import 'package:unishare_app/core/widgets/app_dialog.dart';
@@ -24,6 +25,8 @@ class RemoteShareController extends GetxController {
   final TransferRequestService _requestService;
   final WebRTCManager _webRTCManager;
   final TransferSessionService _sessionService;
+  final FriendsService _friendsService;
+  final TransferTelemetryService _telemetry;
 
   RemoteShareController({
     AuthService? authService,
@@ -31,11 +34,15 @@ class RemoteShareController extends GetxController {
     TransferRequestService? requestService,
     WebRTCManager? webRTCManager,
     TransferSessionService? sessionService,
+    FriendsService? friendsService,
+    TransferTelemetryService? telemetry,
   })  : _authService = authService ?? Get.find<AuthService>(),
         _deviceService = deviceService ?? Get.find<DeviceService>(),
         _requestService = requestService ?? Get.find<TransferRequestService>(),
         _webRTCManager = webRTCManager ?? WebRTCManager.to,
-        _sessionService = sessionService ?? Get.find<TransferSessionService>();
+        _sessionService = sessionService ?? Get.find<TransferSessionService>(),
+        _friendsService = friendsService ?? Get.find<FriendsService>(),
+        _telemetry = telemetry ?? Get.find<TransferTelemetryService>();
 
   final _activeRemoteTransfers = <Map<String, dynamic>>[].obs;
   List<Map<String, dynamic>> get activeRemoteTransfers =>
@@ -63,6 +70,8 @@ class RemoteShareController extends GetxController {
   static const _nudgeDebounceSeconds = 30;
   final Map<String, DateTime> _lastNudgeTimes = {};
 
+  static const int _maxFileSizeBytes = 2 * 1024 * 1024 * 1024;
+
   @override
   void onInit() {
     super.onInit();
@@ -82,37 +91,39 @@ class RemoteShareController extends GetxController {
     });
     */
 
-    // Listen for incoming transfer requests from other users
-    ever(_requestService.incomingRequests,
-        (List<Map<String, dynamic>> requests) {
-      // Auto-dismiss if the currently active dialog's request is no longer
-      // pending — meaning another device accepted or rejected it.
-      final activeId = _activeDialogRequestId;
-      if (activeId != null) {
-        final stillPending = requests
-            .any((r) => r['id'] == activeId && r['status'] == 'pending');
-        if (!stillPending) {
-          _activeDialogRequestId = null;
-          // Close snackbars first so they don't intercept the dialog dismiss
-          Get.closeAllSnackbars();
-          if (Get.isDialogOpen ?? false) {
-            Get.back(); // Now this reliably closes the dialog
+    // FriendShareController owns incoming friend-transfer requests.
+    if (!Get.isRegistered<FriendShareController>()) {
+      ever(_requestService.incomingRequests,
+          (List<Map<String, dynamic>> requests) {
+        // Auto-dismiss if the currently active dialog's request is no longer
+        // pending — meaning another device accepted or rejected it.
+        final activeId = _activeDialogRequestId;
+        if (activeId != null) {
+          final stillPending = requests
+              .any((r) => r['id'] == activeId && r['status'] == 'pending');
+          if (!stillPending) {
+            _activeDialogRequestId = null;
+            // Close snackbars first so they don't intercept the dialog dismiss
+            Get.closeAllSnackbars();
+            if (Get.isDialogOpen ?? false) {
+              Get.back(); // Now this reliably closes the dialog
+            }
           }
         }
-      }
 
-      if (requests.isEmpty) return;
-      // Fix #7: show a dialog for each pending request we haven't seen yet
-      for (final req in requests) {
-        final id = req['id'] as String?;
-        if (id == null) continue;
-        if (req['status'] != 'pending') continue;
-        if (_shownRequestIds.contains(id)) continue;
-        _shownRequestIds.add(id);
-        _showRequestDialog(req);
-        break; // Only one dialog at a time; next will show when this closes
-      }
-    });
+        if (requests.isEmpty) return;
+        // Fix #7: show a dialog for each pending request we haven't seen yet
+        for (final req in requests) {
+          final id = req['id'] as String?;
+          if (id == null) continue;
+          if (req['status'] != 'pending') continue;
+          if (_shownRequestIds.contains(id)) continue;
+          _shownRequestIds.add(id);
+          _showRequestDialog(req);
+          break; // Only one dialog at a time; next will show when this closes
+        }
+      });
+    }
   }
 
   void _showRequestDialog(Map<String, dynamic> request) {
@@ -162,8 +173,17 @@ class RemoteShareController extends GetxController {
 
     // Pre-authorize WebRTC to skip the second accept dialog — user already agreed here.
     _webRTCManager.setAutoAcceptNext();
-
-    await _requestService.acceptRequest(request['id'], deviceId);
+    try {
+      await _requestService.acceptRequest(request['id'], deviceId);
+    } on FirebaseFunctionsException catch (e) {
+      AppToast.error('Accept failed', detail: e.message ?? e.code);
+      Get.log('RemoteShare: acceptRequest failed: ${e.code} ${e.message}');
+      return;
+    } catch (e) {
+      AppToast.error('Accept failed', detail: e.toString());
+      Get.log('RemoteShare: acceptRequest failed: $e');
+      return;
+    }
 
     // Add to active transfers list so progress UI shows immediately.
     final transferId = DateTime.now().millisecondsSinceEpoch.toString();
@@ -199,16 +219,106 @@ class RemoteShareController extends GetxController {
     }
   }
 
+  Future<bool> _preflightFriendTransfer(
+      PlatformFile file, String targetUid) async {
+    if (file.size <= 0) {
+      AppToast.error('Invalid file', detail: 'File size is not valid.');
+      return false;
+    }
+    if (file.size > _maxFileSizeBytes) {
+      AppToast.error('File too large',
+          detail: 'Max size is ${( _maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0)} GB.');
+      return false;
+    }
+
+    final supported = await _webRTCManager.verifyPeerConnectionSupport();
+    if (!supported) {
+      AppToast.error('WebRTC not supported',
+          detail: 'This device cannot establish peer connections.');
+      return false;
+    }
+
+    final friend = _friendsService.friends
+        .firstWhereOrNull((f) => f.friendUserId == targetUid);
+    if (friend == null) {
+      AppToast.error('Friend required',
+          detail: 'You can only send files to friends.');
+      return false;
+    }
+
+    if (!friend.isOnline.value) {
+      final proceed = await _confirmOfflineSend(
+        friend.friendDisplayName.isNotEmpty
+            ? friend.friendDisplayName
+            : friend.friendEmail,
+      );
+      return proceed;
+    }
+
+    return true;
+  }
+
+  Future<bool> _confirmOfflineSend(String friendLabel) async {
+    final result = await Get.dialog<bool>(
+      AppDialog(
+        titleText: 'Friend appears offline',
+        contentText:
+            '$friendLabel appears offline. Send the request anyway?',
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(result: false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Get.back(result: true),
+            child: const Text('Send Anyway'),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
+  }
+
   Future<void> initiateUserTransfer(PlatformFile file, String targetUid) async {
+    final preflightOk =
+        await _preflightFriendTransfer(file, targetUid);
+    if (!preflightOk) return;
+
+    final transferId = DateTime.now().millisecondsSinceEpoch.toString();
+    _currentTransferId = transferId;
+    _addTransfer({
+      'id': transferId,
+      'fileName': file.name,
+      'status': 'Preparing...',
+      'progress': 0.0,
+      'isDownload': false,
+    });
+    _telemetry.start(transferId, type: 'remote_friend_send', context: {
+      'targetUid': targetUid,
+      'fileName': file.name,
+      'fileSize': file.size,
+    });
+
+    final rateWait = _requestService.rateLimitRemaining(targetUid);
+    if (rateWait != null) {
+      _applyRateLimitToTransfer(transferId, targetUid,
+          retryAfter: rateWait, serverTriggered: false);
+      return;
+    }
+
     try {
       // Send push notification to all of the friend's devices immediately
+      _updateTransfer(transferId, status: 'Notifying friend...');
       await _sendFriendNudge(targetUid, file.name);
 
+      _updateTransfer(transferId, status: 'Creating request...');
       final requestId = await _requestService.sendRequest(
         recipientUid: targetUid,
         fileName: file.name,
         fileSize: file.size,
       );
+      _requestService.recordRequestSent(targetUid);
+      _telemetry.event(transferId, 'request_sent', data: {'requestId': requestId});
 
       Get.dialog(
         const Center(child: CircularProgressIndicator()),
@@ -236,13 +346,17 @@ class RemoteShareController extends GetxController {
           Get.back(); // Close loading
           // Clean up the request node (Fix #6)
           _requestService.deleteRequest(requestId, recipientUid: targetUid);
-          _startTransferToUserDevice(file, targetUid, targetDeviceId);
+          _startTransferToUserDevice(file, targetUid, targetDeviceId,
+              transferId: transferId);
         } else if (status == 'rejected') {
           cancelListeners();
           // Clean up the request node (Fix #6)
           _requestService.deleteRequest(requestId, recipientUid: targetUid);
           Get.back();
+          _updateTransfer(transferId, status: 'Rejected');
+          _scheduleTransferCleanup(transferId);
           AppToast.info('Transfer rejected by recipient');
+          _telemetry.end(transferId, 'rejected');
         }
       });
 
@@ -250,29 +364,41 @@ class RemoteShareController extends GetxController {
       fallbackTimer = Timer(const Duration(seconds: 60), () {
         streamSub?.cancel();
         if (Get.isDialogOpen ?? false) Get.back();
+        _updateTransfer(transferId, status: 'No response');
+        _scheduleTransferCleanup(transferId);
         AppToast.info('No response from recipient');
+        _telemetry.end(transferId, 'timeout');
       });
     } on FirebaseFunctionsException catch (e) {
       if (Get.isDialogOpen ?? false) Get.back();
       if (e.code == 'resource-exhausted') {
-        AppToast.info(
-          'Too many requests',
-          detail: e.message ?? 'Please wait a minute and try again.',
-        );
+        _applyRateLimitToTransfer(transferId, targetUid, serverTriggered: true);
         return;
       }
+      _updateTransfer(transferId, status: 'Failed');
+      _scheduleTransferCleanup(transferId);
       AppToast.error('Failed to send request', detail: e.message ?? e.toString());
+      _telemetry.end(transferId, 'failed',
+          data: {'code': e.code, 'message': e.message});
     } catch (e) {
       if (Get.isDialogOpen ?? false) Get.back();
+      _updateTransfer(transferId, status: 'Failed');
+      _scheduleTransferCleanup(transferId);
       AppToast.error('Failed to send request', detail: e.toString());
+      _telemetry.end(transferId, 'failed', data: {'error': e.toString()});
     }
   }
 
   Future<void> _startTransferToUserDevice(
-      PlatformFile file, String targetUid, String targetDeviceId) async {
+      PlatformFile file, String targetUid, String targetDeviceId,
+      {String? transferId}) async {
     final myDeviceId = _deviceService.currentDeviceId;
     if (myDeviceId == null) {
-      _updateTransfer(_currentTransferId ?? '', status: 'Failed: no device id');
+      _updateTransfer(transferId ?? _currentTransferId ?? '',
+          status: 'Failed: no device id');
+      if (transferId != null) {
+        _telemetry.end(transferId, 'no-device-id');
+      }
       return;
     }
 
@@ -287,26 +413,34 @@ class RemoteShareController extends GetxController {
         targetUserId: targetUid, transferSessionId: sessionId);
 
     // 2. Track Transfer (Fix #4: store transferId explicitly)
-    final transferId = DateTime.now().millisecondsSinceEpoch.toString();
-    _currentTransferId = transferId;
-    final transfer = {
-      'id': transferId,
-      'fileName': file.name,
-      'status': 'Connecting...',
-      'progress': 0.0,
-      'isDownload': false,
-    };
-    _addTransfer(transfer);
+    final effectiveTransferId =
+        transferId ?? DateTime.now().millisecondsSinceEpoch.toString();
+    _currentTransferId = effectiveTransferId;
+    final existingIdx = _activeRemoteTransfers
+        .indexWhere((t) => t['id'] == effectiveTransferId);
+    if (existingIdx == -1) {
+      final transfer = {
+        'id': effectiveTransferId,
+        'fileName': file.name,
+        'status': 'Connecting...',
+        'progress': 0.0,
+        'isDownload': false,
+      };
+      _addTransfer(transfer);
+    } else {
+      _updateTransfer(effectiveTransferId, status: 'Connecting...');
+    }
 
     // 3. Wait for WebRTC
     try {
       await _webRTCManager.waitUntilConnected();
 
-      _updateTransfer(transferId, status: 'Sending...');
+      _updateTransfer(effectiveTransferId, status: 'Sending...');
+      _telemetry.event(effectiveTransferId, 'webrtc_connected');
 
       // 4. Send Data
       await _webRTCManager.sendData(
-        transferId: transferId,
+        transferId: effectiveTransferId,
         name: file.name,
         size: file.size,
         createStream: (offset) {
@@ -317,9 +451,11 @@ class RemoteShareController extends GetxController {
           }
         },
       );
+      _telemetry.end(effectiveTransferId, 'completed');
     } catch (e) {
-      _updateTransfer(transferId, status: 'Failed: $e');
+      _updateTransfer(effectiveTransferId, status: 'Failed: $e');
       Get.log('User transfer failed: $e');
+      _telemetry.end(effectiveTransferId, 'failed', data: {'error': e.toString()});
     }
   }
 
@@ -339,6 +475,17 @@ class RemoteShareController extends GetxController {
         _scheduleTransferCleanup(id);
         _currentTransferId = null;
       }
+    };
+
+    _webRTCManager.onResume = (receivedBytes, totalBytes) {
+      final id = _currentTransferId;
+      if (id == null || totalBytes <= 0) return;
+      final pct = ((receivedBytes / totalBytes) * 100).clamp(0, 100);
+      _updateTransfer(id, status: 'Resuming... ${pct.toStringAsFixed(0)}%');
+      _telemetry.event(id, 'resume', data: {
+        'receivedBytes': receivedBytes,
+        'totalBytes': totalBytes,
+      });
     };
 
     _webRTCManager.onFileReceived = (path) {
@@ -601,10 +748,14 @@ class RemoteShareController extends GetxController {
   Future<void> sendSelectedFilesToFriend(
       String targetUid, String friendName) async {
     final friendCtrl = Get.find<FriendShareController>();
-    for (final file in selectedFiles) {
-      // Run each transfer independently (don't await — they run concurrently).
-      unawaited(friendCtrl.sendToFriend(file, targetUid));
-    }
+    final files = List<PlatformFile>.from(selectedFiles);
+    if (files.isEmpty) return;
+    // Queue to keep the flow predictable and avoid overlapping dialogs.
+    unawaited(friendCtrl.queueSendBatch(
+      files,
+      targetUid,
+      friendName: friendName,
+    ));
     selectedFiles.clear();
   }
 
@@ -733,6 +884,43 @@ class RemoteShareController extends GetxController {
         }
       },
     );
+  }
+
+  void _applyRateLimitToTransfer(String transferId, String targetUid,
+      {Duration? retryAfter, required bool serverTriggered}) {
+    if (serverTriggered) {
+      _requestService.markRateLimited(targetUid);
+    }
+
+    final wait =
+        retryAfter ?? _requestService.rateLimitRemaining(targetUid);
+    final waitLabel = wait != null ? _formatRateLimitWait(wait) : 'a moment';
+    final status =
+        wait != null ? 'Rate limited (retry in $waitLabel)' : 'Rate limited';
+
+    _updateTransfer(transferId, status: status);
+    _scheduleTransferCleanup(transferId);
+    _telemetry.end(transferId, 'rate-limited', data: {
+      'retryAfterSeconds': wait?.inSeconds,
+      'source': serverTriggered ? 'server' : 'client',
+    });
+
+    final windowMinutes = _requestService.clientRateLimitWindow.inMinutes;
+    final windowLabel = windowMinutes <= 1 ? 'minute' : '$windowMinutes minutes';
+    AppToast.info(
+      'Rate limit reached',
+      detail:
+          'You can send up to ${_requestService.clientRateLimitMax} request(s) '
+          'per $windowLabel to the same recipient. Try again in $waitLabel.',
+    );
+  }
+
+  String _formatRateLimitWait(Duration wait) {
+    final seconds = wait.inSeconds;
+    if (seconds <= 0) return 'a moment';
+    if (seconds < 60) return '${seconds}s';
+    final minutes = (seconds / 60).ceil();
+    return '${minutes}m';
   }
 
   /// Look up a transfer by ID and update its fields.

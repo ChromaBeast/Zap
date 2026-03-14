@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -7,7 +8,7 @@ import 'package:unishare_app/core/widgets/app_dialog.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
 import 'package:unishare_app/features/friends/models/friend_model.dart';
 import 'package:unishare_app/features/friends/models/friend_request_model.dart';
-import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
+import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
 
 class FriendsController extends GetxController {
   final FriendsService _friendsService = Get.find<FriendsService>();
@@ -120,22 +121,21 @@ class FriendsController extends GetxController {
   /// Pick files and send to a friend via WebRTC.
   /// Warns if friend appears offline (presence may be stale) but still attempts.
   Future<void> sendFileToFriend(Friend friend) async {
-    if (!friend.isOnline.value) {
-      AppToast.info(
-        '${friend.friendDisplayName} appears offline. Sending request anyway.',
-      );
-    }
-
     final result = await FilePicker.platform.pickFiles(
       allowMultiple: true,
       withReadStream: kIsWeb, // Required on web — bytes/path are null otherwise
     );
     if (result == null || result.files.isEmpty) return;
 
-    final remoteShare = Get.find<RemoteShareController>();
-    for (final file in result.files) {
-      await remoteShare.initiateUserTransfer(file, friend.friendUserId);
-    }
+    final friendShare = Get.find<FriendShareController>();
+    final label = friend.friendDisplayName.isNotEmpty
+        ? friend.friendDisplayName
+        : friend.friendEmail;
+    unawaited(friendShare.queueSendBatch(
+      result.files,
+      friend.friendUserId,
+      friendName: label,
+    ));
   }
 
   @override
