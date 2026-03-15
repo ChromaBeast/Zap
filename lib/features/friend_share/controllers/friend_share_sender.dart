@@ -429,10 +429,10 @@ extension FriendShareSender on FriendShareController {
       AppToast.error('Invalid file', detail: 'File size is not valid.');
       return false;
     }
-    if (file.size > _maxFileSizeBytes) {
+    if (file.size > FriendShareController._maxFileSizeBytes) {
       AppToast.error('File too large',
           detail:
-              'Max size is ${(_maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0)} GB.');
+              'Max size is ${(FriendShareController._maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0)} GB.');
       return false;
     }
 
@@ -473,17 +473,17 @@ extension FriendShareSender on FriendShareController {
         AppToast.error('Invalid file', detail: 'File size is not valid.');
         return false;
       }
-      if (file.size > _maxFileSizeBytes) {
+      if (file.size > FriendShareController._maxFileSizeBytes) {
         AppToast.error('File too large',
             detail:
-                'Max size is ${(_maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0)} GB.');
+                'Max size is ${(FriendShareController._maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0)} GB.');
         return false;
       }
       totalSize += file.size;
-      if (totalSize > _maxFileSizeBytes) {
+      if (totalSize > FriendShareController._maxFileSizeBytes) {
         AppToast.error('Batch too large',
             detail:
-                'Total size exceeds ${(_maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0)} GB.');
+                'Total size exceeds ${(FriendShareController._maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0)} GB.');
         return false;
       }
     }
@@ -579,7 +579,7 @@ extension FriendShareSender on FriendShareController {
     final lastNudge = _lastNudgeTimes[friendUid];
     if (lastNudge != null &&
         DateTime.now().difference(lastNudge).inSeconds <
-            _nudgeDebounceSeconds) {
+            FriendShareController._nudgeDebounceSeconds) {
       return;
     }
     try {
