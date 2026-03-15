@@ -41,7 +41,7 @@ extension FriendShareReceiver on FriendShareController {
         final lastAccepted = _autoAcceptSenders[senderUid];
         if (lastAccepted != null &&
             DateTime.now().difference(lastAccepted).inSeconds <=
-                _autoAcceptWindowSeconds) {
+                FriendShareController._autoAcceptWindowSeconds) {
           _handledRequestIds.add(id);
           _activeDialogRequestId = id;
           _acceptRequest(req);

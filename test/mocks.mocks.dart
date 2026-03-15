@@ -1528,9 +1528,10 @@ class MockTransferRequestService extends _i1.Mock
 
   @override
   _i6.Future<String> sendRequest({
-    required String? recipientUid,
-    required String? fileName,
-    required int? fileSize,
+    required String recipientUid,
+    required String fileName,
+    required int fileSize,
+    List<Map<String, dynamic>>? files,
     String? senderTransferId,
   }) =>
       (super.noSuchMethod(
@@ -1541,6 +1542,7 @@ class MockTransferRequestService extends _i1.Mock
             #recipientUid: recipientUid,
             #fileName: fileName,
             #fileSize: fileSize,
+            #files: files,
             #senderTransferId: senderTransferId,
           },
         ),
@@ -1553,6 +1555,7 @@ class MockTransferRequestService extends _i1.Mock
               #recipientUid: recipientUid,
               #fileName: fileName,
               #fileSize: fileSize,
+              #files: files,
               #senderTransferId: senderTransferId,
             },
           ),
