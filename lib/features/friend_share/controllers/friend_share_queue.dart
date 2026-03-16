@@ -1,0 +1,143 @@
+part of 'friend_share_controller.dart';
+
+extension FriendShareQueue on FriendShareController {
+  Future<void> queueSendToFriend(PlatformFile file, String friendUid,
+      {String? friendName}) async {
+    return queueSendBatch([file], friendUid, friendName: friendName);
+  }
+
+  Future<void> queueSendBatch(List<PlatformFile> files, String friendUid,
+      {String? friendName}) async {
+    if (files.isEmpty) return;
+
+    final rateWait = _requestService.rateLimitRemaining(friendUid);
+    if (rateWait != null) {
+      final descriptors = _buildDescriptors(files);
+      for (final desc in descriptors) {
+        if (!_transfers.containsKey(desc.transferId)) {
+          _addTransfer(desc.transferId, desc.file.name, isDownload: false);
+        }
+      }
+      _applyRateLimitToTransfers(
+        descriptors.map((d) => d.transferId),
+        friendUid,
+        retryAfter: rateWait,
+        serverTriggered: false,
+      );
+      return;
+    }
+
+    final descriptors = _buildDescriptors(files);
+    final completer = Completer<void>();
+    _sendQueue.add(_QueuedFriendTransfer(
+      descriptors: descriptors,
+      friendUid: friendUid,
+      friendName: friendName,
+      completer: completer,
+    ));
+
+    _markQueuedTransfers(descriptors);
+    _refreshQueuePositions();
+
+    if (_sendQueue.length > 1) {
+      AppToast.info('Queued ${_sendQueue.length} transfer(s)');
+    }
+
+    if (!_isProcessingQueue) {
+      unawaited(_processSendQueue());
+    }
+
+    return completer.future;
+  }
+
+  Future<void> _processSendQueue() async {
+    _isProcessingQueue = true;
+    while (_sendQueue.isNotEmpty) {
+      final job = _sendQueue.removeAt(0);
+      try {
+        final descriptors = job.descriptors;
+        if (descriptors.isEmpty) {
+          job.completer.complete();
+          _refreshQueuePositions();
+          continue;
+        }
+
+        for (final desc in descriptors) {
+          _setAction(desc.transferId);
+          _update(desc.transferId, detail: '');
+        }
+
+        if (descriptors.length == 1) {
+          final desc = descriptors.first;
+          await sendToFriend(desc.file, job.friendUid,
+              friendName: job.friendName, transferId: desc.transferId);
+        } else {
+          await sendBatchToFriend(
+            descriptors.map((d) => d.file).toList(),
+            job.friendUid,
+            friendName: job.friendName,
+            transferIds: descriptors.map((d) => d.transferId).toList(),
+          );
+        }
+      } catch (e) {
+        Get.log('FriendShare: queue item failed: $e');
+      }
+      job.completer.complete();
+      _refreshQueuePositions();
+    }
+    _isProcessingQueue = false;
+  }
+
+  void _markQueuedTransfers(List<_BatchFileDescriptor> descriptors) {
+    for (final desc in descriptors) {
+      if (!_transfers.containsKey(desc.transferId)) {
+        _addTransfer(desc.transferId, desc.file.name, isDownload: false);
+      }
+      _update(desc.transferId, status: 'Queued');
+      _setAction(desc.transferId,
+          label: 'Cancel', action: () => _cancelQueuedTransfer(desc.transferId));
+    }
+  }
+
+  void _cancelQueuedTransfer(String transferId) {
+    for (final job in _sendQueue) {
+      final idx =
+          job.descriptors.indexWhere((d) => d.transferId == transferId);
+      if (idx == -1) continue;
+      final desc = job.descriptors.removeAt(idx);
+      _setAction(desc.transferId);
+      _update(desc.transferId, status: 'Cancelled', detail: 'Removed from queue');
+      _scheduleCleanup(desc.transferId);
+      _telemetry.end(desc.transferId, 'cancelled',
+          data: {'reason': 'queue_cancelled'});
+
+      if (job.descriptors.isEmpty) {
+        _sendQueue.remove(job);
+        job.completer.complete();
+      }
+      _refreshQueuePositions();
+      return;
+    }
+  }
+
+  void _refreshQueuePositions() {
+    var position = 1;
+    for (final job in _sendQueue) {
+      for (final desc in job.descriptors) {
+        _update(desc.transferId, detail: 'Queue position $position');
+        position += 1;
+      }
+    }
+  }
+
+  List<_BatchFileDescriptor> _buildDescriptors(List<PlatformFile> files) {
+    final descriptors = <_BatchFileDescriptor>[];
+    for (var i = 0; i < files.length; i += 1) {
+      descriptors.add(_BatchFileDescriptor(
+        file: files[i],
+        transferId: _newTransferId(i),
+      ));
+    }
+    return descriptors;
+  }
+}

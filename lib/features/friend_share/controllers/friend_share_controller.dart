@@ -19,8 +19,13 @@ import 'package:unishare_app/core/widgets/app_toast.dart';
 import 'package:unishare_app/core/widgets/transfer_accept_dialog.dart';
 
 part 'friend_share_controller_impl.dart';
-part 'friend_share_sender.dart';
-part 'friend_share_receiver.dart';
+part 'friend_share_sender_single.dart';
+part 'friend_share_sender_batch.dart';
+part 'friend_share_sender_logic.dart';
+part 'friend_share_queue.dart';
+part 'friend_share_preflight.dart';
+part 'friend_share_receiver_handler.dart';
+part 'friend_share_receiver_logic.dart';
 part 'friend_share_webrtc.dart';
 part 'friend_share_helpers.dart';
 part 'friend_share_models.dart';
