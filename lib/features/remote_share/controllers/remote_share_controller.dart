@@ -24,7 +24,10 @@ part 'remote_share_transfer_mixin.dart';
 part 'remote_share_nudge_mixin.dart';
 part 'remote_share_webrtc_mixin.dart';
 part 'remote_share_request_mixin.dart';
-part 'remote_share_send_mixin.dart';
+part 'remote_share_preflight_mixin.dart';
+part 'remote_share_friend_send_mixin.dart';
+part 'remote_share_device_send_mixin.dart';
+part 'remote_share_picker_mixin.dart';
 part 'remote_share_dialogs_mixin.dart';
 
 // Top-level library constants — accessible in all part files.
@@ -89,7 +92,10 @@ class RemoteShareController extends GetxController
         _RemoteShareNudgeMixin,
         _RemoteShareWebRTCMixin,
         _RemoteShareRequestMixin,
-        _RemoteShareSendMixin,
+        _RemoteSharePreflightMixin,
+        _RemoteShareFriendSendMixin,
+        _RemoteShareDeviceSendMixin,
+        _RemoteSharePickerMixin,
         _RemoteShareDialogsMixin {
   // ── Stored service instances (constructor-injected) ───────────────────────
   final AuthService _authServiceImpl;

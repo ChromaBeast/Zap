@@ -27,12 +27,6 @@ extension FriendShareHelpers on FriendShareController {
     _transfers.refresh();
   }
 
-  void _updateBatchStatus(List<_BatchFileDescriptor> descriptors, String status) {
-    for (final desc in descriptors) {
-      _update(desc.transferId, status: status);
-    }
-  }
-
   void _scheduleCleanup(String id) {
     Future.delayed(const Duration(seconds: 30), () => _transfers.remove(id));
   }
