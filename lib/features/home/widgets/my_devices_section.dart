@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 
 import 'package:unishare_app/core/widgets/app_loading.dart';
 import 'package:unishare_app/core/widgets/section_header.dart';
-import 'package:unishare_app/core/services/device_service.dart';
+import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
 import 'package:unishare_app/features/home/widgets/remote_device_item.dart';
 
@@ -87,3 +87,4 @@ class MyDevicesSection extends StatelessWidget {
     );
   }
 }
+

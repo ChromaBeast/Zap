@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:unishare_app/core/services/friends_service.dart';
+import 'package:unishare_app/core/services/friends/friends_service.dart';
 import 'package:unishare_app/features/friends/controllers/friends_controller.dart';
 
 class FriendsBinding extends Bindings {
@@ -9,3 +9,4 @@ class FriendsBinding extends Bindings {
     Get.lazyPut<FriendsController>(() => FriendsController(), fenix: true);
   }
 }
+

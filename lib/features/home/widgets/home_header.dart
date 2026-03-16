@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/services/auth_service.dart';
+import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
 
 class HomeHeader extends StatelessWidget {
@@ -102,3 +102,4 @@ class _ProfileAvatar extends StatelessWidget {
     );
   }
 }
+

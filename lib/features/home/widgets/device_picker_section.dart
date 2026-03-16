@@ -4,8 +4,8 @@ import 'package:get/get.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:unishare_app/core/widgets/app_loading.dart';
 import 'package:unishare_app/core/widgets/section_header.dart';
-import 'package:unishare_app/core/services/device_service.dart';
-import 'package:unishare_app/core/services/discovery_service.dart';
+import 'package:unishare_app/core/services/device/device_service.dart';
+import 'package:unishare_app/core/services/discovery/discovery_service.dart';
 import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/features/local_share/controllers/local_share_controller.dart';
 import 'package:unishare_app/features/home/widgets/remote_device_item.dart';
@@ -108,3 +108,4 @@ class DevicePickerSection extends StatelessWidget {
     }
   }
 }
+

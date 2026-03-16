@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:unishare_app/core/services/history_service.dart';
+import 'package:unishare_app/core/services/history/history_service.dart';
 import 'package:unishare_app/core/database/database.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
 
@@ -46,3 +46,4 @@ class HistoryController extends GetxController {
     loadHistory();
   }
 }
+

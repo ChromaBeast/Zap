@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:unishare_app/core/services/discovery_service.dart';
+import 'package:unishare_app/core/services/discovery/discovery_service.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/widgets/app_card.dart';
 
@@ -84,3 +84,4 @@ class NearbyPeerItem extends StatelessWidget {
     );
   }
 }
+

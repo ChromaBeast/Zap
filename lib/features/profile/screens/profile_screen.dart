@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
-import 'package:unishare_app/core/services/auth_service.dart';
+import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
 import 'package:unishare_app/features/profile/controllers/profile_controller.dart';
 import 'package:unishare_app/features/profile/widgets/edit_name_dialog.dart';
@@ -13,7 +13,7 @@ import 'package:unishare_app/features/profile/widgets/theme_toggle_tile.dart';
 import 'package:unishare_app/features/profile/widgets/profile_header.dart';
 import 'package:unishare_app/features/profile/widgets/storage_card.dart';
 import 'package:unishare_app/features/profile/widgets/settings_tile.dart';
-import 'package:unishare_app/core/services/shorebird_service.dart';
+import 'package:unishare_app/core/services/shorebird/shorebird_service.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -150,3 +150,4 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 }
+

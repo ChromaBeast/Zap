@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/services/discovery_service.dart';
+import 'package:unishare_app/core/services/discovery/discovery_service.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 
 /// Segmented toggle in the home screen header area.
@@ -95,3 +95,4 @@ class _Chip extends StatelessWidget {
     );
   }
 }
+
