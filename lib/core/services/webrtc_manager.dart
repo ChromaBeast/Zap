@@ -181,28 +181,79 @@ class WebRTCManager extends GetxService {
   // Buffering for race conditions
   final List<RTCIceCandidate> _queuedCandidates = [];
 
-  void Function(String transferId, double progress)? onProgress;
-  void Function(String path)? onFileReceived;
-  void Function(String transferId, int receivedBytes, int totalBytes)? onResume;
-  void Function(String transferId, int offset, int totalBytes)? onSenderResume;
-
-  void Function(String fileName, String deviceId, int size, String transferId)?
-      _onIncomingFileRequest;
+  final List<void Function(String transferId, double progress)>
+      _progressListeners = [];
+  final List<void Function(String transferId, int receivedBytes, int totalBytes)>
+      _resumeListeners = [];
+  final List<void Function(String transferId, int offset, int totalBytes)>
+      _senderResumeListeners = [];
+  final List<void Function(String path)> _fileReceivedListeners = [];
+  final List<bool Function(String fileName, String deviceId, int size,
+      String transferId, String? remoteUserId)> _incomingRequestHandlers = [];
 
   Map<String, dynamic>? _bufferedIncomingRequest;
   String? _incomingTransferId;
 
-  set onIncomingFileRequest(
-      void Function(String, String, int, String)? value) {
-    _onIncomingFileRequest = value;
-    if (value != null && _bufferedIncomingRequest != null) {
-      Get.log('WebRTC: Flushing buffered incoming request');
-      value(
-        _bufferedIncomingRequest!['fileName'],
-        _bufferedIncomingRequest!['deviceId'],
-        _bufferedIncomingRequest!['size'],
-        _bufferedIncomingRequest!['transferId'],
-      );
+  void addProgressListener(
+          void Function(String transferId, double progress) listener) =>
+      _progressListeners.add(listener);
+  void removeProgressListener(
+          void Function(String transferId, double progress) listener) =>
+      _progressListeners.remove(listener);
+
+  void addResumeListener(void Function(
+          String transferId, int receivedBytes, int totalBytes) listener) =>
+      _resumeListeners.add(listener);
+  void removeResumeListener(void Function(
+          String transferId, int receivedBytes, int totalBytes) listener) =>
+      _resumeListeners.remove(listener);
+
+  void addSenderResumeListener(
+          void Function(String transferId, int offset, int totalBytes)
+              listener) =>
+      _senderResumeListeners.add(listener);
+  void removeSenderResumeListener(
+          void Function(String transferId, int offset, int totalBytes)
+              listener) =>
+      _senderResumeListeners.remove(listener);
+
+  void addFileReceivedListener(void Function(String path) listener) =>
+      _fileReceivedListeners.add(listener);
+  void removeFileReceivedListener(void Function(String path) listener) =>
+      _fileReceivedListeners.remove(listener);
+
+  void addIncomingFileRequestHandler(
+      bool Function(String fileName, String deviceId, int size,
+              String transferId, String? remoteUserId)
+          handler) {
+    _incomingRequestHandlers.add(handler);
+    _tryFlushBufferedRequest();
+  }
+  void removeIncomingFileRequestHandler(
+          bool Function(String fileName, String deviceId, int size,
+                  String transferId, String? remoteUserId)
+              handler) =>
+      _incomingRequestHandlers.remove(handler);
+
+  bool _dispatchIncomingRequest(Map<String, dynamic> request) {
+    for (final handler in List.of(_incomingRequestHandlers)) {
+      if (handler(
+        request['fileName'],
+        request['deviceId'],
+        request['size'],
+        request['transferId'],
+        request['remoteUserId'],
+      )) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  void _tryFlushBufferedRequest() {
+    if (_bufferedIncomingRequest == null) return;
+    Get.log('WebRTC: Flushing buffered incoming request');
+    if (_dispatchIncomingRequest(_bufferedIncomingRequest!)) {
       _bufferedIncomingRequest = null;
     }
   }
@@ -233,7 +284,7 @@ class WebRTCManager extends GetxService {
   RTCDataChannelState? get dataChannelState => _dataChannel?.state;
 
   /// Fix #8: use polling instead of overwriting onDataChannelState callback.
-  Future<void> waitUntilConnected({int timeoutSeconds = 15}) async {
+  Future<void> waitUntilConnected({int timeoutSeconds = 30}) async {
     if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) return;
 
     final completer = Completer<void>();
@@ -606,7 +657,9 @@ class WebRTCManager extends GetxService {
     _transferAcceptanceCompleter = null;
 
     if (offset > 0 && transferId != null) {
-      onSenderResume?.call(transferId, offset, size);
+      for (final listener in List.of(_senderResumeListeners)) {
+        listener(transferId, offset, size);
+      }
     }
 
     Get.log('Transfer accepted (resuming from $offset), starting stream...');
@@ -656,12 +709,14 @@ class WebRTCManager extends GetxService {
         sent += subChunk.length;
 
         // Use double check to avoid division by zero
-          if (size > 0) {
-            final progressId = transferId ?? _activeTransferSessionId;
-            if (progressId != null) {
-              onProgress?.call(progressId, sent / size);
+        if (size > 0) {
+          final progressId = transferId ?? _activeTransferSessionId;
+          if (progressId != null) {
+            for (final listener in List.of(_progressListeners)) {
+              listener(progressId, sent / size);
             }
           }
+        }
       }
     }
 
@@ -795,7 +850,9 @@ class WebRTCManager extends GetxService {
     if (_receivedBytes > 0 &&
         _expectedSize > 0 &&
         _incomingTransferId != null) {
-      onResume?.call(_incomingTransferId!, _receivedBytes, _expectedSize);
+      for (final listener in List.of(_resumeListeners)) {
+        listener(_incomingTransferId!, _receivedBytes, _expectedSize);
+      }
       Get.log(
           'WebRTC: Resuming transfer at $_receivedBytes / $_expectedSize bytes');
     }
@@ -825,20 +882,18 @@ class WebRTCManager extends GetxService {
     }
 
     // Otherwise (Push/Upload), ask for permission
-    if (_onIncomingFileRequest != null && _incomingTransferId != null) {
-      _onIncomingFileRequest!(
-          _incomingFileName!,
-          _remoteDeviceId ?? 'Unknown',
-          _expectedSize,
-          _incomingTransferId!);
-    } else {
-      Get.log('WebRTC: No listener for incoming request, buffering...');
-      _bufferedIncomingRequest = {
+    if (_incomingTransferId != null) {
+      final request = {
         'fileName': _incomingFileName,
         'deviceId': _remoteDeviceId ?? 'Unknown',
         'size': _expectedSize,
         'transferId': _incomingTransferId,
+        'remoteUserId': _remoteUserId,
       };
+      if (!_dispatchIncomingRequest(request)) {
+        Get.log('WebRTC: No listener for incoming request, buffering...');
+        _bufferedIncomingRequest = request;
+      }
     }
   }
 
@@ -891,7 +946,9 @@ class WebRTCManager extends GetxService {
 
     _receivedBytes += chunk.length;
     if (_expectedSize > 0 && _incomingTransferId != null) {
-      onProgress?.call(_incomingTransferId!, _receivedBytes / _expectedSize);
+      for (final listener in List.of(_progressListeners)) {
+        listener(_incomingTransferId!, _receivedBytes / _expectedSize);
+      }
     }
   }
 
@@ -905,7 +962,9 @@ class WebRTCManager extends GetxService {
           : _webReceivedChunks;
       WebFileSaver.saveFile(finalData, _incomingFileName ?? 'file');
       _webReceivedChunks.clear();
-      onFileReceived?.call('Browser Downloads');
+      for (final listener in List.of(_fileReceivedListeners)) {
+        listener('Browser Downloads');
+      }
       savedPath = 'Browser Downloads';
     } else {
       final sink = _fileSink as IOSink?;
@@ -953,20 +1012,26 @@ class WebRTCManager extends GetxService {
 
           await File(finalPath).writeAsBytes(decompressedBytes);
           await compressedFile.delete(); // Clean up temp file
-          onFileReceived?.call(finalPath);
+          for (final listener in List.of(_fileReceivedListeners)) {
+            listener(finalPath);
+          }
           savedPath = finalPath;
         } else {
           // Move the file
           final tempFile = File(tempPath);
           await tempFile.copy(finalPath);
           await tempFile.delete(); // cleanup temp
-          onFileReceived?.call(finalPath);
+          for (final listener in List.of(_fileReceivedListeners)) {
+            listener(finalPath);
+          }
           savedPath = finalPath;
         }
       } catch (e) {
         Get.log('Error moving file to downloads: $e');
         // Fallback: keep it in app docs if move failed
-        onFileReceived?.call(tempPath);
+        for (final listener in List.of(_fileReceivedListeners)) {
+          listener(tempPath);
+        }
         savedPath = tempPath;
       }
     }

@@ -2,7 +2,7 @@ part of 'friend_share_controller.dart';
 
 extension FriendShareWebRtc on FriendShareController {
   void _bindWebRTCCallbacks() {
-    _webRTCManager.onProgress = (transferId, progress) {
+    _progressListener = (transferId, progress) {
       final t = _transfers[transferId];
       if (t == null) return;
       _update(transferId, progress: progress);
@@ -11,8 +11,9 @@ extension FriendShareWebRtc on FriendShareController {
         _progressService.updateProgress(transferId, progress);
       }
     };
+    _webRTCManager.addProgressListener(_progressListener!);
 
-    _webRTCManager.onResume = (transferId, receivedBytes, totalBytes) {
+    _resumeListener = (transferId, receivedBytes, totalBytes) {
       final activeId =
           _transfers.containsKey(transferId) ? transferId : _firstDownloadInProgress();
       if (activeId == null || totalBytes <= 0) return;
@@ -23,8 +24,9 @@ extension FriendShareWebRtc on FriendShareController {
         'totalBytes': totalBytes,
       });
     };
+    _webRTCManager.addResumeListener(_resumeListener!);
 
-    _webRTCManager.onSenderResume = (transferId, offset, totalBytes) {
+    _senderResumeListener = (transferId, offset, totalBytes) {
       if (totalBytes <= 0) return;
       final pct = ((offset / totalBytes) * 100).clamp(0, 100);
       _update(transferId, status: 'Resuming... ${pct.toStringAsFixed(0)}%');
@@ -33,8 +35,9 @@ extension FriendShareWebRtc on FriendShareController {
         'totalBytes': totalBytes,
       });
     };
+    _webRTCManager.addSenderResumeListener(_senderResumeListener!);
 
-    _webRTCManager.onFileReceived = (path) {
+    _fileReceivedListener = (path) {
       // Receiver side: find the active download row.
       final activeId = _firstDownloadInProgress();
       if (activeId != null) {
@@ -58,6 +61,7 @@ extension FriendShareWebRtc on FriendShareController {
         ],
       ));
     };
+    _webRTCManager.addFileReceivedListener(_fileReceivedListener!);
   }
 
   String? _firstDownloadInProgress() {

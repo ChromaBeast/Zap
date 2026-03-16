@@ -97,7 +97,7 @@ class TransferProgressItem extends StatelessWidget {
                 if (hasDetail)
                   Expanded(
                     child: Text(
-                      detail!,
+                      detail,
                       style: TextStyle(fontSize: 11, color: secondaryText),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -106,7 +106,7 @@ class TransferProgressItem extends StatelessWidget {
                 if (hasAction)
                   TextButton(
                     onPressed: action,
-                    child: Text(actionLabel!),
+                    child: Text(actionLabel),
                   ),
               ],
             ),
