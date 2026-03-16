@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/services/discovery_service.dart';
+import 'package:unishare_app/core/services/discovery/discovery_service.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 
 /// A banner shown on the home screen when the user has opened their
@@ -80,3 +80,4 @@ class _DiscoveryBannerContent extends StatelessWidget {
     );
   }
 }
+

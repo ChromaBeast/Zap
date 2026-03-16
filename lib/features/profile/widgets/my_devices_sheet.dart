@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/models/device_model.dart';
-import 'package:unishare_app/core/services/device_service.dart';
+import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 
 /// Bottom sheet that shows all registered devices from [DeviceService].
@@ -189,3 +189,4 @@ class _DeviceTile extends StatelessWidget {
     );
   }
 }
+

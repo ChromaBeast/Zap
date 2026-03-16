@@ -1,8 +1,8 @@
 import 'package:get/get.dart';
-import 'package:unishare_app/core/services/auth_service.dart';
-import 'package:unishare_app/core/services/history_service.dart';
-import 'package:unishare_app/core/services/friends_service.dart';
-import 'package:unishare_app/core/services/device_service.dart';
+import 'package:unishare_app/core/services/auth/auth_service.dart';
+import 'package:unishare_app/core/services/history/history_service.dart';
+import 'package:unishare_app/core/services/friends/friends_service.dart';
+import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
 
 class ProfileController extends GetxController {
@@ -70,3 +70,4 @@ class ProfileController extends GetxController {
     await loadStats();
   }
 }
+

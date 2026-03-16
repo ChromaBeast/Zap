@@ -3,7 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/services/friends_service.dart';
+import 'package:unishare_app/core/services/friends/friends_service.dart';
 import 'package:unishare_app/core/widgets/app_dialog.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
 import 'package:unishare_app/features/friends/models/friend_model.dart';
@@ -144,3 +144,4 @@ class FriendsController extends GetxController {
     super.onClose();
   }
 }
+

@@ -6,14 +6,14 @@ import 'package:get/get.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'dart:io' show File, Platform;
-import 'package:unishare_app/core/services/auth_service.dart';
-import 'package:unishare_app/core/services/webrtc_manager.dart';
-import 'package:unishare_app/core/services/device_service.dart';
+import 'package:unishare_app/core/services/auth/auth_service.dart';
+import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
+import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/models/device_model.dart';
-import 'package:unishare_app/core/services/transfer_request_service.dart';
-import 'package:unishare_app/core/services/friends_service.dart';
-import 'package:unishare_app/core/services/transfer_session_service.dart';
-import 'package:unishare_app/core/services/transfer_telemetry_service.dart';
+import 'package:unishare_app/core/services/transfer/transfer_request_service.dart';
+import 'package:unishare_app/core/services/friends/friends_service.dart';
+import 'package:unishare_app/core/services/transfer/transfer_session_service.dart';
+import 'package:unishare_app/core/services/transfer/transfer_telemetry_service.dart';
 import 'package:unishare_app/features/local_share/controllers/local_share_controller.dart';
 import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
 import 'package:unishare_app/core/widgets/app_dialog.dart';
@@ -184,3 +184,4 @@ class _IncomingFileDescriptor {
     this.senderTransferId,
   });
 }
+

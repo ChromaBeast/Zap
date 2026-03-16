@@ -1,0 +1,142 @@
+import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
+import 'package:get/get.dart';
+import 'package:unishare_app/core/database/database.dart';
+import 'package:unishare_app/core/widgets/app_toast.dart';
+import 'package:unishare_app/core/models/device_model.dart';
+import 'package:unishare_app/features/friends/models/friend_model.dart';
+import 'package:unishare_app/features/friends/models/friend_request_model.dart';
+
+part 'friends_service_requests.dart';
+part 'friends_service_management.dart';
+part 'friends_service_presence.dart';
+
+/// Manages friends and friend requests using a subcollection layout.
+class FriendsService extends GetxService {
+  final FirebaseFirestore _firestore;
+  final FirebaseDatabase _rtdb;
+  final FirebaseAuth _auth;
+  final AppDatabase _localDb;
+
+  FriendsService({
+    FirebaseFirestore? firestore,
+    FirebaseDatabase? rtdb,
+    FirebaseAuth? auth,
+    AppDatabase? localDb,
+  })  : _firestore = firestore ?? FirebaseFirestore.instance,
+        _rtdb = rtdb ?? FirebaseDatabase.instance,
+        _auth = auth ?? FirebaseAuth.instance,
+        _localDb = localDb ?? Get.find<AppDatabase>();
+
+  static FriendsService get to => Get.find<FriendsService>();
+
+  final _friends = <Friend>[].obs;
+  final _incomingRequests = <FriendRequest>[].obs;
+  final _outgoingRequests = <FriendRequest>[].obs;
+  final _isLoading = false.obs;
+
+  RxList<Friend> get friends => _friends;
+  RxList<FriendRequest> get incomingRequests => _incomingRequests;
+  RxList<FriendRequest> get outgoingRequests => _outgoingRequests;
+  bool get isLoading => _isLoading.value;
+
+  StreamSubscription? _friendsSub;
+  final List<StreamSubscription> _requestSubs = [];
+  final Map<String, StreamSubscription> _presenceSubs = {};
+  static const int _stalePresenceMs = DeviceModel.staleTTLSeconds * 1000;
+
+  CollectionReference _incomingCol(String uid) =>
+      _firestore.collection('users').doc(uid).collection('incomingRequests');
+
+  CollectionReference _outgoingCol(String uid) =>
+      _firestore.collection('users').doc(uid).collection('outgoingRequests');
+
+  @override
+  void onInit() {
+    super.onInit();
+    _listenToFriends();
+    _listenToFriendRequests();
+  }
+
+  @override
+  void onClose() {
+    _friendsSub?.cancel();
+    for (final sub in _requestSubs) {
+      sub.cancel();
+    }
+    _requestSubs.clear();
+    for (final sub in _presenceSubs.values) {
+      sub.cancel();
+    }
+    _presenceSubs.clear();
+    super.onClose();
+  }
+
+  void _listenToFriends() {
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) return;
+
+    _friendsSub = _firestore
+        .collection('users')
+        .doc(userId)
+        .collection('friends')
+        .snapshots()
+        .listen((snapshot) async {
+      final newFriends = snapshot.docs.map((doc) {
+        final data = doc.data();
+        final friendUserId = data['userId'] as String;
+        final existing =
+            _friends.firstWhereOrNull((f) => f.friendUserId == friendUserId);
+
+        return Friend(
+          id: doc.id,
+          userId: userId,
+          friendUserId: friendUserId,
+          friendEmail: data['email'] as String,
+          friendDisplayName: data['displayName'] as String? ?? '',
+          isFavorite: data['isFavorite'] as bool? ?? false,
+          addedAt: (data['addedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          isOnline: existing?.isOnline.value ?? false,
+        );
+      }).toList();
+
+      _friends.value = newFriends;
+      _updatePresenceListeners(newFriends);
+
+      for (final f in _friends) {
+        await _localDb.into(_localDb.friendsTable).insertOnConflictUpdate(
+              f.toDriftCompanion(),
+            );
+      }
+    });
+  }
+
+  void _listenToFriendRequests() {
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) return;
+
+    _requestSubs.clear();
+
+    _requestSubs.add(
+      _incomingCol(userId).snapshots().listen((snapshot) {
+        _incomingRequests.value = snapshot.docs
+            .map((doc) => FriendRequest.fromFirestore(
+                doc.data() as Map<String, dynamic>, doc.id))
+            .toList()
+          ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+      }),
+    );
+
+    _requestSubs.add(
+      _outgoingCol(userId).snapshots().listen((snapshot) {
+        _outgoingRequests.value = snapshot.docs
+            .map((doc) => FriendRequest.fromFirestore(
+                doc.data() as Map<String, dynamic>, doc.id))
+            .toList()
+          ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+      }),
+    );
+  }
+}

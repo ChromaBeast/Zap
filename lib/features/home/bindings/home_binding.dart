@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:unishare_app/core/services/friends_service.dart';
+import 'package:unishare_app/core/services/friends/friends_service.dart';
 import 'package:unishare_app/features/friends/controllers/friends_controller.dart';
 import 'package:unishare_app/features/history/controllers/history_controller.dart';
 import 'package:unishare_app/features/main/controllers/main_controller.dart';
@@ -27,3 +27,4 @@ class HomeBinding extends Bindings {
     }
   }
 }
+

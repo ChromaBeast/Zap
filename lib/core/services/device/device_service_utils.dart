@@ -1,0 +1,31 @@
+part of 'device_service.dart';
+
+extension DeviceServiceUtils on DeviceService {
+  void _listenToDevices(String uid) {
+    _devicesSub?.cancel();
+    _isLoading.value = true;
+    final devicesRef = _db.ref('users/$uid/devices');
+    devicesRef.keepSynced(true);
+
+    _devicesSub = devicesRef.onValue.listen((event) {
+      _isLoading.value = false;
+      final data = event.snapshot.value as Map<dynamic, dynamic>?;
+      if (data == null) {
+        _myDevices.clear();
+        return;
+      }
+
+      final devices = data.entries
+          .map((e) {
+            return DeviceModel.fromJson(
+                e.key as String, e.value as Map<dynamic, dynamic>);
+          })
+          .where((element) => element.id != _currentDeviceId)
+          .toList();
+
+      // Sort by last seen
+      devices.sort((a, b) => b.lastSeen.compareTo(a.lastSeen));
+      _myDevices.assignAll(devices);
+    });
+  }
+}

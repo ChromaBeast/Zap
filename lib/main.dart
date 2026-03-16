@@ -5,28 +5,28 @@ import 'package:get/get.dart';
 
 import 'package:unishare_app/core/bindings/initial_binding.dart';
 import 'package:unishare_app/core/routes/app_pages.dart';
-import 'package:unishare_app/core/services/auth_service.dart';
-import 'package:unishare_app/core/services/device_service.dart';
-import 'package:unishare_app/core/services/firebase_service_manager.dart';
-import 'package:unishare_app/core/services/webrtc_manager.dart';
+import 'package:unishare_app/core/services/auth/auth_service.dart';
+import 'package:unishare_app/core/services/device/device_service.dart';
+import 'package:unishare_app/core/services/firebase/firebase_service_manager.dart';
+import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/features/auth/screens/login_screen.dart';
 import 'package:unishare_app/features/main/screens/main_screen.dart';
 import 'package:unishare_app/features/main/controllers/main_controller.dart';
-import 'package:unishare_app/core/services/friends_service.dart';
+import 'package:unishare_app/core/services/friends/friends_service.dart';
 import 'package:unishare_app/features/friends/controllers/friends_controller.dart';
 import 'package:unishare_app/features/history/controllers/history_controller.dart';
-import 'package:unishare_app/core/services/notification_service.dart';
-import 'package:unishare_app/core/services/permission_service.dart';
-import 'package:unishare_app/core/services/history_service.dart';
+import 'package:unishare_app/core/services/notification/notification_service.dart';
+import 'package:unishare_app/core/services/permission/permission_service.dart';
+import 'package:unishare_app/core/services/history/history_service.dart';
 import 'package:unishare_app/core/widgets/app_loading.dart';
-import 'package:unishare_app/core/services/share_service.dart';
-import 'package:unishare_app/core/services/qr_module_manager.dart';
-import 'package:unishare_app/core/services/transfer_session_service.dart';
-import 'package:unishare_app/core/services/transfer_telemetry_service.dart';
+import 'package:unishare_app/core/services/share/share_service.dart';
+import 'package:unishare_app/core/services/qr/qr_module_manager.dart';
+import 'package:unishare_app/core/services/transfer/transfer_session_service.dart';
+import 'package:unishare_app/core/services/transfer/transfer_telemetry_service.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:unishare_app/core/theme/theme_controller.dart';
-import 'package:unishare_app/core/services/shorebird_service.dart';
+import 'package:unishare_app/core/services/shorebird/shorebird_service.dart';
 
 void main() async {
   usePathUrlStrategy();
@@ -169,3 +169,4 @@ class AuthWrapper extends GetView<AuthService> {
     });
   }
 }
+

@@ -1,0 +1,67 @@
+import 'dart:async';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:network_info_plus/network_info_plus.dart';
+import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
+import 'package:unishare_app/core/models/device_model.dart';
+import 'package:unishare_app/core/services/notification/notification_service.dart';
+import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
+
+
+part 'device_service_registration.dart';
+part 'device_service_presence.dart';
+part 'device_service_utils.dart';
+
+class DeviceService extends GetxService {
+  final FirebaseDatabase _db;
+  final FirebaseAuth _auth;
+  final DeviceInfoPlugin _deviceInfo = DeviceInfoPlugin();
+  String? _currentDeviceId;
+  String? _lastRegisteredUid;
+
+  DeviceService({FirebaseDatabase? db, FirebaseAuth? auth})
+      : _db = db ?? FirebaseDatabase.instance,
+        _auth = auth ?? FirebaseAuth.instance;
+
+  final _myDevices = <DeviceModel>[].obs;
+  final _isLoading = false.obs;
+
+  RxList<DeviceModel> get myDevices => _myDevices;
+  bool get isLoading => _isLoading.value;
+  String? get currentDeviceId => _currentDeviceId;
+
+  StreamSubscription? _devicesSub;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _auth.authStateChanges().listen((user) {
+      if (user != null) {
+        // Prevent redundant registration if UID hasn't changed
+        if (_lastRegisteredUid == user.uid && _currentDeviceId != null) {
+          return;
+        }
+
+        _lastRegisteredUid = user.uid;
+        _registerCurrentDevice(user.uid);
+        _listenToDevices(user.uid);
+      } else {
+        _lastRegisteredUid = null;
+        _devicesSub?.cancel();
+        _myDevices.clear();
+      }
+    });
+  }
+
+  @override
+  void onClose() {
+    _devicesSub?.cancel();
+    super.onClose();
+  }
+}
+
