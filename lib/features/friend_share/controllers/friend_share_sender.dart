@@ -3,16 +3,18 @@ part of 'friend_share_controller.dart';
 extension FriendShareSender on FriendShareController {
   /// Initiate a file transfer to a friend.
   Future<void> sendToFriend(PlatformFile file, String friendUid,
-      {String? friendName}) async {
+      {String? friendName, String? transferId}) async {
     final preflightOk =
         await _preflightSend(file, friendUid, friendName: friendName);
     if (!preflightOk) return;
 
-    final transferId = '${DateTime.now().millisecondsSinceEpoch}';
-    _addTransfer(transferId, file.name, isDownload: false);
-    _activeSenderTransferId = transferId;
-    _update(transferId, status: 'Preparing...');
-    _telemetry.start(transferId, type: 'friend_send', context: {
+    final effectiveId = transferId ?? _newTransferId();
+    if (!_transfers.containsKey(effectiveId)) {
+      _addTransfer(effectiveId, file.name, isDownload: false);
+    }
+    _setAction(effectiveId);
+    _update(effectiveId, status: 'Preparing...');
+    _telemetry.start(effectiveId, type: 'friend_send', context: {
       'friendUid': friendUid,
       if (friendName != null) 'friendName': friendName,
       'fileName': file.name,
@@ -21,35 +23,36 @@ extension FriendShareSender on FriendShareController {
 
     final rateWait = _requestService.rateLimitRemaining(friendUid);
     if (rateWait != null) {
-      _applyRateLimitToTransfers([transferId], friendUid,
+      _applyRateLimitToTransfers([effectiveId], friendUid,
           retryAfter: rateWait, serverTriggered: false);
       return;
     }
 
     try {
       // 1) Create progress node before recipient watches.
-      _update(transferId, status: 'Preparing transfer...');
+      _update(effectiveId, status: 'Preparing transfer...');
       await _progressService.createProgressNode(
-        transferId: transferId,
+        transferId: effectiveId,
         recipientUid: friendUid,
         fileName: file.name,
         fileSize: file.size,
       );
-      _telemetry.event(transferId, 'progress_node_created');
+      _telemetry.event(effectiveId, 'progress_node_created');
 
       // 2) Nudge + request (include transferId so recipient watches right node).
-      _update(transferId, status: 'Notifying friend...');
+      _update(effectiveId, status: 'Notifying friend...');
       await _nudgeFriend(friendUid, file.name);
       final requestId = await _requestService.sendRequest(
         recipientUid: friendUid,
         fileName: file.name,
         fileSize: file.size,
-        senderTransferId: transferId,
+        senderTransferId: effectiveId,
       );
       _requestService.recordRequestSent(friendUid);
-      _telemetry.event(transferId, 'request_sent', data: {'requestId': requestId});
+      _telemetry.event(effectiveId, 'request_sent',
+          data: {'requestId': requestId});
 
-      _update(transferId, status: 'Waiting for acceptance...');
+      _update(effectiveId, status: 'Waiting for acceptance...');
 
       // 3) Show a loading overlay while waiting (60s timeout).
       Get.dialog(const Center(child: CircularProgressIndicator()),
@@ -85,22 +88,23 @@ extension FriendShareSender on FriendShareController {
 
       if (acceptedDeviceId == null) {
         _requestService.deleteRequest(requestId, recipientUid: friendUid);
-        await _progressService.markCancelled(transferId);
-        _update(transferId, status: 'Rejected or timed out');
-        _scheduleCleanup(transferId);
+        await _progressService.markCancelled(effectiveId);
+        _update(effectiveId, status: 'Rejected or timed out');
+        _scheduleCleanup(effectiveId);
         AppToast.info('Friend did not accept the transfer');
-        _telemetry.end(transferId, 'no-accept');
+        _telemetry.end(effectiveId, 'no-accept');
         return;
       }
 
       _requestService.deleteRequest(requestId, recipientUid: friendUid);
 
       // 4) WebRTC connect.
-      _update(transferId, status: 'Connecting...');
+      _update(effectiveId, status: 'Connecting...');
       final myDeviceId = _deviceService.currentDeviceId;
       if (myDeviceId == null) {
-        _update(transferId, status: 'Failed: no device id');
-        _telemetry.end(transferId, 'no-device-id');
+        _update(effectiveId, status: 'Failed (prepare)',
+            detail: 'Device not ready');
+        _telemetry.end(effectiveId, 'no-device-id');
         return;
       }
 
@@ -109,17 +113,18 @@ extension FriendShareSender on FriendShareController {
         recipientDeviceId: acceptedDeviceId,
         senderDeviceId: myDeviceId,
       );
-      _telemetry.event(transferId, 'session_created', data: {'sessionId': sessionId});
+      _telemetry.event(effectiveId, 'session_created',
+          data: {'sessionId': sessionId});
 
       await _webRTCManager.startConnection(acceptedDeviceId,
           targetUserId: friendUid, transferSessionId: sessionId);
       await _webRTCManager.waitUntilConnected();
-      _update(transferId, status: 'Sending...');
-      _telemetry.event(transferId, 'webrtc_connected');
+      _update(effectiveId, status: 'Sending...');
+      _telemetry.event(effectiveId, 'webrtc_connected');
 
       // 5) Send data (onProgress updates local sender UI + RTDB node).
       await _webRTCManager.sendData(
-        transferId: transferId,
+        transferId: effectiveId,
         name: file.name,
         size: file.size,
         createStream: (offset) {
@@ -131,50 +136,55 @@ extension FriendShareSender on FriendShareController {
         },
       );
 
-      await _progressService.markDone(transferId);
-      _update(transferId, status: 'Completed', progress: 1.0);
-      _scheduleCleanup(transferId);
-      _activeSenderTransferId = null;
-      _telemetry.end(transferId, 'completed');
+      await _progressService.markDone(effectiveId);
+      _update(effectiveId, status: 'Completed', progress: 1.0);
+      _scheduleCleanup(effectiveId);
+      _telemetry.end(effectiveId, 'completed');
     } on FirebaseFunctionsException catch (e) {
       if (e.code == 'resource-exhausted') {
-        await _progressService.markCancelled(transferId);
-        _applyRateLimitToTransfers([transferId], friendUid,
+        await _progressService.markCancelled(effectiveId);
+        _applyRateLimitToTransfers([effectiveId], friendUid,
             serverTriggered: true);
         return;
       }
-      _update(transferId, status: 'Failed');
-      await _progressService.markCancelled(transferId);
-      _activeSenderTransferId = null;
-      _scheduleCleanup(transferId);
+      _update(effectiveId, status: 'Failed (request)', detail: e.message ?? e.code);
+      await _progressService.markCancelled(effectiveId);
+      _scheduleCleanup(effectiveId);
       AppToast.error('Transfer request failed', detail: e.message ?? e.code);
       Get.log('FriendShare: sendToFriend failed: ${e.code} ${e.message}');
-      _telemetry.end(transferId, 'failed',
+      _telemetry.end(effectiveId, 'failed',
           data: {'code': e.code, 'message': e.message});
       return;
     } catch (e) {
-      _update(transferId, status: 'Failed');
-      await _progressService.markCancelled(transferId);
-      _activeSenderTransferId = null;
+      _update(effectiveId, status: 'Failed (send)',
+          detail: e.toString().split('\n').first);
+      await _progressService.markCancelled(effectiveId);
       Get.log('FriendShare: sendToFriend failed: $e');
-      _telemetry.end(transferId, 'failed', data: {'error': e.toString()});
+      _telemetry.end(effectiveId, 'failed', data: {'error': e.toString()});
     }
   }
 
   /// Initiate a batch transfer (single request, single accept, multiple files).
   Future<void> sendBatchToFriend(List<PlatformFile> files, String friendUid,
-      {String? friendName}) async {
+      {String? friendName, List<String>? transferIds}) async {
     if (files.isEmpty) return;
     final preflightOk =
         await _preflightBatchSend(files, friendUid, friendName: friendName);
     if (!preflightOk) return;
 
+    final providedIds =
+        (transferIds != null && transferIds.length == files.length)
+            ? transferIds
+            : null;
     final batchId = DateTime.now().millisecondsSinceEpoch.toString();
     final descriptors = <_BatchFileDescriptor>[];
     for (var i = 0; i < files.length; i += 1) {
       final file = files[i];
-      final transferId = '${DateTime.now().millisecondsSinceEpoch}_$i';
-      _addTransfer(transferId, file.name, isDownload: false);
+      final transferId = providedIds?[i] ?? _newTransferId(i);
+      if (!_transfers.containsKey(transferId)) {
+        _addTransfer(transferId, file.name, isDownload: false);
+      }
+      _setAction(transferId);
       _update(transferId, status: 'Preparing...');
       _telemetry.start(transferId, type: 'friend_send', context: {
         'batchId': batchId,
@@ -287,8 +297,11 @@ extension FriendShareSender on FriendShareController {
       _updateBatchStatus(descriptors, 'Connecting...');
       final myDeviceId = _deviceService.currentDeviceId;
       if (myDeviceId == null) {
-        _updateBatchStatus(descriptors, 'Failed: no device id');
         for (final desc in descriptors) {
+          _update(desc.transferId,
+              status: 'Failed (prepare)', detail: 'Device not ready');
+          await _progressService.markCancelled(desc.transferId);
+          _scheduleCleanup(desc.transferId);
           _telemetry.end(desc.transferId, 'no-device-id');
         }
         return;
@@ -307,7 +320,6 @@ extension FriendShareSender on FriendShareController {
       await _webRTCManager.waitUntilConnected();
 
       for (final desc in descriptors) {
-        _activeSenderTransferId = desc.transferId;
         _update(desc.transferId, status: 'Sending...');
         _telemetry.event(desc.transferId, 'webrtc_connected');
         try {
@@ -329,33 +341,20 @@ extension FriendShareSender on FriendShareController {
           _scheduleCleanup(desc.transferId);
           _telemetry.end(desc.transferId, 'completed');
         } catch (e) {
-          _update(desc.transferId, status: 'Failed');
+          final detail = e.toString().split('\n').first;
+          _update(desc.transferId, status: 'Failed (send)', detail: detail);
           await _progressService.markCancelled(desc.transferId);
           _scheduleCleanup(desc.transferId);
-          _telemetry.end(desc.transferId, 'failed', data: {'error': e.toString()});
-
-          final remaining =
-              descriptors.skipWhile((d) => d.transferId != desc.transferId).skip(1);
-          for (final rest in remaining) {
-            await _progressService.markCancelled(rest.transferId);
-            _update(rest.transferId, status: 'Cancelled');
-            _scheduleCleanup(rest.transferId);
-            _telemetry.end(rest.transferId, 'cancelled');
-          }
-          break;
+          _telemetry
+              .end(desc.transferId, 'failed', data: {'error': e.toString()});
         }
       }
 
-      _activeSenderTransferId = null;
     } on FirebaseFunctionsException catch (e) {
-      for (final desc in descriptors) {
-        _update(desc.transferId, status: 'Failed');
-        await _progressService.markCancelled(desc.transferId);
-        _scheduleCleanup(desc.transferId);
-        _telemetry.end(desc.transferId, 'failed',
-            data: {'code': e.code, 'message': e.message});
-      }
       if (e.code == 'resource-exhausted') {
+        for (final desc in descriptors) {
+          await _progressService.markCancelled(desc.transferId);
+        }
         _applyRateLimitToTransfers(
           descriptors.map((d) => d.transferId),
           friendUid,
@@ -363,11 +362,20 @@ extension FriendShareSender on FriendShareController {
         );
         return;
       }
+      for (final desc in descriptors) {
+        _update(desc.transferId,
+            status: 'Failed (request)', detail: e.message ?? e.code);
+        await _progressService.markCancelled(desc.transferId);
+        _scheduleCleanup(desc.transferId);
+        _telemetry.end(desc.transferId, 'failed',
+            data: {'code': e.code, 'message': e.message});
+      }
       AppToast.error('Transfer request failed', detail: e.message ?? e.code);
       Get.log('FriendShare: sendBatchToFriend failed: ${e.code} ${e.message}');
     } catch (e) {
+      final detail = e.toString().split('\n').first;
       for (final desc in descriptors) {
-        _update(desc.transferId, status: 'Failed');
+        _update(desc.transferId, status: 'Failed (send)', detail: detail);
         await _progressService.markCancelled(desc.transferId);
         _scheduleCleanup(desc.transferId);
         _telemetry.end(desc.transferId, 'failed', data: {'error': e.toString()});
@@ -384,13 +392,45 @@ extension FriendShareSender on FriendShareController {
   Future<void> queueSendBatch(List<PlatformFile> files, String friendUid,
       {String? friendName}) async {
     if (files.isEmpty) return;
+
+    final rateWait = _requestService.rateLimitRemaining(friendUid);
+    if (rateWait != null) {
+      final descriptors = _buildDescriptors(files);
+      for (final desc in descriptors) {
+        if (!_transfers.containsKey(desc.transferId)) {
+          _addTransfer(desc.transferId, desc.file.name, isDownload: false);
+        }
+      }
+      _applyRateLimitToTransfers(
+        descriptors.map((d) => d.transferId),
+        friendUid,
+        retryAfter: rateWait,
+        serverTriggered: false,
+      );
+      final waitLabel = _formatRateLimitWait(rateWait);
+      final windowMinutes = _requestService.clientRateLimitWindow.inMinutes;
+      final windowLabel =
+          windowMinutes <= 1 ? 'minute' : '$windowMinutes minutes';
+      AppToast.info(
+        'Rate limit reached',
+        detail:
+            'You can send up to ${_requestService.clientRateLimitMax} request(s) '
+            'per $windowLabel to the same recipient. Try again in $waitLabel.',
+      );
+      return;
+    }
+
+    final descriptors = _buildDescriptors(files);
     final completer = Completer<void>();
     _sendQueue.add(_QueuedFriendTransfer(
-      files: files,
+      descriptors: descriptors,
       friendUid: friendUid,
       friendName: friendName,
       completer: completer,
     ));
+
+    _markQueuedTransfers(descriptors);
+    _refreshQueuePositions();
 
     if (_sendQueue.length > 1) {
       AppToast.info('Queued ${_sendQueue.length} transfer(s)');
@@ -408,19 +448,90 @@ extension FriendShareSender on FriendShareController {
     while (_sendQueue.isNotEmpty) {
       final job = _sendQueue.removeAt(0);
       try {
-        if (job.files.length == 1) {
-          await sendToFriend(job.files.first, job.friendUid,
-              friendName: job.friendName);
+        final descriptors = job.descriptors;
+        if (descriptors.isEmpty) {
+          job.completer.complete();
+          _refreshQueuePositions();
+          continue;
+        }
+
+        for (final desc in descriptors) {
+          _setAction(desc.transferId);
+          _update(desc.transferId, detail: '');
+        }
+
+        if (descriptors.length == 1) {
+          final desc = descriptors.first;
+          await sendToFriend(desc.file, job.friendUid,
+              friendName: job.friendName, transferId: desc.transferId);
         } else {
-          await sendBatchToFriend(job.files, job.friendUid,
-              friendName: job.friendName);
+          await sendBatchToFriend(
+            descriptors.map((d) => d.file).toList(),
+            job.friendUid,
+            friendName: job.friendName,
+            transferIds: descriptors.map((d) => d.transferId).toList(),
+          );
         }
       } catch (e) {
         Get.log('FriendShare: queue item failed: $e');
       }
       job.completer.complete();
+      _refreshQueuePositions();
     }
     _isProcessingQueue = false;
+  }
+
+  void _markQueuedTransfers(List<_BatchFileDescriptor> descriptors) {
+    for (final desc in descriptors) {
+      if (!_transfers.containsKey(desc.transferId)) {
+        _addTransfer(desc.transferId, desc.file.name, isDownload: false);
+      }
+      _update(desc.transferId, status: 'Queued');
+      _setAction(desc.transferId,
+          label: 'Cancel', action: () => _cancelQueuedTransfer(desc.transferId));
+    }
+  }
+
+  void _cancelQueuedTransfer(String transferId) {
+    for (final job in _sendQueue) {
+      final idx =
+          job.descriptors.indexWhere((d) => d.transferId == transferId);
+      if (idx == -1) continue;
+      final desc = job.descriptors.removeAt(idx);
+      _setAction(desc.transferId);
+      _update(desc.transferId, status: 'Cancelled', detail: 'Removed from queue');
+      _scheduleCleanup(desc.transferId);
+      _telemetry.end(desc.transferId, 'cancelled',
+          data: {'reason': 'queue_cancelled'});
+
+      if (job.descriptors.isEmpty) {
+        _sendQueue.remove(job);
+        job.completer.complete();
+      }
+      _refreshQueuePositions();
+      return;
+    }
+  }
+
+  void _refreshQueuePositions() {
+    var position = 1;
+    for (final job in _sendQueue) {
+      for (final desc in job.descriptors) {
+        _update(desc.transferId, detail: 'Queue position $position');
+        position += 1;
+      }
+    }
+  }
+
+  List<_BatchFileDescriptor> _buildDescriptors(List<PlatformFile> files) {
+    final descriptors = <_BatchFileDescriptor>[];
+    for (var i = 0; i < files.length; i += 1) {
+      descriptors.add(_BatchFileDescriptor(
+        file: files[i],
+        transferId: _newTransferId(i),
+      ));
+    }
+    return descriptors;
   }
 
   Future<bool> _preflightSend(PlatformFile file, String friendUid,
@@ -546,17 +657,18 @@ extension FriendShareSender on FriendShareController {
     final waitLabel = wait != null ? _formatRateLimitWait(wait) : 'a moment';
     final status =
         wait != null ? 'Rate limited (retry in $waitLabel)' : 'Rate limited';
+    final detail = wait != null
+        ? 'Retry in $waitLabel'
+        : (serverTriggered ? 'Server rate limit' : 'Client rate limit');
 
     for (final id in transferIds) {
-      _update(id, status: status);
+      _update(id, status: status, detail: detail);
       _scheduleCleanup(id);
       _telemetry.end(id, 'rate-limited', data: {
         'retryAfterSeconds': wait?.inSeconds,
         'source': serverTriggered ? 'server' : 'client',
       });
     }
-    _activeSenderTransferId = null;
-
     final windowMinutes = _requestService.clientRateLimitWindow.inMinutes;
     final windowLabel = windowMinutes <= 1 ? 'minute' : '$windowMinutes minutes';
     AppToast.info(

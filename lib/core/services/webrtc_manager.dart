@@ -181,16 +181,19 @@ class WebRTCManager extends GetxService {
   // Buffering for race conditions
   final List<RTCIceCandidate> _queuedCandidates = [];
 
-  void Function(double progress)? onProgress;
+  void Function(String transferId, double progress)? onProgress;
   void Function(String path)? onFileReceived;
-  void Function(int receivedBytes, int totalBytes)? onResume;
+  void Function(String transferId, int receivedBytes, int totalBytes)? onResume;
+  void Function(String transferId, int offset, int totalBytes)? onSenderResume;
 
-  void Function(String fileName, String deviceId, int size)?
+  void Function(String fileName, String deviceId, int size, String transferId)?
       _onIncomingFileRequest;
 
   Map<String, dynamic>? _bufferedIncomingRequest;
+  String? _incomingTransferId;
 
-  set onIncomingFileRequest(void Function(String, String, int)? value) {
+  set onIncomingFileRequest(
+      void Function(String, String, int, String)? value) {
     _onIncomingFileRequest = value;
     if (value != null && _bufferedIncomingRequest != null) {
       Get.log('WebRTC: Flushing buffered incoming request');
@@ -198,6 +201,7 @@ class WebRTCManager extends GetxService {
         _bufferedIncomingRequest!['fileName'],
         _bufferedIncomingRequest!['deviceId'],
         _bufferedIncomingRequest!['size'],
+        _bufferedIncomingRequest!['transferId'],
       );
       _bufferedIncomingRequest = null;
     }
@@ -601,6 +605,10 @@ class WebRTCManager extends GetxService {
     }
     _transferAcceptanceCompleter = null;
 
+    if (offset > 0 && transferId != null) {
+      onSenderResume?.call(transferId, offset, size);
+    }
+
     Get.log('Transfer accepted (resuming from $offset), starting stream...');
 
     // 3. Stream Content in Chunks
@@ -648,7 +656,12 @@ class WebRTCManager extends GetxService {
         sent += subChunk.length;
 
         // Use double check to avoid division by zero
-        if (size > 0) onProgress?.call(sent / size);
+          if (size > 0) {
+            final progressId = transferId ?? _activeTransferSessionId;
+            if (progressId != null) {
+              onProgress?.call(progressId, sent / size);
+            }
+          }
       }
     }
 
@@ -734,6 +747,7 @@ class WebRTCManager extends GetxService {
     // Sanitize filename to prevent path traversal
     _incomingFileName = _sanitizeFilename(data['name']);
     _expectedSize = data['size'] as int? ?? 0;
+    _incomingTransferId = data['id'] as String?;
     _isCompressed = data['compressed'] ?? false;
     _receivedBytes = 0;
 
@@ -778,8 +792,10 @@ class WebRTCManager extends GetxService {
       }
     }
     _receivedBytes = partialSize;
-    if (_receivedBytes > 0 && _expectedSize > 0) {
-      onResume?.call(_receivedBytes, _expectedSize);
+    if (_receivedBytes > 0 &&
+        _expectedSize > 0 &&
+        _incomingTransferId != null) {
+      onResume?.call(_incomingTransferId!, _receivedBytes, _expectedSize);
       Get.log(
           'WebRTC: Resuming transfer at $_receivedBytes / $_expectedSize bytes');
     }
@@ -809,15 +825,19 @@ class WebRTCManager extends GetxService {
     }
 
     // Otherwise (Push/Upload), ask for permission
-    if (_onIncomingFileRequest != null) {
+    if (_onIncomingFileRequest != null && _incomingTransferId != null) {
       _onIncomingFileRequest!(
-          _incomingFileName!, _remoteDeviceId ?? 'Unknown', _expectedSize);
+          _incomingFileName!,
+          _remoteDeviceId ?? 'Unknown',
+          _expectedSize,
+          _incomingTransferId!);
     } else {
       Get.log('WebRTC: No listener for incoming request, buffering...');
       _bufferedIncomingRequest = {
         'fileName': _incomingFileName,
         'deviceId': _remoteDeviceId ?? 'Unknown',
         'size': _expectedSize,
+        'transferId': _incomingTransferId,
       };
     }
   }
@@ -870,8 +890,8 @@ class WebRTCManager extends GetxService {
     }
 
     _receivedBytes += chunk.length;
-    if (_expectedSize > 0) {
-      onProgress?.call(_receivedBytes / _expectedSize);
+    if (_expectedSize > 0 && _incomingTransferId != null) {
+      onProgress?.call(_incomingTransferId!, _receivedBytes / _expectedSize);
     }
   }
 

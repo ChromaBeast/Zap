@@ -2,21 +2,34 @@ part of 'friend_share_controller.dart';
 
 extension FriendShareWebRtc on FriendShareController {
   void _bindWebRTCCallbacks() {
-    _webRTCManager.onProgress = (progress) {
-      final id = _activeSenderTransferId;
-      if (id == null) return;
-      _update(id, progress: progress);
-      // Push to RTDB so recipient sees it.
-      _progressService.updateProgress(id, progress);
+    _webRTCManager.onProgress = (transferId, progress) {
+      final t = _transfers[transferId];
+      if (t == null) return;
+      _update(transferId, progress: progress);
+      if (t['isDownload'] != true) {
+        // Push to RTDB so recipient sees it.
+        _progressService.updateProgress(transferId, progress);
+      }
     };
 
-    _webRTCManager.onResume = (receivedBytes, totalBytes) {
-      final activeId = _firstDownloadInProgress();
+    _webRTCManager.onResume = (transferId, receivedBytes, totalBytes) {
+      final activeId =
+          _transfers.containsKey(transferId) ? transferId : _firstDownloadInProgress();
       if (activeId == null || totalBytes <= 0) return;
       final pct = ((receivedBytes / totalBytes) * 100).clamp(0, 100);
       _update(activeId, status: 'Resuming... ${pct.toStringAsFixed(0)}%');
       _telemetry.event(activeId, 'resume', data: {
         'receivedBytes': receivedBytes,
+        'totalBytes': totalBytes,
+      });
+    };
+
+    _webRTCManager.onSenderResume = (transferId, offset, totalBytes) {
+      if (totalBytes <= 0) return;
+      final pct = ((offset / totalBytes) * 100).clamp(0, 100);
+      _update(transferId, status: 'Resuming... ${pct.toStringAsFixed(0)}%');
+      _telemetry.event(transferId, 'resume_sender', data: {
+        'offsetBytes': offset,
         'totalBytes': totalBytes,
       });
     };
@@ -50,13 +63,22 @@ extension FriendShareWebRtc on FriendShareController {
   String? _firstDownloadInProgress() {
     for (final entry in _transfers.entries) {
       final t = entry.value;
-      if (t['isDownload'] == true &&
-          t['status'] != 'Completed' &&
-          t['status'] != 'Cancelled' &&
-          t['status'] != 'Failed') {
+      final status = (t['status'] as String?) ?? '';
+      if (t['isDownload'] == true && !_isTerminalStatus(status)) {
         return entry.key;
       }
     }
     return null;
+  }
+
+  bool _isTerminalStatus(String status) {
+    final lower = status.toLowerCase();
+    return lower.startsWith('completed') ||
+        lower.startsWith('cancelled') ||
+        lower.startsWith('failed') ||
+        lower.startsWith('rejected') ||
+        lower.startsWith('no response') ||
+        lower.startsWith('rate limited') ||
+        lower.contains('timed out');
   }
 }
