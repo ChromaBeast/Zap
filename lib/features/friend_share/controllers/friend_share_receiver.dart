@@ -71,50 +71,27 @@ extension FriendShareReceiver on FriendShareController {
     final previewNames = files.take(3).map((f) => f.fileName).toList();
 
     Get.dialog(
-      AppDialog(
+      TransferAcceptDialog(
         titleText: 'Receive File?',
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('${request['senderName']} wants to send you:'),
-            const SizedBox(height: 8),
-            Text(summaryName),
-            Text('$sizeMb MB'),
-            if (fileCount > 1) ...[
-              const SizedBox(height: 8),
-              for (final name in previewNames)
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              if (fileCount > previewNames.length)
-                Text('+${fileCount - previewNames.length} more'),
-            ],
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              final id = request['id'] as String?;
-              if (id != null) _handledRequestIds.add(id);
-              _activeDialogRequestId = null;
-              _requestService.rejectRequest(request['id']);
-              Get.back();
-            },
-            child: const Text('Reject', style: TextStyle(color: Colors.red)),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final id = request['id'] as String?;
-              if (id != null) _handledRequestIds.add(id);
-              _activeDialogRequestId = null;
-              Get.back();
-              _acceptRequest(request);
-            },
-            child: const Text('Accept'),
-          ),
-        ],
+        senderLabel: '${request['senderName']} wants to send you:',
+        summaryName: summaryName,
+        sizeLabel: '$sizeMb MB',
+        previewNames: previewNames,
+        remainingCount: fileCount > previewNames.length
+            ? fileCount - previewNames.length
+            : null,
+        onReject: () {
+          final id = request['id'] as String?;
+          if (id != null) _handledRequestIds.add(id);
+          _activeDialogRequestId = null;
+          _requestService.rejectRequest(request['id']);
+        },
+        onAccept: () {
+          final id = request['id'] as String?;
+          if (id != null) _handledRequestIds.add(id);
+          _activeDialogRequestId = null;
+          _acceptRequest(request);
+        },
       ),
       barrierDismissible: false,
     );
@@ -139,6 +116,13 @@ extension FriendShareReceiver on FriendShareController {
       _telemetry.event(request['id']?.toString() ?? 'unknown', 'accepting');
       await _requestService.acceptRequest(request['id'], deviceId);
     } on FirebaseFunctionsException catch (e) {
+      if (e.code == 'failed-precondition' ||
+          e.code == 'not-found' ||
+          e.code == 'permission-denied') {
+        AppToast.info('Request already handled',
+            detail: 'Another device accepted or rejected it.');
+        return;
+      }
       AppToast.error('Accept failed', detail: e.message ?? e.code);
       Get.log('FriendShare: acceptRequest failed: ${e.code} ${e.message}');
       return;
@@ -156,7 +140,8 @@ extension FriendShareReceiver on FriendShareController {
     if (files.isNotEmpty) {
       for (var i = 0; i < files.length; i += 1) {
         final file = files[i];
-        final localId = '${DateTime.now().millisecondsSinceEpoch}_recv_$i';
+        final localId =
+            file.senderTransferId ?? '${DateTime.now().millisecondsSinceEpoch}_recv_$i';
         _addTransfer(localId, file.fileName, isDownload: true);
         _update(localId, status: 'Waiting for sender...');
         _telemetry.start(localId, type: 'friend_receive', context: {
@@ -196,7 +181,9 @@ extension FriendShareReceiver on FriendShareController {
         }
       }
     } else {
-      final transferId = '${DateTime.now().millisecondsSinceEpoch}_recv';
+      final senderTransferId = request['senderTransferId'] as String?;
+      final transferId =
+          senderTransferId ?? '${DateTime.now().millisecondsSinceEpoch}_recv';
       _addTransfer(transferId, request['fileName'] ?? '', isDownload: true);
       _update(transferId, status: 'Waiting for sender...');
       _telemetry.start(transferId, type: 'friend_receive', context: {
@@ -205,7 +192,6 @@ extension FriendShareReceiver on FriendShareController {
         'fileSize': request['fileSize'],
       });
 
-      final senderTransferId = request['senderTransferId'] as String?;
       if (senderUid != null && senderTransferId != null) {
         _progressService.watchProgress(
           senderUid: senderUid,

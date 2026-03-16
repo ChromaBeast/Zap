@@ -16,6 +16,7 @@ import 'package:unishare_app/core/services/friends_service.dart';
 import 'package:unishare_app/core/services/transfer_telemetry_service.dart';
 import 'package:unishare_app/core/widgets/app_dialog.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
+import 'package:unishare_app/core/widgets/transfer_accept_dialog.dart';
 
 part 'friend_share_controller_impl.dart';
 part 'friend_share_sender.dart';

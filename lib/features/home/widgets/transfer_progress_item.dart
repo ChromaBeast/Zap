@@ -22,6 +22,11 @@ class TransferProgressItem extends StatelessWidget {
     final String fileName = (transfer['fileName'] as String?) ?? 'Unknown File';
     final String status = (transfer['status'] as String?) ?? 'Transferring';
     final bool isDownload = (transfer['isDownload'] as bool?) ?? true;
+    final String? detail = transfer['detail'] as String?;
+    final String? actionLabel = transfer['actionLabel'] as String?;
+    final VoidCallback? action = transfer['action'] as VoidCallback?;
+    final bool hasDetail = detail != null && detail.trim().isNotEmpty;
+    final bool hasAction = actionLabel != null && action != null;
 
     final barColor = isDownload ? AppTheme.accentTeal : AppTheme.primaryColor;
     final secondaryText =
@@ -85,6 +90,27 @@ class TransferProgressItem extends StatelessWidget {
               minHeight: 8,
             ),
           ),
+          if (hasDetail || hasAction) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                if (hasDetail)
+                  Expanded(
+                    child: Text(
+                      detail!,
+                      style: TextStyle(fontSize: 11, color: secondaryText),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                if (hasAction)
+                  TextButton(
+                    onPressed: action,
+                    child: Text(actionLabel!),
+                  ),
+              ],
+            ),
+          ],
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,

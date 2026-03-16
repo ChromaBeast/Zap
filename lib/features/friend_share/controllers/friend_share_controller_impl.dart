@@ -44,8 +44,7 @@ class FriendShareController extends GetxController {
   static const _nudgeDebounceSeconds = 30;
   final Map<String, DateTime> _lastNudgeTimes = {};
 
-  // Track the transferId active on sender side (for onProgress binding).
-  String? _activeSenderTransferId;
+  int _transferSequence = 0;
 
   static const int _maxFileSizeBytes = 2 * 1024 * 1024 * 1024;
 

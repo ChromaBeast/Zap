@@ -1,13 +1,13 @@
 part of 'friend_share_controller.dart';
 
 class _QueuedFriendTransfer {
-  final List<PlatformFile> files;
+  final List<_BatchFileDescriptor> descriptors;
   final String friendUid;
   final String? friendName;
   final Completer<void> completer;
 
   _QueuedFriendTransfer({
-    required this.files,
+    required this.descriptors,
     required this.friendUid,
     required this.friendName,
     required this.completer,

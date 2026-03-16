@@ -10,8 +10,8 @@ import 'package:unishare_app/core/services/webrtc_manager.dart';
 import 'package:unishare_app/core/services/auth_service.dart';
 import 'package:unishare_app/core/services/device_service.dart';
 import 'package:unishare_app/core/services/transfer_session_service.dart';
-import 'package:unishare_app/core/widgets/app_dialog.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
+import 'package:unishare_app/core/widgets/transfer_accept_dialog.dart';
 
 /// Handles file transfers between devices on the SAME account (local / LAN).
 ///
@@ -56,11 +56,9 @@ class LocalShareController extends GetxController {
 
   void _bindWebRTCCallbacks() {
     // onProgress fires for BOTH sender (sendData) and receiver (_handleIncomingChunk)
-    _webRTCManager.onProgress = (progress) {
-      final activeId = _activeTransferId();
-      if (activeId == null) return;
-      _update(activeId, progress: progress);
-      if (progress >= 1.0) _scheduleCleanup(activeId);
+    _webRTCManager.onProgress = (transferId, progress) {
+      _update(transferId, progress: progress);
+      if (progress >= 1.0) _scheduleCleanup(transferId);
     };
 
     _webRTCManager.onFileReceived = (path) {
@@ -71,28 +69,43 @@ class LocalShareController extends GetxController {
       }
     };
 
-    _webRTCManager.onResume = (receivedBytes, totalBytes) {
-      final activeId = _activeTransferId();
-      if (activeId == null || totalBytes <= 0) return;
+    _webRTCManager.onResume = (transferId, receivedBytes, totalBytes) {
+      if (totalBytes <= 0) return;
       final pct = ((receivedBytes / totalBytes) * 100).clamp(0, 100);
-      _update(activeId, status: 'Resuming... ${pct.toStringAsFixed(0)}%');
+      _update(transferId, status: 'Resuming... ${pct.toStringAsFixed(0)}%');
     };
 
-    _webRTCManager.onIncomingFileRequest = (fileName, deviceId, size) {
-      _showAcceptDialog(fileName, deviceId, size);
+    _webRTCManager.onSenderResume = (transferId, offset, totalBytes) {
+      if (totalBytes <= 0) return;
+      final pct = ((offset / totalBytes) * 100).clamp(0, 100);
+      _update(transferId, status: 'Resuming... ${pct.toStringAsFixed(0)}%');
+    };
+
+    _webRTCManager.onIncomingFileRequest =
+        (fileName, deviceId, size, transferId) {
+      _showAcceptDialog(fileName, deviceId, size, transferId);
     };
   }
 
   String? _activeTransferId() {
     for (final entry in _transfers.entries) {
       final status = entry.value['status'] as String? ?? '';
-      if (status != 'Completed' &&
-          status != 'Failed' &&
-          status != 'Cancelled') {
+      if (!_isTerminalStatus(status)) {
         return entry.key;
       }
     }
     return null;
+  }
+
+  bool _isTerminalStatus(String status) {
+    final lower = status.toLowerCase();
+    return lower.startsWith('completed') ||
+        lower.startsWith('cancelled') ||
+        lower.startsWith('failed') ||
+        lower.startsWith('rejected') ||
+        lower.startsWith('no response') ||
+        lower.startsWith('rate limited') ||
+        lower.contains('timed out');
   }
 
   // ─── Sender-side API ──────────────────────────────────────────
@@ -109,7 +122,8 @@ class LocalShareController extends GetxController {
       final myUid = _authService.currentUser?.uid;
       final myDeviceId = _deviceService.currentDeviceId;
       if (myUid == null || myDeviceId == null) {
-        _update(transferId, status: 'Failed: not ready');
+        _update(transferId,
+            status: 'Failed (prepare)', detail: 'Device not ready');
         return;
       }
 
@@ -138,26 +152,30 @@ class LocalShareController extends GetxController {
         },
       );
     } catch (e) {
-      _update(transferId, status: 'Failed: ${e.toString().split('\n').first}');
+      _update(transferId,
+          status: 'Failed (connect)',
+          detail: e.toString().split('\n').first);
       Get.log('LocalShare: sendToDevice failed: $e');
     }
   }
 
   // ─── Receiver-side ────────────────────────────────────────────
 
-  void _showAcceptDialog(String fileName, String deviceId, int size) {
-    final transferId = '${DateTime.now().millisecondsSinceEpoch}_recv';
+  void _showAcceptDialog(
+      String fileName, String deviceId, int size, String transferId) {
     _addTransfer(transferId, fileName, isDownload: true);
 
+    final sizeMb = (size / (1024 * 1024)).toStringAsFixed(2);
     Get.dialog(
-      _LocalAcceptDialog(
-        fileName: fileName,
-        deviceId: deviceId,
-        size: size,
+      TransferAcceptDialog(
+        titleText: 'Incoming File',
+        senderLabel: 'Device: $deviceId',
+        summaryName: fileName,
+        sizeLabel: '$sizeMb MB',
         onAccept: () {
           _webRTCManager.acceptIncomingTransfer();
           _update(transferId, status: 'Downloading...');
-          AppToast.loading('Downloading $fileName…');
+          AppToast.loading('Downloading $fileName...');
         },
         onReject: () {
           _webRTCManager.rejectIncomingTransfer();
@@ -178,17 +196,19 @@ class LocalShareController extends GetxController {
     _transfers[id] = {
       'id': id,
       'fileName': fileName,
-      'status': 'Connecting…',
+      'status': 'Connecting...',
       'progress': 0.0,
       'isDownload': isDownload,
+      'detail': null,
     };
   }
 
-  void _update(String id, {String? status, double? progress}) {
+  void _update(String id, {String? status, double? progress, String? detail}) {
     final t = _transfers[id];
     if (t == null) return;
     if (status != null) t['status'] = status;
     if (progress != null) t['progress'] = progress;
+    if (detail != null) t['detail'] = detail;
     _transfers.refresh();
   }
 
@@ -219,52 +239,3 @@ class LocalShareController extends GetxController {
 
 // ─── Reusable accept dialog ────────────────────────────────────────────────
 
-class _LocalAcceptDialog extends StatelessWidget {
-  final String fileName;
-  final String deviceId;
-  final int size;
-  final VoidCallback onAccept;
-  final VoidCallback onReject;
-
-  const _LocalAcceptDialog({
-    required this.fileName,
-    required this.deviceId,
-    required this.size,
-    required this.onAccept,
-    required this.onReject,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final sizeMb = (size / (1024 * 1024)).toStringAsFixed(2);
-    return AppDialog(
-      titleText: 'Incoming File',
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Device: $deviceId'),
-          const SizedBox(height: 6),
-          Text('File: $fileName'),
-          Text('Size: $sizeMb MB'),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () {
-            Get.back();
-            onReject();
-          },
-          child: const Text('Reject', style: TextStyle(color: Colors.red)),
-        ),
-        ElevatedButton(
-          onPressed: () {
-            Get.back();
-            onAccept();
-          },
-          child: const Text('Accept'),
-        ),
-      ],
-    );
-  }
-}
