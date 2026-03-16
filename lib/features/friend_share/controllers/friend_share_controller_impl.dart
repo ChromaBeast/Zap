@@ -45,6 +45,12 @@ class FriendShareController extends GetxController {
   final Map<String, DateTime> _lastNudgeTimes = {};
 
   int _transferSequence = 0;
+  void Function(String transferId, double progress)? _progressListener;
+  void Function(String transferId, int receivedBytes, int totalBytes)?
+      _resumeListener;
+  void Function(String transferId, int offset, int totalBytes)?
+      _senderResumeListener;
+  void Function(String path)? _fileReceivedListener;
 
   static const int _maxFileSizeBytes = 2 * 1024 * 1024 * 1024;
 
@@ -65,6 +71,18 @@ class FriendShareController extends GetxController {
 
   @override
   void onClose() {
+    if (_progressListener != null) {
+      _webRTCManager.removeProgressListener(_progressListener!);
+    }
+    if (_resumeListener != null) {
+      _webRTCManager.removeResumeListener(_resumeListener!);
+    }
+    if (_senderResumeListener != null) {
+      _webRTCManager.removeSenderResumeListener(_senderResumeListener!);
+    }
+    if (_fileReceivedListener != null) {
+      _webRTCManager.removeFileReceivedListener(_fileReceivedListener!);
+    }
     _progressService.onClose();
     super.onClose();
   }

@@ -178,6 +178,22 @@ class DeviceService extends GetxService {
     });
   }
 
+  Future<void> removeCurrentDevice() async {
+    final user = _auth.currentUser;
+    if (user == null || _currentDeviceId == null) return;
+    final deviceId = _currentDeviceId!;
+    try {
+      await _db.ref('users/${user.uid}/devices/$deviceId').remove();
+    } catch (e) {
+      Get.log('Error removing device entry: $e');
+    }
+    try {
+      await _db.ref('presence/${user.uid}/$deviceId').remove();
+    } catch (e) {
+      Get.log('Error removing presence entry: $e');
+    }
+  }
+
   Future<void> updateFcmToken(String token) async {
     final user = _auth.currentUser;
     if (user == null || _currentDeviceId == null) return;

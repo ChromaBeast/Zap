@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io' show File;
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -26,6 +25,14 @@ class LocalShareController extends GetxController {
   final AuthService _authService;
   final DeviceService _deviceService;
   final TransferSessionService _sessionService;
+  void Function(String transferId, double progress)? _progressListener;
+  void Function(String transferId, int receivedBytes, int totalBytes)?
+      _resumeListener;
+  void Function(String transferId, int offset, int totalBytes)?
+      _senderResumeListener;
+  void Function(String path)? _fileReceivedListener;
+  bool Function(String fileName, String deviceId, int size, String transferId,
+      String? remoteUserId)? _incomingRequestHandler;
 
   LocalShareController({
     WebRTCManager? webRTCManager,
@@ -56,35 +63,68 @@ class LocalShareController extends GetxController {
 
   void _bindWebRTCCallbacks() {
     // onProgress fires for BOTH sender (sendData) and receiver (_handleIncomingChunk)
-    _webRTCManager.onProgress = (transferId, progress) {
+    _progressListener = (transferId, progress) {
       _update(transferId, progress: progress);
       if (progress >= 1.0) _scheduleCleanup(transferId);
     };
+    _webRTCManager.addProgressListener(_progressListener!);
 
-    _webRTCManager.onFileReceived = (path) {
+    _fileReceivedListener = (path) {
       final activeId = _activeTransferId();
       if (activeId != null) {
         _update(activeId, status: 'Completed', progress: 1.0);
         _scheduleCleanup(activeId);
       }
     };
+    _webRTCManager.addFileReceivedListener(_fileReceivedListener!);
 
-    _webRTCManager.onResume = (transferId, receivedBytes, totalBytes) {
+    _resumeListener = (transferId, receivedBytes, totalBytes) {
       if (totalBytes <= 0) return;
       final pct = ((receivedBytes / totalBytes) * 100).clamp(0, 100);
       _update(transferId, status: 'Resuming... ${pct.toStringAsFixed(0)}%');
     };
+    _webRTCManager.addResumeListener(_resumeListener!);
 
-    _webRTCManager.onSenderResume = (transferId, offset, totalBytes) {
+    _senderResumeListener = (transferId, offset, totalBytes) {
       if (totalBytes <= 0) return;
       final pct = ((offset / totalBytes) * 100).clamp(0, 100);
       _update(transferId, status: 'Resuming... ${pct.toStringAsFixed(0)}%');
     };
+    _webRTCManager.addSenderResumeListener(_senderResumeListener!);
 
-    _webRTCManager.onIncomingFileRequest =
-        (fileName, deviceId, size, transferId) {
+    _incomingRequestHandler =
+        (fileName, deviceId, size, transferId, remoteUserId) {
+      final myUid = _authService.currentUser?.uid;
+      final isMyDevice =
+          _deviceService.myDevices.any((d) => d.id == deviceId);
+      if (myUid == null) return false;
+      if (remoteUserId != null && remoteUserId != myUid) return false;
+      if (remoteUserId == null && !isMyDevice) return false;
       _showAcceptDialog(fileName, deviceId, size, transferId);
+      return true;
     };
+    _webRTCManager.addIncomingFileRequestHandler(_incomingRequestHandler!);
+  }
+
+  @override
+  void onClose() {
+    if (_progressListener != null) {
+      _webRTCManager.removeProgressListener(_progressListener!);
+    }
+    if (_fileReceivedListener != null) {
+      _webRTCManager.removeFileReceivedListener(_fileReceivedListener!);
+    }
+    if (_resumeListener != null) {
+      _webRTCManager.removeResumeListener(_resumeListener!);
+    }
+    if (_senderResumeListener != null) {
+      _webRTCManager.removeSenderResumeListener(_senderResumeListener!);
+    }
+    if (_incomingRequestHandler != null) {
+      _webRTCManager
+          .removeIncomingFileRequestHandler(_incomingRequestHandler!);
+    }
+    super.onClose();
   }
 
   String? _activeTransferId() {
@@ -136,7 +176,7 @@ class LocalShareController extends GetxController {
       await _webRTCManager.startConnection(device.id,
           targetUserId: myUid, transferSessionId: sessionId);
       _update(transferId, status: 'Connecting...');
-      await _webRTCManager.waitUntilConnected();
+      await _webRTCManager.waitUntilConnected(timeoutSeconds: 30);
       _update(transferId, status: 'Waiting for acceptance...');
 
       await _webRTCManager.sendData(
@@ -151,6 +191,13 @@ class LocalShareController extends GetxController {
           }
         },
       );
+    } on TimeoutException {
+      _update(transferId,
+          status: 'Failed (connect)',
+          detail: 'Connection timed out. Please retry.');
+      _scheduleCleanup(transferId);
+      AppToast.error('Connection timed out',
+          detail: 'Check your network and try again.');
     } catch (e) {
       _update(transferId,
           status: 'Failed (connect)',
@@ -228,6 +275,7 @@ class LocalShareController extends GetxController {
       await FirebaseFunctions.instance.httpsCallable('SocialNudge').call({
         'senderId': uid,
         'recipientUid': uid,
+        'recipientDeviceId': deviceId,
         'filename': filename,
       });
       _lastNudgeTimes[deviceId] = DateTime.now();

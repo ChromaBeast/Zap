@@ -118,7 +118,7 @@ extension FriendShareSender on FriendShareController {
 
       await _webRTCManager.startConnection(acceptedDeviceId,
           targetUserId: friendUid, transferSessionId: sessionId);
-      await _webRTCManager.waitUntilConnected();
+      await _webRTCManager.waitUntilConnected(timeoutSeconds: 45);
       _update(effectiveId, status: 'Sending...');
       _telemetry.event(effectiveId, 'webrtc_connected');
 
@@ -140,6 +140,16 @@ extension FriendShareSender on FriendShareController {
       _update(effectiveId, status: 'Completed', progress: 1.0);
       _scheduleCleanup(effectiveId);
       _telemetry.end(effectiveId, 'completed');
+    } on TimeoutException {
+      _update(effectiveId,
+          status: 'Failed (connect)',
+          detail: 'Connection timed out. Please retry.');
+      await _progressService.markCancelled(effectiveId);
+      _scheduleCleanup(effectiveId);
+      AppToast.error('Connection timed out',
+          detail: 'Check your network and try again.');
+      _telemetry.end(effectiveId, 'timeout');
+      return;
     } on FirebaseFunctionsException catch (e) {
       if (e.code == 'resource-exhausted') {
         await _progressService.markCancelled(effectiveId);
@@ -317,7 +327,7 @@ extension FriendShareSender on FriendShareController {
 
       await _webRTCManager.startConnection(acceptedDeviceId,
           targetUserId: friendUid, transferSessionId: sessionId);
-      await _webRTCManager.waitUntilConnected();
+      await _webRTCManager.waitUntilConnected(timeoutSeconds: 45);
 
       for (final desc in descriptors) {
         _update(desc.transferId, status: 'Sending...');

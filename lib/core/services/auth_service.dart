@@ -124,6 +124,7 @@ class AuthService extends GetxService {
     try {
       if (Get.isRegistered<DeviceService>()) {
         await Get.find<DeviceService>().goOffline();
+        await Get.find<DeviceService>().removeCurrentDevice();
       }
     } catch (e) {
       Get.log('Error setting offline status: $e');

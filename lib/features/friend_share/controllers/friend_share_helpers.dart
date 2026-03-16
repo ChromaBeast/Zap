@@ -54,6 +54,6 @@ extension FriendShareHelpers on FriendShareController {
     final base = DateTime.now().microsecondsSinceEpoch;
     _transferSequence = (_transferSequence + 1) % 1000000;
     final suffix = index != null ? '_$index' : '';
-    return 'fs_${base}_${_transferSequence}$suffix';
+    return 'fs_${base}_$_transferSequence$suffix';
   }
 }

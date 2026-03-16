@@ -7,6 +7,8 @@ interface SocialNudgeRequest {
   senderId: string;
   /** UID of the friend to notify (all devices will receive the notification). */
   recipientUid: string;
+  /** Optional target device for unicast nudges (local device-to-device). */
+  recipientDeviceId?: string;
   filename: string;
 }
 
@@ -83,7 +85,7 @@ export const SocialNudge = functions.https.onCall(
       );
     }
 
-    const { senderId, recipientUid, filename } = data;
+    const { senderId, recipientUid, filename, recipientDeviceId } = data;
 
     if (!senderId || !recipientUid || !filename) {
       throw new functions.https.HttpsError(
@@ -100,7 +102,7 @@ export const SocialNudge = functions.https.onCall(
     }
 
     // 2. Friendship check — sender must be friends with recipient.
-    // Self-nudges (own devices) are always allowed.
+    // Self-nudges (own devices) are always allowed, but must target one device.
     if (senderId !== recipientUid) {
       const firestore = admin.firestore();
       const friendDoc = await firestore
@@ -119,27 +121,53 @@ export const SocialNudge = functions.https.onCall(
           "You can only send file requests to friends"
         );
       }
+      if (recipientDeviceId) {
+        functions.logger.info(
+          "Ignoring recipientDeviceId for friend nudges (multicast only)."
+        );
+      }
+    } else if (!recipientDeviceId) {
+      throw new functions.https.HttpsError(
+        "invalid-argument",
+        "recipientDeviceId is required for local device nudges"
+      );
     }
 
     const db = admin.database();
 
-    // 3. Collect all FCM tokens from devices/$deviceId/private/fcmToken
-    //    (private sub-node — only writable/readable by the account owner,
-    //     but the Admin SDK bypasses rules so this works from Cloud Functions.)
-    const devicesSnap = await db
-      .ref(`users/${recipientUid}/devices`)
-      .once("value");
-
-    if (!devicesSnap.exists()) {
-      functions.logger.warn(`No devices found for recipient ${recipientUid}`);
-      return { success: false, message: "Recipient has no registered devices" };
-    }
-
-    const devices = devicesSnap.val() as Record<
-      string,
-      Record<string, unknown>
-    >;
+    // 3. Collect FCM tokens
     const tokens: string[] = [];
+    let devices: Record<string, Record<string, unknown>> = {};
+    if (recipientDeviceId) {
+      const deviceSnap = await db
+        .ref(`users/${recipientUid}/devices/${recipientDeviceId}`)
+        .get();
+      if (!deviceSnap.exists()) {
+        functions.logger.warn(
+          `Device ${recipientDeviceId} not found for ${recipientUid}`
+        );
+        return {
+          success: false,
+          message: "Recipient device not found",
+        };
+      }
+      const deviceData = deviceSnap.val() as Record<string, unknown>;
+      devices = { [recipientDeviceId]: deviceData };
+    } else {
+      // Multicast to all devices
+      const devicesSnap = await db
+        .ref(`users/${recipientUid}/devices`)
+        .once("value");
+
+      if (!devicesSnap.exists()) {
+        functions.logger.warn(`No devices found for recipient ${recipientUid}`);
+        return {
+          success: false,
+          message: "Recipient has no registered devices",
+        };
+      }
+      devices = devicesSnap.val() as Record<string, Record<string, unknown>>;
+    }
 
     for (const [deviceId, deviceData] of Object.entries(devices)) {
       // Read from private sub-node; fall back to flat key for old entries.
@@ -176,13 +204,14 @@ export const SocialNudge = functions.https.onCall(
       // Non-fatal — fall back to "Someone"
     }
 
-    // 5. Multicast to all recipient devices
+    // 5. Send (unicast if recipientDeviceId is provided; else multicast)
     const multicastMessage: admin.messaging.MulticastMessage = {
       tokens,
       data: {
         type: "transfer_request",
         senderId,
         recipientUid,
+        ...(recipientDeviceId ? { recipientDeviceId } : {}),
         filename,
       },
       notification: {

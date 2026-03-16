@@ -26,6 +26,7 @@ import 'package:unishare_app/core/services/transfer_session_service.dart';
 import 'package:unishare_app/core/services/transfer_telemetry_service.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:unishare_app/core/theme/theme_controller.dart';
+import 'package:unishare_app/core/services/shorebird_service.dart';
 
 void main() async {
   usePathUrlStrategy();
@@ -56,6 +57,9 @@ void main() async {
   Get.put(ThemeController(), permanent: true);
   // Async init for database
   await Get.putAsync(() => HistoryService().init(), permanent: true);
+  
+  // Shorebird updater
+  Get.put(ShorebirdService(), permanent: true);
 
   Get.put(NotificationService(), permanent: true).init().catchError((e) {
     Get.log('NotificationService init error: $e');
@@ -104,6 +108,55 @@ class AuthWrapper extends GetView<AuthService> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
+      final shorebird = Get.isRegistered<ShorebirdService>() ? ShorebirdService.to : null;
+
+      if (shorebird != null) {
+        if (shorebird.isReadyToRestart.value) {
+          return Scaffold(
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.system_update,
+                        size: 64, color: AppTheme.primaryColor),
+                    const SizedBox(height: 24),
+                    const Text('Update Installed',
+                        style: TextStyle(
+                            fontSize: 24, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 12),
+                    const Text(
+                        'A critical update was just installed. Please restart the application to apply it.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 16)),
+                    const SizedBox(height: 32),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 50),
+                      ),
+                      onPressed: () => shorebird.restartApp(),
+                      child: const Text('Close App'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+
+        if (shorebird.isDownloading.value) {
+          return const AppLoading(
+              isFullScreen: true,
+              message: 'Installing critical update...\nPlease wait.');
+        }
+
+        if (shorebird.isChecking.value) {
+          return const AppLoading(
+              isFullScreen: true, message: 'Checking for updates...');
+        }
+      }
+
       if (!controller.isReady) {
         return const AppLoading(
             isFullScreen: true, message: 'Starting UniShare...');
