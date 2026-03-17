@@ -80,6 +80,11 @@ class WebRTCManager extends GetxService {
   bool _isCompressed = false;
   final List<int> _webReceivedChunks = [];
 
+  /// True when the sender's 'end' signal has arrived but we have not yet
+  /// received all expected bytes. Finalization is deferred until the
+  /// last chunk arrives (fixes stuck-at-41% on Android).
+  bool _endSignalPending = false;
+
   static const int _maxFileSizeBytes = 2 * 1024 * 1024 * 1024; // 2 GB
 
   final List<RTCIceCandidate> _queuedCandidates = [];

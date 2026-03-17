@@ -7,6 +7,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
     _incomingTransferId = data['id'] as String?;
     _isCompressed = data['compressed'] ?? false;
     _receivedBytes = 0;
+    _endSignalPending = false; // reset in case a previous transfer left it set
 
     if (_expectedSize > WebRTCManager._maxFileSizeBytes) {
       Get.log(
@@ -135,6 +136,14 @@ extension WebRTCTransferReceiver on WebRTCManager {
       for (final listener in List.of(_progressListeners)) {
         listener(_incomingTransferId!, _receivedBytes / _expectedSize);
       }
+    }
+
+    // If 'end' arrived before this chunk (deferred finalization),
+    // trigger finalization now that all bytes are present.
+    if (_endSignalPending && _receivedBytes >= _expectedSize) {
+      _endSignalPending = false;
+      Get.log('WebRTC: All bytes received after deferred end — finalizing');
+      _finalizeFile();
     }
   }
 }
