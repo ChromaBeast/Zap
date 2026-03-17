@@ -1,7 +1,7 @@
 name: unishare_app
 description: A hybrid P2P file sharing app.
 publish_to: 'none'
-version: 1.0.16+17
+version: 1.0.18+19
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
@@ -57,3 +57,4 @@ flutter:
   uses-material-design: true
   assets:
     - shorebird.yaml
+    - assets/icons/

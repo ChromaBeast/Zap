@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
+import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 import 'package:unishare_app/core/widgets/app_card.dart';
 
 class TransferProgressItem extends StatelessWidget {
@@ -27,6 +28,18 @@ class TransferProgressItem extends StatelessWidget {
     final VoidCallback? action = transfer['action'] as VoidCallback?;
     final bool hasDetail = detail != null && detail.trim().isNotEmpty;
     final bool hasAction = actionLabel != null && action != null;
+    final statusLower = status.toLowerCase();
+    final isTerminal = TransferStringUtils.isTerminalStatus(status);
+    final showIndeterminate = progress <= 0.0 &&
+        !isTerminal &&
+        (statusLower.contains('waiting') ||
+            statusLower.contains('connecting') ||
+            statusLower.contains('preparing') ||
+            statusLower.contains('notifying') ||
+            statusLower.contains('queued') ||
+            statusLower.contains('sending') ||
+            statusLower.contains('receiving') ||
+            statusLower.contains('resuming'));
 
     final barColor = isDownload ? AppTheme.accentTeal : AppTheme.primaryColor;
     final secondaryText =
@@ -82,7 +95,7 @@ class TransferProgressItem extends StatelessWidget {
                 )
               else
                 Text(
-                  '${(progress * 100).toInt()}%',
+                  showIndeterminate ? '...' : '${(progress * 100).toInt()}%',
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
@@ -96,7 +109,7 @@ class TransferProgressItem extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: LinearProgressIndicator(
-                value: progress,
+                value: showIndeterminate ? null : progress,
                 backgroundColor: barColor.withValues(alpha: 0.12),
                 valueColor: AlwaysStoppedAnimation<Color>(barColor),
                 minHeight: 8,

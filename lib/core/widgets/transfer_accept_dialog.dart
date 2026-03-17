@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/widgets/app_dialog.dart';
+import 'package:unishare_app/core/widgets/app_confirm_dialog.dart';
 
 class TransferAcceptDialog extends StatelessWidget {
   final String titleText;
@@ -26,7 +26,7 @@ class TransferAcceptDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppDialog(
+    return AppConfirmDialog(
       titleText: titleText,
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -48,22 +48,18 @@ class TransferAcceptDialog extends StatelessWidget {
           ],
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () {
-            Get.back();
-            onReject();
-          },
-          child: const Text('Reject', style: TextStyle(color: Colors.red)),
-        ),
-        ElevatedButton(
-          onPressed: () {
-            Get.back();
-            onAccept();
-          },
-          child: const Text('Accept'),
-        ),
-      ],
+      secondaryAction: TextButton(
+        onPressed: () {
+          Get.back();
+          onReject();
+        },
+        child: const Text('Reject', style: TextStyle(color: Colors.red)),
+      ),
+      primaryLabel: 'Accept',
+      onPrimary: () {
+        Get.back();
+        onAccept();
+      },
     );
   }
 }

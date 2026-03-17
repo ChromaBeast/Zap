@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:unishare_app/core/theme/app_theme.dart';
+import 'package:unishare_app/core/utils/asset_directory.dart';
 
-class AppLoading extends StatelessWidget {
+class AppLoading extends StatefulWidget {
   final String? message;
   final bool isFullScreen;
 
@@ -11,16 +13,47 @@ class AppLoading extends StatelessWidget {
   });
 
   @override
+  State<AppLoading> createState() => _AppLoadingState();
+}
+
+class _AppLoadingState extends State<AppLoading>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller =
+        AnimationController(vsync: this, duration: const Duration(seconds: 2))
+          ..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final primary = AppTheme.primaryColor;
     final loader = Column(
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const CircularProgressIndicator(),
-        if (message != null) ...[
+        RotationTransition(
+          turns: _controller,
+          child: Image.asset(
+            AssetDirectory.logoTransparent,
+            width: 42,
+            height: 42,
+            color: primary,
+          ),
+        ),
+        if (widget.message != null) ...[
           const SizedBox(height: 16),
           Text(
-            message!,
+            widget.message!,
             style: TextStyle(
               color: Theme.of(context)
                   .colorScheme
@@ -33,7 +66,7 @@ class AppLoading extends StatelessWidget {
       ],
     );
 
-    if (isFullScreen) {
+    if (widget.isFullScreen) {
       return Scaffold(
         body: Center(child: loader),
       );

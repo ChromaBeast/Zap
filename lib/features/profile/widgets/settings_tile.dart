@@ -2,24 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 
 class SettingsTile extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final Widget? leading;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
 
   const SettingsTile({
     super.key,
-    required this.icon,
+    this.icon,
+    this.leading,
     required this.title,
     required this.subtitle,
     required this.onTap,
-  });
+  }) : assert(icon != null || leading != null,
+            'Either icon or leading must be provided.');
 
   @override
   Widget build(BuildContext context) {
     final iconBg = AppTheme.primaryColor.withValues(alpha: 0.1);
     final textColor = Theme.of(context).colorScheme.onSurface;
     final subtitleColor = textColor.withValues(alpha: 0.55);
+    final leadingIcon =
+        leading ?? Icon(icon, color: AppTheme.primaryColor);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -43,7 +48,7 @@ class SettingsTile extends StatelessWidget {
             color: iconBg,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(icon, color: AppTheme.primaryColor),
+          child: leadingIcon,
         ),
         title: Text(
           title,

@@ -6,8 +6,28 @@ import 'package:unishare_app/features/friends/controllers/friends_controller.dar
 import 'package:unishare_app/features/friends/widgets/friends_tab.dart';
 import 'package:unishare_app/features/friends/widgets/requests_tab.dart';
 
-class FriendsScreen extends GetView<FriendsController> {
+class FriendsScreen extends StatefulWidget {
   const FriendsScreen({super.key});
+
+  @override
+  State<FriendsScreen> createState() => _FriendsScreenState();
+}
+
+class _FriendsScreenState extends State<FriendsScreen> {
+  late final FriendsController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Get.find<FriendsController>();
+    controller.activate();
+  }
+
+  @override
+  void dispose() {
+    controller.deactivate();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

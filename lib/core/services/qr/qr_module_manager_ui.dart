@@ -27,7 +27,7 @@ extension QRModuleManagerUI on QRModuleManager {
     String? result;
 
     await Get.dialog(
-      AppDialog(
+      AppConfirmDialog(
         titleText: 'Manual Connection',
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -49,19 +49,13 @@ extension QRModuleManagerUI on QRModuleManager {
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              result = controller.text.trim();
-              Get.back();
-            },
-            child: const Text('Connect'),
-          ),
-        ],
+        secondaryLabel: 'Cancel',
+        onSecondary: () => Get.back(),
+        primaryLabel: 'Connect',
+        onPrimary: () {
+          result = controller.text.trim();
+          Get.back();
+        },
       ),
     );
 

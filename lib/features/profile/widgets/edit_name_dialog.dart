@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/widgets/app_dialog.dart';
+import 'package:unishare_app/core/widgets/app_confirm_dialog.dart';
 import 'package:unishare_app/features/profile/controllers/profile_controller.dart';
 
 /// Dialog to edit the user's display name.
@@ -33,7 +33,7 @@ class _EditNameDialogState extends State<EditNameDialog> {
     final textColor = Theme.of(context).colorScheme.onSurface;
     final subtitleColor = textColor.withValues(alpha: 0.55);
 
-    return AppDialog(
+    return AppConfirmDialog(
       titleText: 'Edit Name',
       content: TextField(
         controller: _ctrl,
@@ -46,26 +46,22 @@ class _EditNameDialogState extends State<EditNameDialog> {
         ),
         onSubmitted: (_) => _save(),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Get.back(),
-          child: Text('Cancel', style: TextStyle(color: subtitleColor)),
-        ),
-        Obx(() {
-          final c = Get.find<ProfileController>();
-          return ElevatedButton(
-            onPressed: c.isUpdatingName.value ? null : _save,
-            child: c.isUpdatingName.value
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.white),
-                  )
-                : const Text('Save'),
-          );
-        }),
-      ],
+      secondaryLabel: 'Cancel',
+      onSecondary: () => Get.back(),
+      primaryAction: Obx(() {
+        final c = Get.find<ProfileController>();
+        return ElevatedButton(
+          onPressed: c.isUpdatingName.value ? null : _save,
+          child: c.isUpdatingName.value
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: Colors.white),
+                )
+              : const Text('Save'),
+        );
+      }),
     );
   }
 

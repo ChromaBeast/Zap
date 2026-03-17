@@ -21,25 +21,31 @@ extension FriendSharePreflight on FriendShareController {
       return false;
     }
 
-    final friend = _friendsService.friends
-        .firstWhereOrNull((f) => f.friendUserId == friendUid);
-    if (friend == null) {
-      AppToast.error('Friend required',
-          detail: 'You can only send files to friends.');
-      return false;
-    }
+    await _friendsService.loadCachedFriends();
+    _friendsService.ensureListening();
+    try {
+      final friend = _friendsService.friends
+          .firstWhereOrNull((f) => f.friendUserId == friendUid);
+      if (friend == null) {
+        AppToast.error('Friend required',
+            detail: 'You can only send files to friends.');
+        return false;
+      }
 
-    final isOnline = _friendsService.isFriendOnline(friendUid);
-    if (!isOnline) {
-      final label = friendName ??
-          (friend.friendDisplayName.isNotEmpty
-              ? friend.friendDisplayName
-              : friend.friendEmail);
-      final proceed = await _confirmOfflineSend(label);
-      return proceed;
-    }
+      final isOnline = _friendsService.isFriendOnline(friendUid);
+      if (!isOnline) {
+        final label = friendName ??
+            (friend.friendDisplayName.isNotEmpty
+                ? friend.friendDisplayName
+                : friend.friendEmail);
+        final proceed = await _confirmOfflineSend(label);
+        return proceed;
+      }
 
-    return true;
+      return true;
+    } finally {
+      _friendsService.stopListening();
+    }
   }
 
   Future<bool> _preflightBatchSend(List<PlatformFile> files, String friendUid,
@@ -73,25 +79,31 @@ extension FriendSharePreflight on FriendShareController {
       return false;
     }
 
-    final friend = _friendsService.friends
-        .firstWhereOrNull((f) => f.friendUserId == friendUid);
-    if (friend == null) {
-      AppToast.error('Friend required',
-          detail: 'You can only send files to friends.');
-      return false;
-    }
+    await _friendsService.loadCachedFriends();
+    _friendsService.ensureListening();
+    try {
+      final friend = _friendsService.friends
+          .firstWhereOrNull((f) => f.friendUserId == friendUid);
+      if (friend == null) {
+        AppToast.error('Friend required',
+            detail: 'You can only send files to friends.');
+        return false;
+      }
 
-    final isOnline = _friendsService.isFriendOnline(friendUid);
-    if (!isOnline) {
-      final label = friendName ??
-          (friend.friendDisplayName.isNotEmpty
-              ? friend.friendDisplayName
-              : friend.friendEmail);
-      final proceed = await _confirmOfflineSend(label);
-      return proceed;
-    }
+      final isOnline = _friendsService.isFriendOnline(friendUid);
+      if (!isOnline) {
+        final label = friendName ??
+            (friend.friendDisplayName.isNotEmpty
+                ? friend.friendDisplayName
+                : friend.friendEmail);
+        final proceed = await _confirmOfflineSend(label);
+        return proceed;
+      }
 
-    return true;
+      return true;
+    } finally {
+      _friendsService.stopListening();
+    }
   }
 
   Future<bool> _confirmOfflineSend(String friendLabel) async {

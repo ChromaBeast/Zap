@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
+import 'package:unishare_app/core/utils/asset_directory.dart';
 
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key});
@@ -66,14 +67,11 @@ class _AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: AppTheme.primaryColor,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: const Icon(Icons.share_rounded, color: Colors.white, size: 22),
+    return Image.asset(
+      AssetDirectory.logoTransparent,
+      width: 28,
+      height: 28,
+      color: AppTheme.primaryColor,
     );
   }
 }

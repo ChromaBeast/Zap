@@ -41,7 +41,7 @@ class TransferActionButtons extends StatelessWidget {
             child: SizedBox(
               height: 56,
               child: ElevatedButton.icon(
-                onPressed: () => controller.showFriendSelectionDialog(),
+                onPressed: () async => controller.showFriendSelectionDialog(),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primaryColor,
                   shape: RoundedRectangleBorder(

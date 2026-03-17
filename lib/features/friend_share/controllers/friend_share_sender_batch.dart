@@ -80,16 +80,35 @@ extension FriendShareSenderBatch on FriendShareController {
       _requestService.recordRequestSent(friendUid);
 
       _updateBatchStatus(descriptors, 'Waiting for acceptance...');
-      Get.dialog(const Center(child: CircularProgressIndicator()),
-          barrierDismissible: false);
+      for (final desc in descriptors) {
+        _setAction(
+          desc.transferId,
+          label: 'Cancel',
+          action: () => _cancelPendingRequest(
+            friendUid,
+            requestId,
+            descriptors.map((d) => d.transferId),
+          ),
+        );
+        _update(desc.transferId, detail: 'Tap Cancel to stop');
+      }
+      AppToast.loading('Waiting for acceptance...');
 
-      final acceptedDeviceId =
-          await _waitForAcceptance(friendUid, requestId, descriptors.first.transferId);
+      final result = await _waitForAcceptance(
+          friendUid, requestId, descriptors.first.transferId);
+      for (final desc in descriptors) {
+        _setAction(desc.transferId);
+      }
 
-      if (acceptedDeviceId == null) {
-        await _handleRejectionOrTimeout(
-            friendUid, requestId, descriptors.map((d) => d.transferId), 'no-accept');
+      if (result.decision == _AcceptanceDecision.cancelled) return;
+      if (result.decision != _AcceptanceDecision.accepted ||
+          result.deviceId == null) {
+        await _handleRejectionOrTimeout(friendUid, requestId,
+            descriptors.map((d) => d.transferId), 'no-accept');
         return;
+      }
+      for (final desc in descriptors) {
+        _update(desc.transferId, detail: '');
       }
 
       _requestService.deleteRequest(requestId, recipientUid: friendUid);
@@ -108,7 +127,7 @@ extension FriendShareSenderBatch on FriendShareController {
       }
 
       await _establishConnectionAndSend(
-          friendUid, acceptedDeviceId, myDeviceId, descriptors);
+          friendUid, result.deviceId!, myDeviceId, descriptors);
     } on FirebaseFunctionsException catch (e) {
       if (e.code == 'resource-exhausted') {
         for (final desc in descriptors) {
