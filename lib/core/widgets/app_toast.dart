@@ -56,46 +56,70 @@ class AppToast {
     if (Get.isSnackbarOpen) Get.closeCurrentSnackbar();
 
     final isDark = Get.isDarkMode;
-    final bg = isDark ? const Color(0xFF1E1E2E) : Colors.white;
-    final fg = isDark ? Colors.white : const Color(0xFF1A1A2E);
+    final bg = isDark ? const Color(0xFF171823) : const Color(0xFFFDFDFE);
+    final fg = isDark ? const Color(0xFFF4F6FB) : const Color(0xFF1B1D2A);
+    final border = isDark ? const Color(0xFF2A2C3A) : const Color(0xFFE6E8EF);
 
-    Get.snackbar(
-      title,
-      detail ?? '',
+    final hasDetail = detail != null && detail.isNotEmpty;
+
+    Get.rawSnackbar(
+      snackStyle: SnackStyle.FLOATING,
       snackPosition: SnackPosition.BOTTOM,
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-      borderRadius: 14,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+      borderRadius: 12,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       backgroundColor: bg,
-      colorText: fg,
+      borderColor: border,
+      borderWidth: 1,
       duration: const Duration(seconds: 3),
       animationDuration: const Duration(milliseconds: 280),
       boxShadows: [
         BoxShadow(
           color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.12),
-          blurRadius: 24,
-          offset: const Offset(0, 8),
+          blurRadius: 18,
+          offset: const Offset(0, 6),
         ),
       ],
-      icon: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: iconColor.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(icon, color: iconColor, size: 20),
-      ),
       shouldIconPulse: false,
       isDismissible: true,
       forwardAnimationCurve: Curves.easeOutCubic,
       reverseAnimationCurve: Curves.easeInCubic,
-      messageText: detail != null && detail.isNotEmpty
-          ? Text(detail,
-              style: TextStyle(
-                  fontSize: 13,
-                  color: fg.withValues(alpha: 0.7),
-                  height: 1.4))
-          : const SizedBox.shrink(),
+      messageText: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Icon(icon, color: iconColor, size: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                    color: fg,
+                    height: 1.2,
+                    letterSpacing: 0.1,
+                  ),
+                ),
+                if (hasDetail) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    detail,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: fg.withValues(alpha: 0.7),
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

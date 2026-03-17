@@ -2,7 +2,7 @@ part of 'webrtc_manager.dart';
 
 extension WebRTCTransferReceiver on WebRTCManager {
   Future<void> _handleIncomingMetadata(Map<String, dynamic> data) async {
-    _incomingFileName = _sanitizeFilename(data['name']);
+    _incomingFileName = TransferStringUtils.sanitizeFilename(data['name']);
     _expectedSize = data['size'] as int? ?? 0;
     _incomingTransferId = data['id'] as String?;
     _isCompressed = data['compressed'] ?? false;

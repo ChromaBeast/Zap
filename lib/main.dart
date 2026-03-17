@@ -18,7 +18,6 @@ import 'package:unishare_app/features/history/controllers/history_controller.dar
 import 'package:unishare_app/core/services/notification/notification_service.dart';
 import 'package:unishare_app/core/services/permission/permission_service.dart';
 import 'package:unishare_app/core/services/history/history_service.dart';
-import 'package:unishare_app/core/widgets/app_loading.dart';
 import 'package:unishare_app/core/services/share/share_service.dart';
 import 'package:unishare_app/core/services/qr/qr_module_manager.dart';
 import 'package:unishare_app/core/services/transfer/transfer_session_service.dart';

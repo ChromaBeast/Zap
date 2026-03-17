@@ -42,21 +42,10 @@ mixin _LocalShareStateMixin on GetxController {
   String? _activeTransferId() {
     for (final entry in _transfers.entries) {
       final status = entry.value['status'] as String? ?? '';
-      if (!_isTerminalStatus(status)) {
+      if (!TransferStringUtils.isTerminalStatus(status)) {
         return entry.key;
       }
     }
     return null;
-  }
-
-  bool _isTerminalStatus(String status) {
-    final lower = status.toLowerCase();
-    return lower.startsWith('completed') ||
-        lower.startsWith('cancelled') ||
-        lower.startsWith('failed') ||
-        lower.startsWith('rejected') ||
-        lower.startsWith('no response') ||
-        lower.startsWith('rate limited') ||
-        lower.contains('timed out');
   }
 }

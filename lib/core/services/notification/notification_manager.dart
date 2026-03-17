@@ -76,7 +76,7 @@ class NotificationManager extends GetxService {
       }
 
       const AndroidInitializationSettings initializationSettingsAndroid =
-          AndroidInitializationSettings('@mipmap/ic_launcher');
+          AndroidInitializationSettings('ic_unishare_notification');
 
       const DarwinInitializationSettings initializationSettingsIOS =
           DarwinInitializationSettings(

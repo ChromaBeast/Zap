@@ -74,14 +74,4 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
 
     _isCompressed = false;
   }
-
-  String _sanitizeFilename(String name) {
-    var sanitized = name.replaceAll('/', '_').replaceAll('\\', '_');
-    sanitized = sanitized.replaceAll('..', '');
-    sanitized = sanitized.replaceAll(RegExp(r'[^a-zA-Z0-9._\- ]'), '_');
-    if (sanitized.trim().isEmpty) {
-      sanitized = 'unnamed_file_${DateTime.now().millisecondsSinceEpoch}';
-    }
-    return sanitized;
-  }
 }

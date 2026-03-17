@@ -20,14 +20,6 @@ class HistoryHeader extends GetView<HistoryController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              IconButton(
-                onPressed: () => Get.back(),
-                icon: const Icon(Icons.arrow_back),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-                style: const ButtonStyle(
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-              ),
               Text(
                 'History',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(

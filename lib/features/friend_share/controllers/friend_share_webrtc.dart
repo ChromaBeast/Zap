@@ -53,7 +53,7 @@ extension FriendShareWebRtc on FriendShareController {
             children: [
               const Text('File saved to:'),
               const SizedBox(height: 8),
-              SelectableText(_friendlyPath(path),
+              SelectableText(TransferStringUtils.friendlyPath(path),
                   style: const TextStyle(fontWeight: FontWeight.bold)),
             ],
           ),
@@ -70,36 +70,11 @@ extension FriendShareWebRtc on FriendShareController {
     for (final entry in _transfers.entries) {
       final t = entry.value;
       final status = (t['status'] as String?) ?? '';
-      if (t['isDownload'] == true && !_isTerminalStatus(status)) {
+      if (t['isDownload'] == true && !TransferStringUtils.isTerminalStatus(status)) {
         return entry.key;
       }
     }
     return null;
   }
 
-  bool _isTerminalStatus(String status) {
-    final lower = status.toLowerCase();
-    return lower.startsWith('completed') ||
-        lower.startsWith('cancelled') ||
-        lower.startsWith('failed') ||
-        lower.startsWith('rejected') ||
-        lower.startsWith('no response') ||
-        lower.startsWith('rate limited') ||
-        lower.contains('timed out');
-  }
-
-  /// Converts an absolute path to a short user-friendly label.
-  /// '/storage/emulated/0/Download/UniShare/f.jpg' → 'Download/UniShare/f.jpg'
-  String _friendlyPath(String path) {
-    if (path == 'Browser Downloads') return path;
-    final androidPrefix = '/storage/emulated/0/';
-    if (path.startsWith(androidPrefix)) {
-      return path.substring(androidPrefix.length);
-    }
-    final parts = path.replaceAll('\\', '/').split('/');
-    if (parts.length >= 2) {
-      return '${parts[parts.length - 2]}/${parts.last}';
-    }
-    return path;
-  }
 }
