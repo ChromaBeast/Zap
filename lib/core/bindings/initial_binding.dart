@@ -10,16 +10,28 @@ class InitialBinding extends Bindings {
   @override
   void dependencies() {
     // Core services
-    Get.put(TransferRequestService());
-    Get.put(TransferProgressService());
+    if (!Get.isRegistered<TransferRequestService>()) {
+      Get.put(TransferRequestService(), permanent: true);
+    }
+    if (!Get.isRegistered<TransferProgressService>()) {
+      Get.put(TransferProgressService(), permanent: true);
+    }
 
-    final discovery = Get.put(DiscoveryService());
-    discovery.startWatchingNearby();
+    if (!Get.isRegistered<DiscoveryService>()) {
+      final discovery = Get.put(DiscoveryService(), permanent: true);
+      discovery.startWatchingNearby();
+    }
 
     // Controllers
-    Get.put(LocalShareController());
-    Get.put(FriendShareController());
-    Get.put(RemoteShareController());
+    if (!Get.isRegistered<LocalShareController>()) {
+      Get.put(LocalShareController(), permanent: true);
+    }
+    if (!Get.isRegistered<FriendShareController>()) {
+      Get.put(FriendShareController(), permanent: true);
+    }
+    if (!Get.isRegistered<RemoteShareController>()) {
+      Get.put(RemoteShareController(), permanent: true);
+    }
   }
 }
 

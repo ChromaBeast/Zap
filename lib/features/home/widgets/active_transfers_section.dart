@@ -17,14 +17,12 @@ class ActiveTransfersSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final remoteController = Get.find<RemoteShareController>();
     final friendController = Get.find<FriendShareController>();
-    final localController = Get.isRegistered<LocalShareController>()
-        ? Get.find<LocalShareController>()
-        : null;
+    final localController = Get.find<LocalShareController>();
 
     return Obx(() {
       final activeRemoteTransfers = remoteController.activeRemoteTransfers;
       final activeFriendTransfers = friendController.transfers;
-      final activeLocalTransfers = localController?.transfers ?? const [];
+      final activeLocalTransfers = localController.transfers;
       final combined = [
         ...activeRemoteTransfers,
         ...activeFriendTransfers,

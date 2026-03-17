@@ -61,10 +61,8 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
               children: [
                 const Text('File saved successfully to:'),
                 const SizedBox(height: 8),
-                SelectableText(path,
+                SelectableText(_friendlyPath(path),
                     style: const TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 16),
-                const Text('Check your Downloads/UniShare folder.'),
               ],
             ),
             actions: [
@@ -118,5 +116,21 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
       ),
       barrierDismissible: false,
     );
+  }
+
+  /// Converts an absolute path to a short user-friendly label.
+  /// '/storage/emulated/0/Download/UniShare/f.jpg' → 'Download/UniShare/f.jpg'
+  String _friendlyPath(String path) {
+    if (path == 'Browser Downloads') return path;
+    final androidPrefix = '/storage/emulated/0/';
+    if (path.startsWith(androidPrefix)) {
+      return path.substring(androidPrefix.length);
+    }
+    // Desktop / iOS: show last 2 path segments (e.g. UniShare/file.jpg)
+    final parts = path.replaceAll('\\', '/').split('/');
+    if (parts.length >= 2) {
+      return '${parts[parts.length - 2]}/${parts.last}';
+    }
+    return path;
   }
 }

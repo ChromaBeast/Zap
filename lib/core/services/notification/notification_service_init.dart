@@ -93,7 +93,7 @@ extension NotificationServiceInit on NotificationService {
       try {
         RemoteMessage? initialMessage = await _fcm.getInitialMessage();
         if (initialMessage != null) {
-          _handleMessageData(initialMessage.data);
+          _handleMessageData(initialMessage.data, coldStart: true);
         }
       } catch (e) {
         Get.log('getInitialMessage error: $e');

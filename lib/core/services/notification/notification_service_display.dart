@@ -74,33 +74,40 @@ extension NotificationServiceDisplay on NotificationService {
     }
   }
 
-  void _handleMessageData(Map<String, dynamic> data) {
+  /// [coldStart] — true when called from [getInitialMessage] (app was terminated).
+  /// In that case we delay briefly so [InitialBinding] can register controllers.
+  void _handleMessageData(Map<String, dynamic> data,
+      {bool coldStart = false}) {
     if (data['type'] == 'transfer_request') {
       final senderName = data['senderName'] as String? ?? 'Someone';
       final filename = data['filename'] as String? ?? 'a file';
 
-      Get.log('Social Nudge received for $filename from $senderName');
+      Get.log('Social Nudge received for $filename from $senderName '
+          '(coldStart: $coldStart)');
 
-      // Navigate to home so the RTDB incomingRequests watcher in
-      // FriendShareController has a live context to show the dialog.
-      final currentRoute = Get.currentRoute;
-      if (currentRoute != AppRoutes.navigation) {
-        Get.toNamed(AppRoutes.navigation);
-      }
+      // For a cold-start tap, InitialBinding fires after main() returns,
+      // so controllers may not be ready yet. Give them a moment.
+      final startupDelay =
+          coldStart ? const Duration(seconds: 1) : Duration.zero;
 
-      // Force a recheck so the accept/reject dialog appears even if the RTDB
-      // fired while the app was backgrounded (dialog couldn't show then).
-      // microtask runs after the current frame so any pending navigation settles.
-      Future.microtask(() {
-        _tryShowIncomingDialogWithRetry();
-      });
-
-      // Heads-up banner only if we fail to surface the dialog in time.
-      Future.delayed(const Duration(seconds: 2), () async {
-        final shown = await _tryShowIncomingDialogWithRetry();
-        if (!shown) {
-          AppToast.info('$senderName wants to send you "$filename"');
+      Future.delayed(startupDelay, () {
+        // Navigate to home so the RTDB incomingRequests watcher has a live
+        // context to show the dialog.
+        final currentRoute = Get.currentRoute;
+        if (currentRoute != AppRoutes.navigation) {
+          Get.toNamed(AppRoutes.navigation);
         }
+
+        // Retry dialog after navigation settles.
+        Future.microtask(() => _tryShowIncomingDialogWithRetry());
+
+        // Heads-up banner only if we still can't surface the dialog.
+        Future.delayed(const Duration(seconds: 2), () async {
+          final shown = await _tryShowIncomingDialogWithRetry();
+          if (!shown) {
+            AppToast.info('$senderName wants to send you "$filename"');
+          }
+        });
       });
     }
   }
@@ -142,6 +149,9 @@ extension NotificationServiceDisplay on NotificationService {
     }
     if (!Get.isRegistered<TransferProgressService>()) {
       Get.put(TransferProgressService(), permanent: true);
+    }
+    if (!Get.isRegistered<LocalShareController>()) {
+      Get.put(LocalShareController(), permanent: true);
     }
     if (!Get.isRegistered<FriendShareController>()) {
       Get.put(FriendShareController(), permanent: true);

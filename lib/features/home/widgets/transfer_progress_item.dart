@@ -70,26 +70,39 @@ class TransferProgressItem extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                '${(progress * 100).toInt()}%',
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 15,
-                  color: barColor,
+              if (progress >= 1.0)
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.green.shade600,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.check_rounded,
+                      color: Colors.green.shade50, size: 18),
+                )
+              else
+                Text(
+                  '${(progress * 100).toInt()}%',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                    color: barColor,
+                  ),
                 ),
-              ),
             ],
           ),
-          const SizedBox(height: 14),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: progress,
-              backgroundColor: barColor.withValues(alpha: 0.12),
-              valueColor: AlwaysStoppedAnimation<Color>(barColor),
-              minHeight: 8,
+          if (progress < 1.0) ...[
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: progress,
+                backgroundColor: barColor.withValues(alpha: 0.12),
+                valueColor: AlwaysStoppedAnimation<Color>(barColor),
+                minHeight: 8,
+              ),
             ),
-          ),
+          ],
           if (hasDetail || hasAction) ...[
             const SizedBox(height: 10),
             Row(

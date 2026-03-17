@@ -47,7 +47,18 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
         if (data['type'] == 'metadata') {
           _handleIncomingMetadata(data);
         } else if (data['type'] == 'end') {
-          await _finalizeFile();
+          // Guard against premature finalization: on Android, bufferedAmount
+          // reporting is coarse so 'end' can arrive before the last chunks.
+          // Only finalize immediately if we've received all expected bytes;
+          // otherwise set the pending flag and let _handleIncomingChunk
+          // trigger finalization when the last byte arrives.
+          if (_expectedSize == 0 || _receivedBytes >= _expectedSize) {
+            await _finalizeFile();
+          } else {
+            _endSignalPending = true;
+            Get.log('WebRTC: end received early '
+                '($_receivedBytes/$_expectedSize bytes), deferring finalization');
+          }
         } else if (data['type'] == 'accept') {
           _transferAcceptanceCompleter?.complete(data['offset'] ?? 0);
         } else if (data['type'] == 'reject') {

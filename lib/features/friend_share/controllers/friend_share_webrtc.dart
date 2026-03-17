@@ -53,7 +53,7 @@ extension FriendShareWebRtc on FriendShareController {
             children: [
               const Text('File saved to:'),
               const SizedBox(height: 8),
-              SelectableText(path,
+              SelectableText(_friendlyPath(path),
                   style: const TextStyle(fontWeight: FontWeight.bold)),
             ],
           ),
@@ -86,5 +86,20 @@ extension FriendShareWebRtc on FriendShareController {
         lower.startsWith('no response') ||
         lower.startsWith('rate limited') ||
         lower.contains('timed out');
+  }
+
+  /// Converts an absolute path to a short user-friendly label.
+  /// '/storage/emulated/0/Download/UniShare/f.jpg' → 'Download/UniShare/f.jpg'
+  String _friendlyPath(String path) {
+    if (path == 'Browser Downloads') return path;
+    final androidPrefix = '/storage/emulated/0/';
+    if (path.startsWith(androidPrefix)) {
+      return path.substring(androidPrefix.length);
+    }
+    final parts = path.replaceAll('\\', '/').split('/');
+    if (parts.length >= 2) {
+      return '${parts[parts.length - 2]}/${parts.last}';
+    }
+    return path;
   }
 }
