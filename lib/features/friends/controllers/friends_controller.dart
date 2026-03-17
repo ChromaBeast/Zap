@@ -23,10 +23,7 @@ class FriendsController extends GetxController {
   final emailController = TextEditingController();
   final isProcessing = false.obs;
 
-  @override
-  void onInit() {
-    super.onInit();
-  }
+
 
   Future<void> activate() async {
     await _friendsService.loadCachedFriends();

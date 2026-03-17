@@ -31,7 +31,6 @@ class _EditNameDialogState extends State<EditNameDialog> {
   @override
   Widget build(BuildContext context) {
     final textColor = Theme.of(context).colorScheme.onSurface;
-    final subtitleColor = textColor.withValues(alpha: 0.55);
 
     return AppConfirmDialog(
       titleText: 'Edit Name',

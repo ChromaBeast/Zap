@@ -5,7 +5,8 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
   Future<void> startConnection(String targetDeviceId,
       {String? targetUserId,
       String? displayName,
-      String? transferSessionId}) async {
+      String? transferSessionId,
+      bool forceRelay = false}) async {
     if (transferSessionId == null || transferSessionId.isEmpty) {
       throw Exception('Transfer session is required for signaling');
     }
@@ -25,16 +26,24 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     _isInitiator = true;
 
     _peerConnection = null;
-    _peerConnection = await createPeerConnection(_config);
+    final config = Map<String, dynamic>.from(_config);
+    if (forceRelay) {
+      config['iceTransportPolicy'] = 'relay';
+      Get.log('WebRTC: Forcing TURN relay for connection attempt');
+    }
+    _peerConnection = await createPeerConnection(config);
 
     _peerConnection!.onConnectionState = (state) {
       Get.log('WebRTC: Connection state changed: $state');
+      connectionState.value = state.toString();
     };
     _peerConnection!.onIceConnectionState = (state) {
       Get.log('WebRTC: ICE Connection state changed: $state');
+      iceConnectionState.value = state.toString();
     };
     _peerConnection!.onIceGatheringState = (state) {
       Get.log('WebRTC: ICE Gathering state changed: $state');
+      iceGatheringState.value = state.toString();
     };
 
     _dataChannel = await _peerConnection!.createDataChannel(

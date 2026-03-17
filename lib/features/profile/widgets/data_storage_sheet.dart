@@ -172,7 +172,6 @@ class _ClearHistoryButton extends StatelessWidget {
 
   void _confirm(BuildContext context, ProfileController controller) {
     final textColor = Theme.of(context).colorScheme.onSurface;
-    final subtitleColor = textColor.withValues(alpha: 0.55);
     Get.dialog(
       AppConfirmDialog(
         titleText: 'Clear History?',

@@ -5,6 +5,7 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
   void _setupDataChannel(RTCDataChannel channel) {
     _dataChannel = channel;
     Get.log('Data channel setup: ${channel.label}');
+    dataChannelState.value = channel.state.toString();
 
     void maybeSendData() async {
       if (channel.state == RTCDataChannelState.RTCDataChannelOpen &&
@@ -36,6 +37,7 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
 
     channel.onDataChannelState = (state) {
       Get.log('Data channel state changed: $state');
+      dataChannelState.value = state.toString();
       maybeSendData();
     };
 

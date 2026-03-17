@@ -54,10 +54,7 @@ class FriendsService extends GetxService {
   CollectionReference _outgoingCol(String uid) =>
       _firestore.collection('users').doc(uid).collection('outgoingRequests');
 
-  @override
-  void onInit() {
-    super.onInit();
-  }
+
 
   @override
   void onClose() {

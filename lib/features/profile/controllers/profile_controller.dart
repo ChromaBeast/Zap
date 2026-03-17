@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/history/history_service.dart';
 import 'package:unishare_app/core/services/friends/friends_service.dart';
@@ -15,6 +16,7 @@ class ProfileController extends GetxController {
   final totalBytesSent = 0.obs;
   final totalBytesReceived = 0.obs;
   final isUpdatingName = false.obs;
+  final appVersion = ''.obs;
 
   // ── Computed ──────────────────────────────────────────────────────────────
   int get totalBytes => totalBytesSent.value + totalBytesReceived.value;
@@ -34,6 +36,16 @@ class ProfileController extends GetxController {
   void onInit() {
     super.onInit();
     loadStats();
+    _loadAppVersion();
+  }
+
+  Future<void> _loadAppVersion() async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      appVersion.value = info.version;
+    } catch (e) {
+      Get.log('ProfileController: failed to load app version: $e');
+    }
   }
 
   Future<void> loadStats() async {
