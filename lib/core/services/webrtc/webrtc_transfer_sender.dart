@@ -28,7 +28,7 @@ extension WebRTCTransferSender on WebRTCManager {
     int offset = 0;
     try {
       offset = await _transferAcceptanceCompleter!.future
-          .timeout(const Duration(minutes: 1));
+          .timeout(const Duration(minutes: 5));
     } catch (e) {
       _transferAcceptanceCompleter = null;
       throw Exception('Transfer failed or timed out: $e');
@@ -60,7 +60,7 @@ extension WebRTCTransferSender on WebRTCManager {
             : processedChunk.length;
         final subChunk = processedChunk.sublist(chunkOffset, end);
 
-        while (_dataChannel!.bufferedAmount! > chunkSize * 20) {
+        while (_dataChannel!.bufferedAmount! > chunkSize * 4) {
           await Future.delayed(const Duration(milliseconds: 50));
         }
 
@@ -78,6 +78,15 @@ extension WebRTCTransferSender on WebRTCManager {
           }
         }
       }
+    }
+
+    // Wait for the data channel buffer to fully drain before sending a
+    // completion signal. If we send 'end' while chunks are still queued,
+    // the receiver finalizes the file early (e.g. at 41%) because the
+    // WebRTC transport can deliver 'end' before all binary chunks are
+    // flushed — especially on Android where bufferedAmount updates lag.
+    while ((_dataChannel?.bufferedAmount ?? 0) > 0) {
+      await Future.delayed(const Duration(milliseconds: 20));
     }
 
     _dataChannel!.send(RTCDataChannelMessage(jsonEncode({'type': 'end'})));

@@ -16,12 +16,37 @@ class WebRTCSignalingService {
   WebRTCSignalingService(this._userId, {FirebaseDatabase? db})
       : _db = db ?? Get.find<FirebaseDatabase>();
 
-  void listen(String deviceId) {
+  /// Purges all stale signals for this device, then starts listening for
+  /// new signals written after [listen] is called.
+  Future<void> listen(String deviceId) async {
     _subscription?.cancel();
-    _subscription =
-        _db.ref('signaling/$_userId/$deviceId').onChildAdded.listen((event) {
+
+    final ref = _db.ref('signaling/$_userId/$deviceId');
+
+    // Eagerly delete any leftover messages from previous sessions so they are
+    // never processed. This is safe because each signal is only relevant for
+    // one session and is deleted after processing anyway.
+    try {
+      await ref.remove();
+    } catch (e) {
+      Get.log('WebRTC Signaling: Could not purge stale signals: $e');
+    }
+
+    // Record a startup timestamp — any message written before this point
+    // (in the rare race where a write sneaks in before our remove completes)
+    // will be silently discarded and cleaned up.
+    final startTime = DateTime.now().millisecondsSinceEpoch;
+
+    _subscription = ref.onChildAdded.listen((event) {
       try {
         final data = Map<String, dynamic>.from(event.snapshot.value as Map);
+
+        // Ignore messages that pre-date this listening session.
+        final ts = data['ts'] as int?;
+        if (ts != null && ts < startTime) {
+          event.snapshot.ref.remove().catchError((_) {});
+          return;
+        }
 
         // Security: drop messages with a missing or empty senderId —
         // the RTDB rule already enforces this at write time, but we add a
@@ -52,9 +77,11 @@ class WebRTCSignalingService {
           Get.log('WebRTC Signaling: Could not delete signal: $e');
         });
       }
+    }, onError: (e) {
+      Get.log(
+          'WebRTC Signaling: listen failed for signaling/$_userId/$deviceId: $e');
     });
   }
-
 
   Future<void> sendOffer(
       String targetUserId,
@@ -68,6 +95,7 @@ class WebRTCSignalingService {
       'senderId': _userId,
       'senderDeviceId': senderDeviceId,
       'transferId': transferId,
+      'ts': DateTime.now().millisecondsSinceEpoch,
       ...offerData,
     });
   }
@@ -83,6 +111,7 @@ class WebRTCSignalingService {
       'senderId': _userId,
       'senderDeviceId': senderDeviceId,
       'transferId': transferId,
+      'ts': DateTime.now().millisecondsSinceEpoch,
       ...answerData,
     });
   }
@@ -98,6 +127,7 @@ class WebRTCSignalingService {
       'senderId': _userId,
       'senderDeviceId': senderDeviceId,
       'transferId': transferId,
+      'ts': DateTime.now().millisecondsSinceEpoch,
       ...candidateData,
     });
   }

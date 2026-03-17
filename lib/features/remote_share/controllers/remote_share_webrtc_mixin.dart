@@ -51,26 +51,28 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
         _scheduleTransferCleanup(id);
         if (_currentTransferId == id) _currentTransferId = null;
       }
-      Get.dialog(
-        AppDialog(
-          titleText: 'File Received',
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('File saved successfully to:'),
-              const SizedBox(height: 8),
-              SelectableText(path,
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 16),
-              const Text('Check your Downloads/UniShare folder.'),
+      if (!(Get.isDialogOpen ?? false)) {
+        Get.dialog(
+          AppDialog(
+            titleText: 'File Received',
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('File saved successfully to:'),
+                const SizedBox(height: 8),
+                SelectableText(path,
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 16),
+                const Text('Check your Downloads/UniShare folder.'),
+              ],
+            ),
+            actions: [
+              TextButton(onPressed: () => Get.back(), child: const Text('OK')),
             ],
           ),
-          actions: [
-            TextButton(onPressed: () => Get.back(), child: const Text('OK')),
-          ],
-        ),
-      );
+        );
+      }
     };
     _webRTCManager.addFileReceivedListener(_fileReceivedListener!);
 

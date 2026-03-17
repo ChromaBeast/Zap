@@ -86,4 +86,13 @@ class FriendShareController extends GetxController {
     _progressService.onClose();
     super.onClose();
   }
+
+  /// Attempts to open the incoming request dialog if any pending requests exist.
+  /// Returns true if a dialog was triggered.
+  bool promptIncomingRequestDialog() {
+    final requests = _requestService.incomingRequests;
+    if (requests.isEmpty) return false;
+    _handleRequests(requests);
+    return _activeDialogRequestId != null;
+  }
 }

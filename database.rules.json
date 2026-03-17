@@ -25,6 +25,7 @@
           }
         },
         "transfer_requests": {
+          ".indexOn": ["status"],
           "$requestId": {
             ".read": "auth != null && (auth.uid == $uid || data.child('senderId').val() == auth.uid)",
             ".write": "auth != null && ((!newData.exists() && (auth.uid == $uid || auth.uid == data.child('senderId').val())) || (data.exists() && auth.uid == $uid && data.child('status').val() == 'pending' && (newData.child('status').val() == 'accepted' || newData.child('status').val() == 'rejected')) || (data.exists() && auth.uid == data.child('senderId').val() && data.child('status').val() == 'pending' && newData.child('status').val() == 'cancelled'))",
@@ -54,8 +55,9 @@
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",
         "$deviceId": {
+          ".write": "auth != null && auth.uid == $uid && !newData.exists()",
           "$messageId": {
-            ".write": "auth != null && ((!newData.exists() && auth.uid == $uid) || (newData.exists() && newData.child('senderId').val() == auth.uid && newData.child('transferId').isString() && (root.child('transfer_sessions/' + auth.uid + '/' + newData.child('transferId').val() + '/recipientUid').val() == $uid || root.child('transfer_sessions/' + $uid + '/' + newData.child('transferId').val() + '/recipientUid').val() == auth.uid)))",
+            ".write": "auth != null && ((data.exists() && !newData.exists() && auth.uid == $uid) || (!data.exists() && newData.exists() && newData.child('senderId').val() == auth.uid && newData.child('transferId').isString() && (root.child('transfer_sessions/' + auth.uid + '/' + newData.child('transferId').val() + '/recipientUid').val() == $uid || root.child('transfer_sessions/' + $uid + '/' + newData.child('transferId').val() + '/recipientUid').val() == auth.uid)))",
             ".validate": "!newData.exists() || (newData.hasChild('type') && newData.hasChild('senderId') && newData.hasChild('transferId') && newData.child('senderId').val() == auth.uid)"
           }
         }

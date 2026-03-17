@@ -43,7 +43,8 @@ class _SignupScreenState extends State<SignupScreen> {
         // is written with the correct name (not empty string).
         await authService.updateDisplayName(_usernameController.text.trim());
 
-        Get.offAllNamed(AppRoutes.home);
+        // Normalize navigation through the auth gate.
+        Get.offAllNamed(AppRoutes.root);
       } catch (e) {
         AppToast.error('Signup failed', detail: e.toString());
       } finally {

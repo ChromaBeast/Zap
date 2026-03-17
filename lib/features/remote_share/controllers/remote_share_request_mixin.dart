@@ -1,6 +1,27 @@
 part of 'remote_share_controller.dart';
 
 mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
+  /// Attempts to open the incoming request dialog if any pending requests exist.
+  /// Returns true if a dialog was triggered.
+  bool promptIncomingRequestDialog() {
+    final requests = _requestService.incomingRequests;
+    if (requests.isEmpty) return false;
+
+    // If we thought a dialog was active but it is no longer open, reset.
+    if (_activeDialogRequestId != null && !(Get.isDialogOpen ?? false)) {
+      _activeDialogRequestId = null;
+    }
+
+    for (final req in requests) {
+      final id = req['id'] as String?;
+      if (id == null || req['status'] != 'pending') continue;
+      if (_shownRequestIds.contains(id)) continue;
+      if (_showRequestDialog(req)) return true;
+    }
+
+    return _activeDialogRequestId != null;
+  }
+
   void _initIncomingRequestListener() {
     if (Get.isRegistered<FriendShareController>()) return;
     ever(_requestService.incomingRequests,
@@ -20,15 +41,16 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
         final id = req['id'] as String?;
         if (id == null || req['status'] != 'pending') continue;
         if (_shownRequestIds.contains(id)) continue;
-        _shownRequestIds.add(id);
-        _showRequestDialog(req);
-        break;
+        if (_showRequestDialog(req)) break;
       }
     });
   }
 
-  void _showRequestDialog(Map<String, dynamic> request) {
-    if (Get.isDialogOpen ?? false) return;
+  /// Shows the incoming request dialog. Returns true if shown, false if another
+  /// dialog is already open (request stays in queue and will retry).
+  bool _showRequestDialog(Map<String, dynamic> request) {
+    if (Get.isDialogOpen ?? false) return false;
+    _shownRequestIds.add(request['id'] as String);
     _activeDialogRequestId = request['id'] as String?;
 
     final files = _parseRequestFiles(request['files']);
@@ -57,14 +79,17 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
         onReject: () {
           _activeDialogRequestId = null;
           _requestService.rejectRequest(request['id']);
+          promptIncomingRequestDialog();
         },
         onAccept: () {
           _activeDialogRequestId = null;
           _acceptRequest(request);
+          promptIncomingRequestDialog();
         },
       ),
       barrierDismissible: false,
     );
+    return true;
   }
 
   Future<void> _acceptRequest(Map<String, dynamic> request) async {

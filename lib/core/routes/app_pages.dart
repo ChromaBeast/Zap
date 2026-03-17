@@ -6,6 +6,7 @@ import 'package:unishare_app/features/main/screens/main_screen.dart';
 import 'package:unishare_app/features/home/bindings/home_binding.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/middleware/auth_middleware.dart';
+import 'package:unishare_app/core/widgets/auth_wrapper.dart';
 import 'package:unishare_app/features/history/screens/history_screen.dart';
 import 'package:unishare_app/features/history/bindings/history_binding.dart';
 import 'package:unishare_app/features/qr_share/screens/scan_screen.dart';
@@ -22,6 +23,10 @@ class AppPages {
 
   static final routes = [
     GetPage(
+      name: AppRoutes.root,
+      page: () => const AuthWrapper(),
+    ),
+    GetPage(
       name: AppRoutes.login,
       page: () => const LoginScreen(),
     ),
@@ -30,7 +35,7 @@ class AppPages {
       page: () => const SignupScreen(),
     ),
     GetPage(
-      name: AppRoutes.home,
+      name: AppRoutes.navigation,
       page: () => const MainScreen(),
       binding: HomeBinding(),
       middlewares: [AuthMiddleware()],

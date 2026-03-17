@@ -84,21 +84,70 @@ extension NotificationServiceDisplay on NotificationService {
       // Navigate to home so the RTDB incomingRequests watcher in
       // FriendShareController has a live context to show the dialog.
       final currentRoute = Get.currentRoute;
-      if (currentRoute != AppRoutes.home) {
-        Get.toNamed(AppRoutes.home);
+      if (currentRoute != AppRoutes.navigation) {
+        Get.toNamed(AppRoutes.navigation);
       }
 
       // Force a recheck so the accept/reject dialog appears even if the RTDB
       // fired while the app was backgrounded (dialog couldn't show then).
       // microtask runs after the current frame so any pending navigation settles.
       Future.microtask(() {
-        try {
-          Get.find<FriendShareController>().recheckPendingRequests();
-        } catch (_) {}
+        _tryShowIncomingDialogWithRetry();
       });
 
-      // Heads-up banner — actual accept/reject dialog comes from FriendShareController.
-      AppToast.info('$senderName wants to send you "$filename"');
+      // Heads-up banner only if we fail to surface the dialog in time.
+      Future.delayed(const Duration(seconds: 2), () async {
+        final shown = await _tryShowIncomingDialogWithRetry();
+        if (!shown) {
+          AppToast.info('$senderName wants to send you "$filename"');
+        }
+      });
+    }
+  }
+
+  Future<bool> _tryShowIncomingDialogWithRetry({
+    int attempts = 6,
+    Duration delay = const Duration(milliseconds: 300),
+  }) async {
+    _ensureIncomingControllersRegistered();
+    if (Get.isRegistered<TransferRequestService>()) {
+      try {
+        await Get.find<TransferRequestService>().refreshPendingRequests();
+      } catch (_) {}
+    }
+
+    for (var i = 0; i < attempts; i += 1) {
+      try {
+        if (Get.isRegistered<FriendShareController>()) {
+          final controller = Get.find<FriendShareController>();
+          if (controller.promptIncomingRequestDialog()) {
+            return true;
+          }
+        }
+        if (Get.isRegistered<RemoteShareController>()) {
+          final controller = Get.find<RemoteShareController>();
+          if (controller.promptIncomingRequestDialog()) {
+            return true;
+          }
+        }
+      } catch (_) {}
+      await Future.delayed(delay);
+    }
+    return false;
+  }
+
+  void _ensureIncomingControllersRegistered() {
+    if (!Get.isRegistered<TransferRequestService>()) {
+      Get.put(TransferRequestService(), permanent: true);
+    }
+    if (!Get.isRegistered<TransferProgressService>()) {
+      Get.put(TransferProgressService(), permanent: true);
+    }
+    if (!Get.isRegistered<FriendShareController>()) {
+      Get.put(FriendShareController(), permanent: true);
+    }
+    if (!Get.isRegistered<RemoteShareController>()) {
+      Get.put(RemoteShareController(), permanent: true);
     }
   }
 }

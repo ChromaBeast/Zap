@@ -100,8 +100,7 @@ class RemoteDeviceItem extends StatelessWidget {
               ],
             ),
           ),
-          if (device.isOnline)
-            TextButton(
+          TextButton(
               onPressed: onSend,
               style: TextButton.styleFrom(
                 foregroundColor: AppTheme.primaryColor,

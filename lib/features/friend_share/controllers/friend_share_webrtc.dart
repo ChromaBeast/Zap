@@ -44,22 +44,24 @@ extension FriendShareWebRtc on FriendShareController {
         _update(activeId, status: 'Completed', progress: 1.0);
         _scheduleCleanup(activeId);
       }
-      Get.dialog(AppDialog(
-        titleText: 'File Received',
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('File saved to:'),
-            const SizedBox(height: 8),
-            SelectableText(path,
-                style: const TextStyle(fontWeight: FontWeight.bold)),
+      if (!(Get.isDialogOpen ?? false)) {
+        Get.dialog(AppDialog(
+          titleText: 'File Received',
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('File saved to:'),
+              const SizedBox(height: 8),
+              SelectableText(path,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: Get.back, child: const Text('OK')),
           ],
-        ),
-        actions: [
-          TextButton(onPressed: Get.back, child: const Text('OK')),
-        ],
-      ));
+        ));
+      }
     };
     _webRTCManager.addFileReceivedListener(_fileReceivedListener!);
   }

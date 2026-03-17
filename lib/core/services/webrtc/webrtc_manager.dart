@@ -193,7 +193,7 @@ class WebRTCManager extends GetxService {
       if (user != null && _signaling == null) {
         _signaling = WebRTCSignalingService(user.uid);
         if (_myDeviceId != null) {
-          _signaling?.listen(_myDeviceId!);
+          unawaited(_signaling!.listen(_myDeviceId!));
         }
       } else if (user == null) {
         _signaling?.dispose();

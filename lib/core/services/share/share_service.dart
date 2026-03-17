@@ -46,8 +46,8 @@ class ShareService extends GetxService {
     Get.log("ShareService: Received shared media");
 
     // Navigate to remote share if not already there
-    if (Get.currentRoute != AppRoutes.home) {
-      Get.offAllNamed(AppRoutes.home);
+    if (Get.currentRoute != AppRoutes.navigation) {
+      Get.offAllNamed(AppRoutes.navigation);
     }
 
     // Convert attachments to File objects, with intake validation.
