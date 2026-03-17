@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
+import 'package:unishare_app/core/services/device/device_service.dart';
 
 /// A single peer who has opened their 15-minute discovery window.
 class DiscoveryPeer {
@@ -41,8 +42,11 @@ class DiscoveryService extends GetxService {
   static const _windowDuration = Duration(minutes: _windowMinutes);
 
   final FirebaseDatabase _db;
-  DiscoveryService({FirebaseDatabase? db})
-      : _db = db ?? FirebaseDatabase.instance;
+  final AuthService _auth;
+  StreamSubscription? _authSub;
+  DiscoveryService({FirebaseDatabase? db, AuthService? auth})
+      : _db = db ?? FirebaseDatabase.instance,
+        _auth = auth ?? Get.find<AuthService>();
 
   // ── Observables ───────────────────────────────────────────────
   final isDiscoverable = false.obs;
@@ -53,6 +57,23 @@ class DiscoveryService extends GetxService {
   Timer? _expiryTimer;
   StreamSubscription? _nearbySubscription;
   DatabaseReference? _myRef;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _authSub = _auth.userChanges.listen((user) {
+      if (user != null) {
+        _startWatchingNearbyInternal();
+      } else {
+        stopWatchingNearby();
+        nearbyPeers.clear();
+      }
+    });
+
+    if (_auth.currentUser != null) {
+      _startWatchingNearbyInternal();
+    }
+  }
 
   // ── Recipient API ─────────────────────────────────────────────
 
@@ -67,8 +88,7 @@ class DiscoveryService extends GetxService {
     final expiresAt =
         DateTime.now().add(_windowDuration).millisecondsSinceEpoch;
 
-    final deviceService = Get.find();
-    final deviceId = (deviceService as dynamic).currentDeviceId as String?;
+    final deviceId = Get.find<DeviceService>().currentDeviceId;
     if (deviceId == null) return;
 
     _myRef = _db.ref('discovery/${user.uid}');
@@ -120,9 +140,13 @@ class DiscoveryService extends GetxService {
   // ── Sender API ────────────────────────────────────────────────
 
   void startWatchingNearby() {
+    _startWatchingNearbyInternal();
+  }
+
+  void _startWatchingNearbyInternal() {
+    if (_auth.currentUser == null) return;
     _nearbySubscription?.cancel();
-    _nearbySubscription =
-        _db.ref('discovery').onValue.listen((event) {
+    _nearbySubscription = _db.ref('discovery').onValue.listen((event) {
       final raw = event.snapshot.value as Map?;
       if (raw == null) {
         nearbyPeers.value = [];
@@ -142,6 +166,10 @@ class DiscoveryService extends GetxService {
           .toList();
 
       nearbyPeers.value = peers;
+    }, onError: (e) {
+      Get.log('Discovery: failed to read nearby peers: $e');
+      stopWatchingNearby();
+      nearbyPeers.clear();
     });
   }
 
@@ -152,6 +180,7 @@ class DiscoveryService extends GetxService {
 
   @override
   void onClose() {
+    _authSub?.cancel();
     _countdownTimer?.cancel();
     _expiryTimer?.cancel();
     _nearbySubscription?.cancel();

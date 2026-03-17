@@ -117,6 +117,9 @@ class TransferProgressService extends GetxService {
       final status = data['status'] as String? ?? 'transferring';
       onProgress(progress);
       onStatus(status);
+    }, onError: (e) {
+      Get.log(
+          'TransferProgress: listen failed for transfers/$senderUid/$transferId: $e');
     });
   }
 

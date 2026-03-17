@@ -57,7 +57,7 @@ extension WebRTCConnectionHandlerInit on WebRTCManager {
       await _handleRemoteCandidate(candidate);
     };
 
-    _signaling?.listen(myDeviceId);
+    if (_signaling != null) await _signaling!.listen(myDeviceId);
     Get.log('WebRTC: Listening for signals on device $myDeviceId');
   }
 }

@@ -10,6 +10,9 @@ import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
 import 'package:local_notifier/local_notifier.dart';
 import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
+import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
+import 'package:unishare_app/core/services/transfer/transfer_request_service.dart';
+import 'package:unishare_app/core/services/transfer/transfer_progress_service.dart';
 
 part 'notification_service_init.dart';
 part 'notification_service_token.dart';

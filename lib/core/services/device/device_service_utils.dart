@@ -26,6 +26,10 @@ extension DeviceServiceUtils on DeviceService {
       // Sort by last seen
       devices.sort((a, b) => b.lastSeen.compareTo(a.lastSeen));
       _myDevices.assignAll(devices);
+    }, onError: (e) {
+      _isLoading.value = false;
+      _myDevices.clear();
+      Get.log('DeviceService: listen failed for users/$uid/devices: $e');
     });
   }
 }

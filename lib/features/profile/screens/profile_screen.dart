@@ -110,7 +110,10 @@ class ProfileScreen extends StatelessWidget {
                     onTap: () {
                       if (!isChecking) {
                         shorebird.checkForUpdate().then((_) {
-                          if (!shorebird.isUpdateAvailable.value) {
+                          if (shorebird.isUpdateAvailable.value ||
+                              shorebird.isReadyToRestart.value) {
+                            AppToast.success('Update found! Downloading...');
+                          } else {
                             AppToast.info('App is up to date');
                           }
                         });
@@ -127,9 +130,10 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 40),
 
                 OutlinedButton(
-                  onPressed: () {
-                    Get.find<AuthService>().signOut();
-                    Get.offAllNamed(AppRoutes.login);
+                  onPressed: () async {
+                    await Get.find<AuthService>().signOut();
+                    // Normalize navigation through the auth gate.
+                    Get.offAllNamed(AppRoutes.root);
                   },
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppTheme.errorColor,

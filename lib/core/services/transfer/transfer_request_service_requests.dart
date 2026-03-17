@@ -1,12 +1,40 @@
 part of 'transfer_request_service.dart';
 
 extension TransferRequestServiceRequests on TransferRequestService {
+  Future<void> refreshPendingRequests() async {
+    final uid = _authService.currentUser?.uid;
+    if (uid == null) return;
+
+    final ref = _db.ref('users/$uid/transfer_requests');
+    final snapshot =
+        await ref.orderByChild('status').equalTo('pending').get();
+    final data = snapshot.value as Map<dynamic, dynamic>?;
+    if (data == null) {
+      _incomingRequests.clear();
+      return;
+    }
+
+    final requests = <Map<String, dynamic>>[];
+    data.forEach((key, value) {
+      final map = Map<String, dynamic>.from(value as Map);
+      map['id'] = key;
+      if (map['status'] == 'pending') {
+        requests.add(map);
+      }
+    });
+
+    requests
+        .sort((a, b) => (a['timestamp'] ?? 0).compareTo(b['timestamp'] ?? 0));
+    _incomingRequests.assignAll(requests);
+  }
+
   void _listenToRequests(String uid) {
     _requestsSub?.cancel();
     final ref = _db.ref('users/$uid/transfer_requests');
 
     // Listen for pending requests only to avoid unbounded payload growth
-    _requestsSub = ref.orderByChild('status').equalTo('pending').onValue.listen((event) {
+    _requestsSub =
+        ref.orderByChild('status').equalTo('pending').onValue.listen((event) {
       final data = event.snapshot.value as Map<dynamic, dynamic>?;
       if (data == null) {
         _incomingRequests.clear();
@@ -28,6 +56,10 @@ extension TransferRequestServiceRequests on TransferRequestService {
       requests
           .sort((a, b) => (a['timestamp'] ?? 0).compareTo(b['timestamp'] ?? 0));
       _incomingRequests.assignAll(requests);
+    }, onError: (e) {
+      _incomingRequests.clear();
+      Get.log(
+          'TransferRequestService: listen failed for users/$uid/transfer_requests: $e');
     });
   }
 

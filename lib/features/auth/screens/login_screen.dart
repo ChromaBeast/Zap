@@ -36,7 +36,8 @@ class _LoginScreenState extends State<LoginScreen> {
           _emailController.text.trim(),
           _passwordController.text.trim(),
         );
-        Get.offAllNamed(AppRoutes.home);
+        // Normalize navigation through the auth gate.
+        Get.offAllNamed(AppRoutes.root);
       } catch (e) {
         AppToast.error('Login failed', detail: e.toString());
       } finally {
