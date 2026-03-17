@@ -45,7 +45,7 @@ extension FriendShareWebRtc on FriendShareController {
         _scheduleCleanup(activeId);
       }
       if (!(Get.isDialogOpen ?? false)) {
-        Get.dialog(AppDialog(
+        Get.dialog(AppConfirmDialog(
           titleText: 'File Received',
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -57,9 +57,9 @@ extension FriendShareWebRtc on FriendShareController {
                   style: const TextStyle(fontWeight: FontWeight.bold)),
             ],
           ),
-          actions: [
-            TextButton(onPressed: Get.back, child: const Text('OK')),
-          ],
+          primaryLabel: 'OK',
+          primaryFilled: false,
+          onPrimary: Get.back,
         ));
       }
     };

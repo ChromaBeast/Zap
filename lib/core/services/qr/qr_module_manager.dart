@@ -8,7 +8,7 @@ import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
 import 'package:unishare_app/core/services/transfer/transfer_session_service.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
-import 'package:unishare_app/core/widgets/app_dialog.dart';
+import 'package:unishare_app/core/widgets/app_confirm_dialog.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
 
 

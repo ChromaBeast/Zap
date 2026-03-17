@@ -46,6 +46,7 @@ class FriendsService extends GetxService {
   final List<StreamSubscription> _requestSubs = [];
   final Map<String, StreamSubscription> _presenceSubs = {};
   static const int _stalePresenceMs = DeviceModel.staleTTLSeconds * 1000;
+  String? _currentUserId;
 
   CollectionReference _incomingCol(String uid) =>
       _firestore.collection('users').doc(uid).collection('incomingRequests');
@@ -56,8 +57,6 @@ class FriendsService extends GetxService {
   @override
   void onInit() {
     super.onInit();
-    _listenToFriends();
-    _listenToFriendRequests();
   }
 
   @override
@@ -78,29 +77,46 @@ class FriendsService extends GetxService {
     final userId = _auth.currentUser?.uid;
     if (userId == null) return;
 
+    _friendsSub?.cancel();
+    _friendsSub = null;
+
+    final currentEmail = _auth.currentUser?.email;
     _friendsSub = _firestore
         .collection('users')
         .doc(userId)
         .collection('friends')
         .snapshots()
         .listen((snapshot) async {
-      final newFriends = snapshot.docs.map((doc) {
-        final data = doc.data();
-        final friendUserId = data['userId'] as String;
-        final existing =
-            _friends.firstWhereOrNull((f) => f.friendUserId == friendUserId);
+      final newFriends = snapshot.docs
+          .map((doc) {
+            final data = doc.data();
+            final friendUserId = data['userId'] as String;
+            final friendEmail = data['email'] as String? ?? '';
 
-        return Friend(
-          id: doc.id,
-          userId: userId,
-          friendUserId: friendUserId,
-          friendEmail: data['email'] as String,
-          friendDisplayName: data['displayName'] as String? ?? '',
-          isFavorite: data['isFavorite'] as bool? ?? false,
-          addedAt: (data['addedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
-          isOnline: existing?.isOnline.value ?? false,
-        );
-      }).toList();
+            if (friendUserId == userId ||
+                (currentEmail != null &&
+                    friendEmail.toLowerCase() ==
+                        currentEmail.toLowerCase())) {
+              return null;
+            }
+
+            final existing =
+                _friends.firstWhereOrNull((f) => f.friendUserId == friendUserId);
+
+            return Friend(
+              id: doc.id,
+              userId: userId,
+              friendUserId: friendUserId,
+              friendEmail: friendEmail,
+              friendDisplayName: data['displayName'] as String? ?? '',
+              isFavorite: data['isFavorite'] as bool? ?? false,
+              addedAt:
+                  (data['addedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+              isOnline: existing?.isOnline.value ?? false,
+            );
+          })
+          .whereType<Friend>()
+          .toList();
 
       _friends.value = newFriends;
       _updatePresenceListeners(newFriends);
@@ -117,6 +133,9 @@ class FriendsService extends GetxService {
     final userId = _auth.currentUser?.uid;
     if (userId == null) return;
 
+    for (final sub in _requestSubs) {
+      sub.cancel();
+    }
     _requestSubs.clear();
 
     _requestSubs.add(
@@ -138,5 +157,70 @@ class FriendsService extends GetxService {
           ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
       }),
     );
+  }
+
+  /// Ensure listeners are active for the current user (useful after login).
+  void ensureListening() {
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) return;
+
+    if (_currentUserId != userId) {
+      _friendsSub?.cancel();
+      _friendsSub = null;
+      for (final sub in _requestSubs) {
+        sub.cancel();
+      }
+      _requestSubs.clear();
+      for (final sub in _presenceSubs.values) {
+        sub.cancel();
+      }
+      _presenceSubs.clear();
+      _friends.clear();
+      _incomingRequests.clear();
+      _outgoingRequests.clear();
+    }
+
+    if (_friendsSub == null) {
+      _listenToFriends();
+    }
+
+    if (_requestSubs.isEmpty) {
+      _listenToFriendRequests();
+    }
+
+    _currentUserId = userId;
+  }
+
+  /// Load cached friends from local storage for fast initial render.
+  Future<void> loadCachedFriends() async {
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) return;
+
+    final rows = await (_localDb.select(_localDb.friendsTable)
+          ..where((tbl) => tbl.userId.equals(userId)))
+        .get();
+
+    final newFriends = rows.map((row) {
+      final existing =
+          _friends.firstWhereOrNull((f) => f.friendUserId == row.friendUserId);
+      return Friend.fromDrift(row,
+          isOnline: existing?.isOnline.value ?? false);
+    }).toList();
+
+    _friends.value = newFriends;
+  }
+
+  /// Stop live listeners to reduce background reads.
+  void stopListening() {
+    _friendsSub?.cancel();
+    _friendsSub = null;
+    for (final sub in _requestSubs) {
+      sub.cancel();
+    }
+    _requestSubs.clear();
+    for (final sub in _presenceSubs.values) {
+      sub.cancel();
+    }
+    _presenceSubs.clear();
   }
 }

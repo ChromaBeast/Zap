@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
+import 'package:unishare_app/core/widgets/app_confirm_dialog.dart';
+import 'package:unishare_app/core/widgets/app_toast.dart';
 
 /// Bottom sheet that shows all registered devices from [DeviceService].
 class MyDevicesSheet extends StatelessWidget {
@@ -162,22 +164,36 @@ class _DeviceTile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: device.isRecentlyActive
-                  ? Colors.green.withValues(alpha: 0.15)
-                  : offlineBg,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              device.isRecentlyActive ? 'Online' : 'Offline',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                color: device.isRecentlyActive ? Colors.green : subtitleColor,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: device.isRecentlyActive
+                      ? Colors.green.withValues(alpha: 0.15)
+                      : offlineBg,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  device.isRecentlyActive ? 'Online' : 'Offline',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color:
+                        device.isRecentlyActive ? Colors.green : subtitleColor,
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(width: 8),
+              IconButton(
+                icon: const Icon(Icons.close_rounded),
+                color: AppTheme.errorColor,
+                tooltip: 'Remove device',
+                onPressed: () => _confirmRemove(context),
+              ),
+            ],
           ),
           const SizedBox(height: 4),
           Text(
@@ -187,6 +203,31 @@ class _DeviceTile extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _confirmRemove(BuildContext context) async {
+    final confirmed = await Get.dialog<bool>(
+      AppConfirmDialog(
+        titleText: 'Remove device',
+        contentText:
+            'Are you sure you want to remove ${device.name}? You may need to sign in again on that device.',
+        secondaryLabel: 'Cancel',
+        onSecondary: () => Get.back(result: false),
+        primaryLabel: 'Remove',
+        primaryFilled: false,
+        primaryDestructive: true,
+        onPrimary: () => Get.back(result: true),
+      ),
+    );
+
+    if (confirmed == true && Get.isRegistered<DeviceService>()) {
+      try {
+        await Get.find<DeviceService>().removeDeviceById(device.id);
+        AppToast.success('Device removed');
+      } catch (e) {
+        AppToast.error('Failed to remove device', detail: e.toString());
+      }
+    }
   }
 }
 

@@ -4,6 +4,8 @@ import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
+import 'package:unishare_app/core/widgets/app_confirm_dialog.dart';
+import 'package:unishare_app/core/utils/asset_directory.dart';
 import 'package:unishare_app/features/profile/controllers/profile_controller.dart';
 import 'package:unishare_app/features/profile/widgets/edit_name_dialog.dart';
 import 'package:unishare_app/features/profile/widgets/my_devices_sheet.dart';
@@ -81,7 +83,12 @@ class ProfileScreen extends StatelessWidget {
                   onTap: MyDevicesSheet.show,
                 ),
                 SettingsTile(
-                  icon: Icons.notifications_outlined,
+                  leading: Image.asset(
+                    AssetDirectory.logoTransparent,
+                    width: 20,
+                    height: 20,
+                    color: AppTheme.primaryColor,
+                  ),
                   title: 'Notifications',
                   subtitle: 'Customize alerts',
                   onTap: () =>
@@ -131,9 +138,24 @@ class ProfileScreen extends StatelessWidget {
 
                 OutlinedButton(
                   onPressed: () async {
-                    await Get.find<AuthService>().signOut();
-                    // Normalize navigation through the auth gate.
-                    Get.offAllNamed(AppRoutes.root);
+                    final confirmed = await Get.dialog<bool>(
+                      AppConfirmDialog(
+                        titleText: 'Log Out',
+                        contentText: 'Are you sure you want to log out?',
+                        secondaryLabel: 'Cancel',
+                        onSecondary: () => Get.back(result: false),
+                        primaryLabel: 'Log Out',
+                        primaryFilled: false,
+                        primaryDestructive: true,
+                        onPrimary: () => Get.back(result: true),
+                      ),
+                    );
+
+                    if (confirmed == true) {
+                      await Get.find<AuthService>().signOut();
+                      // Normalize navigation through the auth gate.
+                      Get.offAllNamed(AppRoutes.root);
+                    }
                   },
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppTheme.errorColor,

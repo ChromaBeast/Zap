@@ -1,9 +1,9 @@
 part of 'friend_share_controller.dart';
 
 extension FriendShareSenderLogic on FriendShareController {
-  Future<String?> _waitForAcceptance(
+  Future<_AcceptanceResult> _waitForAcceptance(
       String friendUid, String requestId, String effectiveId) async {
-    final completer = Completer<String?>();
+    final completer = Completer<_AcceptanceResult>();
     StreamSubscription<DatabaseEvent>? sub;
     Timer? timeout;
 
@@ -15,22 +15,32 @@ extension FriendShareSenderLogic on FriendShareController {
         final deviceId = data['acceptedDeviceId'] as String?;
         sub?.cancel();
         timeout?.cancel();
-        if (!completer.isCompleted) completer.complete(deviceId);
-      } else if (status == 'rejected' || status == 'cancelled') {
+        if (!completer.isCompleted) {
+          completer.complete(_AcceptanceResult.accepted(deviceId));
+        }
+      } else if (status == 'rejected') {
         sub?.cancel();
         timeout?.cancel();
-        if (!completer.isCompleted) completer.complete(null);
+        if (!completer.isCompleted) {
+          completer.complete(const _AcceptanceResult.rejected());
+        }
+      } else if (status == 'cancelled') {
+        sub?.cancel();
+        timeout?.cancel();
+        if (!completer.isCompleted) {
+          completer.complete(const _AcceptanceResult.cancelled());
+        }
       }
     });
 
     timeout = Timer(const Duration(seconds: 60), () {
       sub?.cancel();
-      if (!completer.isCompleted) completer.complete(null);
+      if (!completer.isCompleted) {
+        completer.complete(const _AcceptanceResult.timedOut());
+      }
     });
 
-    final acceptedDeviceId = await completer.future;
-    if (Get.isDialogOpen ?? false) Get.back();
-    return acceptedDeviceId;
+    return completer.future;
   }
 
   Future<void> _handleRejectionOrTimeout(String friendUid, String requestId,
@@ -43,6 +53,32 @@ extension FriendShareSenderLogic on FriendShareController {
       _telemetry.end(id, telemetryEndReason);
     }
     AppToast.info('Friend did not accept the transfer');
+  }
+
+  Future<void> _cancelPendingRequest(
+      String friendUid, String requestId, Iterable<String> transferIds) async {
+    for (final id in transferIds) {
+      _update(id, status: 'Cancelling...');
+      _setAction(id);
+    }
+    try {
+      await _requestService.cancelRequest(requestId, recipientUid: friendUid);
+    } catch (e) {
+      for (final id in transferIds) {
+        _update(id, status: 'Cancel failed', detail: e.toString());
+        _setAction(id);
+      }
+      AppToast.error('Failed to cancel transfer', detail: e.toString());
+      return;
+    }
+
+    for (final id in transferIds) {
+      await _progressService.markCancelled(id);
+      _update(id, status: 'Cancelled', detail: 'Cancelled by you');
+      _scheduleCleanup(id);
+      _telemetry.end(id, 'cancelled', data: {'reason': 'user_cancelled'});
+    }
+    AppToast.info('Transfer cancelled');
   }
 
   Future<void> _establishConnectionAndSend(
@@ -89,4 +125,23 @@ extension FriendShareSenderLogic on FriendShareController {
       }
     }
   }
+}
+
+enum _AcceptanceDecision { accepted, rejected, cancelled, timedOut }
+
+class _AcceptanceResult {
+  final _AcceptanceDecision decision;
+  final String? deviceId;
+
+  const _AcceptanceResult.accepted(this.deviceId)
+      : decision = _AcceptanceDecision.accepted;
+  const _AcceptanceResult.rejected()
+      : decision = _AcceptanceDecision.rejected,
+        deviceId = null;
+  const _AcceptanceResult.cancelled()
+      : decision = _AcceptanceDecision.cancelled,
+        deviceId = null;
+  const _AcceptanceResult.timedOut()
+      : decision = _AcceptanceDecision.timedOut,
+        deviceId = null;
 }

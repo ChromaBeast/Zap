@@ -118,6 +118,20 @@ extension TransferRequestServiceRequests on TransferRequestService {
     });
   }
 
+  Future<void> cancelRequest(String requestId, {String? recipientUid}) async {
+    final uid = _authService.currentUser?.uid;
+    if (uid == null) return;
+
+    final callable = _functions.httpsCallable('RespondTransferRequest');
+    await _callWithRetry(() {
+      return callable.call({
+        'requestId': requestId,
+        'action': 'cancelled',
+        if (recipientUid != null) 'recipientUid': recipientUid,
+      });
+    });
+  }
+
   // Sender listens to a specific request key to see if it's accepted
   Stream<DatabaseEvent> watchRequest(String recipientUid, String requestId) {
     return _db.ref('users/$recipientUid/transfer_requests/$requestId').onValue;

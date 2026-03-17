@@ -53,7 +53,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
       }
       if (!(Get.isDialogOpen ?? false)) {
         Get.dialog(
-          AppDialog(
+          AppConfirmDialog(
             titleText: 'File Received',
             content: Column(
               mainAxisSize: MainAxisSize.min,
@@ -65,9 +65,9 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
                     style: const TextStyle(fontWeight: FontWeight.bold)),
               ],
             ),
-            actions: [
-              TextButton(onPressed: () => Get.back(), child: const Text('OK')),
-            ],
+            primaryLabel: 'OK',
+            primaryFilled: false,
+            onPrimary: () => Get.back(),
           ),
         );
       }

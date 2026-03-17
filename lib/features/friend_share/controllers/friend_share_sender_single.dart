@@ -50,17 +50,25 @@ extension FriendShareSenderSingle on FriendShareController {
           data: {'requestId': requestId});
 
       _update(effectiveId, status: 'Waiting for acceptance...');
-      Get.dialog(const Center(child: CircularProgressIndicator()),
-          barrierDismissible: false);
+      _setAction(
+        effectiveId,
+        label: 'Cancel',
+        action: () => _cancelPendingRequest(friendUid, requestId, [effectiveId]),
+      );
+      _update(effectiveId, detail: 'Tap Cancel to stop');
+      AppToast.loading('Waiting for acceptance...');
 
-      final acceptedDeviceId =
-          await _waitForAcceptance(friendUid, requestId, effectiveId);
+      final result = await _waitForAcceptance(friendUid, requestId, effectiveId);
+      _setAction(effectiveId);
 
-      if (acceptedDeviceId == null) {
+      if (result.decision == _AcceptanceDecision.cancelled) return;
+      if (result.decision != _AcceptanceDecision.accepted ||
+          result.deviceId == null) {
         await _handleRejectionOrTimeout(
             friendUid, requestId, [effectiveId], 'no-accept');
         return;
       }
+      _update(effectiveId, detail: '');
 
       _requestService.deleteRequest(requestId, recipientUid: friendUid);
 
@@ -73,8 +81,12 @@ extension FriendShareSenderSingle on FriendShareController {
         return;
       }
 
-      await _establishConnectionAndSend(friendUid, acceptedDeviceId, myDeviceId,
-          [_BatchFileDescriptor(file: file, transferId: effectiveId)]);
+      await _establishConnectionAndSend(
+        friendUid,
+        result.deviceId!,
+        myDeviceId,
+        [_BatchFileDescriptor(file: file, transferId: effectiveId)],
+      );
     } on TimeoutException {
       _update(effectiveId,
           status: 'Failed (connect)',

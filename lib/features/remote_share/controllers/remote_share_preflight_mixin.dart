@@ -18,35 +18,37 @@ mixin _RemoteSharePreflightMixin on _RemoteShareStateMixin {
           detail: 'This device cannot establish peer connections.');
       return false;
     }
-    final friend = _friendsService.friends
-        .firstWhereOrNull((f) => f.friendUserId == targetUid);
-    if (friend == null) {
-      AppToast.error('Friend required',
-          detail: 'You can only send files to friends.');
-      return false;
+    await _friendsService.loadCachedFriends();
+    _friendsService.ensureListening();
+    try {
+      final friend = _friendsService.friends
+          .firstWhereOrNull((f) => f.friendUserId == targetUid);
+      if (friend == null) {
+        AppToast.error('Friend required',
+            detail: 'You can only send files to friends.');
+        return false;
+      }
+      if (!friend.isOnline.value) {
+        final label = friend.friendDisplayName.isNotEmpty
+            ? friend.friendDisplayName
+            : friend.friendEmail;
+        return _confirmOfflineSend(label);
+      }
+      return true;
+    } finally {
+      _friendsService.stopListening();
     }
-    if (!friend.isOnline.value) {
-      final label = friend.friendDisplayName.isNotEmpty
-          ? friend.friendDisplayName
-          : friend.friendEmail;
-      return _confirmOfflineSend(label);
-    }
-    return true;
   }
 
   Future<bool> _confirmOfflineSend(String friendLabel) async {
     final result = await Get.dialog<bool>(
-      AppDialog(
+      AppConfirmDialog(
         titleText: 'Friend appears offline',
         contentText: '$friendLabel appears offline. Send the request anyway?',
-        actions: [
-          TextButton(
-              onPressed: () => Get.back(result: false),
-              child: const Text('Cancel')),
-          ElevatedButton(
-              onPressed: () => Get.back(result: true),
-              child: const Text('Send Anyway')),
-        ],
+        secondaryLabel: 'Cancel',
+        onSecondary: () => Get.back(result: false),
+        primaryLabel: 'Send Anyway',
+        onPrimary: () => Get.back(result: true),
       ),
     );
     return result ?? false;

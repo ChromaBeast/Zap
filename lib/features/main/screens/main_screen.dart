@@ -1,14 +1,73 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/theme/theme_controller.dart';
+import 'package:unishare_app/core/services/device/device_service.dart';
+import 'package:unishare_app/core/services/friends/friends_service.dart';
 import 'package:unishare_app/features/main/controllers/main_controller.dart';
 import 'package:unishare_app/features/home/screens/home_screen.dart';
 import 'package:unishare_app/features/friends/screens/friends_screen.dart';
 import 'package:unishare_app/features/history/screens/history_screen.dart';
 
-class MainScreen extends StatelessWidget {
+class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
+
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen>
+    with WidgetsBindingObserver {
+  Timer? _lifecycleDebounce;
+  AppLifecycleState? _pendingState;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    _lifecycleDebounce?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  void _scheduleLifecycleUpdate(AppLifecycleState state) {
+    _pendingState = state;
+    _lifecycleDebounce?.cancel();
+    _lifecycleDebounce = Timer(const Duration(milliseconds: 500), () {
+      final latest = _pendingState;
+      if (latest == null) return;
+
+      if (latest == AppLifecycleState.resumed) {
+        if (Get.isRegistered<DeviceService>()) {
+          Get.find<DeviceService>().goOnline();
+        }
+        if (Get.isRegistered<FriendsService>()) {
+          final friends = Get.find<FriendsService>();
+          friends.ensureListening();
+          friends.refreshPresence();
+        }
+      } else if (latest == AppLifecycleState.paused ||
+          latest == AppLifecycleState.inactive ||
+          latest == AppLifecycleState.detached) {
+        if (Get.isRegistered<DeviceService>()) {
+          Get.find<DeviceService>().goOffline();
+        }
+        if (Get.isRegistered<FriendsService>()) {
+          Get.find<FriendsService>().stopListening();
+        }
+      }
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _scheduleLifecycleUpdate(state);
+  }
 
   @override
   Widget build(BuildContext context) {

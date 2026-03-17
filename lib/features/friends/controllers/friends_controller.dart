@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/friends/friends_service.dart';
-import 'package:unishare_app/core/widgets/app_dialog.dart';
+import 'package:unishare_app/core/widgets/app_confirm_dialog.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
 import 'package:unishare_app/features/friends/models/friend_model.dart';
 import 'package:unishare_app/features/friends/models/friend_request_model.dart';
@@ -22,6 +22,20 @@ class FriendsController extends GetxController {
 
   final emailController = TextEditingController();
   final isProcessing = false.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+  }
+
+  Future<void> activate() async {
+    await _friendsService.loadCachedFriends();
+    _friendsService.ensureListening();
+  }
+
+  void deactivate() {
+    _friendsService.stopListening();
+  }
 
   Future<void> sendFriendRequest() async {
     final email = emailController.text.trim();
@@ -82,19 +96,15 @@ class FriendsController extends GetxController {
 
   Future<void> removeFriend(Friend friend) async {
     final confirmed = await Get.dialog<bool>(
-      AppDialog(
+      AppConfirmDialog(
         titleText: 'Remove Friend',
         contentText: 'Are you sure you want to remove ${friend.friendDisplayName}?',
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(result: false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Get.back(result: true),
-            child: const Text('Remove', style: TextStyle(color: Colors.red)),
-          ),
-        ],
+        secondaryLabel: 'Cancel',
+        onSecondary: () => Get.back(result: false),
+        primaryLabel: 'Remove',
+        primaryFilled: false,
+        primaryDestructive: true,
+        onPrimary: () => Get.back(result: true),
       ),
     );
 

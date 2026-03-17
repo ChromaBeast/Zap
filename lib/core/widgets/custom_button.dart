@@ -46,8 +46,14 @@ class CustomButton extends StatelessWidget {
     );
 
     final theme = Theme.of(context);
-    final borderRadius = BorderRadius.circular(12);
-    final padding = const EdgeInsets.symmetric(vertical: 16, horizontal: 24);
+    final borderRadius = BorderRadius.circular(14);
+    final padding = const EdgeInsets.symmetric(vertical: 15, horizontal: 24);
+    final textStyle = theme.textTheme.labelLarge?.copyWith(
+      fontWeight: FontWeight.w600,
+      fontSize: 15,
+      letterSpacing: 0.2,
+    );
+    final minSize = const Size.fromHeight(52);
 
     Widget button;
     switch (type) {
@@ -59,6 +65,9 @@ class CustomButton extends StatelessWidget {
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(borderRadius: borderRadius),
             padding: padding,
+            minimumSize: minSize,
+            textStyle: textStyle,
+            elevation: 0,
           ),
           child: buttonContent,
         );
@@ -71,6 +80,9 @@ class CustomButton extends StatelessWidget {
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(borderRadius: borderRadius),
             padding: padding,
+            minimumSize: minSize,
+            textStyle: textStyle,
+            elevation: 0,
           ),
           child: buttonContent,
         );
@@ -83,6 +95,8 @@ class CustomButton extends StatelessWidget {
             side: BorderSide(color: theme.primaryColor),
             shape: RoundedRectangleBorder(borderRadius: borderRadius),
             padding: padding,
+            minimumSize: minSize,
+            textStyle: textStyle,
           ),
           child: buttonContent,
         );

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/utils/file_size_formatter.dart';
-import 'package:unishare_app/core/widgets/app_dialog.dart';
+import 'package:unishare_app/core/widgets/app_confirm_dialog.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
 import 'package:unishare_app/features/profile/controllers/profile_controller.dart';
 
@@ -174,26 +174,19 @@ class _ClearHistoryButton extends StatelessWidget {
     final textColor = Theme.of(context).colorScheme.onSurface;
     final subtitleColor = textColor.withValues(alpha: 0.55);
     Get.dialog(
-      AppDialog(
+      AppConfirmDialog(
         titleText: 'Clear History?',
         contentText: 'This will permanently delete all transfer history records.',
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text('Cancel', style: TextStyle(color: subtitleColor)),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Get.back();
-              Get.back();
-              await controller.clearHistory();
-              AppToast.success('Transfer history cleared');
-            },
-            style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.errorColor),
-            child: const Text('Clear'),
-          ),
-        ],
+        secondaryLabel: 'Cancel',
+        onSecondary: () => Get.back(),
+        primaryLabel: 'Clear',
+        primaryDestructive: true,
+        onPrimary: () async {
+          Get.back();
+          Get.back();
+          await controller.clearHistory();
+          AppToast.success('Transfer history cleared');
+        },
       ),
     );
   }

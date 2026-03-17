@@ -1,13 +1,13 @@
 part of 'remote_share_controller.dart';
 
 mixin _RemoteShareDialogsMixin on _RemoteShareStateMixin {
-  void showDeviceSelectionDialog() {
+  Future<void> showDeviceSelectionDialog() async {
     if (selectedFiles.isEmpty) {
       AppToast.info('Please select files to share first');
       return;
     }
-    Get.dialog(
-      AppDialog(
+    await Get.dialog(
+      AppConfirmDialog(
         titleText: 'Select Device',
         content: SizedBox(
           height: 300,
@@ -43,22 +43,23 @@ mixin _RemoteShareDialogsMixin on _RemoteShareStateMixin {
             ],
           ),
         ),
-        actions: [
-          TextButton(
-              onPressed: () => Get.back(), child: const Text('Cancel')),
-        ],
+        secondaryLabel: 'Cancel',
+        onSecondary: () => Get.back(),
       ),
     );
+    _friendsService.stopListening();
   }
 
-  void showFriendSelectionDialog() {
+  Future<void> showFriendSelectionDialog() async {
     if (selectedFiles.isEmpty) {
       AppToast.info('Please select files to share first');
       return;
     }
     final friendsService = FriendsService.to;
+    await friendsService.loadCachedFriends();
+    friendsService.ensureListening();
     Get.dialog(
-      AppDialog(
+      AppConfirmDialog(
         titleText: 'Select Friend',
         content: SizedBox(
           height: 300,
@@ -114,10 +115,8 @@ mixin _RemoteShareDialogsMixin on _RemoteShareStateMixin {
             ],
           ),
         ),
-        actions: [
-          TextButton(
-              onPressed: () => Get.back(), child: const Text('Cancel')),
-        ],
+        secondaryLabel: 'Cancel',
+        onSecondary: () => Get.back(),
       ),
     );
   }
@@ -129,7 +128,7 @@ mixin _RemoteShareDialogsMixin on _RemoteShareStateMixin {
         (files.first.path as String).split(Platform.pathSeparator).last;
     final title = count > 1 ? '$count files' : firstName;
     Get.dialog(
-      AppDialog(
+      AppConfirmDialog(
         titleText: 'Share File',
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -177,10 +176,8 @@ mixin _RemoteShareDialogsMixin on _RemoteShareStateMixin {
             ),
           ],
         ),
-        actions: [
-          TextButton(
-              onPressed: () => Get.back(), child: const Text('Cancel')),
-        ],
+        secondaryLabel: 'Cancel',
+        onSecondary: () => Get.back(),
       ),
     );
   }

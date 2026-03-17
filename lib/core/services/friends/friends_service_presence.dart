@@ -1,6 +1,15 @@
 part of 'friends_service.dart';
 
 extension FriendsServicePresence on FriendsService {
+  Future<void> refreshPresence() async {
+    if (_friends.isEmpty) return;
+    _updatePresenceListeners(_friends);
+    for (final friend in _friends) {
+      final online = await _checkOnlineStatus(friend.friendUserId);
+      friend.isOnline.value = online;
+    }
+  }
+
   void _updatePresenceListeners(List<Friend> newFriends) {
     final currentIds = newFriends.map((f) => f.friendUserId).toSet();
     

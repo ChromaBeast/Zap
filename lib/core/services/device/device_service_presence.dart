@@ -1,6 +1,20 @@
 part of 'device_service.dart';
 
 extension DeviceServicePresence on DeviceService {
+  /// Explicitly mark device online in RTDB (useful after app resume).
+  Future<void> goOnline() async {
+    final user = _auth.currentUser;
+    if (user == null || _currentDeviceId == null) return;
+    await _db.ref('users/${user.uid}/devices/$_currentDeviceId').update({
+      'isOnline': true,
+      'lastSeen': ServerValue.timestamp,
+    });
+    await _db.ref('presence/${user.uid}/$_currentDeviceId').update({
+      'isOnline': true,
+      'lastSeen': ServerValue.timestamp,
+    });
+  }
+
   /// Explicitly mark device offline in RTDB.
   /// Called by AuthService.signOut() before the SDK disconnects cleanly,
   /// because onDisconnect only fires on connection loss, not clean close.
@@ -21,6 +35,12 @@ extension DeviceServicePresence on DeviceService {
     final user = _auth.currentUser;
     if (user == null || _currentDeviceId == null) return;
     final deviceId = _currentDeviceId!;
+    await removeDeviceById(deviceId);
+  }
+
+  Future<void> removeDeviceById(String deviceId) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
     try {
       await _db.ref('users/${user.uid}/devices/$deviceId').remove();
     } catch (e) {
