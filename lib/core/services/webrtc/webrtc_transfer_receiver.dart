@@ -24,8 +24,8 @@ extension WebRTCTransferReceiver on WebRTCManager {
     int partialSize = 0;
     if (!kIsWeb) {
       try {
-        final dir = await getApplicationDocumentsDirectory();
-        final tempPath = '${dir.path}/incoming_$_incomingFileName';
+        final finalDir = await getDownloadDirectory();
+        final tempPath = '${finalDir.path}/incoming_$_incomingFileName';
         final file = File(tempPath);
         if (await file.exists()) {
           partialSize = await file.length();
@@ -96,8 +96,9 @@ extension WebRTCTransferReceiver on WebRTCManager {
       _webReceivedChunks.clear();
       _fileSink = true;
     } else {
-      final dir = await getApplicationDocumentsDirectory();
-      final tempPath = '${dir.path}/incoming_$_incomingFileName';
+      final finalDir = await getDownloadDirectory();
+      final tempPath = '${finalDir.path}/incoming_$_incomingFileName';
+      
       final file = File(tempPath);
       _fileSink = file.openWrite(
           mode: _receivedBytes > 0 ? FileMode.append : FileMode.write);
