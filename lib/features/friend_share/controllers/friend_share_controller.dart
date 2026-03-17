@@ -8,6 +8,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
+import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 import 'package:unishare_app/core/services/transfer/transfer_request_service.dart';
 import 'package:unishare_app/core/services/transfer/transfer_progress_service.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';

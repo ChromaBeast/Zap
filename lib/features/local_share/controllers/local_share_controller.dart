@@ -11,6 +11,7 @@ import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/services/transfer/transfer_session_service.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
 import 'package:unishare_app/core/widgets/transfer_accept_dialog.dart';
+import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 
 part 'local_share_state_mixin.dart';
 part 'local_share_webrtc_mixin.dart';

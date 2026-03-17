@@ -35,7 +35,7 @@ extension NotificationServiceInit on NotificationService {
             defaultTargetPlatform == TargetPlatform.iOS)) {
       // 2. Local Notifications Setup (Mobile only)
       const AndroidInitializationSettings initializationSettingsAndroid =
-          AndroidInitializationSettings('@mipmap/ic_launcher');
+          AndroidInitializationSettings('ic_unishare_notification');
 
       const DarwinInitializationSettings initializationSettingsIOS =
           DarwinInitializationSettings();

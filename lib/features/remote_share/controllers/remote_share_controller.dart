@@ -19,6 +19,7 @@ import 'package:unishare_app/features/friend_share/controllers/friend_share_cont
 import 'package:unishare_app/core/widgets/app_dialog.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
 import 'package:unishare_app/core/widgets/transfer_accept_dialog.dart';
+import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 
 part 'remote_share_transfer_mixin.dart';
 part 'remote_share_nudge_mixin.dart';

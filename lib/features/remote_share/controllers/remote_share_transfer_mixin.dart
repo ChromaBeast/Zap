@@ -40,23 +40,12 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
     );
   }
 
-  bool _isTerminalStatus(String status) {
-    final lower = status.toLowerCase();
-    return lower.startsWith('completed') ||
-        lower.startsWith('cancelled') ||
-        lower.startsWith('failed') ||
-        lower.startsWith('rejected') ||
-        lower.startsWith('no response') ||
-        lower.startsWith('rate limited') ||
-        lower.contains('timed out');
-  }
-
   @override
   String? _firstActiveDownloadId() {
     for (final transfer in _activeRemoteTransfers) {
       if (transfer['isDownload'] != true) continue;
       final status = (transfer['status'] as String?) ?? '';
-      if (!_isTerminalStatus(status)) return transfer['id'] as String?;
+      if (!TransferStringUtils.isTerminalStatus(status)) return transfer['id'] as String?;
     }
     return null;
   }
