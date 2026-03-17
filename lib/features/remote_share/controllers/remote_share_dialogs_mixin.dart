@@ -25,12 +25,35 @@ mixin _RemoteShareDialogsMixin on _RemoteShareStateMixin {
                     itemCount: devices.length,
                     itemBuilder: (context, index) {
                       final device = devices[index];
+                      final isOnline = device.isOnline;
                       return ListTile(
-                        leading:
-                            const Icon(Icons.devices, color: Colors.blue),
+                        leading: Stack(
+                          children: [
+                            const CircleAvatar(
+                              backgroundColor: Color(0x1A135BEC),
+                              child: Icon(Icons.devices, color: Colors.blue),
+                            ),
+                            Positioned(
+                              right: 2,
+                              bottom: 2,
+                              child: Container(
+                                width: 10,
+                                height: 10,
+                                decoration: BoxDecoration(
+                                  color: isOnline
+                                      ? Colors.green
+                                      : Theme.of(context).dividerColor,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Theme.of(context).cardColor,
+                                    width: 2,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                         title: Text(device.name),
-                        subtitle:
-                            Text(device.isOnline ? 'Online' : 'Offline'),
                         onTap: () {
                           Get.back();
                           sendSelectedFilesToDevice(device);
@@ -86,20 +109,46 @@ mixin _RemoteShareDialogsMixin on _RemoteShareStateMixin {
                       final statusLabel = isRateLimited
                           ? 'Rate limited (retry in '
                               '${_formatRateLimitWait(rateWait)})'
-                          : (friend.isOnline.value ? 'Online' : 'Offline');
+                          : null;
+                      final isOnline = friend.isOnline.value;
                       return ListTile(
                         leading: CircleAvatar(
                           backgroundColor:
                               (isRateLimited ? Colors.redAccent : Colors.blue)
                                   .withValues(alpha: 0.1),
-                          child:
-                              const Icon(Icons.person, color: Colors.blue),
+                          child: Stack(
+                            children: [
+                              const Center(
+                                child: Icon(Icons.person, color: Colors.blue),
+                              ),
+                              Positioned(
+                                right: 2,
+                                bottom: 2,
+                                child: Container(
+                                  width: 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(
+                                    color: isOnline
+                                        ? Colors.green
+                                        : Theme.of(context).dividerColor,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Theme.of(context).cardColor,
+                                      width: 2,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         title: Text(name),
-                        subtitle: Text(statusLabel,
-                            style: isRateLimited
-                                ? const TextStyle(color: Colors.redAccent)
-                                : null),
+                        subtitle: statusLabel == null
+                            ? null
+                            : Text(
+                                statusLabel,
+                                style: const TextStyle(color: Colors.redAccent),
+                              ),
                         onTap: isRateLimited
                             ? null
                             : () {
@@ -150,12 +199,35 @@ mixin _RemoteShareDialogsMixin on _RemoteShareStateMixin {
                   itemCount: devices.length,
                   itemBuilder: (context, index) {
                     final device = devices[index];
+                    final isOnline = device.isOnline;
                     return ListTile(
-                      leading:
-                          const Icon(Icons.devices, color: Colors.blue),
+                      leading: Stack(
+                        children: [
+                          const CircleAvatar(
+                            backgroundColor: Color(0x1A135BEC),
+                            child: Icon(Icons.devices, color: Colors.blue),
+                          ),
+                          Positioned(
+                            right: 2,
+                            bottom: 2,
+                            child: Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                color: isOnline
+                                    ? Colors.green
+                                    : Theme.of(context).dividerColor,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Theme.of(context).cardColor,
+                                  width: 2,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                       title: Text(device.name),
-                      subtitle:
-                          Text(device.isOnline ? 'Online' : 'Offline'),
                       onTap: () async {
                         Get.back();
                         for (final file in files) {

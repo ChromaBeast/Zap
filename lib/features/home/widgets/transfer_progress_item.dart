@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 import 'package:unishare_app/core/widgets/app_card.dart';
+import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
 
 class TransferProgressItem extends StatelessWidget {
   final Map<String, dynamic> transfer;
@@ -30,6 +31,11 @@ class TransferProgressItem extends StatelessWidget {
     final bool hasAction = actionLabel != null && action != null;
     final statusLower = status.toLowerCase();
     final isTerminal = TransferStringUtils.isTerminalStatus(status);
+    final showRtcDebug = statusLower.contains('connecting') ||
+        statusLower.contains('waiting') ||
+        statusLower.contains('retry') ||
+        statusLower.contains('sending') ||
+        statusLower.contains('notifying');
     final showIndeterminate = progress <= 0.0 &&
         !isTerminal &&
         (statusLower.contains('waiting') ||
@@ -47,6 +53,9 @@ class TransferProgressItem extends StatelessWidget {
     final iconBg = barColor.withValues(alpha: 0.1);
     final icon =
         isDownload ? Icons.file_download_rounded : Icons.file_upload_rounded;
+    final webrtc = Get.isRegistered<WebRTCManager>()
+        ? Get.find<WebRTCManager>()
+        : null;
 
     return AppCard(
       padding: const EdgeInsets.all(16),
@@ -136,6 +145,43 @@ class TransferProgressItem extends StatelessWidget {
                   ),
               ],
             ),
+          ],
+          if (showRtcDebug && webrtc != null) ...[
+            const SizedBox(height: 10),
+            Obx(() {
+              final conn = webrtc.connectionState.value;
+              final ice = webrtc.iceConnectionState.value;
+              final gather = webrtc.iceGatheringState.value;
+              final dc = webrtc.dataChannelState.value;
+              final parts = <String>[];
+              if (conn.isNotEmpty) parts.add('conn=$conn');
+              if (ice.isNotEmpty) parts.add('ice=$ice');
+              if (gather.isNotEmpty) parts.add('gather=$gather');
+              if (dc.isNotEmpty) parts.add('dc=$dc');
+              if (parts.isEmpty) return const SizedBox.shrink();
+              return Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .surface
+                      .withValues(alpha: 0.6),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: Theme.of(context).dividerColor.withValues(alpha: 0.6),
+                  ),
+                ),
+                child: Text(
+                  'RTC: ${parts.join(' | ')}',
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: secondaryText,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              );
+            }),
           ],
           const SizedBox(height: 10),
           Row(

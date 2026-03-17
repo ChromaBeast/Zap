@@ -73,6 +73,11 @@ class WebRTCManager extends GetxService {
     'iceTransportPolicy': 'all',
   };
 
+  final RxString connectionState = ''.obs;
+  final RxString iceConnectionState = ''.obs;
+  final RxString iceGatheringState = ''.obs;
+  final RxString dataChannelState = ''.obs;
+
   // Transfer State
   dynamic _fileSink; // IOSink on mobile, List<int> on web
   int _receivedBytes = 0;
@@ -188,7 +193,7 @@ class WebRTCManager extends GetxService {
   PlatformFile? _hostedFile;
   void setHostedFile(PlatformFile? file) => _hostedFile = file;
 
-  RTCDataChannelState? get dataChannelState => _dataChannel?.state;
+  RTCDataChannelState? get currentDataChannelState => _dataChannel?.state;
 
   @override
   void onInit() {

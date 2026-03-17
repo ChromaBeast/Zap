@@ -139,8 +139,11 @@ mixin _RemoteShareFriendSendMixin on _RemoteShareStateMixin, _RemoteSharePreflig
         recipientUid: targetUid,
         recipientDeviceId: targetDeviceId,
         senderDeviceId: myDeviceId);
-    await _webRTCManager.startConnection(targetDeviceId,
-        targetUserId: targetUid, transferSessionId: sessionId);
+    await _webRTCManager.startConnection(
+      targetDeviceId,
+      targetUserId: targetUid,
+      transferSessionId: sessionId,
+    );
 
     final effectiveTransferId =
         transferId ?? DateTime.now().millisecondsSinceEpoch.toString();
@@ -160,6 +163,30 @@ mixin _RemoteShareFriendSendMixin on _RemoteShareStateMixin, _RemoteSharePreflig
     }
     try {
       await _webRTCManager.waitUntilConnected(timeoutSeconds: 45);
+    } on TimeoutException {
+      _updateTransfer(effectiveTransferId,
+          status: 'Retrying (relay)...',
+          detail: 'Attempting TURN fallback.');
+      await _webRTCManager.startConnection(
+        targetDeviceId,
+        targetUserId: targetUid,
+        transferSessionId: sessionId,
+        forceRelay: true,
+      );
+      try {
+        await _webRTCManager.waitUntilConnected(timeoutSeconds: 45);
+      } on TimeoutException {
+        _updateTransfer(effectiveTransferId,
+            status: 'Failed (connect)',
+            detail: 'Connection timed out. Please retry.');
+        _scheduleTransferCleanup(effectiveTransferId);
+        AppToast.error('Connection timed out',
+            detail: 'Check your network and try again.');
+        _telemetry.end(effectiveTransferId, 'timeout');
+        return;
+      }
+    }
+    try {
       _updateTransfer(effectiveTransferId, status: 'Sending...');
       _telemetry.event(effectiveTransferId, 'webrtc_connected');
       await _webRTCManager.sendData(
@@ -171,14 +198,6 @@ mixin _RemoteShareFriendSendMixin on _RemoteShareStateMixin, _RemoteSharePreflig
             : File(file.path!).openRead(offset),
       );
       _telemetry.end(effectiveTransferId, 'completed');
-    } on TimeoutException {
-      _updateTransfer(effectiveTransferId,
-          status: 'Failed (connect)',
-          detail: 'Connection timed out. Please retry.');
-      _scheduleTransferCleanup(effectiveTransferId);
-      AppToast.error('Connection timed out',
-          detail: 'Check your network and try again.');
-      _telemetry.end(effectiveTransferId, 'timeout');
     } catch (e) {
       _updateTransfer(effectiveTransferId,
           status: 'Failed (send)', detail: e.toString());

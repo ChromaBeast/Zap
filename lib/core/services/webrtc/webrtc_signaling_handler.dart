@@ -8,12 +8,15 @@ extension WebRTCSignalingHandler on WebRTCManager {
 
     _peerConnection!.onConnectionState = (state) {
       Get.log('WebRTC: Connection state changed: $state');
+      connectionState.value = state.toString();
     };
     _peerConnection!.onIceConnectionState = (state) {
       Get.log('WebRTC: ICE Connection state changed: $state');
+      iceConnectionState.value = state.toString();
     };
     _peerConnection!.onIceGatheringState = (state) {
       Get.log('WebRTC: ICE Gathering state changed: $state');
+      iceGatheringState.value = state.toString();
     };
 
     _peerConnection!.onDataChannel = (channel) {

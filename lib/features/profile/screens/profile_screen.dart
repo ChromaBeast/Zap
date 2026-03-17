@@ -108,12 +108,20 @@ class ProfileScreen extends StatelessWidget {
                   if (shorebird == null) return const SizedBox.shrink();
                   final patch = shorebird.currentPatchVersion.value;
                   final isChecking = shorebird.isChecking.value;
+                  final version = ctrl.appVersion.value;
+                  final hasVersion = version.trim().isNotEmpty;
                   return SettingsTile(
                     icon: Icons.update,
                     title: 'Check for Updates',
                     subtitle: isChecking
                         ? 'Checking...'
-                        : (patch > 0 ? 'Current Patch: $patch' : 'No patches installed'),
+                        : (patch > 0
+                            ? (hasVersion
+                                ? 'Version $version Patch $patch'
+                                : 'Patch $patch')
+                            : (hasVersion
+                                ? 'Version $version'
+                                : 'No patches installed')),
                     onTap: () {
                       if (!isChecking) {
                         shorebird.checkForUpdate().then((_) {

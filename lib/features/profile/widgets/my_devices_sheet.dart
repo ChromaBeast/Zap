@@ -140,17 +140,37 @@ class _DeviceTile extends StatelessWidget {
     final textColor = Theme.of(context).colorScheme.onSurface;
     final subtitleColor = textColor.withValues(alpha: 0.55);
     final iconBg = AppTheme.primaryColor.withValues(alpha: 0.1);
-    final offlineBg = AppTheme.primaryColor.withValues(alpha: 0.08);
+    final offlineDot = Theme.of(context).dividerColor;
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(vertical: 8),
-      leading: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: iconBg,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(_icon, color: AppTheme.primaryColor),
+      leading: Stack(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: iconBg,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(_icon, color: AppTheme.primaryColor),
+          ),
+          Positioned(
+            right: 2,
+            bottom: 2,
+            child: Container(
+              width: 10,
+              height: 10,
+              decoration: BoxDecoration(
+                color: device.isRecentlyActive ? Colors.green : offlineDot,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Theme.of(context).cardColor,
+                  width: 2,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       title: Text(
         device.name,
@@ -164,36 +184,11 @@ class _DeviceTile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: device.isRecentlyActive
-                      ? Colors.green.withValues(alpha: 0.15)
-                      : offlineBg,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  device.isRecentlyActive ? 'Online' : 'Offline',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color:
-                        device.isRecentlyActive ? Colors.green : subtitleColor,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                icon: const Icon(Icons.close_rounded),
-                color: AppTheme.errorColor,
-                tooltip: 'Remove device',
-                onPressed: () => _confirmRemove(context),
-              ),
-            ],
+          IconButton(
+            icon: const Icon(Icons.close_rounded),
+            color: AppTheme.errorColor,
+            tooltip: 'Remove device',
+            onPressed: () => _confirmRemove(context),
           ),
           const SizedBox(height: 4),
           Text(

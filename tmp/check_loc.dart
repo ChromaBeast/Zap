@@ -18,6 +18,6 @@ void main() async {
   largeFiles.sort((a, b) => b['lines'].compareTo(a['lines']));
 
   for (var f in largeFiles) {
-    print('${f['path']}: ${f['lines']}');
+    stdout.writeln('${f['path']}: ${f['lines']}');
   }
 }

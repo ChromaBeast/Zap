@@ -10,42 +10,56 @@ class OnlineAvatarBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Stack(
       children: [
-        CircleAvatar(
-          radius: 28,
-          backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
-          child: Text(
-            friend.friendDisplayName.isNotEmpty
-                ? friend.friendDisplayName[0].toUpperCase()
-                : '?',
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.primaryColor,
+        Container(
+          padding: const EdgeInsets.all(2),
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: LinearGradient(
+              colors: [AppTheme.primaryColor, AppTheme.secondaryColor],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          child: CircleAvatar(
+            radius: 26,
+            backgroundColor: theme.cardColor,
+            child: CircleAvatar(
+              radius: 24,
+              backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.12),
+              child: Text(
+                friend.friendDisplayName.isNotEmpty
+                    ? friend.friendDisplayName[0].toUpperCase()
+                    : '?',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.primaryColor,
+                ),
+              ),
             ),
           ),
         ),
         Obx(() {
-          if (friend.isOnline.value) {
-            return Positioned(
-              bottom: 0,
-              right: 0,
-              child: Container(
-                width: 14,
-                height: 14,
-                decoration: BoxDecoration(
-                  color: Colors.green,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Theme.of(context).cardColor,
-                    width: 2,
-                  ),
+          final isOnline = friend.isOnline.value;
+          return Positioned(
+            bottom: 0,
+            right: 0,
+            child: Container(
+              width: 14,
+              height: 14,
+              decoration: BoxDecoration(
+                color: isOnline ? Colors.green : theme.dividerColor,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: theme.cardColor,
+                  width: 2,
                 ),
               ),
-            );
-          }
-          return const SizedBox.shrink();
+            ),
+          );
         }),
       ],
     );
@@ -59,32 +73,17 @@ class FriendSubtitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 4),
         Text(
           friend.friendEmail,
           style: TextStyle(
-            color:
-                Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
             fontSize: 14,
           ),
         ),
-        const SizedBox(height: 4),
-        Obx(() => Text(
-              friend.isOnline.value ? 'Online' : 'Offline',
-              style: TextStyle(
-                color: friend.isOnline.value
-                    ? Colors.green
-                    : Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.55),
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-              ),
-            )),
       ],
     );
   }

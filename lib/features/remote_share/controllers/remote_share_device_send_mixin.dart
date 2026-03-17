@@ -49,19 +49,35 @@ mixin _RemoteShareDeviceSendMixin on _RemoteShareStateMixin, _RemoteShareNudgeMi
         recipientUid: myUid,
         recipientDeviceId: device.id,
         senderDeviceId: myDeviceId);
-    await _webRTCManager.startConnection(device.id,
-        targetUserId: myUid, transferSessionId: sessionId);
+    await _webRTCManager.startConnection(
+      device.id,
+      targetUserId: myUid,
+      transferSessionId: sessionId,
+    );
     try {
       await _webRTCManager.waitUntilConnected(timeoutSeconds: 45);
     } on TimeoutException {
       _updateTransfer(transferId,
-          status: 'Failed (connect)',
-          detail: 'Connection timed out. Please retry.');
-      _scheduleTransferCleanup(transferId);
-      AppToast.error('Connection timed out',
-          detail: 'Check your network and try again.');
-      _telemetry.end(transferId, 'timeout');
-      return;
+          status: 'Retrying (relay)...',
+          detail: 'Attempting TURN fallback.');
+      await _webRTCManager.startConnection(
+        device.id,
+        targetUserId: myUid,
+        transferSessionId: sessionId,
+        forceRelay: true,
+      );
+      try {
+        await _webRTCManager.waitUntilConnected(timeoutSeconds: 45);
+      } on TimeoutException {
+        _updateTransfer(transferId,
+            status: 'Failed (connect)',
+            detail: 'Connection timed out. Please retry.');
+        _scheduleTransferCleanup(transferId);
+        AppToast.error('Connection timed out',
+            detail: 'Check your network and try again.');
+        _telemetry.end(transferId, 'timeout');
+        return;
+      }
     }
     _updateTransfer(transferId, status: 'Waiting for acceptance...');
     await _webRTCManager.sendData(
