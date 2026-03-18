@@ -25,12 +25,24 @@ mixin _RemoteSharePickerMixin
   @override
   Future<void> sendSelectedFilesToDevice(DeviceModel device) async {
     final localCtrl = Get.find<LocalShareController>();
-    for (final file in selectedFiles) {
-      await localCtrl.sendToDevice(file, device);
-    }
-    AppToast.loading(
-        'Sending ${selectedFiles.length} file(s) → ${device.name}');
+    final files = List<PlatformFile>.from(selectedFiles);
+    if (files.isEmpty) return;
+
     selectedFiles.clear();
+    if (Get.currentRoute == AppRoutes.fileSelection) {
+      Get.back();
+    }
+
+    unawaited(() async {
+      for (final file in files) {
+        await localCtrl.sendToDevice(file, device);
+      }
+    }());
+
+    AppToast.success(
+      'Transfer started',
+      detail: '${files.length} file(s) queued for ${device.name}.',
+    );
   }
 
   @override
@@ -39,8 +51,18 @@ mixin _RemoteSharePickerMixin
     final friendCtrl = Get.find<FriendShareController>();
     final files = List<PlatformFile>.from(selectedFiles);
     if (files.isEmpty) return;
+
+    selectedFiles.clear();
+    if (Get.currentRoute == AppRoutes.fileSelection) {
+      Get.back();
+    }
+
     unawaited(
         friendCtrl.queueSendBatch(files, targetUid, friendName: friendName));
-    selectedFiles.clear();
+
+    AppToast.success(
+      'Transfer started',
+      detail: '${files.length} file(s) queued for $friendName.',
+    );
   }
 }
