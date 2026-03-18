@@ -6,11 +6,19 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
     _dataChannel = channel;
     Get.log('Data channel setup: ${channel.label}');
     dataChannelState.value = channel.state.toString();
+    _logTransferState('data_channel_setup', data: {
+      'label': channel.label,
+      'state': channel.state.toString(),
+    });
 
     void maybeSendData() async {
       if (channel.state == RTCDataChannelState.RTCDataChannelOpen &&
           _hostedFile != null) {
         Get.log('Data channel open, sending hosted file: ${_hostedFile?.name}');
+        _logTransferState('hosted_file_send_start', data: {
+          'fileName': _hostedFile?.name,
+          'fileSize': _hostedFile?.size,
+        });
         final fileToUpload = _hostedFile!;
 
         try {
@@ -29,8 +37,12 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
             },
           );
           _hostedFile = null;
+          _logTransferState('hosted_file_send_complete');
         } catch (e) {
           Get.log('Error sending hosted file: $e');
+          _logTransferState('hosted_file_send_failed', data: {
+            'error': e.toString(),
+          });
         }
       }
     }
@@ -38,6 +50,10 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
     channel.onDataChannelState = (state) {
       Get.log('Data channel state changed: $state');
       dataChannelState.value = state.toString();
+      _logTransferState('data_channel_state_changed', data: {
+        'state': state.toString(),
+        'label': channel.label,
+      });
       maybeSendData();
     };
 
@@ -46,20 +62,22 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
     channel.onMessage = (RTCDataChannelMessage message) async {
       if (!message.isBinary) {
         final data = jsonDecode(message.text);
+        _logTransferState('data_channel_message_text', transferId: data['id'], data: {
+          'messageType': data['type'],
+        });
         if (data['type'] == 'metadata') {
           _handleIncomingMetadata(data);
         } else if (data['type'] == 'end') {
-          // Guard against premature finalization: on Android, bufferedAmount
-          // reporting is coarse so 'end' can arrive before the last chunks.
-          // Only finalize immediately if we've received all expected bytes;
-          // otherwise set the pending flag and let _handleIncomingChunk
-          // trigger finalization when the last byte arrives.
           if (_expectedSize == 0 || _receivedBytes >= _expectedSize) {
             await _finalizeFile();
           } else {
             _endSignalPending = true;
             Get.log('WebRTC: end received early '
                 '($_receivedBytes/$_expectedSize bytes), deferring finalization');
+            _logTransferState('receive_end_deferred', data: {
+              'receivedBytes': _receivedBytes,
+              'expectedBytes': _expectedSize,
+            });
           }
         } else if (data['type'] == 'accept') {
           _transferAcceptanceCompleter?.complete(data['offset'] ?? 0);
@@ -67,6 +85,14 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
           _transferAcceptanceCompleter?.completeError('Rejected');
         }
       } else {
+        if (_incomingTransferId != null &&
+            _expectedSize > 0 &&
+            _receivedBytes == 0) {
+          _logTransferState('data_channel_first_binary_chunk',
+              transferId: _incomingTransferId, data: {
+            'chunkBytes': message.binary.length,
+          });
+        }
         _handleIncomingChunk(message.binary);
       }
     };

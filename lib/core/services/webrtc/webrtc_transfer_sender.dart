@@ -9,10 +9,20 @@ extension WebRTCTransferSender on WebRTCManager {
   }) async {
     if (_dataChannel == null ||
         _dataChannel!.state != RTCDataChannelState.RTCDataChannelOpen) {
+      _logTransferState('send_blocked_data_channel_closed',
+          transferId: transferId, data: {
+        'fileName': name,
+        'fileSize': size,
+      });
       throw Exception('Data channel not open. Wait for connection.');
     }
 
     final shouldCompress = CompressionUtils.shouldCompress(name) && size > 1024;
+    _logTransferState('send_started', transferId: transferId, data: {
+      'fileName': name,
+      'fileSize': size,
+      'compressed': shouldCompress,
+    });
 
     _dataChannel!.send(RTCDataChannelMessage(jsonEncode({
       'type': 'metadata',
@@ -23,6 +33,11 @@ extension WebRTCTransferSender on WebRTCManager {
     })));
 
     Get.log('Metadata sent, waiting for acceptance...');
+    _logTransferState('metadata_sent', transferId: transferId, data: {
+      'fileName': name,
+      'fileSize': size,
+      'compressed': shouldCompress,
+    });
 
     _transferAcceptanceCompleter = Completer<int>();
     int offset = 0;
@@ -31,6 +46,9 @@ extension WebRTCTransferSender on WebRTCManager {
           .timeout(const Duration(minutes: 5));
     } catch (e) {
       _transferAcceptanceCompleter = null;
+      _logTransferState('send_acceptance_failed', transferId: transferId, data: {
+        'error': e.toString(),
+      });
       throw Exception('Transfer failed or timed out: $e');
     }
     _transferAcceptanceCompleter = null;
@@ -42,9 +60,14 @@ extension WebRTCTransferSender on WebRTCManager {
     }
 
     Get.log('Transfer accepted (resuming from $offset), starting stream...');
+    _logTransferState('send_accepted', transferId: transferId, data: {
+      'offset': offset,
+      'fileSize': size,
+    });
 
     int sent = offset;
-    const chunkSize = 16384; // 16KB
+    int lastLoggedSent = offset;
+    const chunkSize = 16384;
 
     final stream = createStream(offset);
 
@@ -69,6 +92,19 @@ extension WebRTCTransferSender on WebRTCManager {
         chunkOffset = end;
         sent += subChunk.length;
 
+        if (sent == size ||
+            sent - lastLoggedSent >= 512 * 1024 ||
+            (size > 0 && sent / size >= 0.25 && lastLoggedSent / size < 0.25) ||
+            (size > 0 && sent / size >= 0.50 && lastLoggedSent / size < 0.50) ||
+            (size > 0 && sent / size >= 0.75 && lastLoggedSent / size < 0.75)) {
+          _logTransferState('send_progress', transferId: transferId, data: {
+            'sentBytes': sent,
+            'fileSize': size,
+            'bufferedAmount': _dataChannel?.bufferedAmount,
+          });
+          lastLoggedSent = sent;
+        }
+
         if (size > 0) {
           final progressId = transferId ?? _activeTransferSessionId;
           if (progressId != null) {
@@ -80,16 +116,15 @@ extension WebRTCTransferSender on WebRTCManager {
       }
     }
 
-    // Wait for the data channel buffer to fully drain before sending a
-    // completion signal. If we send 'end' while chunks are still queued,
-    // the receiver finalizes the file early (e.g. at 41%) because the
-    // WebRTC transport can deliver 'end' before all binary chunks are
-    // flushed — especially on Android where bufferedAmount updates lag.
     while ((_dataChannel?.bufferedAmount ?? 0) > 0) {
       await Future.delayed(const Duration(milliseconds: 20));
     }
 
     _dataChannel!.send(RTCDataChannelMessage(jsonEncode({'type': 'end'})));
+    _logTransferState('send_end_sent', transferId: transferId, data: {
+      'sentBytes': sent,
+      'fileSize': size,
+    });
 
     try {
       final historyService = Get.find<HistoryService>();
@@ -102,8 +137,12 @@ extension WebRTCTransferSender on WebRTCManager {
         timestamp: DateTime.now(),
         status: 'completed',
       ));
+      _logTransferState('send_history_written', transferId: transferId);
     } catch (e) {
       Get.log('Error logging history: $e');
+      _logTransferState('send_history_failed', transferId: transferId, data: {
+        'error': e.toString(),
+      });
     }
   }
 }

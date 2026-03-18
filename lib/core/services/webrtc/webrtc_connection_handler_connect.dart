@@ -11,11 +11,19 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
       throw Exception('Transfer session is required for signaling');
     }
     _activeTransferSessionId = transferSessionId;
+    _logTransferState('connect_requested', transferId: transferSessionId, data: {
+      'targetDeviceId': targetDeviceId,
+      'targetUserId': targetUserId,
+      'displayName': displayName,
+      'forceRelay': forceRelay,
+    });
     if (_remoteDeviceId == targetDeviceId &&
         _peerConnection != null &&
         _dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
       Get.log('WebRTC: Reusing existing open connection to $targetDeviceId');
       _remoteDisplayName = displayName ?? _remoteDisplayName;
+      _logTransferState('connect_reused_existing_channel',
+          transferId: transferSessionId);
       return;
     }
 
@@ -32,27 +40,46 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
       Get.log('WebRTC: Forcing TURN relay for connection attempt');
     }
     _peerConnection = await createPeerConnection(config);
+    _logTransferState('peer_connection_created', transferId: transferSessionId, data: {
+      'iceTransportPolicy': config['iceTransportPolicy'],
+    });
 
     _peerConnection!.onConnectionState = (state) {
       Get.log('WebRTC: Connection state changed: $state');
       connectionState.value = state.toString();
+      _logTransferState('connection_state_changed', data: {
+        'state': state.toString(),
+      });
     };
     _peerConnection!.onIceConnectionState = (state) {
       Get.log('WebRTC: ICE Connection state changed: $state');
       iceConnectionState.value = state.toString();
+      _logTransferState('ice_connection_state_changed', data: {
+        'state': state.toString(),
+      });
     };
     _peerConnection!.onIceGatheringState = (state) {
       Get.log('WebRTC: ICE Gathering state changed: $state');
       iceGatheringState.value = state.toString();
+      _logTransferState('ice_gathering_state_changed', data: {
+        'state': state.toString(),
+      });
     };
 
     _dataChannel = await _peerConnection!.createDataChannel(
       'fileTransfer',
       RTCDataChannelInit(),
     );
+    _logTransferState('data_channel_created', transferId: transferSessionId, data: {
+      'label': _dataChannel?.label,
+      'forceRelay': forceRelay,
+    });
     _setupDataChannel(_dataChannel!);
 
     _peerConnection!.onIceCandidate = (candidate) {
+      _logTransferState('local_candidate_generated', data: {
+        'candidateType': _candidateType(candidate),
+      });
       if (_myDeviceId != null &&
           _remoteDeviceId != null &&
           _remoteUserId != null &&
@@ -73,6 +100,10 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
 
     final offer = await _peerConnection!.createOffer();
     await _peerConnection!.setLocalDescription(offer);
+    _logTransferState('offer_created', transferId: transferSessionId, data: {
+      'sdpType': offer.type,
+      'forceRelay': forceRelay,
+    });
 
     if (_myDeviceId != null &&
         _remoteDeviceId != null &&
@@ -88,6 +119,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
           'sdpType': offer.type,
         },
       );
+      _logTransferState('offer_sent', transferId: transferSessionId);
     }
   }
 
@@ -100,6 +132,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
           connectionState ==
               RTCIceConnectionState.RTCIceConnectionStateFailed) {
         Get.log('WebRTC: Network may be restored, attempting ICE restart');
+        _logTransferState('ice_restart_requested');
         await _restartIce();
       }
     }
@@ -114,6 +147,9 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
         'iceRestart': true,
       });
       await _peerConnection!.setLocalDescription(offer);
+      _logTransferState('ice_restart_offer_created', data: {
+        'sdpType': offer.type,
+      });
 
       if (_myDeviceId != null &&
           _remoteDeviceId != null &&
@@ -129,30 +165,44 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
             'sdpType': offer.type,
           },
         );
+        _logTransferState('ice_restart_offer_sent');
       }
     } catch (e) {
       Get.log('WebRTC: Error restarting ICE: $e');
+      _logTransferState('ice_restart_failed', data: {
+        'error': e.toString(),
+      });
     }
   }
 
   /// Waits until the data channel is in an open state.
   Future<void> waitUntilConnected({int timeoutSeconds = 30}) async {
-    if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) return;
+    if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
+      _logTransferState('wait_open_skipped_already_open');
+      return;
+    }
 
     final completer = Completer<void>();
     Timer? pollTimer;
     Timer? timeoutTimer;
+    _logTransferState('wait_open_started', data: {
+      'timeoutSeconds': timeoutSeconds,
+    });
 
     pollTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
       if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
         pollTimer?.cancel();
         timeoutTimer?.cancel();
+        _logTransferState('wait_open_completed');
         if (!completer.isCompleted) completer.complete();
       }
     });
 
     timeoutTimer = Timer(Duration(seconds: timeoutSeconds), () {
       pollTimer?.cancel();
+      _logTransferState('wait_open_timed_out', data: {
+        'timeoutSeconds': timeoutSeconds,
+      });
       if (!completer.isCompleted) {
         completer.completeError(TimeoutException(
             'WebRTC connection timed out after ${timeoutSeconds}s'));

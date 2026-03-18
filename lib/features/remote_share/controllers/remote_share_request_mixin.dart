@@ -78,11 +78,13 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
             : null,
         onReject: () {
           _activeDialogRequestId = null;
+          _telemetry.event(request['id'], 'incoming_request_rejected');
           _requestService.rejectRequest(request['id']);
           promptIncomingRequestDialog();
         },
         onAccept: () {
           _activeDialogRequestId = null;
+          _telemetry.event(request['id'], 'incoming_request_accepted');
           _acceptRequest(request);
           promptIncomingRequestDialog();
         },
@@ -106,6 +108,10 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
     } else {
       _webRTCManager.setAutoAcceptNext();
     }
+    _telemetry.event(request['id'], 'incoming_request_accept_started', data: {
+      'deviceId': deviceId,
+      'fileCount': files.isNotEmpty ? files.length : 1,
+    });
 
     try {
       await _requestService.acceptRequest(request['id'], deviceId);
@@ -131,11 +137,11 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
         final file = files[i];
         final transferId = file.senderTransferId ??
             '${DateTime.now().millisecondsSinceEpoch}_recv_$i';
-        _currentTransferId ??= transferId;
-        _addTransfer({
-          'id': transferId,
-          'fileName': file.fileName,
-          'status': 'Waiting for sender...',
+      _currentTransferId ??= transferId;
+      _addTransfer({
+        'id': transferId,
+        'fileName': file.fileName,
+        'status': 'Waiting for sender...',
           'progress': 0.0,
           'isDownload': true,
           'detail': null,

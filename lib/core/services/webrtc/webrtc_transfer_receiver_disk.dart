@@ -3,6 +3,13 @@ part of 'webrtc_manager.dart';
 extension WebRTCTransferReceiverDisk on WebRTCManager {
   Future<void> _finalizeFile() async {
     String? savedPath;
+    _logTransferState('receive_finalize_started', transferId: _incomingTransferId,
+        data: {
+      'fileName': _incomingFileName,
+      'receivedBytes': _receivedBytes,
+      'expectedBytes': _expectedSize,
+      'compressed': _isCompressed,
+    });
 
     if (kIsWeb) {
       final finalData = _isCompressed
@@ -14,6 +21,10 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
         listener('Browser Downloads');
       }
       savedPath = 'Browser Downloads';
+      _logTransferState('receive_finalize_web_saved',
+          transferId: _incomingTransferId, data: {
+        'path': savedPath,
+      });
     } else {
       final sink = _fileSink as IOSink?;
       await sink?.flush();
@@ -38,6 +49,11 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
             listener(finalPath);
           }
           savedPath = finalPath;
+          _logTransferState('receive_finalize_saved',
+              transferId: _incomingTransferId, data: {
+            'path': finalPath,
+            'decompressed': true,
+          });
         } else {
           final tempFile = File(tempPath);
           await tempFile.copy(finalPath);
@@ -46,6 +62,11 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
             listener(finalPath);
           }
           savedPath = finalPath;
+          _logTransferState('receive_finalize_saved',
+              transferId: _incomingTransferId, data: {
+            'path': finalPath,
+            'decompressed': false,
+          });
         }
       } catch (e) {
         Get.log('Error moving file to downloads: $e');
@@ -53,6 +74,11 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
           listener(tempPath);
         }
         savedPath = tempPath;
+        _logTransferState('receive_finalize_fallback_path',
+            transferId: _incomingTransferId, data: {
+          'path': tempPath,
+          'error': e.toString(),
+        });
       }
     }
 
@@ -68,8 +94,16 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
         status: 'completed',
         filePath: d.Value<String?>(savedPath),
       ));
+      _logTransferState('receive_history_written',
+          transferId: _incomingTransferId, data: {
+        'path': savedPath,
+      });
     } catch (e) {
       Get.log('Error logging history: $e');
+      _logTransferState('receive_history_failed',
+          transferId: _incomingTransferId, data: {
+        'error': e.toString(),
+      });
     }
 
     _isCompressed = false;

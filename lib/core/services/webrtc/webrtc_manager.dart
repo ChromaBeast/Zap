@@ -22,6 +22,7 @@ import 'package:unishare_app/core/database/database.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/notification/notification_service.dart';
+import 'package:unishare_app/core/services/transfer/transfer_telemetry_service.dart';
 import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 
 part 'webrtc_signaling_handler.dart';
@@ -62,6 +63,15 @@ class WebRTCManager extends GetxService {
       {'urls': 'stun:stun.cloudflare.com:3478'},
       {
         'urls': [
+          'turn:turn.sheershjaiswal.in:3478?transport=udp',
+          'turn:turn.sheershjaiswal.in:3478?transport=tcp',
+          'turns:turn.sheershjaiswal.in:5349?transport=tcp',
+        ],
+        'username': 'sheersh',
+        'credential': 'sheersh123',
+      },
+      {
+        'urls': [
           'turn:openrelay.metered.ca:80',
           'turn:openrelay.metered.ca:443',
           'turn:openrelay.metered.ca:443?transport=tcp',
@@ -77,6 +87,7 @@ class WebRTCManager extends GetxService {
   final RxString iceConnectionState = ''.obs;
   final RxString iceGatheringState = ''.obs;
   final RxString dataChannelState = ''.obs;
+  final List<Map<String, dynamic>> _debugEvents = [];
 
   // Transfer State
   dynamic _fileSink; // IOSink on mobile, List<int> on web
@@ -194,6 +205,7 @@ class WebRTCManager extends GetxService {
   void setHostedFile(PlatformFile? file) => _hostedFile = file;
 
   RTCDataChannelState? get currentDataChannelState => _dataChannel?.state;
+  List<Map<String, dynamic>> get debugEvents => List.unmodifiable(_debugEvents);
 
   @override
   void onInit() {
@@ -223,6 +235,60 @@ class WebRTCManager extends GetxService {
     _networkSubscription?.cancel();
     _peerConnection?.close();
     _signaling?.dispose();
+  }
+
+  void _logTransferState(String stage,
+      {String? transferId, Map<String, dynamic>? data}) {
+    final effectiveTransferId =
+        transferId ?? _incomingTransferId ?? _activeTransferSessionId;
+    final event = <String, dynamic>{
+      'stage': stage,
+      'timestamp': DateTime.now().toIso8601String(),
+      if (effectiveTransferId != null) 'transferId': effectiveTransferId,
+      if (_activeTransferSessionId != null) 'sessionId': _activeTransferSessionId,
+      if (_myDeviceId != null) 'myDeviceId': _myDeviceId,
+      if (_remoteDeviceId != null) 'remoteDeviceId': _remoteDeviceId,
+      if (_remoteUserId != null) 'remoteUserId': _remoteUserId,
+      'initiator': _isInitiator,
+      'connectionState': connectionState.value,
+      'iceConnectionState': iceConnectionState.value,
+      'iceGatheringState': iceGatheringState.value,
+      'dataChannelState': dataChannelState.value,
+      if (data != null) ...data,
+    };
+    _debugEvents.add(event);
+    if (_debugEvents.length > 250) {
+      _debugEvents.removeAt(0);
+    }
+    Get.log('TransferState: $event');
+
+    if (effectiveTransferId != null &&
+        Get.isRegistered<TransferTelemetryService>()) {
+      final telemetry = Get.find<TransferTelemetryService>();
+      telemetry.event(
+        effectiveTransferId,
+        'webrtc_$stage',
+        data: {
+          if (_activeTransferSessionId != null)
+            'sessionId': _activeTransferSessionId,
+          if (_myDeviceId != null) 'myDeviceId': _myDeviceId,
+          if (_remoteDeviceId != null) 'remoteDeviceId': _remoteDeviceId,
+          if (_remoteUserId != null) 'remoteUserId': _remoteUserId,
+          'initiator': _isInitiator,
+          'connectionState': connectionState.value,
+          'iceConnectionState': iceConnectionState.value,
+          'iceGatheringState': iceGatheringState.value,
+          'dataChannelState': dataChannelState.value,
+          if (data != null) ...data,
+        },
+      );
+    }
+  }
+
+  String _candidateType(RTCIceCandidate candidate) {
+    final value = candidate.candidate ?? '';
+    final match = RegExp(r'typ ([a-zA-Z0-9]+)').firstMatch(value);
+    return match?.group(1) ?? 'unknown';
   }
 }
 

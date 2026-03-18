@@ -7,11 +7,20 @@ extension WebRTCTransferReceiver on WebRTCManager {
     _incomingTransferId = data['id'] as String?;
     _isCompressed = data['compressed'] ?? false;
     _receivedBytes = 0;
-    _endSignalPending = false; // reset in case a previous transfer left it set
+    _endSignalPending = false;
+    _logTransferState('receive_metadata', transferId: _incomingTransferId, data: {
+      'fileName': _incomingFileName,
+      'fileSize': _expectedSize,
+      'compressed': _isCompressed,
+    });
 
     if (_expectedSize > WebRTCManager._maxFileSizeBytes) {
       Get.log(
-          'WebRTC: Rejecting transfer — size $_expectedSize exceeds cap ${WebRTCManager._maxFileSizeBytes}');
+          'WebRTC: Rejecting transfer because size $_expectedSize exceeds cap ${WebRTCManager._maxFileSizeBytes}');
+      _logTransferState('receive_rejected_size_limit',
+          transferId: _incomingTransferId, data: {
+        'fileSize': _expectedSize,
+      });
       if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
         _dataChannel!
             .send(RTCDataChannelMessage(jsonEncode({'type': 'reject'})));
@@ -48,6 +57,11 @@ extension WebRTCTransferReceiver on WebRTCManager {
       }
       Get.log(
           'WebRTC: Resuming transfer at $_receivedBytes / $_expectedSize bytes');
+      _logTransferState('receive_resume_detected',
+          transferId: _incomingTransferId, data: {
+        'receivedBytes': _receivedBytes,
+        'expectedBytes': _expectedSize,
+      });
     }
 
     Get.log('Incoming file: $_incomingFileName (compressed: $_isCompressed)');
@@ -57,6 +71,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
         _autoAcceptRemaining -= 1;
       }
       Get.log('Auto-accepting requested file (pre-authorized)');
+      _logTransferState('receive_auto_accept', transferId: _incomingTransferId);
       acceptIncomingTransfer();
       return;
     }
@@ -70,6 +85,10 @@ extension WebRTCTransferReceiver on WebRTCManager {
       }
     } catch (e) {
       Get.log('Error showing local notification: $e');
+      _logTransferState('receive_notification_failed',
+          transferId: _incomingTransferId, data: {
+        'error': e.toString(),
+      });
     }
 
     if (_incomingTransferId != null) {
@@ -83,6 +102,11 @@ extension WebRTCTransferReceiver on WebRTCManager {
       if (!_dispatchIncomingRequest(request)) {
         Get.log('WebRTC: No listener for incoming request, buffering...');
         _bufferedIncomingRequest = request;
+        _logTransferState('receive_request_buffered',
+            transferId: _incomingTransferId);
+      } else {
+        _logTransferState('receive_request_dispatched',
+            transferId: _incomingTransferId);
       }
     }
   }
@@ -91,6 +115,10 @@ extension WebRTCTransferReceiver on WebRTCManager {
     if (_incomingFileName == null) return;
 
     Get.log('Accepting transfer: $_incomingFileName');
+    _logTransferState('receive_accept_sent', transferId: _incomingTransferId, data: {
+      'fileName': _incomingFileName,
+      'resumeOffset': _receivedBytes,
+    });
 
     if (kIsWeb) {
       _webReceivedChunks.clear();
@@ -98,7 +126,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
     } else {
       final finalDir = await getDownloadDirectory();
       final tempPath = '${finalDir.path}/incoming_$_incomingFileName';
-      
+
       final file = File(tempPath);
       _fileSink = file.openWrite(
           mode: _receivedBytes > 0 ? FileMode.append : FileMode.write);
@@ -114,6 +142,9 @@ extension WebRTCTransferReceiver on WebRTCManager {
 
   void rejectIncomingTransfer() {
     Get.log('Rejecting transfer');
+    _logTransferState('receive_reject_sent', transferId: _incomingTransferId, data: {
+      'fileName': _incomingFileName,
+    });
     _incomingFileName = null;
     _expectedSize = 0;
     _fileSink = null;
@@ -134,16 +165,27 @@ extension WebRTCTransferReceiver on WebRTCManager {
 
     _receivedBytes += chunk.length;
     if (_expectedSize > 0 && _incomingTransferId != null) {
+      final progress = _receivedBytes / _expectedSize;
       for (final listener in List.of(_progressListeners)) {
-        listener(_incomingTransferId!, _receivedBytes / _expectedSize);
+        listener(_incomingTransferId!, progress);
+      }
+      if (_receivedBytes == _expectedSize ||
+          _receivedBytes == chunk.length ||
+          progress >= 0.25 && (_receivedBytes - chunk.length) / _expectedSize < 0.25 ||
+          progress >= 0.50 && (_receivedBytes - chunk.length) / _expectedSize < 0.50 ||
+          progress >= 0.75 && (_receivedBytes - chunk.length) / _expectedSize < 0.75) {
+        _logTransferState('receive_progress', transferId: _incomingTransferId, data: {
+          'receivedBytes': _receivedBytes,
+          'expectedBytes': _expectedSize,
+        });
       }
     }
 
-    // If 'end' arrived before this chunk (deferred finalization),
-    // trigger finalization now that all bytes are present.
     if (_endSignalPending && _receivedBytes >= _expectedSize) {
       _endSignalPending = false;
-      Get.log('WebRTC: All bytes received after deferred end — finalizing');
+      Get.log('WebRTC: All bytes received after deferred end, finalizing');
+      _logTransferState('receive_finalize_after_deferred_end',
+          transferId: _incomingTransferId);
       _finalizeFile();
     }
   }
