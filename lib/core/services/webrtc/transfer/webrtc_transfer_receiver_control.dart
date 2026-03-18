@@ -1,0 +1,49 @@
+part of '../webrtc_manager.dart';
+
+extension WebRTCTransferReceiverControl on WebRTCManager {
+  void acceptIncomingTransfer() async {
+    if (_incomingFileName == null) return;
+
+    Get.log('Accepting transfer: $_incomingFileName');
+    _logTransferState('receive_accept_sent',
+        transferId: _incomingTransferId,
+        data: {
+          'fileName': _incomingFileName,
+          'resumeOffset': _receivedBytes,
+        });
+
+    if (kIsWeb) {
+      _webReceivedChunks.clear();
+      _fileSink = true;
+    } else {
+      final finalDir = await getDownloadDirectory();
+      final tempPath = '${finalDir.path}/incoming_$_incomingFileName';
+      final file = File(tempPath);
+      _fileSink = file.openWrite(
+          mode: _receivedBytes > 0 ? FileMode.append : FileMode.write);
+    }
+
+    if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
+      _dataChannel!.send(RTCDataChannelMessage(jsonEncode({
+        'type': 'accept',
+        'offset': _receivedBytes,
+      })));
+    }
+  }
+
+  void rejectIncomingTransfer() {
+    Get.log('Rejecting transfer');
+    _logTransferState('receive_reject_sent',
+        transferId: _incomingTransferId,
+        data: {
+          'fileName': _incomingFileName,
+        });
+    _incomingFileName = null;
+    _expectedSize = 0;
+    _fileSink = null;
+
+    if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
+      _dataChannel!.send(RTCDataChannelMessage(jsonEncode({'type': 'reject'})));
+    }
+  }
+}

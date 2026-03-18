@@ -25,8 +25,8 @@ class DiscoveryPeer {
       uid: uid,
       displayName: data['displayName'] as String? ?? 'Unknown',
       deviceId: data['deviceId'] as String? ?? '',
-      expiresAt: DateTime.fromMillisecondsSinceEpoch(
-          (data['expiresAt'] as int?) ?? 0),
+      expiresAt:
+          DateTime.fromMillisecondsSinceEpoch((data['expiresAt'] as int?) ?? 0),
     );
   }
 }
@@ -159,9 +159,9 @@ class DiscoveryService extends GetxService {
       final peers = raw.entries
           .where((e) => e.key != myUid) // exclude self
           .map((e) {
-        final data = Map<String, dynamic>.from(e.value as Map);
-        return DiscoveryPeer.fromSnapshot(e.key as String, data);
-      })
+            final data = Map<String, dynamic>.from(e.value as Map);
+            return DiscoveryPeer.fromSnapshot(e.key as String, data);
+          })
           .where((p) => p.expiresAt.isAfter(now))
           .toList();
 
@@ -187,4 +187,3 @@ class DiscoveryService extends GetxService {
     super.onClose();
   }
 }
-

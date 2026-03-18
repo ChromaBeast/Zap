@@ -5,15 +5,14 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:unishare_app/core/utils/capability_detector.dart';
 import 'package:unishare_app/core/services/permission/permission_service.dart';
 import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
-import 'package:unishare_app/core/services/transfer/transfer_session_service.dart';
+import 'package:unishare_app/core/services/transfer/session/transfer_session_service.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/widgets/app_confirm_dialog.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
 
-
-part 'qr_module_manager_scanner.dart';
-part 'qr_module_manager_ui.dart';
+part 'scanner/qr_module_manager_scanner.dart';
+part 'ui/qr_module_manager_ui.dart';
 
 /// QR Module Manager for handling QR code scanning and generation
 /// with platform-appropriate behavior.
@@ -117,4 +116,3 @@ class QRModuleManager extends GetxService {
     }
   }
 }
-

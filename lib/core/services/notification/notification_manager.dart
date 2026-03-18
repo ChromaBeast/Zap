@@ -9,8 +9,8 @@ import 'package:unishare_app/core/widgets/app_toast.dart';
 import 'package:unishare_app/core/utils/capability_detector.dart';
 import 'package:unishare_app/core/utils/platform_detector.dart';
 
-part 'notification_manager_fcm.dart';
-part 'notification_manager_display.dart';
+part 'manager/notification_manager_fcm.dart';
+part 'manager/notification_manager_display.dart';
 
 /// Background message handler for Firebase Cloud Messaging
 @pragma('vm:entry-point')

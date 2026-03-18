@@ -20,8 +20,8 @@ import 'package:unishare_app/core/services/permission/permission_service.dart';
 import 'package:unishare_app/core/services/history/history_service.dart';
 import 'package:unishare_app/core/services/share/share_service.dart';
 import 'package:unishare_app/core/services/qr/qr_module_manager.dart';
-import 'package:unishare_app/core/services/transfer/transfer_session_service.dart';
-import 'package:unishare_app/core/services/transfer/transfer_telemetry_service.dart';
+import 'package:unishare_app/core/services/transfer/session/transfer_session_service.dart';
+import 'package:unishare_app/core/services/transfer/telemetry/transfer_telemetry_service.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:unishare_app/core/theme/theme_controller.dart';
 import 'package:unishare_app/core/services/shorebird/shorebird_service.dart';
@@ -55,7 +55,7 @@ void main() async {
   Get.put(ThemeController(), permanent: true);
   // Async init for database
   await Get.putAsync(() => HistoryService().init(), permanent: true);
-  
+
   // Shorebird updater
   Get.put(ShorebirdService(), permanent: true);
 
@@ -99,4 +99,3 @@ class UniShareApp extends StatelessWidget {
     );
   }
 }
-

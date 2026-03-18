@@ -10,10 +10,10 @@ import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/models/device_model.dart';
-import 'package:unishare_app/core/services/transfer/transfer_request_service.dart';
+import 'package:unishare_app/core/services/transfer/requests/transfer_request_service.dart';
 import 'package:unishare_app/core/services/friends/friends_service.dart';
-import 'package:unishare_app/core/services/transfer/transfer_session_service.dart';
-import 'package:unishare_app/core/services/transfer/transfer_telemetry_service.dart';
+import 'package:unishare_app/core/services/transfer/session/transfer_session_service.dart';
+import 'package:unishare_app/core/services/transfer/telemetry/transfer_telemetry_service.dart';
 import 'package:unishare_app/features/local_share/controllers/local_share_controller.dart';
 import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
 import 'package:unishare_app/core/widgets/app_confirm_dialog.dart';
@@ -21,15 +21,17 @@ import 'package:unishare_app/core/widgets/app_toast.dart';
 import 'package:unishare_app/core/widgets/transfer_accept_dialog.dart';
 import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 
-part 'remote_share_transfer_mixin.dart';
-part 'remote_share_nudge_mixin.dart';
-part 'remote_share_webrtc_mixin.dart';
-part 'remote_share_request_mixin.dart';
-part 'remote_share_preflight_mixin.dart';
-part 'remote_share_friend_send_mixin.dart';
-part 'remote_share_device_send_mixin.dart';
-part 'remote_share_picker_mixin.dart';
-part 'remote_share_dialogs_mixin.dart';
+part 'core/remote_share_transfer_mixin.dart';
+part 'core/remote_share_nudge_mixin.dart';
+part 'core/remote_share_webrtc_mixin.dart';
+part 'core/remote_share_request_mixin.dart';
+part 'core/remote_share_preflight_mixin.dart';
+part 'send/remote_share_friend_send_mixin.dart';
+part 'send/remote_share_friend_send_transfer_mixin.dart';
+part 'send/remote_share_device_send_mixin.dart';
+part 'ui/remote_share_picker_mixin.dart';
+part 'ui/remote_share_dialogs_mixin.dart';
+part 'ui/remote_share_external_share_mixin.dart';
 
 // Top-level library constants — accessible in all part files.
 const _maxTransfers = 10;
@@ -52,9 +54,9 @@ mixin _RemoteShareStateMixin on GetxController {
 
   // ── Observable state ──────────────────────────────────────────────────────
   final _activeRemoteTransfers = <Map<String, dynamic>>[].obs;
-  List<Map<String, dynamic>> get activeRemoteTransfers => _activeRemoteTransfers;
+  List<Map<String, dynamic>> get activeRemoteTransfers =>
+      _activeRemoteTransfers;
   final selectedFiles = <PlatformFile>[].obs;
-
 
   // ── Runtime state ─────────────────────────────────────────────────────────
   final Map<String, Timer> _transferCleanupTimers = {};
@@ -82,6 +84,9 @@ mixin _RemoteShareStateMixin on GetxController {
   Future<void> _sendSocialNudge(String deviceId, String filename);
   Future<void> _sendFriendNudge(String uid, String filename);
   Future<void> _initiateTransfer(PlatformFile file, DeviceModel device);
+  Future<void> _startTransferToUserDevice(
+      PlatformFile file, String targetUid, String targetDeviceId,
+      {String? transferId});
   Future<void> sendSelectedFilesToDevice(DeviceModel device);
   Future<void> sendSelectedFilesToFriend(String uid, String name);
 }
@@ -95,9 +100,11 @@ class RemoteShareController extends GetxController
         _RemoteShareRequestMixin,
         _RemoteSharePreflightMixin,
         _RemoteShareFriendSendMixin,
+        _RemoteShareFriendSendTransferMixin,
         _RemoteShareDeviceSendMixin,
         _RemoteSharePickerMixin,
-        _RemoteShareDialogsMixin {
+        _RemoteShareDialogsMixin,
+        _RemoteShareExternalShareMixin {
   // ── Stored service instances (constructor-injected) ───────────────────────
   final AuthService _authServiceImpl;
   final DeviceService _deviceServiceImpl;
@@ -167,8 +174,7 @@ class RemoteShareController extends GetxController
       _webRTCManager.removeFileReceivedListener(_fileReceivedListener!);
     }
     if (_incomingRequestHandler != null) {
-      _webRTCManager
-          .removeIncomingFileRequestHandler(_incomingRequestHandler!);
+      _webRTCManager.removeIncomingFileRequestHandler(_incomingRequestHandler!);
     }
     super.onClose();
   }

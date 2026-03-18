@@ -2,8 +2,8 @@ import 'package:get/get.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
 import 'package:unishare_app/features/local_share/controllers/local_share_controller.dart';
 import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
-import 'package:unishare_app/core/services/transfer/transfer_request_service.dart';
-import 'package:unishare_app/core/services/transfer/transfer_progress_service.dart';
+import 'package:unishare_app/core/services/transfer/requests/transfer_request_service.dart';
+import 'package:unishare_app/core/services/transfer/progress/transfer_progress_service.dart';
 import 'package:unishare_app/core/services/discovery/discovery_service.dart';
 
 class InitialBinding extends Bindings {
@@ -34,5 +34,3 @@ class InitialBinding extends Bindings {
     }
   }
 }
-
-

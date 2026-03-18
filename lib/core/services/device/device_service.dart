@@ -12,7 +12,6 @@ import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/core/services/notification/notification_service.dart';
 import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
 
-
 part 'device_service_registration.dart';
 part 'device_service_presence.dart';
 part 'device_service_utils.dart';
@@ -64,4 +63,3 @@ class DeviceService extends GetxService {
     super.onClose();
   }
 }
-
