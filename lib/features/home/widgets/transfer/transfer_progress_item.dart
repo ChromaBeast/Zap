@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/utils/transfer_string_utils.dart';
-import 'package:unishare_app/core/widgets/app_card.dart';
+import 'package:unishare_app/core/widgets/surfaces/app_card.dart';
 import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
 
 class TransferProgressItem extends StatelessWidget {
@@ -205,3 +205,4 @@ class TransferProgressItem extends StatelessWidget {
     );
   }
 }
+

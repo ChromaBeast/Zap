@@ -5,7 +5,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get/get.dart';
 import 'package:local_notifier/local_notifier.dart';
-import 'package:unishare_app/core/widgets/app_toast.dart';
+import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/core/utils/capability_detector.dart';
 import 'package:unishare_app/core/utils/platform_detector.dart';
 
@@ -130,3 +130,4 @@ class NotificationManager extends GetxService {
     Get.log('NotificationManager: Cleaned up');
   }
 }
+

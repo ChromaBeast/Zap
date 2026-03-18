@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/features/friends/models/friend_model.dart';
-import 'package:unishare_app/features/friends/widgets/friend_tile_components.dart';
+import 'package:unishare_app/features/friends/widgets/tiles/friend_tile_components.dart';
 
 class FriendListTile extends StatelessWidget {
   final Friend friend;
@@ -122,3 +122,4 @@ class FriendListTile extends StatelessWidget {
     );
   }
 }
+

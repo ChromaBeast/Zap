@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/utils/file_size_formatter.dart';
-import 'package:unishare_app/core/widgets/app_confirm_dialog.dart';
-import 'package:unishare_app/core/widgets/app_toast.dart';
+import 'package:unishare_app/core/widgets/dialogs/app_confirm_dialog.dart';
+import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/features/profile/controllers/profile_controller.dart';
 
 /// Bottom sheet showing data & storage statistics with a clear-history option.
@@ -171,7 +171,6 @@ class _ClearHistoryButton extends StatelessWidget {
   }
 
   void _confirm(BuildContext context, ProfileController controller) {
-    final textColor = Theme.of(context).colorScheme.onSurface;
     Get.dialog(
       AppConfirmDialog(
         titleText: 'Clear History?',
@@ -190,3 +189,4 @@ class _ClearHistoryButton extends StatelessWidget {
     );
   }
 }
+

@@ -1,4 +1,4 @@
-part of 'friends_service.dart';
+part of '../friends_service.dart';
 
 extension FriendsServicePresence on FriendsService {
   Future<void> refreshPresence() async {

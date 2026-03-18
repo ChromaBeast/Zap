@@ -9,8 +9,8 @@ import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/services/transfer/session/transfer_session_service.dart';
-import 'package:unishare_app/core/widgets/app_toast.dart';
-import 'package:unishare_app/core/widgets/transfer_accept_dialog.dart';
+import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
+import 'package:unishare_app/core/widgets/dialogs/transfer_accept_dialog.dart';
 import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 
 part 'core/local_share_state_mixin.dart';
@@ -58,3 +58,4 @@ class LocalShareController extends GetxController
 }
 
 // ─── Reusable accept dialog ────────────────────────────────────────────────
+

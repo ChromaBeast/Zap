@@ -16,9 +16,9 @@ import 'package:unishare_app/core/services/transfer/session/transfer_session_ser
 import 'package:unishare_app/core/services/transfer/telemetry/transfer_telemetry_service.dart';
 import 'package:unishare_app/features/local_share/controllers/local_share_controller.dart';
 import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
-import 'package:unishare_app/core/widgets/app_confirm_dialog.dart';
-import 'package:unishare_app/core/widgets/app_toast.dart';
-import 'package:unishare_app/core/widgets/transfer_accept_dialog.dart';
+import 'package:unishare_app/core/widgets/dialogs/app_confirm_dialog.dart';
+import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
+import 'package:unishare_app/core/widgets/dialogs/transfer_accept_dialog.dart';
 import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 
 part 'core/remote_share_transfer_mixin.dart';
@@ -191,3 +191,4 @@ class _IncomingFileDescriptor {
     this.senderTransferId,
   });
 }
+

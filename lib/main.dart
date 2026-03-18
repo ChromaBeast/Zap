@@ -10,13 +10,13 @@ import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/services/firebase/firebase_service_manager.dart';
 import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/widgets/auth_wrapper.dart';
+import 'package:unishare_app/core/widgets/auth/auth_wrapper.dart';
 import 'package:unishare_app/features/main/controllers/main_controller.dart';
 import 'package:unishare_app/core/services/friends/friends_service.dart';
 import 'package:unishare_app/features/friends/controllers/friends_controller.dart';
 import 'package:unishare_app/features/history/controllers/history_controller.dart';
 import 'package:unishare_app/core/services/notification/notification_service.dart';
-import 'package:unishare_app/core/services/permission/permission_service.dart';
+import 'package:unishare_app/core/services/permission/service/permission_service.dart';
 import 'package:unishare_app/core/services/history/history_service.dart';
 import 'package:unishare_app/core/services/share/share_service.dart';
 import 'package:unishare_app/core/services/qr/qr_module_manager.dart';
@@ -99,3 +99,4 @@ class UniShareApp extends StatelessWidget {
     );
   }
 }
+

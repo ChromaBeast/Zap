@@ -3,9 +3,9 @@ import 'package:get/get.dart';
 
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
-import 'package:unishare_app/core/widgets/app_toast.dart';
-import 'package:unishare_app/core/widgets/custom_button.dart';
-import 'package:unishare_app/core/widgets/custom_text_field.dart';
+import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
+import 'package:unishare_app/core/widgets/forms/custom_button.dart';
+import 'package:unishare_app/core/widgets/forms/custom_text_field.dart';
 import 'package:unishare_app/features/auth/widgets/auth_shell.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -85,3 +85,4 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 }
+

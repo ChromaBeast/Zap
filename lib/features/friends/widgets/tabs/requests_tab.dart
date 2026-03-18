@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/features/friends/controllers/friends_controller.dart';
-import 'package:unishare_app/features/friends/widgets/friend_request_tile.dart';
-import 'package:unishare_app/features/friends/widgets/outgoing_request_tile.dart';
-import 'package:unishare_app/features/friends/widgets/friends_empty_state.dart';
+import 'package:unishare_app/features/friends/widgets/tiles/friend_request_tile.dart';
+import 'package:unishare_app/features/friends/widgets/tiles/outgoing_request_tile.dart';
+import 'package:unishare_app/features/friends/widgets/states/friends_empty_state.dart';
 
 class RequestsTab extends StatelessWidget {
   final FriendsController controller;
@@ -96,3 +96,4 @@ class SectionHeader extends StatelessWidget {
     );
   }
 }
+

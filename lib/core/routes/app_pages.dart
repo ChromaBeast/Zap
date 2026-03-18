@@ -7,7 +7,7 @@ import 'package:unishare_app/features/main/screens/main_screen.dart';
 import 'package:unishare_app/features/home/bindings/home_binding.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/middleware/auth_middleware.dart';
-import 'package:unishare_app/core/widgets/auth_wrapper.dart';
+import 'package:unishare_app/core/widgets/auth/auth_wrapper.dart';
 import 'package:unishare_app/features/history/screens/history_screen.dart';
 import 'package:unishare_app/features/history/bindings/history_binding.dart';
 import 'package:unishare_app/features/qr_share/screens/scan_screen.dart';
@@ -86,3 +86,4 @@ class AppPages {
     ),
   ];
 }
+

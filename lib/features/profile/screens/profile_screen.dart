@@ -3,18 +3,18 @@ import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
-import 'package:unishare_app/core/widgets/app_toast.dart';
-import 'package:unishare_app/core/widgets/app_confirm_dialog.dart';
+import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
+import 'package:unishare_app/core/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:unishare_app/core/utils/asset_directory.dart';
 import 'package:unishare_app/features/profile/controllers/profile_controller.dart';
-import 'package:unishare_app/features/profile/widgets/edit_name_dialog.dart';
-import 'package:unishare_app/features/profile/widgets/my_devices_sheet.dart';
-import 'package:unishare_app/features/profile/widgets/data_storage_sheet.dart';
-import 'package:unishare_app/features/profile/widgets/profile_stats_row.dart';
-import 'package:unishare_app/features/profile/widgets/theme_toggle_tile.dart';
-import 'package:unishare_app/features/profile/widgets/profile_header.dart';
-import 'package:unishare_app/features/profile/widgets/storage_card.dart';
-import 'package:unishare_app/features/profile/widgets/settings_tile.dart';
+import 'package:unishare_app/features/profile/widgets/dialogs/edit_name_dialog.dart';
+import 'package:unishare_app/features/profile/widgets/sheets/my_devices_sheet.dart';
+import 'package:unishare_app/features/profile/widgets/sheets/data_storage_sheet.dart';
+import 'package:unishare_app/features/profile/widgets/display/profile_stats_row.dart';
+import 'package:unishare_app/features/profile/widgets/settings/theme_toggle_tile.dart';
+import 'package:unishare_app/features/profile/widgets/display/profile_header.dart';
+import 'package:unishare_app/features/profile/widgets/display/storage_card.dart';
+import 'package:unishare_app/features/profile/widgets/settings/settings_tile.dart';
 import 'package:unishare_app/core/services/shorebird/shorebird_service.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -184,4 +184,5 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 }
+
 
