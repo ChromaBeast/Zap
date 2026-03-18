@@ -6,7 +6,7 @@ extension FriendShareWebRtc on FriendShareController {
       final t = _transfers[transferId];
       if (t == null) return;
       _update(transferId, progress: progress);
-      if (t['isDownload'] != true) {
+      if (!t.isDownload) {
         // Push to RTDB so recipient sees it.
         _progressService.updateProgress(transferId, progress);
       }
@@ -71,9 +71,7 @@ extension FriendShareWebRtc on FriendShareController {
   String? _firstDownloadInProgress() {
     for (final entry in _transfers.entries) {
       final t = entry.value;
-      final status = (t['status'] as String?) ?? '';
-      if (t['isDownload'] == true &&
-          !TransferStringUtils.isTerminalStatus(status)) {
+      if (t.isDownload && !TransferStringUtils.isTerminalStatus(t.status)) {
         return entry.key;
       }
     }

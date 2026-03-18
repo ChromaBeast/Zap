@@ -29,7 +29,7 @@ extension NotificationServiceDisplay on NotificationService {
   Future<void> showTransferNotification({
     required String title,
     required String body,
-    Map<String, dynamic>? data,
+    NotificationPayload? payload,
   }) async {
     if (kIsWeb) return;
 
@@ -42,8 +42,8 @@ extension NotificationServiceDisplay on NotificationService {
           body: body,
         );
         notification.onClick = () {
-          if (data != null) {
-            _handleMessageData(data);
+          if (payload != null) {
+            _handleMessageData(payload);
           }
         };
         await notification.show();
@@ -69,17 +69,18 @@ extension NotificationServiceDisplay on NotificationService {
         title: title,
         body: body,
         notificationDetails: platformDetails,
-        payload: data != null ? jsonEncode(data) : null,
+        payload: payload?.toJsonString(),
       );
     }
   }
 
   /// [coldStart] — true when called from [getInitialMessage] (app was terminated).
   /// In that case we delay briefly so [InitialBinding] can register controllers.
-  void _handleMessageData(Map<String, dynamic> data, {bool coldStart = false}) {
-    if (data['type'] == 'transfer_request') {
-      final senderName = data['senderName'] as String? ?? 'Someone';
-      final filename = data['filename'] as String? ?? 'a file';
+  void _handleMessageData(NotificationPayload payload,
+      {bool coldStart = false}) {
+    if (payload is TransferRequestNotificationPayload) {
+      final senderName = payload.senderName;
+      final filename = payload.filename;
 
       Get.log('Social Nudge received for $filename from $senderName '
           '(coldStart: $coldStart)');

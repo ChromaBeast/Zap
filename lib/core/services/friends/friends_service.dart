@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/database/database.dart';
+import 'package:unishare_app/core/models/realtime_presence_models.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/features/friends/models/friend_model.dart';
@@ -48,10 +49,10 @@ class FriendsService extends GetxService {
   static const int _stalePresenceMs = DeviceModel.staleTTLSeconds * 1000;
   String? _currentUserId;
 
-  CollectionReference _incomingCol(String uid) =>
+  CollectionReference<Map<String, dynamic>> _incomingCol(String uid) =>
       _firestore.collection('users').doc(uid).collection('incomingRequests');
 
-  CollectionReference _outgoingCol(String uid) =>
+  CollectionReference<Map<String, dynamic>> _outgoingCol(String uid) =>
       _firestore.collection('users').doc(uid).collection('outgoingRequests');
 
 
@@ -82,6 +83,10 @@ class FriendsService extends GetxService {
         .collection('users')
         .doc(userId)
         .collection('friends')
+        .withConverter<Map<String, dynamic>>(
+          fromFirestore: (snapshot, _) => snapshot.data() ?? const {},
+          toFirestore: (value, _) => value,
+        )
         .snapshots()
         .listen((snapshot) async {
       final newFriends = snapshot.docs
@@ -138,8 +143,7 @@ class FriendsService extends GetxService {
     _requestSubs.add(
       _incomingCol(userId).snapshots().listen((snapshot) {
         _incomingRequests.value = snapshot.docs
-            .map((doc) => FriendRequest.fromFirestore(
-                doc.data() as Map<String, dynamic>, doc.id))
+            .map((doc) => FriendRequest.fromFirestore(doc.data(), doc.id))
             .toList()
           ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
       }),
@@ -148,8 +152,7 @@ class FriendsService extends GetxService {
     _requestSubs.add(
       _outgoingCol(userId).snapshots().listen((snapshot) {
         _outgoingRequests.value = snapshot.docs
-            .map((doc) => FriendRequest.fromFirestore(
-                doc.data() as Map<String, dynamic>, doc.id))
+            .map((doc) => FriendRequest.fromFirestore(doc.data(), doc.id))
             .toList()
           ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
       }),

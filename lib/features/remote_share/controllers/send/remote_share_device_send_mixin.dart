@@ -28,13 +28,13 @@ mixin _RemoteShareDeviceSendMixin
   Future<void> _initiateTransfer(PlatformFile file, DeviceModel device) async {
     final transferId = DateTime.now().millisecondsSinceEpoch.toString();
     _currentTransferId = transferId;
-    _addTransfer({
-      'id': transferId,
-      'fileName': file.name,
-      'status': 'Connecting...',
-      'progress': 0.0,
-      'isDownload': false,
-    });
+    _addTransfer(ActiveTransfer(
+      id: transferId,
+      fileName: file.name,
+      status: 'Connecting...',
+      progress: 0.0,
+      isDownload: false,
+    ));
     _telemetry.start(transferId, type: 'remote_device_send', context: {
       'targetDeviceId': device.id,
       'targetDeviceName': device.name,

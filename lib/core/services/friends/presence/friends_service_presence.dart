@@ -54,14 +54,10 @@ extension FriendsServicePresence on FriendsService {
 
   bool _isPresenceOnline(Map? data) {
     if (data == null) return false;
-    final devices = Map<String, dynamic>.from(data);
     final nowMs = DateTime.now().millisecondsSinceEpoch;
     final staleCutoffMs = nowMs - FriendsService._stalePresenceMs;
-    return devices.values.any((d) {
-      final isOnline = d['isOnline'] == true;
-      final lastSeen = d['lastSeen'] as int? ?? 0;
-      return isOnline && lastSeen >= staleCutoffMs;
-    });
+    final snapshot = PresenceSnapshot.fromMap(data);
+    return snapshot.isAnyDeviceOnline(staleCutoffMs: staleCutoffMs);
   }
 
   bool isFriendOnline(String friendUid) {

@@ -8,6 +8,8 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:file_picker/file_picker.dart';
 import 'signaling/webrtc_signaling_service.dart';
+import 'signaling/webrtc_signaling_models.dart';
+import 'models/webrtc_transfer_models.dart';
 
 import '../../utils/web_file_saver.dart'
     if (dart.library.js_interop) '../../utils/web_file_saver_web.dart'
@@ -22,6 +24,7 @@ import 'package:unishare_app/core/database/database.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/notification/notification_service.dart';
+import 'package:unishare_app/core/services/transfer/models/transfer_runtime_models.dart';
 import 'package:unishare_app/core/services/transfer/telemetry/transfer_telemetry_service.dart';
 import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 

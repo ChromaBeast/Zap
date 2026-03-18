@@ -30,7 +30,10 @@ extension NotificationManagerFCM on NotificationManager {
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         Get.log('NotificationManager: Foreground message received');
         _showLocalNotification(message);
-        _handleMessageData(message.data);
+        final payload = NotificationPayload.tryParse(message.data);
+        if (payload != null) {
+          _handleMessageData(payload);
+        }
       });
 
       // Set up background message handler
@@ -40,14 +43,20 @@ extension NotificationManagerFCM on NotificationManager {
       // Handle app opened from notification
       FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
         Get.log('NotificationManager: App opened from notification');
-        _handleMessageData(message.data);
+        final payload = NotificationPayload.tryParse(message.data);
+        if (payload != null) {
+          _handleMessageData(payload);
+        }
       });
 
       // Handle initial message (app was terminated)
       RemoteMessage? initialMessage = await _fcm.getInitialMessage();
       if (initialMessage != null) {
         Get.log('NotificationManager: Handling initial message');
-        _handleMessageData(initialMessage.data);
+        final payload = NotificationPayload.tryParse(initialMessage.data);
+        if (payload != null) {
+          _handleMessageData(payload);
+        }
       }
 
       // Listen to token refresh

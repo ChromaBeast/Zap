@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
+import 'package:unishare_app/core/services/transfer/models/transfer_runtime_models.dart';
 
 /// Writes and reads a real-time progress node in RTDB so both the sender
 /// and the recipient see live transfer progress during a friend transfer.
@@ -35,12 +36,16 @@ class TransferProgressService extends GetxService {
     _lastWrittenProgress = -1.0;
     _lastWriteTimeMs = 0;
 
+    final node = TransferProgressNode(
+      fileName: fileName,
+      fileSize: fileSize,
+      recipientUid: recipientUid,
+      progress: 0.0,
+      status: TransferProgressStatus.transferring,
+    );
+
     await _db.ref('transfers/$uid/$transferId').set({
-      'fileName': fileName,
-      'fileSize': fileSize,
-      'recipientUid': recipientUid,
-      'progress': 0.0,
-      'status': 'transferring',
+      ...node.toJson(),
       'startedAt': ServerValue.timestamp,
     });
   }
@@ -66,7 +71,9 @@ class TransferProgressService extends GetxService {
     if (uid == null) return;
     await _db.ref('transfers/$uid/$transferId').update({
       'progress': progress,
-      'status': progress >= 1.0 ? 'done' : 'transferring',
+      'status': progress >= 1.0
+          ? TransferProgressStatus.done
+          : TransferProgressStatus.transferring,
     });
   }
 
@@ -74,7 +81,9 @@ class TransferProgressService extends GetxService {
   Future<void> markCancelled(String transferId) async {
     final uid = Get.find<AuthService>().currentUser?.uid;
     if (uid == null) return;
-    await _db.ref('transfers/$uid/$transferId').update({'status': 'cancelled'});
+    await _db.ref('transfers/$uid/$transferId').update({
+      'status': TransferProgressStatus.cancelled,
+    });
     _scheduleCleanup(uid, transferId);
   }
 
@@ -84,7 +93,7 @@ class TransferProgressService extends GetxService {
     if (uid == null) return;
     await _db
         .ref('transfers/$uid/$transferId')
-        .update({'progress': 1.0, 'status': 'done'});
+        .update({'progress': 1.0, 'status': TransferProgressStatus.done});
     _scheduleCleanup(uid, transferId);
   }
 
@@ -114,13 +123,23 @@ class TransferProgressService extends GetxService {
     _subscriptions[transferId] = ref.onValue.listen((event) {
       final data = event.snapshot.value as Map?;
       if (data == null) return;
-      final progress = (data['progress'] as num?)?.toDouble() ?? 0.0;
-      final status = data['status'] as String? ?? 'transferring';
-      onProgress(progress);
-      onStatus(status);
+      final node = TransferProgressNode.fromMap(data);
+      onProgress(node.progress);
+      onStatus(node.status);
     }, onError: (e) {
       Get.log(
           'TransferProgress: listen failed for transfers/$senderUid/$transferId: $e');
+    });
+  }
+
+  Stream<TransferProgressNode?> watchProgressNode({
+    required String senderUid,
+    required String transferId,
+  }) {
+    return _db.ref('transfers/$senderUid/$transferId').onValue.map((event) {
+      final data = event.snapshot.value as Map?;
+      if (data == null) return null;
+      return TransferProgressNode.fromMap(data);
     });
   }
 

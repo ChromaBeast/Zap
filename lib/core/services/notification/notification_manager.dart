@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -8,6 +7,7 @@ import 'package:local_notifier/local_notifier.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/core/utils/capability_detector.dart';
 import 'package:unishare_app/core/utils/platform_detector.dart';
+import 'package:unishare_app/core/services/notification/notification_payload.dart';
 
 part 'manager/notification_manager_fcm.dart';
 part 'manager/notification_manager_display.dart';
@@ -29,7 +29,7 @@ class NotificationManager extends GetxService {
   String? _cachedToken;
 
   /// Callback for handling notification data
-  Function(Map<String, dynamic>)? _onMessageDataReceived;
+  void Function(NotificationPayload)? _onMessageDataReceived;
 
   /// Returns true if system notifications are supported on this platform
   bool get isSupported => CapabilityDetector.hasNotificationSupport();
@@ -38,7 +38,7 @@ class NotificationManager extends GetxService {
 
   /// Initializes the notification system with platform-appropriate configuration
   Future<NotificationManager> initialize({
-    Function(Map<String, dynamic>)? onMessageDataReceived,
+    void Function(NotificationPayload)? onMessageDataReceived,
   }) async {
     _onMessageDataReceived = onMessageDataReceived;
 
@@ -96,8 +96,10 @@ class NotificationManager extends GetxService {
         onDidReceiveNotificationResponse: (details) {
           if (details.payload != null) {
             try {
-              final data = jsonDecode(details.payload!);
-              _handleMessageData(data);
+              final payload = NotificationPayload.tryParse(details.payload!);
+              if (payload != null) {
+                _handleMessageData(payload);
+              }
             } catch (e) {
               Get.log('Error parsing notification payload: $e');
             }
@@ -114,10 +116,11 @@ class NotificationManager extends GetxService {
   }
 
   /// Handles notification data and invokes the callback if set
-  void _handleMessageData(Map<String, dynamic> data) {
+  void _handleMessageData(NotificationPayload payload) {
     try {
-      Get.log('NotificationManager: Handling message data: $data');
-      _onMessageDataReceived?.call(data);
+      Get.log(
+          'NotificationManager: Handling message payload: ${payload.toJson()}');
+      _onMessageDataReceived?.call(payload);
     } catch (e) {
       Get.log('NotificationManager: Error handling message data: $e');
     }

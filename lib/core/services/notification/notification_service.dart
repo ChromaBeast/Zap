@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart'
 import 'package:get/get.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
+import 'package:unishare_app/core/services/notification/notification_payload.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:local_notifier/local_notifier.dart';
 import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';

@@ -17,8 +17,8 @@ extension DeviceServiceUtils on DeviceService {
 
       final devices = data.entries
           .map((e) {
-            return DeviceModel.fromJson(
-                e.key as String, e.value as Map<dynamic, dynamic>);
+            final rawDevice = e.value as Map<dynamic, dynamic>;
+            return DeviceModel.fromJson(e.key as String, rawDevice);
           })
           .where((element) => element.id != _currentDeviceId)
           .toList();

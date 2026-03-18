@@ -13,17 +13,17 @@ extension TransferRequestServiceRequests on TransferRequestService {
       return;
     }
 
-    final requests = <Map<String, dynamic>>[];
+    final requests = <TransferRequest>[];
     data.forEach((key, value) {
-      final map = Map<String, dynamic>.from(value as Map);
-      map['id'] = key;
-      if (map['status'] == 'pending') {
-        requests.add(map);
+      if (value is Map) {
+        final request = TransferRequest.fromMap(key.toString(), value);
+        if (request.isPending) {
+          requests.add(request);
+        }
       }
     });
 
-    requests
-        .sort((a, b) => (a['timestamp'] ?? 0).compareTo(b['timestamp'] ?? 0));
+    requests.sort((a, b) => (a.timestamp ?? 0).compareTo(b.timestamp ?? 0));
     _incomingRequests.assignAll(requests);
   }
 
@@ -40,20 +40,18 @@ extension TransferRequestServiceRequests on TransferRequestService {
         return;
       }
 
-      final requests = <Map<String, dynamic>>[];
+      final requests = <TransferRequest>[];
       data.forEach((key, value) {
-        final map = Map<String, dynamic>.from(value as Map);
-        map['id'] = key;
-        // The server-side query should only return pending requests,
-        // but we double check defensively.
-        if (map['status'] == 'pending') {
-          requests.add(map);
+        if (value is Map) {
+          final request = TransferRequest.fromMap(key.toString(), value);
+          if (request.isPending) {
+            requests.add(request);
+          }
         }
       });
 
       // Sort by timestamp asc — handle oldest first
-      requests
-          .sort((a, b) => (a['timestamp'] ?? 0).compareTo(b['timestamp'] ?? 0));
+      requests.sort((a, b) => (a.timestamp ?? 0).compareTo(b.timestamp ?? 0));
       _incomingRequests.assignAll(requests);
     }, onError: (e) {
       _incomingRequests.clear();
@@ -67,27 +65,24 @@ extension TransferRequestServiceRequests on TransferRequestService {
     required String fileName,
     required int fileSize,
     String? senderTransferId,
-    List<Map<String, dynamic>>? files,
+    List<TransferRequestFile>? files,
   }) async {
     final sender = _authService.currentUser;
     if (sender == null) throw Exception('Not authenticated');
 
     final callable = _functions.httpsCallable('CreateTransferRequest');
+    final payload = CreateTransferRequestPayload(
+      recipientUid: recipientUid,
+      fileName: fileName,
+      fileSize: fileSize,
+      senderTransferId: senderTransferId,
+      files: files,
+    );
     final result = await _callWithRetry(() {
-      return callable.call({
-        'recipientUid': recipientUid,
-        'fileName': fileName,
-        'fileSize': fileSize,
-        'senderTransferId': senderTransferId,
-        if (files != null) 'files': files,
-      });
+      return callable.call(payload.toJson());
     });
 
-    final requestId = (result.data as Map?)?['requestId'] as String?;
-    if (requestId == null) {
-      throw Exception('Failed to create transfer request');
-    }
-    return requestId;
+    return CreateTransferRequestResult.fromCallableResult(result.data).requestId;
   }
 
   Future<void> acceptRequest(String requestId, String myDeviceId) async {
@@ -95,12 +90,13 @@ extension TransferRequestServiceRequests on TransferRequestService {
     if (uid == null) return;
 
     final callable = _functions.httpsCallable('RespondTransferRequest');
+    final payload = RespondTransferRequestPayload(
+      requestId: requestId,
+      action: 'accepted',
+      acceptedDeviceId: myDeviceId,
+    );
     await _callWithRetry(() {
-      return callable.call({
-        'requestId': requestId,
-        'action': 'accepted',
-        'acceptedDeviceId': myDeviceId,
-      });
+      return callable.call(payload.toJson());
     });
   }
 
@@ -109,11 +105,11 @@ extension TransferRequestServiceRequests on TransferRequestService {
     if (uid == null) return;
 
     final callable = _functions.httpsCallable('RespondTransferRequest');
+    const action = 'rejected';
     await _callWithRetry(() {
-      return callable.call({
-        'requestId': requestId,
-        'action': 'rejected',
-      });
+      return callable.call(
+          RespondTransferRequestPayload(requestId: requestId, action: action)
+              .toJson());
     });
   }
 
@@ -122,18 +118,26 @@ extension TransferRequestServiceRequests on TransferRequestService {
     if (uid == null) return;
 
     final callable = _functions.httpsCallable('RespondTransferRequest');
+    final payload = RespondTransferRequestPayload(
+      requestId: requestId,
+      action: 'cancelled',
+      recipientUid: recipientUid,
+    );
     await _callWithRetry(() {
-      return callable.call({
-        'requestId': requestId,
-        'action': 'cancelled',
-        if (recipientUid != null) 'recipientUid': recipientUid,
-      });
+      return callable.call(payload.toJson());
     });
   }
 
   // Sender listens to a specific request key to see if it's accepted
-  Stream<DatabaseEvent> watchRequest(String recipientUid, String requestId) {
-    return _db.ref('users/$recipientUid/transfer_requests/$requestId').onValue;
+  Stream<TransferRequest?> watchRequest(String recipientUid, String requestId) {
+    return _db
+        .ref('users/$recipientUid/transfer_requests/$requestId')
+        .onValue
+        .map((event) {
+      final value = event.snapshot.value;
+      if (value is! Map) return null;
+      return TransferRequest.fromMap(requestId, value);
+    });
   }
 
   /// Deletes a finished request node from RTDB to prevent unbounded growth
@@ -142,12 +146,13 @@ extension TransferRequestServiceRequests on TransferRequestService {
     final uid = _authService.currentUser?.uid;
     if (uid == null) return;
     final callable = _functions.httpsCallable('RespondTransferRequest');
+    final payload = RespondTransferRequestPayload(
+      requestId: requestId,
+      action: 'delete',
+      recipientUid: recipientUid,
+    );
     await _callWithRetry(() {
-      return callable.call({
-        'requestId': requestId,
-        'action': 'delete',
-        if (recipientUid != null) 'recipientUid': recipientUid,
-      });
+      return callable.call(payload.toJson());
     });
   }
 }

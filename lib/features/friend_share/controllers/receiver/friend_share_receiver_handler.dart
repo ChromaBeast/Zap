@@ -11,7 +11,7 @@ extension FriendShareReceiverHandler on FriendShareController {
     _handleRequests(_requestService.incomingRequests);
   }
 
-  void _handleRequests(List<Map<String, dynamic>> requests) {
+  void _handleRequests(List<TransferRequest> requests) {
     // If we thought a dialog was active but it is no longer open, reset.
     if (_activeDialogRequestId != null && !(Get.isDialogOpen ?? false)) {
       _activeDialogRequestId = null;
@@ -21,7 +21,7 @@ extension FriendShareReceiverHandler on FriendShareController {
     final activeId = _activeDialogRequestId;
     if (activeId != null) {
       final stillPending =
-          requests.any((r) => r['id'] == activeId && r['status'] == 'pending');
+          requests.any((r) => r.id == activeId && r.isPending);
       if (!stillPending) {
         _activeDialogRequestId = null;
         Get.closeAllSnackbars();
@@ -32,11 +32,11 @@ extension FriendShareReceiverHandler on FriendShareController {
     // Show dialog for the first pending request not already handled.
     if (_activeDialogRequestId != null) return;
     for (final req in requests) {
-      final id = req['id'] as String?;
-      if (id == null || req['status'] != 'pending') continue;
+      final id = req.id;
+      if (!req.isPending) continue;
       if (_handledRequestIds.contains(id)) continue;
 
-      final senderUid = req['senderId'] as String?;
+      final senderUid = req.senderId;
       if (senderUid != null) {
         final lastAccepted = _autoAcceptSenders[senderUid];
         if (lastAccepted != null &&
@@ -56,26 +56,23 @@ extension FriendShareReceiverHandler on FriendShareController {
     }
   }
 
-  void _showIncomingRequestDialog(Map<String, dynamic> request) {
+  void _showIncomingRequestDialog(TransferRequest request) {
     if (Get.isDialogOpen ?? false) return;
-    _activeDialogRequestId = request['id'] as String?;
+    _activeDialogRequestId = request.id;
 
-    final files = _parseRequestFiles(request['files']);
+    final files = request.files;
     final fileCount = files.isNotEmpty ? files.length : 1;
-    final totalSize =
-        (request['totalSize'] as int?) ?? (request['fileSize'] as int? ?? 0);
+    final totalSize = request.totalSize ?? request.fileSize ?? 0;
     final sizeMb = (totalSize / (1024 * 1024)).toStringAsFixed(1);
     final summaryName = fileCount > 1
         ? '$fileCount files'
-        : (files.isNotEmpty
-            ? files.first.fileName
-            : (request['fileName'] ?? ''));
+        : (files.isNotEmpty ? files.first.fileName : (request.fileName ?? ''));
     final previewNames = files.take(3).map((f) => f.fileName).toList();
 
     Get.dialog(
       TransferAcceptDialog(
         titleText: 'Receive File?',
-        senderLabel: '${request['senderName']} wants to send you:',
+        senderLabel: '${request.senderName} wants to send you:',
         summaryName: summaryName,
         sizeLabel: '$sizeMb MB',
         previewNames: previewNames,
@@ -83,14 +80,12 @@ extension FriendShareReceiverHandler on FriendShareController {
             ? fileCount - previewNames.length
             : null,
         onReject: () {
-          final id = request['id'] as String?;
-          if (id != null) _handledRequestIds.add(id);
+          _handledRequestIds.add(request.id);
           _activeDialogRequestId = null;
-          _requestService.rejectRequest(request['id']);
+          _requestService.rejectRequest(request.id);
         },
         onAccept: () {
-          final id = request['id'] as String?;
-          if (id != null) _handledRequestIds.add(id);
+          _handledRequestIds.add(request.id);
           _activeDialogRequestId = null;
           _acceptRequest(request);
         },

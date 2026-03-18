@@ -2,16 +2,23 @@ import 'dart:async';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:get/get.dart';
 
-typedef SignalingCallback = void Function(Map<String, dynamic> data);
+import 'webrtc_signaling_models.dart';
+
+typedef OfferSignalingCallback = void Function(WebRTCOfferSignal data);
+typedef AnswerSignalingCallback = void Function(WebRTCAnswerSignal data);
+typedef IceCandidateSignalingCallback = void Function(
+    WebRTCIceCandidateSignal data);
 
 class WebRTCSignalingService {
   final FirebaseDatabase _db;
   final String _userId;
   StreamSubscription? _subscription;
 
-  SignalingCallback? onOffer;
-  SignalingCallback? onAnswer;
-  SignalingCallback? onIceCandidate;
+  String get userId => _userId;
+
+  OfferSignalingCallback? onOffer;
+  AnswerSignalingCallback? onAnswer;
+  IceCandidateSignalingCallback? onIceCandidate;
 
   WebRTCSignalingService(this._userId, {FirebaseDatabase? db})
       : _db = db ?? Get.find<FirebaseDatabase>();
@@ -41,15 +48,14 @@ class WebRTCSignalingService {
 
     _subscription = ref.onChildAdded.listen((event) {
       try {
-        final data = Map<String, dynamic>.from(event.snapshot.value as Map);
-        Get.log('WebRTC Signaling: Received ${data['type']}'
-            ' transfer=${data['transferId']}'
-            ' fromUser=${data['senderId']}'
-            ' fromDevice=${data['senderDeviceId']}');
+        final signal = WebRTCSignalMessage.fromMap(event.snapshot.value as Map);
+        Get.log('WebRTC Signaling: Received ${signal.type}'
+            ' transfer=${signal.transferId}'
+            ' fromUser=${signal.senderId}'
+            ' fromDevice=${signal.senderDeviceId}');
 
         // Ignore messages that pre-date this listening session.
-        final ts = data['ts'] as int?;
-        if (ts != null && ts < startTime) {
+        if (signal.timestamp < startTime) {
           event.snapshot.ref.remove().catchError((_) {});
           return;
         }
@@ -57,23 +63,23 @@ class WebRTCSignalingService {
         // Security: drop messages with a missing or empty senderId —
         // the RTDB rule already enforces this at write time, but we add a
         // client-side guard for defence-in-depth.
-        final senderId = data['senderId'];
-        if (senderId == null || (senderId as String).trim().isEmpty) {
+        if (signal.senderId.trim().isEmpty) {
           Get.log('WebRTC Signaling: Dropping message with missing senderId');
           return;
         }
 
-        final type = data['type'];
-        switch (type) {
-          case 'offer':
-            onOffer?.call(data);
+        switch (signal) {
+          case WebRTCOfferSignal offer:
+            onOffer?.call(offer);
             break;
-          case 'answer':
-            onAnswer?.call(data);
+          case WebRTCAnswerSignal answer:
+            onAnswer?.call(answer);
             break;
-          case 'candidate':
-            onIceCandidate?.call(data);
+          case WebRTCIceCandidateSignal candidate:
+            onIceCandidate?.call(candidate);
             break;
+          default:
+            Get.log('WebRTC Signaling: Ignoring unsupported signal');
         }
       } catch (e) {
         Get.log('WebRTC Signaling: Error handling message: $e');
@@ -94,20 +100,22 @@ class WebRTCSignalingService {
       String targetDeviceId,
       String senderDeviceId,
       String transferId,
-      Map<String, dynamic> offerData) async {
+      WebRTCOfferSignal offerData) async {
     Get.log('WebRTC Signaling: Sending offer'
         ' transfer=$transferId'
         ' targetUser=$targetUserId'
         ' targetDevice=$targetDeviceId'
         ' senderDevice=$senderDeviceId');
     // Write to recipient's inbox
-    await _db.ref('signaling/$targetUserId/$targetDeviceId').push().set({
-      'type': 'offer',
+    await _db
+        .ref('signaling/$targetUserId/$targetDeviceId')
+        .push()
+        .set({
+      ...offerData.toJson(),
       'senderId': _userId,
       'senderDeviceId': senderDeviceId,
       'transferId': transferId,
       'ts': DateTime.now().millisecondsSinceEpoch,
-      ...offerData,
     });
   }
 
@@ -116,19 +124,21 @@ class WebRTCSignalingService {
       String targetDeviceId,
       String senderDeviceId,
       String transferId,
-      Map<String, dynamic> answerData) async {
+      WebRTCAnswerSignal answerData) async {
     Get.log('WebRTC Signaling: Sending answer'
         ' transfer=$transferId'
         ' targetUser=$targetUserId'
         ' targetDevice=$targetDeviceId'
         ' senderDevice=$senderDeviceId');
-    await _db.ref('signaling/$targetUserId/$targetDeviceId').push().set({
-      'type': 'answer',
+    await _db
+        .ref('signaling/$targetUserId/$targetDeviceId')
+        .push()
+        .set({
+      ...answerData.toJson(),
       'senderId': _userId,
       'senderDeviceId': senderDeviceId,
       'transferId': transferId,
       'ts': DateTime.now().millisecondsSinceEpoch,
-      ...answerData,
     });
   }
 
@@ -137,19 +147,21 @@ class WebRTCSignalingService {
       String targetDeviceId,
       String senderDeviceId,
       String transferId,
-      Map<String, dynamic> candidateData) async {
+      WebRTCIceCandidateSignal candidateData) async {
     Get.log('WebRTC Signaling: Sending candidate'
         ' transfer=$transferId'
         ' targetUser=$targetUserId'
         ' targetDevice=$targetDeviceId'
         ' senderDevice=$senderDeviceId');
-    await _db.ref('signaling/$targetUserId/$targetDeviceId').push().set({
-      'type': 'candidate',
+    await _db
+        .ref('signaling/$targetUserId/$targetDeviceId')
+        .push()
+        .set({
+      ...candidateData.toJson(),
       'senderId': _userId,
       'senderDeviceId': senderDeviceId,
       'transferId': transferId,
       'ts': DateTime.now().millisecondsSinceEpoch,
-      ...candidateData,
     });
   }
 

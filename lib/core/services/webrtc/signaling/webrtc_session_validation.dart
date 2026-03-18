@@ -16,9 +16,9 @@ extension WebRTCSessionValidation on WebRTCManager {
         return false;
       }
 
-      final data = Map<String, dynamic>.from(snap.value as Map);
-      final recipientUid = data['recipientUid'] as String?;
-      if (recipientUid == null) {
+      final session = TransferSessionRecord.fromMap(snap.value as Map);
+      final recipientUid = session.recipientUid;
+      if (recipientUid.isEmpty) {
         _logTransferState('session_validation_failed_missing_recipient',
             transferId: transferId);
         return false;
@@ -35,15 +35,15 @@ extension WebRTCSessionValidation on WebRTCManager {
         return false;
       }
 
-      final expiresAt = data['expiresAt'] as int? ?? 0;
+      final expiresAt = session.expiresAt;
       if (expiresAt > 0 && DateTime.now().millisecondsSinceEpoch > expiresAt) {
         _logTransferState('session_validation_failed_expired',
             transferId: transferId, data: {'expiresAt': expiresAt});
         return false;
       }
 
-      final allowedRecipientDevice = data['recipientDeviceId'] as String?;
-      if (allowedRecipientDevice != null &&
+      final allowedRecipientDevice = session.recipientDeviceId;
+      if (allowedRecipientDevice.isNotEmpty &&
           recipientDeviceId != null &&
           allowedRecipientDevice != recipientDeviceId) {
         _logTransferState('session_validation_failed_wrong_device',
@@ -55,8 +55,8 @@ extension WebRTCSessionValidation on WebRTCManager {
         return false;
       }
 
-      final expectedSenderDevice = data['senderDeviceId'] as String?;
-      if (expectedSenderDevice != null &&
+      final expectedSenderDevice = session.senderDeviceId;
+      if (expectedSenderDevice.isNotEmpty &&
           senderDeviceIdFromSignal != null &&
           expectedSenderDevice != senderDeviceIdFromSignal) {
         _logTransferState('session_validation_failed_wrong_sender_device',

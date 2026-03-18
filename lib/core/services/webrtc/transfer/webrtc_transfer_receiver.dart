@@ -1,11 +1,11 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCTransferReceiver on WebRTCManager {
-  Future<void> _handleIncomingMetadata(Map<String, dynamic> data) async {
-    _incomingFileName = TransferStringUtils.sanitizeFilename(data['name']);
-    _expectedSize = data['size'] as int? ?? 0;
-    _incomingTransferId = data['id'] as String?;
-    _isCompressed = data['compressed'] ?? false;
+  Future<void> _handleIncomingMetadata(IncomingTransferMetadata metadata) async {
+    _incomingFileName = TransferStringUtils.sanitizeFilename(metadata.fileName);
+    _expectedSize = metadata.size;
+    _incomingTransferId = metadata.transferId;
+    _isCompressed = metadata.compressed;
     _receivedBytes = 0;
     _endSignalPending = false;
     _logTransferState('receive_metadata',
@@ -97,13 +97,13 @@ extension WebRTCTransferReceiver on WebRTCManager {
     }
 
     if (_incomingTransferId != null) {
-      final request = {
-        'fileName': _incomingFileName,
-        'deviceId': _remoteDeviceId ?? 'Unknown',
-        'size': _expectedSize,
-        'transferId': _incomingTransferId,
-        'remoteUserId': _remoteUserId,
-      };
+      final request = IncomingTransferRequest(
+        fileName: _incomingFileName ?? '',
+        deviceId: _remoteDeviceId ?? 'Unknown',
+        size: _expectedSize,
+        transferId: _incomingTransferId!,
+        remoteUserId: _remoteUserId,
+      );
       if (!_dispatchIncomingRequest(request)) {
         Get.log('WebRTC: No listener for incoming request, buffering...');
         _bufferedIncomingRequest = request;

@@ -1,19 +1,19 @@
 part of '../friend_share_controller.dart';
 
 extension FriendShareReceiverLogic on FriendShareController {
-  Future<void> _acceptRequest(Map<String, dynamic> request) async {
+  Future<void> _acceptRequest(TransferRequest request) async {
     final deviceId = _deviceService.currentDeviceId;
     if (deviceId == null) {
       AppToast.error('Device not ready',
           detail: 'Please try again in a moment.');
       return;
     }
-    final requestId = request['id']?.toString() ?? 'friend_receive';
+    final requestId = request.id;
     if (!_tryAcquireTransferSlot('friend_receive:$requestId')) {
       return;
     }
 
-    final files = _parseRequestFiles(request['files']);
+    final files = request.files;
     // Pre-authorize so WebRTC skips its own accept dialog.
     if (files.isNotEmpty) {
       _webRTCManager.setAutoAcceptForCount(files.length);
@@ -22,8 +22,8 @@ extension FriendShareReceiverLogic on FriendShareController {
     }
 
     try {
-      _telemetry.event(request['id']?.toString() ?? 'unknown', 'accepting');
-      await _requestService.acceptRequest(request['id'], deviceId);
+      _telemetry.event(request.id, 'accepting');
+      await _requestService.acceptRequest(request.id, deviceId);
     } on FirebaseFunctionsException catch (e) {
       _releaseTransferSlotIfIdle(reason: 'friend_receive_accept_failed');
       if (e.code == 'failed-precondition' ||
@@ -43,7 +43,7 @@ extension FriendShareReceiverLogic on FriendShareController {
       return;
     }
 
-    final senderUid = request['senderId'] as String?;
+    final senderUid = request.senderId;
     if (senderUid != null) {
       _autoAcceptSenders[senderUid] = DateTime.now();
     }
@@ -95,15 +95,15 @@ extension FriendShareReceiverLogic on FriendShareController {
         }
       }
     } else {
-      final senderTransferId = request['senderTransferId'] as String?;
+      final senderTransferId = request.senderTransferId;
       final transferId =
           senderTransferId ?? '${DateTime.now().millisecondsSinceEpoch}_recv';
-      _addTransfer(transferId, request['fileName'] ?? '', isDownload: true);
+      _addTransfer(transferId, request.fileName ?? '', isDownload: true);
       _update(transferId, status: 'Waiting for sender...');
       _telemetry.start(transferId, type: 'friend_receive', context: {
-        'senderUid': request['senderId'],
-        'fileName': request['fileName'],
-        'fileSize': request['fileSize'],
+        'senderUid': request.senderId,
+        'fileName': request.fileName,
+        'fileSize': request.fileSize,
       });
 
       if (senderUid != null && senderTransferId != null) {
@@ -139,37 +139,5 @@ extension FriendShareReceiverLogic on FriendShareController {
     }
 
     AppToast.info('Waiting for connection...', detail: 'Transfer accepted');
-  }
-
-  List<_IncomingFileDescriptor> _parseRequestFiles(dynamic raw) {
-    if (raw == null) return [];
-    final items = <_IncomingFileDescriptor>[];
-
-    List<dynamic> rawList;
-    if (raw is List) {
-      rawList = raw;
-    } else if (raw is Map) {
-      rawList = raw.values.toList();
-    } else {
-      return items;
-    }
-
-    for (final item in rawList) {
-      if (item is Map) {
-        final map = item.map((key, value) => MapEntry(key.toString(), value));
-        final name = map['fileName'] as String?;
-        final size = (map['fileSize'] as num?)?.toInt();
-        final senderTransferId = map['senderTransferId'] as String?;
-        if (name != null && size != null) {
-          items.add(_IncomingFileDescriptor(
-            fileName: name,
-            fileSize: size,
-            senderTransferId: senderTransferId,
-          ));
-        }
-      }
-    }
-
-    return items;
   }
 }

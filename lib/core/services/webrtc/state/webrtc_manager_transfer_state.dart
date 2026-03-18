@@ -28,15 +28,10 @@ mixin _WebRTCManagerTransferState {
   final List<void Function(String transferId, int offset, int totalBytes)>
       _senderResumeListeners = [];
   final List<void Function(String path)> _fileReceivedListeners = [];
-  final List<
-      bool Function(
-          String fileName,
-          String deviceId,
-          int size,
-          String transferId,
-          String? remoteUserId)> _incomingRequestHandlers = [];
+  final List<bool Function(IncomingTransferRequest request)>
+      _incomingRequestHandlers = [];
 
-  Map<String, dynamic>? _bufferedIncomingRequest;
+  IncomingTransferRequest? _bufferedIncomingRequest;
   String? _incomingTransferId;
   Completer<int>? _transferAcceptanceCompleter;
 

@@ -75,11 +75,11 @@ extension FriendShareSenderBatch on FriendShareController {
         fileName: summaryName,
         fileSize: totalSize,
         files: descriptors
-            .map((d) => {
-                  'fileName': d.file.name,
-                  'fileSize': d.file.size,
-                  'senderTransferId': d.transferId,
-                })
+            .map((d) => TransferRequestFile(
+                  fileName: d.file.name,
+                  fileSize: d.file.size,
+                  senderTransferId: d.transferId,
+                ))
             .toList(),
       );
       _requestService.recordRequestSent(friendUid);

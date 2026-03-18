@@ -2,45 +2,38 @@ part of '../remote_share_controller.dart';
 
 mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
   @override
-  void _addTransfer(Map<String, dynamic> transfer) {
+  void _addTransfer(ActiveTransfer transfer) {
     while (_activeRemoteTransfers.length >= _maxTransfers) {
       final oldest = _activeRemoteTransfers.first;
-      final id = oldest['id'] as String?;
-      if (id != null) {
-        _transferCleanupTimers[id]?.cancel();
-        _transferCleanupTimers.remove(id);
-      }
+      final id = oldest.id;
+      _transferCleanupTimers[id]?.cancel();
+      _transferCleanupTimers.remove(id);
       _activeRemoteTransfers.removeAt(0);
     }
     _activeRemoteTransfers.add(transfer);
-    final transferId = transfer['id'] as String?;
-    if (transferId != null) {
-      final status = transfer['status'] as String?;
-      Get.log('RemoteShareTransfer: added'
-          ' id=$transferId'
-          ' file=${transfer['fileName']}'
-          ' status=$status'
-          ' isDownload=${transfer['isDownload']}');
-      _telemetry.event(transferId, 'ui_transfer_added', data: {
-        if (status != null) 'status': status,
-        if (transfer['fileName'] != null) 'fileName': transfer['fileName'],
-        if (transfer['isDownload'] != null)
-          'isDownload': transfer['isDownload'],
-      });
-    }
+    final transferId = transfer.id;
+    Get.log('RemoteShareTransfer: added'
+        ' id=$transferId'
+        ' file=${transfer.fileName}'
+        ' status=${transfer.status}'
+        ' isDownload=${transfer.isDownload}');
+    _telemetry.event(transferId, 'ui_transfer_added', data: {
+      'status': transfer.status,
+      'fileName': transfer.fileName,
+      'isDownload': transfer.isDownload,
+    });
   }
 
   @override
   void _updateTransfer(String transferId,
       {String? status, double? progress, String? detail}) {
-    final idx = _activeRemoteTransfers.indexWhere((t) => t['id'] == transferId);
+    final idx = _activeRemoteTransfers.indexWhere((t) => t.id == transferId);
     if (idx == -1) return;
-    final previousStatus = _activeRemoteTransfers[idx]['status'] as String?;
-    final previousDetail = _activeRemoteTransfers[idx]['detail'] as String?;
-    if (status != null) _activeRemoteTransfers[idx]['status'] = status;
-    if (progress != null) _activeRemoteTransfers[idx]['progress'] = progress;
-    if (detail != null) _activeRemoteTransfers[idx]['detail'] = detail;
-    _activeRemoteTransfers.refresh();
+    final current = _activeRemoteTransfers[idx];
+    final previousStatus = current.status;
+    final previousDetail = current.detail;
+    _activeRemoteTransfers[idx] =
+        current.copyWith(status: status, progress: progress, detail: detail);
     if ((status != null && status != previousStatus) ||
         (detail != null && detail != previousDetail) ||
         progress == 1.0) {
@@ -48,7 +41,7 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
           ' id=$transferId'
           ' status=${status ?? previousStatus}'
           ' detail=${detail ?? previousDetail}'
-          ' progress=${progress ?? _activeRemoteTransfers[idx]['progress']}');
+          ' progress=${progress ?? _activeRemoteTransfers[idx].progress}');
       _telemetry.event(transferId, 'ui_transfer_updated', data: {
         if (status != null) 'status': status,
         if (detail != null) 'detail': detail,
@@ -63,7 +56,7 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
     _transferCleanupTimers[transferId] = Timer(
       const Duration(seconds: _completedTransferCleanupSeconds),
       () {
-        _activeRemoteTransfers.removeWhere((t) => t['id'] == transferId);
+        _activeRemoteTransfers.removeWhere((t) => t.id == transferId);
         _transferCleanupTimers.remove(transferId);
         Get.log('Auto-removed transfer: $transferId');
         _telemetry.event(transferId, 'ui_transfer_removed');
@@ -74,10 +67,9 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
   @override
   String? _firstActiveDownloadId() {
     for (final transfer in _activeRemoteTransfers) {
-      if (transfer['isDownload'] != true) continue;
-      final status = (transfer['status'] as String?) ?? '';
-      if (!TransferStringUtils.isTerminalStatus(status)) {
-        return transfer['id'] as String?;
+      if (!transfer.isDownload) continue;
+      if (!TransferStringUtils.isTerminalStatus(transfer.status)) {
+        return transfer.id;
       }
     }
     return null;

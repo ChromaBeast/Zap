@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:unishare_app/core/models/active_transfer.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 import 'package:unishare_app/core/widgets/surfaces/app_card.dart';
 import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
 
 class TransferProgressItem extends StatelessWidget {
-  final Map<String, dynamic> transfer;
+  final ActiveTransfer transfer;
 
   const TransferProgressItem({
     super.key,
@@ -15,18 +16,17 @@ class TransferProgressItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (transfer is RxMap) return Obx(() => _content(context));
     return _content(context);
   }
 
   Widget _content(BuildContext context) {
-    final double progress = (transfer['progress'] as double?) ?? 0.0;
-    final String fileName = (transfer['fileName'] as String?) ?? 'Unknown File';
-    final String status = (transfer['status'] as String?) ?? 'Transferring';
-    final bool isDownload = (transfer['isDownload'] as bool?) ?? true;
-    final String? detail = transfer['detail'] as String?;
-    final String? actionLabel = transfer['actionLabel'] as String?;
-    final VoidCallback? action = transfer['action'] as VoidCallback?;
+    final double progress = transfer.progress;
+    final String fileName = transfer.fileName;
+    final String status = transfer.status;
+    final bool isDownload = transfer.isDownload;
+    final String? detail = transfer.detail;
+    final String? actionLabel = transfer.actionLabel;
+    final VoidCallback? action = transfer.action;
     final bool hasDetail = detail != null && detail.trim().isNotEmpty;
     final bool hasAction = actionLabel != null && action != null;
     final statusLower = status.toLowerCase();

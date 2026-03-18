@@ -36,17 +36,13 @@ extension WebRTCManagerListeners on WebRTCManager {
       _fileReceivedListeners.remove(listener);
 
   void addIncomingFileRequestHandler(
-      bool Function(String fileName, String deviceId, int size,
-              String transferId, String? remoteUserId)
-          handler) {
+      bool Function(IncomingTransferRequest request) handler) {
     _incomingRequestHandlers.add(handler);
     _tryFlushBufferedRequest();
   }
 
   void removeIncomingFileRequestHandler(
-          bool Function(String fileName, String deviceId, int size,
-                  String transferId, String? remoteUserId)
-              handler) =>
+          bool Function(IncomingTransferRequest request) handler) =>
       _incomingRequestHandlers.remove(handler);
 
   void setAutoAcceptNext() => _autoAcceptRemaining = 1;
@@ -58,15 +54,9 @@ extension WebRTCManagerListeners on WebRTCManager {
 
   void setHostedFile(PlatformFile? file) => _hostedFile = file;
 
-  bool _dispatchIncomingRequest(Map<String, dynamic> request) {
+  bool _dispatchIncomingRequest(IncomingTransferRequest request) {
     for (final handler in List.of(_incomingRequestHandlers)) {
-      if (handler(
-        request['fileName'],
-        request['deviceId'],
-        request['size'],
-        request['transferId'],
-        request['remoteUserId'],
-      )) {
+      if (handler(request)) {
         return true;
       }
     }

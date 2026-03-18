@@ -50,8 +50,14 @@ extension NotificationServiceInit on NotificationService {
         settings: initializationSettings,
         onDidReceiveNotificationResponse: (details) {
           if (details.payload != null) {
-            final data = jsonDecode(details.payload!);
-            _handleMessageData(data);
+            try {
+              final payload = NotificationPayload.tryParse(details.payload!);
+              if (payload != null) {
+                _handleMessageData(payload);
+              }
+            } catch (e) {
+              Get.log('NotificationService: Failed to parse payload: $e');
+            }
           }
         },
       );
@@ -71,7 +77,10 @@ extension NotificationServiceInit on NotificationService {
           _showLocalNotification(message);
         }
 
-        _handleMessageData(message.data);
+        final payload = NotificationPayload.tryParse(message.data);
+        if (payload != null) {
+          _handleMessageData(payload);
+        }
       });
 
       // 4. Background Handler
@@ -86,14 +95,20 @@ extension NotificationServiceInit on NotificationService {
       // 5. Handle App Opened from Notification
       FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
         Get.log('App opened from notification!');
-        _handleMessageData(message.data);
+        final payload = NotificationPayload.tryParse(message.data);
+        if (payload != null) {
+          _handleMessageData(payload);
+        }
       });
 
       // 6. Handle Initial Message (if app was terminated)
       try {
         RemoteMessage? initialMessage = await _fcm.getInitialMessage();
         if (initialMessage != null) {
-          _handleMessageData(initialMessage.data, coldStart: true);
+          final payload = NotificationPayload.tryParse(initialMessage.data);
+          if (payload != null) {
+            _handleMessageData(payload, coldStart: true);
+          }
         }
       } catch (e) {
         Get.log('getInitialMessage error: $e');

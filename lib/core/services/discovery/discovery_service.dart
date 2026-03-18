@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:get/get.dart';
+import 'package:unishare_app/core/models/realtime_presence_models.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
 
@@ -20,13 +21,12 @@ class DiscoveryPeer {
 
   bool get isExpired => DateTime.now().isAfter(expiresAt);
 
-  factory DiscoveryPeer.fromSnapshot(String uid, Map data) {
+  factory DiscoveryPeer.fromPayload(String uid, DiscoveryWindowPayload payload) {
     return DiscoveryPeer(
       uid: uid,
-      displayName: data['displayName'] as String? ?? 'Unknown',
-      deviceId: data['deviceId'] as String? ?? '',
-      expiresAt:
-          DateTime.fromMillisecondsSinceEpoch((data['expiresAt'] as int?) ?? 0),
+      displayName: payload.displayName,
+      deviceId: payload.deviceId,
+      expiresAt: DateTime.fromMillisecondsSinceEpoch(payload.expiresAtMs),
     );
   }
 }
@@ -93,10 +93,14 @@ class DiscoveryService extends GetxService {
 
     _myRef = _db.ref('discovery/${user.uid}');
 
+    final payload = DiscoveryWindowPayload(
+      displayName: name,
+      deviceId: deviceId,
+      expiresAtMs: expiresAt,
+    );
+
     await _myRef!.set({
-      'displayName': name,
-      'deviceId': deviceId,
-      'expiresAt': expiresAt,
+      ...payload.toJson(),
       'openedAt': ServerValue.timestamp,
     });
 
@@ -159,8 +163,8 @@ class DiscoveryService extends GetxService {
       final peers = raw.entries
           .where((e) => e.key != myUid) // exclude self
           .map((e) {
-            final data = Map<String, dynamic>.from(e.value as Map);
-            return DiscoveryPeer.fromSnapshot(e.key as String, data);
+            final payload = DiscoveryWindowPayload.fromMap(e.value as Map);
+            return DiscoveryPeer.fromPayload(e.key as String, payload);
           })
           .where((p) => p.expiresAt.isAfter(now))
           .toList();

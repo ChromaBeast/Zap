@@ -1,13 +1,14 @@
 import 'dart:async';
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get/get.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'dart:io' show File, Platform;
+import 'package:unishare_app/core/models/active_transfer.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
+import 'package:unishare_app/core/services/webrtc/models/webrtc_transfer_models.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/core/services/transfer/requests/transfer_request_service.dart';
@@ -53,8 +54,8 @@ mixin _RemoteShareStateMixin on GetxController {
   TransferTelemetryService get _telemetry;
 
   // ── Observable state ──────────────────────────────────────────────────────
-  final _activeRemoteTransfers = <Map<String, dynamic>>[].obs;
-  List<Map<String, dynamic>> get activeRemoteTransfers =>
+  final _activeRemoteTransfers = <ActiveTransfer>[].obs;
+  List<ActiveTransfer> get activeRemoteTransfers =>
       _activeRemoteTransfers;
   final selectedFiles = <PlatformFile>[].obs;
 
@@ -70,10 +71,10 @@ mixin _RemoteShareStateMixin on GetxController {
   void Function(String, int, int)? _resumeListener;
   void Function(String, int, int)? _senderResumeListener;
   void Function(String)? _fileReceivedListener;
-  bool Function(String, String, int, String, String?)? _incomingRequestHandler;
+  bool Function(IncomingTransferRequest request)? _incomingRequestHandler;
 
   // ── Cross-mixin abstract stubs (each implemented by the matching mixin) ───
-  void _addTransfer(Map<String, dynamic> t);
+  void _addTransfer(ActiveTransfer t);
   void _updateTransfer(String id,
       {String? status, double? progress, String? detail});
   void _scheduleTransferCleanup(String id);
@@ -178,17 +179,5 @@ class RemoteShareController extends GetxController
     }
     super.onClose();
   }
-}
-
-class _IncomingFileDescriptor {
-  final String fileName;
-  final int fileSize;
-  final String? senderTransferId;
-
-  const _IncomingFileDescriptor({
-    required this.fileName,
-    required this.fileSize,
-    this.senderTransferId,
-  });
 }
 
