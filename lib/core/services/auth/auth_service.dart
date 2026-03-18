@@ -143,4 +143,3 @@ class AuthService extends GetxService {
     await _auth.signOut();
   }
 }
-

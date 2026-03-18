@@ -8,19 +8,23 @@ import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
-import 'package:unishare_app/core/services/transfer/transfer_session_service.dart';
+import 'package:unishare_app/core/services/transfer/session/transfer_session_service.dart';
 import 'package:unishare_app/core/widgets/app_toast.dart';
 import 'package:unishare_app/core/widgets/transfer_accept_dialog.dart';
 import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 
-part 'local_share_state_mixin.dart';
-part 'local_share_webrtc_mixin.dart';
-part 'local_share_sender_mixin.dart';
-part 'local_share_receiver_mixin.dart';
+part 'core/local_share_state_mixin.dart';
+part 'core/local_share_webrtc_mixin.dart';
+part 'send/local_share_sender_mixin.dart';
+part 'receive/local_share_receiver_mixin.dart';
 
 /// Handles file transfers between devices on the SAME account (local / LAN).
-class LocalShareController extends GetxController 
-    with _LocalShareStateMixin, _LocalShareReceiverMixin, _LocalShareSenderMixin, _LocalShareWebRTCMixin {
+class LocalShareController extends GetxController
+    with
+        _LocalShareStateMixin,
+        _LocalShareReceiverMixin,
+        _LocalShareSenderMixin,
+        _LocalShareWebRTCMixin {
   @override
   final WebRTCManager _webRTCManager;
   @override
@@ -53,7 +57,4 @@ class LocalShareController extends GetxController
   }
 }
 
-
 // ─── Reusable accept dialog ────────────────────────────────────────────────
-
-
