@@ -4,14 +4,14 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/database/database.dart';
-import 'package:unishare_app/core/widgets/app_toast.dart';
+import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/features/friends/models/friend_model.dart';
 import 'package:unishare_app/features/friends/models/friend_request_model.dart';
 
-part 'friends_service_requests.dart';
-part 'friends_service_management.dart';
-part 'friends_service_presence.dart';
+part 'requests/friends_service_requests.dart';
+part 'management/friends_service_management.dart';
+part 'presence/friends_service_presence.dart';
 
 /// Manages friends and friend requests using a subcollection layout.
 class FriendsService extends GetxService {
@@ -221,3 +221,4 @@ class FriendsService extends GetxService {
     _presenceSubs.clear();
   }
 }
+

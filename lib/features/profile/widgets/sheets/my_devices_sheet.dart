@@ -3,8 +3,8 @@ import 'package:get/get.dart';
 import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/widgets/app_confirm_dialog.dart';
-import 'package:unishare_app/core/widgets/app_toast.dart';
+import 'package:unishare_app/core/widgets/dialogs/app_confirm_dialog.dart';
+import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 
 /// Bottom sheet that shows all registered devices from [DeviceService].
 class MyDevicesSheet extends StatelessWidget {
@@ -225,4 +225,5 @@ class _DeviceTile extends StatelessWidget {
     }
   }
 }
+
 

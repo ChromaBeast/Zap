@@ -2,9 +2,9 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
-import '../../utils/capability_detector.dart';
-import '../../utils/platform_detector.dart';
-import 'package:unishare_app/core/widgets/app_toast.dart';
+import '../../../utils/capability_detector.dart';
+import '../../../utils/platform_detector.dart';
+import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 
 part 'permission_manager_camera.dart';
 part 'permission_manager_storage.dart';
@@ -19,3 +19,4 @@ part 'permission_manager_ui.dart';
 class PermissionManager extends GetxService {
   final DeviceInfoPlugin _deviceInfo = DeviceInfoPlugin();
 }
+

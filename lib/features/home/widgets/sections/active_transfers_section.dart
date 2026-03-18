@@ -2,11 +2,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'package:unishare_app/core/widgets/section_header.dart';
+import 'package:unishare_app/core/widgets/surfaces/section_header.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
 import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
 import 'package:unishare_app/features/local_share/controllers/local_share_controller.dart';
-import 'package:unishare_app/features/home/widgets/transfer_progress_item.dart';
+import 'package:unishare_app/features/home/widgets/transfer/transfer_progress_item.dart';
 
 /// Reusable widget for displaying active transfers section.
 /// Uses its own Obx to minimize rebuilds.
@@ -61,3 +61,4 @@ class ActiveTransfersSection extends StatelessWidget {
     });
   }
 }
+

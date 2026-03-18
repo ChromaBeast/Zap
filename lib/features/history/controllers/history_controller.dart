@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/history/history_service.dart';
 import 'package:unishare_app/core/database/database.dart';
-import 'package:unishare_app/core/widgets/app_toast.dart';
+import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 
 class HistoryController extends GetxController {
   final HistoryService _historyService = Get.find<HistoryService>();
@@ -46,4 +46,5 @@ class HistoryController extends GetxController {
     loadHistory();
   }
 }
+
 

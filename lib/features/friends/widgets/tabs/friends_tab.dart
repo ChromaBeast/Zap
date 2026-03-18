@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/features/friends/controllers/friends_controller.dart';
-import 'package:unishare_app/features/friends/widgets/friend_list_tile.dart';
-import 'package:unishare_app/features/friends/widgets/friends_empty_state.dart';
+import 'package:unishare_app/features/friends/widgets/tiles/friend_list_tile.dart';
+import 'package:unishare_app/features/friends/widgets/states/friends_empty_state.dart';
 
 class FriendsTab extends StatelessWidget {
   final FriendsController controller;
@@ -40,3 +40,4 @@ class FriendsTab extends StatelessWidget {
     });
   }
 }
+

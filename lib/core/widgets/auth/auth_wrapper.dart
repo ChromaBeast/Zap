@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/shorebird/shorebird_service.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/widgets/app_loading.dart';
+import 'package:unishare_app/core/widgets/feedback/app_loading.dart';
 import 'package:unishare_app/features/auth/screens/login_screen.dart';
 import 'package:unishare_app/features/main/screens/main_screen.dart';
 
@@ -75,3 +75,4 @@ class AuthWrapper extends GetView<AuthService> {
     });
   }
 }
+

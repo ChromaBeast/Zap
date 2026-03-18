@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/widgets/app_dialog.dart';
+import 'package:unishare_app/core/widgets/dialogs/app_dialog.dart';
 
 class AppConfirmDialog extends StatelessWidget {
   final Widget? title;
@@ -84,3 +84,4 @@ class AppConfirmDialog extends StatelessWidget {
     );
   }
 }
+

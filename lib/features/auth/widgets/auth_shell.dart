@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/widgets/app_toast.dart';
+import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/core/utils/asset_directory.dart';
 
 class AuthShell extends StatelessWidget {
@@ -143,3 +143,4 @@ class AuthShell extends StatelessWidget {
     );
   }
 }
+

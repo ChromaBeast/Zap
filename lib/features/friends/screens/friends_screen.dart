@@ -3,8 +3,8 @@ import 'package:get/get.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/features/friends/controllers/friends_controller.dart';
-import 'package:unishare_app/features/friends/widgets/friends_tab.dart';
-import 'package:unishare_app/features/friends/widgets/requests_tab.dart';
+import 'package:unishare_app/features/friends/widgets/tabs/friends_tab.dart';
+import 'package:unishare_app/features/friends/widgets/tabs/requests_tab.dart';
 
 class FriendsScreen extends StatefulWidget {
   const FriendsScreen({super.key});
@@ -71,3 +71,4 @@ class _FriendsScreenState extends State<FriendsScreen> {
     );
   }
 }
+

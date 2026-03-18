@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/widgets/app_card.dart';
+import 'package:unishare_app/core/widgets/surfaces/app_card.dart';
 import 'package:unishare_app/core/models/device_model.dart';
 
 class RemoteDeviceItem extends StatelessWidget {
@@ -131,3 +131,4 @@ class RemoteDeviceItem extends StatelessWidget {
     return '${diff.inDays}d ago';
   }
 }
+

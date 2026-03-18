@@ -1,4 +1,4 @@
-part of 'friends_service.dart';
+part of '../friends_service.dart';
 
 extension FriendsServiceManagement on FriendsService {
   /// Remove a friend from both users' friends subcollections.

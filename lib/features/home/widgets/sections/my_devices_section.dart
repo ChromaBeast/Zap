@@ -2,11 +2,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'package:unishare_app/core/widgets/app_loading.dart';
-import 'package:unishare_app/core/widgets/section_header.dart';
+import 'package:unishare_app/core/widgets/feedback/app_loading.dart';
+import 'package:unishare_app/core/widgets/surfaces/section_header.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
-import 'package:unishare_app/features/home/widgets/remote_device_item.dart';
+import 'package:unishare_app/features/home/widgets/devices/remote_device_item.dart';
 
 /// Reusable widget for displaying user's devices section.
 /// Uses its own Obx to minimize rebuilds.
@@ -87,4 +87,5 @@ class MyDevicesSection extends StatelessWidget {
     );
   }
 }
+
 

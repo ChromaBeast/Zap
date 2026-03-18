@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/widgets/app_confirm_dialog.dart';
+import 'package:unishare_app/core/widgets/dialogs/app_confirm_dialog.dart';
 
 class TransferAcceptDialog extends StatelessWidget {
   final String titleText;
@@ -63,3 +63,4 @@ class TransferAcceptDialog extends StatelessWidget {
     );
   }
 }
+

@@ -1,4 +1,4 @@
-part of 'friends_service.dart';
+part of '../friends_service.dart';
 
 extension FriendsServiceRequests on FriendsService {
   /// Send a friend request.
