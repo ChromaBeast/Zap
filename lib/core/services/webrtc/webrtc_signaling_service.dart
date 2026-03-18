@@ -22,6 +22,8 @@ class WebRTCSignalingService {
     _subscription?.cancel();
 
     final ref = _db.ref('signaling/$_userId/$deviceId');
+    Get.log(
+        'WebRTC Signaling: Listening on signaling/$_userId/$deviceId for inbound messages');
 
     // Eagerly delete any leftover messages from previous sessions so they are
     // never processed. This is safe because each signal is only relevant for
@@ -40,6 +42,10 @@ class WebRTCSignalingService {
     _subscription = ref.onChildAdded.listen((event) {
       try {
         final data = Map<String, dynamic>.from(event.snapshot.value as Map);
+        Get.log('WebRTC Signaling: Received ${data['type']}'
+            ' transfer=${data['transferId']}'
+            ' fromUser=${data['senderId']}'
+            ' fromDevice=${data['senderDeviceId']}');
 
         // Ignore messages that pre-date this listening session.
         final ts = data['ts'] as int?;
@@ -89,6 +95,11 @@ class WebRTCSignalingService {
       String senderDeviceId,
       String transferId,
       Map<String, dynamic> offerData) async {
+    Get.log('WebRTC Signaling: Sending offer'
+        ' transfer=$transferId'
+        ' targetUser=$targetUserId'
+        ' targetDevice=$targetDeviceId'
+        ' senderDevice=$senderDeviceId');
     // Write to recipient's inbox
     await _db.ref('signaling/$targetUserId/$targetDeviceId').push().set({
       'type': 'offer',
@@ -106,6 +117,11 @@ class WebRTCSignalingService {
       String senderDeviceId,
       String transferId,
       Map<String, dynamic> answerData) async {
+    Get.log('WebRTC Signaling: Sending answer'
+        ' transfer=$transferId'
+        ' targetUser=$targetUserId'
+        ' targetDevice=$targetDeviceId'
+        ' senderDevice=$senderDeviceId');
     await _db.ref('signaling/$targetUserId/$targetDeviceId').push().set({
       'type': 'answer',
       'senderId': _userId,
@@ -122,6 +138,11 @@ class WebRTCSignalingService {
       String senderDeviceId,
       String transferId,
       Map<String, dynamic> candidateData) async {
+    Get.log('WebRTC Signaling: Sending candidate'
+        ' transfer=$transferId'
+        ' targetUser=$targetUserId'
+        ' targetDevice=$targetDeviceId'
+        ' senderDevice=$senderDeviceId');
     await _db.ref('signaling/$targetUserId/$targetDeviceId').push().set({
       'type': 'candidate',
       'senderId': _userId,

@@ -13,6 +13,20 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
       _activeRemoteTransfers.removeAt(0);
     }
     _activeRemoteTransfers.add(transfer);
+    final transferId = transfer['id'] as String?;
+    if (transferId != null) {
+      final status = transfer['status'] as String?;
+      Get.log('RemoteShareTransfer: added'
+          ' id=$transferId'
+          ' file=${transfer['fileName']}'
+          ' status=$status'
+          ' isDownload=${transfer['isDownload']}');
+      _telemetry.event(transferId, 'ui_transfer_added', data: {
+        if (status != null) 'status': status,
+        if (transfer['fileName'] != null) 'fileName': transfer['fileName'],
+        if (transfer['isDownload'] != null) 'isDownload': transfer['isDownload'],
+      });
+    }
   }
 
   @override
@@ -21,10 +35,26 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
     final idx =
         _activeRemoteTransfers.indexWhere((t) => t['id'] == transferId);
     if (idx == -1) return;
+    final previousStatus = _activeRemoteTransfers[idx]['status'] as String?;
+    final previousDetail = _activeRemoteTransfers[idx]['detail'] as String?;
     if (status != null) _activeRemoteTransfers[idx]['status'] = status;
     if (progress != null) _activeRemoteTransfers[idx]['progress'] = progress;
     if (detail != null) _activeRemoteTransfers[idx]['detail'] = detail;
     _activeRemoteTransfers.refresh();
+    if ((status != null && status != previousStatus) ||
+        (detail != null && detail != previousDetail) ||
+        progress == 1.0) {
+      Get.log('RemoteShareTransfer: updated'
+          ' id=$transferId'
+          ' status=${status ?? previousStatus}'
+          ' detail=${detail ?? previousDetail}'
+          ' progress=${progress ?? _activeRemoteTransfers[idx]['progress']}');
+      _telemetry.event(transferId, 'ui_transfer_updated', data: {
+        if (status != null) 'status': status,
+        if (detail != null) 'detail': detail,
+        if (progress != null) 'progress': progress,
+      });
+    }
   }
 
   @override
@@ -36,6 +66,7 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
         _activeRemoteTransfers.removeWhere((t) => t['id'] == transferId);
         _transferCleanupTimers.remove(transferId);
         Get.log('Auto-removed transfer: $transferId');
+        _telemetry.event(transferId, 'ui_transfer_removed');
       },
     );
   }

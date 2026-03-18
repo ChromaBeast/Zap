@@ -48,6 +48,9 @@ mixin _RemoteShareFriendSendMixin on _RemoteShareStateMixin, _RemoteSharePreflig
     try {
       _updateTransfer(transferId, status: 'Notifying friend...');
       await _sendFriendNudge(targetUid, file.name);
+      _telemetry.event(transferId, 'friend_nudged', data: {
+        'targetUid': targetUid,
+      });
       _updateTransfer(transferId, status: 'Creating request...');
       final requestId = await _requestService.sendRequest(
           recipientUid: targetUid,
@@ -72,6 +75,11 @@ mixin _RemoteShareFriendSendMixin on _RemoteShareStateMixin, _RemoteSharePreflig
         final data = event.snapshot.value as Map?;
         if (data == null) return;
         final status = data['status'];
+        _telemetry.event(transferId, 'request_status_changed', data: {
+          'requestId': requestId,
+          'status': status,
+          'acceptedDeviceId': data['acceptedDeviceId'],
+        });
         if (status == 'accepted') {
           cancelListeners();
           Get.back();
@@ -139,6 +147,14 @@ mixin _RemoteShareFriendSendMixin on _RemoteShareStateMixin, _RemoteSharePreflig
         recipientUid: targetUid,
         recipientDeviceId: targetDeviceId,
         senderDeviceId: myDeviceId);
+    if (transferId != null) {
+      _telemetry.event(transferId, 'session_created', data: {
+        'sessionId': sessionId,
+        'targetUid': targetUid,
+        'targetDeviceId': targetDeviceId,
+        'senderDeviceId': myDeviceId,
+      });
+    }
     await _webRTCManager.startConnection(
       targetDeviceId,
       targetUserId: targetUid,
@@ -161,9 +177,19 @@ mixin _RemoteShareFriendSendMixin on _RemoteShareStateMixin, _RemoteSharePreflig
     } else {
       _updateTransfer(effectiveTransferId, status: 'Connecting...');
     }
+    _telemetry.event(effectiveTransferId, 'webrtc_wait_started', data: {
+      'sessionId': sessionId,
+      'targetUid': targetUid,
+      'targetDeviceId': targetDeviceId,
+      'forceRelay': false,
+    });
     try {
       await _webRTCManager.waitUntilConnected(timeoutSeconds: 45);
     } on TimeoutException {
+      _telemetry.event(effectiveTransferId, 'webrtc_wait_timeout', data: {
+        'sessionId': sessionId,
+        'forceRelay': false,
+      });
       _updateTransfer(effectiveTransferId,
           status: 'Retrying (relay)...',
           detail: 'Attempting TURN fallback.');
@@ -173,6 +199,12 @@ mixin _RemoteShareFriendSendMixin on _RemoteShareStateMixin, _RemoteSharePreflig
         transferSessionId: sessionId,
         forceRelay: true,
       );
+      _telemetry.event(effectiveTransferId, 'webrtc_wait_started', data: {
+        'sessionId': sessionId,
+        'targetUid': targetUid,
+        'targetDeviceId': targetDeviceId,
+        'forceRelay': true,
+      });
       try {
         await _webRTCManager.waitUntilConnected(timeoutSeconds: 45);
       } on TimeoutException {
@@ -182,6 +214,10 @@ mixin _RemoteShareFriendSendMixin on _RemoteShareStateMixin, _RemoteSharePreflig
         _scheduleTransferCleanup(effectiveTransferId);
         AppToast.error('Connection timed out',
             detail: 'Check your network and try again.');
+        _telemetry.event(effectiveTransferId, 'webrtc_wait_timeout', data: {
+          'sessionId': sessionId,
+          'forceRelay': true,
+        });
         _telemetry.end(effectiveTransferId, 'timeout');
         return;
       }
@@ -189,6 +225,10 @@ mixin _RemoteShareFriendSendMixin on _RemoteShareStateMixin, _RemoteSharePreflig
     try {
       _updateTransfer(effectiveTransferId, status: 'Sending...');
       _telemetry.event(effectiveTransferId, 'webrtc_connected');
+      _telemetry.event(effectiveTransferId, 'send_started', data: {
+        'fileName': file.name,
+        'fileSize': file.size,
+      });
       await _webRTCManager.sendData(
         transferId: effectiveTransferId,
         name: file.name,
