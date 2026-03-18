@@ -27,13 +27,13 @@ mixin _RemoteShareFriendSendMixin
 
     final transferId = DateTime.now().millisecondsSinceEpoch.toString();
     _currentTransferId = transferId;
-    _addTransfer({
-      'id': transferId,
-      'fileName': file.name,
-      'status': 'Preparing...',
-      'progress': 0.0,
-      'isDownload': false,
-    });
+    _addTransfer(ActiveTransfer(
+      id: transferId,
+      fileName: file.name,
+      status: 'Preparing...',
+      progress: 0.0,
+      isDownload: false,
+    ));
     _telemetry.start(transferId, type: 'remote_friend_send', context: {
       'targetUid': targetUid,
       'fileName': file.name,
@@ -63,7 +63,7 @@ mixin _RemoteShareFriendSendMixin
       Get.dialog(const Center(child: CircularProgressIndicator()),
           barrierDismissible: false);
 
-      StreamSubscription<DatabaseEvent>? streamSub;
+      StreamSubscription<TransferRequest?>? streamSub;
       Timer? fallbackTimer;
       void cancelListeners() {
         streamSub?.cancel();
@@ -72,21 +72,21 @@ mixin _RemoteShareFriendSendMixin
 
       streamSub =
           _requestService.watchRequest(targetUid, requestId).listen((event) {
-        final data = event.snapshot.value as Map?;
-        if (data == null) return;
-        final status = data['status'];
+        if (event == null) return;
+        final status = event.status;
         _telemetry.event(transferId, 'request_status_changed', data: {
           'requestId': requestId,
           'status': status,
-          'acceptedDeviceId': data['acceptedDeviceId'],
+          'acceptedDeviceId': event.acceptedDeviceId,
         });
-        if (status == 'accepted') {
+        if (status == TransferRequestStatus.accepted &&
+            event.acceptedDeviceId != null) {
           cancelListeners();
           Get.back();
           _requestService.deleteRequest(requestId, recipientUid: targetUid);
-          _startTransferToUserDevice(file, targetUid, data['acceptedDeviceId'],
+          _startTransferToUserDevice(file, targetUid, event.acceptedDeviceId!,
               transferId: transferId);
-        } else if (status == 'rejected') {
+        } else if (status == TransferRequestStatus.rejected) {
           cancelListeners();
           _requestService.deleteRequest(requestId, recipientUid: targetUid);
           Get.back();
@@ -94,6 +94,15 @@ mixin _RemoteShareFriendSendMixin
           _scheduleTransferCleanup(transferId);
           AppToast.info('Transfer rejected by recipient');
           _telemetry.end(transferId, 'rejected');
+        } else if (status == TransferRequestStatus.accepted) {
+          cancelListeners();
+          _requestService.deleteRequest(requestId, recipientUid: targetUid);
+          Get.back();
+          _updateTransfer(transferId, status: 'Failed (request)');
+          _scheduleTransferCleanup(transferId);
+          AppToast.error('Accepted request missing target device');
+          _telemetry.end(transferId, 'failed',
+              data: {'reason': 'accepted_device_missing'});
         }
       });
 

@@ -40,7 +40,7 @@ mixin _WebRTCManagerConnectionState {
   final RxString iceConnectionState = ''.obs;
   final RxString iceGatheringState = ''.obs;
   final RxString dataChannelState = ''.obs;
-  final List<Map<String, dynamic>> _debugEvents = [];
+  final List<WebRTCDebugEvent> _debugEvents = [];
 
   String? _myDeviceId;
   String? _remoteDeviceId;
@@ -53,6 +53,6 @@ mixin _WebRTCManagerConnectionState {
   String? _lastSelectedIcePairLogKey;
 
   RTCDataChannelState? get currentDataChannelState => _dataChannel?.state;
-  List<Map<String, dynamic>> get debugEvents => List.unmodifiable(_debugEvents);
+  List<WebRTCDebugEvent> get debugEvents => List.unmodifiable(_debugEvents);
   String? get activeTransferSlot => _activeTransferSlot;
 }

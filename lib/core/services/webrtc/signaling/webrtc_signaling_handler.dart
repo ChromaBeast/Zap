@@ -14,17 +14,37 @@ extension WebRTCSignalingHandler on WebRTCManager {
       preserveTransferSlot: true,
       preserveSignalingContext: true,
     );
-    _peerConnection = await createPeerConnection(_config);
+    final peerConnection = await createPeerConnection(_config);
+    _peerConnection = peerConnection;
     _logTransferState('peer_connection_created_for_offer');
     _bindPeerConnectionHandlers();
 
-    await _peerConnection!.setRemoteDescription(offer);
+    if (!identical(_peerConnection, peerConnection)) {
+      Get.log('WebRTC: Offer handling aborted because peer connection changed');
+      _logTransferState('offer_handling_aborted_stale_peer', data: {
+        'sdpType': offer.type,
+      });
+      unawaited(peerConnection.close());
+      return;
+    }
+
+    await peerConnection.setRemoteDescription(offer);
     _logTransferState('remote_description_set', data: {
       'sdpType': offer.type,
     });
     await _flushCandidateQueue();
-    final answer = await _peerConnection!.createAnswer();
-    await _peerConnection!.setLocalDescription(answer);
+    if (!identical(_peerConnection, peerConnection)) {
+      Get.log(
+          'WebRTC: Offer handling aborted after remote description because peer changed');
+      _logTransferState('offer_handling_aborted_after_remote_description', data: {
+        'sdpType': offer.type,
+      });
+      unawaited(peerConnection.close());
+      return;
+    }
+
+    final answer = await peerConnection.createAnswer();
+    await peerConnection.setLocalDescription(answer);
     _logTransferState('answer_created', data: {
       'sdpType': answer.type,
     });
@@ -38,10 +58,14 @@ extension WebRTCSignalingHandler on WebRTCManager {
         _remoteDeviceId!,
         _myDeviceId!,
         _activeTransferSessionId!,
-        {
-          'sdp': answer.sdp,
-          'sdpType': answer.type,
-        },
+        WebRTCAnswerSignal(
+          senderId: _signaling?.userId ?? '',
+          senderDeviceId: _myDeviceId!,
+          transferId: _activeTransferSessionId!,
+          timestamp: DateTime.now().millisecondsSinceEpoch,
+          sdp: answer.sdp ?? '',
+          sdpType: answer.type ?? 'answer',
+        ),
       );
       _logTransferState('answer_sent');
     }

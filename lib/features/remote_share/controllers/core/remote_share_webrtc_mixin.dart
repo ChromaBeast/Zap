@@ -3,16 +3,17 @@ part of '../remote_share_controller.dart';
 mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
   void _initWebRTC() {
     _progressListener = (transferId, progress) {
-      final id = _activeRemoteTransfers.any((t) => t['id'] == transferId)
+      final id = _activeRemoteTransfers.any((t) => t.id == transferId)
           ? transferId
           : _currentTransferId;
       if (id == null) return;
-      final idx = _activeRemoteTransfers.indexWhere((t) => t['id'] == id);
+      final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
       if (idx == -1) return;
       final transfer = _activeRemoteTransfers[idx];
-      transfer['progress'] = progress;
-      transfer['status'] = progress >= 1.0 ? 'Completed' : 'Transferring...';
-      _activeRemoteTransfers.refresh();
+      _activeRemoteTransfers[idx] = transfer.copyWith(
+        progress: progress,
+        status: progress >= 1.0 ? 'Completed' : 'Transferring...',
+      );
       if (progress >= 1.0) {
         _scheduleTransferCleanup(id);
         if (_currentTransferId == id) _currentTransferId = null;
@@ -21,7 +22,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
     _webRTCManager.addProgressListener(_progressListener!);
 
     _resumeListener = (transferId, receivedBytes, totalBytes) {
-      final id = _activeRemoteTransfers.any((t) => t['id'] == transferId)
+      final id = _activeRemoteTransfers.any((t) => t.id == transferId)
           ? transferId
           : _currentTransferId;
       if (id == null || totalBytes <= 0) return;
@@ -33,7 +34,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
     _webRTCManager.addResumeListener(_resumeListener!);
 
     _senderResumeListener = (transferId, offset, totalBytes) {
-      final id = _activeRemoteTransfers.any((t) => t['id'] == transferId)
+      final id = _activeRemoteTransfers.any((t) => t.id == transferId)
           ? transferId
           : _currentTransferId;
       if (id == null || totalBytes <= 0) return;
@@ -74,14 +75,21 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
     };
     _webRTCManager.addFileReceivedListener(_fileReceivedListener!);
 
-    _incomingRequestHandler =
-        (fileName, deviceId, size, transferId, remoteUserId) {
+    _incomingRequestHandler = (request) {
       final myUid = _authService.currentUser?.uid;
       if (myUid == null) return false;
-      final isMyDevice = _deviceService.myDevices.any((d) => d.id == deviceId);
-      if (remoteUserId != null && remoteUserId == myUid) return false;
-      if (remoteUserId == null && isMyDevice) return false;
-      _showAcceptDialog(fileName, deviceId, size, transferId);
+      final isMyDevice =
+          _deviceService.myDevices.any((d) => d.id == request.deviceId);
+      if (request.remoteUserId != null && request.remoteUserId == myUid) {
+        return false;
+      }
+      if (request.remoteUserId == null && isMyDevice) return false;
+      _showAcceptDialog(
+        request.fileName,
+        request.deviceId,
+        request.size,
+        request.transferId,
+      );
       return true;
     };
     _webRTCManager.addIncomingFileRequestHandler(_incomingRequestHandler!);
@@ -103,14 +111,13 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
               ? transferId
               : DateTime.now().millisecondsSinceEpoch.toString();
           _currentTransferId = effectiveId;
-          _addTransfer({
-            'id': effectiveId,
-            'fileName': fileName,
-            'status': 'Downloading...',
-            'progress': 0.0,
-            'isDownload': true,
-            'detail': null,
-          });
+          _addTransfer(ActiveTransfer(
+            id: effectiveId,
+            fileName: fileName,
+            status: 'Downloading...',
+            progress: 0.0,
+            isDownload: true,
+          ));
         },
       ),
       barrierDismissible: false,

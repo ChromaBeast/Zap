@@ -8,8 +8,7 @@ mixin _LocalShareWebRTCMixin
   void Function(String transferId, int offset, int totalBytes)?
       _senderResumeListener;
   void Function(String path)? _fileReceivedListener;
-  bool Function(String fileName, String deviceId, int size, String transferId,
-      String? remoteUserId)? _incomingRequestHandler;
+  bool Function(IncomingTransferRequest request)? _incomingRequestHandler;
 
   void _bindWebRTCCallbacks() {
     _progressListener = (transferId, progress) {
@@ -41,15 +40,22 @@ mixin _LocalShareWebRTCMixin
     };
     _webRTCManager.addSenderResumeListener(_senderResumeListener!);
 
-    _incomingRequestHandler =
-        (fileName, deviceId, size, transferId, remoteUserId) {
+    _incomingRequestHandler = (request) {
       final myUid = _authService.currentUser?.uid;
-      final isMyDevice = _deviceService.myDevices.any((d) => d.id == deviceId);
+      final isMyDevice =
+          _deviceService.myDevices.any((d) => d.id == request.deviceId);
       if (myUid == null) return false;
-      if (remoteUserId != null && remoteUserId != myUid) return false;
-      if (remoteUserId == null && !isMyDevice) return false;
+      if (request.remoteUserId != null && request.remoteUserId != myUid) {
+        return false;
+      }
+      if (request.remoteUserId == null && !isMyDevice) return false;
 
-      _showAcceptDialog(fileName, deviceId, size, transferId);
+      _showAcceptDialog(
+        request.fileName,
+        request.deviceId,
+        request.size,
+        request.transferId,
+      );
       return true;
     };
     _webRTCManager.addIncomingFileRequestHandler(_incomingRequestHandler!);

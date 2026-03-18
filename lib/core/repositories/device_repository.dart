@@ -1,4 +1,17 @@
 import 'package:unishare_app/core/models/device_model.dart';
+import 'package:unishare_app/core/models/realtime_presence_models.dart';
+
+class DeviceRegistrationRecord {
+  final Map<String, dynamic> publicData;
+  final Map<String, dynamic> privateData;
+  final PresenceDeviceEntry presence;
+
+  const DeviceRegistrationRecord({
+    required this.publicData,
+    required this.privateData,
+    required this.presence,
+  });
+}
 
 /// Abstract repository for device data operations.
 /// This separation enables:
@@ -12,7 +25,7 @@ abstract class DeviceRepository {
 
   /// Registers or updates a device.
   Future<void> upsertDevice(
-      String userId, String deviceId, Map<String, dynamic> data);
+      String userId, String deviceId, DeviceRegistrationRecord record);
 
   /// Sets up disconnect handler for online status.
   Future<void> setupDisconnectHandler(String userId, String deviceId);

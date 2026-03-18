@@ -44,15 +44,15 @@ mixin _RemoteShareFriendSendTransferMixin
         transferId ?? DateTime.now().millisecondsSinceEpoch.toString();
     _currentTransferId = effectiveTransferId;
     final existingIdx = _activeRemoteTransfers
-        .indexWhere((t) => t['id'] == effectiveTransferId);
+        .indexWhere((t) => t.id == effectiveTransferId);
     if (existingIdx == -1) {
-      _addTransfer({
-        'id': effectiveTransferId,
-        'fileName': file.name,
-        'status': 'Connecting...',
-        'progress': 0.0,
-        'isDownload': false,
-      });
+      _addTransfer(ActiveTransfer(
+        id: effectiveTransferId,
+        fileName: file.name,
+        status: 'Connecting...',
+        progress: 0.0,
+        isDownload: false,
+      ));
     } else {
       _updateTransfer(effectiveTransferId, status: 'Connecting...');
     }

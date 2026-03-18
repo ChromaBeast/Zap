@@ -68,7 +68,8 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
               'messageType': data['type'],
             });
         if (data['type'] == 'metadata') {
-          _handleIncomingMetadata(data);
+          _handleIncomingMetadata(
+              IncomingTransferMetadata.fromMap(Map<String, dynamic>.from(data)));
         } else if (data['type'] == 'end') {
           if (_expectedSize == 0 || _receivedBytes >= _expectedSize) {
             await _finalizeFile();

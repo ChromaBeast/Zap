@@ -4,27 +4,26 @@ extension FriendShareSenderLogic on FriendShareController {
   Future<_AcceptanceResult> _waitForAcceptance(
       String friendUid, String requestId, String effectiveId) async {
     final completer = Completer<_AcceptanceResult>();
-    StreamSubscription<DatabaseEvent>? sub;
+    StreamSubscription<TransferRequest?>? sub;
     Timer? timeout;
 
     sub = _requestService.watchRequest(friendUid, requestId).listen((event) {
-      final data = event.snapshot.value as Map?;
-      if (data == null) return;
-      final status = data['status'];
-      if (status == 'accepted') {
-        final deviceId = data['acceptedDeviceId'] as String?;
+      if (event == null) return;
+      final status = event.status;
+      if (status == TransferRequestStatus.accepted) {
+        final deviceId = event.acceptedDeviceId;
         sub?.cancel();
         timeout?.cancel();
         if (!completer.isCompleted) {
           completer.complete(_AcceptanceResult.accepted(deviceId));
         }
-      } else if (status == 'rejected') {
+      } else if (status == TransferRequestStatus.rejected) {
         sub?.cancel();
         timeout?.cancel();
         if (!completer.isCompleted) {
           completer.complete(const _AcceptanceResult.rejected());
         }
-      } else if (status == 'cancelled') {
+      } else if (status == TransferRequestStatus.cancelled) {
         sub?.cancel();
         timeout?.cancel();
         if (!completer.isCompleted) {

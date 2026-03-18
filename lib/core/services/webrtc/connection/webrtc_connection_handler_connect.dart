@@ -92,10 +92,14 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
         _remoteDeviceId!,
         _myDeviceId!,
         _activeTransferSessionId!,
-        {
-          'sdp': offer.sdp,
-          'sdpType': offer.type,
-        },
+        WebRTCOfferSignal(
+          senderId: _signaling?.userId ?? '',
+          senderDeviceId: _myDeviceId!,
+          transferId: _activeTransferSessionId!,
+          timestamp: DateTime.now().millisecondsSinceEpoch,
+          sdp: offer.sdp ?? '',
+          sdpType: offer.type ?? 'offer',
+        ),
       );
       _logTransferState('offer_sent', transferId: transferSessionId);
     }
@@ -138,10 +142,14 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
           _remoteDeviceId!,
           _myDeviceId!,
           _activeTransferSessionId!,
-          {
-            'sdp': offer.sdp,
-            'sdpType': offer.type,
-          },
+          WebRTCOfferSignal(
+            senderId: _signaling?.userId ?? '',
+            senderDeviceId: _myDeviceId!,
+            transferId: _activeTransferSessionId!,
+            timestamp: DateTime.now().millisecondsSinceEpoch,
+            sdp: offer.sdp ?? '',
+            sdpType: offer.type ?? 'offer',
+          ),
         );
         _logTransferState('ice_restart_offer_sent');
       }

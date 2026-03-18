@@ -1,8 +1,9 @@
 import 'package:get/get.dart';
+import 'package:unishare_app/core/services/transfer/models/transfer_runtime_models.dart';
 
 class TransferTelemetryService extends GetxService {
   final Map<String, DateTime> _startTimes = {};
-  final List<Map<String, dynamic>> _events = [];
+  final List<TransferTelemetryEvent> _events = [];
 
   void start(String transferId,
       {required String type, Map<String, dynamic>? context}) {
@@ -28,16 +29,16 @@ class TransferTelemetryService extends GetxService {
     });
   }
 
-  List<Map<String, dynamic>> get events => List.unmodifiable(_events);
+  List<TransferTelemetryEvent> get events => List.unmodifiable(_events);
 
   void _log(String transferId, String step, Map<String, dynamic>? data) {
-    final event = <String, dynamic>{
-      'transferId': transferId,
-      'step': step,
-      'timestamp': DateTime.now().toIso8601String(),
-      if (data != null) ...data,
-    };
+    final event = TransferTelemetryEvent(
+      transferId: transferId,
+      step: step,
+      timestamp: DateTime.now(),
+      data: data == null ? const {} : Map<String, dynamic>.from(data),
+    );
     _events.add(event);
-    Get.log('TransferTelemetry: $event');
+    Get.log('TransferTelemetry: ${event.toJson()}');
   }
 }

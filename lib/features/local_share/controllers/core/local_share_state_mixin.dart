@@ -6,8 +6,8 @@ mixin _LocalShareStateMixin on GetxController {
   abstract final DeviceService _deviceService;
   abstract final TransferSessionService _sessionService;
 
-  final _transfers = <String, Map<String, dynamic>>{}.obs;
-  List<Map<String, dynamic>> get transfers => _transfers.values.toList();
+  final _transfers = <String, ActiveTransfer>{}.obs;
+  List<ActiveTransfer> get transfers => _transfers.values.toList();
 
   final Map<String, DateTime> _lastNudgeTimes = {};
   static const int _nudgeDebounceSeconds = 30;
@@ -16,23 +16,20 @@ mixin _LocalShareStateMixin on GetxController {
     if (_transfers.length >= 10) {
       _transfers.remove(_transfers.keys.first);
     }
-    _transfers[id] = {
-      'id': id,
-      'fileName': fileName,
-      'status': 'Connecting...',
-      'progress': 0.0,
-      'isDownload': isDownload,
-      'detail': null,
-    };
+    _transfers[id] = ActiveTransfer(
+      id: id,
+      fileName: fileName,
+      status: 'Connecting...',
+      progress: 0.0,
+      isDownload: isDownload,
+    );
   }
 
   void _update(String id, {String? status, double? progress, String? detail}) {
     final t = _transfers[id];
     if (t == null) return;
-    if (status != null) t['status'] = status;
-    if (progress != null) t['progress'] = progress;
-    if (detail != null) t['detail'] = detail;
-    _transfers.refresh();
+    _transfers[id] =
+        t.copyWith(status: status, progress: progress, detail: detail);
   }
 
   void _scheduleCleanup(String id) {
@@ -41,8 +38,7 @@ mixin _LocalShareStateMixin on GetxController {
 
   String? _activeTransferId() {
     for (final entry in _transfers.entries) {
-      final status = entry.value['status'] as String? ?? '';
-      if (!TransferStringUtils.isTerminalStatus(status)) {
+      if (!TransferStringUtils.isTerminalStatus(entry.value.status)) {
         return entry.key;
       }
     }

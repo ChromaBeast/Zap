@@ -5,26 +5,21 @@ extension FriendShareHelpers on FriendShareController {
     if (_transfers.length >= 10) {
       _transfers.remove(_transfers.keys.first);
     }
-    _transfers[id] = {
-      'id': id,
-      'fileName': fileName,
-      'status': 'Initialising...',
-      'progress': 0.0,
-      'isDownload': isDownload,
-      'detail': null,
-      'actionLabel': null,
-      'action': null,
-    };
+    _transfers[id] = ActiveTransfer(
+      id: id,
+      fileName: fileName,
+      status: 'Initialising...',
+      progress: 0.0,
+      isDownload: isDownload,
+    );
   }
 
   void _update(String id,
       {String? status, double? progress, String? detail}) {
     final t = _transfers[id];
     if (t == null) return;
-    if (status != null) t['status'] = status;
-    if (progress != null) t['progress'] = progress;
-    if (detail != null) t['detail'] = detail;
-    _transfers.refresh();
+    _transfers[id] =
+        t.copyWith(status: status, progress: progress, detail: detail);
   }
 
   void _scheduleCleanup(String id) {
@@ -35,13 +30,10 @@ extension FriendShareHelpers on FriendShareController {
     final t = _transfers[id];
     if (t == null) return;
     if (label == null || action == null) {
-      t.remove('actionLabel');
-      t.remove('action');
+      _transfers[id] = t.copyWith(clearAction: true);
     } else {
-      t['actionLabel'] = label;
-      t['action'] = action;
+      _transfers[id] = t.copyWith(actionLabel: label, action: action);
     }
-    _transfers.refresh();
   }
 
   String _newTransferId([int? index]) {

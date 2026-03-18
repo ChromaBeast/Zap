@@ -13,8 +13,8 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
     }
 
     for (final req in requests) {
-      final id = req['id'] as String?;
-      if (id == null || req['status'] != 'pending') continue;
+      final id = req.id;
+      if (!req.isPending) continue;
       if (_shownRequestIds.contains(id)) continue;
       if (_showRequestDialog(req)) return true;
     }
@@ -24,12 +24,10 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
 
   void _initIncomingRequestListener() {
     if (Get.isRegistered<FriendShareController>()) return;
-    ever(_requestService.incomingRequests,
-        (List<Map<String, dynamic>> requests) {
+    ever(_requestService.incomingRequests, (List<TransferRequest> requests) {
       final activeId = _activeDialogRequestId;
       if (activeId != null) {
-        final stillPending = requests
-            .any((r) => r['id'] == activeId && r['status'] == 'pending');
+        final stillPending = requests.any((r) => r.id == activeId && r.isPending);
         if (!stillPending) {
           _activeDialogRequestId = null;
           Get.closeAllSnackbars();
@@ -38,8 +36,8 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
       }
       if (requests.isEmpty) return;
       for (final req in requests) {
-        final id = req['id'] as String?;
-        if (id == null || req['status'] != 'pending') continue;
+        final id = req.id;
+        if (!req.isPending) continue;
         if (_shownRequestIds.contains(id)) continue;
         if (_showRequestDialog(req)) break;
       }
@@ -48,23 +46,20 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
 
   /// Shows the incoming request dialog. Returns true if shown, false if another
   /// dialog is already open (request stays in queue and will retry).
-  bool _showRequestDialog(Map<String, dynamic> request) {
+  bool _showRequestDialog(TransferRequest request) {
     if (Get.isDialogOpen ?? false) return false;
-    _shownRequestIds.add(request['id'] as String);
-    _activeDialogRequestId = request['id'] as String?;
+    _shownRequestIds.add(request.id);
+    _activeDialogRequestId = request.id;
 
-    final files = _parseRequestFiles(request['files']);
+    final files = request.files;
     final fileCount = files.isNotEmpty ? files.length : 1;
-    final totalSize =
-        (request['totalSize'] as int?) ?? (request['fileSize'] as int? ?? 0);
+    final totalSize = request.totalSize ?? request.fileSize ?? 0;
     final sizeMb = (totalSize / (1024 * 1024)).toStringAsFixed(1);
     final summaryName = fileCount > 1
         ? '$fileCount files'
-        : (files.isNotEmpty
-            ? files.first.fileName
-            : (request['fileName'] ?? ''));
+        : (files.isNotEmpty ? files.first.fileName : (request.fileName ?? ''));
     final previewNames = files.take(3).map((f) => f.fileName).toList();
-    final senderName = (request['senderName'] as String?) ?? 'Someone';
+    final senderName = request.senderName ?? 'Someone';
 
     Get.dialog(
       TransferAcceptDialog(
@@ -78,13 +73,13 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
             : null,
         onReject: () {
           _activeDialogRequestId = null;
-          _telemetry.event(request['id'], 'incoming_request_rejected');
-          _requestService.rejectRequest(request['id']);
+          _telemetry.event(request.id, 'incoming_request_rejected');
+          _requestService.rejectRequest(request.id);
           promptIncomingRequestDialog();
         },
         onAccept: () {
           _activeDialogRequestId = null;
-          _telemetry.event(request['id'], 'incoming_request_accepted');
+          _telemetry.event(request.id, 'incoming_request_accepted');
           _acceptRequest(request);
           promptIncomingRequestDialog();
         },
@@ -94,7 +89,7 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
     return true;
   }
 
-  Future<void> _acceptRequest(Map<String, dynamic> request) async {
+  Future<void> _acceptRequest(TransferRequest request) async {
     final deviceId = _deviceService.currentDeviceId;
     if (deviceId == null) {
       AppToast.error('Device not ready',
@@ -102,19 +97,19 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
       return;
     }
 
-    final files = _parseRequestFiles(request['files']);
+    final files = request.files;
     if (files.isNotEmpty) {
       _webRTCManager.setAutoAcceptForCount(files.length);
     } else {
       _webRTCManager.setAutoAcceptNext();
     }
-    _telemetry.event(request['id'], 'incoming_request_accept_started', data: {
+    _telemetry.event(request.id, 'incoming_request_accept_started', data: {
       'deviceId': deviceId,
       'fileCount': files.isNotEmpty ? files.length : 1,
     });
 
     try {
-      await _requestService.acceptRequest(request['id'], deviceId);
+      await _requestService.acceptRequest(request.id, deviceId);
     } on FirebaseFunctionsException catch (e) {
       if (e.code == 'failed-precondition' ||
           e.code == 'not-found' ||
@@ -138,57 +133,26 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
         final transferId = file.senderTransferId ??
             '${DateTime.now().millisecondsSinceEpoch}_recv_$i';
         _currentTransferId ??= transferId;
-        _addTransfer({
-          'id': transferId,
-          'fileName': file.fileName,
-          'status': 'Waiting for sender...',
-          'progress': 0.0,
-          'isDownload': true,
-          'detail': null,
-        });
+        _addTransfer(ActiveTransfer(
+          id: transferId,
+          fileName: file.fileName,
+          status: 'Waiting for sender...',
+          progress: 0.0,
+          isDownload: true,
+        ));
       }
     } else {
-      final transferId = (request['senderTransferId'] as String?) ??
+      final transferId = request.senderTransferId ??
           DateTime.now().millisecondsSinceEpoch.toString();
       _currentTransferId = transferId;
-      _addTransfer({
-        'id': transferId,
-        'fileName': request['fileName'],
-        'status': 'Waiting for sender...',
-        'progress': 0.0,
-        'isDownload': true,
-        'detail': null,
-      });
+      _addTransfer(ActiveTransfer(
+        id: transferId,
+        fileName: request.fileName ?? '',
+        status: 'Waiting for sender...',
+        progress: 0.0,
+        isDownload: true,
+      ));
     }
     AppToast.info('Waiting for connection...', detail: 'Transfer accepted');
-  }
-
-  List<_IncomingFileDescriptor> _parseRequestFiles(dynamic raw) {
-    if (raw == null) return [];
-    List<dynamic> rawList;
-    if (raw is List) {
-      rawList = raw;
-    } else if (raw is Map) {
-      rawList = raw.values.toList();
-    } else {
-      return [];
-    }
-    final items = <_IncomingFileDescriptor>[];
-    for (final item in rawList) {
-      if (item is Map) {
-        final map = item.map((k, v) => MapEntry(k.toString(), v));
-        final name = map['fileName'] as String?;
-        final size = (map['fileSize'] as num?)?.toInt();
-        final senderTransferId = map['senderTransferId'] as String?;
-        if (name != null && size != null) {
-          items.add(_IncomingFileDescriptor(
-            fileName: name,
-            fileSize: size,
-            senderTransferId: senderTransferId,
-          ));
-        }
-      }
-    }
-    return items;
   }
 }

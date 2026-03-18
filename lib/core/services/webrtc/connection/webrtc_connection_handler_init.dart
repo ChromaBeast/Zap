@@ -12,18 +12,10 @@ extension WebRTCConnectionHandlerInit on WebRTCManager {
 
     _signaling?.onOffer = (data) async {
       Get.log(
-          'WebRTC: Received offer from ${data['senderDeviceId']} (User: ${data['senderId']})');
-      _remoteDeviceId = data['senderDeviceId'];
-      _remoteUserId = data['senderId'];
-      final transferId = data['transferId'] as String?;
-      if (transferId == null) {
-        Get.log('WebRTC: Offer missing transferId, ignoring');
-        _logTransferState('offer_missing_transfer_id', data: {
-          'senderDeviceId': _remoteDeviceId,
-          'senderUserId': _remoteUserId,
-        });
-        return;
-      }
+          'WebRTC: Received offer from ${data.senderDeviceId} (User: ${data.senderId})');
+      _remoteDeviceId = data.senderDeviceId;
+      _remoteUserId = data.senderId;
+      final transferId = data.transferId;
       if (hasConflictingSession(transferId)) {
         Get.log('WebRTC: Conflicting session already active, ignoring offer');
         _logTransferState('offer_ignored_conflicting_session',
@@ -53,14 +45,14 @@ extension WebRTCConnectionHandlerInit on WebRTCManager {
         return;
       }
       _activateTransferSession(transferId);
-      final offer = RTCSessionDescription(data['sdp'], data['sdpType']);
+      final offer = RTCSessionDescription(data.sdp, data.sdpType);
       await _handleOffer(offer);
     };
 
     _signaling?.onAnswer = (data) async {
       Get.log('WebRTC: Received answer');
-      final transferId = data['transferId'] as String?;
-      if (transferId == null || transferId != _activeTransferSessionId) {
+      final transferId = data.transferId;
+      if (transferId != _activeTransferSessionId) {
         Get.log('WebRTC: Answer transferId mismatch, ignoring');
         _logTransferState('answer_mismatch', transferId: transferId, data: {
           'activeSessionId': _activeTransferSessionId,
@@ -68,30 +60,24 @@ extension WebRTCConnectionHandlerInit on WebRTCManager {
         return;
       }
       _logTransferState('answer_received', transferId: transferId);
-      final answer = RTCSessionDescription(data['sdp'], data['sdpType']);
+      final answer = RTCSessionDescription(data.sdp, data.sdpType);
       await _handleAnswer(answer);
     };
 
     _signaling?.onIceCandidate = (data) async {
-      final transferId = data['transferId'] as String?;
-      if (transferId == null) {
-        Get.log('WebRTC: Candidate missing transferId, ignoring');
-        _logTransferState('candidate_missing_transfer_id');
-        return;
-      }
+      final transferId = data.transferId;
 
       final candidate = RTCIceCandidate(
-        data['candidate'],
-        data['sdpMid'],
-        data['sdpMLineIndex'],
+        data.candidate,
+        data.sdpMid,
+        data.sdpMLineIndex,
       );
 
       if (transferId == _activeTransferSessionId) {
         _logTransferState('candidate_received', transferId: transferId, data: {
-          'candidateType': RegExp(r'typ ([a-zA-Z0-9]+)')
-                  .firstMatch((data['candidate'] ?? '').toString())
-                  ?.group(1) ??
-              'unknown',
+          'candidateType':
+              RegExp(r'typ ([a-zA-Z0-9]+)').firstMatch(data.candidate)?.group(1) ??
+                  'unknown',
         });
         await _handleRemoteCandidate(candidate);
         return;

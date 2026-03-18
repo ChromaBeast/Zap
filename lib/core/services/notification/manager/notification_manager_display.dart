@@ -7,7 +7,7 @@ extension NotificationManagerDisplay on NotificationManager {
   Future<void> showNotification({
     required String title,
     required String body,
-    String? payload,
+    NotificationPayload? payload,
   }) async {
     if (!isSupported) {
       // Fallback to in-app status for unsupported platforms
@@ -24,8 +24,7 @@ extension NotificationManagerDisplay on NotificationManager {
         notification.onClick = () {
           if (payload != null) {
             try {
-              final data = jsonDecode(payload);
-              _handleMessageData(data);
+              _handleMessageData(payload);
             } catch (e) {
               Get.log('Error parsing desktop notification payload: $e');
             }
@@ -62,7 +61,7 @@ extension NotificationManagerDisplay on NotificationManager {
         title: title,
         body: body,
         notificationDetails: platformDetails,
-        payload: payload,
+        payload: payload?.toJsonString(),
       );
 
       Get.log('NotificationManager: Notification shown - $title');
@@ -113,7 +112,7 @@ extension NotificationManagerDisplay on NotificationManager {
         title: message.notification?.title ?? 'UniShare',
         body: message.notification?.body ?? '',
         notificationDetails: platformDetails,
-        payload: jsonEncode(message.data),
+        payload: NotificationPayload.tryParse(message.data)?.toJsonString(),
       );
     } catch (e) {
       Get.log('NotificationManager: Error showing FCM notification: $e');

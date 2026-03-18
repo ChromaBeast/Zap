@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 
 part 'transfer_request_service_requests.dart';
+part 'transfer_request_models.dart';
 part 'transfer_request_service_rate_limit.dart';
 part 'transfer_request_service_utils.dart';
 
@@ -28,8 +29,8 @@ class TransferRequestService extends GetxService {
         _functions = functions ?? FirebaseFunctions.instance;
 
   StreamSubscription? _requestsSub;
-  final _incomingRequests = <Map<String, dynamic>>[].obs;
-  RxList<Map<String, dynamic>> get incomingRequests => _incomingRequests;
+  final _incomingRequests = <TransferRequest>[].obs;
+  RxList<TransferRequest> get incomingRequests => _incomingRequests;
 
   static const int _clientRateLimitMax = 3;
   static const Duration _clientRateLimitWindow = Duration(minutes: 1);

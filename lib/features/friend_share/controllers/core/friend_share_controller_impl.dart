@@ -30,9 +30,9 @@ class FriendShareController extends GetxController {
         _friendsService = friendsService ?? Get.find<FriendsService>(),
         _telemetry = telemetry ?? Get.find<TransferTelemetryService>();
 
-  // transferId -> transfer map. Sender and receiver maintain their own rows.
-  final _transfers = <String, Map<String, dynamic>>{}.obs;
-  List<Map<String, dynamic>> get transfers => _transfers.values.toList();
+  // transferId -> transfer row. Sender and receiver maintain their own rows.
+  final _transfers = <String, ActiveTransfer>{}.obs;
+  List<ActiveTransfer> get transfers => _transfers.values.toList();
 
   // Incoming request dialogs.
   final Set<String> _handledRequestIds = {};
@@ -112,8 +112,7 @@ class FriendShareController extends GetxController {
 
   void _releaseTransferSlotIfIdle({String? reason}) {
     final hasActiveTransfers = _transfers.values.any((transfer) {
-      final status = (transfer['status'] as String?) ?? '';
-      return !TransferStringUtils.isTerminalStatus(status);
+      return !TransferStringUtils.isTerminalStatus(transfer.status);
     });
     if (!hasActiveTransfers) {
       _webRTCManager.releaseTransferSlot(reason: reason);

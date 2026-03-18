@@ -31,13 +31,22 @@ class FirebaseDeviceRepository implements DeviceRepository {
 
   @override
   Future<void> upsertDevice(
-      String userId, String deviceId, Map<String, dynamic> data) async {
-    await _db.ref('users/$userId/devices/$deviceId').update(data);
+      String userId, String deviceId, DeviceRegistrationRecord record) async {
+    final ref = _db.ref('users/$userId/devices/$deviceId');
+    await ref.update(record.publicData);
+    if (record.privateData.isNotEmpty) {
+      await ref.child('private').update(record.privateData);
+    }
+    await _db.ref('presence/$userId/$deviceId').update(record.presence.toJson());
   }
 
   @override
   Future<void> setupDisconnectHandler(String userId, String deviceId) async {
     await _db.ref('users/$userId/devices/$deviceId').onDisconnect().update({
+      'isOnline': false,
+      'lastSeen': ServerValue.timestamp,
+    });
+    await _db.ref('presence/$userId/$deviceId').onDisconnect().update({
       'isOnline': false,
       'lastSeen': ServerValue.timestamp,
     });
