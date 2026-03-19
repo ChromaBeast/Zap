@@ -12,6 +12,7 @@ import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 import 'package:unishare_app/core/services/transfer/requests/transfer_request_service.dart';
 import 'package:unishare_app/core/services/transfer/progress/transfer_progress_service.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
+import 'package:unishare_app/core/services/notification/notification_service.dart';
 import 'package:unishare_app/core/services/transfer/session/transfer_session_service.dart';
 import 'package:unishare_app/core/services/friends/friends_service.dart';
 import 'package:unishare_app/core/services/transfer/telemetry/transfer_telemetry_service.dart';
@@ -31,4 +32,3 @@ part 'receiver/friend_share_receiver_logic.dart';
 part 'core/friend_share_webrtc.dart';
 part '../utils/friend_share_helpers.dart';
 part '../models/friend_share_models.dart';
-

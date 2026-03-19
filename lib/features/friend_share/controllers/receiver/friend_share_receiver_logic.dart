@@ -71,12 +71,23 @@ extension FriendShareReceiverLogic on FriendShareController {
             onStatus: (s) {
               if (s == 'done') {
                 _update(localId, status: 'Completed', progress: 1.0);
+                if (Get.isRegistered<NotificationService>()) {
+                  Get.find<NotificationService>().completeTransferNotification(
+                    transferId: file.senderTransferId!,
+                    fileName: file.fileName,
+                    isDownload: true,
+                  );
+                }
                 _progressService.cancelWatch(file.senderTransferId!);
                 _scheduleCleanup(localId);
                 _telemetry.end(localId, 'completed');
                 _releaseTransferSlotIfIdle(reason: 'friend_receive_done');
               } else if (s == 'cancelled') {
                 _update(localId, status: 'Cancelled');
+                if (Get.isRegistered<NotificationService>()) {
+                  Get.find<NotificationService>()
+                      .cancelTransferNotification(file.senderTransferId!);
+                }
                 _progressService.cancelWatch(file.senderTransferId!);
                 _scheduleCleanup(localId);
                 _telemetry.end(localId, 'cancelled');
@@ -114,12 +125,23 @@ extension FriendShareReceiverLogic on FriendShareController {
           onStatus: (s) {
             if (s == 'done') {
               _update(transferId, status: 'Completed', progress: 1.0);
+              if (Get.isRegistered<NotificationService>()) {
+                Get.find<NotificationService>().completeTransferNotification(
+                  transferId: senderTransferId,
+                  fileName: request.fileName ?? '',
+                  isDownload: true,
+                );
+              }
               _progressService.cancelWatch(senderTransferId);
               _scheduleCleanup(transferId);
               _telemetry.end(transferId, 'completed');
               _releaseTransferSlotIfIdle(reason: 'friend_receive_done');
             } else if (s == 'cancelled') {
               _update(transferId, status: 'Cancelled');
+              if (Get.isRegistered<NotificationService>()) {
+                Get.find<NotificationService>()
+                    .cancelTransferNotification(senderTransferId);
+              }
               _progressService.cancelWatch(senderTransferId);
               _scheduleCleanup(transferId);
               _telemetry.end(transferId, 'cancelled');

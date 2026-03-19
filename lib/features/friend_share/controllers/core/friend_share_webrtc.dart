@@ -6,6 +6,15 @@ extension FriendShareWebRtc on FriendShareController {
       final t = _transfers[transferId];
       if (t == null) return;
       _update(transferId, progress: progress);
+      if (Get.isRegistered<NotificationService>()) {
+        Get.find<NotificationService>().updateTransferProgressNotification(
+          transferId: transferId,
+          fileName: t.fileName,
+          isDownload: t.isDownload,
+          progress: progress,
+          status: t.isDownload ? 'Receiving transfer' : 'Sending transfer',
+        );
+      }
       if (!t.isDownload) {
         // Push to RTDB so recipient sees it.
         _progressService.updateProgress(transferId, progress);
@@ -42,7 +51,15 @@ extension FriendShareWebRtc on FriendShareController {
       // Receiver side: find the active download row.
       final activeId = _firstDownloadInProgress();
       if (activeId != null) {
+        final transfer = _transfers[activeId];
         _update(activeId, status: 'Completed', progress: 1.0);
+        if (transfer != null && Get.isRegistered<NotificationService>()) {
+          Get.find<NotificationService>().completeTransferNotification(
+            transferId: activeId,
+            fileName: transfer.fileName,
+            isDownload: true,
+          );
+        }
         _scheduleCleanup(activeId);
       }
       _releaseTransferSlotIfIdle(reason: 'friend_receive_file_saved');

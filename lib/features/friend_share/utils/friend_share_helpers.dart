@@ -14,8 +14,7 @@ extension FriendShareHelpers on FriendShareController {
     );
   }
 
-  void _update(String id,
-      {String? status, double? progress, String? detail}) {
+  void _update(String id, {String? status, double? progress, String? detail}) {
     final t = _transfers[id];
     if (t == null) return;
     _transfers[id] =
@@ -23,7 +22,12 @@ extension FriendShareHelpers on FriendShareController {
   }
 
   void _scheduleCleanup(String id) {
-    Future.delayed(const Duration(seconds: 30), () => _transfers.remove(id));
+    Future.delayed(const Duration(seconds: 30), () async {
+      _transfers.remove(id);
+      if (Get.isRegistered<NotificationService>()) {
+        await Get.find<NotificationService>().cancelTransferNotification(id);
+      }
+    });
   }
 
   void _setAction(String id, {String? label, VoidCallback? action}) {

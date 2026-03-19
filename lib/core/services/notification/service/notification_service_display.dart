@@ -1,8 +1,65 @@
 part of '../notification_service.dart';
 
 extension NotificationServiceDisplay on NotificationService {
+  int _notificationIdForKey(String key) {
+    return _notificationIdsByKey.putIfAbsent(
+      key,
+      () => key.hashCode & 0x7fffffff,
+    );
+  }
+
+  String _normalizeNotificationSegment(String value) {
+    return value.trim().toLowerCase();
+  }
+
+  String _transferRequestKey(TransferRequestNotificationPayload payload) {
+    final senderId =
+        _normalizeNotificationSegment(payload.senderId ?? 'unknown');
+    final fileName = _normalizeNotificationSegment(payload.filename);
+    return 'transfer_request:$senderId:$fileName';
+  }
+
+  String _transferNotificationKey({
+    required String transferId,
+  }) {
+    return 'transfer:$transferId';
+  }
+
+  Future<void> _cancelNotificationKey(String key) async {
+    final id = _notificationIdsByKey.remove(key);
+    if (id == null) return;
+    _pendingTransferRequestKeys.remove(key);
+    await _localNotifications.cancel(id: id);
+  }
+
+  Future<void> _cancelPendingRequestNotificationsForFile(
+      String fileName) async {
+    final normalizedFileName = _normalizeNotificationSegment(fileName);
+    final keysToCancel = _pendingTransferRequestKeys
+        .where((key) => key.endsWith(':$normalizedFileName'))
+        .toList();
+
+    for (final key in keysToCancel) {
+      await _cancelNotificationKey(key);
+    }
+  }
+
+  String _progressBody(String body, double progress) {
+    final percent = (progress * 100).clamp(0, 100).round();
+    return '$body ($percent%)';
+  }
+
   void _showLocalNotification(RemoteMessage message) async {
     if (kIsWeb) return;
+
+    final payload = NotificationPayload.tryParse(message.data);
+    final notificationKey = payload is TransferRequestNotificationPayload
+        ? _transferRequestKey(payload)
+        : 'fcm:${message.messageId ?? message.hashCode}';
+    final notificationId = _notificationIdForKey(notificationKey);
+    if (payload is TransferRequestNotificationPayload) {
+      _pendingTransferRequestKeys.add(notificationKey);
+    }
 
     const AndroidNotificationDetails androidPlatformChannelSpecifics =
         AndroidNotificationDetails(
@@ -11,6 +68,7 @@ extension NotificationServiceDisplay on NotificationService {
       channelDescription: 'Notifications for incoming file transfers',
       importance: Importance.max,
       priority: Priority.high,
+      onlyAlertOnce: true,
       showWhen: true,
     );
 
@@ -18,7 +76,7 @@ extension NotificationServiceDisplay on NotificationService {
         NotificationDetails(android: androidPlatformChannelSpecifics);
 
     await _localNotifications.show(
-      id: message.hashCode,
+      id: notificationId,
       title: message.notification?.title,
       body: message.notification?.body,
       notificationDetails: platformChannelSpecifics,
@@ -30,6 +88,11 @@ extension NotificationServiceDisplay on NotificationService {
     required String title,
     required String body,
     NotificationPayload? payload,
+    String? transferId,
+    String? fileName,
+    double? progress,
+    bool ongoing = false,
+    bool indeterminate = false,
   }) async {
     if (kIsWeb) return;
 
@@ -39,7 +102,7 @@ extension NotificationServiceDisplay on NotificationService {
       try {
         LocalNotification notification = LocalNotification(
           title: title,
-          body: body,
+          body: progress == null ? body : _progressBody(body, progress),
         );
         notification.onClick = () {
           if (payload != null) {
@@ -50,31 +113,104 @@ extension NotificationServiceDisplay on NotificationService {
       } catch (e) {
         Get.log('Error showing desktop notification: $e');
       }
-    } else {
-      const AndroidNotificationDetails androidDetails =
-          AndroidNotificationDetails(
-        'unishare_transfers_manual',
-        'Manual Transfers',
-        channelDescription: 'Notifications for manual file transfers',
-        importance: Importance.max,
-        priority: Priority.high,
-        showWhen: true,
-      );
-
-      const NotificationDetails platformDetails =
-          NotificationDetails(android: androidDetails);
-
-      await _localNotifications.show(
-        id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-        title: title,
-        body: body,
-        notificationDetails: platformDetails,
-        payload: payload?.toJsonString(),
-      );
+      return;
     }
+
+    if (fileName != null && fileName.isNotEmpty) {
+      await _cancelPendingRequestNotificationsForFile(fileName);
+    }
+
+    final notificationId = transferId != null
+        ? _notificationIdForKey(
+            _transferNotificationKey(transferId: transferId),
+          )
+        : DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final safeProgress = progress?.clamp(0.0, 1.0);
+
+    final AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
+      'unishare_transfers_manual',
+      'Manual Transfers',
+      channelDescription: 'Notifications for manual file transfers',
+      importance: Importance.max,
+      priority: Priority.high,
+      ongoing: ongoing,
+      onlyAlertOnce: true,
+      autoCancel: !ongoing,
+      showWhen: true,
+      showProgress: safeProgress != null || indeterminate,
+      maxProgress: 100,
+      progress: safeProgress == null ? 0 : (safeProgress * 100).round(),
+      indeterminate: indeterminate,
+    );
+
+    final NotificationDetails platformDetails =
+        NotificationDetails(android: androidDetails);
+
+    await _localNotifications.show(
+      id: notificationId,
+      title: title,
+      body: safeProgress == null ? body : _progressBody(body, safeProgress),
+      notificationDetails: platformDetails,
+      payload: payload?.toJsonString(),
+    );
   }
 
-  /// [coldStart] — true when called from [getInitialMessage] (app was terminated).
+  Future<void> showTransferStartedNotification({
+    required String transferId,
+    required String fileName,
+    required bool isDownload,
+  }) async {
+    await showTransferNotification(
+      title: fileName,
+      body: isDownload ? 'Receiving transfer' : 'Sending transfer',
+      transferId: transferId,
+      fileName: fileName,
+      ongoing: true,
+      indeterminate: true,
+    );
+  }
+
+  Future<void> updateTransferProgressNotification({
+    required String transferId,
+    required String fileName,
+    required bool isDownload,
+    required double progress,
+    String? status,
+  }) async {
+    final direction = isDownload ? 'Receiving transfer' : 'Sending transfer';
+    await showTransferNotification(
+      title: fileName,
+      body: status?.isNotEmpty == true ? status! : direction,
+      transferId: transferId,
+      fileName: fileName,
+      progress: progress,
+      ongoing: progress < 1.0,
+    );
+  }
+
+  Future<void> completeTransferNotification({
+    required String transferId,
+    required String fileName,
+    required bool isDownload,
+  }) async {
+    await showTransferNotification(
+      title: fileName,
+      body: isDownload ? 'Transfer complete' : 'Sent successfully',
+      transferId: transferId,
+      fileName: fileName,
+      progress: 1.0,
+      ongoing: false,
+    );
+  }
+
+  Future<void> cancelTransferNotification(String transferId) async {
+    await _cancelNotificationKey(
+      _transferNotificationKey(transferId: transferId),
+    );
+  }
+
+  /// [coldStart] â€” true when called from [getInitialMessage] (app was terminated).
   /// In that case we delay briefly so [InitialBinding] can register controllers.
   void _handleMessageData(NotificationPayload payload,
       {bool coldStart = false}) {
