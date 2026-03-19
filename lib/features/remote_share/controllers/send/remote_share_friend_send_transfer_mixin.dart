@@ -34,12 +34,6 @@ mixin _RemoteShareFriendSendTransferMixin
       });
     }
 
-    await _webRTCManager.startConnection(
-      targetDeviceId,
-      targetUserId: targetUid,
-      transferSessionId: sessionId,
-    );
-
     final effectiveTransferId =
         transferId ?? DateTime.now().millisecondsSinceEpoch.toString();
     _currentTransferId = effectiveTransferId;
@@ -57,49 +51,71 @@ mixin _RemoteShareFriendSendTransferMixin
       _updateTransfer(effectiveTransferId, status: 'Connecting...');
     }
 
-    _telemetry.event(effectiveTransferId, 'webrtc_wait_started', data: {
-      'sessionId': sessionId,
-      'targetUid': targetUid,
-      'targetDeviceId': targetDeviceId,
-      'forceRelay': false,
-    });
-    try {
-      await _webRTCManager.waitUntilConnected(timeoutSeconds: 45);
-    } on TimeoutException {
-      _telemetry.event(effectiveTransferId, 'webrtc_wait_timeout', data: {
-        'sessionId': sessionId,
-        'forceRelay': false,
-      });
-      _updateTransfer(effectiveTransferId,
-          status: 'Retrying (relay)...', detail: 'Attempting TURN fallback.');
+    final targetDevice =
+        await _deviceService.fetchDeviceForUser(targetUid, targetDeviceId);
+    final allowPrivateHostCandidates =
+        _deviceService.isLikelySameLocalNetwork(targetDevice);
+    final attempts = WebRTCConnectionStrategy.attemptsFor(
+      allowPrivateHostCandidates
+          ? WebRTCTransportPreference.preferDirect
+          : WebRTCTransportPreference.preferRelay,
+    );
+    var connected = false;
+    for (var i = 0; i < attempts.length; i += 1) {
+      final attempt = attempts[i];
+      if (i == 0) {
+        _updateTransfer(effectiveTransferId, status: attempt.waitingStatus);
+      } else {
+        _telemetry.event(effectiveTransferId, 'webrtc_wait_timeout', data: {
+          'sessionId': sessionId,
+          'forceRelay': attempts[i - 1].forceRelay,
+        });
+        _updateTransfer(
+          effectiveTransferId,
+          status: attempts[i - 1].retryStatus,
+          detail: attempts[i - 1].retryDetail,
+        );
+      }
+
       await _webRTCManager.startConnection(
         targetDeviceId,
         targetUserId: targetUid,
         transferSessionId: sessionId,
-        forceRelay: true,
+        forceRelay: attempt.forceRelay,
+        allowPrivateHostCandidates: allowPrivateHostCandidates,
       );
       _telemetry.event(effectiveTransferId, 'webrtc_wait_started', data: {
         'sessionId': sessionId,
         'targetUid': targetUid,
         'targetDeviceId': targetDeviceId,
-        'forceRelay': true,
+        'forceRelay': attempt.forceRelay,
       });
+
       try {
         await _webRTCManager.waitUntilConnected(timeoutSeconds: 45);
+        connected = true;
+        break;
       } on TimeoutException {
-        _updateTransfer(effectiveTransferId,
-            status: 'Failed (connect)',
-            detail: 'Connection timed out. Please retry.');
-        _scheduleTransferCleanup(effectiveTransferId);
-        AppToast.error('Connection timed out',
-            detail: 'Check your network and try again.');
-        _telemetry.event(effectiveTransferId, 'webrtc_wait_timeout', data: {
-          'sessionId': sessionId,
-          'forceRelay': true,
-        });
-        _telemetry.end(effectiveTransferId, 'timeout');
-        return;
+        if (i == attempts.length - 1) {
+          _updateTransfer(effectiveTransferId,
+              status: 'Failed (connect)',
+              detail: 'Connection timed out. Please retry.');
+          _scheduleTransferCleanup(effectiveTransferId);
+          AppToast.error('Connection timed out',
+              detail: 'Check your network and try again.');
+          _telemetry.event(effectiveTransferId, 'webrtc_wait_timeout', data: {
+            'sessionId': sessionId,
+            'forceRelay': attempt.forceRelay,
+          });
+          _telemetry.end(effectiveTransferId, 'timeout');
+          return;
+        }
       }
+    }
+
+    if (!connected) {
+      _telemetry.end(effectiveTransferId, 'timeout');
+      return;
     }
 
     try {

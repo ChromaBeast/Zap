@@ -65,51 +65,69 @@ mixin _RemoteShareDeviceSendMixin
       'senderDeviceId': myDeviceId,
       'recipientDeviceId': device.id,
     });
-    await _webRTCManager.startConnection(
-      device.id,
-      targetUserId: myUid,
-      transferSessionId: sessionId,
+    final attempts = WebRTCConnectionStrategy.attemptsFor(
+      _deviceService.isLikelySameLocalNetwork(device)
+          ? WebRTCTransportPreference.preferDirect
+          : WebRTCTransportPreference.preferRelay,
     );
-    _telemetry.event(transferId, 'webrtc_wait_started', data: {
-      'sessionId': sessionId,
-      'forceRelay': false,
-    });
-    try {
-      await _webRTCManager.waitUntilConnected(timeoutSeconds: 45);
-    } on TimeoutException {
-      _telemetry.event(transferId, 'webrtc_wait_timeout', data: {
-        'sessionId': sessionId,
-        'forceRelay': false,
-      });
-      _updateTransfer(transferId,
-          status: 'Retrying (relay)...', detail: 'Attempting TURN fallback.');
+    final allowPrivateHostCandidates =
+        _deviceService.isLikelySameLocalNetwork(device);
+    var connected = false;
+    for (var i = 0; i < attempts.length; i += 1) {
+      final attempt = attempts[i];
+      if (i == 0) {
+        _updateTransfer(transferId, status: attempt.waitingStatus);
+      } else {
+        _telemetry.event(transferId, 'webrtc_wait_timeout', data: {
+          'sessionId': sessionId,
+          'forceRelay': attempts[i - 1].forceRelay,
+        });
+        _updateTransfer(
+          transferId,
+          status: attempts[i - 1].retryStatus,
+          detail: attempts[i - 1].retryDetail,
+        );
+      }
+
       await _webRTCManager.startConnection(
         device.id,
         targetUserId: myUid,
         transferSessionId: sessionId,
-        forceRelay: true,
+        forceRelay: attempt.forceRelay,
+        allowPrivateHostCandidates: allowPrivateHostCandidates,
       );
       _telemetry.event(transferId, 'webrtc_wait_started', data: {
         'sessionId': sessionId,
-        'forceRelay': true,
+        'forceRelay': attempt.forceRelay,
       });
+
       try {
         await _webRTCManager.waitUntilConnected(timeoutSeconds: 45);
+        connected = true;
+        break;
       } on TimeoutException {
-        _updateTransfer(transferId,
-            status: 'Failed (connect)',
-            detail: 'Connection timed out. Please retry.');
-        _scheduleTransferCleanup(transferId);
-        AppToast.error('Connection timed out',
-            detail: 'Check your network and try again.');
-        _telemetry.event(transferId, 'webrtc_wait_timeout', data: {
-          'sessionId': sessionId,
-          'forceRelay': true,
-        });
-        _telemetry.end(transferId, 'timeout');
-        return;
+        if (i == attempts.length - 1) {
+          _updateTransfer(transferId,
+              status: 'Failed (connect)',
+              detail: 'Connection timed out. Please retry.');
+          _scheduleTransferCleanup(transferId);
+          AppToast.error('Connection timed out',
+              detail: 'Check your network and try again.');
+          _telemetry.event(transferId, 'webrtc_wait_timeout', data: {
+            'sessionId': sessionId,
+            'forceRelay': attempt.forceRelay,
+          });
+          _telemetry.end(transferId, 'timeout');
+          return;
+        }
       }
     }
+
+    if (!connected) {
+      _telemetry.end(transferId, 'timeout');
+      return;
+    }
+
     _updateTransfer(transferId, status: 'Waiting for acceptance...');
     _telemetry.event(transferId, 'webrtc_connected');
     try {

@@ -21,6 +21,85 @@ class IncomingTransferMetadata {
   }
 }
 
+enum WebRTCConnectionRoute {
+  unknown,
+  localNetwork,
+  directInternet,
+  relayed,
+}
+
+extension WebRTCConnectionRouteX on WebRTCConnectionRoute {
+  String get label {
+    switch (this) {
+      case WebRTCConnectionRoute.localNetwork:
+        return 'LAN';
+      case WebRTCConnectionRoute.directInternet:
+        return 'Direct';
+      case WebRTCConnectionRoute.relayed:
+        return 'Relay';
+      case WebRTCConnectionRoute.unknown:
+        return 'Unknown';
+    }
+  }
+}
+
+enum WebRTCTransportPreference {
+  preferDirect,
+  preferRelay,
+}
+
+class WebRTCConnectionAttempt {
+  final bool forceRelay;
+  final String waitingStatus;
+  final String retryStatus;
+  final String retryDetail;
+
+  const WebRTCConnectionAttempt({
+    required this.forceRelay,
+    required this.waitingStatus,
+    required this.retryStatus,
+    required this.retryDetail,
+  });
+}
+
+class WebRTCConnectionStrategy {
+  static List<WebRTCConnectionAttempt> attemptsFor(
+      WebRTCTransportPreference preference) {
+    switch (preference) {
+      case WebRTCTransportPreference.preferRelay:
+        return const [
+          WebRTCConnectionAttempt(
+            forceRelay: true,
+            waitingStatus: 'Connecting (relay)...',
+            retryStatus: 'Retrying (direct)...',
+            retryDetail: 'Trying direct ICE candidates as fallback.',
+          ),
+          WebRTCConnectionAttempt(
+            forceRelay: false,
+            waitingStatus: 'Connecting...',
+            retryStatus: 'Retrying (relay)...',
+            retryDetail: 'Attempting TURN fallback.',
+          ),
+        ];
+      case WebRTCTransportPreference.preferDirect:
+        return const [
+          WebRTCConnectionAttempt(
+            forceRelay: false,
+            waitingStatus: 'Connecting...',
+            retryStatus: 'Retrying (relay)...',
+            retryDetail: 'Attempting TURN fallback.',
+          ),
+          WebRTCConnectionAttempt(
+            forceRelay: true,
+            waitingStatus: 'Connecting (relay)...',
+            retryStatus: 'Retrying (direct)...',
+            retryDetail: 'Trying direct ICE candidates as fallback.',
+          ),
+        ];
+    }
+  }
+}
+
 class IncomingTransferRequest {
   final String fileName;
   final String deviceId;

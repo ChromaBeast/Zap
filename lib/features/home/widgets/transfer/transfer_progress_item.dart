@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/models/active_transfer.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 import 'package:unishare_app/core/widgets/surfaces/app_card.dart';
+import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
+import 'package:unishare_app/core/services/webrtc/models/webrtc_transfer_models.dart';
 
 class TransferProgressItem extends StatelessWidget {
   final ActiveTransfer transfer;
@@ -153,11 +156,16 @@ class TransferProgressItem extends StatelessWidget {
               final ice = webrtc.iceConnectionState.value;
               final gather = webrtc.iceGatheringState.value;
               final dc = webrtc.dataChannelState.value;
+              final route = webrtc.currentConnectionRoute;
+              final turn = webrtc.currentTurnDiagnostics;
               final parts = <String>[];
               if (conn.isNotEmpty) parts.add('conn=$conn');
               if (ice.isNotEmpty) parts.add('ice=$ice');
               if (gather.isNotEmpty) parts.add('gather=$gather');
               if (dc.isNotEmpty) parts.add('dc=$dc');
+              if (route != WebRTCConnectionRoute.unknown) {
+                parts.add('route=${route.label}');
+              }
               if (parts.isEmpty) return const SizedBox.shrink();
               return Container(
                 padding:
@@ -173,7 +181,9 @@ class TransferProgressItem extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'RTC: ${parts.join(' | ')}',
+                  turn.isEmpty
+                      ? 'RTC: ${parts.join(' | ')}'
+                      : 'RTC: ${parts.join(' | ')}\nTURN: $turn',
                   style: TextStyle(
                     fontSize: 10,
                     color: secondaryText,
@@ -182,6 +192,26 @@ class TransferProgressItem extends StatelessWidget {
                 ),
               );
             }),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () async {
+                  final report =
+                      webrtc.buildDebugReport(transferId: transfer.id);
+                  await Clipboard.setData(ClipboardData(text: report));
+                  AppToast.success('Copied WebRTC debug log');
+                },
+                icon: const Icon(Icons.copy_all_rounded, size: 16),
+                label: const Text('Copy RTC Log'),
+                style: TextButton.styleFrom(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ),
           ],
           const SizedBox(height: 10),
           Row(

@@ -67,6 +67,43 @@ extension WebRTCConnectionDiagnostics on WebRTCManager {
           localCandidateId == null ? null : byId[localCandidateId];
       final remoteCandidate =
           remoteCandidateId == null ? null : byId[remoteCandidateId];
+      final localCandidateType = localCandidate == null
+          ? null
+          : _readStatValue(localCandidate.values, [
+              'candidateType',
+              'candidateType'.toLowerCase(),
+              'type',
+            ]);
+      final remoteCandidateType = remoteCandidate == null
+          ? null
+          : _readStatValue(remoteCandidate.values, [
+              'candidateType',
+              'candidateType'.toLowerCase(),
+              'type',
+            ]);
+      final localAddress = localCandidate == null
+          ? null
+          : _readStatValue(localCandidate.values, const ['address', 'ip']);
+      final remoteAddress = remoteCandidate == null
+          ? null
+          : _readStatValue(remoteCandidate.values, const ['address', 'ip']);
+      final route = _classifyConnectionRoute(
+        localCandidateType: localCandidateType,
+        remoteCandidateType: remoteCandidateType,
+        localAddress: localAddress,
+        remoteAddress: remoteAddress,
+      );
+      activeConnectionRoute.value = route;
+      final relaySummary = _buildTurnDiagnosticsSummary(
+        route: route,
+        localCandidateType: localCandidateType,
+        remoteCandidateType: remoteCandidateType,
+        localAddress: localAddress,
+        remoteAddress: remoteAddress,
+      );
+      if (relaySummary.isNotEmpty) {
+        turnDiagnostics.value = relaySummary;
+      }
 
       final signature = [
         trigger,
@@ -92,35 +129,20 @@ extension WebRTCConnectionDiagnostics on WebRTCManager {
             _readStatValue(selectedPair.values, const ['bytesSent']) ?? '0',
         'bytesReceived':
             _readStatValue(selectedPair.values, const ['bytesReceived']) ?? '0',
-        'localCandidateType': localCandidate == null
-            ? null
-            : _readStatValue(localCandidate.values, [
-                'candidateType',
-                'candidateType'.toLowerCase(),
-                'type',
-              ]),
+        'route': route.label,
+        'localCandidateType': localCandidateType,
         'localProtocol': localCandidate == null
             ? null
             : _readStatValue(localCandidate.values, const ['protocol']),
-        'localAddress': localCandidate == null
-            ? null
-            : _readStatValue(localCandidate.values, const ['address', 'ip']),
+        'localAddress': localAddress,
         'localPort': localCandidate == null
             ? null
             : _readStatValue(localCandidate.values, const ['port']),
-        'remoteCandidateType': remoteCandidate == null
-            ? null
-            : _readStatValue(remoteCandidate.values, [
-                'candidateType',
-                'candidateType'.toLowerCase(),
-                'type',
-              ]),
+        'remoteCandidateType': remoteCandidateType,
         'remoteProtocol': remoteCandidate == null
             ? null
             : _readStatValue(remoteCandidate.values, const ['protocol']),
-        'remoteAddress': remoteCandidate == null
-            ? null
-            : _readStatValue(remoteCandidate.values, const ['address', 'ip']),
+        'remoteAddress': remoteAddress,
         'remotePort': remoteCandidate == null
             ? null
             : _readStatValue(remoteCandidate.values, const ['port']),
@@ -145,5 +167,88 @@ extension WebRTCConnectionDiagnostics on WebRTCManager {
   bool _readBoolStat(Map<dynamic, dynamic> values, List<String> keys) {
     final raw = _readStatValue(values, keys);
     return raw == 'true' || raw == '1';
+  }
+
+  WebRTCConnectionRoute _classifyConnectionRoute({
+    required String? localCandidateType,
+    required String? remoteCandidateType,
+    required String? localAddress,
+    required String? remoteAddress,
+  }) {
+    final localType = (localCandidateType ?? '').toLowerCase();
+    final remoteType = (remoteCandidateType ?? '').toLowerCase();
+
+    if (localType == 'relay' || remoteType == 'relay') {
+      return WebRTCConnectionRoute.relayed;
+    }
+
+    final hostOnly = localType == 'host' && remoteType == 'host';
+    if (hostOnly &&
+        _isPrivateAddress(localAddress) &&
+        _isPrivateAddress(remoteAddress)) {
+      return WebRTCConnectionRoute.localNetwork;
+    }
+
+    if (localType.isNotEmpty || remoteType.isNotEmpty) {
+      return WebRTCConnectionRoute.directInternet;
+    }
+
+    return WebRTCConnectionRoute.unknown;
+  }
+
+  bool _isPrivateAddress(String? address) {
+    if (address == null || address.isEmpty) return false;
+    final normalized = address
+        .replaceAll('[', '')
+        .replaceAll(']', '')
+        .split(':')
+        .first
+        .trim()
+        .toLowerCase();
+
+    if (normalized.startsWith('10.') ||
+        normalized.startsWith('192.168.') ||
+        RegExp(r'^172\.(1[6-9]|2\d|3[0-1])\.').hasMatch(normalized)) {
+      return true;
+    }
+
+    if (normalized == 'localhost' ||
+        normalized.startsWith('127.') ||
+        normalized == '::1' ||
+        normalized.startsWith('fd') ||
+        normalized.startsWith('fc') ||
+        normalized.startsWith('fe80:')) {
+      return true;
+    }
+
+    return false;
+  }
+
+  String _buildTurnDiagnosticsSummary({
+    required WebRTCConnectionRoute route,
+    required String? localCandidateType,
+    required String? remoteCandidateType,
+    required String? localAddress,
+    required String? remoteAddress,
+  }) {
+    final existing = turnDiagnostics.value;
+    final parts = <String>[];
+    if (existing.isNotEmpty) {
+      parts.add(existing);
+    }
+    parts.add('route=${route.label}');
+    if (localCandidateType != null && localCandidateType.isNotEmpty) {
+      parts.add('localType=$localCandidateType');
+    }
+    if (remoteCandidateType != null && remoteCandidateType.isNotEmpty) {
+      parts.add('remoteType=$remoteCandidateType');
+    }
+    if (localAddress != null && localAddress.isNotEmpty) {
+      parts.add('localAddr=$localAddress');
+    }
+    if (remoteAddress != null && remoteAddress.isNotEmpty) {
+      parts.add('remoteAddr=$remoteAddress');
+    }
+    return parts.join(' | ');
   }
 }

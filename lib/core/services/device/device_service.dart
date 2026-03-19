@@ -22,6 +22,7 @@ class DeviceService extends GetxService {
   final DeviceInfoPlugin _deviceInfo = DeviceInfoPlugin();
   String? _currentDeviceId;
   String? _lastRegisteredUid;
+  String? _currentLocalNetworkPrefix;
 
   DeviceService({FirebaseDatabase? db, FirebaseAuth? auth})
       : _db = db ?? FirebaseDatabase.instance,
@@ -33,6 +34,7 @@ class DeviceService extends GetxService {
   RxList<DeviceModel> get myDevices => _myDevices;
   bool get isLoading => _isLoading.value;
   String? get currentDeviceId => _currentDeviceId;
+  String? get currentLocalNetworkPrefix => _currentLocalNetworkPrefix;
 
   StreamSubscription? _devicesSub;
 

@@ -40,6 +40,9 @@ mixin _WebRTCManagerConnectionState {
   final RxString iceConnectionState = ''.obs;
   final RxString iceGatheringState = ''.obs;
   final RxString dataChannelState = ''.obs;
+  final RxString turnDiagnostics = ''.obs;
+  final Rx<WebRTCConnectionRoute> activeConnectionRoute =
+      WebRTCConnectionRoute.unknown.obs;
   final List<WebRTCDebugEvent> _debugEvents = [];
 
   String? _myDeviceId;
@@ -47,6 +50,7 @@ mixin _WebRTCManagerConnectionState {
   String? _remoteUserId;
   String? _remoteDisplayName;
   bool _isInitiator = false;
+  bool _allowPrivateHostCandidates = true;
   int _autoAcceptRemaining = 0;
   String? _activeTransferSessionId;
   String? _activeTransferSlot;
@@ -55,4 +59,7 @@ mixin _WebRTCManagerConnectionState {
   RTCDataChannelState? get currentDataChannelState => _dataChannel?.state;
   List<WebRTCDebugEvent> get debugEvents => List.unmodifiable(_debugEvents);
   String? get activeTransferSlot => _activeTransferSlot;
+  WebRTCConnectionRoute get currentConnectionRoute =>
+      activeConnectionRoute.value;
+  String get currentTurnDiagnostics => turnDiagnostics.value;
 }

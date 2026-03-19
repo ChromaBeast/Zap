@@ -44,6 +44,22 @@ extension NotificationServiceDisplay on NotificationService {
     }
   }
 
+  bool _isMainShellActive() {
+    if (Get.currentRoute == AppRoutes.navigation) {
+      return true;
+    }
+
+    if (Get.currentRoute != AppRoutes.root) {
+      return false;
+    }
+
+    if (!Get.isRegistered<AuthService>()) {
+      return false;
+    }
+
+    return Get.find<AuthService>().user != null;
+  }
+
   String _progressBody(String body, double progress) {
     final percent = (progress * 100).clamp(0, 100).round();
     return '$body ($percent%)';
@@ -227,22 +243,31 @@ extension NotificationServiceDisplay on NotificationService {
           coldStart ? const Duration(seconds: 1) : Duration.zero;
 
       Future.delayed(startupDelay, () {
-        // Navigate to home so the RTDB incomingRequests watcher has a live
-        // context to show the dialog.
-        final currentRoute = Get.currentRoute;
-        if (currentRoute != AppRoutes.navigation) {
-          Get.toNamed(AppRoutes.navigation);
-        }
-
-        // Retry dialog after navigation settles.
-        Future.microtask(() => _tryShowIncomingDialogWithRetry());
-
-        // Heads-up banner only if we still can't surface the dialog.
-        Future.delayed(const Duration(seconds: 2), () async {
-          final shown = await _tryShowIncomingDialogWithRetry();
-          if (!shown) {
-            AppToast.info('$senderName wants to send you "$filename"');
+        // When the authenticated shell is already visible, show the dialog
+        // in place so we do not recreate the whole page stack.
+        Future.microtask(() async {
+          final shownInPlace = await _tryShowIncomingDialogWithRetry(
+            attempts: 1,
+          );
+          if (shownInPlace) {
+            return;
           }
+
+          // Navigate only when the app is not already inside the main shell.
+          if (!_isMainShellActive()) {
+            Get.toNamed(AppRoutes.navigation);
+          }
+
+          // Retry dialog after navigation settles.
+          Future.microtask(() => _tryShowIncomingDialogWithRetry());
+
+          // Heads-up banner only if we still can't surface the dialog.
+          Future.delayed(const Duration(seconds: 2), () async {
+            final shown = await _tryShowIncomingDialogWithRetry();
+            if (!shown) {
+              AppToast.info('$senderName wants to send you "$filename"');
+            }
+          });
         });
       });
     }

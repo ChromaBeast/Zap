@@ -1,9 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/history/history_service.dart';
 import 'package:unishare_app/core/services/friends/friends_service.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
+import 'package:unishare_app/core/services/transfer/telemetry/transfer_log_file_service.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 
 class ProfileController extends GetxController {
@@ -80,6 +83,40 @@ class ProfileController extends GetxController {
   Future<void> clearHistory() async {
     await _history.clearHistory();
     await loadStats();
+  }
+
+  Future<void> sendLogs() async {
+    if (kIsWeb) {
+      AppToast.info('Log sharing is not available on web');
+      return;
+    }
+    if (!Get.isRegistered<TransferLogFileService>()) {
+      AppToast.error('Log service unavailable');
+      return;
+    }
+
+    try {
+      final logFile = await Get.find<TransferLogFileService>().getLogFile();
+      if (logFile == null || !await logFile.exists()) {
+        AppToast.info('No log file available yet');
+        return;
+      }
+      final stat = await logFile.stat();
+      if (stat.size <= 0) {
+        AppToast.info('Log file is empty');
+        return;
+      }
+
+      await SharePlus.instance.share(
+        ShareParams(
+          text: 'UniShare transfer logs',
+          files: <XFile>[XFile(logFile.path)],
+          fileNameOverrides: const <String>['log.txt'],
+        ),
+      );
+    } catch (e) {
+      AppToast.error('Could not send logs', detail: e.toString());
+    }
   }
 }
 
