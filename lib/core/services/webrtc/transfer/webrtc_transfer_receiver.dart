@@ -1,7 +1,8 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCTransferReceiver on WebRTCManager {
-  Future<void> _handleIncomingMetadata(IncomingTransferMetadata metadata) async {
+  Future<void> _handleIncomingMetadata(
+      IncomingTransferMetadata metadata) async {
     _incomingFileName = TransferStringUtils.sanitizeFilename(metadata.fileName);
     _expectedSize = metadata.size;
     _incomingTransferId = metadata.transferId;
@@ -82,10 +83,20 @@ extension WebRTCTransferReceiver on WebRTCManager {
 
     try {
       if (Get.isRegistered<NotificationService>()) {
-        Get.find<NotificationService>().showTransferNotification(
-          title: 'Incoming Transfer',
-          body: '$_incomingFileName is being shared with you',
-        );
+        final notificationService = Get.find<NotificationService>();
+        final transferId = _incomingTransferId;
+        if (transferId != null && _incomingFileName != null) {
+          notificationService.showTransferStartedNotification(
+            transferId: transferId,
+            fileName: _incomingFileName!,
+            isDownload: true,
+          );
+        } else {
+          notificationService.showTransferNotification(
+            title: 'Incoming Transfer',
+            body: '$_incomingFileName is being shared with you',
+          );
+        }
       }
     } catch (e) {
       Get.log('Error showing local notification: $e');

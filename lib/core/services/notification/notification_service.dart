@@ -33,13 +33,16 @@ class NotificationService extends GetxService {
 
   /// Cached token to prevent redundant database writes
   String? _cachedToken;
+  final Map<String, int> _notificationIdsByKey = {};
+  final Set<String> _pendingTransferRequestKeys = <String>{};
 
   static NotificationService get to => Get.find<NotificationService>();
 
   /// Cleanup method to be called on logout
   void cleanup() {
     _cachedToken = null;
+    _notificationIdsByKey.clear();
+    _pendingTransferRequestKeys.clear();
     Get.log('NotificationService: Cleaned up');
   }
 }
-

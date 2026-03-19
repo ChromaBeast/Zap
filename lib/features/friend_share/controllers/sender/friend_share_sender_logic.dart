@@ -47,6 +47,9 @@ extension FriendShareSenderLogic on FriendShareController {
     _requestService.deleteRequest(requestId, recipientUid: friendUid);
     for (final id in transferIds) {
       await _progressService.markCancelled(id);
+      if (Get.isRegistered<NotificationService>()) {
+        await Get.find<NotificationService>().cancelTransferNotification(id);
+      }
       _update(id, status: 'Rejected or timed out');
       _scheduleCleanup(id);
       _telemetry.end(id, telemetryEndReason);
@@ -73,6 +76,9 @@ extension FriendShareSenderLogic on FriendShareController {
 
     for (final id in transferIds) {
       await _progressService.markCancelled(id);
+      if (Get.isRegistered<NotificationService>()) {
+        await Get.find<NotificationService>().cancelTransferNotification(id);
+      }
       _update(id, status: 'Cancelled', detail: 'Cancelled by you');
       _scheduleCleanup(id);
       _telemetry.end(id, 'cancelled', data: {'reason': 'user_cancelled'});
@@ -141,6 +147,13 @@ extension FriendShareSenderLogic on FriendShareController {
 
     for (final (_, desc) in files.indexed) {
       _update(desc.transferId, status: 'Sending...');
+      if (Get.isRegistered<NotificationService>()) {
+        await Get.find<NotificationService>().showTransferStartedNotification(
+          transferId: desc.transferId,
+          fileName: desc.file.name,
+          isDownload: false,
+        );
+      }
       try {
         await _webRTCManager.sendData(
           transferId: desc.transferId,
@@ -157,11 +170,22 @@ extension FriendShareSenderLogic on FriendShareController {
         );
         await _progressService.markDone(desc.transferId);
         _update(desc.transferId, status: 'Completed', progress: 1.0);
+        if (Get.isRegistered<NotificationService>()) {
+          await Get.find<NotificationService>().completeTransferNotification(
+            transferId: desc.transferId,
+            fileName: desc.file.name,
+            isDownload: false,
+          );
+        }
         _scheduleCleanup(desc.transferId);
         _telemetry.end(desc.transferId, 'completed');
       } catch (e) {
         _update(desc.transferId, status: 'Failed (send)', detail: e.toString());
         await _progressService.markCancelled(desc.transferId);
+        if (Get.isRegistered<NotificationService>()) {
+          await Get.find<NotificationService>()
+              .cancelTransferNotification(desc.transferId);
+        }
         _scheduleCleanup(desc.transferId);
         _telemetry
             .end(desc.transferId, 'failed', data: {'error': e.toString()});
