@@ -98,49 +98,65 @@ extension FriendShareSenderLogic on FriendShareController {
       senderDeviceId: myDeviceId,
     );
 
-    Future<void> connectWithMode(bool forceRelay) async {
+    final targetDevice =
+        await _deviceService.fetchDeviceForUser(friendUid, acceptedDeviceId);
+    final allowPrivateHostCandidates =
+        _deviceService.isLikelySameLocalNetwork(targetDevice);
+    final attempts = WebRTCConnectionStrategy.attemptsFor(
+      allowPrivateHostCandidates
+          ? WebRTCTransportPreference.preferDirect
+          : WebRTCTransportPreference.preferRelay,
+    );
+
+    Future<void> connectWithAttempt(WebRTCConnectionAttempt attempt) async {
       await _webRTCManager.startConnection(
         acceptedDeviceId,
         targetUserId: friendUid,
         transferSessionId: sessionId,
-        forceRelay: forceRelay,
+        forceRelay: attempt.forceRelay,
+        allowPrivateHostCandidates: allowPrivateHostCandidates,
       );
       _telemetry.event(files.first.transferId, 'webrtc_wait_started', data: {
         'sessionId': sessionId,
         'targetUid': friendUid,
         'targetDeviceId': acceptedDeviceId,
-        'forceRelay': forceRelay,
+        'forceRelay': attempt.forceRelay,
       });
       await _webRTCManager.waitUntilConnected(timeoutSeconds: 45);
     }
 
-    try {
+    var connected = false;
+    for (var i = 0; i < attempts.length; i += 1) {
+      final attempt = attempts[i];
       for (final desc in files) {
-        _update(desc.transferId,
-            status: 'Connecting (relay)...',
-            detail: 'Using TURN for better cross-network reliability.');
+        _update(
+          desc.transferId,
+          status: i == 0 ? attempt.waitingStatus : attempts[i - 1].retryStatus,
+          detail: i == 0
+              ? (_deviceService.isLikelySameLocalNetwork(targetDevice)
+                  ? 'Peer looks local, so trying direct ICE first.'
+                  : 'Peer looks remote, so trying TURN first for reliability.')
+              : attempts[i - 1].retryDetail,
+        );
       }
-      await connectWithMode(true);
-    } on TimeoutException {
-      _telemetry.event(files.first.transferId, 'webrtc_wait_timeout', data: {
-        'sessionId': sessionId,
-        'forceRelay': true,
-      });
-      for (final desc in files) {
-        _update(desc.transferId,
-            status: 'Retrying (direct)...',
-            detail: 'Trying direct ICE candidates as fallback.');
-      }
+
       try {
-        await connectWithMode(false);
+        await connectWithAttempt(attempt);
+        connected = true;
+        break;
       } on TimeoutException {
         _telemetry.event(files.first.transferId, 'webrtc_wait_timeout', data: {
           'sessionId': sessionId,
-          'forceRelay': false,
+          'forceRelay': attempt.forceRelay,
         });
-        rethrow;
+        if (i == attempts.length - 1) rethrow;
       }
     }
+
+    if (!connected) {
+      throw TimeoutException('WebRTC connection timed out.');
+    }
+
     _telemetry.event(files.first.transferId, 'webrtc_connected', data: {
       'sessionId': sessionId,
     });

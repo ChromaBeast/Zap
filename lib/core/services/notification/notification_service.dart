@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart'
     show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:get/get.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
+import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/services/notification/notification_payload.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';

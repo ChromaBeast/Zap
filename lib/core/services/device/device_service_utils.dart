@@ -1,6 +1,26 @@
 part of 'device_service.dart';
 
 extension DeviceServiceUtils on DeviceService {
+  String? _deriveLocalNetworkPrefix(String? ipAddress) {
+    if (ipAddress == null || ipAddress.isEmpty) return null;
+    final match = RegExp(r'^(\d+\.\d+\.\d+)\.\d+$').firstMatch(ipAddress);
+    return match?.group(1);
+  }
+
+  bool isLikelySameLocalNetwork(DeviceModel? device) {
+    if (device == null) return false;
+    final prefix = _currentLocalNetworkPrefix;
+    if (prefix == null || prefix.isEmpty) return false;
+    return device.isLikelySameLocalNetworkAs(prefix);
+  }
+
+  Future<DeviceModel?> fetchDeviceForUser(String uid, String deviceId) async {
+    final snapshot = await _db.ref('users/$uid/devices/$deviceId').get();
+    final raw = snapshot.value;
+    if (raw is! Map) return null;
+    return DeviceModel.fromJson(deviceId, raw);
+  }
+
   void _listenToDevices(String uid) {
     _devicesSub?.cancel();
     _isLoading.value = true;

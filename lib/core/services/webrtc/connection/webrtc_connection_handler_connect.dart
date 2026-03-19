@@ -6,7 +6,8 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
       {String? targetUserId,
       String? displayName,
       String? transferSessionId,
-      bool forceRelay = false}) async {
+      bool forceRelay = false,
+      bool allowPrivateHostCandidates = true}) async {
     if (transferSessionId == null || transferSessionId.isEmpty) {
       throw Exception('Transfer session is required for signaling');
     }
@@ -32,6 +33,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     iceConnectionState.value = '';
     iceGatheringState.value = '';
     dataChannelState.value = '';
+    activeConnectionRoute.value = WebRTCConnectionRoute.unknown;
 
     _resetConnectionArtifacts(
       reason: 'start_connection_${forceRelay ? 'relay' : 'direct'}',
@@ -40,9 +42,16 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     _activeTransferSessionId = transferSessionId;
     _remoteDeviceId = targetDeviceId;
     _remoteDisplayName = displayName;
+    _allowPrivateHostCandidates = allowPrivateHostCandidates;
     final auth = _auth ?? Get.find<AuthService>();
     _remoteUserId = targetUserId ?? auth.currentUser?.uid;
     _isInitiator = true;
+    final turnUrls = _extractTurnUrls(configOverride: _config);
+    turnDiagnostics.value = [
+      'session=$transferSessionId',
+      'policy=${forceRelay ? 'relay' : 'all'}',
+      if (turnUrls.isNotEmpty) 'servers=${turnUrls.join(',')}',
+    ].join(' | ');
     _logTransferState('connect_requested',
         transferId: transferSessionId,
         data: {
@@ -50,6 +59,8 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
           'targetUserId': targetUserId,
           'displayName': displayName,
           'forceRelay': forceRelay,
+          'allowPrivateHostCandidates': allowPrivateHostCandidates,
+          'turnUrls': turnUrls,
         });
     final config = Map<String, dynamic>.from(_config);
     if (forceRelay) {
@@ -61,6 +72,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
         transferId: transferSessionId,
         data: {
           'iceTransportPolicy': config['iceTransportPolicy'],
+          'turnUrls': turnUrls,
         });
     _bindPeerConnectionHandlers();
 
@@ -159,5 +171,32 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
         'error': e.toString(),
       });
     }
+  }
+
+  List<String> _extractTurnUrls({required Map<String, dynamic> configOverride}) {
+    final rawServers = configOverride['iceServers'];
+    if (rawServers is! List) return const [];
+    final urls = <String>[];
+
+    for (final server in rawServers) {
+      if (server is! Map) continue;
+      final rawUrls = server['urls'];
+      if (rawUrls is String) {
+        if (rawUrls.startsWith('turn:') || rawUrls.startsWith('turns:')) {
+          urls.add(rawUrls);
+        }
+        continue;
+      }
+      if (rawUrls is List) {
+        for (final item in rawUrls) {
+          if (item is String &&
+              (item.startsWith('turn:') || item.startsWith('turns:'))) {
+            urls.add(item);
+          }
+        }
+      }
+    }
+
+    return urls;
   }
 }

@@ -23,10 +23,47 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
         senderDeviceId: myDeviceId,
       );
 
-      await _webRTCManager.startConnection(device.id,
-          targetUserId: myUid, transferSessionId: sessionId);
-      _update(transferId, status: 'Connecting...');
-      await _webRTCManager.waitUntilConnected(timeoutSeconds: 30);
+      final attempts = WebRTCConnectionStrategy.attemptsFor(
+        _deviceService.isLikelySameLocalNetwork(device)
+            ? WebRTCTransportPreference.preferDirect
+            : WebRTCTransportPreference.preferRelay,
+      );
+      final allowPrivateHostCandidates =
+          _deviceService.isLikelySameLocalNetwork(device);
+
+      var connected = false;
+      for (var i = 0; i < attempts.length; i += 1) {
+        final attempt = attempts[i];
+        if (i == 0) {
+          _update(transferId, status: attempt.waitingStatus);
+        } else {
+          _update(
+            transferId,
+            status: attempts[i - 1].retryStatus,
+            detail: attempts[i - 1].retryDetail,
+          );
+        }
+
+        try {
+          await _webRTCManager.startConnection(
+            device.id,
+            targetUserId: myUid,
+            transferSessionId: sessionId,
+            forceRelay: attempt.forceRelay,
+            allowPrivateHostCandidates: allowPrivateHostCandidates,
+          );
+          await _webRTCManager.waitUntilConnected(timeoutSeconds: 30);
+          connected = true;
+          break;
+        } on TimeoutException {
+          if (i == attempts.length - 1) rethrow;
+        }
+      }
+
+      if (!connected) {
+        throw TimeoutException('WebRTC connection timed out.');
+      }
+
       _update(transferId, status: 'Waiting for acceptance...');
 
       await _webRTCManager.sendData(

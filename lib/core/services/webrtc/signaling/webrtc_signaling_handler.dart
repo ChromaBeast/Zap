@@ -94,11 +94,24 @@ extension WebRTCSignalingHandler on WebRTCManager {
   }
 
   Future<void> _handleRemoteCandidate(RTCIceCandidate candidate) async {
+    final candidateType = _candidateType(candidate);
+    final candidateAddress = _candidateAddress(candidate);
+    if (!_allowPrivateHostCandidates &&
+        candidateType == 'host' &&
+        _isPrivateCandidateAddress(candidateAddress)) {
+      _logTransferState('candidate_dropped_private_host', data: {
+        'candidateType': candidateType,
+        'candidateAddress': candidateAddress,
+      });
+      return;
+    }
+
     if (_peerConnection == null) {
       Get.log('WebRTC: PC not ready, queueing candidate');
       _queuedCandidates.add(candidate);
       _logTransferState('candidate_queued_no_peer_connection', data: {
-        'candidateType': _candidateType(candidate),
+        'candidateType': candidateType,
+        'candidateAddress': candidateAddress,
         'queuedCount': _queuedCandidates.length,
       });
       return;
@@ -110,7 +123,8 @@ extension WebRTCSignalingHandler on WebRTCManager {
         Get.log('WebRTC: Remote description not set, queueing candidate');
         _queuedCandidates.add(candidate);
         _logTransferState('candidate_queued_no_remote_description', data: {
-          'candidateType': _candidateType(candidate),
+          'candidateType': candidateType,
+          'candidateAddress': candidateAddress,
           'queuedCount': _queuedCandidates.length,
         });
         return;
@@ -119,13 +133,15 @@ extension WebRTCSignalingHandler on WebRTCManager {
       await _peerConnection!.addCandidate(candidate);
       Get.log('WebRTC: Candidate added successfully');
       _logTransferState('candidate_added', data: {
-        'candidateType': _candidateType(candidate),
+        'candidateType': candidateType,
+        'candidateAddress': candidateAddress,
       });
     } catch (e) {
       Get.log('WebRTC: Error checking desc or adding candidate: $e');
       _queuedCandidates.add(candidate);
       _logTransferState('candidate_add_failed', data: {
-        'candidateType': _candidateType(candidate),
+        'candidateType': candidateType,
+        'candidateAddress': candidateAddress,
         'error': e.toString(),
         'queuedCount': _queuedCandidates.length,
       });
@@ -143,11 +159,13 @@ extension WebRTCSignalingHandler on WebRTCManager {
           await _peerConnection!.addCandidate(candidate);
           _logTransferState('candidate_flushed', data: {
             'candidateType': _candidateType(candidate),
+            'candidateAddress': _candidateAddress(candidate),
           });
         } catch (e) {
           Get.log('WebRTC: Error flushing candidate: $e');
           _logTransferState('candidate_flush_failed', data: {
             'candidateType': _candidateType(candidate),
+            'candidateAddress': _candidateAddress(candidate),
             'error': e.toString(),
           });
         }
@@ -155,5 +173,39 @@ extension WebRTCSignalingHandler on WebRTCManager {
       _queuedCandidates.clear();
       _logTransferState('candidate_flush_completed');
     }
+  }
+
+  String? _candidateAddress(RTCIceCandidate candidate) {
+    final raw = candidate.candidate ?? '';
+    final match = RegExp(r'candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ \S+')
+        .firstMatch(raw);
+    return match?.group(1);
+  }
+
+  bool _isPrivateCandidateAddress(String? address) {
+    if (address == null || address.isEmpty) return false;
+    final normalized = address
+        .replaceAll('[', '')
+        .replaceAll(']', '')
+        .trim()
+        .toLowerCase();
+
+    if (normalized.startsWith('10.') ||
+        normalized.startsWith('192.168.') ||
+        RegExp(r'^172\.(1[6-9]|2\d|3[0-1])\.').hasMatch(normalized) ||
+        RegExp(r'^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.').hasMatch(normalized)) {
+      return true;
+    }
+
+    if (normalized == 'localhost' ||
+        normalized.startsWith('127.') ||
+        normalized == '::1' ||
+        normalized.startsWith('fd') ||
+        normalized.startsWith('fc') ||
+        normalized.startsWith('fe80:')) {
+      return true;
+    }
+
+    return false;
   }
 }

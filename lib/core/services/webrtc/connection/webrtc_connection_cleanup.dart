@@ -29,6 +29,9 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     _preSessionCandidates.clear();
     _pendingOfferTransferIds.clear();
     _lastSelectedIcePairLogKey = null;
+    _allowPrivateHostCandidates = true;
+    turnDiagnostics.value = '';
+    activeConnectionRoute.value = WebRTCConnectionRoute.unknown;
 
     if (!preserveTransferSlot) {
       _activeTransferSlot = null;

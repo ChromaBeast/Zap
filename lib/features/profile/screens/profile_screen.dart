@@ -142,6 +142,12 @@ class ProfileScreen extends StatelessWidget {
                   subtitle: 'FAQs and contact',
                   onTap: () => AppToast.info('Help & support coming soon'),
                 ),
+                SettingsTile(
+                  icon: Icons.send_rounded,
+                  title: 'Send Logs',
+                  subtitle: 'Share saved transfer log.txt',
+                  onTap: ctrl.sendLogs,
+                ),
                 const SizedBox(height: 40),
 
                 OutlinedButton(

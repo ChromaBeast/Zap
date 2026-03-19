@@ -47,10 +47,12 @@ extension DeviceServiceRegistration on DeviceService {
     }
 
     String? ipAddress;
+    String? localNetworkPrefix;
     try {
       if (!kIsWeb) {
         final info = NetworkInfo();
         ipAddress = await info.getWifiIP();
+        localNetworkPrefix = _deriveLocalNetworkPrefix(ipAddress);
       }
     } catch (e) {
       Get.log('Error getting IP: $e');
@@ -59,6 +61,7 @@ extension DeviceServiceRegistration on DeviceService {
     // Sanitize deviceId for Firebase path (no slashes, dots, etc)
     deviceId = deviceId.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
     _currentDeviceId = deviceId;
+    _currentLocalNetworkPrefix = localNetworkPrefix;
 
     final deviceRef = _db.ref('users/$uid/devices/$deviceId');
     final presenceRef = _db.ref('presence/$uid/$deviceId');
@@ -83,6 +86,7 @@ extension DeviceServiceRegistration on DeviceService {
     // This matches the RTDB rule that locks devices/$deviceId/private to the owner.
     await deviceRef.child('private').update({
       'ipAddress': ipAddress,
+      'localNetworkPrefix': localNetworkPrefix,
       'fcmToken': fcmToken,
     });
 

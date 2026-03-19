@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/transfer/models/transfer_runtime_models.dart';
+import 'package:unishare_app/core/services/transfer/telemetry/transfer_log_file_service.dart';
 
 class TransferTelemetryService extends GetxService {
   final Map<String, DateTime> _startTimes = {};
@@ -40,5 +41,9 @@ class TransferTelemetryService extends GetxService {
     );
     _events.add(event);
     Get.log('TransferTelemetry: ${event.toJson()}');
+    if (Get.isRegistered<TransferLogFileService>()) {
+      Get.find<TransferLogFileService>()
+          .appendLine('TransferTelemetry: ${event.toJson()}');
+    }
   }
 }

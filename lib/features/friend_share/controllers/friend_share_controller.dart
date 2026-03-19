@@ -8,6 +8,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:unishare_app/core/models/active_transfer.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
+import 'package:unishare_app/core/services/webrtc/models/webrtc_transfer_models.dart';
 import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 import 'package:unishare_app/core/services/transfer/requests/transfer_request_service.dart';
 import 'package:unishare_app/core/services/transfer/progress/transfer_progress_service.dart';

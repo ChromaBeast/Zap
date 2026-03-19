@@ -5,6 +5,7 @@ class DeviceModel {
   final DateTime lastSeen;
   final bool isOnline;
   final String? ipAddress;
+  final String? localNetworkPrefix;
   final int? sharingPort;
   final String? sharedFileName;
 
@@ -18,6 +19,7 @@ class DeviceModel {
     required this.lastSeen,
     required this.isOnline,
     this.ipAddress,
+    this.localNetworkPrefix,
     this.sharingPort,
     this.sharedFileName,
   });
@@ -38,6 +40,7 @@ class DeviceModel {
       'lastSeen': lastSeen.millisecondsSinceEpoch,
       'isOnline': isOnline,
       'ipAddress': ipAddress,
+      'localNetworkPrefix': localNetworkPrefix,
       'sharingPort': sharingPort,
       'sharedFileName': sharedFileName,
     };
@@ -55,9 +58,18 @@ class DeviceModel {
       lastSeen: DateTime.fromMillisecondsSinceEpoch(json['lastSeen'] ?? 0),
       isOnline: json['isOnline'] ?? false,
       ipAddress: priv?['ipAddress'] as String? ?? json['ipAddress'] as String?,
+      localNetworkPrefix: priv?['localNetworkPrefix'] as String? ??
+          json['localNetworkPrefix'] as String?,
       sharingPort: priv?['sharingPort'] as int? ?? json['sharingPort'] as int?,
       sharedFileName: priv?['sharedFileName'] as String? ??
           json['sharedFileName'] as String?,
     );
+  }
+
+  bool isLikelySameLocalNetworkAs(String? prefix) {
+    return prefix != null &&
+        prefix.isNotEmpty &&
+        localNetworkPrefix != null &&
+        localNetworkPrefix == prefix;
   }
 }

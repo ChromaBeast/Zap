@@ -25,6 +25,7 @@ import 'package:get/get.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/notification/notification_service.dart';
 import 'package:unishare_app/core/services/transfer/models/transfer_runtime_models.dart';
+import 'package:unishare_app/core/services/transfer/telemetry/transfer_log_file_service.dart';
 import 'package:unishare_app/core/services/transfer/telemetry/transfer_telemetry_service.dart';
 import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 
