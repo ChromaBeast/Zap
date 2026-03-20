@@ -13,6 +13,7 @@ import 'package:unishare_app/features/friends/models/friend_request_model.dart';
 part 'requests/friends_service_requests.dart';
 part 'management/friends_service_management.dart';
 part 'presence/friends_service_presence.dart';
+part 'profiles/friends_service_profiles.dart';
 
 /// Manages friends and friend requests using a subcollection layout.
 class FriendsService extends GetxService {
@@ -46,6 +47,7 @@ class FriendsService extends GetxService {
   StreamSubscription? _friendsSub;
   final List<StreamSubscription> _requestSubs = [];
   final Map<String, StreamSubscription> _presenceSubs = {};
+  final Map<String, StreamSubscription> _profileSubs = {};
   static const int _stalePresenceMs = DeviceModel.staleTTLSeconds * 1000;
   String? _currentUserId;
 
@@ -54,8 +56,6 @@ class FriendsService extends GetxService {
 
   CollectionReference<Map<String, dynamic>> _outgoingCol(String uid) =>
       _firestore.collection('users').doc(uid).collection('outgoingRequests');
-
-
 
   @override
   void onClose() {
@@ -68,6 +68,7 @@ class FriendsService extends GetxService {
       sub.cancel();
     }
     _presenceSubs.clear();
+    _clearProfileListeners();
     super.onClose();
   }
 
@@ -121,6 +122,7 @@ class FriendsService extends GetxService {
           .toList();
 
       _friends.value = newFriends;
+      _updateProfileListeners(newFriends);
       _updatePresenceListeners(newFriends);
 
       for (final f in _friends) {
@@ -175,6 +177,7 @@ class FriendsService extends GetxService {
         sub.cancel();
       }
       _presenceSubs.clear();
+      _clearProfileListeners();
       _friends.clear();
       _incomingRequests.clear();
       _outgoingRequests.clear();
@@ -222,6 +225,7 @@ class FriendsService extends GetxService {
       sub.cancel();
     }
     _presenceSubs.clear();
+    _clearProfileListeners();
   }
 }
 

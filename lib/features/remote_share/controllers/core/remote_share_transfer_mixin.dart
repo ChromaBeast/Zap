@@ -51,6 +51,27 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
   }
 
   @override
+  void _setTransferActions(String transferId,
+      {String? primaryLabel,
+      VoidCallback? primaryAction,
+      String? secondaryLabel,
+      VoidCallback? secondaryAction}) {
+    final idx = _activeRemoteTransfers.indexWhere((t) => t.id == transferId);
+    if (idx == -1) return;
+    final current = _activeRemoteTransfers[idx];
+    if (primaryLabel == null || primaryAction == null) {
+      _activeRemoteTransfers[idx] = current.copyWith(clearActions: true);
+      return;
+    }
+    _activeRemoteTransfers[idx] = current.copyWith(
+      actionLabel: primaryLabel,
+      action: primaryAction,
+      secondaryActionLabel: secondaryLabel,
+      secondaryAction: secondaryAction,
+    );
+  }
+
+  @override
   void _scheduleTransferCleanup(String transferId) {
     _transferCleanupTimers[transferId]?.cancel();
     _transferCleanupTimers[transferId] = Timer(

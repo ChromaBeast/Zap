@@ -1,6 +1,78 @@
 part of '../friend_share_controller.dart';
 
 extension FriendShareReceiverHandler on FriendShareController {
+  String _requestTransferId(String requestId) => 'friend_request:$requestId';
+
+  String _requestSummaryName(TransferRequest request) {
+    final files = request.files;
+    if (files.length > 1) return '${files.length} files';
+    if (files.isNotEmpty) return files.first.fileName;
+    return request.fileName ?? 'Incoming file';
+  }
+
+  String _requestDetail(TransferRequest request) {
+    final sender = request.senderName ?? 'Someone';
+    final totalSize = request.totalSize ?? request.fileSize ?? 0;
+    final sizeMb = (totalSize / (1024 * 1024)).toStringAsFixed(1);
+    return '$sender wants to send $sizeMb MB';
+  }
+
+  void _syncPendingRequestCards(List<TransferRequest> requests) {
+    final pendingIds = <String>{};
+    for (final req in requests) {
+      if (!req.isPending ||
+          _handledRequestIds.contains(req.id) ||
+          _requestActionsInFlight.contains(req.id)) {
+        continue;
+      }
+      pendingIds.add(_requestTransferId(req.id));
+      final transferId = _requestTransferId(req.id);
+      _transfers[transferId] = (_transfers[transferId] ??
+              ActiveTransfer(
+                id: transferId,
+                fileName: _requestSummaryName(req),
+                status: 'Waiting for your decision',
+                progress: 0.0,
+                isDownload: true,
+              ))
+          .copyWith(
+        fileName: _requestSummaryName(req),
+        status: 'Waiting for your decision',
+        detail: _requestDetail(req),
+      );
+      _setActions(
+        transferId,
+        primaryLabel: 'Accept',
+        primaryAction: () {
+          _handledRequestIds.add(req.id);
+          _activeDialogRequestId = null;
+          _update(transferId, status: 'Accepting...', detail: _requestDetail(req));
+          _setActions(transferId);
+          _acceptRequest(req);
+        },
+        secondaryLabel: 'Decline',
+        secondaryAction: () {
+          if (!_requestActionsInFlight.add(req.id)) return;
+          _handledRequestIds.add(req.id);
+          _activeDialogRequestId = null;
+          _update(transferId, status: 'Declining...', detail: _requestDetail(req));
+          _setActions(transferId);
+          _requestService.rejectRequest(req.id).whenComplete(() {
+            _requestActionsInFlight.remove(req.id);
+            _transfers.remove(transferId);
+          });
+        },
+      );
+    }
+
+    final staleIds = _transfers.keys
+        .where((id) => id.startsWith('friend_request:') && !pendingIds.contains(id))
+        .toList(growable: false);
+    for (final staleId in staleIds) {
+      _transfers.remove(staleId);
+    }
+  }
+
   void _watchIncomingRequests() {
     _incomingRequestsSub?.cancel();
     // Use listen() so we do not miss the first emission.
@@ -15,25 +87,7 @@ extension FriendShareReceiverHandler on FriendShareController {
   }
 
   void _handleRequests(List<TransferRequest> requests) {
-    // If we thought a dialog was active but it is no longer open, reset.
-    if (_activeDialogRequestId != null && !(Get.isDialogOpen ?? false)) {
-      _activeDialogRequestId = null;
-    }
-
-    // Auto-dismiss dialog if the active request is no longer pending.
-    final activeId = _activeDialogRequestId;
-    if (activeId != null) {
-      final stillPending =
-          requests.any((r) => r.id == activeId && r.isPending);
-      if (!stillPending) {
-        _activeDialogRequestId = null;
-        Get.closeAllSnackbars();
-        if (Get.isDialogOpen ?? false) Get.back();
-      }
-    }
-
-    // Show dialog for the first pending request not already handled.
-    if (_activeDialogRequestId != null) return;
+    _syncPendingRequestCards(requests);
     for (final req in requests) {
       final id = req.id;
       if (!req.isPending) continue;
@@ -53,55 +107,6 @@ extension FriendShareReceiverHandler on FriendShareController {
           break;
         }
       }
-
-      _activeDialogRequestId = id;
-      _showIncomingRequestDialog(req);
-      break;
     }
-  }
-
-  void _showIncomingRequestDialog(TransferRequest request) {
-    if (Get.isDialogOpen ?? false) return;
-    _activeDialogRequestId = request.id;
-    Get.closeAllSnackbars();
-
-    final files = request.files;
-    final fileCount = files.isNotEmpty ? files.length : 1;
-    final totalSize = request.totalSize ?? request.fileSize ?? 0;
-    final sizeMb = (totalSize / (1024 * 1024)).toStringAsFixed(1);
-    final summaryName = fileCount > 1
-        ? '$fileCount files'
-        : (files.isNotEmpty ? files.first.fileName : (request.fileName ?? ''));
-    final previewNames = files.take(3).map((f) => f.fileName).toList();
-
-    Get.dialog(
-      TransferAcceptDialog(
-        titleText: 'Receive File?',
-        senderLabel: '${request.senderName} wants to send you:',
-        summaryName: summaryName,
-        sizeLabel: '$sizeMb MB',
-        previewNames: previewNames,
-        remainingCount: fileCount > previewNames.length
-            ? fileCount - previewNames.length
-            : null,
-        onReject: () {
-          if (!_requestActionsInFlight.add(request.id)) return;
-          Get.closeAllSnackbars();
-          _handledRequestIds.add(request.id);
-          _activeDialogRequestId = null;
-          _requestService
-              .rejectRequest(request.id)
-              .whenComplete(() => _requestActionsInFlight.remove(request.id));
-        },
-        onAccept: () {
-          Get.closeAllSnackbars();
-          _handledRequestIds.add(request.id);
-          _activeDialogRequestId = null;
-          _acceptRequest(request)
-              .whenComplete(() => _requestActionsInFlight.remove(request.id));
-        },
-      ),
-      barrierDismissible: false,
-    );
   }
 }

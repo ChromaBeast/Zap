@@ -9,7 +9,12 @@ import 'package:path_provider/path_provider.dart';
 import 'package:file_picker/file_picker.dart';
 import 'signaling/webrtc_signaling_service.dart';
 import 'signaling/webrtc_signaling_models.dart';
+import 'models/webrtc_transfer_admission.dart';
+import 'models/webrtc_transfer_admission_policy.dart';
+import 'models/webrtc_transfer_admission_registry.dart';
 import 'models/webrtc_transfer_models.dart';
+import 'models/webrtc_transfer_session.dart';
+import 'models/webrtc_transfer_session_store.dart';
 
 import '../../utils/web_file_saver.dart'
     if (dart.library.js_interop) '../../utils/web_file_saver_web.dart'
@@ -34,16 +39,21 @@ part 'state/webrtc_manager_transfer_state.dart';
 part 'state/webrtc_manager_listeners.dart';
 part 'state/webrtc_transfer_slot.dart';
 part 'state/webrtc_transfer_session_state.dart';
+part 'state/webrtc_transfer_coordinator.dart';
 part 'state/webrtc_transfer_logging.dart';
+part 'state/webrtc_transfer_logging_pretty.dart';
 part 'signaling/webrtc_signaling_handler.dart';
+part 'signaling/webrtc_signaling_handler_candidates.dart';
 part 'connection/webrtc_connection_handler.dart';
 part 'connection/webrtc_connection_handler_init.dart';
 part 'connection/webrtc_connection_handler_connect.dart';
+part 'connection/webrtc_connection_handler_connect_helpers.dart';
 part 'connection/webrtc_connection_handler_data.dart';
 part 'connection/webrtc_connection_handler_wait.dart';
 part 'connection/webrtc_connection_handler_utils.dart';
 part 'connection/webrtc_connection_lifecycle.dart';
 part 'connection/webrtc_connection_diagnostics.dart';
+part 'connection/webrtc_connection_diagnostics_helpers.dart';
 part 'connection/webrtc_connection_cleanup.dart';
 part 'transfer/webrtc_transfer_sender.dart';
 part 'transfer/webrtc_transfer_receiver.dart';

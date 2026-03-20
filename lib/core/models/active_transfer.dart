@@ -9,6 +9,8 @@ class ActiveTransfer {
   final String? detail;
   final String? actionLabel;
   final VoidCallback? action;
+  final String? secondaryActionLabel;
+  final VoidCallback? secondaryAction;
 
   const ActiveTransfer({
     required this.id,
@@ -19,6 +21,8 @@ class ActiveTransfer {
     this.detail,
     this.actionLabel,
     this.action,
+    this.secondaryActionLabel,
+    this.secondaryAction,
   });
 
   ActiveTransfer copyWith({
@@ -29,7 +33,9 @@ class ActiveTransfer {
     String? detail,
     String? actionLabel,
     VoidCallback? action,
-    bool clearAction = false,
+    String? secondaryActionLabel,
+    VoidCallback? secondaryAction,
+    bool clearActions = false,
   }) {
     return ActiveTransfer(
       id: id,
@@ -38,8 +44,13 @@ class ActiveTransfer {
       progress: progress ?? this.progress,
       isDownload: isDownload ?? this.isDownload,
       detail: detail ?? this.detail,
-      actionLabel: clearAction ? null : (actionLabel ?? this.actionLabel),
-      action: clearAction ? null : (action ?? this.action),
+      actionLabel: clearActions ? null : (actionLabel ?? this.actionLabel),
+      action: clearActions ? null : (action ?? this.action),
+      secondaryActionLabel: clearActions
+          ? null
+          : (secondaryActionLabel ?? this.secondaryActionLabel),
+      secondaryAction:
+          clearActions ? null : (secondaryAction ?? this.secondaryAction),
     );
   }
 }

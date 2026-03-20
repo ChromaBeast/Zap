@@ -5,25 +5,24 @@ extension WebRTCTransferLogging on WebRTCManager {
       {String? transferId, Map<String, dynamic>? data}) {
     final effectiveTransferId =
         transferId ?? _incomingTransferId ?? _activeTransferSessionId;
+    final payload = {
+      if (_activeTransferSessionId != null) 'sessionId': _activeTransferSessionId,
+      if (_myDeviceId != null) 'myDeviceId': _myDeviceId,
+      if (_remoteDeviceId != null) 'remoteDeviceId': _remoteDeviceId,
+      if (_remoteUserId != null) 'remoteUserId': _remoteUserId,
+      'initiator': _isInitiator,
+      'connectionState': connectionState.value,
+      'iceConnectionState': iceConnectionState.value,
+      'iceGatheringState': iceGatheringState.value,
+      'dataChannelState': dataChannelState.value,
+      if (turnDiagnostics.value.isNotEmpty) 'turnDiagnostics': turnDiagnostics.value,
+      if (data != null) ...data,
+    };
     final event = WebRTCDebugEvent(
       stage: stage,
       timestamp: DateTime.now(),
       transferId: effectiveTransferId,
-      data: {
-        if (_activeTransferSessionId != null)
-          'sessionId': _activeTransferSessionId,
-        if (_myDeviceId != null) 'myDeviceId': _myDeviceId,
-        if (_remoteDeviceId != null) 'remoteDeviceId': _remoteDeviceId,
-        if (_remoteUserId != null) 'remoteUserId': _remoteUserId,
-        'initiator': _isInitiator,
-        'connectionState': connectionState.value,
-        'iceConnectionState': iceConnectionState.value,
-        'iceGatheringState': iceGatheringState.value,
-        'dataChannelState': dataChannelState.value,
-        if (turnDiagnostics.value.isNotEmpty)
-          'turnDiagnostics': turnDiagnostics.value,
-        if (data != null) ...data,
-      },
+      data: payload,
     );
     _debugEvents.add(event);
     if (_debugEvents.length > 250) {
@@ -31,8 +30,12 @@ extension WebRTCTransferLogging on WebRTCManager {
     }
     Get.log('TransferState: ${event.toJson()}');
     if (Get.isRegistered<TransferLogFileService>()) {
-      Get.find<TransferLogFileService>()
-          .appendLine('TransferState: ${event.toJson()}');
+      final logFile = Get.find<TransferLogFileService>();
+      logFile.appendLine('TransferState: ${event.toJson()}');
+      final pretty = _buildPrettySessionLine(stage, effectiveTransferId, payload);
+      if (pretty != null) {
+        logFile.appendLine(pretty);
+      }
     }
 
     if (effectiveTransferId != null &&
@@ -41,21 +44,7 @@ extension WebRTCTransferLogging on WebRTCManager {
       telemetry.event(
         effectiveTransferId,
         'webrtc_$stage',
-        data: {
-          if (_activeTransferSessionId != null)
-            'sessionId': _activeTransferSessionId,
-          if (_myDeviceId != null) 'myDeviceId': _myDeviceId,
-          if (_remoteDeviceId != null) 'remoteDeviceId': _remoteDeviceId,
-          if (_remoteUserId != null) 'remoteUserId': _remoteUserId,
-          'initiator': _isInitiator,
-          'connectionState': connectionState.value,
-          'iceConnectionState': iceConnectionState.value,
-          'iceGatheringState': iceGatheringState.value,
-          'dataChannelState': dataChannelState.value,
-          if (turnDiagnostics.value.isNotEmpty)
-            'turnDiagnostics': turnDiagnostics.value,
-          if (data != null) ...data,
-        },
+        data: payload,
       );
     }
   }
@@ -79,6 +68,63 @@ extension WebRTCTransferLogging on WebRTCManager {
     return match?.group(1);
   }
 
+  bool _eventHasRelayCandidate(WebRTCDebugEvent event) {
+    final rawType = event.data['candidateType']?.toString().toLowerCase();
+    if (rawType == 'relay') return true;
+
+    final turn = event.data['turnDiagnostics']?.toString().toLowerCase() ?? '';
+    return turn.contains('localtype=relay') || turn.contains('remotetype=relay');
+  }
+
+  String _buildCandidateSummary(List<WebRTCDebugEvent> events) {
+    final localRelaySeen = events.any((event) =>
+        event.stage == 'local_candidate_generated' && _eventHasRelayCandidate(event));
+    final remoteRelaySeen = events.any((event) =>
+        event.stage == 'candidate_received' && _eventHasRelayCandidate(event));
+    final remoteRelayAdded = events.any((event) =>
+        event.stage == 'candidate_added' && _eventHasRelayCandidate(event));
+    final selectedRelayPair = events.any((event) =>
+        event.stage == 'selected_candidate_pair' && _eventHasRelayCandidate(event));
+
+    return [
+      'localRelayCandidate=${localRelaySeen ? 'yes' : 'no'}',
+      'remoteRelayCandidate=${remoteRelaySeen ? 'yes' : 'no'}',
+      'remoteRelayAdded=${remoteRelayAdded ? 'yes' : 'no'}',
+      'selectedRelayPair=${selectedRelayPair ? 'yes' : 'no'}',
+      'dataChannelOpened=${_didDataChannelOpen(events) ? 'yes' : 'no'}',
+    ].join(' | ');
+  }
+
+  bool _didDataChannelOpen(List<WebRTCDebugEvent> events) {
+    return events.any((event) =>
+        event.stage == 'wait_open_completed' ||
+        (event.stage == 'data_channel_state_changed' &&
+            event.data['state']?.toString().contains('Open') == true));
+  }
+
+  String _buildSelectedPairSummary(List<WebRTCDebugEvent> events) {
+    WebRTCDebugEvent? event;
+    for (final item in events.reversed) {
+      if (item.stage == 'selected_candidate_pair') {
+        event = item;
+        break;
+      }
+    }
+    if (event == null) return 'none';
+
+    final localType = event.data['localCandidateType'] ?? '-';
+    final localAddr = event.data['localAddress'] ?? '-';
+    final remoteType = event.data['remoteCandidateType'] ?? '-';
+    final remoteAddr = event.data['remoteAddress'] ?? '-';
+    final route = event.data['route'] ?? currentConnectionRoute.label;
+
+    return [
+      'route=$route',
+      'local=$localType@$localAddr',
+      'remote=$remoteType@$remoteAddr',
+    ].join(' | ');
+  }
+
   String buildDebugReport({String? transferId}) {
     final filtered = transferId == null
         ? _debugEvents
@@ -100,6 +146,8 @@ extension WebRTCTransferLogging on WebRTCManager {
       buffer.writeln('sessionId=$_activeTransferSessionId');
     }
     buffer.writeln('route=${currentConnectionRoute.label}');
+    buffer.writeln('candidateSummary=${_buildCandidateSummary(events)}');
+    buffer.writeln('selectedPair=${_buildSelectedPairSummary(events)}');
     if (turnDiagnostics.value.isNotEmpty) {
       buffer.writeln('turn=$currentTurnDiagnostics');
     }

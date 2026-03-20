@@ -7,7 +7,7 @@ mixin _LocalShareWebRTCMixin
       _resumeListener;
   void Function(String transferId, int offset, int totalBytes)?
       _senderResumeListener;
-  void Function(String path)? _fileReceivedListener;
+  void Function(String transferId, String path)? _fileReceivedListener;
   bool Function(IncomingTransferRequest request)? _incomingRequestHandler;
 
   void _bindWebRTCCallbacks() {
@@ -28,8 +28,9 @@ mixin _LocalShareWebRTCMixin
     };
     _webRTCManager.addProgressListener(_progressListener!);
 
-    _fileReceivedListener = (path) {
-      final activeId = _activeTransferId();
+    _fileReceivedListener = (transferId, path) {
+      final activeId =
+          _transfers.containsKey(transferId) ? transferId : _activeTransferId();
       if (activeId != null) {
         final transfer = _transfers[activeId];
         _update(activeId, status: 'Completed', progress: 1.0);

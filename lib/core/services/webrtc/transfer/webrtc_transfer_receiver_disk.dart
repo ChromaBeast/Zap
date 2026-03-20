@@ -1,7 +1,10 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCTransferReceiverDisk on WebRTCManager {
-  Future<void> _finalizeFile() async {
+  Future<void> _finalizeFile({String? transferSessionId}) async {
+    if (transferSessionId != null) {
+      _resolveSessionForTransfer(transferSessionId, activate: true);
+    }
     String? savedPath;
     _logTransferState('receive_finalize_started',
         transferId: _incomingTransferId,
@@ -19,7 +22,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
       WebFileSaver.saveFile(finalData, _incomingFileName ?? 'file');
       _webReceivedChunks.clear();
       for (final listener in List.of(_fileReceivedListeners)) {
-        listener('Browser Downloads');
+        listener(_incomingTransferId ?? '', 'Browser Downloads');
       }
       savedPath = 'Browser Downloads';
       _logTransferState('receive_finalize_web_saved',
@@ -48,7 +51,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
           await File(finalPath).writeAsBytes(decompressedBytes);
           await compressedFile.delete();
           for (final listener in List.of(_fileReceivedListeners)) {
-            listener(finalPath);
+            listener(_incomingTransferId ?? '', finalPath);
           }
           savedPath = finalPath;
           _logTransferState('receive_finalize_saved',
@@ -62,7 +65,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
           await tempFile.copy(finalPath);
           await tempFile.delete();
           for (final listener in List.of(_fileReceivedListeners)) {
-            listener(finalPath);
+            listener(_incomingTransferId ?? '', finalPath);
           }
           savedPath = finalPath;
           _logTransferState('receive_finalize_saved',
@@ -75,7 +78,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
       } catch (e) {
         Get.log('Error moving file to downloads: $e');
         for (final listener in List.of(_fileReceivedListeners)) {
-          listener(tempPath);
+          listener(_incomingTransferId ?? '', tempPath);
         }
         savedPath = tempPath;
         _logTransferState('receive_finalize_fallback_path',

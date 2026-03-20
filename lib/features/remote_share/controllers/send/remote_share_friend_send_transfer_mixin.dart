@@ -77,6 +77,10 @@ mixin _RemoteShareFriendSendTransferMixin
         );
       }
 
+      await _webRTCManager.waitForConnectionSlot(
+        transferSessionId: sessionId,
+        timeoutSeconds: 90,
+      );
       await _webRTCManager.startConnection(
         targetDeviceId,
         targetUserId: targetUid,
@@ -92,7 +96,10 @@ mixin _RemoteShareFriendSendTransferMixin
       });
 
       try {
-        await _webRTCManager.waitUntilConnected(timeoutSeconds: 45);
+        await _webRTCManager.waitUntilConnected(
+          timeoutSeconds: 45,
+          transferSessionId: sessionId,
+        );
         connected = true;
         break;
       } on TimeoutException {
@@ -127,6 +134,7 @@ mixin _RemoteShareFriendSendTransferMixin
       });
       await _webRTCManager.sendData(
         transferId: effectiveTransferId,
+        transferSessionId: sessionId,
         name: file.name,
         size: file.size,
         createStream: (offset) => kIsWeb

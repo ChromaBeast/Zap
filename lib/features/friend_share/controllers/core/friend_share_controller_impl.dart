@@ -52,7 +52,7 @@ class FriendShareController extends GetxController {
       _resumeListener;
   void Function(String transferId, int offset, int totalBytes)?
       _senderResumeListener;
-  void Function(String path)? _fileReceivedListener;
+  void Function(String transferId, String path)? _fileReceivedListener;
 
   static const int _maxFileSizeBytes = 2 * 1024 * 1024 * 1024;
 
@@ -115,8 +115,17 @@ class FriendShareController extends GetxController {
     return true;
   }
 
-  bool _tryAcquireTransferSlot(String context) {
-    if (_webRTCManager.tryAcquireTransferSlot(context)) {
+  bool _tryAcquireTransferAdmission({
+    required String context,
+    required WebRTCTransferAdmissionKind kind,
+    String? transferId,
+  }) {
+    final admission = WebRTCTransferAdmission(
+      context: context,
+      kind: kind,
+      transferId: transferId,
+    );
+    if (_webRTCManager.tryAcquireTransferAdmission(admission)) {
       return true;
     }
     final activeContext = _webRTCManager.activeTransferSlot;
@@ -134,7 +143,15 @@ class FriendShareController extends GetxController {
       return !TransferStringUtils.isTerminalStatus(transfer.status);
     });
     if (!hasActiveTransfers) {
-      _webRTCManager.releaseTransferSlot(reason: reason);
+      _webRTCManager.releaseTransferAdmission(reason: reason);
     }
+  }
+
+  void _releaseTransferAdmissionFor(String transferId, {String? reason}) {
+    _webRTCManager.releaseTransferAdmission(
+      transferId: transferId,
+      reason: reason,
+    );
+    _releaseTransferSlotIfIdle(reason: reason);
   }
 }

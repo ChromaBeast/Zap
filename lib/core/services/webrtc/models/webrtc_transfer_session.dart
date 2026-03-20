@@ -1,0 +1,36 @@
+import 'dart:async';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
+
+import '../models/webrtc_transfer_models.dart';
+
+class WebRTCTransferSession {
+  String? activeTransferSessionId;
+  String? remoteDeviceId;
+  String? remoteUserId;
+  String? remoteDisplayName;
+  RTCPeerConnection? peerConnection;
+  RTCDataChannel? dataChannel;
+  bool isInitiator = false;
+  bool allowPrivateHostCandidates = true;
+  String? lastReceivedOfferSdp;
+  String? lastSelectedIcePairLogKey;
+
+  dynamic fileSink;
+  int receivedBytes = 0;
+  int expectedSize = 0;
+  String? incomingFileName;
+  bool isCompressed = false;
+  final List<int> webReceivedChunks = [];
+  bool endSignalPending = false;
+
+  final List<RTCIceCandidate> queuedCandidates = [];
+  final Map<String, List<RTCIceCandidate>> preSessionCandidates = {};
+  final Set<String> pendingOfferTransferIds = <String>{};
+
+  IncomingTransferRequest? bufferedIncomingRequest;
+  String? incomingTransferId;
+  Completer<int>? transferAcceptanceCompleter;
+  PlatformFile? hostedFile;
+}

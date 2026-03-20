@@ -12,7 +12,11 @@ extension FriendShareSenderBatch on FriendShareController {
     final lockSeed = (transferIds != null && transferIds.isNotEmpty)
         ? transferIds.first
         : '${DateTime.now().millisecondsSinceEpoch}_batch_lock';
-    final slotAcquired = _tryAcquireTransferSlot('friend_batch:$lockSeed');
+    final slotAcquired = _tryAcquireTransferAdmission(
+      context: 'friend_batch:$lockSeed',
+      kind: WebRTCTransferAdmissionKind.batch,
+      transferId: lockSeed,
+    );
     if (!slotAcquired) return;
 
     final providedIds =
@@ -163,7 +167,10 @@ extension FriendShareSenderBatch on FriendShareController {
             .end(desc.transferId, 'failed', data: {'error': e.toString()});
       }
     } finally {
-      _releaseTransferSlotIfIdle(reason: 'friend_batch_finished');
+      _releaseTransferAdmissionFor(
+        lockSeed,
+        reason: 'friend_batch_finished',
+      );
     }
   }
 

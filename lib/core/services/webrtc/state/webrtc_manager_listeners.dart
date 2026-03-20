@@ -29,10 +29,11 @@ extension WebRTCManagerListeners on WebRTCManager {
               listener) =>
       _senderResumeListeners.remove(listener);
 
-  void addFileReceivedListener(void Function(String path) listener) =>
+  void addFileReceivedListener(void Function(String transferId, String path) listener) =>
       _fileReceivedListeners.add(listener);
 
-  void removeFileReceivedListener(void Function(String path) listener) =>
+  void removeFileReceivedListener(
+          void Function(String transferId, String path) listener) =>
       _fileReceivedListeners.remove(listener);
 
   void addIncomingFileRequestHandler(

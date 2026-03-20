@@ -1,7 +1,10 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCTransferReceiverControl on WebRTCManager {
-  void acceptIncomingTransfer() async {
+  void acceptIncomingTransfer({String? transferSessionId}) async {
+    if (transferSessionId != null) {
+      _resolveSessionForTransfer(transferSessionId, activate: true);
+    }
     if (_incomingFileName == null) return;
 
     Get.log('Accepting transfer: $_incomingFileName');
@@ -31,7 +34,10 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
     }
   }
 
-  void rejectIncomingTransfer() {
+  void rejectIncomingTransfer({String? transferSessionId}) {
+    if (transferSessionId != null) {
+      _resolveSessionForTransfer(transferSessionId, activate: true);
+    }
     Get.log('Rejecting transfer');
     _logTransferState('receive_reject_sent',
         transferId: _incomingTransferId,

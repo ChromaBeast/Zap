@@ -64,9 +64,7 @@ mixin _RemoteShareStateMixin on GetxController {
   // ── Runtime state ─────────────────────────────────────────────────────────
   final Map<String, Timer> _transferCleanupTimers = {};
   String? _currentTransferId;
-  final Set<String> _shownRequestIds = {};
   final Set<String> _requestActionsInFlight = {};
-  String? _activeDialogRequestId;
   final Map<String, DateTime> _lastNudgeTimes = {};
   Worker? _incomingRequestsWorker;
 
@@ -74,13 +72,18 @@ mixin _RemoteShareStateMixin on GetxController {
   void Function(String, double)? _progressListener;
   void Function(String, int, int)? _resumeListener;
   void Function(String, int, int)? _senderResumeListener;
-  void Function(String)? _fileReceivedListener;
+  void Function(String, String)? _fileReceivedListener;
   bool Function(IncomingTransferRequest request)? _incomingRequestHandler;
 
   // ── Cross-mixin abstract stubs (each implemented by the matching mixin) ───
   void _addTransfer(ActiveTransfer t);
   void _updateTransfer(String id,
       {String? status, double? progress, String? detail});
+  void _setTransferActions(String transferId,
+      {String? primaryLabel,
+      VoidCallback? primaryAction,
+      String? secondaryLabel,
+      VoidCallback? secondaryAction});
   void _scheduleTransferCleanup(String id);
   String? _firstActiveDownloadId();
   String _formatRateLimitWait(Duration wait);

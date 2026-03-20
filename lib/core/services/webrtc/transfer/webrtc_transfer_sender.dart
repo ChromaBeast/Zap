@@ -6,7 +6,11 @@ extension WebRTCTransferSender on WebRTCManager {
     required int size,
     required Stream<List<int>> Function(int offset) createStream,
     String? transferId,
+    String? transferSessionId,
   }) async {
+    if (transferSessionId != null) {
+      _resolveSessionForTransfer(transferSessionId, activate: true);
+    }
     if (_dataChannel == null ||
         _dataChannel!.state != RTCDataChannelState.RTCDataChannelOpen) {
       _logTransferState('send_blocked_data_channel_closed',
@@ -109,7 +113,7 @@ extension WebRTCTransferSender on WebRTCManager {
         }
 
         if (size > 0) {
-          final progressId = transferId ?? _activeTransferSessionId;
+          final progressId = transferId ?? transferSessionId;
           if (progressId != null) {
             for (final listener in List.of(_progressListeners)) {
               listener(progressId, sent / size);

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:unishare_app/core/theme/app_theme.dart';
+import 'package:unishare_app/core/widgets/surfaces/app_card.dart';
 import 'package:unishare_app/features/friends/models/friend_model.dart';
 import 'package:unishare_app/features/friends/widgets/tiles/friend_tile_components.dart';
 
@@ -22,104 +24,71 @@ class FriendListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final borderColor = theme.dividerColor.withValues(alpha: 0.6);
-
-    return Material(
-      color: theme.cardColor,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: AppCard(
+        padding: const EdgeInsets.all(14),
         onTap: onTap,
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: borderColor),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  OnlineAvatarBadge(friend: friend),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          friend.friendDisplayName,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16,
-                          ),
+        color: theme.cardColor,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                OnlineAvatarBadge(friend: friend),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        friend.friendDisplayName,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
                         ),
-                        const SizedBox(height: 6),
-                        FriendSubtitle(friend: friend),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  IconButton(
-                    onPressed: onFavorite,
-                    icon: Icon(
-                      friend.isFavorite ? Icons.star : Icons.star_border,
-                      color: friend.isFavorite ? Colors.amber : null,
-                    ),
-                    tooltip: friend.isFavorite
-                        ? 'Remove from Favorites'
-                        : 'Add to Favorites',
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Obx(() {
-                    final isOnline = friend.isOnline.value;
-                    return FilledButton.icon(
-                      onPressed: isOnline ? onSendFile : null,
-                      icon: const Icon(Icons.send, size: 18),
-                      label: Text(isOnline ? 'Send File' : 'Offline'),
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        textStyle: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    );
-                  }),
-                  const SizedBox(width: 8),
-                  OutlinedButton.icon(
-                    onPressed: onRemove,
-                    icon: const Icon(Icons.person_remove, size: 18),
-                    label: const Text('Remove'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.red,
-                      side: BorderSide(color: Colors.red.withValues(alpha: 0.4)),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      textStyle: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                      const SizedBox(height: 4),
+                      FriendSubtitle(friend: friend),
+                    ],
                   ),
-                ],
-              ),
-            ],
-          ),
+                ),
+                const SizedBox(width: 8),
+                FriendFavoriteButton(
+                  isFavorite: friend.isFavorite,
+                  onPressed: onFavorite,
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Obx(() {
+                  final isOnline = friend.isOnline.value;
+                  return FriendActionButton(
+                    icon: Icons.send_rounded,
+                    label: isOnline ? 'Send File' : 'Offline',
+                    onPressed: isOnline ? onSendFile : null,
+                    primary: true,
+                    accent:
+                        isOnline ? AppTheme.primaryColor : theme.hintColor,
+                  );
+                }),
+                FriendActionButton(
+                  icon: Icons.person_remove_outlined,
+                  label: 'Remove',
+                  onPressed: onRemove,
+                  accent: Colors.red.shade600,
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
 }
-

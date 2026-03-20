@@ -8,7 +8,11 @@ extension FriendShareSenderSingle on FriendShareController {
     if (!preflightOk) return;
 
     final effectiveId = transferId ?? _newTransferId();
-    final slotAcquired = _tryAcquireTransferSlot('friend_send:$effectiveId');
+    final slotAcquired = _tryAcquireTransferAdmission(
+      context: 'friend_send:$effectiveId',
+      kind: WebRTCTransferAdmissionKind.send,
+      transferId: effectiveId,
+    );
     if (!slotAcquired) return;
     if (!_transfers.containsKey(effectiveId)) {
       _addTransfer(effectiveId, file.name, isDownload: false);
@@ -120,7 +124,10 @@ extension FriendShareSenderSingle on FriendShareController {
       await _progressService.markCancelled(effectiveId);
       _telemetry.end(effectiveId, 'failed', data: {'error': e.toString()});
     } finally {
-      _releaseTransferSlotIfIdle(reason: 'friend_send_finished');
+      _releaseTransferAdmissionFor(
+        effectiveId,
+        reason: 'friend_send_finished',
+      );
     }
   }
 }

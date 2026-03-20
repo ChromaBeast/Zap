@@ -1,24 +1,39 @@
 part of '../webrtc_manager.dart';
 
 mixin _WebRTCManagerTransferState {
-  // Transfer state.
-  dynamic _fileSink; // IOSink on mobile, List<int> on web
-  int _receivedBytes = 0;
-  int _expectedSize = 0;
-  String? _incomingFileName;
-  bool _isCompressed = false;
-  final List<int> _webReceivedChunks = [];
+  final WebRTCTransferSessionStore _sessionStore = WebRTCTransferSessionStore();
+
+  WebRTCTransferSession get _session => _sessionStore.currentSession;
 
   /// True when the sender's 'end' signal has arrived but we have not yet
   /// received all expected bytes. Finalization is deferred until the
   /// last chunk arrives (fixes stuck-at-41% on Android).
-  bool _endSignalPending = false;
+  dynamic get _fileSink => _session.fileSink;
+  set _fileSink(dynamic value) => _session.fileSink = value;
+
+  int get _receivedBytes => _session.receivedBytes;
+  set _receivedBytes(int value) => _session.receivedBytes = value;
+
+  int get _expectedSize => _session.expectedSize;
+  set _expectedSize(int value) => _session.expectedSize = value;
+
+  String? get _incomingFileName => _session.incomingFileName;
+  set _incomingFileName(String? value) => _session.incomingFileName = value;
+
+  bool get _isCompressed => _session.isCompressed;
+  set _isCompressed(bool value) => _session.isCompressed = value;
+
+  List<int> get _webReceivedChunks => _session.webReceivedChunks;
+
+  bool get _endSignalPending => _session.endSignalPending;
+  set _endSignalPending(bool value) => _session.endSignalPending = value;
 
   final int _maxFileSizeBytes = 2 * 1024 * 1024 * 1024; // 2 GB
 
-  final List<RTCIceCandidate> _queuedCandidates = [];
-  final Map<String, List<RTCIceCandidate>> _preSessionCandidates = {};
-  final Set<String> _pendingOfferTransferIds = <String>{};
+  List<RTCIceCandidate> get _queuedCandidates => _session.queuedCandidates;
+  Map<String, List<RTCIceCandidate>> get _preSessionCandidates =>
+      _session.preSessionCandidates;
+  Set<String> get _pendingOfferTransferIds => _session.pendingOfferTransferIds;
 
   final List<void Function(String transferId, double progress)>
       _progressListeners = [];
@@ -27,13 +42,24 @@ mixin _WebRTCManagerTransferState {
       _resumeListeners = [];
   final List<void Function(String transferId, int offset, int totalBytes)>
       _senderResumeListeners = [];
-  final List<void Function(String path)> _fileReceivedListeners = [];
+  final List<void Function(String transferId, String path)> _fileReceivedListeners =
+      [];
   final List<bool Function(IncomingTransferRequest request)>
       _incomingRequestHandlers = [];
 
-  IncomingTransferRequest? _bufferedIncomingRequest;
-  String? _incomingTransferId;
-  Completer<int>? _transferAcceptanceCompleter;
+  IncomingTransferRequest? get _bufferedIncomingRequest =>
+      _session.bufferedIncomingRequest;
+  set _bufferedIncomingRequest(IncomingTransferRequest? value) =>
+      _session.bufferedIncomingRequest = value;
 
-  PlatformFile? _hostedFile;
+  String? get _incomingTransferId => _session.incomingTransferId;
+  set _incomingTransferId(String? value) => _session.incomingTransferId = value;
+
+  Completer<int>? get _transferAcceptanceCompleter =>
+      _session.transferAcceptanceCompleter;
+  set _transferAcceptanceCompleter(Completer<int>? value) =>
+      _session.transferAcceptanceCompleter = value;
+
+  PlatformFile? get _hostedFile => _session.hostedFile;
+  set _hostedFile(PlatformFile? value) => _session.hostedFile = value;
 }

@@ -30,14 +30,31 @@ extension FriendShareHelpers on FriendShareController {
     });
   }
 
-  void _setAction(String id, {String? label, VoidCallback? action}) {
+  void _setActions(String id,
+      {String? primaryLabel,
+      VoidCallback? primaryAction,
+      String? secondaryLabel,
+      VoidCallback? secondaryAction}) {
     final t = _transfers[id];
     if (t == null) return;
-    if (label == null || action == null) {
-      _transfers[id] = t.copyWith(clearAction: true);
+    if (primaryLabel == null || primaryAction == null) {
+      _transfers[id] = t.copyWith(clearActions: true);
     } else {
-      _transfers[id] = t.copyWith(actionLabel: label, action: action);
+      _transfers[id] = t.copyWith(
+        actionLabel: primaryLabel,
+        action: primaryAction,
+        secondaryActionLabel: secondaryLabel,
+        secondaryAction: secondaryAction,
+      );
     }
+  }
+
+  void _setAction(String id, {String? label, VoidCallback? action}) {
+    _setActions(
+      id,
+      primaryLabel: label,
+      primaryAction: action,
+    );
   }
 
   String _newTransferId([int? index]) {

@@ -14,7 +14,11 @@ extension FriendShareReceiverLogic on FriendShareController {
       return;
     }
     final requestId = request.id;
-    if (!_tryAcquireTransferSlot('friend_receive:$requestId')) {
+    if (!_tryAcquireTransferAdmission(
+      context: 'friend_receive:$requestId',
+      kind: WebRTCTransferAdmissionKind.receive,
+      transferId: requestId,
+    )) {
       _requestActionsInFlight.remove(request.id);
       return;
     }
@@ -31,7 +35,10 @@ extension FriendShareReceiverLogic on FriendShareController {
       _telemetry.event(request.id, 'accepting');
       await _requestService.acceptRequest(request.id, deviceId);
     } on FirebaseFunctionsException catch (e) {
-      _releaseTransferSlotIfIdle(reason: 'friend_receive_accept_failed');
+      _releaseTransferAdmissionFor(
+        requestId,
+        reason: 'friend_receive_accept_failed',
+      );
       if (e.code == 'failed-precondition' ||
           e.code == 'not-found' ||
           e.code == 'permission-denied') {
@@ -45,7 +52,10 @@ extension FriendShareReceiverLogic on FriendShareController {
       _requestActionsInFlight.remove(request.id);
       return;
     } catch (e) {
-      _releaseTransferSlotIfIdle(reason: 'friend_receive_accept_failed');
+      _releaseTransferAdmissionFor(
+        requestId,
+        reason: 'friend_receive_accept_failed',
+      );
       AppToast.error('Accept failed', detail: e.toString());
       Get.log('FriendShare: acceptRequest failed: $e');
       _requestActionsInFlight.remove(request.id);
@@ -90,7 +100,10 @@ extension FriendShareReceiverLogic on FriendShareController {
                 _progressService.cancelWatch(file.senderTransferId!);
                 _scheduleCleanup(localId);
                 _telemetry.end(localId, 'completed');
-                _releaseTransferSlotIfIdle(reason: 'friend_receive_done');
+                _releaseTransferAdmissionFor(
+                  requestId,
+                  reason: 'friend_receive_done',
+                );
               } else if (s == 'cancelled') {
                 _update(localId, status: 'Cancelled');
                 if (Get.isRegistered<NotificationService>()) {
@@ -100,7 +113,10 @@ extension FriendShareReceiverLogic on FriendShareController {
                 _progressService.cancelWatch(file.senderTransferId!);
                 _scheduleCleanup(localId);
                 _telemetry.end(localId, 'cancelled');
-                _releaseTransferSlotIfIdle(reason: 'friend_receive_cancelled');
+                _releaseTransferAdmissionFor(
+                  requestId,
+                  reason: 'friend_receive_cancelled',
+                );
               } else {
                 _update(localId, status: 'Receiving...');
               }
@@ -111,7 +127,10 @@ extension FriendShareReceiverLogic on FriendShareController {
           _scheduleCleanup(localId);
           _telemetry
               .end(localId, 'failed', data: {'reason': 'missing sender info'});
-          _releaseTransferSlotIfIdle(reason: 'friend_receive_missing_sender');
+          _releaseTransferAdmissionFor(
+            requestId,
+            reason: 'friend_receive_missing_sender',
+          );
         }
       }
     } else {
@@ -144,7 +163,10 @@ extension FriendShareReceiverLogic on FriendShareController {
               _progressService.cancelWatch(senderTransferId);
               _scheduleCleanup(transferId);
               _telemetry.end(transferId, 'completed');
-              _releaseTransferSlotIfIdle(reason: 'friend_receive_done');
+              _releaseTransferAdmissionFor(
+                requestId,
+                reason: 'friend_receive_done',
+              );
             } else if (s == 'cancelled') {
               _update(transferId, status: 'Cancelled');
               if (Get.isRegistered<NotificationService>()) {
@@ -154,7 +176,10 @@ extension FriendShareReceiverLogic on FriendShareController {
               _progressService.cancelWatch(senderTransferId);
               _scheduleCleanup(transferId);
               _telemetry.end(transferId, 'cancelled');
-              _releaseTransferSlotIfIdle(reason: 'friend_receive_cancelled');
+              _releaseTransferAdmissionFor(
+                requestId,
+                reason: 'friend_receive_cancelled',
+              );
             } else {
               _update(transferId, status: 'Receiving...');
             }
@@ -165,7 +190,10 @@ extension FriendShareReceiverLogic on FriendShareController {
         _scheduleCleanup(transferId);
         _telemetry
             .end(transferId, 'failed', data: {'reason': 'missing sender info'});
-        _releaseTransferSlotIfIdle(reason: 'friend_receive_missing_sender');
+        _releaseTransferAdmissionFor(
+          requestId,
+          reason: 'friend_receive_missing_sender',
+        );
       }
     }
 
