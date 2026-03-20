@@ -53,17 +53,21 @@ extension WebRTCTransferSlot on WebRTCManager {
   void releaseTransferSlot({String? reason}) {
     if (_activeTransferSlot == null) return;
     final previous = _activeTransferSlot;
-    _activeTransferSlot = null;
-
     final peerState = _peerConnection?.connectionState;
     final iceState = _peerConnection?.iceConnectionState;
     final dataState = _dataChannel?.state;
-    final peerInactive = _peerConnection == null ||
-        peerState == RTCPeerConnectionState.RTCPeerConnectionStateFailed ||
-        peerState == RTCPeerConnectionState.RTCPeerConnectionStateClosed;
-    final dataInactive = _dataChannel == null ||
-        dataState == RTCDataChannelState.RTCDataChannelClosed;
-    if (peerInactive && dataInactive) {
+    final hasLingeringArtifacts = _peerConnection != null ||
+        _dataChannel != null ||
+        _activeTransferSessionId != null;
+    if (hasLingeringArtifacts) {
+      _resetConnectionArtifacts(
+        reason: reason == null
+            ? 'release_transfer_slot'
+            : 'release_transfer_slot_$reason',
+        preserveTransferSlot: false,
+      );
+    } else {
+      _activeTransferSlot = null;
       _activeTransferSessionId = null;
       _remoteDeviceId = null;
       _remoteUserId = null;

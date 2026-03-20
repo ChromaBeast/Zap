@@ -65,8 +65,10 @@ mixin _RemoteShareStateMixin on GetxController {
   final Map<String, Timer> _transferCleanupTimers = {};
   String? _currentTransferId;
   final Set<String> _shownRequestIds = {};
+  final Set<String> _requestActionsInFlight = {};
   String? _activeDialogRequestId;
   final Map<String, DateTime> _lastNudgeTimes = {};
+  Worker? _incomingRequestsWorker;
 
   // ── WebRTC listener handles ───────────────────────────────────────────────
   void Function(String, double)? _progressListener;
@@ -160,6 +162,7 @@ class RemoteShareController extends GetxController
 
   @override
   void onClose() {
+    _incomingRequestsWorker?.dispose();
     for (final t in _transferCleanupTimers.values) {
       t.cancel();
     }

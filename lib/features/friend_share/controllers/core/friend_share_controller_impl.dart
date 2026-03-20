@@ -36,6 +36,8 @@ class FriendShareController extends GetxController {
 
   // Incoming request dialogs.
   final Set<String> _handledRequestIds = {};
+  final Set<String> _requestActionsInFlight = {};
+  StreamSubscription<List<TransferRequest>>? _incomingRequestsSub;
   String? _activeDialogRequestId;
   final Map<String, DateTime> _autoAcceptSenders = {};
   static const int _autoAcceptWindowSeconds = 120;
@@ -71,6 +73,7 @@ class FriendShareController extends GetxController {
 
   @override
   void onClose() {
+    _incomingRequestsSub?.cancel();
     if (_progressListener != null) {
       _webRTCManager.removeProgressListener(_progressListener!);
     }

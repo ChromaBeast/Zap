@@ -13,8 +13,15 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     final previousPeerState = _peerConnection?.connectionState?.toString();
     final previousIceState = _peerConnection?.iceConnectionState?.toString();
     final previousDataState = _dataChannel?.state?.toString();
+    final previousDataChannel = _dataChannel;
+    final previousPeerConnection = _peerConnection;
 
-    _peerConnection?.close();
+    if (previousDataChannel != null &&
+        previousDataChannel.state !=
+            RTCDataChannelState.RTCDataChannelClosed) {
+      unawaited(previousDataChannel.close());
+    }
+    previousPeerConnection?.close();
     _peerConnection = null;
     _dataChannel = null;
     if (!preserveSignalingContext) {
@@ -22,6 +29,7 @@ extension WebRTCConnectionCleanup on WebRTCManager {
       _remoteDeviceId = null;
       _remoteUserId = null;
       _remoteDisplayName = null;
+      _lastReceivedOfferSdp = null;
     }
     _incomingTransferId = null;
     _bufferedIncomingRequest = null;

@@ -24,7 +24,9 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
 
   void _initIncomingRequestListener() {
     if (Get.isRegistered<FriendShareController>()) return;
-    ever(_requestService.incomingRequests, (List<TransferRequest> requests) {
+    _incomingRequestsWorker?.dispose();
+    _incomingRequestsWorker =
+        ever(_requestService.incomingRequests, (List<TransferRequest> requests) {
       final activeId = _activeDialogRequestId;
       if (activeId != null) {
         final stillPending =
@@ -40,6 +42,7 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
         final id = req.id;
         if (!req.isPending) continue;
         if (_shownRequestIds.contains(id)) continue;
+        if (_requestActionsInFlight.contains(id)) continue;
         if (_showRequestDialog(req)) break;
       }
     });
@@ -51,6 +54,7 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
     if (Get.isDialogOpen ?? false) return false;
     _shownRequestIds.add(request.id);
     _activeDialogRequestId = request.id;
+    Get.closeAllSnackbars();
 
     final files = request.files;
     final fileCount = files.isNotEmpty ? files.length : 1;
@@ -73,16 +77,23 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
             ? fileCount - previewNames.length
             : null,
         onReject: () {
+          if (!_requestActionsInFlight.add(request.id)) return;
+          Get.closeAllSnackbars();
           _activeDialogRequestId = null;
           _telemetry.event(request.id, 'incoming_request_rejected');
-          _requestService.rejectRequest(request.id);
-          promptIncomingRequestDialog();
+          _requestService.rejectRequest(request.id).whenComplete(() {
+            _requestActionsInFlight.remove(request.id);
+            promptIncomingRequestDialog();
+          });
         },
         onAccept: () {
+          Get.closeAllSnackbars();
           _activeDialogRequestId = null;
           _telemetry.event(request.id, 'incoming_request_accepted');
-          _acceptRequest(request);
-          promptIncomingRequestDialog();
+          _acceptRequest(request).whenComplete(() {
+            _requestActionsInFlight.remove(request.id);
+            promptIncomingRequestDialog();
+          });
         },
       ),
       barrierDismissible: false,
@@ -91,10 +102,15 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
   }
 
   Future<void> _acceptRequest(TransferRequest request) async {
+    if (!_requestActionsInFlight.add(request.id)) {
+      return;
+    }
+
     final deviceId = _deviceService.currentDeviceId;
     if (deviceId == null) {
       AppToast.error('Device not ready',
           detail: 'Please try again in a moment.');
+      _requestActionsInFlight.remove(request.id);
       return;
     }
 
@@ -117,14 +133,17 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
           e.code == 'permission-denied') {
         AppToast.info('Request already handled',
             detail: 'Another device accepted or rejected it.');
+        _requestActionsInFlight.remove(request.id);
         return;
       }
       AppToast.error('Accept failed', detail: e.message ?? e.code);
       Get.log('acceptRequest failed: ${e.code} ${e.message}');
+      _requestActionsInFlight.remove(request.id);
       return;
     } catch (e) {
       AppToast.error('Accept failed', detail: e.toString());
       Get.log('acceptRequest failed: $e');
+      _requestActionsInFlight.remove(request.id);
       return;
     }
 
@@ -169,5 +188,6 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
       }
     }
     AppToast.info('Waiting for connection...', detail: 'Transfer accepted');
+    _requestActionsInFlight.remove(request.id);
   }
 }
