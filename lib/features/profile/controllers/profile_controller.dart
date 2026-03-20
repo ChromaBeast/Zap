@@ -118,6 +118,24 @@ class ProfileController extends GetxController {
       AppToast.error('Could not send logs', detail: e.toString());
     }
   }
+
+  Future<void> clearLogs() async {
+    if (kIsWeb) {
+      AppToast.info('Log clearing is not available on web');
+      return;
+    }
+    if (!Get.isRegistered<TransferLogFileService>()) {
+      AppToast.error('Log service unavailable');
+      return;
+    }
+
+    try {
+      await Get.find<TransferLogFileService>().clearLogs();
+      AppToast.success('Logs cleared');
+    } catch (e) {
+      AppToast.error('Could not clear logs', detail: e.toString());
+    }
+  }
 }
 
 

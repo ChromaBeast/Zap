@@ -56,20 +56,24 @@ abstract class NotificationPayload {
 class TransferRequestNotificationPayload extends NotificationPayload {
   static const String typeValue = 'transfer_request';
 
+  final String? requestId;
   final String? senderId;
   final String senderName;
   final String filename;
   final String? recipientUid;
 
   const TransferRequestNotificationPayload({
+    this.requestId,
     this.senderId,
     required this.senderName,
     required this.filename,
     this.recipientUid,
   }) : super(typeValue);
 
-  factory TransferRequestNotificationPayload.fromMap(Map<String, dynamic> data) {
+  factory TransferRequestNotificationPayload.fromMap(
+      Map<String, dynamic> data) {
     return TransferRequestNotificationPayload(
+      requestId: data['requestId'] as String?,
       senderId: data['senderId'] as String?,
       senderName: data['senderName'] as String? ?? 'Someone',
       filename: data['filename'] as String? ?? 'a file',
@@ -81,6 +85,7 @@ class TransferRequestNotificationPayload extends NotificationPayload {
   Map<String, dynamic> toJson() {
     return {
       'type': type,
+      if (requestId != null) 'requestId': requestId,
       if (senderId != null) 'senderId': senderId,
       'senderName': senderName,
       'filename': filename,
@@ -92,7 +97,8 @@ class TransferRequestNotificationPayload extends NotificationPayload {
 class UnknownNotificationPayload extends NotificationPayload {
   final Map<String, dynamic> raw;
 
-  UnknownNotificationPayload(this.raw) : super(raw['type'] as String? ?? 'unknown');
+  UnknownNotificationPayload(this.raw)
+      : super(raw['type'] as String? ?? 'unknown');
 
   @override
   Map<String, dynamic> toJson() => Map<String, dynamic>.from(raw);

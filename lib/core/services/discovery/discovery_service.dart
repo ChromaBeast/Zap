@@ -57,22 +57,19 @@ class DiscoveryService extends GetxService {
   Timer? _expiryTimer;
   StreamSubscription? _nearbySubscription;
   DatabaseReference? _myRef;
+  bool _shouldWatchNearby = false;
 
   @override
   void onInit() {
     super.onInit();
     _authSub = _auth.userChanges.listen((user) {
-      if (user != null) {
+      if (user != null && _shouldWatchNearby) {
         _startWatchingNearbyInternal();
       } else {
         stopWatchingNearby();
         nearbyPeers.clear();
       }
     });
-
-    if (_auth.currentUser != null) {
-      _startWatchingNearbyInternal();
-    }
   }
 
   // ── Recipient API ─────────────────────────────────────────────
@@ -144,6 +141,7 @@ class DiscoveryService extends GetxService {
   // ── Sender API ────────────────────────────────────────────────
 
   void startWatchingNearby() {
+    _shouldWatchNearby = true;
     _startWatchingNearbyInternal();
   }
 
@@ -178,6 +176,7 @@ class DiscoveryService extends GetxService {
   }
 
   void stopWatchingNearby() {
+    _shouldWatchNearby = false;
     _nearbySubscription?.cancel();
     _nearbySubscription = null;
   }

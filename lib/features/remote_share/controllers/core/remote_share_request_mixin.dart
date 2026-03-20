@@ -27,7 +27,8 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
     ever(_requestService.incomingRequests, (List<TransferRequest> requests) {
       final activeId = _activeDialogRequestId;
       if (activeId != null) {
-        final stillPending = requests.any((r) => r.id == activeId && r.isPending);
+        final stillPending =
+            requests.any((r) => r.id == activeId && r.isPending);
         if (!stillPending) {
           _activeDialogRequestId = null;
           Get.closeAllSnackbars();
@@ -140,6 +141,13 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
           progress: 0.0,
           isDownload: true,
         ));
+        if (Get.isRegistered<NotificationService>()) {
+          Get.find<NotificationService>().showTransferStartedNotification(
+            transferId: transferId,
+            fileName: file.fileName,
+            isDownload: true,
+          );
+        }
       }
     } else {
       final transferId = request.senderTransferId ??
@@ -152,6 +160,13 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
         progress: 0.0,
         isDownload: true,
       ));
+      if (Get.isRegistered<NotificationService>()) {
+        Get.find<NotificationService>().showTransferStartedNotification(
+          transferId: transferId,
+          fileName: request.fileName ?? '',
+          isDownload: true,
+        );
+      }
     }
     AppToast.info('Waiting for connection...', detail: 'Transfer accepted');
   }

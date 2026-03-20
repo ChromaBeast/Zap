@@ -28,6 +28,10 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
 class NotificationService extends GetxService {
+  static const String acceptTransferActionId = 'accept_transfer_request';
+  static const String declineTransferActionId = 'decline_transfer_request';
+  static const String transferRequestCategoryId = 'transfer_request_actions';
+
   final FirebaseMessaging _fcm = FirebaseMessaging.instance;
   final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();

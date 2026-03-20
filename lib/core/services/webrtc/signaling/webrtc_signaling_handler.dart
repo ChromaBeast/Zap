@@ -134,14 +134,18 @@ extension WebRTCSignalingHandler on WebRTCManager {
       Get.log('WebRTC: Candidate added successfully');
       _logTransferState('candidate_added', data: {
         'candidateType': candidateType,
+        'candidateProtocol': _candidateProtocol(candidate),
         'candidateAddress': candidateAddress,
+        'candidateRelatedAddress': _candidateRelatedAddress(candidate),
       });
     } catch (e) {
       Get.log('WebRTC: Error checking desc or adding candidate: $e');
       _queuedCandidates.add(candidate);
       _logTransferState('candidate_add_failed', data: {
         'candidateType': candidateType,
+        'candidateProtocol': _candidateProtocol(candidate),
         'candidateAddress': candidateAddress,
+        'candidateRelatedAddress': _candidateRelatedAddress(candidate),
         'error': e.toString(),
         'queuedCount': _queuedCandidates.length,
       });
@@ -159,13 +163,17 @@ extension WebRTCSignalingHandler on WebRTCManager {
           await _peerConnection!.addCandidate(candidate);
           _logTransferState('candidate_flushed', data: {
             'candidateType': _candidateType(candidate),
+            'candidateProtocol': _candidateProtocol(candidate),
             'candidateAddress': _candidateAddress(candidate),
+            'candidateRelatedAddress': _candidateRelatedAddress(candidate),
           });
         } catch (e) {
           Get.log('WebRTC: Error flushing candidate: $e');
           _logTransferState('candidate_flush_failed', data: {
             'candidateType': _candidateType(candidate),
+            'candidateProtocol': _candidateProtocol(candidate),
             'candidateAddress': _candidateAddress(candidate),
+            'candidateRelatedAddress': _candidateRelatedAddress(candidate),
             'error': e.toString(),
           });
         }

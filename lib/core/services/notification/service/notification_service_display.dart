@@ -13,6 +13,9 @@ extension NotificationServiceDisplay on NotificationService {
   }
 
   String _transferRequestKey(TransferRequestNotificationPayload payload) {
+    if (payload.requestId != null && payload.requestId!.trim().isNotEmpty) {
+      return 'transfer_request:${payload.requestId!.trim()}';
+    }
     final senderId =
         _normalizeNotificationSegment(payload.senderId ?? 'unknown');
     final fileName = _normalizeNotificationSegment(payload.filename);
@@ -77,8 +80,7 @@ extension NotificationServiceDisplay on NotificationService {
       _pendingTransferRequestKeys.add(notificationKey);
     }
 
-    const AndroidNotificationDetails androidPlatformChannelSpecifics =
-        AndroidNotificationDetails(
+    final androidPlatformChannelSpecifics = AndroidNotificationDetails(
       'unishare_transfers',
       'File Transfers',
       channelDescription: 'Notifications for incoming file transfers',
@@ -86,10 +88,32 @@ extension NotificationServiceDisplay on NotificationService {
       priority: Priority.high,
       onlyAlertOnce: true,
       showWhen: true,
+      actions: payload is TransferRequestNotificationPayload
+          ? <AndroidNotificationAction>[
+              const AndroidNotificationAction(
+                NotificationService.acceptTransferActionId,
+                'Accept',
+                showsUserInterface: true,
+                cancelNotification: true,
+              ),
+              const AndroidNotificationAction(
+                NotificationService.declineTransferActionId,
+                'Decline',
+                showsUserInterface: true,
+                cancelNotification: true,
+              ),
+            ]
+          : null,
     );
 
-    const NotificationDetails platformChannelSpecifics =
-        NotificationDetails(android: androidPlatformChannelSpecifics);
+    final platformChannelSpecifics = NotificationDetails(
+      android: androidPlatformChannelSpecifics,
+      iOS: payload is TransferRequestNotificationPayload
+          ? const DarwinNotificationDetails(
+              categoryIdentifier: NotificationService.transferRequestCategoryId,
+            )
+          : null,
+    );
 
     await _localNotifications.show(
       id: notificationId,
@@ -224,6 +248,98 @@ extension NotificationServiceDisplay on NotificationService {
     await _cancelNotificationKey(
       _transferNotificationKey(transferId: transferId),
     );
+  }
+
+  Future<void> _handleNotificationResponse(NotificationResponse details) async {
+    if (details.payload == null) return;
+
+    try {
+      final payload = NotificationPayload.tryParse(details.payload!);
+      if (payload == null) return;
+
+      final actionId = details.actionId;
+      if (actionId == NotificationService.acceptTransferActionId ||
+          actionId == NotificationService.declineTransferActionId) {
+        await _handleTransferRequestAction(
+          payload,
+          accept: actionId == NotificationService.acceptTransferActionId,
+        );
+        return;
+      }
+
+      _handleMessageData(payload);
+    } catch (e) {
+      Get.log('NotificationService: Failed to parse payload: $e');
+    }
+  }
+
+  Future<TransferRequest?> _resolvePendingRequest(
+      TransferRequestNotificationPayload payload) async {
+    _ensureIncomingControllersRegistered();
+    if (Get.isRegistered<TransferRequestService>()) {
+      await Get.find<TransferRequestService>().refreshPendingRequests();
+    }
+
+    final requests = Get.find<TransferRequestService>().incomingRequests;
+    if (payload.requestId != null && payload.requestId!.trim().isNotEmpty) {
+      for (final request in requests) {
+        if (request.id == payload.requestId && request.isPending) {
+          return request;
+        }
+      }
+    }
+
+    for (final request in requests) {
+      if (!request.isPending) continue;
+      final senderMatches =
+          payload.senderId == null || request.senderId == payload.senderId;
+      final fileName = request.files.isNotEmpty
+          ? request.files.first.fileName
+          : request.fileName;
+      final fileMatches = fileName == payload.filename;
+      if (senderMatches && fileMatches) {
+        return request;
+      }
+    }
+
+    return null;
+  }
+
+  Future<void> _handleTransferRequestAction(
+    NotificationPayload payload, {
+    required bool accept,
+  }) async {
+    if (payload is! TransferRequestNotificationPayload) {
+      _handleMessageData(payload);
+      return;
+    }
+
+    await _cancelNotificationKey(_transferRequestKey(payload));
+
+    final request = await _resolvePendingRequest(payload);
+    if (request == null) {
+      AppToast.info('Request already handled');
+      return;
+    }
+
+    if (!Get.isRegistered<FriendShareController>()) {
+      _ensureIncomingControllersRegistered();
+    }
+
+    try {
+      await Get.find<FriendShareController>().handleIncomingRequestAction(
+        request,
+        accept: accept,
+      );
+      if (!accept) {
+        AppToast.info('Transfer declined');
+      }
+    } catch (e) {
+      AppToast.error(
+        accept ? 'Failed to accept transfer' : 'Failed to decline transfer',
+        detail: e.toString(),
+      );
+    }
   }
 
   /// [coldStart] â€” true when called from [getInitialMessage] (app was terminated).

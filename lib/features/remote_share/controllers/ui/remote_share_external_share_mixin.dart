@@ -3,9 +3,20 @@ part of '../remote_share_controller.dart';
 mixin _RemoteShareExternalShareMixin on _RemoteShareStateMixin {
   void onFilesShared(List<dynamic> files) {
     if (files.isEmpty) return;
-    final count = files.length;
+    final uniqueFiles = <dynamic>[];
+    final seenPaths = <String>{};
+    for (final file in files) {
+      final path = (file.path as String?)?.trim();
+      if (path == null || path.isEmpty || !seenPaths.add(path)) {
+        continue;
+      }
+      uniqueFiles.add(file);
+    }
+    if (uniqueFiles.isEmpty) return;
+
+    final count = uniqueFiles.length;
     final firstName =
-        (files.first.path as String).split(Platform.pathSeparator).last;
+        (uniqueFiles.first.path as String).split(Platform.pathSeparator).last;
     final title = count > 1 ? '$count files' : firstName;
     Get.dialog(
       AppConfirmDialog(
@@ -61,7 +72,7 @@ mixin _RemoteShareExternalShareMixin on _RemoteShareStateMixin {
                       title: Text(device.name),
                       onTap: () async {
                         Get.back();
-                        for (final file in files) {
+                        for (final file in uniqueFiles) {
                           final path = file.path as String;
                           final name = path.split(Platform.pathSeparator).last;
                           final size = await File(path).length();

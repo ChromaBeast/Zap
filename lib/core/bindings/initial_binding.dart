@@ -18,8 +18,7 @@ class InitialBinding extends Bindings {
     }
 
     if (!Get.isRegistered<DiscoveryService>()) {
-      final discovery = Get.put(DiscoveryService(), permanent: true);
-      discovery.startWatchingNearby();
+      Get.put(DiscoveryService(), permanent: true);
     }
 
     // Controllers

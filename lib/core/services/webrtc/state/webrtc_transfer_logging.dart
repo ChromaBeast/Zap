@@ -66,6 +66,19 @@ extension WebRTCTransferLogging on WebRTCManager {
     return match?.group(1) ?? 'unknown';
   }
 
+  String _candidateProtocol(RTCIceCandidate candidate) {
+    final value = candidate.candidate ?? '';
+    final match =
+        RegExp(r'candidate:\S+ \d+ ([a-zA-Z0-9]+) \d+').firstMatch(value);
+    return match?.group(1)?.toLowerCase() ?? 'unknown';
+  }
+
+  String? _candidateRelatedAddress(RTCIceCandidate candidate) {
+    final value = candidate.candidate ?? '';
+    final match = RegExp(r'raddr (\S+)').firstMatch(value);
+    return match?.group(1);
+  }
+
   String buildDebugReport({String? transferId}) {
     final filtered = transferId == null
         ? _debugEvents

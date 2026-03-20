@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/friends/friends_service.dart';
+import 'package:unishare_app/core/utils/platform_file_dedupe.dart';
 import 'package:unishare_app/core/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/features/friends/models/friend_model.dart';
@@ -22,8 +23,6 @@ class FriendsController extends GetxController {
 
   final emailController = TextEditingController();
   final isProcessing = false.obs;
-
-
 
   Future<void> activate() async {
     await _friendsService.loadCachedFriends();
@@ -95,7 +94,8 @@ class FriendsController extends GetxController {
     final confirmed = await Get.dialog<bool>(
       AppConfirmDialog(
         titleText: 'Remove Friend',
-        contentText: 'Are you sure you want to remove ${friend.friendDisplayName}?',
+        contentText:
+            'Are you sure you want to remove ${friend.friendDisplayName}?',
         secondaryLabel: 'Cancel',
         onSecondary: () => Get.back(result: false),
         primaryLabel: 'Remove',
@@ -133,13 +133,15 @@ class FriendsController extends GetxController {
       withReadStream: kIsWeb, // Required on web — bytes/path are null otherwise
     );
     if (result == null || result.files.isEmpty) return;
+    final files = uniquePlatformFiles(result.files);
+    if (files.isEmpty) return;
 
     final friendShare = Get.find<FriendShareController>();
     final label = friend.friendDisplayName.isNotEmpty
         ? friend.friendDisplayName
         : friend.friendEmail;
     unawaited(friendShare.queueSendBatch(
-      result.files,
+      files,
       friend.friendUserId,
       friendName: label,
     ));
@@ -151,5 +153,3 @@ class FriendsController extends GetxController {
     super.onClose();
   }
 }
-
-

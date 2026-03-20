@@ -96,6 +96,22 @@ class FriendShareController extends GetxController {
     return _activeDialogRequestId != null;
   }
 
+  Future<bool> handleIncomingRequestAction(
+    TransferRequest request, {
+    required bool accept,
+  }) async {
+    _handledRequestIds.add(request.id);
+    _activeDialogRequestId = null;
+
+    if (accept) {
+      await _acceptRequest(request);
+    } else {
+      await _requestService.rejectRequest(request.id);
+    }
+
+    return true;
+  }
+
   bool _tryAcquireTransferSlot(String context) {
     if (_webRTCManager.tryAcquireTransferSlot(context)) {
       return true;
