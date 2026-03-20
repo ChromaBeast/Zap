@@ -47,9 +47,12 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     _remoteUserId = targetUserId ?? auth.currentUser?.uid;
     _isInitiator = true;
     final turnUrls = _extractTurnUrls(configOverride: _config);
+    final turnServerGroup = _describeTurnServerGroup(turnUrls);
     turnDiagnostics.value = [
       'session=$transferSessionId',
       'policy=${forceRelay ? 'relay' : 'all'}',
+      'turnGroup=$turnServerGroup',
+      'turnUrlCount=${turnUrls.length}',
       if (turnUrls.isNotEmpty) 'servers=${turnUrls.join(',')}',
     ].join(' | ');
     _logTransferState('connect_requested',
@@ -60,6 +63,8 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
           'displayName': displayName,
           'forceRelay': forceRelay,
           'allowPrivateHostCandidates': allowPrivateHostCandidates,
+          'turnServerGroup': turnServerGroup,
+          'turnUrlCount': turnUrls.length,
           'turnUrls': turnUrls,
         });
     final config = Map<String, dynamic>.from(_config);
@@ -72,6 +77,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
         transferId: transferSessionId,
         data: {
           'iceTransportPolicy': config['iceTransportPolicy'],
+          'turnServerGroup': turnServerGroup,
           'turnUrls': turnUrls,
         });
     _bindPeerConnectionHandlers();
@@ -198,5 +204,20 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     }
 
     return urls;
+  }
+
+  String _describeTurnServerGroup(List<String> turnUrls) {
+    if (turnUrls.isEmpty) return 'none';
+
+    final normalizedUrls = turnUrls.map((url) => url.toLowerCase()).toList();
+    final usesPrimaryCoturn = normalizedUrls
+        .any((url) => url.contains('turn.sheershjaiswal.in'));
+    final usesOpenRelay =
+        normalizedUrls.any((url) => url.contains('openrelay.metered.ca'));
+
+    if (usesPrimaryCoturn && usesOpenRelay) return 'mixed_primary_and_openrelay';
+    if (usesPrimaryCoturn) return 'primary_coturn_only';
+    if (usesOpenRelay) return 'openrelay_only';
+    return 'custom_turn';
   }
 }

@@ -5,8 +5,11 @@ mixin _RemoteSharePickerMixin
         _RemoteShareStateMixin,
         _RemoteShareFriendSendMixin,
         _RemoteShareDeviceSendMixin {
-  Future<void> pickFiles(
-      {FileType type = FileType.any, List<String>? allowedExtensions}) async {
+  Future<void> pickFiles({
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    bool replaceSelection = false,
+  }) async {
     try {
       final result = await FilePicker.platform.pickFiles(
         type: type,
@@ -14,13 +17,23 @@ mixin _RemoteSharePickerMixin
         withReadStream: kIsWeb,
         allowMultiple: true,
       );
-      if (result != null) selectedFiles.addAll(result.files);
+      if (result != null) {
+        if (replaceSelection) {
+          selectedFiles.clear();
+        }
+        final uniqueFiles = uniquePlatformFiles(
+          result.files,
+          existing: replaceSelection ? const [] : selectedFiles,
+        );
+        selectedFiles.addAll(uniqueFiles);
+      }
     } catch (e) {
       AppToast.error('Failed to pick files', detail: e.toString());
     }
   }
 
   void removeSelectedFile(PlatformFile file) => selectedFiles.remove(file);
+  void clearSelectedFiles() => selectedFiles.clear();
 
   @override
   Future<void> sendSelectedFilesToDevice(DeviceModel device) async {

@@ -15,22 +15,9 @@ mixin _WebRTCManagerConnectionState {
       {'urls': 'stun:stun2.l.google.com:19302'},
       {'urls': 'stun:stun.cloudflare.com:3478'},
       {
-        'urls': [
-          'turn:turn.sheershjaiswal.in:3478?transport=udp',
-          'turn:turn.sheershjaiswal.in:3478?transport=tcp',
-          'turns:turn.sheershjaiswal.in:5349?transport=tcp',
-        ],
+        'urls': ['turn:turn.sheershjaiswal.in:3478?transport=udp'],
         'username': 'sheersh',
         'credential': 'sheersh123',
-      },
-      {
-        'urls': [
-          'turn:openrelay.metered.ca:80',
-          'turn:openrelay.metered.ca:443',
-          'turn:openrelay.metered.ca:443?transport=tcp',
-        ],
-        'username': 'openrelayproject',
-        'credential': 'openrelayproject',
       },
     ],
     'iceTransportPolicy': 'all',

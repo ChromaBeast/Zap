@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:unishare_app/core/widgets/feedback/app_loading.dart';
 import 'package:unishare_app/core/widgets/surfaces/section_header.dart';
 import 'package:unishare_app/core/widgets/surfaces/app_card.dart';
+import 'package:unishare_app/core/utils/platform_file_dedupe.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/services/discovery/discovery_service.dart';
 import 'package:unishare_app/core/models/device_model.dart';
@@ -58,59 +59,59 @@ class DevicePickerSection extends StatelessWidget {
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
           ],
-            // ── My Devices section ──────────────────────────────────
+          // ── My Devices section ──────────────────────────────────
+          const SliverToBoxAdapter(
+            child: SectionHeader(
+                title: 'My Devices', icon: Icons.devices_other_rounded),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 12)),
+
+          if (deviceService.isLoading && deviceService.myDevices.isEmpty)
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 20),
+                child: AppLoading(message: 'Syncing your devices...'),
+              ),
+            )
+          else if (deviceService.myDevices.isEmpty)
+            const SliverToBoxAdapter(child: EmptyDevicesCard())
+          else
+            SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (ctx, i) {
+                  if (i.isOdd) return const SizedBox(height: 12);
+                  final device = deviceService.myDevices[i ~/ 2];
+                  return RemoteDeviceItem(
+                    device: device,
+                    onSend: () => _pickAndSend(device, localCtrl),
+                  );
+                },
+                childCount: math.max(0, deviceService.myDevices.length * 2 - 1),
+              ),
+            ),
+
+          // ── Nearby section (only when peers exist) ──────────────
+          if (discovery.nearbyPeers.isNotEmpty) ...[
+            const SliverToBoxAdapter(child: SizedBox(height: 24)),
             const SliverToBoxAdapter(
               child: SectionHeader(
-                  title: 'My Devices', icon: Icons.devices_other_rounded),
+                  title: 'Nearby', icon: Icons.wifi_tethering_rounded),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
-            
-            if (deviceService.isLoading && deviceService.myDevices.isEmpty)
-              const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 20),
-                  child: AppLoading(message: 'Syncing your devices...'),
-                ),
-              )
-            else if (deviceService.myDevices.isEmpty)
-              const SliverToBoxAdapter(child: EmptyDevicesCard())
-            else
-              SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (ctx, i) {
-                    if (i.isOdd) return const SizedBox(height: 12);
-                    final device = deviceService.myDevices[i ~/ 2];
-                    return RemoteDeviceItem(
-                      device: device,
-                      onSend: () => _pickAndSend(device, localCtrl),
-                    );
-                  },
-                  childCount: math.max(0, deviceService.myDevices.length * 2 - 1),
-                ),
+            SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (ctx, i) {
+                  if (i.isOdd) return const SizedBox(height: 12);
+                  final peer = discovery.nearbyPeers[i ~/ 2];
+                  return NearbyPeerItem(
+                    peer: peer,
+                    onSend: () => _pickAndSendPeer(peer, localCtrl),
+                  );
+                },
+                childCount: math.max(0, discovery.nearbyPeers.length * 2 - 1),
               ),
-
-            // ── Nearby section (only when peers exist) ──────────────
-            if (discovery.nearbyPeers.isNotEmpty) ...[
-              const SliverToBoxAdapter(child: SizedBox(height: 24)),
-              const SliverToBoxAdapter(
-                child: SectionHeader(
-                    title: 'Nearby', icon: Icons.wifi_tethering_rounded),
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 12)),
-              SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (ctx, i) {
-                    if (i.isOdd) return const SizedBox(height: 12);
-                    final peer = discovery.nearbyPeers[i ~/ 2];
-                    return NearbyPeerItem(
-                      peer: peer,
-                      onSend: () => _pickAndSendPeer(peer, localCtrl),
-                    );
-                  },
-                  childCount: math.max(0, discovery.nearbyPeers.length * 2 - 1),
-                ),
-              ),
-            ],
+            ),
+          ],
         ],
       );
     });
@@ -120,7 +121,7 @@ class DevicePickerSection extends StatelessWidget {
       DeviceModel device, LocalShareController ctrl) async {
     final result = await FilePicker.platform.pickFiles(allowMultiple: true);
     if (result == null) return;
-    for (final f in result.files) {
+    for (final f in uniquePlatformFiles(result.files)) {
       await ctrl.sendToDevice(f, device);
     }
   }
@@ -137,7 +138,7 @@ class DevicePickerSection extends StatelessWidget {
       isOnline: true,
       lastSeen: DateTime.now(),
     );
-    for (final f in result.files) {
+    for (final f in uniquePlatformFiles(result.files)) {
       await ctrl.sendToDevice(f, stub);
     }
   }
@@ -275,7 +276,8 @@ class _QuickShareCard extends StatelessWidget {
                 onPressed: onSend,
                 style: TextButton.styleFrom(
                   foregroundColor: AppTheme.primaryColor,
-                  backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.09),
+                  backgroundColor:
+                      AppTheme.primaryColor.withValues(alpha: 0.09),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
                   shape: RoundedRectangleBorder(
@@ -296,5 +298,3 @@ class _QuickShareCard extends StatelessWidget {
     );
   }
 }
-
-

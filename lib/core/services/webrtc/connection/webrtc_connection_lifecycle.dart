@@ -128,6 +128,9 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
 
     _logTransferState('local_candidate_generated', data: {
       'candidateType': _candidateType(candidate),
+      'candidateProtocol': _candidateProtocol(candidate),
+      'candidateAddress': _candidateAddress(candidate),
+      'candidateRelatedAddress': _candidateRelatedAddress(candidate),
     });
     if (_myDeviceId != null &&
         _remoteDeviceId != null &&

@@ -49,4 +49,18 @@ class TransferLogFileService extends GetxService {
       Get.log('TransferLogFileService: write failed: $error');
     });
   }
+
+  Future<void> clearLogs() async {
+    if (kIsWeb) return;
+
+    _pendingWrite = _pendingWrite.then((_) async {
+      final file = await getLogFile();
+      if (file == null) return;
+      await file.writeAsString('', mode: FileMode.write, flush: true);
+    }).catchError((Object error, StackTrace stackTrace) {
+      Get.log('TransferLogFileService: clear failed: $error');
+    });
+
+    await _pendingWrite;
+  }
 }

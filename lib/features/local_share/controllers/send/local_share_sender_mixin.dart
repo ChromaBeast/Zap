@@ -65,6 +65,13 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
       }
 
       _update(transferId, status: 'Waiting for acceptance...');
+      if (Get.isRegistered<NotificationService>()) {
+        await Get.find<NotificationService>().showTransferStartedNotification(
+          transferId: transferId,
+          fileName: file.name,
+          isDownload: false,
+        );
+      }
 
       await _webRTCManager.sendData(
         transferId: transferId,
@@ -78,16 +85,32 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           }
         },
       );
+      _update(transferId, status: 'Completed', progress: 1.0);
+      if (Get.isRegistered<NotificationService>()) {
+        await Get.find<NotificationService>().completeTransferNotification(
+          transferId: transferId,
+          fileName: file.name,
+          isDownload: false,
+        );
+      }
     } on TimeoutException {
       _update(transferId,
           status: 'Failed (connect)',
           detail: 'Connection timed out. Please retry.');
+      if (Get.isRegistered<NotificationService>()) {
+        await Get.find<NotificationService>()
+            .cancelTransferNotification(transferId);
+      }
       _scheduleCleanup(transferId);
       AppToast.error('Connection timed out',
           detail: 'Check your network and try again.');
     } catch (e) {
       _update(transferId,
           status: 'Failed (connect)', detail: e.toString().split('\n').first);
+      if (Get.isRegistered<NotificationService>()) {
+        await Get.find<NotificationService>()
+            .cancelTransferNotification(transferId);
+      }
       Get.log('LocalShare: sendToDevice failed: $e');
     }
   }

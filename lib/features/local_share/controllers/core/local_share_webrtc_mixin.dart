@@ -13,6 +13,17 @@ mixin _LocalShareWebRTCMixin
   void _bindWebRTCCallbacks() {
     _progressListener = (transferId, progress) {
       _update(transferId, progress: progress);
+      final transfer = _transfers[transferId];
+      if (transfer != null && Get.isRegistered<NotificationService>()) {
+        Get.find<NotificationService>().updateTransferProgressNotification(
+          transferId: transferId,
+          fileName: transfer.fileName,
+          isDownload: transfer.isDownload,
+          progress: progress,
+          status:
+              transfer.isDownload ? 'Receiving transfer' : 'Sending transfer',
+        );
+      }
       if (progress >= 1.0) _scheduleCleanup(transferId);
     };
     _webRTCManager.addProgressListener(_progressListener!);
@@ -20,7 +31,15 @@ mixin _LocalShareWebRTCMixin
     _fileReceivedListener = (path) {
       final activeId = _activeTransferId();
       if (activeId != null) {
+        final transfer = _transfers[activeId];
         _update(activeId, status: 'Completed', progress: 1.0);
+        if (transfer != null && Get.isRegistered<NotificationService>()) {
+          Get.find<NotificationService>().completeTransferNotification(
+            transferId: activeId,
+            fileName: transfer.fileName,
+            isDownload: true,
+          );
+        }
         _scheduleCleanup(activeId);
       }
     };

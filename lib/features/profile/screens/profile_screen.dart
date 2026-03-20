@@ -148,6 +148,30 @@ class ProfileScreen extends StatelessWidget {
                   subtitle: 'Share saved transfer log.txt',
                   onTap: ctrl.sendLogs,
                 ),
+                SettingsTile(
+                  icon: Icons.delete_sweep_outlined,
+                  title: 'Clear Logs',
+                  subtitle: 'Erase saved transfer log.txt',
+                  onTap: () async {
+                    final confirmed = await Get.dialog<bool>(
+                      AppConfirmDialog(
+                        titleText: 'Clear Logs',
+                        contentText:
+                            'This will erase the saved transfer log file. Continue?',
+                        secondaryLabel: 'Cancel',
+                        onSecondary: () => Get.back(result: false),
+                        primaryLabel: 'Clear',
+                        primaryFilled: false,
+                        primaryDestructive: true,
+                        onPrimary: () => Get.back(result: true),
+                      ),
+                    );
+
+                    if (confirmed == true) {
+                      await ctrl.clearLogs();
+                    }
+                  },
+                ),
                 const SizedBox(height: 40),
 
                 OutlinedButton(

@@ -46,3 +46,4 @@ app.*.map.json
 /.kiro/
 .sandbox/
 .vscode/settings.json
+/android/.kotlin

@@ -37,28 +37,40 @@ extension NotificationServiceInit on NotificationService {
       const AndroidInitializationSettings initializationSettingsAndroid =
           AndroidInitializationSettings('ic_unishare_notification');
 
-      const DarwinInitializationSettings initializationSettingsIOS =
-          DarwinInitializationSettings();
+      final initializationSettingsIOS = DarwinInitializationSettings(
+        notificationCategories: <DarwinNotificationCategory>[
+          DarwinNotificationCategory(
+            NotificationService.transferRequestCategoryId,
+            actions: <DarwinNotificationAction>[
+              DarwinNotificationAction.plain(
+                NotificationService.acceptTransferActionId,
+                'Accept',
+                options: <DarwinNotificationActionOption>{
+                  DarwinNotificationActionOption.foreground,
+                },
+              ),
+              DarwinNotificationAction.plain(
+                NotificationService.declineTransferActionId,
+                'Decline',
+                options: <DarwinNotificationActionOption>{
+                  DarwinNotificationActionOption.foreground,
+                  DarwinNotificationActionOption.destructive,
+                },
+              ),
+            ],
+          ),
+        ],
+      );
 
-      const InitializationSettings initializationSettings =
-          InitializationSettings(
+      final initializationSettings = InitializationSettings(
         android: initializationSettingsAndroid,
         iOS: initializationSettingsIOS,
       );
 
       await _localNotifications.initialize(
         settings: initializationSettings,
-        onDidReceiveNotificationResponse: (details) {
-          if (details.payload != null) {
-            try {
-              final payload = NotificationPayload.tryParse(details.payload!);
-              if (payload != null) {
-                _handleMessageData(payload);
-              }
-            } catch (e) {
-              Get.log('NotificationService: Failed to parse payload: $e');
-            }
-          }
+        onDidReceiveNotificationResponse: (details) async {
+          await _handleNotificationResponse(details);
         },
       );
     }

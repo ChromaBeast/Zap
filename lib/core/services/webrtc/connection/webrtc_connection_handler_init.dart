@@ -78,6 +78,18 @@ extension WebRTCConnectionHandlerInit on WebRTCManager {
           'candidateType':
               RegExp(r'typ ([a-zA-Z0-9]+)').firstMatch(data.candidate)?.group(1) ??
                   'unknown',
+          'candidateProtocol':
+              RegExp(r'candidate:\S+ \d+ ([a-zA-Z0-9]+) \d+')
+                      .firstMatch(data.candidate)
+                      ?.group(1)
+                      ?.toLowerCase() ??
+                  'unknown',
+          'candidateAddress':
+              RegExp(r'candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ \S+')
+                  .firstMatch(data.candidate)
+                  ?.group(1),
+          'candidateRelatedAddress':
+              RegExp(r'raddr (\S+)').firstMatch(data.candidate)?.group(1),
         });
         await _handleRemoteCandidate(candidate);
         return;

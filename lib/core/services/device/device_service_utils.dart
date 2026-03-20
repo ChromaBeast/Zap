@@ -15,10 +15,16 @@ extension DeviceServiceUtils on DeviceService {
   }
 
   Future<DeviceModel?> fetchDeviceForUser(String uid, String deviceId) async {
-    final snapshot = await _db.ref('users/$uid/devices/$deviceId').get();
-    final raw = snapshot.value;
-    if (raw is! Map) return null;
-    return DeviceModel.fromJson(deviceId, raw);
+    try {
+      final snapshot = await _db.ref('users/$uid/devices/$deviceId').get();
+      final raw = snapshot.value;
+      if (raw is! Map) return null;
+      return DeviceModel.fromJson(deviceId, raw);
+    } catch (e) {
+      Get.log(
+          'DeviceService: fetchDeviceForUser failed for users/$uid/devices/$deviceId: $e');
+      return null;
+    }
   }
 
   void _listenToDevices(String uid) {

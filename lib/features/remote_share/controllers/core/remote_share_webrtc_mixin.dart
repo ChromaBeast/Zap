@@ -14,7 +14,24 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
         progress: progress,
         status: progress >= 1.0 ? 'Completed' : 'Transferring...',
       );
+      if (Get.isRegistered<NotificationService>()) {
+        Get.find<NotificationService>().updateTransferProgressNotification(
+          transferId: id,
+          fileName: transfer.fileName,
+          isDownload: transfer.isDownload,
+          progress: progress,
+          status:
+              transfer.isDownload ? 'Receiving transfer' : 'Sending transfer',
+        );
+      }
       if (progress >= 1.0) {
+        if (Get.isRegistered<NotificationService>()) {
+          Get.find<NotificationService>().completeTransferNotification(
+            transferId: id,
+            fileName: transfer.fileName,
+            isDownload: transfer.isDownload,
+          );
+        }
         _scheduleTransferCleanup(id);
         if (_currentTransferId == id) _currentTransferId = null;
       }
@@ -48,7 +65,16 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
     _fileReceivedListener = (path) {
       final id = _currentTransferId ?? _firstActiveDownloadId();
       if (id != null) {
+        final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
+        final transfer = idx == -1 ? null : _activeRemoteTransfers[idx];
         _updateTransfer(id, status: 'Completed', progress: 1.0);
+        if (transfer != null && Get.isRegistered<NotificationService>()) {
+          Get.find<NotificationService>().completeTransferNotification(
+            transferId: id,
+            fileName: transfer.fileName,
+            isDownload: true,
+          );
+        }
         _scheduleTransferCleanup(id);
         if (_currentTransferId == id) _currentTransferId = null;
       }
@@ -118,6 +144,13 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
             progress: 0.0,
             isDownload: true,
           ));
+          if (Get.isRegistered<NotificationService>()) {
+            Get.find<NotificationService>().showTransferStartedNotification(
+              transferId: effectiveId,
+              fileName: fileName,
+              isDownload: true,
+            );
+          }
         },
       ),
       barrierDismissible: false,

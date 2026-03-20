@@ -74,7 +74,7 @@ class ActionButtonsSection extends StatelessWidget {
                 subtitle: 'Send to another device signed into your account.',
                 onTap: () async {
                   Get.back();
-                  await controller.pickFiles();
+                  await controller.pickFiles(replaceSelection: true);
                   if (controller.selectedFiles.isEmpty) return;
                   await controller.showDeviceSelectionDialog();
                 },
@@ -96,7 +96,7 @@ class ActionButtonsSection extends StatelessWidget {
                 subtitle: 'Send to one of your contacts with request approval.',
                 onTap: () async {
                   Get.back();
-                  await controller.pickFiles();
+                  await controller.pickFiles(replaceSelection: true);
                   if (controller.selectedFiles.isEmpty) return;
                   await controller.showFriendSelectionDialog();
                 },
@@ -328,8 +328,10 @@ class _ActionOptionTile extends StatelessWidget {
               Icon(
                 Icons.arrow_forward_ios_rounded,
                 size: 16,
-                color:
-                    Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withValues(alpha: 0.5),
               ),
             ],
           ),
