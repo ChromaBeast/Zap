@@ -1,6 +1,9 @@
 part of '../notification_service.dart';
 
 extension NotificationServiceDisplay on NotificationService {
+  static const Duration _transferRequestUiSuppressionWindow =
+      Duration(seconds: 10);
+
   int _notificationIdForKey(String key) {
     return _notificationIdsByKey.putIfAbsent(
       key,
@@ -314,6 +317,9 @@ extension NotificationServiceDisplay on NotificationService {
       return;
     }
 
+    if (payload.requestId != null && payload.requestId!.trim().isNotEmpty) {
+      _suppressedTransferRequestUi[payload.requestId!.trim()] = DateTime.now();
+    }
     await _cancelNotificationKey(_transferRequestKey(payload));
 
     final request = await _resolvePendingRequest(payload);
@@ -347,6 +353,19 @@ extension NotificationServiceDisplay on NotificationService {
   void _handleMessageData(NotificationPayload payload,
       {bool coldStart = false}) {
     if (payload is TransferRequestNotificationPayload) {
+      final requestId = payload.requestId?.trim();
+      if (requestId != null && requestId.isNotEmpty) {
+        final suppressedAt = _suppressedTransferRequestUi[requestId];
+        if (suppressedAt != null) {
+          final stillSuppressed = DateTime.now().difference(suppressedAt) <=
+              _transferRequestUiSuppressionWindow;
+          if (stillSuppressed) {
+            return;
+          }
+          _suppressedTransferRequestUi.remove(requestId);
+        }
+      }
+
       final senderName = payload.senderName;
       final filename = payload.filename;
 

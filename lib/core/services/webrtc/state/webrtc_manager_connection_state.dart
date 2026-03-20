@@ -41,6 +41,7 @@ mixin _WebRTCManagerConnectionState {
   int _autoAcceptRemaining = 0;
   String? _activeTransferSessionId;
   String? _activeTransferSlot;
+  String? _lastReceivedOfferSdp;
   String? _lastSelectedIcePairLogKey;
 
   RTCDataChannelState? get currentDataChannelState => _dataChannel?.state;

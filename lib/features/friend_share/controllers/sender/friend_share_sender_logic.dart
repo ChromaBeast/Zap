@@ -65,6 +65,7 @@ extension FriendShareSenderLogic on FriendShareController {
     }
     try {
       await _requestService.cancelRequest(requestId, recipientUid: friendUid);
+      await _requestService.deleteRequest(requestId, recipientUid: friendUid);
     } catch (e) {
       for (final id in transferIds) {
         _update(id, status: 'Cancel failed', detail: e.toString());

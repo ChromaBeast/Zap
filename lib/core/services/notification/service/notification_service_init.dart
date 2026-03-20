@@ -73,6 +73,15 @@ extension NotificationServiceInit on NotificationService {
           await _handleNotificationResponse(details);
         },
       );
+
+      final launchDetails =
+          await _localNotifications.getNotificationAppLaunchDetails();
+      final launchedFromLocalNotification =
+          launchDetails?.didNotificationLaunchApp ?? false;
+      final launchResponse = launchDetails?.notificationResponse;
+      if (launchedFromLocalNotification && launchResponse != null) {
+        await _handleNotificationResponse(launchResponse);
+      }
     }
 
     // 3. Listen to Foreground Messages (Skip on Desktop if plugin throws)

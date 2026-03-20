@@ -2,14 +2,20 @@ part of '../friend_share_controller.dart';
 
 extension FriendShareReceiverLogic on FriendShareController {
   Future<void> _acceptRequest(TransferRequest request) async {
+    if (!_requestActionsInFlight.add(request.id)) {
+      return;
+    }
+
     final deviceId = _deviceService.currentDeviceId;
     if (deviceId == null) {
       AppToast.error('Device not ready',
           detail: 'Please try again in a moment.');
+      _requestActionsInFlight.remove(request.id);
       return;
     }
     final requestId = request.id;
     if (!_tryAcquireTransferSlot('friend_receive:$requestId')) {
+      _requestActionsInFlight.remove(request.id);
       return;
     }
 
@@ -31,15 +37,18 @@ extension FriendShareReceiverLogic on FriendShareController {
           e.code == 'permission-denied') {
         AppToast.info('Request already handled',
             detail: 'Another device accepted or rejected it.');
+        _requestActionsInFlight.remove(request.id);
         return;
       }
       AppToast.error('Accept failed', detail: e.message ?? e.code);
       Get.log('FriendShare: acceptRequest failed: ${e.code} ${e.message}');
+      _requestActionsInFlight.remove(request.id);
       return;
     } catch (e) {
       _releaseTransferSlotIfIdle(reason: 'friend_receive_accept_failed');
       AppToast.error('Accept failed', detail: e.toString());
       Get.log('FriendShare: acceptRequest failed: $e');
+      _requestActionsInFlight.remove(request.id);
       return;
     }
 
@@ -161,5 +170,6 @@ extension FriendShareReceiverLogic on FriendShareController {
     }
 
     AppToast.info('Waiting for connection...', detail: 'Transfer accepted');
+    _requestActionsInFlight.remove(request.id);
   }
 }

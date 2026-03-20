@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart'
@@ -16,6 +17,7 @@ import 'package:unishare_app/features/remote_share/controllers/remote_share_cont
 import 'package:unishare_app/features/local_share/controllers/local_share_controller.dart';
 import 'package:unishare_app/core/services/transfer/requests/transfer_request_service.dart';
 import 'package:unishare_app/core/services/transfer/progress/transfer_progress_service.dart';
+import 'package:unishare_app/firebase_options.dart';
 
 part 'service/notification_service_init.dart';
 part 'service/notification_service_token.dart';
@@ -23,8 +25,77 @@ part 'service/notification_service_display.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  // Handle background message
-  Get.log('Handling a background message: ${message.messageId}');
+  if (kIsWeb) return;
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  final localNotifications = FlutterLocalNotificationsPlugin();
+  const initializationSettings = InitializationSettings(
+    android: AndroidInitializationSettings('ic_unishare_notification'),
+    iOS: DarwinInitializationSettings(),
+  );
+  await localNotifications.initialize(settings: initializationSettings);
+
+  final payload = NotificationPayload.tryParse(message.data);
+  final isTransferRequest = payload is TransferRequestNotificationPayload;
+  final title = message.notification?.title ??
+      (isTransferRequest ? payload.senderName : 'UniShare');
+  final body = message.notification?.body ??
+      (isTransferRequest
+          ? '${payload.filename} is ready to receive'
+          : 'Open UniShare to view this update');
+
+  final androidDetails = AndroidNotificationDetails(
+    'unishare_transfers',
+    'File Transfers',
+    channelDescription: 'Notifications for incoming file transfers',
+    importance: Importance.max,
+    priority: Priority.high,
+    onlyAlertOnce: true,
+    showWhen: true,
+    actions: isTransferRequest
+        ? <AndroidNotificationAction>[
+            const AndroidNotificationAction(
+              NotificationService.acceptTransferActionId,
+              'Accept',
+              showsUserInterface: true,
+              cancelNotification: true,
+            ),
+            const AndroidNotificationAction(
+              NotificationService.declineTransferActionId,
+              'Decline',
+              showsUserInterface: true,
+              cancelNotification: true,
+            ),
+          ]
+        : null,
+  );
+
+  final platformDetails = NotificationDetails(
+    android: androidDetails,
+    iOS: isTransferRequest
+        ? const DarwinNotificationDetails(
+            categoryIdentifier: NotificationService.transferRequestCategoryId,
+          )
+        : null,
+  );
+
+  final idSource = payload is TransferRequestNotificationPayload &&
+          payload.requestId != null &&
+          payload.requestId!.trim().isNotEmpty
+      ? payload.requestId!
+      : (message.messageId ?? DateTime.now().millisecondsSinceEpoch.toString());
+  final notificationId = idSource.hashCode & 0x7fffffff;
+
+  await localNotifications.show(
+    id: notificationId,
+    title: title,
+    body: body,
+    notificationDetails: platformDetails,
+    payload: jsonEncode(message.data),
+  );
 }
 
 class NotificationService extends GetxService {
@@ -40,6 +111,8 @@ class NotificationService extends GetxService {
   String? _cachedToken;
   final Map<String, int> _notificationIdsByKey = {};
   final Set<String> _pendingTransferRequestKeys = <String>{};
+  final Map<String, DateTime> _suppressedTransferRequestUi =
+      <String, DateTime>{};
 
   static NotificationService get to => Get.find<NotificationService>();
 

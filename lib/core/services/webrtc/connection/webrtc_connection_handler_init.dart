@@ -16,6 +16,16 @@ extension WebRTCConnectionHandlerInit on WebRTCManager {
       _remoteDeviceId = data.senderDeviceId;
       _remoteUserId = data.senderId;
       final transferId = data.transferId;
+      if (transferId == _activeTransferSessionId &&
+          _lastReceivedOfferSdp == data.sdp) {
+        Get.log('WebRTC: Duplicate offer for active session, ignoring');
+        _logTransferState('offer_ignored_duplicate',
+            transferId: transferId,
+            data: {
+              'activeSessionId': _activeTransferSessionId,
+            });
+        return;
+      }
       if (hasConflictingSession(transferId)) {
         Get.log('WebRTC: Conflicting session already active, ignoring offer');
         _logTransferState('offer_ignored_conflicting_session',
@@ -45,6 +55,7 @@ extension WebRTCConnectionHandlerInit on WebRTCManager {
         return;
       }
       _activateTransferSession(transferId);
+      _lastReceivedOfferSdp = data.sdp;
       final offer = RTCSessionDescription(data.sdp, data.sdpType);
       await _handleOffer(offer);
     };

@@ -2,8 +2,11 @@ part of '../friend_share_controller.dart';
 
 extension FriendShareReceiverHandler on FriendShareController {
   void _watchIncomingRequests() {
+    _incomingRequestsSub?.cancel();
     // Use listen() so we do not miss the first emission.
-    _requestService.incomingRequests.listen(_handleRequests);
+    _incomingRequestsSub = _requestService.incomingRequests.listen(
+      _handleRequests,
+    );
   }
 
   /// Called when the app is foregrounded after a notification tap.
@@ -35,6 +38,7 @@ extension FriendShareReceiverHandler on FriendShareController {
       final id = req.id;
       if (!req.isPending) continue;
       if (_handledRequestIds.contains(id)) continue;
+      if (_requestActionsInFlight.contains(id)) continue;
 
       final senderUid = req.senderId;
       if (senderUid != null) {
@@ -59,6 +63,7 @@ extension FriendShareReceiverHandler on FriendShareController {
   void _showIncomingRequestDialog(TransferRequest request) {
     if (Get.isDialogOpen ?? false) return;
     _activeDialogRequestId = request.id;
+    Get.closeAllSnackbars();
 
     final files = request.files;
     final fileCount = files.isNotEmpty ? files.length : 1;
@@ -80,14 +85,20 @@ extension FriendShareReceiverHandler on FriendShareController {
             ? fileCount - previewNames.length
             : null,
         onReject: () {
+          if (!_requestActionsInFlight.add(request.id)) return;
+          Get.closeAllSnackbars();
           _handledRequestIds.add(request.id);
           _activeDialogRequestId = null;
-          _requestService.rejectRequest(request.id);
+          _requestService
+              .rejectRequest(request.id)
+              .whenComplete(() => _requestActionsInFlight.remove(request.id));
         },
         onAccept: () {
+          Get.closeAllSnackbars();
           _handledRequestIds.add(request.id);
           _activeDialogRequestId = null;
-          _acceptRequest(request);
+          _acceptRequest(request)
+              .whenComplete(() => _requestActionsInFlight.remove(request.id));
         },
       ),
       barrierDismissible: false,
