@@ -1,6 +1,20 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCConnectionLifecycle on WebRTCManager {
+  String? _sessionIdForPeerConnection(RTCPeerConnection peerConnection) {
+    for (final sessionKey in _sessionStore.sessionKeys) {
+      final session = _sessionStore.sessionFor(sessionKey);
+      if (session != null && identical(session.peerConnection, peerConnection)) {
+        return sessionKey;
+      }
+    }
+
+    if (identical(_session.peerConnection, peerConnection)) {
+      return _session.activeTransferSessionId;
+    }
+    return null;
+  }
+
   void _bindPeerConnectionHandlers() {
     final peerConnection = _peerConnection;
     if (peerConnection == null) return;
@@ -45,9 +59,11 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
 
     if (state == RTCPeerConnectionState.RTCPeerConnectionStateFailed ||
         state == RTCPeerConnectionState.RTCPeerConnectionStateClosed) {
+      final sessionId = _sessionIdForPeerConnection(peerConnection);
       _resetConnectionArtifacts(
         reason: 'peer_connection_${state.toString()}',
         preserveTransferSlot: true,
+        targetTransferSessionId: sessionId,
       );
     }
   }
@@ -78,9 +94,11 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
 
     if (state == RTCIceConnectionState.RTCIceConnectionStateFailed ||
         state == RTCIceConnectionState.RTCIceConnectionStateClosed) {
+      final sessionId = _sessionIdForPeerConnection(peerConnection);
       _resetConnectionArtifacts(
         reason: 'ice_connection_${state.toString()}',
         preserveTransferSlot: true,
+        targetTransferSessionId: sessionId,
       );
     }
   }
@@ -114,7 +132,10 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
     _logTransferState('data_channel_received', data: {
       'label': channel.label,
     });
-    _setupDataChannel(channel);
+    _setupDataChannel(
+      channel,
+      transferSessionId: _sessionIdForPeerConnection(peerConnection),
+    );
   }
 
   void _handleLocalIceCandidate(
@@ -132,19 +153,23 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
       'candidateAddress': _candidateAddress(candidate),
       'candidateRelatedAddress': _candidateRelatedAddress(candidate),
     });
+    final sessionId = _sessionIdForPeerConnection(peerConnection);
+    if (sessionId != null) {
+      _resolveSessionForTransfer(sessionId, activate: true);
+    }
     if (_myDeviceId != null &&
         _remoteDeviceId != null &&
         _remoteUserId != null &&
-        _activeTransferSessionId != null) {
+        sessionId != null) {
       _signaling?.sendCandidate(
         _remoteUserId!,
         _remoteDeviceId!,
         _myDeviceId!,
-        _activeTransferSessionId!,
+        sessionId,
         WebRTCIceCandidateSignal(
           senderId: _signaling?.userId ?? '',
           senderDeviceId: _myDeviceId!,
-          transferId: _activeTransferSessionId!,
+          transferId: sessionId,
           timestamp: DateTime.now().millisecondsSinceEpoch,
           candidate: candidate.candidate ?? '',
           sdpMid: candidate.sdpMid,

@@ -8,6 +8,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:unishare_app/core/models/active_transfer.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
+import 'package:unishare_app/core/services/webrtc/models/webrtc_transfer_admission.dart';
 import 'package:unishare_app/core/services/webrtc/models/webrtc_transfer_models.dart';
 import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 import 'package:unishare_app/core/services/transfer/requests/transfer_request_service.dart';
@@ -20,12 +21,12 @@ import 'package:unishare_app/core/services/transfer/telemetry/transfer_telemetry
 import 'package:unishare_app/core/widgets/dialogs/app_dialog.dart';
 import 'package:unishare_app/core/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
-import 'package:unishare_app/core/widgets/dialogs/transfer_accept_dialog.dart';
 
 part 'core/friend_share_controller_impl.dart';
 part 'sender/friend_share_sender_single.dart';
 part 'sender/friend_share_sender_batch.dart';
 part 'sender/friend_share_sender_logic.dart';
+part 'sender/friend_share_sender_connection.dart';
 part 'core/friend_share_queue.dart';
 part 'core/friend_share_preflight.dart';
 part 'receiver/friend_share_receiver_handler.dart';

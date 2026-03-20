@@ -2,7 +2,13 @@ part of '../webrtc_manager.dart';
 
 extension WebRTCConnectionHandlerData on WebRTCManager {
   /// Configures data channel listeners for messages and state changes.
-  void _setupDataChannel(RTCDataChannel channel) {
+  void _setupDataChannel(
+    RTCDataChannel channel, {
+    String? transferSessionId,
+  }) {
+    if (transferSessionId != null) {
+      _resolveSessionForTransfer(transferSessionId, activate: true);
+    }
     _dataChannel = channel;
     Get.log('Data channel setup: ${channel.label}');
     dataChannelState.value = channel.state.toString();
@@ -12,6 +18,9 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
     });
 
     void maybeSendData() async {
+      if (transferSessionId != null) {
+        _resolveSessionForTransfer(transferSessionId, activate: true);
+      }
       if (channel.state == RTCDataChannelState.RTCDataChannelOpen &&
           _hostedFile != null) {
         Get.log('Data channel open, sending hosted file: ${_hostedFile?.name}');
@@ -25,6 +34,7 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
           await sendData(
             name: fileToUpload.name,
             size: fileToUpload.size,
+            transferSessionId: transferSessionId,
             createStream: (offset) {
               if (kIsWeb) {
                 if (fileToUpload.readStream != null) {
@@ -60,6 +70,9 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
     maybeSendData();
 
     channel.onMessage = (RTCDataChannelMessage message) async {
+      if (transferSessionId != null) {
+        _resolveSessionForTransfer(transferSessionId, activate: true);
+      }
       if (!message.isBinary) {
         final data = jsonDecode(message.text);
         _logTransferState('data_channel_message_text',
@@ -69,10 +82,12 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
             });
         if (data['type'] == 'metadata') {
           _handleIncomingMetadata(
-              IncomingTransferMetadata.fromMap(Map<String, dynamic>.from(data)));
+            IncomingTransferMetadata.fromMap(Map<String, dynamic>.from(data)),
+            transferSessionId: transferSessionId,
+          );
         } else if (data['type'] == 'end') {
           if (_expectedSize == 0 || _receivedBytes >= _expectedSize) {
-            await _finalizeFile();
+            await _finalizeFile(transferSessionId: transferSessionId);
           } else {
             _endSignalPending = true;
             Get.log('WebRTC: end received early '
@@ -97,7 +112,10 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
                 'chunkBytes': message.binary.length,
               });
         }
-        _handleIncomingChunk(message.binary);
+        _handleIncomingChunk(
+          message.binary,
+          transferSessionId: transferSessionId,
+        );
       }
     };
   }

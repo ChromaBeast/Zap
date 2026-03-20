@@ -2,7 +2,12 @@ part of '../webrtc_manager.dart';
 
 extension WebRTCTransferReceiver on WebRTCManager {
   Future<void> _handleIncomingMetadata(
-      IncomingTransferMetadata metadata) async {
+    IncomingTransferMetadata metadata, {
+    String? transferSessionId,
+  }) async {
+    if (transferSessionId != null) {
+      _resolveSessionForTransfer(transferSessionId, activate: true);
+    }
     _incomingFileName = TransferStringUtils.sanitizeFilename(metadata.fileName);
     _expectedSize = metadata.size;
     _incomingTransferId = metadata.transferId;
@@ -77,7 +82,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
       }
       Get.log('Auto-accepting requested file (pre-authorized)');
       _logTransferState('receive_auto_accept', transferId: _incomingTransferId);
-      acceptIncomingTransfer();
+      acceptIncomingTransfer(transferSessionId: transferSessionId);
       return;
     }
 
@@ -127,7 +132,13 @@ extension WebRTCTransferReceiver on WebRTCManager {
     }
   }
 
-  void _handleIncomingChunk(Uint8List chunk) {
+  void _handleIncomingChunk(
+    Uint8List chunk, {
+    String? transferSessionId,
+  }) {
+    if (transferSessionId != null) {
+      _resolveSessionForTransfer(transferSessionId, activate: true);
+    }
     if (_fileSink == null) return;
 
     if (kIsWeb) {
@@ -164,7 +175,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
       Get.log('WebRTC: All bytes received after deferred end, finalizing');
       _logTransferState('receive_finalize_after_deferred_end',
           transferId: _incomingTransferId);
-      _finalizeFile();
+      _finalizeFile(transferSessionId: transferSessionId);
     }
   }
 }

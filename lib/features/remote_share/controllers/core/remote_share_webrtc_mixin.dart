@@ -62,8 +62,10 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
     };
     _webRTCManager.addSenderResumeListener(_senderResumeListener!);
 
-    _fileReceivedListener = (path) {
-      final id = _currentTransferId ?? _firstActiveDownloadId();
+    _fileReceivedListener = (transferId, path) {
+      final id = _activeRemoteTransfers.any((t) => t.id == transferId)
+          ? transferId
+          : (_currentTransferId ?? _firstActiveDownloadId());
       if (id != null) {
         final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
         final transfer = idx == -1 ? null : _activeRemoteTransfers[idx];

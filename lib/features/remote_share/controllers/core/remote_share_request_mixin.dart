@@ -1,25 +1,85 @@
 part of '../remote_share_controller.dart';
 
 mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
+  String _requestTransferId(String requestId) => 'remote_request:$requestId';
+
+  String _requestSummaryName(TransferRequest request) {
+    final files = request.files;
+    if (files.length > 1) return '${files.length} files';
+    if (files.isNotEmpty) return files.first.fileName;
+    return request.fileName ?? 'Incoming file';
+  }
+
+  String _requestDetail(TransferRequest request) {
+    final sender = request.senderName ?? 'Someone';
+    final totalSize = request.totalSize ?? request.fileSize ?? 0;
+    final sizeMb = (totalSize / (1024 * 1024)).toStringAsFixed(1);
+    return '$sender wants to send $sizeMb MB';
+  }
+
+  void _syncPendingRequestCards(List<TransferRequest> requests) {
+    final pendingIds = <String>{};
+    for (final req in requests) {
+      if (!req.isPending || _requestActionsInFlight.contains(req.id)) continue;
+      final transferId = _requestTransferId(req.id);
+      pendingIds.add(transferId);
+      final idx = _activeRemoteTransfers.indexWhere((t) => t.id == transferId);
+      final transfer = ActiveTransfer(
+        id: transferId,
+        fileName: _requestSummaryName(req),
+        status: 'Waiting for your decision',
+        progress: 0.0,
+        isDownload: true,
+        detail: _requestDetail(req),
+      );
+      if (idx == -1) {
+        _addTransfer(transfer);
+      } else {
+        _activeRemoteTransfers[idx] = _activeRemoteTransfers[idx].copyWith(
+          fileName: transfer.fileName,
+          status: transfer.status,
+          detail: transfer.detail,
+        );
+      }
+      _setTransferActions(
+        transferId,
+        primaryLabel: 'Accept',
+        primaryAction: () {
+          _updateTransfer(
+            transferId,
+            status: 'Accepting...',
+            detail: _requestDetail(req),
+          );
+          _setTransferActions(transferId);
+          _acceptRequest(req);
+        },
+        secondaryLabel: 'Decline',
+        secondaryAction: () {
+          if (!_requestActionsInFlight.add(req.id)) return;
+          _updateTransfer(
+            transferId,
+            status: 'Declining...',
+            detail: _requestDetail(req),
+          );
+          _setTransferActions(transferId);
+          _telemetry.event(req.id, 'incoming_request_rejected');
+          _requestService.rejectRequest(req.id).whenComplete(() {
+            _requestActionsInFlight.remove(req.id);
+            _activeRemoteTransfers.removeWhere((t) => t.id == transferId);
+          });
+        },
+      );
+    }
+    _activeRemoteTransfers
+        .removeWhere((t) => t.id.startsWith('remote_request:') && !pendingIds.contains(t.id));
+  }
+
   /// Attempts to open the incoming request dialog if any pending requests exist.
   /// Returns true if a dialog was triggered.
   bool promptIncomingRequestDialog() {
     final requests = _requestService.incomingRequests;
-    if (requests.isEmpty) return false;
-
-    // If we thought a dialog was active but it is no longer open, reset.
-    if (_activeDialogRequestId != null && !(Get.isDialogOpen ?? false)) {
-      _activeDialogRequestId = null;
-    }
-
-    for (final req in requests) {
-      final id = req.id;
-      if (!req.isPending) continue;
-      if (_shownRequestIds.contains(id)) continue;
-      if (_showRequestDialog(req)) return true;
-    }
-
-    return _activeDialogRequestId != null;
+    _syncPendingRequestCards(requests);
+    return requests.any((req) => req.isPending);
   }
 
   void _initIncomingRequestListener() {
@@ -27,78 +87,8 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
     _incomingRequestsWorker?.dispose();
     _incomingRequestsWorker =
         ever(_requestService.incomingRequests, (List<TransferRequest> requests) {
-      final activeId = _activeDialogRequestId;
-      if (activeId != null) {
-        final stillPending =
-            requests.any((r) => r.id == activeId && r.isPending);
-        if (!stillPending) {
-          _activeDialogRequestId = null;
-          Get.closeAllSnackbars();
-          if (Get.isDialogOpen ?? false) Get.back();
-        }
-      }
-      if (requests.isEmpty) return;
-      for (final req in requests) {
-        final id = req.id;
-        if (!req.isPending) continue;
-        if (_shownRequestIds.contains(id)) continue;
-        if (_requestActionsInFlight.contains(id)) continue;
-        if (_showRequestDialog(req)) break;
-      }
+      _syncPendingRequestCards(requests);
     });
-  }
-
-  /// Shows the incoming request dialog. Returns true if shown, false if another
-  /// dialog is already open (request stays in queue and will retry).
-  bool _showRequestDialog(TransferRequest request) {
-    if (Get.isDialogOpen ?? false) return false;
-    _shownRequestIds.add(request.id);
-    _activeDialogRequestId = request.id;
-    Get.closeAllSnackbars();
-
-    final files = request.files;
-    final fileCount = files.isNotEmpty ? files.length : 1;
-    final totalSize = request.totalSize ?? request.fileSize ?? 0;
-    final sizeMb = (totalSize / (1024 * 1024)).toStringAsFixed(1);
-    final summaryName = fileCount > 1
-        ? '$fileCount files'
-        : (files.isNotEmpty ? files.first.fileName : (request.fileName ?? ''));
-    final previewNames = files.take(3).map((f) => f.fileName).toList();
-    final senderName = request.senderName ?? 'Someone';
-
-    Get.dialog(
-      TransferAcceptDialog(
-        titleText: 'Receive File?',
-        senderLabel: '$senderName wants to send you:',
-        summaryName: summaryName,
-        sizeLabel: '$sizeMb MB',
-        previewNames: previewNames,
-        remainingCount: fileCount > previewNames.length
-            ? fileCount - previewNames.length
-            : null,
-        onReject: () {
-          if (!_requestActionsInFlight.add(request.id)) return;
-          Get.closeAllSnackbars();
-          _activeDialogRequestId = null;
-          _telemetry.event(request.id, 'incoming_request_rejected');
-          _requestService.rejectRequest(request.id).whenComplete(() {
-            _requestActionsInFlight.remove(request.id);
-            promptIncomingRequestDialog();
-          });
-        },
-        onAccept: () {
-          Get.closeAllSnackbars();
-          _activeDialogRequestId = null;
-          _telemetry.event(request.id, 'incoming_request_accepted');
-          _acceptRequest(request).whenComplete(() {
-            _requestActionsInFlight.remove(request.id);
-            promptIncomingRequestDialog();
-          });
-        },
-      ),
-      barrierDismissible: false,
-    );
-    return true;
   }
 
   Future<void> _acceptRequest(TransferRequest request) async {

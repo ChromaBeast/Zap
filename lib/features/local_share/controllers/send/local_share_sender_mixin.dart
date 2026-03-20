@@ -45,6 +45,10 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
         }
 
         try {
+          await _webRTCManager.waitForConnectionSlot(
+            transferSessionId: sessionId,
+            timeoutSeconds: 90,
+          );
           await _webRTCManager.startConnection(
             device.id,
             targetUserId: myUid,
@@ -52,7 +56,10 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
             forceRelay: attempt.forceRelay,
             allowPrivateHostCandidates: allowPrivateHostCandidates,
           );
-          await _webRTCManager.waitUntilConnected(timeoutSeconds: 30);
+          await _webRTCManager.waitUntilConnected(
+            timeoutSeconds: 30,
+            transferSessionId: sessionId,
+          );
           connected = true;
           break;
         } on TimeoutException {
@@ -75,6 +82,7 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
 
       await _webRTCManager.sendData(
         transferId: transferId,
+        transferSessionId: sessionId,
         name: file.name,
         size: file.size,
         createStream: (offset) {

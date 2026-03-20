@@ -23,13 +23,10 @@ extension FriendShareWebRtc on FriendShareController {
     _webRTCManager.addProgressListener(_progressListener!);
 
     _resumeListener = (transferId, receivedBytes, totalBytes) {
-      final activeId = _transfers.containsKey(transferId)
-          ? transferId
-          : _firstDownloadInProgress();
-      if (activeId == null || totalBytes <= 0) return;
+      if (!_transfers.containsKey(transferId) || totalBytes <= 0) return;
       final pct = ((receivedBytes / totalBytes) * 100).clamp(0, 100);
-      _update(activeId, status: 'Resuming... ${pct.toStringAsFixed(0)}%');
-      _telemetry.event(activeId, 'resume', data: {
+      _update(transferId, status: 'Resuming... ${pct.toStringAsFixed(0)}%');
+      _telemetry.event(transferId, 'resume', data: {
         'receivedBytes': receivedBytes,
         'totalBytes': totalBytes,
       });
@@ -47,9 +44,10 @@ extension FriendShareWebRtc on FriendShareController {
     };
     _webRTCManager.addSenderResumeListener(_senderResumeListener!);
 
-    _fileReceivedListener = (path) {
-      // Receiver side: find the active download row.
-      final activeId = _firstDownloadInProgress();
+    _fileReceivedListener = (transferId, path) {
+      final activeId = _transfers.containsKey(transferId)
+          ? transferId
+          : _firstDownloadInProgress();
       if (activeId != null) {
         final transfer = _transfers[activeId];
         _update(activeId, status: 'Completed', progress: 1.0);
@@ -62,7 +60,10 @@ extension FriendShareWebRtc on FriendShareController {
         }
         _scheduleCleanup(activeId);
       }
-      _releaseTransferSlotIfIdle(reason: 'friend_receive_file_saved');
+      _releaseTransferAdmissionFor(
+        transferId,
+        reason: 'friend_receive_file_saved',
+      );
       if (!(Get.isDialogOpen ?? false)) {
         Get.dialog(AppConfirmDialog(
           titleText: 'File Received',

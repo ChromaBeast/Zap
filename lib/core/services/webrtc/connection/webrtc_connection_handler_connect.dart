@@ -11,50 +11,52 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     if (transferSessionId == null || transferSessionId.isEmpty) {
       throw Exception('Transfer session is required for signaling');
     }
-    if (hasConflictingSession(transferSessionId)) {
-      _logTransferState('connect_blocked_conflicting_session',
-          transferId: transferSessionId,
-          data: {
-            'activeSessionId': _activeTransferSessionId,
-            'targetDeviceId': targetDeviceId,
-          });
-      throw StateError('Another WebRTC transfer is already in progress.');
-    }
-    if (_remoteDeviceId == targetDeviceId &&
-        _peerConnection != null &&
-        _dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
+    final activeSessionId = _activeTransferSessionId;
+    final hasLiveConnection = _peerConnection != null &&
+        _peerConnection!.connectionState !=
+            RTCPeerConnectionState.RTCPeerConnectionStateClosed;
+    final hasOpenChannel =
+        _dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen;
+
+    if (activeSessionId == transferSessionId &&
+        _remoteDeviceId == targetDeviceId &&
+        hasLiveConnection &&
+        hasOpenChannel) {
       Get.log('WebRTC: Reusing existing open connection to $targetDeviceId');
       _remoteDisplayName = displayName ?? _remoteDisplayName;
       _logTransferState('connect_reused_existing_channel',
           transferId: transferSessionId);
       return;
     }
-    connectionState.value = '';
-    iceConnectionState.value = '';
-    iceGatheringState.value = '';
-    dataChannelState.value = '';
-    activeConnectionRoute.value = WebRTCConnectionRoute.unknown;
-
-    _resetConnectionArtifacts(
-      reason: 'start_connection_${forceRelay ? 'relay' : 'direct'}',
-      preserveTransferSlot: true,
-    );
-    _activeTransferSessionId = transferSessionId;
-    _remoteDeviceId = targetDeviceId;
-    _remoteDisplayName = displayName;
-    _allowPrivateHostCandidates = allowPrivateHostCandidates;
-    final auth = _auth ?? Get.find<AuthService>();
-    _remoteUserId = targetUserId ?? auth.currentUser?.uid;
-    _isInitiator = true;
+    if (activeSessionId != null &&
+        activeSessionId != transferSessionId &&
+        hasLiveConnection) {
+      _logTransferState('connect_blocked_active_session',
+          transferId: transferSessionId,
+          data: {
+            'activeSessionId': activeSessionId,
+            'targetDeviceId': targetDeviceId,
+            'activeRemoteDeviceId': _remoteDeviceId,
+            'dataChannelState': _dataChannel?.state?.toString(),
+            'peerConnectionState': _peerConnection?.connectionState?.toString(),
+          });
+      throw StateError(
+          'Cannot start transfer session $transferSessionId while session '
+          '$activeSessionId is still active. Concurrent transfer sessions '
+          'must use isolated peer connections.');
+    }
     final turnUrls = _extractTurnUrls(configOverride: _config);
     final turnServerGroup = _describeTurnServerGroup(turnUrls);
-    turnDiagnostics.value = [
-      'session=$transferSessionId',
-      'policy=${forceRelay ? 'relay' : 'all'}',
-      'turnGroup=$turnServerGroup',
-      'turnUrlCount=${turnUrls.length}',
-      if (turnUrls.isNotEmpty) 'servers=${turnUrls.join(',')}',
-    ].join(' | ');
+    _prepareConnectionAttemptState(
+      targetDeviceId: targetDeviceId,
+      targetUserId: targetUserId,
+      displayName: displayName,
+      transferSessionId: transferSessionId,
+      allowPrivateHostCandidates: allowPrivateHostCandidates,
+      forceRelay: forceRelay,
+      turnServerGroup: turnServerGroup,
+      turnUrls: turnUrls,
+    );
     _logTransferState('connect_requested',
         transferId: transferSessionId,
         data: {
@@ -67,60 +69,16 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
           'turnUrlCount': turnUrls.length,
           'turnUrls': turnUrls,
         });
-    final config = Map<String, dynamic>.from(_config);
-    if (forceRelay) {
-      config['iceTransportPolicy'] = 'relay';
-      Get.log('WebRTC: Forcing TURN relay for connection attempt');
-    }
-    _peerConnection = await createPeerConnection(config);
-    _logTransferState('peer_connection_created',
-        transferId: transferSessionId,
-        data: {
-          'iceTransportPolicy': config['iceTransportPolicy'],
-          'turnServerGroup': turnServerGroup,
-          'turnUrls': turnUrls,
-        });
-    _bindPeerConnectionHandlers();
-
-    _dataChannel = await _peerConnection!.createDataChannel(
-      'fileTransfer',
-      RTCDataChannelInit(),
+    await _createConnectionArtifacts(
+      transferSessionId: transferSessionId,
+      forceRelay: forceRelay,
+      turnServerGroup: turnServerGroup,
+      turnUrls: turnUrls,
     );
-    _logTransferState('data_channel_created',
-        transferId: transferSessionId,
-        data: {
-          'label': _dataChannel?.label,
-          'forceRelay': forceRelay,
-        });
-    _setupDataChannel(_dataChannel!);
-
-    final offer = await _peerConnection!.createOffer();
-    await _peerConnection!.setLocalDescription(offer);
-    _logTransferState('offer_created', transferId: transferSessionId, data: {
-      'sdpType': offer.type,
-      'forceRelay': forceRelay,
-    });
-
-    if (_myDeviceId != null &&
-        _remoteDeviceId != null &&
-        _remoteUserId != null &&
-        _activeTransferSessionId != null) {
-      await _signaling?.sendOffer(
-        _remoteUserId!,
-        _remoteDeviceId!,
-        _myDeviceId!,
-        _activeTransferSessionId!,
-        WebRTCOfferSignal(
-          senderId: _signaling?.userId ?? '',
-          senderDeviceId: _myDeviceId!,
-          transferId: _activeTransferSessionId!,
-          timestamp: DateTime.now().millisecondsSinceEpoch,
-          sdp: offer.sdp ?? '',
-          sdpType: offer.type ?? 'offer',
-        ),
-      );
-      _logTransferState('offer_sent', transferId: transferSessionId);
-    }
+    await _sendOfferForCurrentConnection(
+      transferSessionId: transferSessionId,
+      forceRelay: forceRelay,
+    );
   }
 
   /// Handles network changes and attempts ICE restart if connection is lost.
@@ -143,34 +101,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     if (_peerConnection == null) return;
 
     try {
-      final offer = await _peerConnection!.createOffer({
-        'iceRestart': true,
-      });
-      await _peerConnection!.setLocalDescription(offer);
-      _logTransferState('ice_restart_offer_created', data: {
-        'sdpType': offer.type,
-      });
-
-      if (_myDeviceId != null &&
-          _remoteDeviceId != null &&
-          _remoteUserId != null &&
-          _activeTransferSessionId != null) {
-        await _signaling?.sendOffer(
-          _remoteUserId!,
-          _remoteDeviceId!,
-          _myDeviceId!,
-          _activeTransferSessionId!,
-          WebRTCOfferSignal(
-            senderId: _signaling?.userId ?? '',
-            senderDeviceId: _myDeviceId!,
-            transferId: _activeTransferSessionId!,
-            timestamp: DateTime.now().millisecondsSinceEpoch,
-            sdp: offer.sdp ?? '',
-            sdpType: offer.type ?? 'offer',
-          ),
-        );
-        _logTransferState('ice_restart_offer_sent');
-      }
+      await _sendIceRestartOffer();
     } catch (e) {
       Get.log('WebRTC: Error restarting ICE: $e');
       _logTransferState('ice_restart_failed', data: {
