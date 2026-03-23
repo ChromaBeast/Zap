@@ -25,7 +25,8 @@ class CategoryChipsRow extends StatelessWidget {
             FileType.custom,
             allowedExtensions: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv'],
           ),
-          _buildCategoryChip(context, 'All', Icons.folder, FileType.any),
+          _buildCategoryChip(context, 'Files', Icons.attach_file, FileType.any),
+          _buildFolderChip(context),
         ],
       ),
     );
@@ -51,6 +52,24 @@ class CategoryChipsRow extends StatelessWidget {
           fontWeight: FontWeight.w600,
         ),
         onPressed: () => controller.pickFiles(type: type, allowedExtensions: allowedExtensions),
+      ),
+    );
+  }
+
+  Widget _buildFolderChip(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: ActionChip(
+        avatar: Icon(Icons.folder_zip, size: 18, color: AppTheme.primaryColor),
+        label: const Text('Folders'),
+        backgroundColor: Theme.of(context).cardColor,
+        side: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.1)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        labelStyle: TextStyle(
+          color: Theme.of(context).colorScheme.onSurface,
+          fontWeight: FontWeight.w600,
+        ),
+        onPressed: controller.pickFolder,
       ),
     );
   }

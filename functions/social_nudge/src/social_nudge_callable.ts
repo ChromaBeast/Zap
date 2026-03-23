@@ -1,12 +1,30 @@
 import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
+import {
+  enforceNearbyDeviceRateLimit,
+  writeNearbyAudit,
+} from "./nearby_limits";
+import {
+  TransferAuthorizationMode,
+  resolveTransferAuthorization,
+} from "./transfer_access";
+import {
+  cleanupStaleTokens,
+  collectTokens,
+  loadDevices,
+  lookupSenderName,
+} from "./social_nudge_helpers";
 
 interface SocialNudgeRequest {
   senderId: string;
+  senderDeviceId?: string;
   recipientUid: string;
   recipientDeviceId?: string;
   filename: string;
 }
+
+const NEARBY_NUDGE_WINDOW_MS = 60 * 1000;
+const MAX_NEARBY_NUDGES_PER_MINUTE = 4;
 
 export const SocialNudge = functions.https.onCall(
   async (data: SocialNudgeRequest, context) => {
@@ -17,7 +35,8 @@ export const SocialNudge = functions.https.onCall(
       );
     }
 
-    const { senderId, recipientUid, filename, recipientDeviceId } = data;
+    const { senderId, senderDeviceId, recipientUid, filename, recipientDeviceId } =
+      data;
     if (!senderId || !recipientUid || !filename) {
       throw new functions.https.HttpsError(
         "invalid-argument",
@@ -32,38 +51,44 @@ export const SocialNudge = functions.https.onCall(
       );
     }
 
-    if (senderId !== recipientUid) {
-      const firestore = admin.firestore();
-      const friendDoc = await firestore
-        .collection("users")
-        .doc(senderId)
-        .collection("friends")
-        .doc(recipientUid)
-        .get();
+    const authorization = await resolveTransferAuthorization({
+      senderId,
+      senderDeviceId,
+      recipientUid,
+      recipientDeviceId,
+      requireRecipientDevice: senderId === recipientUid,
+    });
 
-      if (!friendDoc.exists) {
-        functions.logger.warn(
-          `SocialNudge blocked: ${senderId} is not friends with ${recipientUid}`
-        );
-        throw new functions.https.HttpsError(
-          "permission-denied",
-          "You can only send file requests to friends"
-        );
-      }
-      if (recipientDeviceId) {
-        functions.logger.info(
-          "Ignoring recipientDeviceId for friend nudges (multicast only)."
-        );
-      }
-    } else if (!recipientDeviceId) {
-      throw new functions.https.HttpsError(
-        "invalid-argument",
-        "recipientDeviceId is required for local device nudges"
+    if (
+      authorization.authorizationMode === TransferAuthorizationMode.friends &&
+      recipientDeviceId
+    ) {
+      functions.logger.info(
+        "Ignoring recipientDeviceId for friend nudges (multicast only)."
       );
     }
 
     const db = admin.database();
-    const devices = await loadDevices(db, recipientUid, recipientDeviceId);
+    if (authorization.authorizationMode === TransferAuthorizationMode.nearby) {
+      await enforceNearbyDeviceRateLimit({
+        db,
+        kind: "nudge",
+        senderUid: senderId,
+        recipientUid,
+        recipientDeviceId: recipientDeviceId!,
+        maxEvents: MAX_NEARBY_NUDGES_PER_MINUTE,
+        windowMs: NEARBY_NUDGE_WINDOW_MS,
+        errorMessage: "Too many nearby nudges. Please wait and try again.",
+      });
+    }
+
+    const devices = await loadDevices(
+      db,
+      recipientUid,
+      authorization.authorizationMode === TransferAuthorizationMode.friends
+        ? undefined
+        : recipientDeviceId
+    );
     const tokens = collectTokens(devices);
 
     if (tokens.length === 0) {
@@ -95,98 +120,27 @@ export const SocialNudge = functions.https.onCall(
       `Multicast result: ${response.successCount} sent, ${response.failureCount} failed`
     );
 
+    if (authorization.authorizationMode === TransferAuthorizationMode.nearby) {
+      await writeNearbyAudit({
+        db,
+        event: "nudge_sent",
+        senderUid: senderId,
+        senderDeviceId,
+        recipientUid,
+        recipientDeviceId: recipientDeviceId!,
+        authorizationMode: authorization.authorizationMode,
+        networkHintHash: authorization.networkHintHash,
+        sent: response.successCount,
+        failed: response.failureCount,
+      });
+    }
+
     await cleanupStaleTokens(db, recipientUid, devices, response.responses);
     return {
       success: true,
       sent: response.successCount,
       failed: response.failureCount,
+      authorizationMode: authorization.authorizationMode,
     };
   }
 );
-
-async function loadDevices(
-  db: admin.database.Database,
-  recipientUid: string,
-  recipientDeviceId?: string
-): Promise<Record<string, Record<string, unknown>>> {
-  if (recipientDeviceId) {
-    const deviceSnap = await db
-      .ref(`users/${recipientUid}/devices/${recipientDeviceId}`)
-      .get();
-    if (!deviceSnap.exists()) {
-      functions.logger.warn(
-        `Device ${recipientDeviceId} not found for ${recipientUid}`
-      );
-      return {};
-    }
-    return { [recipientDeviceId]: deviceSnap.val() as Record<string, unknown> };
-  }
-
-  const devicesSnap = await db.ref(`users/${recipientUid}/devices`).once("value");
-  if (!devicesSnap.exists()) {
-    functions.logger.warn(`No devices found for recipient ${recipientUid}`);
-    return {};
-  }
-  return devicesSnap.val() as Record<string, Record<string, unknown>>;
-}
-
-function collectTokens(
-  devices: Record<string, Record<string, unknown>>
-): string[] {
-  return Object.entries(devices)
-    .map(([, data]) => {
-      const priv = data["private"] as Record<string, unknown> | undefined;
-      return (
-        (priv?.["fcmToken"] as string | undefined) ??
-        (data["fcmToken"] as string | undefined)
-      );
-    })
-    .filter((token): token is string => Boolean(token));
-}
-
-async function lookupSenderName(senderId: string): Promise<string> {
-  try {
-    const userRecord = await admin.auth().getUser(senderId);
-    return userRecord.displayName ?? userRecord.email ?? "Someone";
-  } catch (_) {
-    return "Someone";
-  }
-}
-
-async function cleanupStaleTokens(
-  db: admin.database.Database,
-  recipientUid: string,
-  devices: Record<string, Record<string, unknown>>,
-  responses: admin.messaging.SendResponse[]
-): Promise<void> {
-  const cleanupTasks: Promise<void>[] = [];
-  let tokenIndex = 0;
-
-  for (const [deviceId, data] of Object.entries(devices)) {
-    const priv = data["private"] as Record<string, unknown> | undefined;
-    const token =
-      (priv?.["fcmToken"] as string | undefined) ??
-      (data["fcmToken"] as string | undefined);
-    if (!token) continue;
-
-    const result = responses[tokenIndex++];
-    const code = (result.error as { code?: string } | undefined)?.code;
-    if (
-      result.success ||
-      (code !== "messaging/registration-token-not-registered" &&
-        code !== "messaging/invalid-registration-token")
-    ) {
-      continue;
-    }
-
-    functions.logger.warn(`Stale token for device ${deviceId} - clearing`);
-    cleanupTasks.push(
-      db.ref(`users/${recipientUid}/devices/${deviceId}/private/fcmToken`).remove()
-    );
-    cleanupTasks.push(
-      db.ref(`users/${recipientUid}/devices/${deviceId}/fcmToken`).remove()
-    );
-  }
-
-  await Promise.all(cleanupTasks);
-}

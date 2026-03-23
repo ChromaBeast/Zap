@@ -1,6 +1,13 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCSessionValidation on WebRTCManager {
+  bool _isRealtimePermissionDenied(Object error) {
+    final message = error.toString().toLowerCase();
+    return message.contains('permission-denied') ||
+        message.contains('permission denied') ||
+        message.contains('permission_denied');
+  }
+
   Future<bool> _validateSession({
     required String senderUid,
     required String transferId,
@@ -33,6 +40,48 @@ extension WebRTCSessionValidation on WebRTCManager {
               'currentUid': currentUid,
             });
         return false;
+      }
+
+      if (senderUid != currentUid) {
+        switch (session.authorizationMode) {
+          case TransferAuthorizationMode.nearby:
+            if (session.recipientDeviceId.isEmpty) {
+              _logTransferState(
+                'session_validation_failed_missing_nearby_device',
+                transferId: transferId,
+                data: {'senderUid': senderUid, 'recipientUid': currentUid},
+              );
+              return false;
+            }
+            break;
+          case TransferAuthorizationMode.self:
+            _logTransferState('session_validation_failed_invalid_self_mode',
+                transferId: transferId,
+                data: {
+                  'senderUid': senderUid,
+                  'recipientUid': currentUid,
+                });
+            return false;
+          case TransferAuthorizationMode.friends:
+          case TransferAuthorizationMode.unknown:
+            final senderFriendSnap =
+                await _db.ref('users/$senderUid/friends/$currentUid').get();
+            final recipientFriendSnap =
+                await _db.ref('users/$currentUid/friends/$senderUid').get();
+            final isMutualFriend = senderFriendSnap.value == true &&
+                recipientFriendSnap.value == true;
+            if (!isMutualFriend) {
+              _logTransferState('session_validation_failed_not_friends',
+                  transferId: transferId,
+                  data: {
+                    'senderUid': senderUid,
+                    'recipientUid': currentUid,
+                    'authorizationMode': session.authorizationMode,
+                  });
+              return false;
+            }
+            break;
+        }
       }
 
       final expiresAt = session.expiresAt;
@@ -71,6 +120,12 @@ extension WebRTCSessionValidation on WebRTCManager {
       _logTransferState('session_validation_passed', transferId: transferId);
       return true;
     } catch (e) {
+      if (_isRealtimePermissionDenied(e)) {
+        Get.log('WebRTC: session validation permission denied: $e');
+        _logTransferState('session_validation_permission_denied',
+            transferId: transferId, data: {'error': e.toString()});
+        return false;
+      }
       Get.log('WebRTC: Session validation failed: $e');
       _logTransferState('session_validation_exception',
           transferId: transferId, data: {'error': e.toString()});

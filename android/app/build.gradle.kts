@@ -83,6 +83,11 @@ flutter {
     source = "../.."
 }
 
+val firebaseCoreProject = project(":firebase_core")
+val firebaseSdkVersion = firebaseCoreProject.properties["FirebaseSDKVersion"] as String
+
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    implementation(platform("com.google.firebase:firebase-bom:$firebaseSdkVersion"))
+    implementation("com.google.firebase:firebase-database")
 }

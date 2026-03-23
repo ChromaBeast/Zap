@@ -1,12 +1,12 @@
 part of '../friend_share_controller.dart';
 
 extension FriendShareQueue on FriendShareController {
-  Future<void> queueSendToFriend(PlatformFile file, String friendUid,
+  Future<void> queueSendToFriend(ShareableFile file, String friendUid,
       {String? friendName}) async {
     return queueSendBatch([file], friendUid, friendName: friendName);
   }
 
-  Future<void> queueSendBatch(List<PlatformFile> files, String friendUid,
+  Future<void> queueSendBatch(List<ShareableFile> files, String friendUid,
       {String? friendName}) async {
     if (files.isEmpty) return;
 
@@ -131,7 +131,7 @@ extension FriendShareQueue on FriendShareController {
     }
   }
 
-  List<_BatchFileDescriptor> _buildDescriptors(List<PlatformFile> files) {
+  List<_BatchFileDescriptor> _buildDescriptors(List<ShareableFile> files) {
     final descriptors = <_BatchFileDescriptor>[];
     for (var i = 0; i < files.length; i += 1) {
       descriptors.add(_BatchFileDescriptor(

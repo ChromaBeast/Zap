@@ -8,25 +8,13 @@ extension FriendsServiceManagement on FriendsService {
 
     _isLoading.value = true;
     try {
-      final batch = _firestore.batch();
-      batch.delete(
-        _firestore
-            .collection('users')
-            .doc(currentUser.uid)
-            .collection('friends')
-            .doc(friend.friendUserId),
-      );
-      batch.delete(
-        _firestore
-            .collection('users')
-            .doc(friend.friendUserId)
-            .collection('friends')
-            .doc(currentUser.uid),
-      );
-      await batch.commit();
+      final callable = FirebaseFunctions.instance.httpsCallable('RemoveFriend');
+      await callable.call({'friendUid': friend.friendUserId});
 
       await (_localDb.delete(_localDb.friendsTable)
-            ..where((tbl) => tbl.id.equals(friend.id)))
+            ..where((tbl) => tbl.userId.equals(currentUser.uid))
+            ..where((tbl) =>
+                tbl.friendUserId.equals(friend.friendUserId)))
           .go();
 
       AppToast.success('Friend removed');
@@ -48,7 +36,7 @@ extension FriendsServiceManagement on FriendsService {
           .collection('users')
           .doc(currentUser.uid)
           .collection('friends')
-          .doc(friend.friendUserId)
+          .doc(friend.id)
           .update({'isFavorite': !friend.isFavorite});
     } catch (e) {
       AppToast.error('Failed to update favourite', detail: e.toString());

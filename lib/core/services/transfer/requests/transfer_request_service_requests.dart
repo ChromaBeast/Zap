@@ -5,35 +5,56 @@ extension TransferRequestServiceRequests on TransferRequestService {
     final uid = _authService.currentUser?.uid;
     if (uid == null) return;
 
-    final ref = _db.ref('users/$uid/transfer_requests');
-    final snapshot = await ref.orderByChild('status').equalTo('pending').get();
-    final data = snapshot.value as Map<dynamic, dynamic>?;
-    if (data == null) {
-      _incomingRequests.clear();
-      return;
-    }
+    final path = 'users/$uid/transfer_requests';
+    final ref = _db.ref(path);
 
-    final requests = <TransferRequest>[];
-    data.forEach((key, value) {
-      if (value is Map) {
-        final request = TransferRequest.fromMap(key.toString(), value);
-        if (request.isPending) {
-          requests.add(request);
-        }
+    try {
+      final snapshot =
+          await ref.orderByChild('status').equalTo('pending').get();
+      final data = snapshot.value as Map<dynamic, dynamic>?;
+      if (data == null) {
+        _incomingRequests.clear();
+        return;
       }
-    });
 
-    requests.sort((a, b) => (a.timestamp ?? 0).compareTo(b.timestamp ?? 0));
-    _incomingRequests.assignAll(requests);
+      final requests = <TransferRequest>[];
+      data.forEach((key, value) {
+        if (value is Map) {
+          final request = TransferRequest.fromMap(key.toString(), value);
+          if (request.isPending) {
+            requests.add(request);
+          }
+        }
+      });
+
+      requests.sort((a, b) => (a.timestamp ?? 0).compareTo(b.timestamp ?? 0));
+      _incomingRequests.assignAll(requests);
+    } catch (error) {
+      _incomingRequests.clear();
+      logReadError('refresh', path, error);
+      if (isPermissionDeniedReadError(error)) {
+        return;
+      }
+      rethrow;
+    }
   }
 
   void _listenToRequests(String uid) {
     _requestsSub?.cancel();
-    final ref = _db.ref('users/$uid/transfer_requests');
+    final path = 'users/$uid/transfer_requests';
+    final ref = _db.ref(path);
 
     // Listen for pending requests only to avoid unbounded payload growth
-    _requestsSub =
-        ref.orderByChild('status').equalTo('pending').onValue.listen((event) {
+    final pendingStream = ref
+        .orderByChild('status')
+        .equalTo('pending')
+        .onValue
+        .handleError((Object error, StackTrace stackTrace) {
+      _incomingRequests.clear();
+      logReadError('listen', path, error);
+    });
+
+    _requestsSub = pendingStream.listen((event) {
       final data = event.snapshot.value as Map<dynamic, dynamic>?;
       if (data == null) {
         _incomingRequests.clear();
@@ -53,11 +74,10 @@ extension TransferRequestServiceRequests on TransferRequestService {
       // Sort by timestamp asc — handle oldest first
       requests.sort((a, b) => (a.timestamp ?? 0).compareTo(b.timestamp ?? 0));
       _incomingRequests.assignAll(requests);
-    }, onError: (e) {
+    }, onError: (Object error) {
       _incomingRequests.clear();
-      Get.log(
-          'TransferRequestService: listen failed for users/$uid/transfer_requests: $e');
-    });
+      logReadError('listen', path, error);
+    }, cancelOnError: true);
   }
 
   Future<String> sendRequest({
@@ -82,10 +102,15 @@ extension TransferRequestServiceRequests on TransferRequestService {
       return callable.call(payload.toJson());
     });
 
-    return CreateTransferRequestResult.fromCallableResult(result.data).requestId;
+    return CreateTransferRequestResult.fromCallableResult(result.data)
+        .requestId;
   }
 
-  Future<void> acceptRequest(String requestId, String myDeviceId) async {
+  Future<void> acceptRequest(
+    String requestId,
+    String myDeviceId, {
+    List<String>? acceptedSenderTransferIds,
+  }) async {
     final uid = _authService.currentUser?.uid;
     if (uid == null) return;
 
@@ -94,6 +119,7 @@ extension TransferRequestServiceRequests on TransferRequestService {
       requestId: requestId,
       action: 'accepted',
       acceptedDeviceId: myDeviceId,
+      acceptedSenderTransferIds: acceptedSenderTransferIds,
     );
     await _callWithRetry(() {
       return callable.call(payload.toJson());
@@ -130,13 +156,23 @@ extension TransferRequestServiceRequests on TransferRequestService {
 
   // Sender listens to a specific request key to see if it's accepted
   Stream<TransferRequest?> watchRequest(String recipientUid, String requestId) {
-    return _db
-        .ref('users/$recipientUid/transfer_requests/$requestId')
-        .onValue
-        .map((event) {
-      final value = event.snapshot.value;
-      if (value is! Map) return null;
-      return TransferRequest.fromMap(requestId, value);
+    final path = 'users/$recipientUid/transfer_requests/$requestId';
+    final ref = _db.ref(path);
+    return Stream.multi((controller) {
+      final subscription = ref.onValue.listen((event) {
+        final value = event.snapshot.value;
+        if (value is! Map) {
+          controller.add(null);
+          return;
+        }
+        controller.add(TransferRequest.fromMap(requestId, value));
+      }, onError: (Object error) {
+        logReadError('watch', path, error);
+        controller.addError(error);
+        controller.close();
+      }, cancelOnError: true);
+
+      controller.onCancel = () => subscription.cancel();
     });
   }
 

@@ -4,7 +4,7 @@ import 'package:unishare_app/core/services/discovery/discovery_service.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 
 /// Segmented toggle in the home screen header area.
-/// "My Devices" = default (off). "Everyone" = open discovery for 15 mins.
+/// "My Devices" = default (off). "Nearby" = open discovery for 15 mins.
 class DiscoveryModeSelector extends StatelessWidget {
   const DiscoveryModeSelector({super.key});
 
@@ -31,7 +31,7 @@ class DiscoveryModeSelector extends StatelessWidget {
                 onTap: () => discovery.disable(),
               ),
               _Chip(
-                label: 'Everyone',
+                label: 'Nearby',
                 icon: Icons.wifi_tethering_rounded,
                 selected: active,
                 onTap: () => discovery.enable(),

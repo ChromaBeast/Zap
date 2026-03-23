@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:typed_data';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:firebase_database/firebase_database.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:file_picker/file_picker.dart';
 import 'signaling/webrtc_signaling_service.dart';
 import 'signaling/webrtc_signaling_models.dart';
@@ -23,15 +22,19 @@ import '../../utils/compression_utils.dart';
 
 import 'package:uuid/uuid.dart';
 import 'package:drift/drift.dart' as d;
+import 'package:path/path.dart' as p;
 import 'package:unishare_app/core/services/history/history_service.dart';
 import 'package:unishare_app/core/database/database.dart';
 
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/notification/notification_service.dart';
+import 'package:unishare_app/core/services/transfer/receive/receive_preferences_service.dart';
 import 'package:unishare_app/core/services/transfer/models/transfer_runtime_models.dart';
 import 'package:unishare_app/core/services/transfer/telemetry/transfer_log_file_service.dart';
 import 'package:unishare_app/core/services/transfer/telemetry/transfer_telemetry_service.dart';
+import 'package:unishare_app/core/utils/download_directory.dart';
+import 'package:unishare_app/core/utils/transfer_checksum.dart';
 import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 
 part 'state/webrtc_manager_connection_state.dart';
@@ -59,6 +62,7 @@ part 'transfer/webrtc_transfer_sender.dart';
 part 'transfer/webrtc_transfer_receiver.dart';
 part 'transfer/webrtc_transfer_receiver_control.dart';
 part 'transfer/webrtc_transfer_receiver_disk.dart';
+part 'transfer/webrtc_transfer_receiver_paths.dart';
 part 'signaling/webrtc_session_validation.dart';
 
 class WebRTCManager extends GetxService

@@ -39,14 +39,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
     _webRTCManager.addProgressListener(_progressListener!);
 
     _resumeListener = (transferId, receivedBytes, totalBytes) {
-      final id = _activeRemoteTransfers.any((t) => t.id == transferId)
-          ? transferId
-          : _currentTransferId;
-      if (id == null || totalBytes <= 0) return;
-      final pct = ((receivedBytes / totalBytes) * 100).clamp(0, 100);
-      _updateTransfer(id, status: 'Resuming... ${pct.toStringAsFixed(0)}%');
-      _telemetry.event(id, 'resume',
-          data: {'receivedBytes': receivedBytes, 'totalBytes': totalBytes});
+      _handleResumeStatus(transferId, receivedBytes, totalBytes);
     };
     _webRTCManager.addResumeListener(_resumeListener!);
 
@@ -63,43 +56,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
     _webRTCManager.addSenderResumeListener(_senderResumeListener!);
 
     _fileReceivedListener = (transferId, path) {
-      final id = _activeRemoteTransfers.any((t) => t.id == transferId)
-          ? transferId
-          : (_currentTransferId ?? _firstActiveDownloadId());
-      if (id != null) {
-        final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
-        final transfer = idx == -1 ? null : _activeRemoteTransfers[idx];
-        _updateTransfer(id, status: 'Completed', progress: 1.0);
-        if (transfer != null && Get.isRegistered<NotificationService>()) {
-          Get.find<NotificationService>().completeTransferNotification(
-            transferId: id,
-            fileName: transfer.fileName,
-            isDownload: true,
-          );
-        }
-        _scheduleTransferCleanup(id);
-        if (_currentTransferId == id) _currentTransferId = null;
-      }
-      if (!(Get.isDialogOpen ?? false)) {
-        Get.dialog(
-          AppConfirmDialog(
-            titleText: 'File Received',
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('File saved successfully to:'),
-                const SizedBox(height: 8),
-                SelectableText(TransferStringUtils.friendlyPath(path),
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
-              ],
-            ),
-            primaryLabel: 'OK',
-            primaryFilled: false,
-            onPrimary: () => Get.back(),
-          ),
-        );
-      }
+      _handleFileReceived(transferId, path);
     };
     _webRTCManager.addFileReceivedListener(_fileReceivedListener!);
 
@@ -117,45 +74,83 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
         request.deviceId,
         request.size,
         request.transferId,
+        relativePath: request.relativePath,
+        sha256: request.sha256,
       );
       return true;
     };
     _webRTCManager.addIncomingFileRequestHandler(_incomingRequestHandler!);
   }
 
-  void _showAcceptDialog(
-      String fileName, String senderId, int size, String transferId) {
-    Get.dialog(
-      TransferAcceptDialog(
-        titleText: 'Incoming File Request',
-        senderLabel: 'Device: $senderId',
-        summaryName: fileName,
-        sizeLabel: '${(size / 1024 / 1024).toStringAsFixed(2)} MB',
-        onReject: () => _webRTCManager.rejectIncomingTransfer(),
-        onAccept: () {
-          _webRTCManager.acceptIncomingTransfer();
-          AppToast.loading('Downloading $fileName...');
-          final effectiveId = transferId.isNotEmpty
-              ? transferId
-              : DateTime.now().millisecondsSinceEpoch.toString();
-          _currentTransferId = effectiveId;
-          _addTransfer(ActiveTransfer(
-            id: effectiveId,
-            fileName: fileName,
-            status: 'Downloading...',
-            progress: 0.0,
-            isDownload: true,
-          ));
-          if (Get.isRegistered<NotificationService>()) {
-            Get.find<NotificationService>().showTransferStartedNotification(
-              transferId: effectiveId,
-              fileName: fileName,
-              isDownload: true,
-            );
-          }
-        },
-      ),
-      barrierDismissible: false,
+  void _handleResumeStatus(String transferId, int receivedBytes, int totalBytes) {
+    final id = _activeRemoteTransfers.any((t) => t.id == transferId)
+        ? transferId
+        : _currentTransferId;
+    if (id == null || totalBytes <= 0) return;
+    final pct = ((receivedBytes / totalBytes) * 100).clamp(0, 100);
+    _updateTransfer(id, status: 'Resuming... ${pct.toStringAsFixed(0)}%');
+    _telemetry.event(id, 'resume',
+        data: {'receivedBytes': receivedBytes, 'totalBytes': totalBytes});
+  }
+
+  void _handleFileReceived(String transferId, String path) {
+    final id = _activeRemoteTransfers.any((t) => t.id == transferId)
+        ? transferId
+        : (_currentTransferId ?? _firstActiveDownloadId());
+    if (id != null) {
+      final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
+      final transfer = idx == -1 ? null : _activeRemoteTransfers[idx];
+      _updateTransfer(id, status: 'Completed', progress: 1.0);
+      if (transfer != null && Get.isRegistered<NotificationService>()) {
+        Get.find<NotificationService>().completeTransferNotification(
+          transferId: id,
+          fileName: transfer.fileName,
+          isDownload: true,
+        );
+      }
+      _scheduleTransferCleanup(id);
+      if (_currentTransferId == id) _currentTransferId = null;
+    }
+    if (!(Get.isDialogOpen ?? false)) {
+      Get.dialog(
+        AppConfirmDialog(
+          titleText: 'File Received',
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('File saved successfully to:'),
+              const SizedBox(height: 8),
+              SelectableText(
+                TransferStringUtils.friendlyPath(path),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+          primaryLabel: 'OK',
+          primaryFilled: false,
+          onPrimary: () => Get.back(),
+        ),
+      );
+    }
+  }
+
+  Future<void> _showAcceptDialog(
+    String fileName,
+    String senderId,
+    int size,
+    String transferId, {
+    String? relativePath,
+    String? sha256,
+  }) {
+    return _handleRemoteShareAcceptDialog(
+      this,
+      fileName: fileName,
+      senderId: senderId,
+      size: size,
+      transferId: transferId,
+      relativePath: relativePath,
+      sha256: sha256,
     );
   }
 }

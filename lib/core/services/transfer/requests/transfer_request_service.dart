@@ -41,6 +41,21 @@ class TransferRequestService extends GetxService {
   int get clientRateLimitMax => _clientRateLimitMax;
   Duration get clientRateLimitWindow => _clientRateLimitWindow;
 
+  bool isPermissionDeniedReadError(Object error) {
+    final message = error.toString().toLowerCase();
+    return message.contains('permission-denied') ||
+        message.contains('permission denied') ||
+        message.contains('permission_denied');
+  }
+
+  void logReadError(String operation, String path, Object error) {
+    final qualifier =
+        isPermissionDeniedReadError(error) ? 'permission denied' : 'failed';
+    Get.log(
+      'TransferRequestService: $operation $qualifier for $path: $error',
+    );
+  }
+
   @override
   void onInit() {
     super.onInit();

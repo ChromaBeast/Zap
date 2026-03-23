@@ -77,7 +77,13 @@ mixin _RemoteShareExternalShareMixin on _RemoteShareStateMixin {
                           final name = path.split(Platform.pathSeparator).last;
                           final size = await File(path).length();
                           await _initiateTransfer(
-                            PlatformFile(name: name, size: size, path: path),
+                            ShareableFile(
+                              file: PlatformFile(
+                                name: name,
+                                size: size,
+                                path: path,
+                              ),
+                            ),
                             device,
                           );
                         }

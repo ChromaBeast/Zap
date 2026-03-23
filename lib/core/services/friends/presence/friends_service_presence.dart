@@ -12,7 +12,7 @@ extension FriendsServicePresence on FriendsService {
 
   void _updatePresenceListeners(List<Friend> newFriends) {
     final currentIds = newFriends.map((f) => f.friendUserId).toSet();
-    
+
     // Remove old listeners
     _presenceSubs.keys.toList().forEach((id) {
       if (!currentIds.contains(id)) {
@@ -25,18 +25,28 @@ extension FriendsServicePresence on FriendsService {
     for (final friend in newFriends) {
       final friendUserId = friend.friendUserId;
       if (!_presenceSubs.containsKey(friendUserId)) {
-        _presenceSubs[friendUserId] = _rtdb
+        final presenceStream = _rtdb
             .ref('presence/$friendUserId')
             .onValue
-            .listen((event) {
-          final data = event.snapshot.value as Map?;
-          final isOnline = _isPresenceOnline(data);
-          final idx =
-              _friends.indexWhere((f) => f.friendUserId == friendUserId);
-          if (idx != -1) {
-            _friends[idx].isOnline.value = isOnline;
-          }
+            .handleError((Object error, StackTrace stackTrace) {
+          _handlePresenceSubscriptionError(friendUserId, error);
         });
+
+        _presenceSubs[friendUserId] = presenceStream.listen(
+          (event) {
+            final data = event.snapshot.value as Map?;
+            final isOnline = _isPresenceOnline(data);
+            final idx =
+                _friends.indexWhere((f) => f.friendUserId == friendUserId);
+            if (idx != -1) {
+              _friends[idx].isOnline.value = isOnline;
+            }
+          },
+          onError: (Object error) {
+            _handlePresenceSubscriptionError(friendUserId, error);
+          },
+          cancelOnError: true,
+        );
       }
     }
   }
@@ -64,5 +74,17 @@ extension FriendsServicePresence on FriendsService {
     final friend =
         _friends.firstWhereOrNull((f) => f.friendUserId == friendUid);
     return friend?.isOnline.value ?? false;
+  }
+
+  void _handlePresenceSubscriptionError(String friendUserId, Object error) {
+    // Treat permission-denied or stale friend-mirror errors as "offline".
+    // The subscription is removed so a later refresh can re-subscribe cleanly.
+    Get.log('Presence listener error for $friendUserId '
+        '(marking offline): $error');
+    _presenceSubs.remove(friendUserId);
+    final idx = _friends.indexWhere((f) => f.friendUserId == friendUserId);
+    if (idx != -1) {
+      _friends[idx].isOnline.value = false;
+    }
   }
 }

@@ -1,29 +1,70 @@
 part of '../local_share_controller.dart';
 
 mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
-  void _showAcceptDialog(
-      String fileName, String deviceId, int size, String transferId) {
+  Future<void> _showAcceptDialog(
+      String fileName, String deviceId, int size, String transferId) async {
     _addTransfer(transferId, fileName, isDownload: true);
 
-    final sizeMb = (size / (1024 * 1024)).toStringAsFixed(2);
-    Get.dialog(
-      TransferAcceptDialog(
-        titleText: 'Incoming File',
-        senderLabel: 'Device: $deviceId',
-        summaryName: fileName,
-        sizeLabel: '$sizeMb MB',
-        onAccept: () {
-          _webRTCManager.acceptIncomingTransfer();
-          _update(transferId, status: 'Downloading...');
-          AppToast.loading('Downloading $fileName...');
-        },
-        onReject: () {
-          _webRTCManager.rejectIncomingTransfer();
-          _update(transferId, status: 'Rejected');
-          _scheduleCleanup(transferId);
-        },
-      ),
-      barrierDismissible: false,
+    final receivePrefs = Get.find<ReceivePreferencesService>();
+    final storageHealth = Get.find<StorageHealthService>();
+    final initialDirectory = await receivePrefs.initialDirectory();
+    final initialHealth = await storageHealth.checkIncomingCapacity(
+      directoryPath: initialDirectory,
+      bytesNeeded: size,
     );
+    final sizeMb = (size / (1024 * 1024)).toStringAsFixed(2);
+    final decision = await TransferAcceptDialog.show(
+      titleText: 'Incoming File',
+      senderLabel: 'Device: $deviceId',
+      summaryName: fileName,
+      sizeLabel: '$sizeMb MB',
+      fileOptions: [
+        TransferAcceptFileOption(
+          id: transferId,
+          name: fileName,
+          size: size,
+        ),
+      ],
+      initialDirectory: initialDirectory,
+      initialDuplicatePolicy: receivePrefs.duplicatePolicy,
+      availableBytes: initialHealth.availableBytes,
+    );
+    if (decision == null) {
+      _webRTCManager.rejectIncomingTransfer();
+      _update(transferId, status: 'Rejected');
+      _scheduleCleanup(transferId);
+      return;
+    }
+
+    final storageResult = await storageHealth.checkIncomingCapacity(
+      directoryPath: decision.destinationDirectory,
+      bytesNeeded: size,
+    );
+    if (!storageResult.writable || !storageResult.enoughSpace) {
+      AppToast.error(
+        'Not enough storage',
+        detail: storageResult.errorMessage ??
+            'Choose another folder and try again.',
+      );
+      unawaited(_showAcceptDialog(fileName, deviceId, size, transferId));
+      return;
+    }
+
+    receivePrefs.setPendingPlan(
+      PendingReceivePlan(
+        destinationDirectory: decision.destinationDirectory,
+        duplicatePolicy: decision.duplicatePolicy,
+        files: [
+          ReceiveFilePlan(
+            fileName: fileName,
+            size: size,
+            transferId: transferId,
+          ),
+        ],
+      ),
+    );
+    _webRTCManager.acceptIncomingTransfer();
+    _update(transferId, status: 'Downloading...');
+    AppToast.loading('Downloading $fileName...');
   }
 }

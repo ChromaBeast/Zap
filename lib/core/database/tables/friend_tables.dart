@@ -13,18 +13,3 @@ class FriendsTable extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
-
-/// Table for storing friend requests (pending, accepted, rejected)
-class FriendRequestsTable extends Table {
-  TextColumn get id => text()();
-  TextColumn get fromUserId => text()();
-  TextColumn get fromEmail => text()();
-  TextColumn get fromDisplayName => text()();
-  TextColumn get toUserId => text()();
-  TextColumn get status =>
-      text()(); // 'pending', 'accepted', 'rejected', 'cancelled'
-  DateTimeColumn get createdAt => dateTime()();
-
-  @override
-  Set<Column> get primaryKey => {id};
-}

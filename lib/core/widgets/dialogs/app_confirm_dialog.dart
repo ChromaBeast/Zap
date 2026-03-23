@@ -30,48 +30,78 @@ class AppConfirmDialog extends StatelessWidget {
     this.onSecondary,
     this.primaryAction,
     this.secondaryAction,
-  })  : assert(title == null || titleText == null,
-            'Cannot provide both title and titleText'),
-        assert(content == null || contentText == null,
-            'Cannot provide both content and contentText');
+  })  : assert(title == null || titleText == null),
+        assert(content == null || contentText == null);
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final actions = <Widget>[];
 
     if (secondaryAction != null) {
       actions.add(secondaryAction!);
     } else if (secondaryLabel != null && onSecondary != null) {
-      actions.add(TextButton(
-        onPressed: onSecondary,
-        child: Text(secondaryLabel!),
-      ));
+      actions.add(
+        OutlinedButton(
+          onPressed: onSecondary,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: theme.colorScheme.onSurface.withValues(alpha: 0.78),
+            side: BorderSide(color: theme.dividerColor.withValues(alpha: 0.92)),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+            textStyle: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          child: Text(secondaryLabel!),
+        ),
+      );
     }
 
     if (primaryAction != null) {
       actions.add(primaryAction!);
     } else if (primaryLabel != null && onPrimary != null) {
       if (primaryFilled) {
-        actions.add(ElevatedButton(
-          onPressed: onPrimary,
-          style: primaryDestructive
-              ? ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.errorColor,
-                  foregroundColor: Colors.white,
-                )
-              : null,
-          child: Text(primaryLabel!),
-        ));
-      } else {
-        actions.add(TextButton(
-          onPressed: onPrimary,
-          child: Text(
-            primaryLabel!,
-            style: primaryDestructive
-                ? const TextStyle(color: AppTheme.errorColor)
-                : null,
+        actions.add(
+          FilledButton(
+            onPressed: onPrimary,
+            style: FilledButton.styleFrom(
+              backgroundColor:
+                  primaryDestructive ? AppTheme.errorColor : AppTheme.primaryColor,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+              textStyle: theme.textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            child: Text(primaryLabel!),
           ),
-        ));
+        );
+      } else {
+        final color =
+            primaryDestructive ? AppTheme.errorColor : AppTheme.primaryColor;
+        actions.add(
+          TextButton(
+            onPressed: onPrimary,
+            style: TextButton.styleFrom(
+              foregroundColor: color,
+              backgroundColor: color.withValues(alpha: 0.08),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+              textStyle: theme.textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            child: Text(primaryLabel!),
+          ),
+        );
       }
     }
 
@@ -84,4 +114,3 @@ class AppConfirmDialog extends StatelessWidget {
     );
   }
 }
-

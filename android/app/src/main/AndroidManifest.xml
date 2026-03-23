@@ -26,7 +26,7 @@
 
     <application
         android:label="UniShare"
-        android:name="${applicationName}"
+        android:name=".UniShareApplication"
         android:icon="@mipmap/ic_launcher"
         android:enableOnBackInvokedCallback="true">
         

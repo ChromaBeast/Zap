@@ -11,54 +11,93 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    function isFriend(userId) {
-      return isAuthenticated() &&
-        exists(/databases/$(database)/documents/users/$(userId)/friends/$(request.auth.uid));
+    function userExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
     }
 
-    // Full user profile — owner-only read/write.
-    // Other authenticated users may only read the minimal /public sub-document.
-    match /users/{userId} {
-      allow read:          if isOwner(userId) || isFriend(userId);
-      allow create:        if isOwner(userId);
-      allow update, delete: if isOwner(userId);
+    function userEmail(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data.email;
+    }
 
-      // Minimal public profile readable by ANY authenticated user.
-      // Contains only: displayName, email, photoURL, uid.
-      // Used by friend-lookup and directory email search.
+    function userDisplayName(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data.displayName;
+    }
+
+    function incomingRequestExists(recipientUid, fromUserId) {
+      return exists(
+        /databases/$(database)/documents/users/$(recipientUid)/incomingRequests/$(fromUserId)
+      );
+    }
+
+    function outgoingRequestExists(fromUserId, toUserId) {
+      return exists(
+        /databases/$(database)/documents/users/$(fromUserId)/outgoingRequests/$(toUserId)
+      );
+    }
+
+    function hasPendingFriendRequest(fromUserId, toUserId) {
+      return incomingRequestExists(toUserId, fromUserId) &&
+        outgoingRequestExists(fromUserId, toUserId);
+    }
+
+    function validFriendRequest(fromUserId, toUserId) {
+      return userExists(fromUserId) &&
+        userExists(toUserId) &&
+        request.resource.data.fromUserId == fromUserId &&
+        request.resource.data.toUserId == toUserId &&
+        request.resource.data.fromEmail == userEmail(fromUserId) &&
+        request.resource.data.fromDisplayName == userDisplayName(fromUserId) &&
+        request.resource.data.toEmail == userEmail(toUserId);
+    }
+
+    function validFriendDirectoryEntry(friendId) {
+      return userExists(friendId) &&
+        request.resource.data.userId == friendId &&
+        request.resource.data.email == userEmail(friendId) &&
+        request.resource.data.displayName == userDisplayName(friendId);
+    }
+
+    match /users/{userId} {
+      allow read, create, update, delete: if isOwner(userId);
+
       match /public/{doc} {
-        allow read:   if isAuthenticated();
-        allow write:  if isOwner(userId);
+        allow read: if isAuthenticated() && doc == 'profile';
+        allow write: if isOwner(userId) && doc == 'profile';
       }
 
-      // Friends list.
       match /friends/{friendId} {
-        allow read, update, delete: if isOwner(userId);
-        allow create: if isOwner(userId) ||
+        allow read, update: if isOwner(userId);
+        allow delete: if isOwner(userId) ||
+          (isAuthenticated() &&
+           (request.auth.uid == friendId ||
+            request.auth.uid == resource.data.userId));
+        allow create: if
+          (isOwner(userId) &&
+           validFriendDirectoryEntry(friendId) &&
+           hasPendingFriendRequest(friendId, userId)) ||
           (isAuthenticated() &&
            request.auth.uid == friendId &&
-           request.resource.data.userId == friendId);
+           validFriendDirectoryEntry(friendId) &&
+           hasPendingFriendRequest(userId, friendId));
       }
 
-      // Incoming friend requests (stored under the RECIPIENT's path).
       match /incomingRequests/{fromUserId} {
-        allow read:   if isOwner(userId);
+        allow read: if isOwner(userId);
         allow delete: if isOwner(userId) ||
           (isAuthenticated() && request.auth.uid == fromUserId);
         allow create: if isAuthenticated() &&
           request.auth.uid == fromUserId &&
-          request.resource.data.fromUserId == fromUserId;
-        allow update: if false; // immutable
+          validFriendRequest(fromUserId, userId);
+        allow update: if false;
       }
 
-      // Outgoing friend requests (stored under the SENDER's path).
       match /outgoingRequests/{toUserId} {
-        allow read:   if isOwner(userId);
+        allow read: if isOwner(userId);
         allow delete: if isOwner(userId) ||
           (isAuthenticated() && request.auth.uid == toUserId);
         allow create: if isOwner(userId) &&
-          request.resource.data.fromUserId == userId;
-        allow update: if false; // immutable
+          validFriendRequest(userId, toUserId);
+        allow update: if false;
       }
     }
   }

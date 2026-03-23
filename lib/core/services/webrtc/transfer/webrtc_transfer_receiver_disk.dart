@@ -6,6 +6,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
       _resolveSessionForTransfer(transferSessionId, activate: true);
     }
     String? savedPath;
+    var status = 'completed';
     _logTransferState('receive_finalize_started',
         transferId: _incomingTransferId,
         data: {
@@ -31,62 +32,89 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
             'path': savedPath,
           });
     } else {
+      final receivePrefs = Get.find<ReceivePreferencesService>();
       final sink = _fileSink as IOSink?;
       await sink?.flush();
       await sink?.close();
       _fileSink = null;
-
-      final finalDir = await getDownloadDirectory();
-      final tempPath = '${finalDir.path}/incoming_$_incomingFileName';
-
-      final finalPath = '${finalDir.path}/$_incomingFileName';
+      final resolution = await _resolveIncomingReceiveResolution(this);
+      final tempFile = File(resolution.tempPath);
 
       try {
-        if (_isCompressed) {
-          final compressedFile = File(tempPath);
-          final compressedBytes = await compressedFile.readAsBytes();
-          final decompressedBytes =
-              CompressionUtils.decompress(compressedBytes);
-
-          await File(finalPath).writeAsBytes(decompressedBytes);
-          await compressedFile.delete();
-          for (final listener in List.of(_fileReceivedListeners)) {
-            listener(_incomingTransferId ?? '', finalPath);
+        final decision = await _resolveIncomingFinalizeDecision(resolution);
+        if (decision.skipped) {
+          if (await tempFile.exists()) {
+            await tempFile.delete();
           }
-          savedPath = finalPath;
-          _logTransferState('receive_finalize_saved',
+          savedPath = decision.finalPath;
+          status = 'skipped';
+          _logTransferState('receive_finalize_skipped',
               transferId: _incomingTransferId,
               data: {
-                'path': finalPath,
-                'decompressed': true,
+                'path': savedPath,
               });
         } else {
-          final tempFile = File(tempPath);
-          await tempFile.copy(finalPath);
-          await tempFile.delete();
-          for (final listener in List.of(_fileReceivedListeners)) {
-            listener(_incomingTransferId ?? '', finalPath);
+          final finalFile = File(decision.finalPath);
+          await finalFile.parent.create(recursive: true);
+          if (resolution.duplicatePolicy == DuplicateNamePolicy.replace &&
+              await finalFile.exists()) {
+            await finalFile.delete();
           }
-          savedPath = finalPath;
-          _logTransferState('receive_finalize_saved',
-              transferId: _incomingTransferId,
-              data: {
-                'path': finalPath,
-                'decompressed': false,
-              });
+
+          if (_isCompressed) {
+            final compressedBytes = await tempFile.readAsBytes();
+            final decompressedBytes =
+                CompressionUtils.decompress(compressedBytes);
+            await finalFile.writeAsBytes(decompressedBytes, flush: true);
+          } else {
+            await tempFile.copy(finalFile.path);
+          }
+          if (await tempFile.exists()) {
+            await tempFile.delete();
+          }
+
+          final verified = await _verifyIncomingChecksum(
+            finalFile.path,
+            expectedSha256: resolution.expectedSha256,
+          );
+          if (!verified) {
+            status = 'failed';
+            if (await finalFile.exists()) {
+              await finalFile.delete();
+            }
+            _logTransferState('receive_finalize_checksum_failed',
+                transferId: _incomingTransferId,
+                data: {
+                  'path': finalFile.path,
+                  'expectedSha256': resolution.expectedSha256,
+                });
+          } else {
+            savedPath = finalFile.path;
+            status = 'completed';
+            for (final listener in List.of(_fileReceivedListeners)) {
+              listener(_incomingTransferId ?? '', finalFile.path);
+            }
+            _logTransferState('receive_finalize_saved',
+                transferId: _incomingTransferId,
+                data: {
+                  'path': finalFile.path,
+                  'decompressed': _isCompressed,
+                  'verified': resolution.expectedSha256 != null,
+                });
+          }
         }
       } catch (e) {
-        Get.log('Error moving file to downloads: $e');
-        for (final listener in List.of(_fileReceivedListeners)) {
-          listener(_incomingTransferId ?? '', tempPath);
-        }
-        savedPath = tempPath;
-        _logTransferState('receive_finalize_fallback_path',
+        Get.log('Error moving file to destination: $e');
+        savedPath = tempFile.path;
+        status = 'failed';
+        _logTransferState('receive_finalize_failed',
             transferId: _incomingTransferId,
             data: {
-              'path': tempPath,
+              'path': tempFile.path,
               'error': e.toString(),
             });
+      } finally {
+        receivePrefs.completeTransfer(_incomingTransferId);
       }
     }
 
@@ -99,13 +127,14 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
         userOrDeviceName: _remoteDisplayName ?? _remoteDeviceId ?? 'Unknown',
         isSender: false,
         timestamp: DateTime.now(),
-        status: 'completed',
+        status: status,
         filePath: d.Value<String?>(savedPath),
       ));
       _logTransferState('receive_history_written',
           transferId: _incomingTransferId,
           data: {
             'path': savedPath,
+            'status': status,
           });
     } catch (e) {
       Get.log('Error logging history: $e');
@@ -117,5 +146,16 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
     }
 
     _isCompressed = false;
+  }
+
+  Future<bool> _verifyIncomingChecksum(
+    String filePath, {
+    String? expectedSha256,
+  }) async {
+    if (expectedSha256 == null || expectedSha256.isEmpty) {
+      return true;
+    }
+    final actualSha256 = await TransferChecksum.sha256ForFilePath(filePath);
+    return actualSha256 == expectedSha256;
   }
 }

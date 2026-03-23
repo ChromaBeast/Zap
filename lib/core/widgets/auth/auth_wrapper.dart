@@ -17,7 +17,11 @@ class AuthWrapper extends GetView<AuthService> {
           Get.isRegistered<ShorebirdService>() ? ShorebirdService.to : null;
 
       if (shorebird != null) {
-        if (shorebird.isReadyToRestart.value) {
+        if (shorebird.showRestartPrompt.value) {
+          final nextPatch = shorebird.nextPatchVersion.value;
+          final detail = nextPatch > 0
+              ? 'Patch $nextPatch has been downloaded. Restart UniShare to finish applying the update.'
+              : 'A new update has been downloaded. Restart UniShare to finish applying it.';
           return Scaffold(
             body: Center(
               child: Padding(
@@ -32,8 +36,7 @@ class AuthWrapper extends GetView<AuthService> {
                         style: TextStyle(
                             fontSize: 24, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 12),
-                    const Text(
-                        'A critical update was just installed. Please restart the application to apply it.',
+                    Text(detail,
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 16)),
                     const SizedBox(height: 32),
@@ -41,8 +44,13 @@ class AuthWrapper extends GetView<AuthService> {
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 50),
                       ),
-                      onPressed: () => shorebird.restartApp(),
-                      child: const Text('Close App'),
+                      onPressed: () async => shorebird.restartApp(),
+                      child: const Text('Restart App'),
+                    ),
+                    const SizedBox(height: 12),
+                    TextButton(
+                      onPressed: shorebird.dismissRestartPrompt,
+                      child: const Text('Later'),
                     ),
                   ],
                 ),
@@ -54,7 +62,8 @@ class AuthWrapper extends GetView<AuthService> {
         if (shorebird.isDownloading.value) {
           return const AppLoading(
               isFullScreen: true,
-              message: 'Installing critical update...\nPlease wait.');
+              message:
+                  'Downloading update...\nShorebird does not expose patch size or progress yet.');
         }
 
         if (shorebird.isChecking.value) {
@@ -75,4 +84,3 @@ class AuthWrapper extends GetView<AuthService> {
     });
   }
 }
-

@@ -1,7 +1,7 @@
 part of '../friend_share_controller.dart';
 
 extension FriendSharePreflight on FriendShareController {
-  Future<bool> _preflightSend(PlatformFile file, String friendUid,
+  Future<bool> _preflightSend(ShareableFile file, String friendUid,
       {String? friendName}) async {
     if (file.size <= 0) {
       AppToast.error('Invalid file', detail: 'File size is not valid.');
@@ -48,7 +48,7 @@ extension FriendSharePreflight on FriendShareController {
     }
   }
 
-  Future<bool> _preflightBatchSend(List<PlatformFile> files, String friendUid,
+  Future<bool> _preflightBatchSend(List<ShareableFile> files, String friendUid,
       {String? friendName}) async {
     if (files.isEmpty) return false;
     var totalSize = 0;

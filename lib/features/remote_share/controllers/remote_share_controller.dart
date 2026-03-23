@@ -6,28 +6,35 @@ import 'package:file_picker/file_picker.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'dart:io' show File, Platform;
 import 'package:unishare_app/core/models/active_transfer.dart';
+import 'package:unishare_app/core/models/shareable_file.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
 import 'package:unishare_app/core/services/webrtc/models/webrtc_transfer_models.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/models/device_model.dart';
+import 'package:unishare_app/core/services/discovery/discovery_service.dart';
+import 'package:unishare_app/core/services/qr/qr_module_manager.dart';
 import 'package:unishare_app/core/services/transfer/requests/transfer_request_service.dart';
 import 'package:unishare_app/core/services/friends/friends_service.dart';
-import 'package:unishare_app/core/services/transfer/session/transfer_session_service.dart';
+import 'package:unishare_app/core/services/transfer/direct/direct_transfer_service.dart';
+import 'package:unishare_app/core/services/transfer/direct/direct_transfer_models.dart';
+import 'package:unishare_app/core/services/storage/storage_health_service.dart';
 import 'package:unishare_app/core/services/transfer/telemetry/transfer_telemetry_service.dart';
+import 'package:unishare_app/core/services/transfer/receive/receive_preferences_service.dart';
 import 'package:unishare_app/core/services/notification/notification_service.dart';
-import 'package:unishare_app/features/local_share/controllers/local_share_controller.dart';
+import 'package:unishare_app/core/utils/transfer_checksum.dart';
 import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
 import 'package:unishare_app/core/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/core/widgets/dialogs/transfer_accept_dialog.dart';
-import 'package:unishare_app/core/utils/platform_file_dedupe.dart';
 import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 
 part 'core/remote_share_transfer_mixin.dart';
+part 'core/remote_share_direct_transfer_mixin.dart';
 part 'core/remote_share_nudge_mixin.dart';
 part 'core/remote_share_webrtc_mixin.dart';
+part 'core/remote_share_webrtc_accept.dart';
 part 'core/remote_share_request_mixin.dart';
 part 'core/remote_share_preflight_mixin.dart';
 part 'send/remote_share_friend_send_mixin.dart';
@@ -35,6 +42,8 @@ part 'send/remote_share_friend_send_transfer_mixin.dart';
 part 'send/remote_share_device_send_mixin.dart';
 part 'ui/remote_share_picker_mixin.dart';
 part 'ui/remote_share_dialogs_mixin.dart';
+part 'ui/remote_share_dialog_helpers.dart';
+part 'ui/remote_share_friend_dialog_helper.dart';
 part 'ui/remote_share_external_share_mixin.dart';
 
 // Top-level library constants — accessible in all part files.
@@ -52,14 +61,14 @@ mixin _RemoteShareStateMixin on GetxController {
   DeviceService get _deviceService;
   TransferRequestService get _requestService;
   WebRTCManager get _webRTCManager;
-  TransferSessionService get _sessionService;
   FriendsService get _friendsService;
   TransferTelemetryService get _telemetry;
+  DirectTransferService get _directTransferService;
 
   // ── Observable state ──────────────────────────────────────────────────────
   final _activeRemoteTransfers = <ActiveTransfer>[].obs;
   List<ActiveTransfer> get activeRemoteTransfers => _activeRemoteTransfers;
-  final selectedFiles = <PlatformFile>[].obs;
+  final selectedFiles = <ShareableFile>[].obs;
 
   // ── Runtime state ─────────────────────────────────────────────────────────
   final Map<String, Timer> _transferCleanupTimers = {};
@@ -89,12 +98,23 @@ mixin _RemoteShareStateMixin on GetxController {
   String _formatRateLimitWait(Duration wait);
   void _applyRateLimitToTransfer(String id, String uid,
       {Duration? retryAfter, required bool serverTriggered});
-  Future<void> _sendSocialNudge(String deviceId, String filename);
+  Future<void> _sendSocialNudge(
+      String recipientUid, String recipientDeviceId, String filename);
   Future<void> _sendFriendNudge(String uid, String filename);
-  Future<void> _initiateTransfer(PlatformFile file, DeviceModel device);
+  Future<void> _initiateTransfer(ShareableFile file, DeviceModel device);
   Future<void> _startTransferToUserDevice(
-      PlatformFile file, String targetUid, String targetDeviceId,
+      ShareableFile file, String targetUid, String targetDeviceId,
       {String? transferId});
+  Future<void> _sendDirectFileToTarget({
+    required ShareableFile file,
+    required String targetUid,
+    required String targetDeviceId,
+    required String displayName,
+    required String telemetryType,
+    required DirectTransferPreference preference,
+    bool? sameLocalNetworkHint,
+    String? transferId,
+  });
   Future<void> sendSelectedFilesToDevice(DeviceModel device);
   Future<void> sendSelectedFilesToFriend(String uid, String name);
 }
@@ -104,6 +124,7 @@ class RemoteShareController extends GetxController
         _RemoteShareStateMixin,
         _RemoteShareTransferMixin,
         _RemoteShareNudgeMixin,
+        _RemoteShareDirectTransferMixin,
         _RemoteShareWebRTCMixin,
         _RemoteShareRequestMixin,
         _RemoteSharePreflightMixin,
@@ -118,27 +139,27 @@ class RemoteShareController extends GetxController
   final DeviceService _deviceServiceImpl;
   final TransferRequestService _requestServiceImpl;
   final WebRTCManager _webRTCManagerImpl;
-  final TransferSessionService _sessionServiceImpl;
   final FriendsService _friendsServiceImpl;
   final TransferTelemetryService _telemetryImpl;
+  final DirectTransferService _directTransferServiceImpl;
 
   RemoteShareController({
     AuthService? authService,
     DeviceService? deviceService,
     TransferRequestService? requestService,
     WebRTCManager? webRTCManager,
-    TransferSessionService? sessionService,
     FriendsService? friendsService,
     TransferTelemetryService? telemetry,
+    DirectTransferService? directTransferService,
   })  : _authServiceImpl = authService ?? Get.find<AuthService>(),
         _deviceServiceImpl = deviceService ?? Get.find<DeviceService>(),
         _requestServiceImpl =
             requestService ?? Get.find<TransferRequestService>(),
         _webRTCManagerImpl = webRTCManager ?? WebRTCManager.to,
-        _sessionServiceImpl =
-            sessionService ?? Get.find<TransferSessionService>(),
         _friendsServiceImpl = friendsService ?? Get.find<FriendsService>(),
-        _telemetryImpl = telemetry ?? Get.find<TransferTelemetryService>();
+        _telemetryImpl = telemetry ?? Get.find<TransferTelemetryService>(),
+        _directTransferServiceImpl =
+            directTransferService ?? Get.find<DirectTransferService>();
 
   // ── Satisfy abstract service getters ─────────────────────────────────────
   @override
@@ -150,11 +171,11 @@ class RemoteShareController extends GetxController
   @override
   WebRTCManager get _webRTCManager => _webRTCManagerImpl;
   @override
-  TransferSessionService get _sessionService => _sessionServiceImpl;
-  @override
   FriendsService get _friendsService => _friendsServiceImpl;
   @override
   TransferTelemetryService get _telemetry => _telemetryImpl;
+  @override
+  DirectTransferService get _directTransferService => _directTransferServiceImpl;
 
   @override
   void onInit() {

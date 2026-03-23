@@ -15,6 +15,8 @@ extension FriendsServiceProfiles on FriendsService {
         return _firestore
             .collection('users')
             .doc(friend.friendUserId)
+            .collection('public')
+            .doc('profile')
             .snapshots()
             .listen((snapshot) async {
           final data = snapshot.data();
@@ -56,7 +58,7 @@ extension FriendsServiceProfiles on FriendsService {
         .collection('users')
         .doc(friend.userId)
         .collection('friends')
-        .doc(friend.friendUserId)
+        .doc(friend.id)
         .set({
       'displayName': friend.friendDisplayName,
       'email': friend.friendEmail,

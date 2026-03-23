@@ -1,0 +1,62 @@
+import 'package:unishare_app/core/services/transfer/models/transfer_runtime_models.dart';
+import 'package:unishare_app/core/services/webrtc/models/webrtc_transfer_models.dart';
+
+enum DirectTransferPreference {
+  auto,
+  preferDirect,
+  preferRelay,
+}
+
+class DirectTransferTarget {
+  final String recipientUid;
+  final String recipientDeviceId;
+  final String displayName;
+  final DirectTransferPreference preference;
+  final bool? sameLocalNetworkHint;
+
+  const DirectTransferTarget({
+    required this.recipientUid,
+    required this.recipientDeviceId,
+    required this.displayName,
+    this.preference = DirectTransferPreference.auto,
+    this.sameLocalNetworkHint,
+  });
+}
+
+class DirectTransferConnection {
+  final String sessionId;
+  final bool sameLocalNetwork;
+  final bool allowPrivateHostCandidates;
+  final WebRTCTransportPreference effectivePreference;
+  final TransferSessionCreateResult sessionResult;
+
+  const DirectTransferConnection({
+    required this.sessionId,
+    required this.sameLocalNetwork,
+    required this.allowPrivateHostCandidates,
+    required this.effectivePreference,
+    required this.sessionResult,
+  });
+}
+
+class DirectTransferRoutePlan {
+  final bool sameLocalNetwork;
+  final bool allowPrivateHostCandidates;
+  final WebRTCTransportPreference effectivePreference;
+
+  const DirectTransferRoutePlan({
+    required this.sameLocalNetwork,
+    required this.allowPrivateHostCandidates,
+    required this.effectivePreference,
+  });
+}
+
+typedef DirectTransferStatusCallback = void Function(
+  String status, {
+  String? detail,
+});
+
+typedef DirectTransferEventCallback = void Function(
+  String event, {
+  Map<String, dynamic>? data,
+});

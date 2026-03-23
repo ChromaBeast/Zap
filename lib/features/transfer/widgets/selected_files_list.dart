@@ -60,7 +60,13 @@ class SelectedFilesList extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                subtitle: Text(FileSizeFormatter.format(file.size)),
+                subtitle: Text(
+                  file.cameFromDirectory
+                      ? '${file.displayPath}\n${FileSizeFormatter.format(file.size)}'
+                      : FileSizeFormatter.format(file.size),
+                  maxLines: file.cameFromDirectory ? 2 : 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 trailing: IconButton(
                   icon: const Icon(Icons.close, color: Colors.grey),
                   onPressed: () => controller.removeSelectedFile(file),

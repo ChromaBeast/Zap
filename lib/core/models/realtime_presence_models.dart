@@ -47,33 +47,41 @@ class PresenceSnapshot {
 }
 
 class DiscoveryWindowPayload {
+  final String uid;
   final String displayName;
   final String deviceId;
   final int expiresAtMs;
+  final String networkHintHash;
   final int? openedAtMs;
 
   const DiscoveryWindowPayload({
+    required this.uid,
     required this.displayName,
     required this.deviceId,
     required this.expiresAtMs,
+    required this.networkHintHash,
     this.openedAtMs,
   });
 
   factory DiscoveryWindowPayload.fromMap(Map<dynamic, dynamic> raw) {
     final data = Map<String, dynamic>.from(raw);
     return DiscoveryWindowPayload(
+      uid: data['uid'] as String? ?? '',
       displayName: data['displayName'] as String? ?? 'Unknown',
       deviceId: data['deviceId'] as String? ?? '',
       expiresAtMs: (data['expiresAt'] as num?)?.toInt() ?? 0,
+      networkHintHash: data['networkHintHash'] as String? ?? '',
       openedAtMs: (data['openedAt'] as num?)?.toInt(),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
+      'uid': uid,
       'displayName': displayName,
       'deviceId': deviceId,
       'expiresAt': expiresAtMs,
+      'networkHintHash': networkHintHash,
       if (openedAtMs != null) 'openedAt': openedAtMs,
     };
   }

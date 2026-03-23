@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:unishare_app/core/theme/app_theme.dart';
 
 class AppDialog extends StatelessWidget {
   final Widget? title;
@@ -22,44 +23,113 @@ class AppDialog extends StatelessWidget {
     this.titlePadding,
     this.actionsPadding,
     this.actionsAlignment,
-  })  : assert(title == null || titleText == null,
-            'Cannot provide both title and titleText'),
-        assert(content == null || contentText == null,
-            'Cannot provide both content and contentText');
+  })  : assert(title == null || titleText == null),
+        assert(content == null || contentText == null);
 
   @override
   Widget build(BuildContext context) {
-    final cardColor = Theme.of(context).cardColor;
-    final textColor = Theme.of(context).colorScheme.onSurface;
+    final theme = Theme.of(context);
+    final titleWidget = title ??
+        (titleText != null
+            ? Text(
+                titleText!,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                ),
+              )
+            : null);
+    final contentWidget = content ??
+        (contentText != null
+            ? Text(
+                contentText!,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.78),
+                  height: 1.45,
+                ),
+              )
+            : null);
 
-    return AlertDialog(
+    return Dialog(
+      backgroundColor: Colors.transparent,
       elevation: 0,
-      backgroundColor: cardColor,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), // Minimal rounded corners
-      title: title ??
-          (titleText != null
-              ? Text(
-                  titleText!,
-                  style:
-                      TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: textColor),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: Container(
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: theme.dividerColor.withValues(alpha: 0.82)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.12),
+                blurRadius: 32,
+                offset: const Offset(0, 18),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 18),
+              Center(
+                child: Container(
+                  width: 44,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryColor.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+              if (titleWidget != null)
+                Padding(
+                  padding: titlePadding ?? const EdgeInsets.fromLTRB(26, 18, 26, 0),
+                  child: titleWidget,
+                ),
+              if (contentWidget != null)
+                Padding(
+                  padding:
+                      contentPadding ?? const EdgeInsets.fromLTRB(26, 16, 26, 0),
+                  child: contentWidget,
+                ),
+              if (actions != null && actions!.isNotEmpty)
+                Padding(
+                  padding:
+                      actionsPadding ?? const EdgeInsets.fromLTRB(18, 22, 18, 18),
+                  child: Wrap(
+                    alignment:
+                        _wrapAlignment(actionsAlignment ?? MainAxisAlignment.end),
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: actions!,
+                  ),
                 )
-              : null),
-      content: content ??
-          (contentText != null
-              ? Text(
-                  contentText!,
-                  style: TextStyle(fontSize: 16, height: 1.4, color: textColor.withValues(alpha: 0.8)),
-                )
-              : null),
-      actions: actions,
-      contentPadding: contentPadding ??
-          (content != null || contentText != null
-              ? const EdgeInsets.fromLTRB(24.0, 16.0, 24.0, 8.0)
-              : const EdgeInsets.fromLTRB(24.0, 20.0, 24.0, 8.0)),
-      titlePadding: titlePadding ?? const EdgeInsets.fromLTRB(24.0, 24.0, 24.0, 0),
-      actionsPadding: actionsPadding ?? const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 16.0),
-      actionsAlignment: actionsAlignment ?? MainAxisAlignment.end,
+              else
+                const SizedBox(height: 18),
+            ],
+          ),
+        ),
+      ),
     );
+  }
+}
+
+WrapAlignment _wrapAlignment(MainAxisAlignment alignment) {
+  switch (alignment) {
+    case MainAxisAlignment.start:
+      return WrapAlignment.start;
+    case MainAxisAlignment.center:
+      return WrapAlignment.center;
+    case MainAxisAlignment.spaceAround:
+      return WrapAlignment.spaceAround;
+    case MainAxisAlignment.spaceBetween:
+      return WrapAlignment.spaceBetween;
+    case MainAxisAlignment.spaceEvenly:
+      return WrapAlignment.spaceEvenly;
+    case MainAxisAlignment.end:
+      return WrapAlignment.end;
   }
 }

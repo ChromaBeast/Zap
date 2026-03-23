@@ -1,6 +1,10 @@
 import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
-import { assertFriendsOrSelf } from "./friend_access";
+import {
+  enforceNearbyDeviceRateLimit,
+  writeNearbyAudit,
+} from "./nearby_limits";
+import { resolveTransferAuthorization } from "./transfer_access";
 
 interface TransferSessionRequest {
   recipientUid: string;
@@ -10,6 +14,8 @@ interface TransferSessionRequest {
 }
 
 const SESSION_TTL_MS = 15 * 60 * 1000;
+const NEARBY_SESSION_WINDOW_MS = 60 * 1000;
+const MAX_NEARBY_SESSIONS_PER_MINUTE = 6;
 
 export const CreateTransferSession = functions.https.onCall(
   async (data: TransferSessionRequest, context) => {
@@ -22,16 +28,34 @@ export const CreateTransferSession = functions.https.onCall(
 
     const senderId = context.auth.uid;
     const { recipientUid, recipientDeviceId, senderDeviceId, transferId } = data;
-    if (!recipientUid) {
+    if (!recipientUid || !recipientDeviceId || !senderDeviceId) {
       throw new functions.https.HttpsError(
         "invalid-argument",
-        "Missing required field: recipientUid"
+        "Missing required fields: recipientUid, recipientDeviceId, senderDeviceId"
       );
     }
 
-    await assertFriendsOrSelf(senderId, recipientUid);
-
     const db = admin.database();
+    const authorization = await resolveTransferAuthorization({
+      senderId,
+      recipientUid,
+      recipientDeviceId,
+      senderDeviceId,
+      requireRecipientDevice: true,
+    });
+    if (authorization.authorizationMode === "nearby") {
+      await enforceNearbyDeviceRateLimit({
+        db,
+        kind: "session",
+        senderUid: senderId,
+        recipientUid,
+        recipientDeviceId,
+        maxEvents: MAX_NEARBY_SESSIONS_PER_MINUTE,
+        windowMs: NEARBY_SESSION_WINDOW_MS,
+        errorMessage: "Too many nearby transfer attempts. Please wait and try again.",
+      });
+    }
+
     const senderRef = db.ref(`transfer_sessions/${senderId}`);
     const transferRef = transferId ? senderRef.child(transferId) : senderRef.push();
     const sessionId = transferId ?? transferRef.key;
@@ -50,8 +74,29 @@ export const CreateTransferSession = functions.https.onCall(
       createdAt: admin.database.ServerValue.TIMESTAMP,
       expiresAt,
       status: "pending",
+      authorizationMode: authorization.authorizationMode,
+      networkHintHash: authorization.networkHintHash ?? null,
     });
 
-    return { transferId: sessionId, expiresAt };
+    if (authorization.authorizationMode === "nearby") {
+      await writeNearbyAudit({
+        db,
+        event: "session_created",
+        senderUid: senderId,
+        senderDeviceId,
+        recipientUid,
+        recipientDeviceId,
+        authorizationMode: authorization.authorizationMode,
+        networkHintHash: authorization.networkHintHash,
+        transferId: sessionId,
+      });
+    }
+
+    return {
+      transferId: sessionId,
+      expiresAt,
+      authorizationMode: authorization.authorizationMode,
+      networkHintHash: authorization.networkHintHash ?? null,
+    };
   }
 );

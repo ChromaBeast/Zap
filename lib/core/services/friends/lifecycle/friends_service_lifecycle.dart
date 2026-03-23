@@ -1,0 +1,65 @@
+part of '../friends_service.dart';
+
+extension FriendsServiceLifecycle on FriendsService {
+  void ensureListening() {
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) return;
+
+    if (_currentUserId != userId) {
+      _friendsSub?.cancel();
+      _friendsSub = null;
+      for (final sub in _requestSubs) {
+        sub.cancel();
+      }
+      _requestSubs.clear();
+      for (final sub in _presenceSubs.values) {
+        sub.cancel();
+      }
+      _presenceSubs.clear();
+      _clearProfileListeners();
+      _friends.clear();
+      _incomingRequests.clear();
+      _outgoingRequests.clear();
+    }
+
+    if (_friendsSub == null) {
+      _listenToFriends();
+    }
+    if (_requestSubs.isEmpty) {
+      _listenToFriendRequests();
+    }
+
+    _currentUserId = userId;
+  }
+
+  Future<void> loadCachedFriends() async {
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) return;
+
+    final rows = await (_localDb.select(_localDb.friendsTable)
+          ..where((tbl) => tbl.userId.equals(userId)))
+        .get();
+
+    final newFriends = rows.map((row) {
+      final existing =
+          _friends.firstWhereOrNull((f) => f.friendUserId == row.friendUserId);
+      return Friend.fromDrift(row, isOnline: existing?.isOnline.value ?? false);
+    }).toList();
+
+    _friends.value = newFriends;
+  }
+
+  void stopListening() {
+    _friendsSub?.cancel();
+    _friendsSub = null;
+    for (final sub in _requestSubs) {
+      sub.cancel();
+    }
+    _requestSubs.clear();
+    for (final sub in _presenceSubs.values) {
+      sub.cancel();
+    }
+    _presenceSubs.clear();
+    _clearProfileListeners();
+  }
+}

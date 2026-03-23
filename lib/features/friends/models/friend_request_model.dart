@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:unishare_app/core/database/database.dart';
 
 /// Model representing a pending friend request.
 ///
@@ -41,18 +40,6 @@ class FriendRequest {
     );
   }
 
-  /// Create from a Drift database row.
-  factory FriendRequest.fromDrift(FriendRequestsTableData data) {
-    return FriendRequest(
-      id: data.id,
-      fromUserId: data.fromUserId,
-      fromEmail: data.fromEmail,
-      fromDisplayName: data.fromDisplayName,
-      toUserId: data.toUserId,
-      createdAt: data.createdAt,
-    );
-  }
-
   /// Data written to BOTH subcollection documents so each side has full context.
   Map<String, dynamic> toFirestore() {
     return {
@@ -63,19 +50,6 @@ class FriendRequest {
       'toEmail': toEmail,
       'createdAt': FieldValue.serverTimestamp(),
     };
-  }
-
-  /// Convert to Drift companion for local caching.
-  FriendRequestsTableCompanion toDriftCompanion() {
-    return FriendRequestsTableCompanion.insert(
-      id: id,
-      fromUserId: fromUserId,
-      fromEmail: fromEmail,
-      fromDisplayName: fromDisplayName,
-      toUserId: toUserId,
-      status: 'pending',
-      createdAt: createdAt,
-    );
   }
 
   FriendRequest copyWith({

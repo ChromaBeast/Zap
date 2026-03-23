@@ -1,10 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart'
     show kIsWeb, defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
@@ -22,11 +26,18 @@ import 'package:unishare_app/firebase_options.dart';
 part 'service/notification_service_init.dart';
 part 'service/notification_service_token.dart';
 part 'service/notification_service_display.dart';
+part 'service/notification_service_display_models.dart';
+part 'service/notification_service_transfer_notifications.dart';
+part 'service/notification_service_transfer_animation.dart';
+part 'service/notification_service_transfer_request_actions.dart';
+part 'service/notification_service_message_data.dart';
+part 'service/notification_service_icon_factory.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   if (kIsWeb) return;
 
+  WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
@@ -40,38 +51,14 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
   final payload = NotificationPayload.tryParse(message.data);
   final isTransferRequest = payload is TransferRequestNotificationPayload;
-  final title = message.notification?.title ??
-      (isTransferRequest ? payload.senderName : 'UniShare');
-  final body = message.notification?.body ??
-      (isTransferRequest
-          ? '${payload.filename} is ready to receive'
-          : 'Open UniShare to view this update');
-
-  final androidDetails = AndroidNotificationDetails(
-    'unishare_transfers',
-    'File Transfers',
-    channelDescription: 'Notifications for incoming file transfers',
-    importance: Importance.max,
-    priority: Priority.high,
-    onlyAlertOnce: true,
-    showWhen: true,
-    actions: isTransferRequest
-        ? <AndroidNotificationAction>[
-            const AndroidNotificationAction(
-              NotificationService.acceptTransferActionId,
-              'Accept',
-              showsUserInterface: true,
-              cancelNotification: true,
-            ),
-            const AndroidNotificationAction(
-              NotificationService.declineTransferActionId,
-              'Decline',
-              showsUserInterface: true,
-              cancelNotification: true,
-            ),
-          ]
-        : null,
+  final resolvedNotification = _resolveNotificationPresentation(
+    message: message,
+    payload: payload,
   );
+
+  final androidDetails = isTransferRequest
+      ? await _buildTransferRequestAndroidDetails(includeActions: true)
+      : await _buildDefaultAndroidMessageDetails();
 
   final platformDetails = NotificationDetails(
     android: androidDetails,
@@ -91,8 +78,8 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
   await localNotifications.show(
     id: notificationId,
-    title: title,
-    body: body,
+    title: resolvedNotification.title,
+    body: resolvedNotification.body,
     notificationDetails: platformDetails,
     payload: jsonEncode(message.data),
   );
@@ -113,14 +100,35 @@ class NotificationService extends GetxService {
   final Set<String> _pendingTransferRequestKeys = <String>{};
   final Map<String, DateTime> _suppressedTransferRequestUi =
       <String, DateTime>{};
+  final Map<String, _TransferNotificationState> _transferNotificationsById =
+      <String, _TransferNotificationState>{};
+  final Map<String, Timer> _transferNotificationAnimationTimers =
+      <String, Timer>{};
 
   static NotificationService get to => Get.find<NotificationService>();
+
+  void _disposeTransferNotificationAnimations() {
+    for (final timer in _transferNotificationAnimationTimers.values) {
+      timer.cancel();
+    }
+    _transferNotificationAnimationTimers.clear();
+  }
 
   /// Cleanup method to be called on logout
   void cleanup() {
     _cachedToken = null;
     _notificationIdsByKey.clear();
     _pendingTransferRequestKeys.clear();
+    _suppressedTransferRequestUi.clear();
+    _disposeTransferNotificationAnimations();
+    _transferNotificationsById.clear();
     Get.log('NotificationService: Cleaned up');
+  }
+
+  @override
+  void onClose() {
+    _disposeTransferNotificationAnimations();
+    _transferNotificationsById.clear();
+    super.onClose();
   }
 }

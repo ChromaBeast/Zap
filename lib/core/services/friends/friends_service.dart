@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -12,7 +13,9 @@ import 'package:unishare_app/features/friends/models/friend_request_model.dart';
 
 part 'requests/friends_service_requests.dart';
 part 'management/friends_service_management.dart';
+part 'lifecycle/friends_service_lifecycle.dart';
 part 'presence/friends_service_presence.dart';
+part 'presence/friends_service_rtdb_sync.dart';
 part 'profiles/friends_service_profiles.dart';
 
 /// Manages friends and friend requests using a subcollection layout.
@@ -30,7 +33,10 @@ class FriendsService extends GetxService {
   })  : _firestore = firestore ?? FirebaseFirestore.instance,
         _rtdb = rtdb ?? FirebaseDatabase.instance,
         _auth = auth ?? FirebaseAuth.instance,
-        _localDb = localDb ?? Get.find<AppDatabase>();
+        _localDb = localDb ??
+            (Get.isRegistered<AppDatabase>()
+                ? Get.find<AppDatabase>()
+                : Get.put<AppDatabase>(AppDatabase(), permanent: true));
 
   static FriendsService get to => Get.find<FriendsService>();
 
@@ -90,38 +96,49 @@ class FriendsService extends GetxService {
         )
         .snapshots()
         .listen((snapshot) async {
-      final newFriends = snapshot.docs
-          .map((doc) {
-            final data = doc.data();
-            final friendUserId = data['userId'] as String;
-            final friendEmail = data['email'] as String? ?? '';
+      final newFriendsByUserId = <String, Friend>{};
+      for (final doc in snapshot.docs) {
+        final data = doc.data();
+        final friendUserId = data['userId'] as String?;
+        if (friendUserId == null || friendUserId.isEmpty) continue;
 
-            if (friendUserId == userId ||
-                (currentEmail != null &&
-                    friendEmail.toLowerCase() ==
-                        currentEmail.toLowerCase())) {
-              return null;
-            }
+        final friendEmail = data['email'] as String? ?? '';
+        if (friendUserId == userId ||
+            (currentEmail != null &&
+                friendEmail.toLowerCase() == currentEmail.toLowerCase())) {
+          continue;
+        }
 
-            final existing =
-                _friends.firstWhereOrNull((f) => f.friendUserId == friendUserId);
+        final existing =
+            _friends.firstWhereOrNull((f) => f.friendUserId == friendUserId);
+        final candidate = Friend(
+          id: doc.id,
+          userId: userId,
+          friendUserId: friendUserId,
+          friendEmail: friendEmail,
+          friendDisplayName: data['displayName'] as String? ?? '',
+          isFavorite: data['isFavorite'] as bool? ?? false,
+          addedAt: (data['addedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          isOnline: existing?.isOnline.value ?? false,
+        );
 
-            return Friend(
-              id: doc.id,
-              userId: userId,
-              friendUserId: friendUserId,
-              friendEmail: friendEmail,
-              friendDisplayName: data['displayName'] as String? ?? '',
-              isFavorite: data['isFavorite'] as bool? ?? false,
-              addedAt:
-                  (data['addedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
-              isOnline: existing?.isOnline.value ?? false,
-            );
-          })
-          .whereType<Friend>()
-          .toList();
+        final current = newFriendsByUserId[friendUserId];
+        final shouldReplace = current == null ||
+            (candidate.id == candidate.friendUserId &&
+                current.id != current.friendUserId);
+        if (shouldReplace) {
+          newFriendsByUserId[friendUserId] = candidate;
+        }
+      }
+
+      final newFriends = newFriendsByUserId.values.toList();
 
       _friends.value = newFriends;
+      // Await mirror sync before setting up presence listeners — the RTDB
+      // security rules require users/{currentUserId}/friends/{friendId}==true,
+      // which is exactly what this write sets. Firing listeners before the
+      // write completes causes an immediate permission-denied on every friend.
+      await _syncRealtimeFriendMirror(userId, newFriends);
       _updateProfileListeners(newFriends);
       _updatePresenceListeners(newFriends);
 
@@ -160,72 +177,4 @@ class FriendsService extends GetxService {
       }),
     );
   }
-
-  /// Ensure listeners are active for the current user (useful after login).
-  void ensureListening() {
-    final userId = _auth.currentUser?.uid;
-    if (userId == null) return;
-
-    if (_currentUserId != userId) {
-      _friendsSub?.cancel();
-      _friendsSub = null;
-      for (final sub in _requestSubs) {
-        sub.cancel();
-      }
-      _requestSubs.clear();
-      for (final sub in _presenceSubs.values) {
-        sub.cancel();
-      }
-      _presenceSubs.clear();
-      _clearProfileListeners();
-      _friends.clear();
-      _incomingRequests.clear();
-      _outgoingRequests.clear();
-    }
-
-    if (_friendsSub == null) {
-      _listenToFriends();
-    }
-
-    if (_requestSubs.isEmpty) {
-      _listenToFriendRequests();
-    }
-
-    _currentUserId = userId;
-  }
-
-  /// Load cached friends from local storage for fast initial render.
-  Future<void> loadCachedFriends() async {
-    final userId = _auth.currentUser?.uid;
-    if (userId == null) return;
-
-    final rows = await (_localDb.select(_localDb.friendsTable)
-          ..where((tbl) => tbl.userId.equals(userId)))
-        .get();
-
-    final newFriends = rows.map((row) {
-      final existing =
-          _friends.firstWhereOrNull((f) => f.friendUserId == row.friendUserId);
-      return Friend.fromDrift(row,
-          isOnline: existing?.isOnline.value ?? false);
-    }).toList();
-
-    _friends.value = newFriends;
-  }
-
-  /// Stop live listeners to reduce background reads.
-  void stopListening() {
-    _friendsSub?.cancel();
-    _friendsSub = null;
-    for (final sub in _requestSubs) {
-      sub.cancel();
-    }
-    _requestSubs.clear();
-    for (final sub in _presenceSubs.values) {
-      sub.cancel();
-    }
-    _presenceSubs.clear();
-    _clearProfileListeners();
-  }
 }
-

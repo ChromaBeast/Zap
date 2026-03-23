@@ -15,6 +15,19 @@ class TransferProgressService extends GetxService {
   TransferProgressService({FirebaseDatabase? db})
       : _db = db ?? FirebaseDatabase.instance;
 
+  bool isPermissionDeniedReadError(Object error) {
+    final message = error.toString().toLowerCase();
+    return message.contains('permission-denied') ||
+        message.contains('permission denied') ||
+        message.contains('permission_denied');
+  }
+
+  void _logReadError(String path, Object error) {
+    final qualifier =
+        isPermissionDeniedReadError(error) ? 'permission denied' : 'failed';
+    Get.log('TransferProgress: read $qualifier for $path: $error');
+  }
+
   // ─────────────────────────────────────────
   // Sender side
   // ─────────────────────────────────────────
@@ -117,30 +130,36 @@ class TransferProgressService extends GetxService {
     required String transferId,
     required void Function(double) onProgress,
     required void Function(String) onStatus,
+    void Function(Object error)? onError,
   }) {
     cancelWatch(transferId);
-    final ref = _db.ref('transfers/$senderUid/$transferId');
+    final path = 'transfers/$senderUid/$transferId';
+    final ref = _db.ref(path);
     _subscriptions[transferId] = ref.onValue.listen((event) {
       final data = event.snapshot.value as Map?;
       if (data == null) return;
       final node = TransferProgressNode.fromMap(data);
       onProgress(node.progress);
       onStatus(node.status);
-    }, onError: (e) {
-      Get.log(
-          'TransferProgress: listen failed for transfers/$senderUid/$transferId: $e');
-    });
+    }, onError: (Object error) {
+      cancelWatch(transferId);
+      _logReadError(path, error);
+      onError?.call(error);
+    }, cancelOnError: true);
   }
 
   Stream<TransferProgressNode?> watchProgressNode({
     required String senderUid,
     required String transferId,
   }) {
-    return _db.ref('transfers/$senderUid/$transferId').onValue.map((event) {
+    final path = 'transfers/$senderUid/$transferId';
+    return _db.ref(path).onValue.map((event) {
       final data = event.snapshot.value as Map?;
       if (data == null) return null;
       return TransferProgressNode.fromMap(data);
-    });
+    }).handleError((Object error, StackTrace stackTrace) {
+      _logReadError(path, error);
+    }, test: (dynamic error) => isPermissionDeniedReadError(error));
   }
 
   void cancelWatch(String transferId) {

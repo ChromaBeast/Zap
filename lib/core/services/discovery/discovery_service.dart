@@ -1,62 +1,67 @@
 import 'dart:async';
+
 import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/models/realtime_presence_models.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
 
-/// A single peer who has opened their 15-minute discovery window.
+part 'discovery_service_nearby.dart';
+
+/// A single nearby device that has an active discovery window.
 class DiscoveryPeer {
   final String uid;
   final String displayName;
   final String deviceId;
   final DateTime expiresAt;
+  final String networkHintHash;
 
   const DiscoveryPeer({
     required this.uid,
     required this.displayName,
     required this.deviceId,
     required this.expiresAt,
+    required this.networkHintHash,
   });
 
   bool get isExpired => DateTime.now().isAfter(expiresAt);
 
-  factory DiscoveryPeer.fromPayload(String uid, DiscoveryWindowPayload payload) {
+  factory DiscoveryPeer.fromPayload(DiscoveryWindowPayload payload) {
     return DiscoveryPeer(
-      uid: uid,
+      uid: payload.uid,
       displayName: payload.displayName,
       deviceId: payload.deviceId,
       expiresAt: DateTime.fromMillisecondsSinceEpoch(payload.expiresAtMs),
+      networkHintHash: payload.networkHintHash,
     );
   }
 }
 
-/// Manages the RTDB `discovery/{uid}` node.
-///
-/// Recipient side: call [enable] to open a 15-min window. The node is
-/// removed automatically when the timer fires or the app disconnects.
-///
-/// Sender side: watch [nearbyPeers] — it filters out expired entries.
+/// Manages device-scoped discovery windows under `discovery/{networkHash}`.
 class DiscoveryService extends GetxService {
   static const _windowMinutes = 15;
   static const _windowDuration = Duration(minutes: _windowMinutes);
 
   final FirebaseDatabase _db;
   final AuthService _auth;
+
   StreamSubscription? _authSub;
+  StreamSubscription<DatabaseEvent>? _nearbySub;
+
   DiscoveryService({FirebaseDatabase? db, AuthService? auth})
       : _db = db ?? FirebaseDatabase.instance,
         _auth = auth ?? Get.find<AuthService>();
 
-  // ── Observables ───────────────────────────────────────────────
   final isDiscoverable = false.obs;
   final remainingSeconds = 0.obs;
   final nearbyPeers = <DiscoveryPeer>[].obs;
 
   Timer? _countdownTimer;
   Timer? _expiryTimer;
-  StreamSubscription? _nearbySubscription;
   DatabaseReference? _myRef;
+  String? _activeNearbyNetworkHintHash;
   bool _shouldWatchNearby = false;
 
   @override
@@ -66,48 +71,50 @@ class DiscoveryService extends GetxService {
       if (user != null && _shouldWatchNearby) {
         _startWatchingNearbyInternal();
       } else {
-        stopWatchingNearby();
-        nearbyPeers.clear();
+        stopWatchingNearby(clearPeers: false);
+        _clearNearbyPeersSafely();
       }
     });
   }
 
-  // ── Recipient API ─────────────────────────────────────────────
+  Future<bool> enable() async {
+    if (isDiscoverable.value) return true;
 
-  Future<void> enable() async {
-    if (isDiscoverable.value) return;
+    final user = _auth.currentUser;
+    if (user == null) return false;
 
-    final auth = Get.find<AuthService>();
-    final user = auth.currentUser;
-    if (user == null) return;
+    final deviceService = Get.find<DeviceService>();
+    final deviceId = deviceService.currentDeviceId;
+    final networkHintHash = deviceService.currentNetworkHintHash;
+    if (deviceId == null ||
+        deviceId.isEmpty ||
+        networkHintHash == null ||
+        networkHintHash.isEmpty) {
+      return false;
+    }
 
     final name = user.displayName ?? user.email?.split('@').first ?? 'Someone';
     final expiresAt =
         DateTime.now().add(_windowDuration).millisecondsSinceEpoch;
 
-    final deviceId = Get.find<DeviceService>().currentDeviceId;
-    if (deviceId == null) return;
-
-    _myRef = _db.ref('discovery/${user.uid}');
-
+    _myRef = _db.ref('discovery/$networkHintHash/${user.uid}/$deviceId');
     final payload = DiscoveryWindowPayload(
+      uid: user.uid,
       displayName: name,
       deviceId: deviceId,
       expiresAtMs: expiresAt,
+      networkHintHash: networkHintHash,
     );
 
     await _myRef!.set({
       ...payload.toJson(),
       'openedAt': ServerValue.timestamp,
     });
-
-    // Clean up if the app disconnects mid-session.
     await _myRef!.onDisconnect().remove();
 
     isDiscoverable.value = true;
     remainingSeconds.value = _windowDuration.inSeconds;
 
-    // Countdown every second.
     _countdownTimer?.cancel();
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (remainingSeconds.value > 0) {
@@ -115,9 +122,9 @@ class DiscoveryService extends GetxService {
       }
     });
 
-    // Auto-disable after the full window.
     _expiryTimer?.cancel();
     _expiryTimer = Timer(_windowDuration, disable);
+    return true;
   }
 
   Future<void> disable() async {
@@ -138,47 +145,9 @@ class DiscoveryService extends GetxService {
     return '${m.toString().padLeft(2, '0')}:${sec.toString().padLeft(2, '0')}';
   }
 
-  // ── Sender API ────────────────────────────────────────────────
-
   void startWatchingNearby() {
     _shouldWatchNearby = true;
     _startWatchingNearbyInternal();
-  }
-
-  void _startWatchingNearbyInternal() {
-    if (_auth.currentUser == null) return;
-    _nearbySubscription?.cancel();
-    _nearbySubscription = _db.ref('discovery').onValue.listen((event) {
-      final raw = event.snapshot.value as Map?;
-      if (raw == null) {
-        nearbyPeers.value = [];
-        return;
-      }
-
-      final myUid = Get.find<AuthService>().currentUser?.uid;
-      final now = DateTime.now();
-
-      final peers = raw.entries
-          .where((e) => e.key != myUid) // exclude self
-          .map((e) {
-            final payload = DiscoveryWindowPayload.fromMap(e.value as Map);
-            return DiscoveryPeer.fromPayload(e.key as String, payload);
-          })
-          .where((p) => p.expiresAt.isAfter(now))
-          .toList();
-
-      nearbyPeers.value = peers;
-    }, onError: (e) {
-      Get.log('Discovery: failed to read nearby peers: $e');
-      stopWatchingNearby();
-      nearbyPeers.clear();
-    });
-  }
-
-  void stopWatchingNearby() {
-    _shouldWatchNearby = false;
-    _nearbySubscription?.cancel();
-    _nearbySubscription = null;
   }
 
   @override
@@ -186,7 +155,7 @@ class DiscoveryService extends GetxService {
     _authSub?.cancel();
     _countdownTimer?.cancel();
     _expiryTimer?.cancel();
-    _nearbySubscription?.cancel();
+    _nearbySub?.cancel();
     super.onClose();
   }
 }

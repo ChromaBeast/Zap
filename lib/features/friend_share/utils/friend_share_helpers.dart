@@ -63,4 +63,27 @@ extension FriendShareHelpers on FriendShareController {
     final suffix = index != null ? '_$index' : '';
     return 'fs_${base}_$_transferSequence$suffix';
   }
+
+  Future<String?> _ensureChecksum(_BatchFileDescriptor descriptor) async {
+    final existing = descriptor.checksumSha256;
+    if (existing != null && existing.isNotEmpty) {
+      return existing;
+    }
+    final checksum = await TransferChecksum.sha256ForShareableFile(descriptor.file);
+    descriptor.checksumSha256 = checksum;
+    return checksum;
+  }
+
+  List<_BatchFileDescriptor> _acceptedDescriptorsForRequest(
+    TransferRequest request,
+    List<_BatchFileDescriptor> descriptors,
+  ) {
+    final acceptedIds = request.acceptedSenderTransferIds.toSet();
+    if (acceptedIds.isEmpty) {
+      return descriptors;
+    }
+    return descriptors
+        .where((descriptor) => acceptedIds.contains(descriptor.transferId))
+        .toList(growable: false);
+  }
 }

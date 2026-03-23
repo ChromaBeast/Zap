@@ -4,116 +4,28 @@ extension FriendShareSenderConnection on FriendShareController {
   Future<void> _establishConnectionAndSend(
     String friendUid,
     String acceptedDeviceId,
-    String myDeviceId,
     List<_BatchFileDescriptor> files,
   ) async {
-    final sessionId = await _sessionService.createSession(
-      recipientUid: friendUid,
-      recipientDeviceId: acceptedDeviceId,
-      senderDeviceId: myDeviceId,
+    final connection = await _directTransferService.connectToTarget(
+      target: DirectTransferTarget(
+        recipientUid: friendUid,
+        recipientDeviceId: acceptedDeviceId,
+        displayName: friendUid,
+        preference: DirectTransferPreference.auto,
+      ),
+      onStatus: (status, {detail}) {
+        for (final desc in files) {
+          _update(desc.transferId, status: status, detail: detail);
+        }
+      },
+      onEvent: (event, {data}) {
+        _telemetry.event(files.first.transferId, event, data: data ?? const {});
+      },
     );
-
-    final targetDevice =
-        await _deviceService.fetchDeviceForUser(friendUid, acceptedDeviceId);
-    final sameLocalNetwork =
-        _deviceService.isLikelySameLocalNetwork(targetDevice);
-    final attempts = WebRTCConnectionStrategy.attemptsFor(
-      sameLocalNetwork
-          ? WebRTCTransportPreference.preferDirect
-          : WebRTCTransportPreference.preferRelay,
-    );
-
-    await _connectForSend(
+    await _streamFilesOverConnection(
       files,
-      friendUid,
       acceptedDeviceId,
-      sessionId,
-      attempts,
-      sameLocalNetwork,
-    );
-    await _streamFilesOverConnection(files, acceptedDeviceId, sessionId);
-  }
-
-  Future<void> _connectForSend(
-    List<_BatchFileDescriptor> files,
-    String friendUid,
-    String acceptedDeviceId,
-    String sessionId,
-    List<WebRTCConnectionAttempt> attempts,
-    bool sameLocalNetwork,
-  ) async {
-    var connected = false;
-    for (var i = 0; i < attempts.length; i += 1) {
-      final attempt = attempts[i];
-      for (final desc in files) {
-        _update(
-          desc.transferId,
-          status: i == 0 ? attempt.waitingStatus : attempts[i - 1].retryStatus,
-          detail: i == 0
-              ? (sameLocalNetwork
-                  ? 'Peer looks local, so trying direct ICE first.'
-                  : 'Peer looks remote, so trying TURN first for reliability.')
-              : attempts[i - 1].retryDetail,
-        );
-      }
-
-      try {
-        await _startAndAwaitConnection(
-          files,
-          friendUid,
-          acceptedDeviceId,
-          sessionId,
-          attempt,
-          sameLocalNetwork,
-        );
-        connected = true;
-        break;
-      } on TimeoutException {
-        _telemetry.event(files.first.transferId, 'webrtc_wait_timeout', data: {
-          'sessionId': sessionId,
-          'forceRelay': attempt.forceRelay,
-        });
-        if (i == attempts.length - 1) rethrow;
-      }
-    }
-
-    if (!connected) {
-      throw TimeoutException('WebRTC connection timed out.');
-    }
-
-    _telemetry.event(files.first.transferId, 'webrtc_connected', data: {
-      'sessionId': sessionId,
-    });
-  }
-
-  Future<void> _startAndAwaitConnection(
-    List<_BatchFileDescriptor> files,
-    String friendUid,
-    String acceptedDeviceId,
-    String sessionId,
-    WebRTCConnectionAttempt attempt,
-    bool sameLocalNetwork,
-  ) async {
-    await _webRTCManager.waitForConnectionSlot(
-      transferSessionId: sessionId,
-      timeoutSeconds: 90,
-    );
-    await _webRTCManager.startConnection(
-      acceptedDeviceId,
-      targetUserId: friendUid,
-      transferSessionId: sessionId,
-      forceRelay: attempt.forceRelay,
-      allowPrivateHostCandidates: sameLocalNetwork,
-    );
-    _telemetry.event(files.first.transferId, 'webrtc_wait_started', data: {
-      'sessionId': sessionId,
-      'targetUid': friendUid,
-      'targetDeviceId': acceptedDeviceId,
-      'forceRelay': attempt.forceRelay,
-    });
-    await _webRTCManager.waitUntilConnected(
-      timeoutSeconds: 45,
-      transferSessionId: sessionId,
+      connection.sessionId,
     );
   }
 
@@ -137,10 +49,12 @@ extension FriendShareSenderConnection on FriendShareController {
           transferSessionId: sessionId,
           name: desc.file.name,
           size: desc.file.size,
+          relativePath: desc.file.normalizedRelativePath,
+          sha256: desc.checksumSha256,
           createStream: (offset) {
             if (kIsWeb) {
-              return desc.file.readStream ??
-                  Stream.value(desc.file.bytes!.toList());
+              return desc.file.file.readStream ??
+                  Stream.value(desc.file.file.bytes!.toList());
             }
             return File(desc.file.path!).openRead(offset);
           },

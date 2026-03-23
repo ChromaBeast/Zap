@@ -3,12 +3,16 @@ class IncomingTransferMetadata {
   final int size;
   final String? transferId;
   final bool compressed;
+  final String? relativePath;
+  final String? sha256;
 
   const IncomingTransferMetadata({
     required this.fileName,
     required this.size,
     required this.transferId,
     required this.compressed,
+    this.relativePath,
+    this.sha256,
   });
 
   factory IncomingTransferMetadata.fromMap(Map<String, dynamic> data) {
@@ -17,6 +21,8 @@ class IncomingTransferMetadata {
       size: (data['size'] as num?)?.toInt() ?? 0,
       transferId: data['id'] as String?,
       compressed: data['compressed'] == true,
+      relativePath: data['relativePath'] as String?,
+      sha256: data['sha256'] as String?,
     );
   }
 }
@@ -106,6 +112,8 @@ class IncomingTransferRequest {
   final int size;
   final String transferId;
   final String? remoteUserId;
+  final String? relativePath;
+  final String? sha256;
 
   const IncomingTransferRequest({
     required this.fileName,
@@ -113,6 +121,8 @@ class IncomingTransferRequest {
     required this.size,
     required this.transferId,
     required this.remoteUserId,
+    this.relativePath,
+    this.sha256,
   });
 }
 

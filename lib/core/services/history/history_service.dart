@@ -9,24 +9,24 @@ class HistoryService extends GetxService {
 
   HistoryService({AppDatabase? db}) : _db = db;
 
-  AppDatabase get _database {
-    assert(
-        _db != null, 'HistoryService: call init() before using the service.');
-    return _db!;
+  Future<AppDatabase> _ensureDatabase() async {
+    final db = _db ??= AppDatabase();
+    if (!Get.isRegistered<AppDatabase>()) {
+      Get.put<AppDatabase>(db, permanent: true);
+    }
+    return db;
   }
 
   Future<HistoryService> init([AppDatabase? db]) async {
-    _db = db ?? AppDatabase();
-    // Register database with GetX so other services can access it
-    if (!Get.isRegistered<AppDatabase>()) {
-      Get.put<AppDatabase>(_db!, permanent: true);
-    }
+    _db = db ?? _db ?? AppDatabase();
+    await _ensureDatabase();
     return this;
   }
 
   /// Get history entries sorted by timestamp descending, with optional pagination limit
   Future<List<TransferHistoryTableData>> getHistory({int limit = 50}) async {
-    return (_database.select(_database.transferHistoryTable)
+    final db = await _ensureDatabase();
+    return (db.select(db.transferHistoryTable)
           ..orderBy([
             (t) =>
                 OrderingTerm(expression: t.timestamp, mode: OrderingMode.desc)
@@ -37,12 +37,21 @@ class HistoryService extends GetxService {
 
   /// Add a new history entry
   Future<void> addEntry(TransferHistoryTableCompanion entry) async {
-    await _database.into(_database.transferHistoryTable).insert(entry);
+    final db = await _ensureDatabase();
+    await db.into(db.transferHistoryTable).insert(entry);
+  }
+
+  Future<void> deleteEntry(String id) async {
+    final db = await _ensureDatabase();
+    await (db.delete(db.transferHistoryTable)
+          ..where((tbl) => tbl.id.equals(id)))
+        .go();
   }
 
   /// Clear all history
   Future<void> clearHistory() async {
-    await _database.delete(_database.transferHistoryTable).go();
+    final db = await _ensureDatabase();
+    await db.delete(db.transferHistoryTable).go();
   }
 }
 

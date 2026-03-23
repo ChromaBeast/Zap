@@ -18,13 +18,12 @@ class TransferHistoryTable extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(
-    tables: [TransferHistoryTable, FriendsTable, FriendRequestsTable])
+@DriftDatabase(tables: [TransferHistoryTable, FriendsTable])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? impl.openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -35,32 +34,11 @@ class AppDatabase extends _$AppDatabase {
           if (from < 2) {
             // Add friends tables in version 2
             await m.createTable(friendsTable);
-            await m.createTable(friendRequestsTable);
+          }
+          if (from < 3) {
+            // Drop the old unused local friend-request cache table.
+            await customStatement('DROP TABLE IF EXISTS friend_requests_table');
           }
         },
       );
-
-  /// Verify that the database is properly initialized
-  Future<bool> verifyInitialization() async {
-    try {
-      // Try to query the database to ensure it's accessible
-      await customSelect('SELECT 1').get();
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  /// Get the current schema version from the database
-  Future<int> getCurrentSchemaVersion() async {
-    try {
-      final result = await customSelect('PRAGMA user_version').get();
-      if (result.isNotEmpty) {
-        return result.first.read<int>('user_version');
-      }
-      return 0;
-    } catch (e) {
-      return 0;
-    }
-  }
 }
