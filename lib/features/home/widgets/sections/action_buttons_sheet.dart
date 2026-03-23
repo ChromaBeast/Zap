@@ -1,0 +1,168 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:unishare_app/core/routes/app_routes.dart';
+import 'package:unishare_app/core/services/discovery/discovery_service.dart';
+import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
+import 'package:unishare_app/features/home/widgets/sections/action_option_tile.dart';
+import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
+
+Future<void> showSendOptionsSheet(RemoteShareController controller) {
+  return Get.bottomSheet(
+    Container(
+      decoration: BoxDecoration(
+        color: Get.theme.colorScheme.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Send Files',
+              style: Get.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Pick files first, then choose where to send them.',
+              style: Get.textTheme.bodyMedium?.copyWith(
+                color: Get.theme.colorScheme.onSurface.withValues(alpha: 0.7),
+              ),
+            ),
+            const SizedBox(height: 20),
+            ActionOptionTile(
+              icon: Icons.devices_other_rounded,
+              title: 'My Devices',
+              subtitle: 'Send to another device signed into your account.',
+              onTap: () async {
+                Get.back();
+                await controller.pickFiles(replaceSelection: true);
+                if (controller.selectedFiles.isEmpty) return;
+                await controller.showDeviceSelectionDialog();
+              },
+            ),
+            const SizedBox(height: 12),
+            ActionOptionTile(
+              icon: Icons.qr_code_scanner_rounded,
+              title: 'Scan QR',
+              subtitle: 'Pick files, scan a device, then send directly.',
+              onTap: () async {
+                Get.back();
+                await controller.pickFiles(replaceSelection: true);
+                if (controller.selectedFiles.isEmpty) return;
+                Get.toNamed(AppRoutes.scanQr);
+              },
+            ),
+            const SizedBox(height: 12),
+            ActionOptionTile(
+              icon: Icons.people_alt_rounded,
+              title: 'Friends',
+              subtitle: 'Send to one of your contacts with request approval.',
+              onTap: () async {
+                Get.back();
+                await controller.pickFiles(replaceSelection: true);
+                if (controller.selectedFiles.isEmpty) return;
+                await controller.showFriendSelectionDialog();
+              },
+            ),
+            const SizedBox(height: 12),
+            ActionOptionTile(
+              icon: Icons.tune_rounded,
+              title: 'Advanced Picker',
+              subtitle: 'Open the full file selection screen.',
+              onTap: () {
+                Get.back();
+                Get.toNamed(AppRoutes.fileSelection);
+              },
+            ),
+          ],
+        ),
+      ),
+    ),
+    isScrollControlled: true,
+  );
+}
+
+Future<void> showReceiveOptionsSheet(DiscoveryService discovery) {
+  return Get.bottomSheet(
+    Container(
+      decoration: BoxDecoration(
+        color: Get.theme.colorScheme.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Receive Files',
+              style: Get.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Choose how other devices should send files to this device.',
+              style: Get.textTheme.bodyMedium?.copyWith(
+                color: Get.theme.colorScheme.onSurface.withValues(alpha: 0.7),
+              ),
+            ),
+            const SizedBox(height: 20),
+            ActionOptionTile(
+              icon: Icons.qr_code_rounded,
+              title: 'Show My QR',
+              subtitle: 'Let your own devices scan and connect quickly.',
+              onTap: () {
+                Get.back();
+                Get.toNamed(AppRoutes.showQr);
+              },
+            ),
+            const SizedBox(height: 12),
+            ActionOptionTile(
+              icon: Icons.wifi_tethering_rounded,
+              title: discovery.isDiscoverable.value
+                  ? 'Nearby Receive On'
+                  : 'Open to Nearby',
+              subtitle: discovery.isDiscoverable.value
+                  ? 'Devices on this network can already find this device.'
+                  : 'Make this device visible on this network for 15 minutes.',
+              onTap: () async {
+                Get.back();
+                if (!discovery.isDiscoverable.value) {
+                  final enabled = await discovery.enable();
+                  if (enabled && discovery.isDiscoverable.value) {
+                    AppToast.success(
+                      'Nearby receive enabled',
+                      detail:
+                          'This device is visible on this network for 15 minutes.',
+                    );
+                  } else {
+                    AppToast.info(
+                      'Nearby receive unavailable',
+                      detail:
+                          'Connect to a local network to receive from everyone nearby.',
+                    );
+                  }
+                } else {
+                  AppToast.info(
+                    'Nearby receive is already active',
+                    detail:
+                        'Devices on this network can already discover and send to you.',
+                  );
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    ),
+    isScrollControlled: true,
+  );
+}

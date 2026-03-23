@@ -44,11 +44,7 @@ extension FriendShareReceiverHandler on FriendShareController {
         transferId,
         primaryLabel: 'Accept',
         primaryAction: () {
-          _handledRequestIds.add(req.id);
-          _activeDialogRequestId = null;
-          _update(transferId, status: 'Accepting...', detail: _requestDetail(req));
-          _setActions(transferId);
-          _acceptRequest(req);
+          unawaited(_promptRequestAcceptance(req));
         },
         secondaryLabel: 'Decline',
         secondaryAction: () {

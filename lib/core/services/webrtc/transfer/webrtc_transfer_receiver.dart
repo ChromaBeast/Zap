@@ -9,6 +9,8 @@ extension WebRTCTransferReceiver on WebRTCManager {
       _resolveSessionForTransfer(transferSessionId, activate: true);
     }
     _incomingFileName = TransferStringUtils.sanitizeFilename(metadata.fileName);
+    _incomingRelativePath = metadata.relativePath;
+    _incomingSha256 = metadata.sha256;
     _expectedSize = metadata.size;
     _incomingTransferId = metadata.transferId;
     _isCompressed = metadata.compressed;
@@ -42,9 +44,8 @@ extension WebRTCTransferReceiver on WebRTCManager {
     int partialSize = 0;
     if (!kIsWeb) {
       try {
-        final finalDir = await getDownloadDirectory();
-        final tempPath = '${finalDir.path}/incoming_$_incomingFileName';
-        final file = File(tempPath);
+        final resolution = await _resolveIncomingReceiveResolution(this);
+        final file = File(resolution.tempPath);
         if (await file.exists()) {
           partialSize = await file.length();
           if (partialSize > _expectedSize) {
@@ -119,6 +120,8 @@ extension WebRTCTransferReceiver on WebRTCManager {
         size: _expectedSize,
         transferId: _incomingTransferId!,
         remoteUserId: _remoteUserId,
+        relativePath: metadata.relativePath,
+        sha256: metadata.sha256,
       );
       if (!_dispatchIncomingRequest(request)) {
         Get.log('WebRTC: No listener for incoming request, buffering...');

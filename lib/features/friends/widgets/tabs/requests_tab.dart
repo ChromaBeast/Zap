@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/features/friends/controllers/friends_controller.dart';
+import 'package:unishare_app/features/friends/widgets/states/friends_empty_state.dart';
 import 'package:unishare_app/features/friends/widgets/tiles/friend_request_tile.dart';
 import 'package:unishare_app/features/friends/widgets/tiles/outgoing_request_tile.dart';
-import 'package:unishare_app/features/friends/widgets/states/friends_empty_state.dart';
 
 class RequestsTab extends StatelessWidget {
   final FriendsController controller;
@@ -21,16 +20,21 @@ class RequestsTab extends StatelessWidget {
         return const FriendsEmptyState(
           icon: Icons.inbox_outlined,
           message: 'No pending requests',
-          hint: 'Send a friend request to connect with others',
+          hint:
+              'New invites and replies will gather here the moment they arrive.',
         );
       }
 
       return ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 104),
         children: [
           if (incoming.isNotEmpty) ...[
-            SectionHeader(title: 'Received', count: incoming.length),
-            const SizedBox(height: 8),
+            _SectionHeader(
+              title: 'Received',
+              count: incoming.length,
+              subtitle: 'People who want to connect with you.',
+            ),
+            const SizedBox(height: 10),
             ...incoming.map(
               (req) => FriendRequestTile(
                 request: req,
@@ -38,11 +42,15 @@ class RequestsTab extends StatelessWidget {
                 onReject: () => controller.rejectRequest(req),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
           ],
           if (outgoing.isNotEmpty) ...[
-            SectionHeader(title: 'Sent', count: outgoing.length),
-            const SizedBox(height: 8),
+            _SectionHeader(
+              title: 'Sent',
+              count: outgoing.length,
+              subtitle: 'Requests that are still waiting for a response.',
+            ),
+            const SizedBox(height: 10),
             ...outgoing.map(
               (req) => OutgoingRequestTile(
                 request: req,
@@ -56,39 +64,59 @@ class RequestsTab extends StatelessWidget {
   }
 }
 
-class SectionHeader extends StatelessWidget {
+class _SectionHeader extends StatelessWidget {
   final String title;
   final int count;
+  final String subtitle;
 
-  const SectionHeader({super.key, required this.title, required this.count});
+  const _SectionHeader({
+    required this.title,
+    required this.count,
+    required this.subtitle,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Row(
       children: [
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color:
-                Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
-            letterSpacing: 0.5,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.2,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.58),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 12),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: AppTheme.primaryColor.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(10),
+            color: theme.cardColor,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: theme.dividerColor.withValues(alpha: 0.75),
+            ),
           ),
           child: Text(
             '$count',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.primaryColor,
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w800,
             ),
           ),
         ),
@@ -96,4 +124,3 @@ class SectionHeader extends StatelessWidget {
     );
   }
 }
-

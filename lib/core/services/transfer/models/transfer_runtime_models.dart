@@ -5,6 +5,13 @@ class TransferProgressStatus {
   static const String pending = 'pending';
 }
 
+class TransferAuthorizationMode {
+  static const String unknown = 'unknown';
+  static const String self = 'self';
+  static const String friends = 'friends';
+  static const String nearby = 'nearby';
+}
+
 class TransferProgressNode {
   final String fileName;
   final int fileSize;
@@ -53,6 +60,8 @@ class TransferSessionRecord {
   final int createdAt;
   final int expiresAt;
   final String status;
+  final String authorizationMode;
+  final String? networkHintHash;
 
   const TransferSessionRecord({
     required this.recipientUid,
@@ -61,6 +70,8 @@ class TransferSessionRecord {
     required this.createdAt,
     required this.expiresAt,
     required this.status,
+    this.authorizationMode = TransferAuthorizationMode.unknown,
+    this.networkHintHash,
   });
 
   factory TransferSessionRecord.fromMap(Map<dynamic, dynamic> raw) {
@@ -72,6 +83,10 @@ class TransferSessionRecord {
       createdAt: (data['createdAt'] as num?)?.toInt() ?? 0,
       expiresAt: (data['expiresAt'] as num?)?.toInt() ?? 0,
       status: data['status'] as String? ?? TransferProgressStatus.pending,
+      authorizationMode:
+          data['authorizationMode'] as String? ??
+              TransferAuthorizationMode.unknown,
+      networkHintHash: data['networkHintHash'] as String?,
     );
   }
 
@@ -83,6 +98,8 @@ class TransferSessionRecord {
       'createdAt': createdAt,
       'expiresAt': expiresAt,
       'status': status,
+      'authorizationMode': authorizationMode,
+      if (networkHintHash != null) 'networkHintHash': networkHintHash,
     };
   }
 }

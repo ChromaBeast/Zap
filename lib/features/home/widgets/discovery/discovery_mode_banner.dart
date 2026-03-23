@@ -42,7 +42,7 @@ class _DiscoveryBannerContent extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Discoverable to everyone',
+                  'Visible to nearby devices',
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,

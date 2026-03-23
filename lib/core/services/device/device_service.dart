@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -35,6 +37,8 @@ class DeviceService extends GetxService {
   bool get isLoading => _isLoading.value;
   String? get currentDeviceId => _currentDeviceId;
   String? get currentLocalNetworkPrefix => _currentLocalNetworkPrefix;
+  String? get currentNetworkHintHash =>
+      _hashLocalNetworkPrefix(_currentLocalNetworkPrefix);
 
   StreamSubscription? _devicesSub;
 

@@ -6,6 +6,7 @@ type RequestAction = "accepted" | "rejected" | "delete" | "cancelled";
 interface TransferRequestRecord {
   status?: string;
   acceptedDeviceId?: string | null;
+  acceptedSenderTransferIds?: string[] | null;
   acceptedTimestamp?: number;
   rejectedTimestamp?: number;
   cancelledTimestamp?: number;
@@ -16,6 +17,7 @@ interface TransitionParams {
   requestRef: admin.database.Reference;
   action: RequestAction;
   acceptedDeviceId?: string;
+  acceptedSenderTransferIds?: string[];
 }
 
 interface TransitionResult {
@@ -25,7 +27,7 @@ interface TransitionResult {
 export async function transitionTransferRequest(
   params: TransitionParams
 ): Promise<TransitionResult> {
-  const { requestRef, action, acceptedDeviceId } = params;
+  const { requestRef, action, acceptedDeviceId, acceptedSenderTransferIds } = params;
   const now = Date.now();
 
   const result = await requestRef.transaction((current: TransferRequestRecord | null) => {
@@ -50,6 +52,7 @@ export async function transitionTransferRequest(
         ...current,
         status: "accepted",
         acceptedDeviceId: acceptedDeviceId ?? null,
+        acceptedSenderTransferIds: acceptedSenderTransferIds ?? null,
         acceptedTimestamp: now,
       };
     }

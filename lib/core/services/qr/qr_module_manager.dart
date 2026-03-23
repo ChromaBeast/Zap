@@ -14,6 +14,18 @@ import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 part 'scanner/qr_module_manager_scanner.dart';
 part 'ui/qr_module_manager_ui.dart';
 
+class QRConnectionTarget {
+  final String uid;
+  final String deviceId;
+  final String displayName;
+
+  const QRConnectionTarget({
+    required this.uid,
+    required this.deviceId,
+    required this.displayName,
+  });
+}
+
 /// QR Module Manager for handling QR code scanning and generation
 /// with platform-appropriate behavior.
 ///
@@ -60,6 +72,34 @@ class QRModuleManager extends GetxService {
   ///
   /// [uriString] The connection URI to process
   ///
+  QRConnectionTarget? parseConnectionTarget(String uriString) {
+    if (!uriString.startsWith('unishare://connect')) {
+      AppToast.error(
+          'The connection code must start with "unishare://connect"');
+      return null;
+    }
+
+    final uri = Uri.parse(uriString);
+    final id = uri.queryParameters['id'];
+    final name = uri.queryParameters['name'];
+    final uid = uri.queryParameters['uid'];
+
+    if (id == null || id.isEmpty) {
+      AppToast.error('The connection code is missing required information');
+      return null;
+    }
+    if (uid == null || uid.isEmpty) {
+      AppToast.error('The connection code is missing user information');
+      return null;
+    }
+
+    return QRConnectionTarget(
+      uid: uid,
+      deviceId: id,
+      displayName: name ?? 'Scanned Device',
+    );
+  }
+
   /// Returns true if the connection was initiated successfully, false otherwise.
   Future<bool> processConnectionUri(String uriString) async {
     try {

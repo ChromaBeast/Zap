@@ -1,4 +1,7 @@
 import 'package:get/get.dart';
+import 'package:unishare_app/core/services/device/device_service.dart';
+import 'package:unishare_app/core/services/transfer/direct/direct_transfer_service.dart';
+import 'package:unishare_app/core/services/transfer/direct/transfer_transport_override_service.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
 import 'package:unishare_app/features/local_share/controllers/local_share_controller.dart';
 import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
@@ -9,12 +12,31 @@ import 'package:unishare_app/core/services/discovery/discovery_service.dart';
 class InitialBinding extends Bindings {
   @override
   void dependencies() {
-    // Core services
+    // Keep the first authenticated frame light. These factories are warmed
+    // immediately after the first home frame instead of before it.
     if (!Get.isRegistered<TransferRequestService>()) {
-      Get.put(TransferRequestService(), permanent: true);
+      Get.lazyPut<TransferRequestService>(
+        () => TransferRequestService(),
+        fenix: true,
+      );
     }
     if (!Get.isRegistered<TransferProgressService>()) {
-      Get.put(TransferProgressService(), permanent: true);
+      Get.lazyPut<TransferProgressService>(
+        () => TransferProgressService(),
+        fenix: true,
+      );
+    }
+    if (!Get.isRegistered<TransferTransportOverrideService>()) {
+      Get.put(TransferTransportOverrideService(), permanent: true);
+    }
+    if (!Get.isRegistered<DeviceService>()) {
+      Get.put(DeviceService(), permanent: true);
+    }
+    if (!Get.isRegistered<DirectTransferService>()) {
+      Get.lazyPut<DirectTransferService>(
+        () => DirectTransferService(),
+        fenix: true,
+      );
     }
 
     if (!Get.isRegistered<DiscoveryService>()) {
@@ -23,13 +45,22 @@ class InitialBinding extends Bindings {
 
     // Controllers
     if (!Get.isRegistered<LocalShareController>()) {
-      Get.put(LocalShareController(), permanent: true);
+      Get.lazyPut<LocalShareController>(
+        () => LocalShareController(),
+        fenix: true,
+      );
     }
     if (!Get.isRegistered<FriendShareController>()) {
-      Get.put(FriendShareController(), permanent: true);
+      Get.lazyPut<FriendShareController>(
+        () => FriendShareController(),
+        fenix: true,
+      );
     }
     if (!Get.isRegistered<RemoteShareController>()) {
-      Get.put(RemoteShareController(), permanent: true);
+      Get.lazyPut<RemoteShareController>(
+        () => RemoteShareController(),
+        fenix: true,
+      );
     }
   }
 }

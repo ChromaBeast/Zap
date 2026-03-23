@@ -21,6 +21,8 @@ class WebRTCTransferSession {
   int receivedBytes = 0;
   int expectedSize = 0;
   String? incomingFileName;
+  String? incomingRelativePath;
+  String? incomingSha256;
   bool isCompressed = false;
   final List<int> webReceivedChunks = [];
   bool endSignalPending = false;

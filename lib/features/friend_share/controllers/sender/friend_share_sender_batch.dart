@@ -2,7 +2,7 @@ part of '../friend_share_controller.dart';
 
 extension FriendShareSenderBatch on FriendShareController {
   /// Initiate a batch transfer (single request, single accept, multiple files).
-  Future<void> sendBatchToFriend(List<PlatformFile> files, String friendUid,
+  Future<void> sendBatchToFriend(List<ShareableFile> files, String friendUid,
       {String? friendName, List<String>? transferIds}) async {
     if (files.isEmpty) return;
     final preflightOk =
@@ -65,6 +65,8 @@ extension FriendShareSenderBatch on FriendShareController {
           fileName: desc.file.name,
           fileSize: desc.file.size,
         );
+        _update(desc.transferId, status: 'Calculating integrity...');
+        await _ensureChecksum(desc);
         _telemetry.event(desc.transferId, 'progress_node_created');
       }
 
@@ -83,6 +85,8 @@ extension FriendShareSenderBatch on FriendShareController {
                   fileName: d.file.name,
                   fileSize: d.file.size,
                   senderTransferId: d.transferId,
+                  relativePath: d.file.normalizedRelativePath,
+                  sha256: d.checksumSha256,
                 ))
             .toList(),
       );
@@ -110,10 +114,25 @@ extension FriendShareSenderBatch on FriendShareController {
       }
 
       if (result.decision == _AcceptanceDecision.cancelled) return;
+      if (result.decision == _AcceptanceDecision.requestUnavailable) {
+        await _handleRequestUnavailable(
+          friendUid,
+          requestId,
+          descriptors.map((d) => d.transferId),
+        );
+        return;
+      }
       if (result.decision != _AcceptanceDecision.accepted ||
           result.deviceId == null) {
         await _handleRejectionOrTimeout(friendUid, requestId,
             descriptors.map((d) => d.transferId), 'no-accept');
+        return;
+      }
+      final acceptedDescriptors =
+          _acceptedDescriptorsForRequest(result.request!, descriptors);
+      if (acceptedDescriptors.isEmpty) {
+        await _handleRejectionOrTimeout(friendUid, requestId,
+            descriptors.map((d) => d.transferId), 'empty-selection');
         return;
       }
       for (final desc in descriptors) {
@@ -122,10 +141,10 @@ extension FriendShareSenderBatch on FriendShareController {
 
       _requestService.deleteRequest(requestId, recipientUid: friendUid);
 
-      _updateBatchStatus(descriptors, 'Connecting...');
+      _updateBatchStatus(acceptedDescriptors, 'Connecting...');
       final myDeviceId = _deviceService.currentDeviceId;
       if (myDeviceId == null) {
-        for (final desc in descriptors) {
+        for (final desc in acceptedDescriptors) {
           _update(desc.transferId,
               status: 'Failed (prepare)', detail: 'Device not ready');
           await _progressService.markCancelled(desc.transferId);
@@ -136,7 +155,7 @@ extension FriendShareSenderBatch on FriendShareController {
       }
 
       await _establishConnectionAndSend(
-          friendUid, result.deviceId!, myDeviceId, descriptors);
+          friendUid, result.deviceId!, acceptedDescriptors);
     } on FirebaseFunctionsException catch (e) {
       if (e.code == 'resource-exhausted') {
         for (final desc in descriptors) {

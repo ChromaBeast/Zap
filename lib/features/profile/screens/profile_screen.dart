@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
-import 'package:unishare_app/core/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:unishare_app/core/utils/asset_directory.dart';
 import 'package:unishare_app/features/profile/controllers/profile_controller.dart';
+import 'package:unishare_app/features/profile/screens/profile_screen_actions.dart';
 import 'package:unishare_app/features/profile/widgets/dialogs/edit_name_dialog.dart';
 import 'package:unishare_app/features/profile/widgets/sheets/my_devices_sheet.dart';
 import 'package:unishare_app/features/profile/widgets/sheets/data_storage_sheet.dart';
@@ -106,34 +105,12 @@ class ProfileScreen extends StatelessWidget {
                       ? ShorebirdService.to
                       : null;
                   if (shorebird == null) return const SizedBox.shrink();
-                  final patch = shorebird.currentPatchVersion.value;
-                  final isChecking = shorebird.isChecking.value;
                   final version = ctrl.appVersion.value;
-                  final hasVersion = version.trim().isNotEmpty;
                   return SettingsTile(
                     icon: Icons.update,
                     title: 'Check for Updates',
-                    subtitle: isChecking
-                        ? 'Checking...'
-                        : (patch > 0
-                            ? (hasVersion
-                                ? 'Version $version Patch $patch'
-                                : 'Patch $patch')
-                            : (hasVersion
-                                ? 'Version $version'
-                                : 'No patches installed')),
-                    onTap: () {
-                      if (!isChecking) {
-                        shorebird.checkForUpdate().then((_) {
-                          if (shorebird.isUpdateAvailable.value ||
-                              shorebird.isReadyToRestart.value) {
-                            AppToast.success('Update found! Downloading...');
-                          } else {
-                            AppToast.info('App is up to date');
-                          }
-                        });
-                      }
-                    },
+                    subtitle: buildUpdateSubtitle(shorebird, version),
+                    onTap: () => handleUpdateTap(shorebird),
                   );
                 }),
                 SettingsTile(
@@ -152,49 +129,12 @@ class ProfileScreen extends StatelessWidget {
                   icon: Icons.delete_sweep_outlined,
                   title: 'Clear Logs',
                   subtitle: 'Erase saved transfer log.txt',
-                  onTap: () async {
-                    final confirmed = await Get.dialog<bool>(
-                      AppConfirmDialog(
-                        titleText: 'Clear Logs',
-                        contentText:
-                            'This will erase the saved transfer log file. Continue?',
-                        secondaryLabel: 'Cancel',
-                        onSecondary: () => Get.back(result: false),
-                        primaryLabel: 'Clear',
-                        primaryFilled: false,
-                        primaryDestructive: true,
-                        onPrimary: () => Get.back(result: true),
-                      ),
-                    );
-
-                    if (confirmed == true) {
-                      await ctrl.clearLogs();
-                    }
-                  },
+                  onTap: () => confirmAndClearLogs(ctrl),
                 ),
                 const SizedBox(height: 40),
 
                 OutlinedButton(
-                  onPressed: () async {
-                    final confirmed = await Get.dialog<bool>(
-                      AppConfirmDialog(
-                        titleText: 'Log Out',
-                        contentText: 'Are you sure you want to log out?',
-                        secondaryLabel: 'Cancel',
-                        onSecondary: () => Get.back(result: false),
-                        primaryLabel: 'Log Out',
-                        primaryFilled: false,
-                        primaryDestructive: true,
-                        onPrimary: () => Get.back(result: true),
-                      ),
-                    );
-
-                    if (confirmed == true) {
-                      await Get.find<AuthService>().signOut();
-                      // Normalize navigation through the auth gate.
-                      Get.offAllNamed(AppRoutes.root);
-                    }
-                  },
+                  onPressed: confirmLogout,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppTheme.errorColor,
                     side: const BorderSide(color: AppTheme.errorColor),
@@ -214,5 +154,3 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 }
-
-

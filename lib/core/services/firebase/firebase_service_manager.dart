@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:unishare_app/firebase_options.dart';
 
 import '../../utils/capability_detector.dart';
+import '../../utils/platform_detector.dart';
 
 /// Manages Firebase service initialization with platform-specific configuration.
 ///
@@ -95,6 +96,11 @@ class FirebaseServiceManager {
   /// Persistence is only supported on Android and iOS platforms.
   /// Must be called BEFORE any other RTDB usage.
   Future<void> _enableDatabasePersistence() async {
+    if (PlatformDetector.isAndroid) {
+      Get.log('Firebase RTDB persistence is configured natively on Android');
+      return;
+    }
+
     try {
       FirebaseDatabase.instance.setPersistenceEnabled(true);
       Get.log('Firebase RTDB persistence enabled successfully');

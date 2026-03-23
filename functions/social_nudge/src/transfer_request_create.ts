@@ -1,6 +1,6 @@
 import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
-import { assertFriendsOrSelf } from "./friend_access";
+import { assertMutualFriends } from "./friend_access";
 
 interface TransferRequestCreate {
   recipientUid: string;
@@ -11,6 +11,8 @@ interface TransferRequestCreate {
     fileName: string;
     fileSize: number;
     senderTransferId?: string;
+    relativePath?: string;
+    sha256?: string;
   }>;
 }
 
@@ -35,7 +37,7 @@ export const CreateTransferRequest = functions.https.onCall(
 
     validateRequestPayload(recipientUid, fileName, fileSize, fileList, hasFiles);
     const summary = summarizeFiles(fileName, fileSize ?? 0, fileList, hasFiles);
-    await assertFriendsOrSelf(senderId, recipientUid);
+    await assertMutualFriends(senderId, recipientUid);
 
     const db = admin.database();
     await enforceRateLimit(db, senderId, recipientUid);
@@ -74,7 +76,13 @@ function validateRequestPayload(
   recipientUid: string | undefined,
   fileName: string | undefined,
   fileSize: number | undefined,
-  fileList: Array<{ fileName: string; fileSize: number }>,
+  fileList: Array<{
+    fileName: string;
+    fileSize: number;
+    senderTransferId?: string;
+    relativePath?: string;
+    sha256?: string;
+  }>,
   hasFiles: boolean
 ): void {
   if (!recipientUid || (!hasFiles && (!fileName || !fileSize))) {
@@ -88,7 +96,13 @@ function validateRequestPayload(
 function summarizeFiles(
   fileName: string | undefined,
   fileSize: number,
-  fileList: Array<{ fileName: string; fileSize: number }>,
+  fileList: Array<{
+    fileName: string;
+    fileSize: number;
+    senderTransferId?: string;
+    relativePath?: string;
+    sha256?: string;
+  }>,
   hasFiles: boolean
 ): { name: string; size: number; total: number } {
   if (!hasFiles) {
@@ -108,6 +122,12 @@ function summarizeFiles(
   const total = fileList.reduce((sum, file) => {
     if (!file.fileName || !file.fileSize || file.fileSize > MAX_TOTAL_BYTES) {
       throw new functions.https.HttpsError("invalid-argument", "Invalid files payload");
+    }
+    if (file.relativePath !== undefined && typeof file.relativePath !== "string") {
+      throw new functions.https.HttpsError("invalid-argument", "Invalid relativePath");
+    }
+    if (file.sha256 !== undefined && typeof file.sha256 !== "string") {
+      throw new functions.https.HttpsError("invalid-argument", "Invalid sha256");
     }
     return sum + file.fileSize;
   }, 0);
@@ -133,25 +153,41 @@ async function enforceRateLimit(
 ): Promise<void> {
   const rateRef = db.ref(`transfer_request_rate/${senderId}/${recipientUid}`);
   const now = Date.now();
-  const rateSnap = await rateRef.get();
-  let windowStart = rateSnap.child("windowStart").val() as number | null;
-  let count = rateSnap.child("count").val() as number | null;
+  let blocked = false;
 
-  if (!windowStart || now - windowStart > RATE_WINDOW_MS) {
-    windowStart = now;
-    count = 0;
-  }
+  const result = await rateRef.transaction((current: {
+    windowStart?: number;
+    count?: number;
+    lastSentAt?: number;
+  } | null) => {
+    const windowStart =
+      typeof current?.windowStart === "number" ? current.windowStart : 0;
+    const count = typeof current?.count === "number" ? current.count : 0;
 
-  if ((count ?? 0) >= MAX_REQUESTS_PER_MINUTE) {
+    if (!windowStart || now - windowStart > RATE_WINDOW_MS) {
+      return {
+        windowStart: now,
+        count: 1,
+        lastSentAt: now,
+      };
+    }
+
+    if (count >= MAX_REQUESTS_PER_MINUTE) {
+      blocked = true;
+      return;
+    }
+
+    return {
+      windowStart,
+      count: count + 1,
+      lastSentAt: now,
+    };
+  });
+
+  if (blocked || !result.committed) {
     throw new functions.https.HttpsError(
       "resource-exhausted",
       "Too many requests. Please wait and try again."
     );
   }
-
-  await rateRef.set({
-    windowStart,
-    count: (count ?? 0) + 1,
-    lastSentAt: now,
-  });
 }

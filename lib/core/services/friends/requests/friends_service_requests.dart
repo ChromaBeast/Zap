@@ -13,15 +13,15 @@ extension FriendsServiceRequests on FriendsService {
 
       // Resolve target user by email
       var userQuery = await _firestore
-          .collection('users')
-          .where('email', isEqualTo: email)
+          .collectionGroup('public')
+          .where('searchableEmail', isEqualTo: email.toLowerCase())
           .limit(1)
           .get();
 
       if (userQuery.docs.isEmpty) {
         userQuery = await _firestore
-            .collection('users')
-            .where('searchableEmail', isEqualTo: email.toLowerCase())
+            .collectionGroup('public')
+            .where('email', isEqualTo: email)
             .limit(1)
             .get();
       }
@@ -31,7 +31,11 @@ extension FriendsServiceRequests on FriendsService {
             'User not found. Ask them to open the app to sync their profile.');
       }
 
-      final targetUserId = userQuery.docs.first.id;
+      final targetUserId = userQuery.docs.first.data()['uid'] as String? ??
+          userQuery.docs.first.reference.parent.parent?.id;
+      if (targetUserId == null || targetUserId.isEmpty) {
+        throw Exception('User profile is missing a UID.');
+      }
       final targetData = userQuery.docs.first.data();
 
       if (targetUserId == currentUser.uid) {
@@ -104,6 +108,22 @@ extension FriendsServiceRequests on FriendsService {
 
     _isLoading.value = true;
     try {
+      final senderProfile = await _firestore
+          .collection('users')
+          .doc(request.fromUserId)
+          .collection('public')
+          .doc('profile')
+          .get();
+      final senderData = senderProfile.data() ?? const <String, dynamic>{};
+      final senderEmail =
+          (senderData['email'] as String?)?.trim().isNotEmpty == true
+              ? (senderData['email'] as String).trim()
+              : request.fromEmail;
+      final senderDisplayName =
+          (senderData['displayName'] as String?)?.trim().isNotEmpty == true
+              ? (senderData['displayName'] as String).trim()
+              : request.fromDisplayName;
+
       final batch = _firestore.batch();
 
       // Remove both request docs
@@ -119,8 +139,8 @@ extension FriendsServiceRequests on FriendsService {
             .doc(request.fromUserId),
         {
           'userId': request.fromUserId,
-          'email': request.fromEmail,
-          'displayName': request.fromDisplayName,
+          'email': senderEmail,
+          'displayName': senderDisplayName,
           'isFavorite': false,
           'addedAt': FieldValue.serverTimestamp(),
         },

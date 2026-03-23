@@ -5,7 +5,7 @@ mixin _RemoteShareFriendSendMixin
         _RemoteShareStateMixin,
         _RemoteSharePreflightMixin,
         _RemoteShareNudgeMixin {
-  Future<void> initiateTransferByEmail(PlatformFile file, String email) async {
+  Future<void> initiateTransferByEmail(ShareableFile file, String email) async {
     try {
       Get.dialog(const Center(child: CircularProgressIndicator()),
           barrierDismissible: false);
@@ -22,7 +22,7 @@ mixin _RemoteShareFriendSendMixin
     }
   }
 
-  Future<void> initiateUserTransfer(PlatformFile file, String targetUid) async {
+  Future<void> initiateUserTransfer(ShareableFile file, String targetUid) async {
     if (!await _preflightFriendTransfer(file, targetUid)) return;
 
     final transferId = DateTime.now().millisecondsSinceEpoch.toString();
@@ -104,6 +104,35 @@ mixin _RemoteShareFriendSendMixin
           _telemetry.end(transferId, 'failed',
               data: {'reason': 'accepted_device_missing'});
         }
+      }, onError: (Object error) {
+        cancelListeners();
+        if (Get.isDialogOpen ?? false) Get.back();
+
+        if (_requestService.isPermissionDeniedReadError(error)) {
+          _updateTransfer(
+            transferId,
+            status: 'Request unavailable',
+            detail: 'Permission denied while checking request status.',
+          );
+          _scheduleTransferCleanup(transferId);
+          AppToast.info('Transfer request is no longer available');
+          _telemetry.end(transferId, 'request_unavailable',
+              data: {'error': error.toString()});
+          return;
+        }
+
+        _updateTransfer(
+          transferId,
+          status: 'Failed (request)',
+          detail: error.toString(),
+        );
+        _scheduleTransferCleanup(transferId);
+        AppToast.error('Failed to read request status',
+            detail: error.toString());
+        _telemetry.end(transferId, 'failed', data: {
+          'reason': 'request_watch_failed',
+          'error': error.toString()
+        });
       });
 
       fallbackTimer = Timer(const Duration(seconds: 60), () {

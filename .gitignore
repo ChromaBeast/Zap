@@ -47,3 +47,5 @@ app.*.map.json
 .sandbox/
 .vscode/settings.json
 /android/.kotlin
+service_account_key.json
+android/fastlane/api-key.json

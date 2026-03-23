@@ -7,6 +7,8 @@ extension WebRTCTransferSender on WebRTCManager {
     required Stream<List<int>> Function(int offset) createStream,
     String? transferId,
     String? transferSessionId,
+    String? relativePath,
+    String? sha256,
   }) async {
     if (transferSessionId != null) {
       _resolveSessionForTransfer(transferSessionId, activate: true);
@@ -35,6 +37,8 @@ extension WebRTCTransferSender on WebRTCManager {
       'name': name,
       'size': size,
       'compressed': shouldCompress,
+      if (relativePath != null) 'relativePath': relativePath,
+      if (sha256 != null) 'sha256': sha256,
     })));
 
     Get.log('Metadata sent, waiting for acceptance...');

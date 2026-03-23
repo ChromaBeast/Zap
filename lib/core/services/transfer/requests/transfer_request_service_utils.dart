@@ -7,7 +7,7 @@ extension TransferRequestServiceUtils on TransferRequestService {
 
     // Primary lookup by searchableEmail (lowercased)
     var query = await _firestore
-        .collection('users')
+        .collectionGroup('public')
         .where('searchableEmail', isEqualTo: normalized)
         .limit(1)
         .get();
@@ -15,7 +15,7 @@ extension TransferRequestServiceUtils on TransferRequestService {
     // Fallback to exact email match if searchableEmail is missing
     if (query.docs.isEmpty) {
       query = await _firestore
-          .collection('users')
+          .collectionGroup('public')
           .where('email', isEqualTo: email.trim())
           .limit(1)
           .get();
@@ -25,9 +25,11 @@ extension TransferRequestServiceUtils on TransferRequestService {
 
     final doc = query.docs.first;
     final data = doc.data();
+    final uid = (data['uid'] as String?) ?? doc.reference.parent.parent?.id;
+    if (uid == null || uid.isEmpty) return null;
     final foundEmail = (data['email'] as String?) ?? email.trim();
     return {
-      'uid': doc.id,
+      'uid': uid,
       'email': foundEmail,
     };
   }

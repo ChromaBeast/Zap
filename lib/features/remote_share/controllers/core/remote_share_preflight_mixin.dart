@@ -2,7 +2,7 @@ part of '../remote_share_controller.dart';
 
 mixin _RemoteSharePreflightMixin on _RemoteShareStateMixin {
   Future<bool> _preflightFriendTransfer(
-      PlatformFile file, String targetUid) async {
+      ShareableFile file, String targetUid) async {
     if (file.size <= 0) {
       AppToast.error('Invalid file', detail: 'File size is not valid.');
       return false;

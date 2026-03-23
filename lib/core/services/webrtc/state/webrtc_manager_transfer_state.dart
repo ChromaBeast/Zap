@@ -20,6 +20,12 @@ mixin _WebRTCManagerTransferState {
   String? get _incomingFileName => _session.incomingFileName;
   set _incomingFileName(String? value) => _session.incomingFileName = value;
 
+  String? get _incomingRelativePath => _session.incomingRelativePath;
+  set _incomingRelativePath(String? value) => _session.incomingRelativePath = value;
+
+  String? get _incomingSha256 => _session.incomingSha256;
+  set _incomingSha256(String? value) => _session.incomingSha256 = value;
+
   bool get _isCompressed => _session.isCompressed;
   set _isCompressed(bool value) => _session.isCompressed = value;
 

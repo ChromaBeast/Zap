@@ -6,6 +6,7 @@ interface TransferRequestRespond {
   requestId: string;
   action: "accepted" | "rejected" | "delete" | "cancelled";
   acceptedDeviceId?: string;
+  acceptedSenderTransferIds?: string[];
   recipientUid?: string;
 }
 
@@ -19,7 +20,13 @@ export const RespondTransferRequest = functions.https.onCall(
     }
 
     const actorUid = context.auth.uid;
-    const { requestId, action, acceptedDeviceId, recipientUid } = data;
+    const {
+      requestId,
+      action,
+      acceptedDeviceId,
+      acceptedSenderTransferIds,
+      recipientUid,
+    } = data;
     if (!requestId || !action) {
       throw new functions.https.HttpsError(
         "invalid-argument",
@@ -50,8 +57,25 @@ export const RespondTransferRequest = functions.https.onCall(
         "acceptedDeviceId is required"
       );
     }
+    if (
+      acceptedSenderTransferIds !== undefined &&
+      (!Array.isArray(acceptedSenderTransferIds) ||
+        acceptedSenderTransferIds.some(
+          (value) => typeof value !== "string" || value.length === 0
+        ))
+    ) {
+      throw new functions.https.HttpsError(
+        "invalid-argument",
+        "acceptedSenderTransferIds must be a list of strings"
+      );
+    }
 
-    await transitionTransferRequest({ requestRef, action, acceptedDeviceId });
+    await transitionTransferRequest({
+      requestRef,
+      action,
+      acceptedDeviceId,
+      acceptedSenderTransferIds,
+    });
     await db.ref(`transfer_request_audit/${targetRecipient}/${requestId}`).push().set({
       event: action,
       actorUid,

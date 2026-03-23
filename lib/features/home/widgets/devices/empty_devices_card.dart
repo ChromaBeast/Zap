@@ -14,7 +14,7 @@ class EmptyDevicesCard extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             'No other devices logged in.\n'
-            'Log in on another device or switch to Everyone mode to share nearby.',
+            'Log in on another device or switch to Nearby mode to share on this network.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).disabledColor,
                 ),

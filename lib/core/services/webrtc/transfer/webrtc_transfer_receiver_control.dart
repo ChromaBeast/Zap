@@ -19,9 +19,9 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
       _webReceivedChunks.clear();
       _fileSink = true;
     } else {
-      final finalDir = await getDownloadDirectory();
-      final tempPath = '${finalDir.path}/incoming_$_incomingFileName';
-      final file = File(tempPath);
+      final resolution = await _resolveIncomingReceiveResolution(this);
+      final file = File(resolution.tempPath);
+      await file.parent.create(recursive: true);
       _fileSink = file.openWrite(
           mode: _receivedBytes > 0 ? FileMode.append : FileMode.write);
     }

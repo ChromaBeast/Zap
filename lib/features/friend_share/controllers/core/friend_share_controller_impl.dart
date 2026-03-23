@@ -7,9 +7,9 @@ class FriendShareController extends GetxController {
   final TransferProgressService _progressService;
   final DeviceService _deviceService;
   final AuthService _authService;
-  final TransferSessionService _sessionService;
   final FriendsService _friendsService;
   final TransferTelemetryService _telemetry;
+  final DirectTransferService _directTransferService;
 
   FriendShareController({
     WebRTCManager? webRTCManager,
@@ -17,18 +17,19 @@ class FriendShareController extends GetxController {
     TransferProgressService? progressService,
     DeviceService? deviceService,
     AuthService? authService,
-    TransferSessionService? sessionService,
     FriendsService? friendsService,
     TransferTelemetryService? telemetry,
+    DirectTransferService? directTransferService,
   })  : _webRTCManager = webRTCManager ?? WebRTCManager.to,
         _requestService = requestService ?? Get.find<TransferRequestService>(),
         _progressService =
             progressService ?? Get.find<TransferProgressService>(),
         _deviceService = deviceService ?? Get.find<DeviceService>(),
         _authService = authService ?? Get.find<AuthService>(),
-        _sessionService = sessionService ?? Get.find<TransferSessionService>(),
         _friendsService = friendsService ?? Get.find<FriendsService>(),
-        _telemetry = telemetry ?? Get.find<TransferTelemetryService>();
+        _telemetry = telemetry ?? Get.find<TransferTelemetryService>(),
+        _directTransferService =
+            directTransferService ?? Get.find<DirectTransferService>();
 
   // transferId -> transfer row. Sender and receiver maintain their own rows.
   final _transfers = <String, ActiveTransfer>{}.obs;
@@ -105,6 +106,13 @@ class FriendShareController extends GetxController {
   }) async {
     _handledRequestIds.add(request.id);
     _activeDialogRequestId = null;
+
+    // Notification actions can race with an already-visible incoming-request
+    // modal. Close it first so follow-up toasts do not render behind the dialog.
+    if (Get.isDialogOpen ?? false) {
+      Get.back();
+      await Future<void>.delayed(const Duration(milliseconds: 16));
+    }
 
     if (accept) {
       await _acceptRequest(request);

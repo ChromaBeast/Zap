@@ -1,6 +1,11 @@
 part of 'device_service.dart';
 
 extension DeviceServiceUtils on DeviceService {
+  String? _hashLocalNetworkPrefix(String? localNetworkPrefix) {
+    if (localNetworkPrefix == null || localNetworkPrefix.isEmpty) return null;
+    return sha256.convert(utf8.encode(localNetworkPrefix)).toString();
+  }
+
   String? _deriveLocalNetworkPrefix(String? ipAddress) {
     if (ipAddress == null || ipAddress.isEmpty) return null;
     final match = RegExp(r'^(\d+\.\d+\.\d+)\.\d+$').firstMatch(ipAddress);

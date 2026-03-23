@@ -89,6 +89,7 @@ class AuthService extends GetxService {
   /// Fix #9: separates createdAt (only on first write) from updatedAt.
   Future<void> _createOrUpdateUserDocument(User user) async {
     final ref = _firestore.collection('users').doc(user.uid);
+    final publicRef = ref.collection('public').doc('profile');
     final snap = await ref.get();
     final Map<String, Object?> data = {
       'uid': user.uid,
@@ -101,7 +102,18 @@ class AuthService extends GetxService {
     if (!snap.exists) {
       data['createdAt'] = FieldValue.serverTimestamp();
     }
-    await ref.set(data, SetOptions(merge: true));
+    final publicData = {
+      'uid': user.uid,
+      'email': user.email,
+      'searchableEmail': user.email?.toLowerCase(),
+      'displayName': user.displayName ?? '',
+      'photoURL': user.photoURL,
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+    final batch = _firestore.batch();
+    batch.set(ref, data, SetOptions(merge: true));
+    batch.set(publicRef, publicData, SetOptions(merge: true));
+    await batch.commit();
   }
 
   Future<void> sendPasswordResetEmail(String email) async {

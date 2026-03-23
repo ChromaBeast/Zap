@@ -1,9 +1,14 @@
 part of '../controllers/friend_share_controller.dart';
 
 class _BatchFileDescriptor {
-  final PlatformFile file;
+  final ShareableFile file;
   final String transferId;
-  _BatchFileDescriptor({required this.file, required this.transferId});
+  String? checksumSha256;
+
+  _BatchFileDescriptor({
+    required this.file,
+    required this.transferId,
+  });
 }
 
 class _QueuedFriendTransfer {

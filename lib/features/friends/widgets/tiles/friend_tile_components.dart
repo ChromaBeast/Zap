@@ -1,155 +1,152 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/features/friends/models/friend_model.dart';
 
-class OnlineAvatarBadge extends StatelessWidget {
-  final Friend friend;
+class FriendInitialAvatar extends StatelessWidget {
+  final String label;
+  final bool isOnline;
+  final Color accent;
 
-  const OnlineAvatarBadge({super.key, required this.friend});
+  const FriendInitialAvatar({
+    super.key,
+    required this.label,
+    required this.isOnline,
+    required this.accent,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
     return Stack(
       children: [
         Container(
-          width: 44,
-          height: 44,
+          width: 54,
+          height: 54,
           decoration: BoxDecoration(
-            color: AppTheme.primaryColor.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(14),
+            gradient: LinearGradient(
+              colors: [
+                accent.withValues(alpha: 0.16),
+                accent.withValues(alpha: 0.08),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            shape: BoxShape.circle,
+            border: Border.all(color: accent.withValues(alpha: 0.16)),
           ),
           alignment: Alignment.center,
           child: Text(
-            friend.friendDisplayName.isNotEmpty
-                ? friend.friendDisplayName[0].toUpperCase()
-                : '?',
-            style: const TextStyle(
-              fontSize: 17,
+            label.isNotEmpty ? label[0].toUpperCase() : '?',
+            style: TextStyle(
+              fontSize: 20,
               fontWeight: FontWeight.w800,
-              color: AppTheme.primaryColor,
+              color: accent,
             ),
           ),
         ),
-        Obx(() {
-          final isOnline = friend.isOnline.value;
-          return Positioned(
-            bottom: -1,
-            right: -1,
-            child: Container(
-              width: 12,
-              height: 12,
-              decoration: BoxDecoration(
-                color: isOnline ? AppTheme.accentTeal : theme.dividerColor,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: theme.cardColor,
-                  width: 1.5,
-                ),
-              ),
+        Positioned(
+          right: 0,
+          bottom: 0,
+          child: Container(
+            width: 14,
+            height: 14,
+            decoration: BoxDecoration(
+              color: isOnline ? const Color(0xFF00B8A9) : theme.dividerColor,
+              shape: BoxShape.circle,
+              border: Border.all(color: theme.cardColor, width: 2),
             ),
-          );
-        }),
+          ),
+        ),
       ],
     );
   }
 }
 
-class FriendSubtitle extends StatelessWidget {
-  final Friend friend;
-
-  const FriendSubtitle({super.key, required this.friend});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurface.withValues(alpha: 0.6);
-    return Obx(() {
-      final isOnline = friend.isOnline.value;
-      return Row(
-        children: [
-          Flexible(
-            child: Text(
-              friend.friendEmail,
-              style: TextStyle(
-                color: muted,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: (isOnline ? AppTheme.accentTeal : muted)
-                  .withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              isOnline ? 'Online' : 'Offline',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: isOnline ? AppTheme.accentTeal : muted,
-              ),
-            ),
-          ),
-        ],
-      );
-    });
-  }
-}
-
-class FriendActionButton extends StatelessWidget {
-  final IconData icon;
+class FriendMetaPill extends StatelessWidget {
   final String label;
-  final VoidCallback? onPressed;
-  final bool primary;
-  final Color? accent;
+  final Color color;
+  final IconData? icon;
 
-  const FriendActionButton({
+  const FriendMetaPill({
     super.key,
-    required this.icon,
     required this.label,
-    this.onPressed,
-    this.primary = false,
-    this.accent,
+    required this.color,
+    this.icon,
   });
 
   @override
   Widget build(BuildContext context) {
-    final color = accent ?? Theme.of(context).colorScheme.onSurface;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 13, color: color),
+            const SizedBox(width: 6),
+          ],
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class FriendActionChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+  final bool emphasized;
+  final Color color;
+
+  const FriendActionChip({
+    super.key,
+    required this.icon,
+    required this.label,
+    this.onPressed,
+    required this.color,
+    this.emphasized = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return TextButton.icon(
       onPressed: onPressed,
       icon: Icon(icon, size: 16),
       label: Text(label),
       style: TextButton.styleFrom(
-        foregroundColor: primary ? Colors.white : color,
-        backgroundColor: primary ? color : color.withValues(alpha: 0.08),
+        foregroundColor: emphasized ? Colors.white : color,
+        backgroundColor: emphasized ? color : color.withValues(alpha: 0.08),
         disabledForegroundColor: color.withValues(alpha: 0.4),
         disabledBackgroundColor: color.withValues(alpha: 0.05),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         textStyle: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w800,
         ),
       ),
     );
   }
 }
 
-class FriendFavoriteButton extends StatelessWidget {
+class FriendIconButton extends StatelessWidget {
   final bool isFavorite;
   final VoidCallback? onPressed;
 
-  const FriendFavoriteButton({
+  const FriendIconButton({
     super.key,
     required this.isFavorite,
     this.onPressed,
@@ -157,18 +154,28 @@ class FriendFavoriteButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      onPressed: onPressed,
-      visualDensity: VisualDensity.compact,
-      style: IconButton.styleFrom(
-        backgroundColor: Colors.amber.withValues(alpha: isFavorite ? 0.14 : 0.08),
+    final color =
+        isFavorite ? const Color(0xFFF4B73B) : const Color(0xFF135BEC);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(16),
+        child: Ink(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: isFavorite ? 0.18 : 0.08),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Icon(
+            isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
+            color: isFavorite ? const Color(0xFFF1A91B) : color,
+            size: 20,
+          ),
+        ),
       ),
-      icon: Icon(
-        isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-        color: isFavorite ? Colors.amber.shade700 : Theme.of(context).hintColor,
-        size: 20,
-      ),
-      tooltip: isFavorite ? 'Unfavorite' : 'Favorite',
     );
   }
 }

@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
-import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/widgets/dialogs/app_confirm_dialog.dart';
-import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
+import 'package:unishare_app/features/profile/widgets/sheets/my_device_tile.dart';
 
 /// Bottom sheet that shows all registered devices from [DeviceService].
 class MyDevicesSheet extends StatelessWidget {
@@ -72,7 +69,7 @@ class MyDevicesSheet extends StatelessWidget {
               itemCount: devices.length,
               separatorBuilder: (_, __) =>
                   Divider(color: dividerColor, height: 1),
-              itemBuilder: (_, i) => _DeviceTile(device: devices[i]),
+              itemBuilder: (_, i) => MyDeviceTile(device: devices[i]),
             );
           }),
         ],
@@ -103,126 +100,6 @@ class _EmptyDevices extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _DeviceTile extends StatelessWidget {
-  final DeviceModel device;
-  const _DeviceTile({required this.device});
-
-  IconData get _icon {
-    switch (device.os) {
-      case 'android':
-        return Icons.phone_android;
-      case 'ios':
-        return Icons.phone_iphone;
-      case 'windows':
-        return Icons.laptop_windows;
-      case 'macos':
-        return Icons.laptop_mac;
-      case 'web':
-        return Icons.language;
-      default:
-        return Icons.devices;
-    }
-  }
-
-  String get _lastSeen {
-    final diff = DateTime.now().difference(device.lastSeen);
-    if (diff.inSeconds < 60) return 'Just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final textColor = Theme.of(context).colorScheme.onSurface;
-    final subtitleColor = textColor.withValues(alpha: 0.55);
-    final iconBg = AppTheme.primaryColor.withValues(alpha: 0.1);
-    final offlineDot = Theme.of(context).dividerColor;
-
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(vertical: 8),
-      leading: Stack(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(_icon, color: AppTheme.primaryColor),
-          ),
-          Positioned(
-            right: 2,
-            bottom: 2,
-            child: Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(
-                color: device.isRecentlyActive ? Colors.green : offlineDot,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Theme.of(context).cardColor,
-                  width: 2,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-      title: Text(
-        device.name,
-        style: TextStyle(fontWeight: FontWeight.w600, color: textColor),
-      ),
-      subtitle: Text(
-        device.os.capitalize ?? device.os,
-        style: TextStyle(fontSize: 12, color: subtitleColor),
-      ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          IconButton(
-            icon: const Icon(Icons.close_rounded),
-            color: AppTheme.errorColor,
-            tooltip: 'Remove device',
-            onPressed: () => _confirmRemove(context),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            _lastSeen,
-            style: TextStyle(fontSize: 11, color: subtitleColor),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _confirmRemove(BuildContext context) async {
-    final confirmed = await Get.dialog<bool>(
-      AppConfirmDialog(
-        titleText: 'Remove device',
-        contentText:
-            'Are you sure you want to remove ${device.name}? You may need to sign in again on that device.',
-        secondaryLabel: 'Cancel',
-        onSecondary: () => Get.back(result: false),
-        primaryLabel: 'Remove',
-        primaryFilled: false,
-        primaryDestructive: true,
-        onPrimary: () => Get.back(result: true),
-      ),
-    );
-
-    if (confirmed == true && Get.isRegistered<DeviceService>()) {
-      try {
-        await Get.find<DeviceService>().removeDeviceById(device.id);
-        AppToast.success('Device removed');
-      } catch (e) {
-        AppToast.error('Failed to remove device', detail: e.toString());
-      }
-    }
   }
 }
 

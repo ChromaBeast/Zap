@@ -36,7 +36,14 @@
     },
     "presence": {
       "$uid": {
-        ".read": "auth != null",
+        // Read allowed if: you are reading your own presence, OR your own
+        // RTDB friends-mirror already contains this user's UID (written by
+        // _syncRealtimeFriendMirror before listeners are set up).
+        // The previous two-way check also required the *friend's* mirror to
+        // contain the current user, but that mirror is only written when the
+        // friend's own app runs — causing permission-denied for any friend
+        // who hasn't been online since the friendship was established.
+        ".read": "auth != null && (auth.uid == $uid || root.child('users/' + auth.uid + '/friends/' + $uid).val() == true)",
         "$deviceId": {
           ".write": "auth != null && auth.uid == $uid",
           ".validate": "newData.hasChildren(['isOnline','lastSeen']) && newData.child('isOnline').isBoolean() && newData.child('lastSeen').isNumber()"
@@ -48,6 +55,14 @@
       ".write": false
     },
     "transfer_request_audit": {
+      ".read": false,
+      ".write": false
+    },
+    "nearby_rate": {
+      ".read": false,
+      ".write": false
+    },
+    "nearby_audit": {
       ".read": false,
       ".write": false
     },
@@ -79,16 +94,21 @@
       "$senderUid": {
         "$transferId": {
           ".read": "auth != null && (auth.uid == $senderUid || data.child('recipientUid').val() == auth.uid)",
-          ".write": "auth != null && auth.uid == $senderUid",
-          ".validate": "!newData.exists() || (newData.hasChildren(['recipientUid','createdAt','expiresAt','status']) && newData.child('recipientUid').isString() && newData.child('createdAt').isNumber() && newData.child('expiresAt').isNumber() && newData.child('expiresAt').val() > newData.child('createdAt').val() && newData.child('status').isString() && (!newData.child('recipientDeviceId').exists() || newData.child('recipientDeviceId').isString()) && (!newData.child('senderDeviceId').exists() || newData.child('senderDeviceId').isString()))"
+          ".write": false,
+          ".validate": "!newData.exists() || (newData.hasChildren(['recipientUid','createdAt','expiresAt','status']) && newData.child('recipientUid').isString() && newData.child('createdAt').isNumber() && newData.child('expiresAt').isNumber() && newData.child('expiresAt').val() > newData.child('createdAt').val() && newData.child('status').isString() && (!newData.child('recipientDeviceId').exists() || newData.child('recipientDeviceId').isString()) && (!newData.child('senderDeviceId').exists() || newData.child('senderDeviceId').isString()) && (!newData.child('authorizationMode').exists() || newData.child('authorizationMode').val() == 'self' || newData.child('authorizationMode').val() == 'friends' || newData.child('authorizationMode').val() == 'nearby') && (!newData.child('networkHintHash').exists() || newData.child('networkHintHash').isString()))"
         }
       }
     },
     "discovery": {
-      ".read": "auth != null",
-      "$uid": {
-        ".write": "auth != null && auth.uid == $uid",
-        ".validate": "!newData.exists() || (newData.hasChildren(['displayName','deviceId','expiresAt']) && newData.child('expiresAt').isNumber())"
+      ".read": false,
+      "$networkHintHash": {
+        ".read": "auth != null",
+        "$uid": {
+          "$deviceId": {
+            ".write": "auth != null && auth.uid == $uid",
+            ".validate": "!newData.exists() || (newData.hasChildren(['uid','displayName','deviceId','expiresAt','networkHintHash']) && newData.child('uid').isString() && newData.child('uid').val() == $uid && newData.child('displayName').isString() && newData.child('deviceId').isString() && newData.child('deviceId').val() == $deviceId && newData.child('expiresAt').isNumber() && newData.child('networkHintHash').isString() && newData.child('networkHintHash').val() == $networkHintHash)"
+          }
+        }
       }
     }
   }

@@ -1,7 +1,7 @@
 part of '../friend_share_controller.dart';
 
 extension FriendShareSenderSingle on FriendShareController {
-  Future<void> sendToFriend(PlatformFile file, String friendUid,
+  Future<void> sendToFriend(ShareableFile file, String friendUid,
       {String? friendName, String? transferId}) async {
     final preflightOk =
         await _preflightSend(file, friendUid, friendName: friendName);
@@ -41,6 +41,8 @@ extension FriendShareSenderSingle on FriendShareController {
         fileName: file.name,
         fileSize: file.size,
       );
+      _update(effectiveId, status: 'Calculating integrity...');
+      final checksum = await TransferChecksum.sha256ForShareableFile(file);
       _telemetry.event(effectiveId, 'progress_node_created');
 
       _update(effectiveId, status: 'Notifying friend...');
@@ -49,7 +51,15 @@ extension FriendShareSenderSingle on FriendShareController {
         recipientUid: friendUid,
         fileName: file.name,
         fileSize: file.size,
-        senderTransferId: effectiveId,
+        files: [
+          TransferRequestFile(
+            fileName: file.name,
+            fileSize: file.size,
+            senderTransferId: effectiveId,
+            relativePath: file.normalizedRelativePath,
+            sha256: checksum,
+          ),
+        ],
       );
       _requestService.recordRequestSent(friendUid);
       _telemetry
@@ -70,6 +80,10 @@ extension FriendShareSenderSingle on FriendShareController {
       _setAction(effectiveId);
 
       if (result.decision == _AcceptanceDecision.cancelled) return;
+      if (result.decision == _AcceptanceDecision.requestUnavailable) {
+        await _handleRequestUnavailable(friendUid, requestId, [effectiveId]);
+        return;
+      }
       if (result.decision != _AcceptanceDecision.accepted ||
           result.deviceId == null) {
         await _handleRejectionOrTimeout(
@@ -92,7 +106,6 @@ extension FriendShareSenderSingle on FriendShareController {
       await _establishConnectionAndSend(
         friendUid,
         result.deviceId!,
-        myDeviceId,
         [_BatchFileDescriptor(file: file, transferId: effectiveId)],
       );
     } on TimeoutException {

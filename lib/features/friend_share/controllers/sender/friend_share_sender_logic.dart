@@ -15,7 +15,7 @@ extension FriendShareSenderLogic on FriendShareController {
         sub?.cancel();
         timeout?.cancel();
         if (!completer.isCompleted) {
-          completer.complete(_AcceptanceResult.accepted(deviceId));
+          completer.complete(_AcceptanceResult.accepted(deviceId, event));
         }
       } else if (status == TransferRequestStatus.rejected) {
         sub?.cancel();
@@ -30,6 +30,17 @@ extension FriendShareSenderLogic on FriendShareController {
           completer.complete(const _AcceptanceResult.cancelled());
         }
       }
+    }, onError: (Object error) {
+      sub?.cancel();
+      timeout?.cancel();
+      if (completer.isCompleted) {
+        return;
+      }
+      if (_requestService.isPermissionDeniedReadError(error)) {
+        completer.complete(const _AcceptanceResult.requestUnavailable());
+        return;
+      }
+      completer.completeError(error);
     });
 
     timeout = Timer(const Duration(seconds: 60), () {
@@ -40,6 +51,31 @@ extension FriendShareSenderLogic on FriendShareController {
     });
 
     return completer.future;
+  }
+
+  Future<void> _handleRequestUnavailable(
+    String friendUid,
+    String requestId,
+    Iterable<String> transferIds,
+  ) async {
+    try {
+      await _requestService.deleteRequest(requestId, recipientUid: friendUid);
+    } catch (_) {}
+
+    for (final id in transferIds) {
+      await _progressService.markCancelled(id);
+      if (Get.isRegistered<NotificationService>()) {
+        await Get.find<NotificationService>().cancelTransferNotification(id);
+      }
+      _update(
+        id,
+        status: 'Request unavailable',
+        detail: 'Permission denied while checking request status.',
+      );
+      _scheduleCleanup(id);
+      _telemetry.end(id, 'request_unavailable');
+    }
+    AppToast.info('Transfer request is no longer available');
   }
 
   Future<void> _handleRejectionOrTimeout(String friendUid, String requestId,
@@ -86,24 +122,37 @@ extension FriendShareSenderLogic on FriendShareController {
     }
     AppToast.info('Transfer cancelled');
   }
-
 }
 
-enum _AcceptanceDecision { accepted, rejected, cancelled, timedOut }
+enum _AcceptanceDecision {
+  accepted,
+  rejected,
+  cancelled,
+  timedOut,
+  requestUnavailable,
+}
 
 class _AcceptanceResult {
   final _AcceptanceDecision decision;
   final String? deviceId;
+  final TransferRequest? request;
 
-  const _AcceptanceResult.accepted(this.deviceId)
+  const _AcceptanceResult.accepted(this.deviceId, this.request)
       : decision = _AcceptanceDecision.accepted;
   const _AcceptanceResult.rejected()
       : decision = _AcceptanceDecision.rejected,
-        deviceId = null;
+        deviceId = null,
+        request = null;
   const _AcceptanceResult.cancelled()
       : decision = _AcceptanceDecision.cancelled,
-        deviceId = null;
+        deviceId = null,
+        request = null;
   const _AcceptanceResult.timedOut()
       : decision = _AcceptanceDecision.timedOut,
-        deviceId = null;
+        deviceId = null,
+        request = null;
+  const _AcceptanceResult.requestUnavailable()
+      : decision = _AcceptanceDecision.requestUnavailable,
+        deviceId = null,
+        request = null;
 }
