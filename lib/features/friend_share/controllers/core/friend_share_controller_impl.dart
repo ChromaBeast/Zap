@@ -66,6 +66,7 @@ class FriendShareController extends GetxController {
     super.onInit();
     _bindWebRTCCallbacks();
     _watchIncomingRequests();
+    _restoreFriendRecoveryTransfers();
     // Process requests that arrived before onInit was called.
     final existing = _requestService.incomingRequests;
     if (existing.isNotEmpty) {

@@ -73,6 +73,7 @@ extension FriendShareSenderConnection on FriendShareController {
             isDownload: false,
           );
         }
+        _clearFriendRecovery([desc.transferId]);
         _scheduleCleanup(desc.transferId);
         _releaseTransferAdmissionFor(
           desc.transferId,
@@ -83,6 +84,11 @@ extension FriendShareSenderConnection on FriendShareController {
         });
       } catch (e) {
         _update(desc.transferId, status: 'Failed (send)', detail: e.toString());
+        _updateFriendRecovery(
+          [desc.transferId],
+          status: 'Failed (send)',
+          detail: e.toString(),
+        );
         await _progressService.markCancelled(desc.transferId);
         if (Get.isRegistered<NotificationService>()) {
           await Get.find<NotificationService>()

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/services/discovery/discovery_service.dart';
+import 'package:unishare_app/core/services/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/core/theme/theme_controller.dart';
 import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
 import 'package:unishare_app/features/history/controllers/history_controller.dart';
@@ -25,16 +25,16 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late final DiscoveryService _discovery;
+  late final OfflineNearbyService _offlineNearby;
   late bool _deferredContentReady;
 
   @override
   void initState() {
     super.initState();
-    _discovery = Get.find<DiscoveryService>();
+    _offlineNearby = Get.find<OfflineNearbyService>();
     _deferredContentReady = _hasWarmHomeControllers;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _discovery.startWatchingNearby();
+      _offlineNearby.startWatchingNearby();
       if (_deferredContentReady) {
         return;
       }
@@ -51,7 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    _discovery.stopWatchingNearby(clearPeers: false);
+    _offlineNearby.stopWatchingNearby(clearPeers: false);
     super.dispose();
   }
 

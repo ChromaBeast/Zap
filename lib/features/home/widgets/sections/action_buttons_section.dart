@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/services/discovery/discovery_service.dart';
+import 'package:unishare_app/core/services/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
 import 'package:unishare_app/features/home/widgets/sections/action_buttons_sheet.dart';
 
@@ -43,8 +43,8 @@ class ActionButtonsSection extends StatelessWidget {
   }
 
   static void _showReceiveOptions() {
-    final discovery = Get.find<DiscoveryService>();
-    showReceiveOptionsSheet(discovery);
+    final offlineNearby = Get.find<OfflineNearbyService>();
+    showReceiveOptionsSheet(offlineNearby);
   }
 }
 

@@ -1,0 +1,87 @@
+part of '../remote_share_controller.dart';
+
+mixin _RemoteShareStateMixin on GetxController {
+  AuthService get _authService;
+  DeviceService get _deviceService;
+  TransferRequestService get _requestService;
+  WebRTCManager get _webRTCManager;
+  FriendsService get _friendsService;
+  TransferTelemetryService get _telemetry;
+  DirectTransferService get _directTransferService;
+
+  final _activeRemoteTransfers = <ActiveTransfer>[].obs;
+  List<ActiveTransfer> get activeRemoteTransfers => _activeRemoteTransfers;
+  final selectedFiles = <ShareableFile>[].obs;
+  final Map<String, Timer> _transferCleanupTimers = {};
+  String? _currentTransferId;
+  final Set<String> _requestActionsInFlight = {};
+  final Map<String, DateTime> _lastNudgeTimes = {};
+  Worker? _incomingRequestsWorker;
+  void Function(String, double)? _progressListener;
+  void Function(String, int, int)? _resumeListener;
+  void Function(String, int, int)? _senderResumeListener;
+  void Function(String, String)? _fileReceivedListener;
+  bool Function(IncomingTransferRequest request)? _incomingRequestHandler;
+
+  void _addTransfer(ActiveTransfer t);
+  void _updateTransfer(String id,
+      {String? status, double? progress, String? detail});
+  void _setTransferActions(
+    String transferId, {
+    String? primaryLabel,
+    VoidCallback? primaryAction,
+    String? secondaryLabel,
+    VoidCallback? secondaryAction,
+  });
+  void _scheduleTransferCleanup(String id);
+  String? _firstActiveDownloadId();
+  String _formatRateLimitWait(Duration wait);
+  void _applyRateLimitToTransfer(
+    String id,
+    String uid, {
+    Duration? retryAfter,
+    required bool serverTriggered,
+  });
+  void _rememberRemoteFriendRecovery(
+    ShareableFile file,
+    String targetUid, {
+    String? transferId,
+  });
+  void _rememberRemoteDirectRecovery({
+    required List<ShareableFile> files,
+    required List<String> transferIds,
+    required String targetUid,
+    required String targetDeviceId,
+    required String displayName,
+    required String telemetryType,
+    required DirectTransferPreference preference,
+    bool? sameLocalNetworkHint,
+  });
+  void _updateRemoteRecovery(Iterable<String> transferIds,
+      {required String status, String? detail});
+  void _clearRemoteRecovery(Iterable<String> transferIds);
+  Future<void> _sendSocialNudge(
+      String recipientUid, String recipientDeviceId, String filename);
+  Future<void> _sendFriendNudge(String uid, String filename);
+  Future<void> _initiateTransfer(ShareableFile file, DeviceModel device);
+  Future<void> initiateUserTransfer(ShareableFile file, String targetUid,
+      {String? transferId});
+  Future<void> _startTransferToUserDevice(
+    ShareableFile file,
+    String targetUid,
+    String targetDeviceId, {
+    String? transferId,
+  });
+  Future<void> _sendDirectFileToTarget({
+    required ShareableFile file,
+    required String targetUid,
+    required String targetDeviceId,
+    required String displayName,
+    required String telemetryType,
+    required DirectTransferPreference preference,
+    bool? sameLocalNetworkHint,
+    String? transferId,
+  });
+  Future<void> sendSelectedFilesToDevice(DeviceModel device);
+  Future<void> sendSelectedFilesToFriend(String uid, String name);
+}

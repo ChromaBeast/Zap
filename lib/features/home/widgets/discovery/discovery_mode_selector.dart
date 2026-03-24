@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/services/discovery/discovery_service.dart';
+import 'package:unishare_app/core/services/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 
 /// Segmented toggle in the home screen header area.
@@ -10,7 +10,7 @@ class DiscoveryModeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final discovery = Get.find<DiscoveryService>();
+    final discovery = Get.find<OfflineNearbyService>();
 
     return Obx(() {
       final active = discovery.isDiscoverable.value;
@@ -83,8 +83,7 @@ class _Chip extends StatelessWidget {
                 label,
                 style: TextStyle(
                   color: fg,
-                  fontWeight:
-                      selected ? FontWeight.w700 : FontWeight.w500,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   fontSize: 13,
                 ),
               ),
@@ -95,4 +94,3 @@ class _Chip extends StatelessWidget {
     );
   }
 }
-

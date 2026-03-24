@@ -1,0 +1,137 @@
+part of 'offline_nearby_service.dart';
+
+extension OfflineNearbyRecovery on OfflineNearbyService {
+  TransferRecoveryService get _recovery => Get.find<TransferRecoveryService>();
+
+  void _rememberNearbyRecovery(
+    OfflineNearbyPeer peer,
+    List<_OfflineNearbyOutgoingFile> descriptors,
+  ) {
+    _recovery.upsertJob(
+      TransferRecoveryJob(
+        jobId: descriptors.first.transferId,
+        kind: TransferRecoveryKind.offlineNearby,
+        files: descriptors
+            .map((item) => TransferRecoveryFile.fromShareableFile(
+                  item.file,
+                  item.transferId,
+                ))
+            .toList(growable: false),
+        updatedAt: DateTime.now(),
+        status: 'Interrupted',
+        detail: 'Tap Retry to continue on the same local network.',
+        metadata: {
+          'peerUid': peer.uid,
+          'peerDisplayName': peer.displayName,
+          'peerDeviceId': peer.deviceId,
+          'peerPublicKey': peer.publicKey,
+          'peerAddress': peer.address,
+          'peerPort': peer.port,
+        },
+      ),
+    );
+  }
+
+  void _updateNearbyRecovery(
+    Iterable<String> transferIds, {
+    required String status,
+    String? detail,
+  }) {
+    String? firstId;
+    for (final id in transferIds) {
+      firstId = id;
+      break;
+    }
+    if (firstId == null) return;
+    final job = _recovery.jobForTransferId(firstId);
+    if (job == null) return;
+    _recovery.updateJob(job.jobId, status: status, detail: detail);
+  }
+
+  void _clearNearbyRecovery(Iterable<String> transferIds) {
+    _recovery.removeTransferIds(transferIds);
+  }
+
+  void _restoreNearbyRecoveryTransfers() {
+    for (final job
+        in _recovery.jobsForKind(TransferRecoveryKind.offlineNearby)) {
+      final recoverable = job.files.where((file) => file.existsSync).toList();
+      if (recoverable.length != job.files.length) {
+        _recovery.updateJob(
+          job.jobId,
+          files: recoverable,
+          detail: recoverable.isEmpty
+              ? 'The original files are no longer available.'
+              : 'Missing files were removed from this retry.',
+        );
+      }
+      final filesToShow = recoverable.isEmpty ? job.files : recoverable;
+      final status =
+          recoverable.isEmpty ? 'Source file missing' : 'Interrupted';
+      final detail = recoverable.isEmpty
+          ? 'The original files are no longer available.'
+          : (job.detail ?? 'App closed before the transfer finished.');
+      for (final file in filesToShow) {
+        _addTransfer(ActiveTransfer(
+          id: file.transferId,
+          fileName: file.fileName,
+          status: status,
+          progress: 0.0,
+          isDownload: false,
+          detail: detail,
+        ));
+        _setTransferActions(
+          file.transferId,
+          primaryLabel: recoverable.isEmpty ? 'Dismiss' : 'Retry',
+          primaryAction: () {
+            if (recoverable.isEmpty) {
+              _dismissRecoveredNearbyJob(job);
+              return;
+            }
+            unawaited(_retryRecoveredNearbyJob(job.jobId));
+          },
+          secondaryLabel: recoverable.isEmpty ? null : 'Dismiss',
+          secondaryAction: recoverable.isEmpty
+              ? null
+              : () => _dismissRecoveredNearbyJob(job),
+        );
+      }
+    }
+  }
+
+  Future<void> _retryRecoveredNearbyJob(String jobId) async {
+    TransferRecoveryJob? job;
+    for (final item in _recovery.jobs) {
+      if (item.jobId == jobId) {
+        job = item;
+        break;
+      }
+    }
+    if (job == null) return;
+    final files = job.files.where((file) => file.existsSync).toList();
+    if (files.isEmpty) {
+      _dismissRecoveredNearbyJob(job);
+      return;
+    }
+    await sendFilesToPeer(
+      OfflineNearbyPeer(
+        uid: job.stringMeta('peerUid') ?? '',
+        displayName: job.stringMeta('peerDisplayName') ?? 'Nearby device',
+        deviceId: job.stringMeta('peerDeviceId') ?? '',
+        publicKey: job.stringMeta('peerPublicKey') ?? '',
+        expiresAt: DateTime.now().add(const Duration(minutes: 15)),
+        address: job.stringMeta('peerAddress') ?? '',
+        port: job.intMeta('peerPort') ?? OfflineNearbyService._discoveryPort,
+      ),
+      files.map((file) => file.toShareableFile()).toList(growable: false),
+      transferIds: files.map((file) => file.transferId).toList(growable: false),
+    );
+  }
+
+  void _dismissRecoveredNearbyJob(TransferRecoveryJob job) {
+    _clearNearbyRecovery(job.files.map((file) => file.transferId));
+    for (final file in job.files) {
+      _dismissTransfer(file.transferId);
+    }
+  }
+}

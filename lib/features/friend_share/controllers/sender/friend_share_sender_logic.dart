@@ -75,6 +75,11 @@ extension FriendShareSenderLogic on FriendShareController {
       _scheduleCleanup(id);
       _telemetry.end(id, 'request_unavailable');
     }
+    _updateFriendRecovery(
+      transferIds,
+      status: 'Request unavailable',
+      detail: 'Permission denied while checking request status.',
+    );
     AppToast.info('Transfer request is no longer available');
   }
 
@@ -90,6 +95,11 @@ extension FriendShareSenderLogic on FriendShareController {
       _scheduleCleanup(id);
       _telemetry.end(id, telemetryEndReason);
     }
+    _updateFriendRecovery(
+      transferIds,
+      status: 'Rejected or timed out',
+      detail: 'Friend did not accept the transfer.',
+    );
     AppToast.info('Friend did not accept the transfer');
   }
 
@@ -120,6 +130,7 @@ extension FriendShareSenderLogic on FriendShareController {
       _scheduleCleanup(id);
       _telemetry.end(id, 'cancelled', data: {'reason': 'user_cancelled'});
     }
+    _clearFriendRecovery(transferIds);
     AppToast.info('Transfer cancelled');
   }
 }

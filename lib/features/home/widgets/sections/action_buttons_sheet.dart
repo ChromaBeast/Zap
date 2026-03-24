@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
-import 'package:unishare_app/core/services/discovery/discovery_service.dart';
+import 'package:unishare_app/core/services/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/features/home/widgets/sections/action_option_tile.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
@@ -87,7 +87,7 @@ Future<void> showSendOptionsSheet(RemoteShareController controller) {
   );
 }
 
-Future<void> showReceiveOptionsSheet(DiscoveryService discovery) {
+Future<void> showReceiveOptionsSheet(OfflineNearbyService discovery) {
   return Get.bottomSheet(
     Container(
       decoration: BoxDecoration(
@@ -131,8 +131,8 @@ Future<void> showReceiveOptionsSheet(DiscoveryService discovery) {
                   ? 'Nearby Receive On'
                   : 'Open to Nearby',
               subtitle: discovery.isDiscoverable.value
-                  ? 'Devices on this network can already find this device.'
-                  : 'Make this device visible on this network for 15 minutes.',
+                  ? 'Devices on the same local network can already find this device.'
+                  : 'Make this device visible offline on the same local network for 15 minutes.',
               onTap: () async {
                 Get.back();
                 if (!discovery.isDiscoverable.value) {
@@ -141,20 +141,20 @@ Future<void> showReceiveOptionsSheet(DiscoveryService discovery) {
                     AppToast.success(
                       'Nearby receive enabled',
                       detail:
-                          'This device is visible on this network for 15 minutes.',
+                          'This device is visible offline on the same local network for 15 minutes.',
                     );
                   } else {
                     AppToast.info(
                       'Nearby receive unavailable',
                       detail:
-                          'Connect to a local network to receive from everyone nearby.',
+                          'Connect devices to the same Wi-Fi or hotspot to receive nearby.',
                     );
                   }
                 } else {
                   AppToast.info(
                     'Nearby receive is already active',
                     detail:
-                        'Devices on this network can already discover and send to you.',
+                        'Devices on the same Wi-Fi or hotspot can already discover and send to you.',
                   );
                 }
               },

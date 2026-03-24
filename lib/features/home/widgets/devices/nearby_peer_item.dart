@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import 'package:unishare_app/core/services/discovery/discovery_service.dart';
+import 'package:unishare_app/core/services/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/widgets/surfaces/app_card.dart';
 
 class NearbyPeerItem extends StatelessWidget {
-  final DiscoveryPeer peer;
+  final OfflineNearbyPeer peer;
   final VoidCallback onSend;
 
   const NearbyPeerItem({super.key, required this.peer, required this.onSend});
@@ -26,8 +26,11 @@ class NearbyPeerItem extends StatelessWidget {
               color: AppTheme.primaryColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.person_rounded,
-                color: AppTheme.primaryColor, size: 22),
+            child: const Icon(
+              Icons.person_rounded,
+              color: AppTheme.primaryColor,
+              size: 22,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -53,7 +56,7 @@ class NearbyPeerItem extends StatelessWidget {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      'Open · $expiryLabel',
+                      'Open - $expiryLabel',
                       style: const TextStyle(
                         color: Colors.green,
                         fontSize: 12,
@@ -72,17 +75,18 @@ class NearbyPeerItem extends StatelessWidget {
               backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.09),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                borderRadius: BorderRadius.circular(10),
+              ),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: const Text('Send',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            child: const Text(
+              'Send',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+            ),
           ),
         ],
       ),
     );
   }
 }
-
-

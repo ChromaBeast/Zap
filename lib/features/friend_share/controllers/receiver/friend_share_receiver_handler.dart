@@ -51,7 +51,8 @@ extension FriendShareReceiverHandler on FriendShareController {
           if (!_requestActionsInFlight.add(req.id)) return;
           _handledRequestIds.add(req.id);
           _activeDialogRequestId = null;
-          _update(transferId, status: 'Declining...', detail: _requestDetail(req));
+          _update(transferId,
+              status: 'Declining...', detail: _requestDetail(req));
           _setActions(transferId);
           _requestService.rejectRequest(req.id).whenComplete(() {
             _requestActionsInFlight.remove(req.id);
@@ -62,7 +63,8 @@ extension FriendShareReceiverHandler on FriendShareController {
     }
 
     final staleIds = _transfers.keys
-        .where((id) => id.startsWith('friend_request:') && !pendingIds.contains(id))
+        .where((id) =>
+            id.startsWith('friend_request:') && !pendingIds.contains(id))
         .toList(growable: false);
     for (final staleId in staleIds) {
       _transfers.remove(staleId);

@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/models/active_transfer.dart';
-
+import 'package:unishare_app/core/services/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/core/widgets/surfaces/section_header.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
 import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
@@ -19,15 +19,18 @@ class ActiveTransfersSection extends StatelessWidget {
     final remoteController = Get.find<RemoteShareController>();
     final friendController = Get.find<FriendShareController>();
     final localController = Get.find<LocalShareController>();
+    final offlineNearby = Get.find<OfflineNearbyService>();
 
     return Obx(() {
       final activeRemoteTransfers = remoteController.activeRemoteTransfers;
       final activeFriendTransfers = friendController.transfers;
       final activeLocalTransfers = localController.transfers;
+      final activeOfflineTransfers = offlineNearby.activeTransfers;
       final combined = <ActiveTransfer>[
         ...activeRemoteTransfers,
         ...activeFriendTransfers,
         ...activeLocalTransfers,
+        ...activeOfflineTransfers,
       ];
 
       if (combined.isEmpty) {
@@ -62,4 +65,3 @@ class ActiveTransfersSection extends StatelessWidget {
     });
   }
 }
-
