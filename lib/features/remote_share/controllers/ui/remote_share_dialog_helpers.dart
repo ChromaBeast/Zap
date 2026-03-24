@@ -7,7 +7,7 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
     AppToast.info('Please select files to share first');
     return;
   }
-  final discovery = Get.find<DiscoveryService>();
+  final discovery = Get.find<OfflineNearbyService>();
   await Get.dialog(
     AppConfirmDialog(
       titleText: 'Select Nearby Device',
@@ -76,7 +76,7 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
                   child: Text(
-                    'Nearby on This Network',
+                    'Nearby Offline',
                     style: Get.textTheme.labelLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),

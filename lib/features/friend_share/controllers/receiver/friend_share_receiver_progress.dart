@@ -8,8 +8,8 @@ void _watchFriendShareAcceptedFiles(
 }) {
   for (var i = 0; i < files.length; i += 1) {
     final file = files[i];
-    final localId =
-        file.senderTransferId ?? '${DateTime.now().millisecondsSinceEpoch}_recv_$i';
+    final localId = file.senderTransferId ??
+        '${DateTime.now().millisecondsSinceEpoch}_recv_$i';
     controller._addTransfer(localId, file.fileName, isDownload: true);
     controller._update(localId, status: 'Waiting for sender...');
     controller._telemetry.start(localId, type: 'friend_receive', context: {

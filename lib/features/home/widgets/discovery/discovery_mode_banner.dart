@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/services/discovery/discovery_service.dart';
+import 'package:unishare_app/core/services/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 
 /// A banner shown on the home screen when the user has opened their
@@ -10,7 +10,7 @@ class DiscoveryModeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final discovery = Get.find<DiscoveryService>();
+    final discovery = Get.find<OfflineNearbyService>();
 
     return Obx(() {
       if (!discovery.isDiscoverable.value) return const SizedBox.shrink();
@@ -20,7 +20,7 @@ class DiscoveryModeBanner extends StatelessWidget {
 }
 
 class _DiscoveryBannerContent extends StatelessWidget {
-  final DiscoveryService discovery;
+  final OfflineNearbyService discovery;
   const _DiscoveryBannerContent({required this.discovery});
 
   @override
@@ -65,8 +65,7 @@ class _DiscoveryBannerContent extends StatelessWidget {
             style: TextButton.styleFrom(
               foregroundColor: Colors.white,
               backgroundColor: Colors.white.withValues(alpha: 0.15),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               shape: RoundedRectangleBorder(
@@ -80,4 +79,3 @@ class _DiscoveryBannerContent extends StatelessWidget {
     );
   }
 }
-

@@ -70,8 +70,8 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
         },
       );
     }
-    _activeRemoteTransfers
-        .removeWhere((t) => t.id.startsWith('remote_request:') && !pendingIds.contains(t.id));
+    _activeRemoteTransfers.removeWhere((t) =>
+        t.id.startsWith('remote_request:') && !pendingIds.contains(t.id));
   }
 
   /// Attempts to open the incoming request dialog if any pending requests exist.
@@ -85,8 +85,8 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
   void _initIncomingRequestListener() {
     if (Get.isRegistered<FriendShareController>()) return;
     _incomingRequestsWorker?.dispose();
-    _incomingRequestsWorker =
-        ever(_requestService.incomingRequests, (List<TransferRequest> requests) {
+    _incomingRequestsWorker = ever(_requestService.incomingRequests,
+        (List<TransferRequest> requests) {
       _syncPendingRequestCards(requests);
     });
   }

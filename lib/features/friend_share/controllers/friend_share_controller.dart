@@ -17,6 +17,8 @@ import 'package:unishare_app/core/services/transfer/direct/direct_transfer_servi
 import 'package:unishare_app/core/services/transfer/direct/direct_transfer_models.dart';
 import 'package:unishare_app/core/services/notification/notification_service.dart';
 import 'package:unishare_app/core/services/friends/friends_service.dart';
+import 'package:unishare_app/core/services/transfer/recovery/transfer_recovery_models.dart';
+import 'package:unishare_app/core/services/transfer/recovery/transfer_recovery_service.dart';
 import 'package:unishare_app/core/services/storage/storage_health_service.dart';
 import 'package:unishare_app/core/services/transfer/receive/receive_preferences_service.dart';
 import 'package:unishare_app/core/services/transfer/telemetry/transfer_telemetry_service.dart';
@@ -29,12 +31,15 @@ import 'package:unishare_app/core/utils/transfer_checksum.dart';
 
 part 'core/friend_share_controller_impl.dart';
 part 'sender/friend_share_sender_single.dart';
+part 'sender/friend_share_sender_single_support.dart';
 part 'sender/friend_share_sender_batch.dart';
+part 'sender/friend_share_sender_batch_failure.dart';
 part 'sender/friend_share_sender_batch_support.dart';
 part 'sender/friend_share_sender_logic.dart';
 part 'sender/friend_share_sender_connection.dart';
 part 'core/friend_share_queue.dart';
 part 'core/friend_share_preflight.dart';
+part 'core/friend_share_recovery.dart';
 part 'receiver/friend_share_receiver_handler.dart';
 part 'receiver/friend_share_receiver_prompt.dart';
 part 'receiver/friend_share_receiver_progress.dart';

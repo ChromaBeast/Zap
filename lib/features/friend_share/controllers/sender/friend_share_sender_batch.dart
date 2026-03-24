@@ -44,6 +44,11 @@ extension FriendShareSenderBatch on FriendShareController {
     }
 
     try {
+      _rememberFriendRecovery(
+        descriptors,
+        friendUid,
+        friendName: friendName,
+      );
       _updateBatchStatus(descriptors, 'Preparing transfer...');
       for (final desc in descriptors) {
         await _progressService.createProgressNode(
@@ -150,13 +155,12 @@ extension FriendShareSenderBatch on FriendShareController {
       _updateBatchStatus(acceptedDescriptors, 'Connecting...');
       final myDeviceId = _deviceService.currentDeviceId;
       if (myDeviceId == null) {
-        for (final desc in acceptedDescriptors) {
-          _update(desc.transferId,
-              status: 'Failed (prepare)', detail: 'Device not ready');
-          await _progressService.markCancelled(desc.transferId);
-          _scheduleCleanup(desc.transferId);
-          _telemetry.end(desc.transferId, 'no-device-id');
-        }
+        await _failBatchDescriptors(
+          acceptedDescriptors,
+          status: 'Failed (prepare)',
+          detail: 'Device not ready',
+          telemetryEnd: 'no-device-id',
+        );
         _retryBatch(
           acceptedDescriptors,
           friendUid,
@@ -180,24 +184,23 @@ extension FriendShareSenderBatch on FriendShareController {
         );
         return;
       }
-      for (final desc in descriptors) {
-        _update(desc.transferId,
-            status: 'Failed (request)', detail: e.message ?? e.code);
-        await _progressService.markCancelled(desc.transferId);
-        _scheduleCleanup(desc.transferId);
-        _telemetry.end(desc.transferId, 'failed',
-            data: {'code': e.code, 'message': e.message});
-      }
+      await _failBatchDescriptors(
+        descriptors,
+        status: 'Failed (request)',
+        detail: e.message ?? e.code,
+        telemetryEnd: 'failed',
+        telemetryData: {'code': e.code, 'message': e.message},
+      );
       _retryBatch(descriptors, friendUid, friendName: friendName);
       AppToast.error('Transfer request failed', detail: e.message ?? e.code);
     } catch (e) {
-      for (final desc in descriptors) {
-        _update(desc.transferId, status: 'Failed (send)', detail: e.toString());
-        await _progressService.markCancelled(desc.transferId);
-        _scheduleCleanup(desc.transferId);
-        _telemetry
-            .end(desc.transferId, 'failed', data: {'error': e.toString()});
-      }
+      await _failBatchDescriptors(
+        descriptors,
+        status: 'Failed (send)',
+        detail: e.toString(),
+        telemetryEnd: 'failed',
+        telemetryData: {'error': e.toString()},
+      );
       _retryBatch(descriptors, friendUid, friendName: friendName);
     } finally {
       _releaseTransferAdmissionFor(

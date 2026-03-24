@@ -1,0 +1,118 @@
+part of 'offline_nearby_service.dart';
+
+extension OfflineNearbySecureUpload on OfflineNearbyService {
+  Future<int> _queryResumeChunkIndex(
+    OfflineNearbyPeer peer,
+    _OfflineNearbySecureSession session,
+    String transferId,
+  ) async {
+    final client = HttpClient();
+    final request = await client.getUrl(
+      Uri.http('${peer.address}:${peer.port}', '/nearby/resume', {
+        'requestId': session.requestId,
+        'transferId': transferId,
+      }),
+    );
+    request.headers.set('x-unishare-auth', _sessionToken(session));
+    final response = await request.close();
+    final body = await utf8.decoder.bind(response).join();
+    client.close(force: true);
+    if (response.statusCode != HttpStatus.ok || body.isEmpty) return 0;
+    final data = jsonDecode(body);
+    return data is Map ? (data['nextChunkIndex'] as num?)?.toInt() ?? 0 : 0;
+  }
+
+  Future<void> _uploadToPeer(
+    OfflineNearbyPeer peer,
+    _OfflineNearbySecureSession session,
+    _OfflineNearbyOutgoingFile desc,
+    int nextChunkIndex,
+  ) async {
+    final filePath = desc.file.path;
+    if (filePath == null || filePath.isEmpty) {
+      throw StateError('Nearby transfer requires a local file path');
+    }
+    final file = File(filePath);
+    final totalBytes = desc.file.size;
+    final totalChunks = (totalBytes / OfflineNearbyService._chunkSize).ceil();
+    for (var chunkIndex = nextChunkIndex;
+        chunkIndex < totalChunks;
+        chunkIndex += 1) {
+      final start = chunkIndex * OfflineNearbyService._chunkSize;
+      final end =
+          (start + OfflineNearbyService._chunkSize).clamp(0, totalBytes);
+      final bytes = await file.openRead(start, end).fold<List<int>>(
+        <int>[],
+        (buffer, chunk) {
+          buffer.addAll(chunk);
+          return buffer;
+        },
+      );
+      final payload = await _encryptChunk(
+        session,
+        desc.transferId,
+        chunkIndex,
+        totalBytes,
+        bytes,
+      );
+      await _uploadChunk(
+        peer,
+        session,
+        desc.transferId,
+        chunkIndex,
+        totalBytes,
+        bytes.length,
+        payload,
+      );
+      final sentBytes = (start + bytes.length).clamp(0, totalBytes);
+      _updateTransfer(
+        desc.transferId,
+        status: sentBytes > bytes.length
+            ? 'Resuming nearby transfer...'
+            : 'Uploading...',
+        progress: totalBytes <= 0 ? 0.0 : sentBytes / totalBytes,
+      );
+    }
+    _clearNearbyRecovery([desc.transferId]);
+    await _logHistory(
+      fileName: desc.file.name,
+      fileSize: desc.file.size,
+      userOrDeviceName: peer.displayName,
+      isSender: true,
+      status: 'completed',
+      filePath: filePath,
+    );
+    _updateTransfer(desc.transferId, status: 'Completed', progress: 1.0);
+    _scheduleTransferCleanup(desc.transferId);
+  }
+
+  Future<void> _uploadChunk(
+    OfflineNearbyPeer peer,
+    _OfflineNearbySecureSession session,
+    String transferId,
+    int chunkIndex,
+    int fileSize,
+    int plainSize,
+    _OfflineNearbyEncryptedPayload payload,
+  ) async {
+    final client = HttpClient();
+    final request = await client.putUrl(
+      Uri.http('${peer.address}:${peer.port}', '/nearby/upload', {
+        'requestId': session.requestId,
+        'transferId': transferId,
+      }),
+    );
+    request.headers.set(HttpHeaders.contentTypeHeader, 'application/json');
+    request.headers.set('x-unishare-auth', _sessionToken(session));
+    request.headers.set('x-unishare-chunk-index', chunkIndex.toString());
+    request.headers.set('x-unishare-file-size', fileSize.toString());
+    request.headers.set('x-unishare-plain-size', plainSize.toString());
+    request.write(jsonEncode(payload.toJson()));
+    final response = await request.close();
+    final body = await utf8.decoder.bind(response).join();
+    client.close(force: true);
+    if (response.statusCode != HttpStatus.ok) {
+      throw StateError(body.isEmpty ? 'Nearby upload failed' : body);
+    }
+  }
+}

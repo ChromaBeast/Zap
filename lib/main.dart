@@ -24,8 +24,10 @@ import 'package:unishare_app/core/services/share/share_service.dart';
 import 'package:unishare_app/core/services/qr/qr_module_manager.dart';
 import 'package:unishare_app/core/services/storage/storage_health_service.dart';
 import 'package:unishare_app/core/services/transfer/direct/direct_transfer_service.dart';
+import 'package:unishare_app/core/services/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/core/services/transfer/direct/transfer_transport_override_service.dart';
 import 'package:unishare_app/core/services/transfer/receive/receive_preferences_service.dart';
+import 'package:unishare_app/core/services/transfer/recovery/transfer_recovery_service.dart';
 import 'package:unishare_app/core/services/transfer/session/transfer_session_service.dart';
 import 'package:unishare_app/core/services/transfer/telemetry/transfer_log_file_service.dart';
 import 'package:unishare_app/core/services/transfer/telemetry/transfer_telemetry_service.dart';
@@ -56,8 +58,10 @@ void main() async {
   Get.put(TransferSessionService(), permanent: true);
   Get.put(TransferTransportOverrideService(), permanent: true);
   Get.put(ReceivePreferencesService(), permanent: true);
+  Get.put(TransferRecoveryService(), permanent: true);
   Get.put(StorageHealthService(), permanent: true);
   Get.put(DeviceService(), permanent: true);
+  Get.put(OfflineNearbyService(), permanent: true);
   Get.lazyPut<DirectTransferService>(
     () => DirectTransferService(),
     fenix: true,

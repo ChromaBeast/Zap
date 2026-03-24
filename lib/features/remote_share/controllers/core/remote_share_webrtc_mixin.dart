@@ -82,7 +82,8 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
     _webRTCManager.addIncomingFileRequestHandler(_incomingRequestHandler!);
   }
 
-  void _handleResumeStatus(String transferId, int receivedBytes, int totalBytes) {
+  void _handleResumeStatus(
+      String transferId, int receivedBytes, int totalBytes) {
     final id = _activeRemoteTransfers.any((t) => t.id == transferId)
         ? transferId
         : _currentTransferId;

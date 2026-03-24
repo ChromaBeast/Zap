@@ -67,12 +67,10 @@ Future<void> _promptFriendShareRequestAcceptance(
     return;
   }
 
-  final selectedFiles = files
-      .where((file) {
-        final id = file.senderTransferId ?? file.fileName;
-        return decision.acceptedFileIds.contains(id);
-      })
-      .toList(growable: false);
+  final selectedFiles = files.where((file) {
+    final id = file.senderTransferId ?? file.fileName;
+    return decision.acceptedFileIds.contains(id);
+  }).toList(growable: false);
   final selectedBytes =
       selectedFiles.fold<int>(0, (sum, file) => sum + file.fileSize);
   final storageResult = await storageHealth.checkIncomingCapacity(

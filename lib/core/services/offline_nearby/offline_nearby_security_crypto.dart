@@ -1,0 +1,147 @@
+part of 'offline_nearby_service.dart';
+
+extension OfflineNearbySecurityCrypto on OfflineNearbyService {
+  Future<_OfflineNearbySecureSession> _createSecureSession(
+    String requestId,
+    String remotePublicKeyB64,
+  ) async {
+    await _ensureSecurityIdentity();
+    final remotePublicKey = SimplePublicKey(
+      base64Url.decode(remotePublicKeyB64),
+      type: KeyPairType.x25519,
+    );
+    final sharedSecret = await X25519().sharedSecretKey(
+      keyPair: _identityKeyPair!,
+      remotePublicKey: remotePublicKey,
+    );
+    final derived = await Hkdf(
+      hmac: Hmac.sha256(),
+      outputLength: 64,
+    ).deriveKey(
+      secretKey: sharedSecret,
+      nonce: utf8.encode(requestId),
+      info: utf8.encode('offline-nearby-secure-v2'),
+    );
+    final keyBytes = await derived.extractBytes();
+    final authKey = keyBytes.sublist(32, 64);
+    return _OfflineNearbySecureSession(
+      requestId: requestId,
+      verificationCode: _verificationCode(authKey, requestId),
+      encryptionKey: SecretKey(keyBytes.sublist(0, 32)),
+      authKey: authKey,
+    );
+  }
+
+  String _verificationCode(List<int> authKey, String requestId) {
+    final digest = _digest(authKey, 'verify:$requestId');
+    final value =
+        ((digest[0] << 24) | (digest[1] << 16) | (digest[2] << 8) | digest[3]) %
+            1000000;
+    return value.toString().padLeft(6, '0');
+  }
+
+  String _sessionToken(_OfflineNearbySecureSession session) {
+    return base64UrlEncode(
+        _digest(session.authKey, 'token:${session.requestId}'));
+  }
+
+  String _confirmProof(_OfflineNearbySecureSession session) {
+    return base64UrlEncode(
+      _digest(session.authKey, 'confirm:${session.requestId}'),
+    );
+  }
+
+  bool _isAuthorizedRequest(
+      HttpRequest request, _OfflineNearbySecureSession session) {
+    final token = request.headers.value('x-unishare-auth') ?? '';
+    return token.isNotEmpty && token == _sessionToken(session);
+  }
+
+  Future<_OfflineNearbyEncryptedPayload> _encryptJson(
+    _OfflineNearbySecureSession session,
+    Map<String, dynamic> data, {
+    required String context,
+  }) async {
+    final nonce = _digest(session.authKey, 'json:$context').sublist(0, 12);
+    return _encryptBytes(session, utf8.encode(jsonEncode(data)),
+        nonce: nonce, aad: context);
+  }
+
+  Future<Map<String, dynamic>> _decryptJson(
+    _OfflineNearbySecureSession session,
+    _OfflineNearbyEncryptedPayload payload, {
+    required String context,
+  }) async {
+    final bytes = await _decryptBytes(
+      session,
+      payload,
+      aad: context,
+    );
+    return Map<String, dynamic>.from(jsonDecode(utf8.decode(bytes)) as Map);
+  }
+
+  Future<_OfflineNearbyEncryptedPayload> _encryptChunk(
+    _OfflineNearbySecureSession session,
+    String transferId,
+    int chunkIndex,
+    int fileSize,
+    List<int> bytes,
+  ) async {
+    final aad = '$transferId|$chunkIndex|${bytes.length}|$fileSize';
+    final nonce = _digest(session.authKey, 'chunk:$aad').sublist(0, 12);
+    return _encryptBytes(session, bytes, nonce: nonce, aad: aad);
+  }
+
+  Future<List<int>> _decryptChunk(
+    _OfflineNearbySecureSession session,
+    String transferId,
+    int chunkIndex,
+    int fileSize,
+    int plainSize,
+    _OfflineNearbyEncryptedPayload payload,
+  ) async {
+    final aad = '$transferId|$chunkIndex|$plainSize|$fileSize';
+    return _decryptBytes(session, payload, aad: aad);
+  }
+
+  Future<_OfflineNearbyEncryptedPayload> _encryptBytes(
+    _OfflineNearbySecureSession session,
+    List<int> bytes, {
+    required List<int> nonce,
+    required String aad,
+  }) async {
+    final box = await AesGcm.with256bits().encrypt(
+      bytes,
+      secretKey: session.encryptionKey,
+      nonce: nonce,
+      aad: utf8.encode(aad),
+    );
+    return _OfflineNearbyEncryptedPayload(
+      nonce: box.nonce,
+      cipherText: box.cipherText,
+      mac: box.mac.bytes,
+    );
+  }
+
+  Future<List<int>> _decryptBytes(
+    _OfflineNearbySecureSession session,
+    _OfflineNearbyEncryptedPayload payload, {
+    required String aad,
+  }) {
+    return AesGcm.with256bits().decrypt(
+      SecretBox(
+        payload.cipherText,
+        nonce: payload.nonce,
+        mac: Mac(payload.mac),
+      ),
+      secretKey: session.encryptionKey,
+      aad: utf8.encode(aad),
+    );
+  }
+
+  List<int> _digest(List<int> key, String value) {
+    return legacy_crypto.Hmac(legacy_crypto.sha256, key)
+        .convert(utf8.encode(value))
+        .bytes;
+  }
+}

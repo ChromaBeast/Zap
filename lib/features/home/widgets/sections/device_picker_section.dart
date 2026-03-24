@@ -5,7 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:unishare_app/core/widgets/feedback/app_loading.dart';
 import 'package:unishare_app/core/widgets/surfaces/section_header.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
-import 'package:unishare_app/core/services/discovery/discovery_service.dart';
+import 'package:unishare_app/core/services/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/core/database/database.dart';
 import 'package:unishare_app/features/home/widgets/devices/remote_device_item.dart';
@@ -23,7 +23,7 @@ class DevicePickerSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final deviceService = Get.find<DeviceService>();
-    final discovery = Get.find<DiscoveryService>();
+    final discovery = Get.find<OfflineNearbyService>();
     final remoteCtrl = Get.find<RemoteShareController>();
     final historyCtrl = Get.find<HistoryController>();
 
@@ -93,8 +93,7 @@ class DevicePickerSection extends StatelessWidget {
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
             const SliverToBoxAdapter(
               child: SectionHeader(
-                  title: 'Nearby on This Network',
-                  icon: Icons.wifi_tethering_rounded),
+                  title: 'Nearby Offline', icon: Icons.wifi_tethering_rounded),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
             SliverList(
@@ -125,7 +124,7 @@ class DevicePickerSection extends StatelessWidget {
   }
 
   Future<void> _pickAndSendPeer(
-      DiscoveryPeer peer, RemoteShareController ctrl) async {
+      OfflineNearbyPeer peer, RemoteShareController ctrl) async {
     final result = await FilePicker.platform.pickFiles(allowMultiple: true);
     if (result == null) return;
     ctrl.replaceSelectedPlatformFiles(result.files);

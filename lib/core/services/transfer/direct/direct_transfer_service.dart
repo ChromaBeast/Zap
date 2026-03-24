@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/services/transfer/direct/direct_transfer_models.dart';
+import 'package:unishare_app/core/services/transfer/direct/direct_transfer_route_planner.dart';
 import 'package:unishare_app/core/services/transfer/direct/transfer_transport_override_service.dart';
 import 'package:unishare_app/core/services/transfer/session/transfer_session_service.dart';
 import 'package:unishare_app/core/services/webrtc/models/webrtc_transfer_models.dart';
@@ -76,7 +77,12 @@ class DirectTransferService extends GetxService {
       );
       return result;
     });
-    final routePlanFuture = resolveRoutePlan(target).then((plan) {
+    final routePlanFuture = resolveDirectTransferRoutePlan(
+      target: target,
+      authService: _authService,
+      deviceService: _deviceService,
+      overrideMode: _transportOverrideService.overrideMode,
+    ).then((plan) {
       routePlanStopwatch.stop();
       onEvent?.call(
         'route_plan_resolved',
@@ -177,91 +183,6 @@ class DirectTransferService extends GetxService {
         },
       );
       throw TimeoutException('Connection timed out. Please retry.');
-    }
-  }
-
-  Future<DirectTransferRoutePlan> resolveRoutePlan(
-    DirectTransferTarget target,
-  ) async {
-    final sameLocalNetwork = await _resolveSameLocalNetwork(target);
-    return resolveRoutePlanFor(
-      preference: target.preference,
-      sameLocalNetwork: sameLocalNetwork,
-      overrideMode: _transportOverrideService.overrideMode,
-    );
-  }
-
-  Future<bool> _resolveSameLocalNetwork(DirectTransferTarget target) async {
-    if (target.sameLocalNetworkHint != null) {
-      return target.sameLocalNetworkHint!;
-    }
-
-    final myUid = _authService.currentUser?.uid;
-    if (myUid != null && myUid == target.recipientUid) {
-      final targetDevice = await _deviceService.fetchDeviceForUser(
-        target.recipientUid,
-        target.recipientDeviceId,
-      );
-      return _deviceService.isLikelySameLocalNetwork(targetDevice);
-    }
-
-    return false;
-  }
-
-  static DirectTransferRoutePlan resolveRoutePlanFor({
-    required DirectTransferPreference preference,
-    required bool sameLocalNetwork,
-    required TransferTransportOverride overrideMode,
-  }) {
-    switch (overrideMode) {
-      case TransferTransportOverride.forceDirect:
-        return DirectTransferRoutePlan(
-          sameLocalNetwork: sameLocalNetwork,
-          allowPrivateHostCandidates: sameLocalNetwork,
-          effectivePreference: WebRTCTransportPreference.preferDirect,
-          connectionProfile: sameLocalNetwork
-              ? WebRTCConnectionProfile.lanOptimized
-              : WebRTCConnectionProfile.balanced,
-        );
-      case TransferTransportOverride.forceRelay:
-        return const DirectTransferRoutePlan(
-          sameLocalNetwork: false,
-          allowPrivateHostCandidates: false,
-          effectivePreference: WebRTCTransportPreference.preferRelay,
-          connectionProfile: WebRTCConnectionProfile.relayOptimized,
-        );
-      case TransferTransportOverride.auto:
-        break;
-    }
-
-    switch (preference) {
-      case DirectTransferPreference.preferDirect:
-        return DirectTransferRoutePlan(
-          sameLocalNetwork: sameLocalNetwork,
-          allowPrivateHostCandidates: sameLocalNetwork,
-          effectivePreference: WebRTCTransportPreference.preferDirect,
-          connectionProfile: sameLocalNetwork
-              ? WebRTCConnectionProfile.lanOptimized
-              : WebRTCConnectionProfile.balanced,
-        );
-      case DirectTransferPreference.preferRelay:
-        return DirectTransferRoutePlan(
-          sameLocalNetwork: sameLocalNetwork,
-          allowPrivateHostCandidates: false,
-          effectivePreference: WebRTCTransportPreference.preferRelay,
-          connectionProfile: WebRTCConnectionProfile.relayOptimized,
-        );
-      case DirectTransferPreference.auto:
-        return DirectTransferRoutePlan(
-          sameLocalNetwork: sameLocalNetwork,
-          allowPrivateHostCandidates: sameLocalNetwork,
-          effectivePreference: sameLocalNetwork
-              ? WebRTCTransportPreference.preferDirect
-              : WebRTCTransportPreference.preferRelay,
-          connectionProfile: sameLocalNetwork
-              ? WebRTCConnectionProfile.lanOptimized
-              : WebRTCConnectionProfile.relayOptimized,
-        );
     }
   }
 }

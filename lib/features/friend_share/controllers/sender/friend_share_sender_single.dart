@@ -37,6 +37,11 @@ extension FriendShareSenderSingle on FriendShareController {
     try {
       final descriptor =
           _BatchFileDescriptor(file: file, transferId: effectiveId);
+      _rememberFriendRecovery(
+        [descriptor],
+        friendUid,
+        friendName: friendName,
+      );
       _update(effectiveId, status: 'Preparing transfer...');
       final progressFuture = _progressService.createProgressNode(
         transferId: effectiveId,
@@ -98,14 +103,11 @@ extension FriendShareSenderSingle on FriendShareController {
       if (result.decision == _AcceptanceDecision.cancelled) return;
       if (result.decision == _AcceptanceDecision.requestUnavailable) {
         await _handleRequestUnavailable(friendUid, requestId, [effectiveId]);
-        _setRetryActions(
-          [effectiveId],
-          onRetry: () => sendToFriend(
-            file,
-            friendUid,
-            friendName: friendName,
-            transferId: effectiveId,
-          ),
+        _retrySingleSend(
+          file,
+          friendUid,
+          effectiveId,
+          friendName: friendName,
         );
         return;
       }
@@ -113,14 +115,11 @@ extension FriendShareSenderSingle on FriendShareController {
           result.deviceId == null) {
         await _handleRejectionOrTimeout(
             friendUid, requestId, [effectiveId], 'no-accept');
-        _setRetryActions(
-          [effectiveId],
-          onRetry: () => sendToFriend(
-            file,
-            friendUid,
-            friendName: friendName,
-            transferId: effectiveId,
-          ),
+        _retrySingleSend(
+          file,
+          friendUid,
+          effectiveId,
+          friendName: friendName,
           label: result.decision == _AcceptanceDecision.rejected
               ? 'Send again'
               : 'Retry',
@@ -134,18 +133,16 @@ extension FriendShareSenderSingle on FriendShareController {
       _update(effectiveId, status: 'Connecting...');
       final myDeviceId = _deviceService.currentDeviceId;
       if (myDeviceId == null) {
-        _update(effectiveId,
-            status: 'Failed (prepare)', detail: 'Device not ready');
-        _setRetryActions(
-          [effectiveId],
-          onRetry: () => sendToFriend(
-            file,
-            friendUid,
-            friendName: friendName,
-            transferId: effectiveId,
-          ),
+        await _failSingleSend(
+          file: file,
+          friendUid: friendUid,
+          transferId: effectiveId,
+          friendName: friendName,
+          status: 'Failed (prepare)',
+          detail: 'Device not ready',
+          telemetryEnd: 'no-device-id',
+          cancelProgress: false,
         );
-        _telemetry.end(effectiveId, 'no-device-id');
         return;
       }
 
@@ -156,23 +153,18 @@ extension FriendShareSenderSingle on FriendShareController {
         friendName: friendName,
       );
     } on TimeoutException {
-      _update(effectiveId,
-          status: 'Failed (connect)',
-          detail: 'Connection timed out. Please retry.');
-      await _progressService.markCancelled(effectiveId);
-      _scheduleCleanup(effectiveId);
-      _setRetryActions(
-        [effectiveId],
-        onRetry: () => sendToFriend(
-          file,
-          friendUid,
-          friendName: friendName,
-          transferId: effectiveId,
-        ),
+      await _failSingleSend(
+        file: file,
+        friendUid: friendUid,
+        transferId: effectiveId,
+        friendName: friendName,
+        status: 'Failed (connect)',
+        detail: 'Connection timed out. Please retry.',
+        telemetryEnd: 'timeout',
+        scheduleCleanup: true,
+        toastTitle: 'Connection timed out',
+        toastDetail: 'Check your network and try again.',
       );
-      AppToast.error('Connection timed out',
-          detail: 'Check your network and try again.');
-      _telemetry.end(effectiveId, 'timeout');
     } on FirebaseFunctionsException catch (e) {
       if (e.code == 'resource-exhausted') {
         await _progressService.markCancelled(effectiveId);
@@ -180,36 +172,30 @@ extension FriendShareSenderSingle on FriendShareController {
             serverTriggered: true);
         return;
       }
-      _update(effectiveId,
-          status: 'Failed (request)', detail: e.message ?? e.code);
-      await _progressService.markCancelled(effectiveId);
-      _scheduleCleanup(effectiveId);
-      _setRetryActions(
-        [effectiveId],
-        onRetry: () => sendToFriend(
-          file,
-          friendUid,
-          friendName: friendName,
-          transferId: effectiveId,
-        ),
+      await _failSingleSend(
+        file: file,
+        friendUid: friendUid,
+        transferId: effectiveId,
+        friendName: friendName,
+        status: 'Failed (request)',
+        detail: e.message ?? e.code,
+        telemetryEnd: 'failed',
+        telemetryData: {'code': e.code, 'message': e.message},
+        scheduleCleanup: true,
+        toastTitle: 'Transfer request failed',
+        toastDetail: e.message ?? e.code,
       );
-      AppToast.error('Transfer request failed', detail: e.message ?? e.code);
-      _telemetry.end(effectiveId, 'failed',
-          data: {'code': e.code, 'message': e.message});
     } catch (e) {
-      _update(effectiveId,
-          status: 'Failed (send)', detail: e.toString().split('\n').first);
-      await _progressService.markCancelled(effectiveId);
-      _setRetryActions(
-        [effectiveId],
-        onRetry: () => sendToFriend(
-          file,
-          friendUid,
-          friendName: friendName,
-          transferId: effectiveId,
-        ),
+      await _failSingleSend(
+        file: file,
+        friendUid: friendUid,
+        transferId: effectiveId,
+        friendName: friendName,
+        status: 'Failed (send)',
+        detail: e.toString().split('\n').first,
+        telemetryEnd: 'failed',
+        telemetryData: {'error': e.toString()},
       );
-      _telemetry.end(effectiveId, 'failed', data: {'error': e.toString()});
     } finally {
       _releaseTransferAdmissionFor(
         effectiveId,

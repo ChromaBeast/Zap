@@ -1,0 +1,139 @@
+part of 'offline_nearby_service.dart';
+
+class _OfflineNearbyRequestFile {
+  const _OfflineNearbyRequestFile({
+    required this.transferId,
+    required this.fileName,
+    required this.fileSize,
+    this.relativePath,
+    this.sha256,
+  });
+
+  final String transferId;
+  final String fileName;
+  final int fileSize;
+  final String? relativePath;
+  final String? sha256;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'transferId': transferId,
+      'fileName': fileName,
+      'fileSize': fileSize,
+      if (relativePath != null) 'relativePath': relativePath,
+      if (sha256 != null) 'sha256': sha256,
+    };
+  }
+
+  factory _OfflineNearbyRequestFile.fromJson(Map<String, dynamic> json) {
+    return _OfflineNearbyRequestFile(
+      transferId: json['transferId'] as String? ?? '',
+      fileName: json['fileName'] as String? ?? 'Incoming file',
+      fileSize: (json['fileSize'] as num?)?.toInt() ?? 0,
+      relativePath: json['relativePath'] as String?,
+      sha256: json['sha256'] as String?,
+    );
+  }
+}
+
+class _OfflineNearbyAcceptedRequest {
+  const _OfflineNearbyAcceptedRequest({
+    required this.requestId,
+    required this.senderLabel,
+    required this.destinationDirectory,
+    required this.duplicatePolicy,
+    required this.files,
+    required this.secureSession,
+  });
+
+  final String requestId;
+  final String senderLabel;
+  final String destinationDirectory;
+  final DuplicateNamePolicy duplicatePolicy;
+  final Map<String, _OfflineNearbyRequestFile> files;
+  final _OfflineNearbySecureSession secureSession;
+
+  _OfflineNearbyRequestFile? fileForTransfer(String transferId) =>
+      files[transferId];
+  void completeTransfer(String transferId) => files.remove(transferId);
+  bool get isEmpty => files.isEmpty;
+}
+
+class _OfflineNearbyOutgoingFile {
+  _OfflineNearbyOutgoingFile({
+    required this.file,
+    required this.transferId,
+  });
+
+  final ShareableFile file;
+  final String transferId;
+  String? sha256;
+}
+
+class _OfflineNearbyReceiveResolution {
+  const _OfflineNearbyReceiveResolution({
+    required this.destinationDirectory,
+    required this.duplicatePolicy,
+    required this.relativePath,
+    required this.tempPath,
+    this.expectedSha256,
+  });
+
+  final String destinationDirectory;
+  final DuplicateNamePolicy duplicatePolicy;
+  final String relativePath;
+  final String tempPath;
+  final String? expectedSha256;
+}
+
+class _OfflineNearbySecureSession {
+  _OfflineNearbySecureSession({
+    required this.requestId,
+    required this.verificationCode,
+    required this.encryptionKey,
+    required this.authKey,
+  });
+
+  final String requestId;
+  final String verificationCode;
+  final SecretKey encryptionKey;
+  final List<int> authKey;
+  bool receiverReady = false;
+  bool verified = false;
+}
+
+class _OfflineNearbyRequestResponse {
+  const _OfflineNearbyRequestResponse({
+    required this.acceptedIds,
+  });
+
+  final Set<String> acceptedIds;
+}
+
+class _OfflineNearbyEncryptedPayload {
+  const _OfflineNearbyEncryptedPayload({
+    required this.nonce,
+    required this.cipherText,
+    required this.mac,
+  });
+
+  final List<int> nonce;
+  final List<int> cipherText;
+  final List<int> mac;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'nonce': base64UrlEncode(nonce),
+      'cipherText': base64UrlEncode(cipherText),
+      'mac': base64UrlEncode(mac),
+    };
+  }
+
+  factory _OfflineNearbyEncryptedPayload.fromJson(Map<String, dynamic> json) {
+    return _OfflineNearbyEncryptedPayload(
+      nonce: base64Url.decode(json['nonce'] as String? ?? ''),
+      cipherText: base64Url.decode(json['cipherText'] as String? ?? ''),
+      mac: base64Url.decode(json['mac'] as String? ?? ''),
+    );
+  }
+}

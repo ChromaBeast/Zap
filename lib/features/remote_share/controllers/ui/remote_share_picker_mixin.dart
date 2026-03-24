@@ -167,16 +167,24 @@ mixin _RemoteSharePickerMixin
     );
   }
 
-  Future<bool> sendSelectedFilesToNearbyPeer(DiscoveryPeer peer) {
-    return _sendSelectedFilesToDirectTarget(
-      targetUid: peer.uid,
-      targetDeviceId: peer.deviceId,
-      displayName: peer.displayName,
-      telemetryType: 'nearby_direct_send',
-      preference: DirectTransferPreference.preferDirect,
-      sameLocalNetworkHint: true,
-      pickIfEmpty: true,
+  Future<bool> sendSelectedFilesToNearbyPeer(OfflineNearbyPeer peer) async {
+    if (selectedFiles.isEmpty) {
+      await pickFiles(replaceSelection: true);
+    }
+    final files = List<ShareableFile>.from(selectedFiles);
+    if (files.isEmpty) return false;
+
+    selectedFiles.clear();
+    if (Get.currentRoute == AppRoutes.fileSelection) {
+      Get.back();
+    }
+
+    unawaited(Get.find<OfflineNearbyService>().sendFilesToPeer(peer, files));
+    AppToast.success(
+      'Transfer started',
+      detail: '${files.length} file(s) queued for ${peer.displayName}.',
     );
+    return true;
   }
 
   Future<bool> sendSelectedFilesToQrTarget(QRConnectionTarget target) {

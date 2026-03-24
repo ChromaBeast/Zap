@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show File, Directory, IOSink, Platform, FileMode;
+import 'dart:io'
+    show File, Directory, IOSink, Platform, FileMode, FileSystemException;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:typed_data';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
