@@ -19,17 +19,22 @@ class ProfileStatsRow extends StatelessWidget {
     return Row(
       children: [
         _StatCard(
-            icon: Icons.swap_horiz, value: '$filesShared', label: 'Transfers'),
+          icon: Icons.swap_horiz_rounded,
+          value: '$filesShared',
+          label: 'Transfers',
+        ),
         const SizedBox(width: 12),
         _StatCard(
-            icon: Icons.people_outline,
-            value: '$friendCount',
-            label: 'Friends'),
+          icon: Icons.people_outline_rounded,
+          value: '$friendCount',
+          label: 'Friends',
+        ),
         const SizedBox(width: 12),
         _StatCard(
-            icon: Icons.devices_outlined,
-            value: '$deviceCount',
-            label: 'Devices'),
+          icon: Icons.devices_outlined,
+          value: '$deviceCount',
+          label: 'Devices',
+        ),
       ],
     );
   }
@@ -53,21 +58,33 @@ class _StatCard extends StatelessWidget {
 
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.symmetric(vertical: 18),
         decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(16),
+          color: Theme.of(context).cardColor.withValues(alpha: 0.94),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: Theme.of(context).dividerColor.withValues(alpha: 0.78),
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 16,
+              offset: const Offset(0, 10),
             ),
           ],
         ),
         child: Column(
           children: [
-            Icon(icon, color: AppTheme.primaryColor, size: 22),
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: AppTheme.primaryColor.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              alignment: Alignment.center,
+              child: Icon(icon, color: AppTheme.primaryColor, size: 20),
+            ),
             const SizedBox(height: 8),
             Text(
               value,
@@ -80,7 +97,11 @@ class _StatCard extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               label,
-              style: TextStyle(fontSize: 11, color: subtitleColor),
+              style: TextStyle(
+                fontSize: 11,
+                color: subtitleColor,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ],
         ),

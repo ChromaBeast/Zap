@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/widgets/surfaces/app_card.dart';
-import 'package:unishare_app/core/models/device_model.dart';
 
 class RemoteDeviceItem extends StatelessWidget {
   final DeviceModel device;
@@ -45,79 +45,72 @@ class RemoteDeviceItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final secondaryText =
-        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5);
+    final theme = Theme.of(context);
+    final secondaryText = theme.colorScheme.onSurface.withValues(alpha: 0.5);
     final accentColor =
         device.isOnline ? _platformColor(context) : secondaryText;
+    final statusLabel = device.isOnline
+        ? 'Online now'
+        : 'Last seen ${_formatTime(device.lastSeen)}';
 
     return AppCard(
-      padding: const EdgeInsets.all(14),
-      child: Row(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
               color: accentColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
             ),
+            alignment: Alignment.center,
             child: Icon(_icon, color: accentColor, size: 22),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  device.name,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                ),
-                const SizedBox(height: 3),
-                Row(
-                  children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: device.isOnline ? Colors.green : secondaryText,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      device.isOnline
-                          ? 'Online'
-                          : 'Last seen ${_formatTime(device.lastSeen)}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: device.isOnline ? Colors.green : secondaryText,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+          const Spacer(),
+          Text(
+            device.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.2,
+              height: 1.15,
             ),
           ),
-          TextButton(
+          const SizedBox(height: 8),
+          Text(
+            statusLabel,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: secondaryText,
+              height: 1.35,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: TextButton(
               onPressed: onSend,
               style: TextButton.styleFrom(
                 foregroundColor: AppTheme.primaryColor,
-                backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.09),
+                backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                minimumSize: const Size(0, 44),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: const Text(
                 'Send',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
               ),
             ),
+          ),
         ],
       ),
     );
@@ -131,4 +124,3 @@ class RemoteDeviceItem extends StatelessWidget {
     return '${diff.inDays}d ago';
   }
 }
-

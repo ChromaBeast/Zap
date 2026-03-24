@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
+import 'package:unishare_app/core/widgets/surfaces/custom_app_bar.dart';
 import 'package:unishare_app/features/history/controllers/history_controller.dart';
 
 class HistoryHeader extends GetView<HistoryController> {
@@ -8,66 +9,60 @@ class HistoryHeader extends GetView<HistoryController> {
 
   @override
   Widget build(BuildContext context) {
-    final cardColor = Theme.of(context).cardColor;
-    final textColor = Theme.of(context).colorScheme.onSurface;
-    final subtitleColor = textColor.withValues(alpha: 0.1);
+    final theme = Theme.of(context);
+    final cardColor = theme.cardColor;
+    final borderColor = theme.dividerColor.withValues(alpha: 0.72);
+    final mutedColor = theme.colorScheme.onSurface.withValues(alpha: 0.5);
 
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'History',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete_outline,
-                    color: AppTheme.errorColor),
-                onPressed: () => _confirmClearHistory(context),
-                tooltip: 'Clear History',
-              ),
-            ],
+    return CustomAppBar(
+      title: 'History',
+      actions: [
+        TextButton.icon(
+          onPressed: () => _confirmClearHistory(context),
+          style: TextButton.styleFrom(
+            foregroundColor: AppTheme.errorColor,
+            backgroundColor: AppTheme.errorColor.withValues(alpha: 0.08),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            minimumSize: const Size(0, 44),
           ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              color: cardColor,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-              border: Border.all(color: subtitleColor),
+          icon: const Icon(Icons.delete_outline_rounded),
+          label: const Text('Clear'),
+        ),
+      ],
+      bottomSpacing: 16,
+      bottom: Container(
+        decoration: BoxDecoration(
+          color: cardColor.withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 20,
+              offset: const Offset(0, 12),
             ),
-            child: TextField(
-              onChanged: (value) => controller.searchQuery.value = value,
-              decoration: InputDecoration(
-                hintText: 'Search transfers...',
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                errorBorder: InputBorder.none,
-                icon: Icon(
-                  Icons.search,
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.5),
-                ),
-              ),
+          ],
+          border: Border.all(color: borderColor),
+        ),
+        child: TextField(
+          onChanged: (value) => controller.searchQuery.value = value,
+          style: theme.textTheme.bodyLarge,
+          decoration: InputDecoration(
+            hintText: 'Search transfers',
+            filled: false,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            errorBorder: InputBorder.none,
+            prefixIcon: Icon(
+              Icons.search_rounded,
+              color: mutedColor,
             ),
+            prefixIconConstraints:
+                const BoxConstraints(minWidth: 48, minHeight: 48),
           ),
-        ],
+        ),
       ),
     );
   }

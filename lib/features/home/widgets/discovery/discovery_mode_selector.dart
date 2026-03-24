@@ -3,40 +3,45 @@ import 'package:get/get.dart';
 import 'package:unishare_app/core/services/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 
-/// Segmented toggle in the home screen header area.
-/// "My Devices" = default (off). "Nearby" = open discovery for 15 mins.
 class DiscoveryModeSelector extends StatelessWidget {
   const DiscoveryModeSelector({super.key});
 
   @override
   Widget build(BuildContext context) {
     final discovery = Get.find<OfflineNearbyService>();
+    final theme = Theme.of(context);
 
     return Obx(() {
       final active = discovery.isDiscoverable.value;
       return Padding(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          padding: const EdgeInsets.all(3),
-          child: Row(
-            children: [
-              _Chip(
-                label: 'My Devices',
-                icon: Icons.devices_other_rounded,
-                selected: !active,
-                onTap: () => discovery.disable(),
+        padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
+        child: Material(
+          color: theme.cardColor.withValues(alpha: 0.88),
+          borderRadius: BorderRadius.circular(22),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: theme.dividerColor.withValues(alpha: 0.82),
               ),
-              _Chip(
-                label: 'Nearby',
-                icon: Icons.wifi_tethering_rounded,
-                selected: active,
-                onTap: () => discovery.enable(),
-              ),
-            ],
+            ),
+            padding: const EdgeInsets.all(4),
+            child: Row(
+              children: [
+                _Chip(
+                  label: 'My Devices',
+                  icon: Icons.devices_other_rounded,
+                  selected: !active,
+                  onTap: discovery.disable,
+                ),
+                _Chip(
+                  label: 'Nearby',
+                  icon: Icons.wifi_tethering_rounded,
+                  selected: active,
+                  onTap: discovery.enable,
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -62,32 +67,49 @@ class _Chip extends StatelessWidget {
     final bg = selected ? AppTheme.primaryColor : Colors.transparent;
     final fg = selected
         ? Colors.white
-        : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6);
+        : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.68);
 
     return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(9),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 15, color: fg),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  color: fg,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  fontSize: 13,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            constraints: const BoxConstraints(minHeight: 50),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: selected
+                  ? [
+                      BoxShadow(
+                        color: AppTheme.primaryColor.withValues(alpha: 0.24),
+                        blurRadius: 18,
+                        offset: const Offset(0, 10),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 18, color: fg),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: fg,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

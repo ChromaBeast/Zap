@@ -5,6 +5,7 @@ class AppCard extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final VoidCallback? onTap;
   final Color? color;
+  final double borderRadius;
 
   const AppCard({
     super.key,
@@ -12,23 +13,26 @@ class AppCard extends StatelessWidget {
     this.padding,
     this.onTap,
     this.color,
+    this.borderRadius = 22,
   });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final radius = BorderRadius.circular(borderRadius);
     final card = Container(
       decoration: BoxDecoration(
-        color: color ?? Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(16),
+        color: color ?? theme.cardColor,
+        borderRadius: radius,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
           ),
         ],
         border: Border.all(
-          color: Theme.of(context).dividerColor,
+          color: theme.dividerColor.withValues(alpha: 0.72),
           width: 1,
         ),
       ),
@@ -36,7 +40,7 @@ class AppCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: radius,
           child: Padding(
             padding: padding ?? const EdgeInsets.all(16),
             child: child,

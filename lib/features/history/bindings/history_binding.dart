@@ -5,8 +5,11 @@ import 'package:unishare_app/features/history/controllers/history_controller.dar
 class HistoryBinding extends Bindings {
   @override
   void dependencies() {
-    Get.put<HistoryService>(HistoryService());
-    Get.put<HistoryController>(HistoryController());
+    if (!Get.isRegistered<HistoryService>()) {
+      Get.put<HistoryService>(HistoryService(), permanent: true);
+    }
+    if (!Get.isRegistered<HistoryController>()) {
+      Get.put<HistoryController>(HistoryController());
+    }
   }
 }
-

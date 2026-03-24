@@ -39,7 +39,7 @@ class DevicePickerSection extends StatelessWidget {
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
             SliverToBoxAdapter(
               child: SizedBox(
-                height: 110,
+                height: 168,
                 child: ListView.separated(
                   padding: const EdgeInsets.only(right: 4),
                   scrollDirection: Axis.horizontal,
@@ -74,17 +74,22 @@ class DevicePickerSection extends StatelessWidget {
           else if (deviceService.myDevices.isEmpty)
             const SliverToBoxAdapter(child: EmptyDevicesCard())
           else
-            SliverList(
+            SliverGrid(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                mainAxisExtent: 188,
+              ),
               delegate: SliverChildBuilderDelegate(
                 (ctx, i) {
-                  if (i.isOdd) return const SizedBox(height: 12);
-                  final device = deviceService.myDevices[i ~/ 2];
+                  final device = deviceService.myDevices[i];
                   return RemoteDeviceItem(
                     device: device,
                     onSend: () => _pickAndSend(device, remoteCtrl),
                   );
                 },
-                childCount: math.max(0, deviceService.myDevices.length * 2 - 1),
+                childCount: deviceService.myDevices.length,
               ),
             ),
 

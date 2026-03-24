@@ -3,6 +3,12 @@ part of '../friends_service.dart';
 extension FriendsServicePresence on FriendsService {
   Future<void> refreshPresence() async {
     if (_friends.isEmpty) return;
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) return;
+
+    // Ensure the RTDB friend mirror exists before any presence reads.
+    // The presence rules depend on users/{currentUserId}/friends/{friendId}.
+    await _syncRealtimeFriendMirror(userId, _friends);
     _updatePresenceListeners(_friends);
     for (final friend in _friends) {
       final online = await _checkOnlineStatus(friend.friendUserId);

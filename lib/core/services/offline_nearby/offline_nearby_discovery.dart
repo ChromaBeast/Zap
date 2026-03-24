@@ -59,15 +59,36 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
 
   Future<void> _ensureSocket() async {
     if (_socket != null) return;
-    final socket = await RawDatagramSocket.bind(
-      InternetAddress.anyIPv4,
-      OfflineNearbyService._discoveryPort,
-      reuseAddress: true,
-      reusePort: true,
-    );
+    final socket = await _bindDiscoverySocket();
     socket.broadcastEnabled = true;
     socket.listen(_handleSocketEvent);
     _socket = socket;
+  }
+
+  Future<RawDatagramSocket> _bindDiscoverySocket() async {
+    try {
+      return await RawDatagramSocket.bind(
+        InternetAddress.anyIPv4,
+        OfflineNearbyService._discoveryPort,
+        reuseAddress: true,
+        reusePort: true,
+      );
+    } on SocketException catch (error) {
+      if (!_isReusePortUnsupported(error)) rethrow;
+    } on UnsupportedError catch (error) {
+      if (!_isReusePortUnsupported(error)) rethrow;
+    }
+
+    return RawDatagramSocket.bind(
+      InternetAddress.anyIPv4,
+      OfflineNearbyService._discoveryPort,
+      reuseAddress: true,
+    );
+  }
+
+  bool _isReusePortUnsupported(Object error) {
+    final message = error.toString().toLowerCase();
+    return message.contains('reuseport') && message.contains('not supported');
   }
 
   void _handleSocketEvent(RawSocketEvent event) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
+import 'package:unishare_app/core/widgets/surfaces/app_card.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
 
 class AddFilesZone extends StatelessWidget {
@@ -12,34 +13,50 @@ class AddFilesZone extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      child: InkWell(
+      child: AppCard(
+        borderRadius: 24,
         onTap: () => controller.pickFiles(type: FileType.any),
-        borderRadius: BorderRadius.circular(20),
+        padding: EdgeInsets.zero,
         child: Container(
-          height: 146,
+          height: 160,
           width: double.infinity,
           decoration: BoxDecoration(
-            border: Border.all(
-              color: AppTheme.primaryColor.withValues(alpha: 0.3),
-              width: 2,
-              style: BorderStyle.none,
+            gradient: LinearGradient(
+              colors: [
+                AppTheme.primaryColor.withValues(alpha: 0.08),
+                AppTheme.accentTeal.withValues(alpha: 0.04),
+              ],
             ),
-            color: AppTheme.primaryColor.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(24),
           ),
+          padding: const EdgeInsets.all(20),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.add_circle, size: 40, color: AppTheme.primaryColor),
-              const SizedBox(height: 8),
-              const Text(
-                'Tap to add files',
-                style: TextStyle(
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(
+                  Icons.add_circle_outline_rounded,
+                  size: 24,
                   color: AppTheme.primaryColor,
-                  fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
+              Text(
+                'Add files or folders',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: AppTheme.primaryColor,
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
+              const SizedBox(height: 10),
               TextButton.icon(
                 onPressed: controller.pickFolder,
                 icon: const Icon(Icons.folder_open_rounded),

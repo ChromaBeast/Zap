@@ -46,14 +46,13 @@ class CustomButton extends StatelessWidget {
     );
 
     final theme = Theme.of(context);
-    final borderRadius = BorderRadius.circular(14);
     final padding = const EdgeInsets.symmetric(vertical: 15, horizontal: 24);
     final textStyle = theme.textTheme.labelLarge?.copyWith(
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w700,
       fontSize: 15,
       letterSpacing: 0.2,
     );
-    final minSize = const Size.fromHeight(52);
+    final minSize = const Size.fromHeight(54);
 
     Widget button;
     switch (type) {
@@ -63,7 +62,9 @@ class CustomButton extends StatelessWidget {
           style: ElevatedButton.styleFrom(
             backgroundColor: theme.primaryColor,
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: borderRadius),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
             padding: padding,
             minimumSize: minSize,
             textStyle: textStyle,
@@ -78,7 +79,9 @@ class CustomButton extends StatelessWidget {
           style: ElevatedButton.styleFrom(
             backgroundColor: theme.colorScheme.secondary,
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: borderRadius),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
             padding: padding,
             minimumSize: minSize,
             textStyle: textStyle,
@@ -92,8 +95,10 @@ class CustomButton extends StatelessWidget {
           onPressed: isLoading ? null : onPressed,
           style: OutlinedButton.styleFrom(
             foregroundColor: theme.primaryColor,
-            side: BorderSide(color: theme.primaryColor),
-            shape: RoundedRectangleBorder(borderRadius: borderRadius),
+            side: BorderSide(color: theme.dividerColor),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
             padding: padding,
             minimumSize: minSize,
             textStyle: textStyle,

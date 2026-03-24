@@ -7,8 +7,13 @@ import 'package:unishare_app/features/friends/widgets/tiles/friend_list_tile.dar
 
 class FriendsTab extends StatelessWidget {
   final FriendsController controller;
+  final double bottomPadding;
 
-  const FriendsTab({super.key, required this.controller});
+  const FriendsTab({
+    super.key,
+    required this.controller,
+    this.bottomPadding = 104,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +26,7 @@ class FriendsTab extends StatelessWidget {
         return const FriendsEmptyState(
           icon: Icons.people_outline,
           message: 'No friends yet',
-          hint: 'Add someone you trust and they will appear here beautifully.',
+          hint: 'Add a friend to start sharing.',
         );
       }
 
@@ -33,12 +38,11 @@ class FriendsTab extends StatelessWidget {
       );
 
       return ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 104),
+        padding: EdgeInsets.fromLTRB(20, 4, 20, bottomPadding),
         children: [
           if (favorites.isNotEmpty) ...[
             const _FriendsGroupHeader(
               title: 'Favorites',
-              subtitle: 'Your quickest and most trusted people.',
             ),
             const SizedBox(height: 10),
             ...favorites.map(
@@ -54,7 +58,6 @@ class FriendsTab extends StatelessWidget {
           if (others.isNotEmpty) ...[
             const _FriendsGroupHeader(
               title: 'All Friends',
-              subtitle: 'Online friends naturally float toward the top.',
             ),
             const SizedBox(height: 10),
             ...others.map(
@@ -92,33 +95,19 @@ class FriendsTab extends StatelessWidget {
 
 class _FriendsGroupHeader extends StatelessWidget {
   final String title;
-  final String subtitle;
 
-  const _FriendsGroupHeader({required this.title, required this.subtitle});
+  const _FriendsGroupHeader({required this.title});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.2,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          subtitle,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.58),
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
+    return Text(
+      title,
+      style: theme.textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.2,
+      ),
     );
   }
 }

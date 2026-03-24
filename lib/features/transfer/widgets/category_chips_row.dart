@@ -12,18 +12,29 @@ class CategoryChipsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
       child: Row(
         children: [
           _buildCategoryChip(context, 'Images', Icons.image, FileType.image),
           _buildCategoryChip(context, 'Videos', Icons.videocam, FileType.video),
-          _buildCategoryChip(context, 'Audio', Icons.audiotrack, FileType.audio),
+          _buildCategoryChip(
+              context, 'Audio', Icons.audiotrack, FileType.audio),
           _buildCategoryChip(
             context,
             'Docs',
             Icons.description,
             FileType.custom,
-            allowedExtensions: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv'],
+            allowedExtensions: [
+              'pdf',
+              'doc',
+              'docx',
+              'xls',
+              'xlsx',
+              'ppt',
+              'pptx',
+              'txt',
+              'csv'
+            ],
           ),
           _buildCategoryChip(context, 'Files', Icons.attach_file, FileType.any),
           _buildFolderChip(context),
@@ -44,14 +55,16 @@ class CategoryChipsRow extends StatelessWidget {
       child: ActionChip(
         avatar: Icon(icon, size: 18, color: AppTheme.primaryColor),
         label: Text(label),
-        backgroundColor: Theme.of(context).cardColor,
-        side: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.1)),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: Theme.of(context).cardColor.withValues(alpha: 0.92),
+        side: BorderSide(color: Theme.of(context).dividerColor),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         labelStyle: TextStyle(
           color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
         ),
-        onPressed: () => controller.pickFiles(type: type, allowedExtensions: allowedExtensions),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        onPressed: () => controller.pickFiles(
+            type: type, allowedExtensions: allowedExtensions),
       ),
     );
   }
@@ -62,13 +75,14 @@ class CategoryChipsRow extends StatelessWidget {
       child: ActionChip(
         avatar: Icon(Icons.folder_zip, size: 18, color: AppTheme.primaryColor),
         label: const Text('Folders'),
-        backgroundColor: Theme.of(context).cardColor,
-        side: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.1)),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: Theme.of(context).cardColor.withValues(alpha: 0.92),
+        side: BorderSide(color: Theme.of(context).dividerColor),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         labelStyle: TextStyle(
           color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
         ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         onPressed: controller.pickFolder,
       ),
     );

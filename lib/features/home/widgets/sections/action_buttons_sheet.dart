@@ -7,23 +7,35 @@ import 'package:unishare_app/features/home/widgets/sections/action_option_tile.d
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
 
 Future<void> showSendOptionsSheet(RemoteShareController controller) {
+  final theme = Get.theme;
   return Get.bottomSheet(
     Container(
       decoration: BoxDecoration(
-        color: Get.theme.colorScheme.surface,
+        color: theme.bottomSheetTheme.backgroundColor,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
       child: SafeArea(
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Center(
+              child: Container(
+                width: 48,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: theme.dividerColor.withValues(alpha: 0.9),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
             Text(
               'Send Files',
               style: Get.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 8),
@@ -88,23 +100,35 @@ Future<void> showSendOptionsSheet(RemoteShareController controller) {
 }
 
 Future<void> showReceiveOptionsSheet(OfflineNearbyService discovery) {
+  final theme = Get.theme;
   return Get.bottomSheet(
     Container(
       decoration: BoxDecoration(
-        color: Get.theme.colorScheme.surface,
+        color: theme.bottomSheetTheme.backgroundColor,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
       child: SafeArea(
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Center(
+              child: Container(
+                width: 48,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: theme.dividerColor.withValues(alpha: 0.9),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
             Text(
               'Receive Files',
               style: Get.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 8),

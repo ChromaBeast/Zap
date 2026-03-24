@@ -17,8 +17,7 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen>
-    with WidgetsBindingObserver {
+class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   Timer? _lifecycleDebounce;
   AppLifecycleState? _pendingState;
 
@@ -72,57 +71,76 @@ class _MainScreenState extends State<MainScreen>
   @override
   Widget build(BuildContext context) {
     final MainController controller = Get.find<MainController>();
-
     final List<Widget> pages = [
       const HomeScreen(),
       const FriendsScreen(),
       const HistoryScreen(),
     ];
 
-    // GetBuilder wraps the full Scaffold so all child colors in NavigationBar
-    // and Scaffold background respond instantly to theme changes.
     return GetBuilder<ThemeController>(
-      builder: (_) => Scaffold(
-        body: Obx(() => pages[controller.selectedIndex]),
-        bottomNavigationBar: Container(
-          decoration: BoxDecoration(
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 20,
-                offset: const Offset(0, -5),
+      builder: (_) {
+        final theme = Theme.of(context);
+        return Scaffold(
+          extendBody: true,
+          body: Obx(() => pages[controller.selectedIndex]),
+          bottomNavigationBar: SafeArea(
+            minimum: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: theme.cardColor.withValues(alpha: 0.94),
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(
+                  color: theme.dividerColor.withValues(alpha: 0.86),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 28,
+                    offset: const Offset(0, 14),
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: Obx(
-            () => NavigationBar(
-              height: 70,
-              elevation: 0,
-              selectedIndex: controller.selectedIndex,
-              onDestinationSelected: controller.changeIndex,
-              destinations: [
-                NavigationDestination(
-                  icon: const Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home, color: AppTheme.primaryColor),
-                  label: 'Home',
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(30),
+                child: Obx(
+                  () => NavigationBar(
+                    height: 74,
+                    backgroundColor: Colors.transparent,
+                    selectedIndex: controller.selectedIndex,
+                    onDestinationSelected: controller.changeIndex,
+                    destinations: [
+                      NavigationDestination(
+                        icon: const Icon(Icons.home_outlined),
+                        selectedIcon: Icon(
+                          Icons.home_rounded,
+                          color: AppTheme.primaryColor,
+                        ),
+                        label: 'Home',
+                      ),
+                      NavigationDestination(
+                        icon: const Icon(Icons.people_outline_rounded),
+                        selectedIcon: Icon(
+                          Icons.people_alt_rounded,
+                          color: AppTheme.primaryColor,
+                        ),
+                        label: 'Friends',
+                      ),
+                      NavigationDestination(
+                        icon: const Icon(Icons.history_outlined),
+                        selectedIcon: Icon(
+                          Icons.history_rounded,
+                          color: AppTheme.primaryColor,
+                        ),
+                        label: 'History',
+                      ),
+                    ],
+                  ),
                 ),
-                NavigationDestination(
-                  icon: const Icon(Icons.people_outline),
-                  selectedIcon:
-                      Icon(Icons.people, color: AppTheme.primaryColor),
-                  label: 'Friends',
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.history_outlined),
-                  selectedIcon:
-                      Icon(Icons.history, color: AppTheme.primaryColor),
-                  label: 'History',
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

@@ -8,6 +8,7 @@ import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
 import 'package:unishare_app/core/services/transfer/session/transfer_session_service.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
+import 'package:unishare_app/core/widgets/surfaces/custom_app_bar.dart';
 import 'package:unishare_app/core/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 
@@ -156,4 +157,3 @@ class QRModuleManager extends GetxService {
     }
   }
 }
-
