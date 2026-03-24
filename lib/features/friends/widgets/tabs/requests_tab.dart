@@ -7,8 +7,13 @@ import 'package:unishare_app/features/friends/widgets/tiles/outgoing_request_til
 
 class RequestsTab extends StatelessWidget {
   final FriendsController controller;
+  final double bottomPadding;
 
-  const RequestsTab({super.key, required this.controller});
+  const RequestsTab({
+    super.key,
+    required this.controller,
+    this.bottomPadding = 104,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -20,19 +25,17 @@ class RequestsTab extends StatelessWidget {
         return const FriendsEmptyState(
           icon: Icons.inbox_outlined,
           message: 'No pending requests',
-          hint:
-              'New invites and replies will gather here the moment they arrive.',
+          hint: 'New requests will show up here.',
         );
       }
 
       return ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 104),
+        padding: EdgeInsets.fromLTRB(20, 4, 20, bottomPadding),
         children: [
           if (incoming.isNotEmpty) ...[
             _SectionHeader(
               title: 'Received',
               count: incoming.length,
-              subtitle: 'People who want to connect with you.',
             ),
             const SizedBox(height: 10),
             ...incoming.map(
@@ -48,7 +51,6 @@ class RequestsTab extends StatelessWidget {
             _SectionHeader(
               title: 'Sent',
               count: outgoing.length,
-              subtitle: 'Requests that are still waiting for a response.',
             ),
             const SizedBox(height: 10),
             ...outgoing.map(
@@ -67,12 +69,10 @@ class RequestsTab extends StatelessWidget {
 class _SectionHeader extends StatelessWidget {
   final String title;
   final int count;
-  final String subtitle;
 
   const _SectionHeader({
     required this.title,
     required this.count,
-    required this.subtitle,
   });
 
   @override
@@ -82,25 +82,12 @@ class _SectionHeader extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.2,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.58),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+          child: Text(
+            title,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.2,
+            ),
           ),
         ),
         const SizedBox(width: 12),

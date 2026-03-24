@@ -43,15 +43,33 @@ class HistoryItemText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final directionLabel = item.isSender ? 'Sent' : 'Received';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           item.fileName,
-          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
           overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 6),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: AppTheme.primaryColor.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            directionLabel,
+            style: const TextStyle(
+              color: AppTheme.primaryColor,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
         Text(
           item.userOrDeviceName,
           style: TextStyle(color: subtitleColor, fontSize: 12),
@@ -83,10 +101,10 @@ class HistoryItemMeta extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
             color: statusColor.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(999),
           ),
           child: Text(
             statusText,
@@ -100,8 +118,9 @@ class HistoryItemMeta extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          DateFormat.jm().format(item.timestamp),
+          DateFormat('MMM d, j.m').format(item.timestamp),
           style: TextStyle(color: subtitleColor, fontSize: 12),
+          textAlign: TextAlign.end,
         ),
         const SizedBox(height: 2),
         Text(

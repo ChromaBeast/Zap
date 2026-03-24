@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/services/qr/qr_module_manager.dart';
+import 'package:unishare_app/core/widgets/surfaces/custom_app_bar.dart';
 
 /// Screen for displaying a QR code for other devices to scan.
 ///
@@ -27,7 +28,10 @@ class ShowQrScreen extends StatelessWidget {
     final qrManager = QRModuleManager.to;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My QR Code')),
+      appBar: const CustomAppBar(
+        title: 'My QR Code',
+        implyLeading: true,
+      ),
       body: Center(
         child: data == null
             ? Padding(
@@ -76,4 +80,3 @@ class ShowQrScreen extends StatelessWidget {
     );
   }
 }
-

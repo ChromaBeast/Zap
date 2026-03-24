@@ -54,11 +54,12 @@ class _QRScannerScreenState extends State<_QRScannerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Scan QR Code'),
+      appBar: CustomAppBar(
+        title: 'Scan QR Code',
+        implyLeading: true,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.flash_on),
+          CustomAppBarButton(
+            icon: Icons.flash_on,
             onPressed: () => _scannerController.toggleTorch(),
           ),
         ],

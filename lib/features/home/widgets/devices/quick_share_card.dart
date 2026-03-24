@@ -46,43 +46,44 @@ class QuickShareCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final secondaryText =
-        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5);
+    final theme = Theme.of(context);
+    final secondaryText = theme.colorScheme.onSurface.withValues(alpha: 0.5);
     final accentColor =
         device.isOnline ? _platformColor(context) : secondaryText;
+    final statusLabel = device.isOnline ? 'Online now' : 'Offline';
 
     return SizedBox(
-      width: 160,
+      width: 178,
       child: AppCard(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Stack(
+            Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  width: 42,
+                  height: 42,
                   decoration: BoxDecoration(
                     color: accentColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Icon(_icon, color: accentColor, size: 20),
+                  alignment: Alignment.center,
+                  child: Icon(_icon, color: accentColor, size: 22),
                 ),
-                Positioned(
-                  right: 2,
-                  bottom: 2,
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: device.isOnline
-                          ? Colors.green
-                          : Theme.of(context).dividerColor,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Theme.of(context).cardColor,
-                        width: 2,
-                      ),
+                const Spacer(),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    statusLabel,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: accentColor,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
@@ -93,29 +94,39 @@ class QuickShareCard extends StatelessWidget {
               device.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.2,
+              ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
+            Text(
+              statusLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: secondaryText,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 14),
             SizedBox(
-              height: 28,
+              width: double.infinity,
               child: TextButton(
                 onPressed: onSend,
                 style: TextButton.styleFrom(
                   foregroundColor: AppTheme.primaryColor,
-                  backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.09),
+                  backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  minimumSize: const Size(0, 44),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 child: const Text(
-                  'Send',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                  'Send Again',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
                 ),
               ),
             ),

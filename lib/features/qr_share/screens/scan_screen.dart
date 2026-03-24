@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/qr/qr_module_manager.dart';
+import 'package:unishare_app/core/widgets/surfaces/custom_app_bar.dart';
 
 /// Screen for scanning QR codes to connect to other devices.
 ///
@@ -67,7 +68,10 @@ class _ScanScreenState extends State<ScanScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Scan QR Code')),
+      appBar: const CustomAppBar(
+        title: 'Scan QR Code',
+        implyLeading: true,
+      ),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
@@ -112,5 +116,3 @@ class _ScanScreenState extends State<ScanScreen> {
     );
   }
 }
-
-

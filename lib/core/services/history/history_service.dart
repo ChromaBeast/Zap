@@ -10,15 +10,30 @@ class HistoryService extends GetxService {
   HistoryService({AppDatabase? db}) : _db = db;
 
   Future<AppDatabase> _ensureDatabase() async {
-    final db = _db ??= AppDatabase();
-    if (!Get.isRegistered<AppDatabase>()) {
-      Get.put<AppDatabase>(db, permanent: true);
+    final existing = _db;
+    if (existing != null) {
+      if (!Get.isRegistered<AppDatabase>()) {
+        Get.put<AppDatabase>(existing, permanent: true);
+      }
+      return existing;
     }
-    return db;
+
+    if (Get.isRegistered<AppDatabase>()) {
+      final shared = Get.find<AppDatabase>();
+      _db = shared;
+      return shared;
+    }
+
+    final created = AppDatabase();
+    _db = created;
+    Get.put<AppDatabase>(created, permanent: true);
+    return created;
   }
 
   Future<HistoryService> init([AppDatabase? db]) async {
-    _db = db ?? _db ?? AppDatabase();
+    if (db != null) {
+      _db = db;
+    }
     await _ensureDatabase();
     return this;
   }
@@ -54,4 +69,3 @@ class HistoryService extends GetxService {
     await db.delete(db.transferHistoryTable).go();
   }
 }
-

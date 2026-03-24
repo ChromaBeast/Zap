@@ -66,9 +66,9 @@ class FriendsEmptyState extends StatelessWidget {
             Text(
               hint,
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
+              style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                height: 1.4,
+                height: 1.35,
               ),
             ),
           ],

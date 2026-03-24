@@ -4,6 +4,7 @@ import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/utils/asset_directory.dart';
+import 'package:unishare_app/core/widgets/surfaces/custom_app_bar.dart';
 
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key});
@@ -17,6 +18,7 @@ class HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Obx(() {
       final authService = Get.find<AuthService>();
       authService.user; // reactive read
@@ -26,37 +28,18 @@ class HomeHeader extends StatelessWidget {
           'there';
       final initial = name.isNotEmpty ? name[0].toUpperCase() : 'U';
 
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-        child: Row(
-          children: [
-            const _AppLogo(),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${_greeting()}, $name',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    'UniShare',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppTheme.primaryColor,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.8,
-                        ),
-                  ),
-                ],
-              ),
-            ),
-            _ProfileAvatar(initial: initial),
-          ],
+      return CustomAppBar(
+        title: '${_greeting()}, $name',
+        subtitle: 'UniShare',
+        leading: const _AppLogo(),
+        subtitleStyle: theme.textTheme.bodySmall?.copyWith(
+          color: AppTheme.primaryColor,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.8,
         ),
+        actions: [
+          _ProfileAvatar(initial: initial),
+        ],
       );
     });
   }
@@ -67,11 +50,32 @@ class _AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
-      AssetDirectory.logoTransparent,
-      width: 28,
-      height: 28,
-      color: AppTheme.primaryColor,
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [
+            AppTheme.primaryColor,
+            AppTheme.secondaryColor,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.primaryColor.withValues(alpha: 0.24),
+            blurRadius: 18,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      alignment: Alignment.center,
+      child: Image.asset(
+        AssetDirectory.logoTransparent,
+        width: 22,
+        height: 22,
+        color: Colors.white,
+      ),
     );
   }
 }
@@ -82,22 +86,34 @@ class _ProfileAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return InkResponse(
       onTap: () => Get.toNamed(AppRoutes.profile),
-      borderRadius: BorderRadius.circular(22),
-      child: CircleAvatar(
-        radius: 22,
-        backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.12),
+      radius: 28,
+      child: Container(
+        width: 52,
+        height: 52,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              AppTheme.primaryColor.withValues(alpha: 0.16),
+              AppTheme.accentTeal.withValues(alpha: 0.1),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: Theme.of(context).dividerColor.withValues(alpha: 0.82),
+          ),
+        ),
+        alignment: Alignment.center,
         child: Text(
           initial,
           style: const TextStyle(
             color: AppTheme.primaryColor,
-            fontWeight: FontWeight.w700,
-            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            fontSize: 18,
           ),
         ),
       ),
     );
   }
 }
-

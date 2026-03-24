@@ -4,6 +4,8 @@ import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/core/utils/asset_directory.dart';
+import 'package:unishare_app/core/widgets/surfaces/app_screen_background.dart';
+import 'package:unishare_app/core/widgets/surfaces/custom_app_bar.dart';
 import 'package:unishare_app/features/profile/controllers/profile_controller.dart';
 import 'package:unishare_app/features/profile/screens/profile_screen_actions.dart';
 import 'package:unishare_app/features/profile/widgets/dialogs/edit_name_dialog.dart';
@@ -30,123 +32,110 @@ class ProfileScreen extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          appBar: AppBar(
-            title: Text(
-              'Profile',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
-            centerTitle: true,
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            iconTheme:
-                IconThemeData(color: Theme.of(context).colorScheme.onSurface),
+          appBar: const CustomAppBar(
+            title: 'Profile',
+            implyLeading: true,
           ),
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              children: [
-                ProfileHeader(
-                  name: userName,
-                  email: userEmail,
-                  photoUrl: userPhotoUrl,
-                  onEdit: () => showDialog(
-                    context: context,
-                    builder: (_) => EditNameDialog(currentName: userName),
+          body: AppScreenBackground(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+              child: Column(
+                children: [
+                  ProfileHeader(
+                    name: userName,
+                    email: userEmail,
+                    photoUrl: userPhotoUrl,
+                    onEdit: () => showDialog(
+                      context: context,
+                      builder: (_) => EditNameDialog(currentName: userName),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 24),
-
-                // Stats Row
-                Obx(() => ProfileStatsRow(
-                      filesShared: ctrl.totalFiles.value,
-                      friendCount: ctrl.friendCount,
-                      deviceCount: ctrl.deviceCount,
-                    )),
-                const SizedBox(height: 24),
-
-                // Storage card
-                Obx(() => StorageCard(
-                      totalBytes: ctrl.totalBytes,
-                      totalFiles: ctrl.totalFiles.value,
-                    )),
-                const SizedBox(height: 24),
-
-                // Settings tiles
-                SettingsTile(
-                  icon: Icons.devices,
-                  title: 'My Devices',
-                  subtitle: 'View paired devices',
-                  onTap: MyDevicesSheet.show,
-                ),
-                SettingsTile(
-                  leading: Image.asset(
-                    AssetDirectory.logoTransparent,
-                    width: 20,
-                    height: 20,
-                    color: AppTheme.primaryColor,
+                  const SizedBox(height: 24),
+                  Obx(() => ProfileStatsRow(
+                        filesShared: ctrl.totalFiles.value,
+                        friendCount: ctrl.friendCount,
+                        deviceCount: ctrl.deviceCount,
+                      )),
+                  const SizedBox(height: 24),
+                  Obx(() => StorageCard(
+                        totalBytes: ctrl.totalBytes,
+                        totalFiles: ctrl.totalFiles.value,
+                      )),
+                  const SizedBox(height: 24),
+                  SettingsTile(
+                    icon: Icons.devices,
+                    title: 'My Devices',
+                    subtitle: 'View paired devices',
+                    onTap: MyDevicesSheet.show,
                   ),
-                  title: 'Notifications',
-                  subtitle: 'Customize alerts',
-                  onTap: () =>
-                      AppToast.info('Notification settings coming soon'),
-                ),
-                SettingsTile(
-                  icon: Icons.data_usage,
-                  title: 'Data & Storage',
-                  subtitle: 'View transfer stats',
-                  onTap: DataStorageSheet.show,
-                ),
-                const ThemeToggleTile(),
-                Obx(() {
-                  final shorebird = Get.isRegistered<ShorebirdService>()
-                      ? ShorebirdService.to
-                      : null;
-                  if (shorebird == null) return const SizedBox.shrink();
-                  final version = ctrl.appVersion.value;
-                  return SettingsTile(
-                    icon: Icons.update,
-                    title: 'Check for Updates',
-                    subtitle: buildUpdateSubtitle(shorebird, version),
-                    onTap: () => handleUpdateTap(shorebird),
-                  );
-                }),
-                SettingsTile(
-                  icon: Icons.help_outline,
-                  title: 'Help & Support',
-                  subtitle: 'FAQs and contact',
-                  onTap: () => AppToast.info('Help & support coming soon'),
-                ),
-                SettingsTile(
-                  icon: Icons.send_rounded,
-                  title: 'Send Logs',
-                  subtitle: 'Share saved transfer log.txt',
-                  onTap: ctrl.sendLogs,
-                ),
-                SettingsTile(
-                  icon: Icons.delete_sweep_outlined,
-                  title: 'Clear Logs',
-                  subtitle: 'Erase saved transfer log.txt',
-                  onTap: () => confirmAndClearLogs(ctrl),
-                ),
-                const SizedBox(height: 40),
-
-                OutlinedButton(
-                  onPressed: confirmLogout,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.errorColor,
-                    side: const BorderSide(color: AppTheme.errorColor),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16)),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    minimumSize: const Size(double.infinity, 50),
+                  SettingsTile(
+                    leading: Image.asset(
+                      AssetDirectory.logoTransparent,
+                      width: 20,
+                      height: 20,
+                      color: AppTheme.primaryColor,
+                    ),
+                    title: 'Notifications',
+                    subtitle: 'Customize alerts',
+                    onTap: () =>
+                        AppToast.info('Notification settings coming soon'),
                   ),
-                  child: const Text('Log Out',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
-                ),
-              ],
+                  SettingsTile(
+                    icon: Icons.data_usage,
+                    title: 'Data & Storage',
+                    subtitle: 'View transfer stats',
+                    onTap: DataStorageSheet.show,
+                  ),
+                  const ThemeToggleTile(),
+                  Obx(() {
+                    final shorebird = Get.isRegistered<ShorebirdService>()
+                        ? ShorebirdService.to
+                        : null;
+                    if (shorebird == null) return const SizedBox.shrink();
+                    final version = ctrl.appVersion.value;
+                    return SettingsTile(
+                      icon: Icons.update,
+                      title: 'Check for Updates',
+                      subtitle: buildUpdateSubtitle(shorebird, version),
+                      onTap: () => handleUpdateTap(shorebird),
+                    );
+                  }),
+                  SettingsTile(
+                    icon: Icons.help_outline,
+                    title: 'Help & Support',
+                    subtitle: 'FAQs and contact',
+                    onTap: () => AppToast.info('Help & support coming soon'),
+                  ),
+                  SettingsTile(
+                    icon: Icons.send_rounded,
+                    title: 'Send Logs',
+                    subtitle: 'Share saved transfer log.txt',
+                    onTap: ctrl.sendLogs,
+                  ),
+                  SettingsTile(
+                    icon: Icons.delete_sweep_outlined,
+                    title: 'Clear Logs',
+                    subtitle: 'Erase saved transfer log.txt',
+                    onTap: () => confirmAndClearLogs(ctrl),
+                  ),
+                  const SizedBox(height: 40),
+                  OutlinedButton(
+                    onPressed: confirmLogout,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppTheme.errorColor,
+                      side: const BorderSide(color: AppTheme.errorColor),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18)),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      minimumSize: const Size(double.infinity, 54),
+                    ),
+                    child: const Text(
+                      'Log Out',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );

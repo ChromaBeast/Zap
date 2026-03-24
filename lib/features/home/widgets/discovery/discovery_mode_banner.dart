@@ -3,8 +3,6 @@ import 'package:get/get.dart';
 import 'package:unishare_app/core/services/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 
-/// A banner shown on the home screen when the user has opened their
-/// discovery window. Displays a live countdown and a Stop button.
 class DiscoveryModeBanner extends StatelessWidget {
   const DiscoveryModeBanner({super.key});
 
@@ -21,58 +19,92 @@ class DiscoveryModeBanner extends StatelessWidget {
 
 class _DiscoveryBannerContent extends StatelessWidget {
   final OfflineNearbyService discovery;
+
   const _DiscoveryBannerContent({required this.discovery});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Container(
-      margin: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      margin: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+      padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
       decoration: BoxDecoration(
-        color: AppTheme.primaryColor,
-        borderRadius: BorderRadius.circular(14),
+        gradient: const LinearGradient(
+          colors: [
+            AppTheme.primaryColor,
+            AppTheme.secondaryColor,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.primaryColor.withValues(alpha: 0.26),
+            blurRadius: 24,
+            offset: const Offset(0, 14),
+          ),
+        ],
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.wifi_tethering_rounded,
-              color: Colors.white, size: 20),
-          const SizedBox(width: 10),
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            alignment: Alignment.center,
+            child: const Icon(
+              Icons.wifi_tethering_rounded,
+              color: Colors.white,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Visible to nearby devices',
+                  'Visible nearby',
                   style: TextStyle(
                     color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
                   ),
                 ),
-                Obx(() => Text(
-                      'Closes in ${discovery.formattedCountdown}',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.75),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    )),
+                const SizedBox(height: 4),
+                Obx(
+                  () => Text(
+                    'Closes in ${discovery.formattedCountdown}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.78),
+                      height: 1.4,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
+          const SizedBox(width: 10),
           TextButton(
             onPressed: discovery.disable,
             style: TextButton.styleFrom(
               foregroundColor: Colors.white,
               backgroundColor: Colors.white.withValues(alpha: 0.15),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              minimumSize: const Size(72, 44),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
+                borderRadius: BorderRadius.circular(14),
+              ),
             ),
-            child: const Text('Stop',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+            child: const Text(
+              'Stop',
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+            ),
           ),
         ],
       ),

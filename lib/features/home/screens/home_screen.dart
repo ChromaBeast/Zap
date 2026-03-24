@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/core/theme/theme_controller.dart';
+import 'package:unishare_app/core/widgets/surfaces/app_screen_background.dart';
 import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
 import 'package:unishare_app/features/history/controllers/history_controller.dart';
 import 'package:unishare_app/features/home/widgets/discovery/discovery_mode_banner.dart';
@@ -75,26 +76,30 @@ class _HomeScreenState extends State<HomeScreen> {
     Get.find<ThemeController>();
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: SafeArea(
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            const SliverToBoxAdapter(child: HomeHeader()),
-            const SliverToBoxAdapter(child: ActionButtonsSection()),
-            const SliverToBoxAdapter(child: DiscoveryModeSelector()),
-            const SliverToBoxAdapter(child: DiscoveryModeBanner()),
-            if (_deferredContentReady)
-              SliverPadding(
-                padding: const EdgeInsets.all(20),
-                sliver: SliverMainAxisGroup(
-                  slivers: [
-                    const ActiveTransfersSection(),
-                    const SliverToBoxAdapter(child: SizedBox(height: 24)),
-                    const DevicePickerSection(),
-                  ],
+      body: AppScreenBackground(
+        child: SafeArea(
+          child: CustomScrollView(
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            slivers: [
+              const SliverToBoxAdapter(child: HomeHeader()),
+              const SliverToBoxAdapter(child: ActionButtonsSection()),
+              const SliverToBoxAdapter(child: DiscoveryModeSelector()),
+              const SliverToBoxAdapter(child: DiscoveryModeBanner()),
+              if (_deferredContentReady)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 112),
+                  sliver: SliverMainAxisGroup(
+                    slivers: [
+                      const ActiveTransfersSection(),
+                      const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                      const DevicePickerSection(),
+                    ],
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

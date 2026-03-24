@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
+import 'package:unishare_app/core/widgets/surfaces/custom_app_bar.dart';
 import 'package:unishare_app/features/friends/controllers/friends_controller.dart';
 
 class AddFriendScreen extends GetView<FriendsController> {
@@ -10,14 +11,9 @@ class AddFriendScreen extends GetView<FriendsController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text(
-          'Add Friend',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
+      appBar: const CustomAppBar(
+        title: 'Add Friend',
+        implyLeading: true,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),

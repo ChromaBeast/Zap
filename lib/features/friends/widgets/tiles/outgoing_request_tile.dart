@@ -18,58 +18,64 @@ class OutgoingRequestTile extends StatelessWidget {
     final theme = Theme.of(context);
     final primaryLabel = request.toEmail.trim();
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(
-          color: theme.dividerColor.withValues(alpha: 0.85),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 18,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Row(
+    return FriendCardSurface(
+      borderColor: theme.dividerColor.withValues(alpha: 0.85),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          FriendInitialAvatar(
-            label: primaryLabel,
-            isOnline: false,
-            accent: AppTheme.primaryColor,
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  primaryLabel,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.2,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FriendInitialAvatar(
+                label: primaryLabel,
+                isOnline: false,
+                accent: AppTheme.primaryColor,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        primaryLabel,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.2,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        'Pending',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.62),
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 10),
-                const FriendMetaPill(
-                  label: 'Awaiting reply',
-                  color: AppTheme.primaryColor,
-                  icon: Icons.schedule_send_rounded,
-                ),
-                const SizedBox(height: 16),
-                FriendActionChip(
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: FriendActionButton(
                   icon: Icons.cancel_outlined,
-                  label: 'Cancel Request',
+                  label: 'Cancel',
                   onPressed: onCancel,
-                  color: Colors.red.shade600,
+                  destructive: true,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),

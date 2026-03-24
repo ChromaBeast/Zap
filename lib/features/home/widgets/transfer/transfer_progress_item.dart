@@ -27,7 +27,8 @@ class TransferProgressItem extends StatelessWidget {
     final VoidCallback? secondaryAction = transfer.secondaryAction;
     final bool hasDetail = detail != null && detail.trim().isNotEmpty;
     final bool hasAction = actionLabel != null && action != null;
-    final bool hasSecondaryAction = secondaryActionLabel != null && secondaryAction != null;
+    final bool hasSecondaryAction =
+        secondaryActionLabel != null && secondaryAction != null;
     final statusLower = status.toLowerCase();
     final isTerminal = TransferStringUtils.isTerminalStatus(status);
     final showIndeterminate = progress <= 0.0 &&
@@ -44,27 +45,68 @@ class TransferProgressItem extends StatelessWidget {
     final barColor = isDownload ? AppTheme.accentTeal : AppTheme.primaryColor;
     final secondaryText = scheme.onSurface.withValues(alpha: 0.66);
     final tertiaryText = scheme.onSurface.withValues(alpha: 0.46);
-    final subtleSurface = scheme.surfaceContainerHighest.withValues(alpha: 0.32);
+    final subtleSurface =
+        scheme.surfaceContainerHighest.withValues(alpha: 0.32);
     final icon =
         isDownload ? Icons.file_download_rounded : Icons.file_upload_rounded;
     final progressPercent = (progress * 100).clamp(0, 100).toInt();
-    final progressLabel =
-        progress >= 1.0 ? 'Done' : showIndeterminate ? 'Live' : '$progressPercent%';
+    final progressLabel = progress >= 1.0
+        ? 'Done'
+        : showIndeterminate
+            ? 'Live'
+            : '$progressPercent%';
+    final directionLabel = isDownload ? 'Receiving' : 'Sending';
 
     return AppCard(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: barColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  directionLabel,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: barColor,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  'Encrypted',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: tertiaryText,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                width: 36,
-                height: 36,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: subtleSurface,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(icon, color: barColor, size: 18),
               ),
@@ -76,9 +118,9 @@ class TransferProgressItem extends StatelessWidget {
                     Text(
                       fileName,
                       style: theme.textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            height: 1.2,
-                          ),
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -97,7 +139,8 @@ class TransferProgressItem extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: barColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(999),
@@ -123,7 +166,7 @@ class TransferProgressItem extends StatelessWidget {
             ),
           ),
           if (hasDetail || hasAction || hasSecondaryAction) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             if (hasDetail)
               Text(
                 detail,
@@ -157,15 +200,6 @@ class TransferProgressItem extends StatelessWidget {
               ),
             ],
           ],
-          const SizedBox(height: 8),
-          Text(
-            'Encrypted transfer',
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: tertiaryText,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.2,
-            ),
-          ),
         ],
       ),
     );
@@ -183,8 +217,7 @@ class TransferProgressItem extends StatelessWidget {
           foregroundColor: isPrimary ? Colors.white : null,
           backgroundColor: isPrimary ? accent : null,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          minimumSize: Size.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          minimumSize: const Size(0, 44),
           shape: RoundedRectangleBorder(
             side: isPrimary || accent == null
                 ? BorderSide.none
@@ -195,4 +228,3 @@ class TransferProgressItem extends StatelessWidget {
         child: Text(label ?? ''),
       );
 }
-

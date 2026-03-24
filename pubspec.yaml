@@ -1,7 +1,7 @@
 name: unishare_app
 description: A hybrid P2P file sharing app.
 publish_to: 'none'
-version: 1.0.35+35
+version: 1.0.36+36
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
@@ -16,23 +16,23 @@ dependencies:
   path_provider: ^2.1.5
 
   # Remote Path
-  firebase_core: ^4.5.0
-  firebase_database: ^12.1.4
-  cloud_firestore: ^6.1.3
-  cloud_functions: ^6.0.7
-  flutter_webrtc: ^1.4.0
-  firebase_auth: ^6.2.0
+  firebase_core: ^4.6.0
+  firebase_database: ^12.2.0
+  cloud_firestore: ^6.2.0
+  cloud_functions: ^6.1.0
+  flutter_webrtc: ^1.4.1
+  firebase_auth: ^6.3.0
   google_fonts: ^8.0.2
   file_picker: ^10.3.10
   get: ^4.7.3
   device_info_plus: ^12.3.0
   package_info_plus: ^9.0.0
   network_info_plus: ^7.0.0
-  crypto: ^3.0.6
-  cryptography: ^2.7.0
+  crypto: ^3.0.7
+  cryptography: ^2.9.0
   uuid: ^4.5.3
   web: ^1.1.1
-  firebase_messaging: ^16.1.2
+  firebase_messaging: ^16.1.3
   flutter_local_notifications: ^21.0.0
   share_handler: ^0.0.25
   mobile_scanner: ^7.2.0
@@ -40,21 +40,21 @@ dependencies:
   permission_handler: ^12.0.1
   intl: ^0.20.2
   path: ^1.9.1
-  drift: ^2.32.0
-  firebase_app_check: ^0.4.1+4
+  drift: ^2.32.1
+  firebase_app_check: ^0.4.2
   local_notifier: ^0.1.6
   shared_preferences: ^2.5.4
   get_storage: ^2.1.1
   shorebird_code_push: ^2.0.5
-  share_plus: ^11.1.0
+  share_plus: ^12.0.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
   mockito: ^5.6.3
-  drift_dev: ^2.32.0
-  build_runner: ^2.13.0
+  drift_dev: ^2.32.1
+  build_runner: ^2.13.1
 
 flutter:
   uses-material-design: true

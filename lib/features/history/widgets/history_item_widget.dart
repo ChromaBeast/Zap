@@ -46,20 +46,21 @@ class HistoryItemWidget extends StatelessWidget {
         onTap: hasFile ? () => controller.openEntry(item) : null,
         child: Container(
           margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+          padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
           decoration: BoxDecoration(
             color: cardColor,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(color: borderColor),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 18,
+                offset: const Offset(0, 12),
               ),
             ],
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               HistoryDirectionIcon(item: item, iconBg: iconBg),
               const SizedBox(width: 12),
@@ -74,7 +75,15 @@ class HistoryItemWidget extends StatelessWidget {
                 statusColor: statusColor,
                 statusText: statusText,
               ),
+              const SizedBox(width: 2),
               PopupMenuButton<_HistoryItemAction>(
+                icon: Icon(
+                  Icons.more_horiz_rounded,
+                  color: subtitleColor,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
                 onSelected: (action) => _handleAction(controller, action),
                 itemBuilder: (context) => [
                   if (hasFile)

@@ -14,7 +14,8 @@ import 'dart:io'
         HttpStatus,
         InternetAddress,
         RawDatagramSocket,
-        RawSocketEvent;
+        RawSocketEvent,
+        SocketException;
 
 import 'package:drift/drift.dart' as d;
 import 'package:flutter/scheduler.dart';
