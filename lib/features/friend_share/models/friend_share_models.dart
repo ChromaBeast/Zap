@@ -4,6 +4,7 @@ class _BatchFileDescriptor {
   final ShareableFile file;
   final String transferId;
   String? checksumSha256;
+  Future<String?>? checksumFuture;
 
   _BatchFileDescriptor({
     required this.file,

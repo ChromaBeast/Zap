@@ -7,7 +7,9 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
       String? displayName,
       String? transferSessionId,
       bool forceRelay = false,
-      bool allowPrivateHostCandidates = true}) async {
+      bool allowPrivateHostCandidates = true,
+      WebRTCConnectionProfile connectionProfile =
+          WebRTCConnectionProfile.balanced}) async {
     if (transferSessionId == null || transferSessionId.isEmpty) {
       throw Exception('Transfer session is required for signaling');
     }
@@ -45,8 +47,13 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
           '$activeSessionId is still active. Concurrent transfer sessions '
           'must use isolated peer connections.');
     }
-    final turnUrls = _extractTurnUrls(configOverride: _config);
+    final config = _buildRtcConfiguration(
+      connectionProfile: connectionProfile,
+      forceRelay: forceRelay,
+    );
+    final turnUrls = _extractTurnUrls(configOverride: config);
     final turnServerGroup = _describeTurnServerGroup(turnUrls);
+    final turnRegion = _resolveTurnRegion();
     _prepareConnectionAttemptState(
       targetDeviceId: targetDeviceId,
       targetUserId: targetUserId,
@@ -54,6 +61,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
       transferSessionId: transferSessionId,
       allowPrivateHostCandidates: allowPrivateHostCandidates,
       forceRelay: forceRelay,
+      connectionProfile: connectionProfile,
       turnServerGroup: turnServerGroup,
       turnUrls: turnUrls,
     );
@@ -66,12 +74,14 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
           'forceRelay': forceRelay,
           'allowPrivateHostCandidates': allowPrivateHostCandidates,
           'turnServerGroup': turnServerGroup,
+          'turnRegion': turnRegion,
           'turnUrlCount': turnUrls.length,
           'turnUrls': turnUrls,
         });
     await _createConnectionArtifacts(
       transferSessionId: transferSessionId,
       forceRelay: forceRelay,
+      connectionProfile: connectionProfile,
       turnServerGroup: turnServerGroup,
       turnUrls: turnUrls,
     );
@@ -110,7 +120,8 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     }
   }
 
-  List<String> _extractTurnUrls({required Map<String, dynamic> configOverride}) {
+  List<String> _extractTurnUrls(
+      {required Map<String, dynamic> configOverride}) {
     final rawServers = configOverride['iceServers'];
     if (rawServers is! List) return const [];
     final urls = <String>[];
@@ -141,12 +152,14 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     if (turnUrls.isEmpty) return 'none';
 
     final normalizedUrls = turnUrls.map((url) => url.toLowerCase()).toList();
-    final usesPrimaryCoturn = normalizedUrls
-        .any((url) => url.contains('turn.sheershjaiswal.in'));
+    final usesPrimaryCoturn =
+        normalizedUrls.any((url) => url.contains('turn.sheershjaiswal.in'));
     final usesOpenRelay =
         normalizedUrls.any((url) => url.contains('openrelay.metered.ca'));
 
-    if (usesPrimaryCoturn && usesOpenRelay) return 'mixed_primary_and_openrelay';
+    if (usesPrimaryCoturn && usesOpenRelay) {
+      return 'mixed_primary_and_openrelay';
+    }
     if (usesPrimaryCoturn) return 'primary_coturn_only';
     if (usesOpenRelay) return 'openrelay_only';
     return 'custom_turn';

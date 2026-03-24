@@ -46,6 +46,7 @@ class FriendShareController extends GetxController {
   // Social nudge debounce
   static const _nudgeDebounceSeconds = 30;
   final Map<String, DateTime> _lastNudgeTimes = {};
+  final Map<String, Timer> _cleanupTimers = {};
 
   int _transferSequence = 0;
   void Function(String transferId, double progress)? _progressListener;
@@ -75,6 +76,10 @@ class FriendShareController extends GetxController {
   @override
   void onClose() {
     _incomingRequestsSub?.cancel();
+    for (final timer in _cleanupTimers.values) {
+      timer.cancel();
+    }
+    _cleanupTimers.clear();
     if (_progressListener != null) {
       _webRTCManager.removeProgressListener(_progressListener!);
     }

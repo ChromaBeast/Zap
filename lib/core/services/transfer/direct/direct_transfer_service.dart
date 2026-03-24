@@ -26,9 +26,8 @@ class DirectTransferService extends GetxService {
         _deviceService = deviceService ?? Get.find<DeviceService>(),
         _sessionService = sessionService ?? Get.find<TransferSessionService>(),
         _webRTCManager = webRTCManager ?? WebRTCManager.to,
-        _transportOverrideService =
-            transportOverrideService ??
-                Get.find<TransferTransportOverrideService>();
+        _transportOverrideService = transportOverrideService ??
+            Get.find<TransferTransportOverrideService>();
 
   Future<DirectTransferConnection> connectToTarget({
     required DirectTransferTarget target,
@@ -40,103 +39,145 @@ class DirectTransferService extends GetxService {
       throw StateError('Device not ready');
     }
 
-    final sessionResult = await _sessionService.createSessionResult(
+    final sessionStopwatch = Stopwatch()..start();
+    final routePlanStopwatch = Stopwatch()..start();
+    onEvent?.call(
+      'session_create_started',
+      data: {
+        'targetUid': target.recipientUid,
+        'targetDeviceId': target.recipientDeviceId,
+      },
+    );
+    onEvent?.call(
+      'route_plan_started',
+      data: {
+        'targetUid': target.recipientUid,
+        'targetDeviceId': target.recipientDeviceId,
+        'preference': target.preference.name,
+      },
+    );
+    final sessionResultFuture = _sessionService
+        .createSessionResult(
       recipientUid: target.recipientUid,
       recipientDeviceId: target.recipientDeviceId,
       senderDeviceId: myDeviceId,
+    )
+        .then((result) {
+      sessionStopwatch.stop();
+      onEvent?.call(
+        'session_created',
+        data: {
+          'sessionId': result.transferId,
+          'targetUid': target.recipientUid,
+          'targetDeviceId': target.recipientDeviceId,
+          'senderDeviceId': myDeviceId,
+          'elapsedMs': sessionStopwatch.elapsedMilliseconds,
+        },
+      );
+      return result;
+    });
+    final routePlanFuture = resolveRoutePlan(target).then((plan) {
+      routePlanStopwatch.stop();
+      onEvent?.call(
+        'route_plan_resolved',
+        data: {
+          'targetUid': target.recipientUid,
+          'targetDeviceId': target.recipientDeviceId,
+          'sameLocalNetwork': plan.sameLocalNetwork,
+          'allowPrivateHostCandidates': plan.allowPrivateHostCandidates,
+          'effectivePreference': plan.effectivePreference.name,
+          'connectionProfile': plan.connectionProfile.name,
+          'elapsedMs': routePlanStopwatch.elapsedMilliseconds,
+        },
+      );
+      return plan;
+    });
+    final sessionResult = await sessionResultFuture;
+    final routePlan = await routePlanFuture;
+    final sessionId = sessionResult.transferId;
+    final forceRelay = _transportOverrideService.overrideMode ==
+            TransferTransportOverride.forceRelay ||
+        (_transportOverrideService.overrideMode ==
+                TransferTransportOverride.auto &&
+            target.preference == DirectTransferPreference.preferRelay);
+
+    onStatus(
+      forceRelay
+          ? 'Connecting (relay)...'
+          : routePlan.connectionProfile == WebRTCConnectionProfile.lanOptimized
+              ? 'Connecting on local network...'
+              : 'Connecting...',
     );
 
-    final routePlan = await resolveRoutePlan(target);
-    final sessionId = sessionResult.transferId;
+    final slotStopwatch = Stopwatch()..start();
+    await _webRTCManager.waitForConnectionSlot(
+      transferSessionId: sessionId,
+      timeoutSeconds: 90,
+    );
+    slotStopwatch.stop();
     onEvent?.call(
-      'session_created',
+      'webrtc_slot_acquired',
+      data: {
+        'sessionId': sessionId,
+        'elapsedMs': slotStopwatch.elapsedMilliseconds,
+      },
+    );
+    await _webRTCManager.startConnection(
+      target.recipientDeviceId,
+      targetUserId: target.recipientUid,
+      transferSessionId: sessionId,
+      forceRelay: forceRelay,
+      allowPrivateHostCandidates: routePlan.allowPrivateHostCandidates,
+      connectionProfile: routePlan.connectionProfile,
+    );
+    onEvent?.call(
+      'webrtc_wait_started',
       data: {
         'sessionId': sessionId,
         'targetUid': target.recipientUid,
         'targetDeviceId': target.recipientDeviceId,
-        'senderDeviceId': myDeviceId,
-        'sameLocalNetwork': routePlan.sameLocalNetwork,
-        'allowPrivateHostCandidates': routePlan.allowPrivateHostCandidates,
-        'effectivePreference': routePlan.effectivePreference.name,
+        'forceRelay': forceRelay,
+        'connectionProfile': routePlan.connectionProfile.name,
       },
     );
 
-    final attempts =
-        WebRTCConnectionStrategy.attemptsFor(routePlan.effectivePreference);
-    for (var i = 0; i < attempts.length; i += 1) {
-      final attempt = attempts[i];
-      if (i == 0) {
-        onStatus(attempt.waitingStatus);
-      } else {
-        final previousAttempt = attempts[i - 1];
-        onEvent?.call(
-          'webrtc_wait_timeout',
-          data: {
-            'sessionId': sessionId,
-            'forceRelay': previousAttempt.forceRelay,
-          },
-        );
-        onStatus(
-          previousAttempt.retryStatus,
-          detail: previousAttempt.retryDetail,
-        );
-      }
-
-      await _webRTCManager.waitForConnectionSlot(
+    final connectStopwatch = Stopwatch()..start();
+    try {
+      await _webRTCManager.waitUntilConnected(
+        timeoutSeconds: 45,
         transferSessionId: sessionId,
-        timeoutSeconds: 90,
       );
-      await _webRTCManager.startConnection(
-        target.recipientDeviceId,
-        targetUserId: target.recipientUid,
-        transferSessionId: sessionId,
-        forceRelay: attempt.forceRelay,
-        allowPrivateHostCandidates: routePlan.allowPrivateHostCandidates,
-      );
+      connectStopwatch.stop();
       onEvent?.call(
-        'webrtc_wait_started',
+        'webrtc_connected',
         data: {
           'sessionId': sessionId,
-          'targetUid': target.recipientUid,
-          'targetDeviceId': target.recipientDeviceId,
-          'forceRelay': attempt.forceRelay,
+          'forceRelay': forceRelay,
+          'connectionProfile': routePlan.connectionProfile.name,
+          'elapsedMs': connectStopwatch.elapsedMilliseconds,
         },
       );
-
-      try {
-        await _webRTCManager.waitUntilConnected(
-          timeoutSeconds: 45,
-          transferSessionId: sessionId,
-        );
-        onEvent?.call(
-          'webrtc_connected',
-          data: {
-            'sessionId': sessionId,
-            'forceRelay': attempt.forceRelay,
-          },
-        );
-        return DirectTransferConnection(
-          sessionId: sessionId,
-          sameLocalNetwork: routePlan.sameLocalNetwork,
-          allowPrivateHostCandidates: routePlan.allowPrivateHostCandidates,
-          effectivePreference: routePlan.effectivePreference,
-          sessionResult: sessionResult,
-        );
-      } on TimeoutException {
-        if (i == attempts.length - 1) {
-          onEvent?.call(
-            'webrtc_wait_timeout',
-            data: {
-              'sessionId': sessionId,
-              'forceRelay': attempt.forceRelay,
-            },
-          );
-          throw TimeoutException('Connection timed out. Please retry.');
-        }
-      }
+      return DirectTransferConnection(
+        sessionId: sessionId,
+        sameLocalNetwork: routePlan.sameLocalNetwork,
+        allowPrivateHostCandidates: routePlan.allowPrivateHostCandidates,
+        effectivePreference: routePlan.effectivePreference,
+        connectionProfile: routePlan.connectionProfile,
+        sessionResult: sessionResult,
+      );
+    } on TimeoutException {
+      connectStopwatch.stop();
+      onEvent?.call(
+        'webrtc_wait_timeout',
+        data: {
+          'sessionId': sessionId,
+          'forceRelay': forceRelay,
+          'connectionProfile': routePlan.connectionProfile.name,
+          'elapsedMs': connectStopwatch.elapsedMilliseconds,
+        },
+      );
+      throw TimeoutException('Connection timed out. Please retry.');
     }
-
-    throw TimeoutException('Connection timed out. Please retry.');
   }
 
   Future<DirectTransferRoutePlan> resolveRoutePlan(
@@ -178,12 +219,16 @@ class DirectTransferService extends GetxService {
           sameLocalNetwork: sameLocalNetwork,
           allowPrivateHostCandidates: sameLocalNetwork,
           effectivePreference: WebRTCTransportPreference.preferDirect,
+          connectionProfile: sameLocalNetwork
+              ? WebRTCConnectionProfile.lanOptimized
+              : WebRTCConnectionProfile.balanced,
         );
       case TransferTransportOverride.forceRelay:
         return const DirectTransferRoutePlan(
           sameLocalNetwork: false,
           allowPrivateHostCandidates: false,
           effectivePreference: WebRTCTransportPreference.preferRelay,
+          connectionProfile: WebRTCConnectionProfile.relayOptimized,
         );
       case TransferTransportOverride.auto:
         break;
@@ -195,12 +240,16 @@ class DirectTransferService extends GetxService {
           sameLocalNetwork: sameLocalNetwork,
           allowPrivateHostCandidates: sameLocalNetwork,
           effectivePreference: WebRTCTransportPreference.preferDirect,
+          connectionProfile: sameLocalNetwork
+              ? WebRTCConnectionProfile.lanOptimized
+              : WebRTCConnectionProfile.balanced,
         );
       case DirectTransferPreference.preferRelay:
         return DirectTransferRoutePlan(
           sameLocalNetwork: sameLocalNetwork,
           allowPrivateHostCandidates: false,
           effectivePreference: WebRTCTransportPreference.preferRelay,
+          connectionProfile: WebRTCConnectionProfile.relayOptimized,
         );
       case DirectTransferPreference.auto:
         return DirectTransferRoutePlan(
@@ -209,6 +258,9 @@ class DirectTransferService extends GetxService {
           effectivePreference: sameLocalNetwork
               ? WebRTCTransportPreference.preferDirect
               : WebRTCTransportPreference.preferRelay,
+          connectionProfile: sameLocalNetwork
+              ? WebRTCConnectionProfile.lanOptimized
+              : WebRTCConnectionProfile.relayOptimized,
         );
     }
   }

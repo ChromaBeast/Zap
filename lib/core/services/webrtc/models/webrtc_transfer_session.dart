@@ -14,6 +14,7 @@ class WebRTCTransferSession {
   RTCDataChannel? dataChannel;
   bool isInitiator = false;
   bool allowPrivateHostCandidates = true;
+  WebRTCConnectionProfile connectionProfile = WebRTCConnectionProfile.balanced;
   String? lastReceivedOfferSdp;
   String? lastSelectedIcePairLogKey;
 

@@ -21,9 +21,16 @@ extension WebRTCSignalingHandler on WebRTCManager {
       preserveTransferSlot: true,
       preserveSignalingContext: true,
     );
-    final peerConnection = await createPeerConnection(_config);
+    final config = _buildRtcConfiguration(
+      connectionProfile: _session.connectionProfile,
+    );
+    final peerConnection = await createPeerConnection(config);
     _peerConnection = peerConnection;
-    _logTransferState('peer_connection_created_for_offer');
+    _logTransferState('peer_connection_created_for_offer', data: {
+      'connectionProfile': _session.connectionProfile.name,
+      'iceTransportPolicy': config['iceTransportPolicy'],
+      'iceCandidatePoolSize': config['iceCandidatePoolSize'],
+    });
     _bindPeerConnectionHandlers();
 
     if (!identical(_peerConnection, peerConnection)) {
@@ -43,9 +50,10 @@ extension WebRTCSignalingHandler on WebRTCManager {
     if (!identical(_peerConnection, peerConnection)) {
       Get.log(
           'WebRTC: Offer handling aborted after remote description because peer changed');
-      _logTransferState('offer_handling_aborted_after_remote_description', data: {
-        'sdpType': offer.type,
-      });
+      _logTransferState('offer_handling_aborted_after_remote_description',
+          data: {
+            'sdpType': offer.type,
+          });
       unawaited(peerConnection.close());
       return;
     }

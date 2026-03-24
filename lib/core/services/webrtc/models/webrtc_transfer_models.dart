@@ -54,6 +54,25 @@ enum WebRTCTransportPreference {
   preferRelay,
 }
 
+enum WebRTCConnectionProfile {
+  balanced,
+  lanOptimized,
+  relayOptimized,
+}
+
+extension WebRTCConnectionProfileX on WebRTCConnectionProfile {
+  String get label {
+    switch (this) {
+      case WebRTCConnectionProfile.balanced:
+        return 'Balanced';
+      case WebRTCConnectionProfile.lanOptimized:
+        return 'LAN Optimized';
+      case WebRTCConnectionProfile.relayOptimized:
+        return 'Relay Optimized';
+    }
+  }
+}
+
 class WebRTCConnectionAttempt {
   final bool forceRelay;
   final String waitingStatus;
@@ -75,12 +94,6 @@ class WebRTCConnectionStrategy {
       case WebRTCTransportPreference.preferRelay:
         return const [
           WebRTCConnectionAttempt(
-            forceRelay: true,
-            waitingStatus: 'Connecting (relay)...',
-            retryStatus: 'Retrying (direct)...',
-            retryDetail: 'Trying direct ICE candidates as fallback.',
-          ),
-          WebRTCConnectionAttempt(
             forceRelay: false,
             waitingStatus: 'Connecting...',
             retryStatus: 'Retrying (relay)...',
@@ -95,14 +108,19 @@ class WebRTCConnectionStrategy {
             retryStatus: 'Retrying (relay)...',
             retryDetail: 'Attempting TURN fallback.',
           ),
-          WebRTCConnectionAttempt(
-            forceRelay: true,
-            waitingStatus: 'Connecting (relay)...',
-            retryStatus: 'Retrying (direct)...',
-            retryDetail: 'Trying direct ICE candidates as fallback.',
-          ),
         ];
     }
+  }
+
+  static List<WebRTCConnectionAttempt> relayOnlyAttempts() {
+    return const [
+      WebRTCConnectionAttempt(
+        forceRelay: true,
+        waitingStatus: 'Connecting (relay)...',
+        retryStatus: 'Retrying (direct)...',
+        retryDetail: 'Trying direct ICE candidates as fallback.',
+      ),
+    ];
   }
 }
 

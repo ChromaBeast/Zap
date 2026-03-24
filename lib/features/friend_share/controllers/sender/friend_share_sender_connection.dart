@@ -4,8 +4,9 @@ extension FriendShareSenderConnection on FriendShareController {
   Future<void> _establishConnectionAndSend(
     String friendUid,
     String acceptedDeviceId,
-    List<_BatchFileDescriptor> files,
-  ) async {
+    List<_BatchFileDescriptor> files, {
+    String? friendName,
+  }) async {
     final connection = await _directTransferService.connectToTarget(
       target: DirectTransferTarget(
         recipientUid: friendUid,
@@ -24,16 +25,20 @@ extension FriendShareSenderConnection on FriendShareController {
     );
     await _streamFilesOverConnection(
       files,
+      friendUid,
       acceptedDeviceId,
       connection.sessionId,
+      friendName: friendName,
     );
   }
 
   Future<void> _streamFilesOverConnection(
     List<_BatchFileDescriptor> files,
+    String friendUid,
     String acceptedDeviceId,
-    String sessionId,
-  ) async {
+    String sessionId, {
+    String? friendName,
+  }) async {
     for (final (_, desc) in files.indexed) {
       _update(desc.transferId, status: 'Sending...');
       if (Get.isRegistered<NotificationService>()) {
@@ -84,6 +89,15 @@ extension FriendShareSenderConnection on FriendShareController {
               .cancelTransferNotification(desc.transferId);
         }
         _scheduleCleanup(desc.transferId);
+        _setRetryActions(
+          [desc.transferId],
+          onRetry: () => sendToFriend(
+            desc.file,
+            friendUid,
+            friendName: friendName,
+            transferId: desc.transferId,
+          ),
+        );
         _releaseTransferAdmissionFor(
           desc.transferId,
           reason: 'friend_send_failed',

@@ -34,9 +34,19 @@ class CompressionUtils {
     return Uint8List.fromList(gzip.encode(data));
   }
 
+  /// Compresses a byte stream using gzip.
+  static Stream<List<int>> compressStream(Stream<List<int>> data) {
+    return gzip.encoder.bind(data);
+  }
+
   /// Decompresses gzip data.
   static Uint8List decompress(List<int> data) {
     return Uint8List.fromList(gzip.decode(data));
+  }
+
+  /// Decompresses a gzip byte stream.
+  static Stream<List<int>> decompressStream(Stream<List<int>> data) {
+    return gzip.decoder.bind(data);
   }
 
   /// Returns compression ratio as percentage saved.

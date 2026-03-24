@@ -26,19 +26,16 @@ mixin _RemoteSharePickerMixin
       Get.back();
     }
 
-    unawaited(() async {
-      for (final file in files) {
-        await _sendDirectFileToTarget(
-          file: file,
-          targetUid: targetUid,
-          targetDeviceId: targetDeviceId,
-          displayName: displayName,
-          telemetryType: telemetryType,
-          preference: preference,
-          sameLocalNetworkHint: sameLocalNetworkHint,
-        );
-      }
-    }());
+    unawaited(_sendDirectFilesToTargetBatch(
+      this,
+      files: files,
+      targetUid: targetUid,
+      targetDeviceId: targetDeviceId,
+      displayName: displayName,
+      telemetryType: telemetryType,
+      preference: preference,
+      sameLocalNetworkHint: sameLocalNetworkHint,
+    ));
 
     AppToast.success(
       'Transfer started',
@@ -100,7 +97,8 @@ mixin _RemoteSharePickerMixin
       );
       AppToast.success(
         'Folder added',
-        detail: '${folderFiles.length} file(s) added from ${directoryPath.split(Platform.pathSeparator).last}.',
+        detail:
+            '${folderFiles.length} file(s) added from ${directoryPath.split(Platform.pathSeparator).last}.',
       );
     } catch (e) {
       AppToast.error('Failed to pick folder', detail: e.toString());

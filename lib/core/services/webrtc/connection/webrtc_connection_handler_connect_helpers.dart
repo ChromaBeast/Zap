@@ -8,6 +8,7 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
     required String transferSessionId,
     required bool allowPrivateHostCandidates,
     required bool forceRelay,
+    required WebRTCConnectionProfile connectionProfile,
     required String turnServerGroup,
     required List<String> turnUrls,
   }) {
@@ -27,13 +28,17 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
     _remoteDeviceId = targetDeviceId;
     _remoteDisplayName = displayName;
     _allowPrivateHostCandidates = allowPrivateHostCandidates;
+    _session.connectionProfile = connectionProfile;
     final auth = _auth ?? Get.find<AuthService>();
     _remoteUserId = targetUserId ?? auth.currentUser?.uid;
     _isInitiator = true;
+    final turnRegion = _resolveTurnRegion();
     turnDiagnostics.value = [
       'session=$transferSessionId',
+      'profile=${connectionProfile.label}',
       'policy=${forceRelay ? 'relay' : 'all'}',
       'turnGroup=$turnServerGroup',
+      'turnRegion=$turnRegion',
       'turnUrlCount=${turnUrls.length}',
       if (turnUrls.isNotEmpty) 'servers=${turnUrls.join(',')}',
     ].join(' | ');
@@ -42,20 +47,26 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
   Future<void> _createConnectionArtifacts({
     required String transferSessionId,
     required bool forceRelay,
+    required WebRTCConnectionProfile connectionProfile,
     required String turnServerGroup,
     required List<String> turnUrls,
   }) async {
-    final config = Map<String, dynamic>.from(_config);
+    final config = _buildRtcConfiguration(
+      connectionProfile: connectionProfile,
+      forceRelay: forceRelay,
+    );
     if (forceRelay) {
-      config['iceTransportPolicy'] = 'relay';
       Get.log('WebRTC: Forcing TURN relay for connection attempt');
     }
     _peerConnection = await createPeerConnection(config);
     _logTransferState('peer_connection_created',
         transferId: transferSessionId,
         data: {
+          'connectionProfile': connectionProfile.name,
           'iceTransportPolicy': config['iceTransportPolicy'],
+          'iceCandidatePoolSize': config['iceCandidatePoolSize'],
           'turnServerGroup': turnServerGroup,
+          'turnRegion': _resolveTurnRegion(),
           'turnUrls': turnUrls,
         });
     _bindPeerConnectionHandlers();
@@ -69,6 +80,7 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
         data: {
           'label': _dataChannel?.label,
           'forceRelay': forceRelay,
+          'connectionProfile': connectionProfile.name,
         });
     _setupDataChannel(
       _dataChannel!,

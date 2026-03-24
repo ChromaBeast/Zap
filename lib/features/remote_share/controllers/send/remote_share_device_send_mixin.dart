@@ -12,17 +12,16 @@ mixin _RemoteShareDeviceSendMixin
       final result = await FilePicker.platform
           .pickFiles(withReadStream: kIsWeb, allowMultiple: true);
       if (result == null) return;
-      for (final picked in result.files) {
-        await _sendDirectFileToTarget(
-          file: ShareableFile.fromPlatformFile(picked),
-          targetUid: myUid,
-          targetDeviceId: device.id,
-          displayName: device.name,
-          telemetryType: 'remote_device_send',
-          preference: DirectTransferPreference.auto,
-          sameLocalNetworkHint: _deviceService.isLikelySameLocalNetwork(device),
-        );
-      }
+      await _sendDirectFilesToTargetBatch(
+        this,
+        files: result.files.map(ShareableFile.fromPlatformFile).toList(),
+        targetUid: myUid,
+        targetDeviceId: device.id,
+        displayName: device.name,
+        telemetryType: 'remote_device_send',
+        preference: DirectTransferPreference.auto,
+        sameLocalNetworkHint: _deviceService.isLikelySameLocalNetwork(device),
+      );
     } catch (e) {
       AppToast.error('Remote transfer failed', detail: e.toString());
     }

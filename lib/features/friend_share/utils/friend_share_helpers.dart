@@ -22,12 +22,26 @@ extension FriendShareHelpers on FriendShareController {
   }
 
   void _scheduleCleanup(String id) {
-    Future.delayed(const Duration(seconds: 30), () async {
+    _cleanupTimers[id]?.cancel();
+    _cleanupTimers[id] = Timer(const Duration(seconds: 30), () async {
+      _cleanupTimers.remove(id);
       _transfers.remove(id);
       if (Get.isRegistered<NotificationService>()) {
         await Get.find<NotificationService>().cancelTransferNotification(id);
       }
     });
+  }
+
+  void _cancelScheduledCleanup(String id) {
+    _cleanupTimers.remove(id)?.cancel();
+  }
+
+  void _dismissTransfer(String id) {
+    _cancelScheduledCleanup(id);
+    _transfers.remove(id);
+    if (Get.isRegistered<NotificationService>()) {
+      unawaited(Get.find<NotificationService>().cancelTransferNotification(id));
+    }
   }
 
   void _setActions(String id,
@@ -57,6 +71,30 @@ extension FriendShareHelpers on FriendShareController {
     );
   }
 
+  void _setRetryActions(
+    Iterable<String> transferIds, {
+    required Future<void> Function() onRetry,
+    String label = 'Retry',
+  }) {
+    final ids = transferIds.toList(growable: false);
+    for (final id in ids) {
+      _cancelScheduledCleanup(id);
+      _setActions(
+        id,
+        primaryLabel: label,
+        primaryAction: () {
+          for (final retryId in ids) {
+            _cancelScheduledCleanup(retryId);
+            _setActions(retryId);
+          }
+          unawaited(onRetry());
+        },
+        secondaryLabel: 'Dismiss',
+        secondaryAction: () => _dismissTransfer(id),
+      );
+    }
+  }
+
   String _newTransferId([int? index]) {
     final base = DateTime.now().microsecondsSinceEpoch;
     _transferSequence = (_transferSequence + 1) % 1000000;
@@ -64,12 +102,18 @@ extension FriendShareHelpers on FriendShareController {
     return 'fs_${base}_$_transferSequence$suffix';
   }
 
+  void _primeChecksum(_BatchFileDescriptor descriptor) {
+    descriptor.checksumFuture ??=
+        TransferChecksum.sha256ForShareableFile(descriptor.file);
+  }
+
   Future<String?> _ensureChecksum(_BatchFileDescriptor descriptor) async {
     final existing = descriptor.checksumSha256;
     if (existing != null && existing.isNotEmpty) {
       return existing;
     }
-    final checksum = await TransferChecksum.sha256ForShareableFile(descriptor.file);
+    final checksum = await (descriptor.checksumFuture ??=
+        TransferChecksum.sha256ForShareableFile(descriptor.file));
     descriptor.checksumSha256 = checksum;
     return checksum;
   }

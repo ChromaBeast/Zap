@@ -1,8 +1,14 @@
+import 'dart:io' show File;
+
+import 'package:file_picker/file_picker.dart';
 import 'package:get/get.dart';
+import 'package:path/path.dart' as p;
+import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/services/history/history_file_actions_service.dart';
 import 'package:unishare_app/core/services/history/history_service.dart';
 import 'package:unishare_app/core/database/database.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
+import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
 
 class HistoryController extends GetxController {
   final HistoryService _historyService = Get.find<HistoryService>();
@@ -68,12 +74,31 @@ class HistoryController extends GetxController {
     }
   }
 
-  Future<void> shareEntry(TransferHistoryTableData item) async {
+  Future<void> resendEntry(TransferHistoryTableData item) async {
     if (!await _hasFile(item)) {
       AppToast.info('File is no longer available');
       return;
     }
-    await _fileActions.sharePath(item.filePath!);
+
+    try {
+      final path = item.filePath!;
+      final file = File(path);
+      final remoteShare = Get.isRegistered<RemoteShareController>()
+          ? Get.find<RemoteShareController>()
+          : Get.put(RemoteShareController(), permanent: true);
+      remoteShare.replaceSelectedPlatformFiles([
+        PlatformFile(
+          name: p.basename(path),
+          size: await file.length(),
+          path: path,
+        ),
+      ]);
+      if (Get.currentRoute != AppRoutes.fileSelection) {
+        Get.toNamed(AppRoutes.fileSelection);
+      }
+    } catch (e) {
+      AppToast.error('Could not prepare resend', detail: e.toString());
+    }
   }
 
   Future<void> removeEntry(
