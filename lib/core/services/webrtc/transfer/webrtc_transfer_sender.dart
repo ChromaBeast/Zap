@@ -1,6 +1,44 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCTransferSender on WebRTCManager {
+  Future<void> _waitForBufferedAmountBelow(
+    RTCDataChannel channel, {
+    required int highWaterMark,
+    required int lowWaterMark,
+  }) async {
+    if ((channel.bufferedAmount ?? 0) <= highWaterMark) return;
+
+    final previousThreshold = channel.bufferedAmountLowThreshold;
+    final previousOnBufferedAmountLow = channel.onBufferedAmountLow;
+    final completer = Completer<void>();
+
+    void completeIfReady([int? _]) {
+      if (!completer.isCompleted &&
+          (channel.bufferedAmount ?? 0) <= lowWaterMark) {
+        completer.complete();
+      }
+    }
+
+    channel.bufferedAmountLowThreshold = lowWaterMark;
+    channel.onBufferedAmountLow = (amount) {
+      previousOnBufferedAmountLow?.call(amount);
+      completeIfReady(amount);
+    };
+
+    try {
+      while ((channel.bufferedAmount ?? 0) > highWaterMark) {
+        await Future.any([
+          completer.future,
+          Future<void>.delayed(const Duration(milliseconds: 10)),
+        ]);
+        completeIfReady();
+      }
+    } finally {
+      channel.bufferedAmountLowThreshold = previousThreshold;
+      channel.onBufferedAmountLow = previousOnBufferedAmountLow;
+    }
+  }
+
   Future<void> sendData({
     required String name,
     required int size,
@@ -24,10 +62,14 @@ extension WebRTCTransferSender on WebRTCManager {
       throw Exception('Data channel not open. Wait for connection.');
     }
 
-    final shouldCompress = CompressionUtils.shouldCompress(name) && size > 1024;
+    final compressible = CompressionUtils.shouldCompress(name) && size > 1024;
+    // Compression stays off until the protocol tracks transmitted byte counts
+    // end-to-end; the current metadata/progress flow assumes original size.
+    const shouldCompress = false;
     _logTransferState('send_started', transferId: transferId, data: {
       'fileName': name,
       'fileSize': size,
+      'compressible': compressible,
       'compressed': shouldCompress,
     });
 
@@ -76,16 +118,18 @@ extension WebRTCTransferSender on WebRTCManager {
       'fileSize': size,
     });
 
+    final channel = _dataChannel!;
     int sent = offset;
     int lastLoggedSent = offset;
-    const chunkSize = 16384;
+    var firstChunkLogged = false;
+    const chunkSize = 64 * 1024;
+    const highWaterMark = 512 * 1024;
+    const lowWaterMark = 256 * 1024;
 
     final stream = createStream(offset);
 
     await for (final chunk in stream) {
-      final processedChunk = (shouldCompress && offset == 0)
-          ? CompressionUtils.compress(chunk)
-          : Uint8List.fromList(chunk);
+      final processedChunk = Uint8List.fromList(chunk);
 
       int chunkOffset = 0;
       while (chunkOffset < processedChunk.length) {
@@ -94,14 +138,27 @@ extension WebRTCTransferSender on WebRTCManager {
             : processedChunk.length;
         final subChunk = processedChunk.sublist(chunkOffset, end);
 
-        while (_dataChannel!.bufferedAmount! > chunkSize * 4) {
-          await Future.delayed(const Duration(milliseconds: 50));
-        }
+        await _waitForBufferedAmountBelow(
+          channel,
+          highWaterMark: highWaterMark,
+          lowWaterMark: lowWaterMark,
+        );
 
-        _dataChannel!.send(
-            RTCDataChannelMessage.fromBinary(Uint8List.fromList(subChunk)));
+        await channel.send(
+          RTCDataChannelMessage.fromBinary(Uint8List.fromList(subChunk)),
+        );
         chunkOffset = end;
         sent += subChunk.length;
+        if (!firstChunkLogged) {
+          firstChunkLogged = true;
+          _logTransferState('send_first_binary_chunk',
+              transferId: transferId,
+              data: {
+                'chunkBytes': subChunk.length,
+                'sentBytes': sent,
+                'fileSize': size,
+              });
+        }
 
         if (sent == size ||
             sent - lastLoggedSent >= 512 * 1024 ||
@@ -127,11 +184,15 @@ extension WebRTCTransferSender on WebRTCManager {
       }
     }
 
-    while ((_dataChannel?.bufferedAmount ?? 0) > 0) {
-      await Future.delayed(const Duration(milliseconds: 20));
+    while ((channel.bufferedAmount ?? 0) > 0) {
+      await _waitForBufferedAmountBelow(
+        channel,
+        highWaterMark: lowWaterMark,
+        lowWaterMark: 0,
+      );
     }
 
-    _dataChannel!.send(RTCDataChannelMessage(jsonEncode({'type': 'end'})));
+    await channel.send(RTCDataChannelMessage(jsonEncode({'type': 'end'})));
     _logTransferState('send_end_sent', transferId: transferId, data: {
       'sentBytes': sent,
       'fileSize': size,

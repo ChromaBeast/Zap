@@ -8,6 +8,7 @@ extension FriendShareSenderSingle on FriendShareController {
     if (!preflightOk) return;
 
     final effectiveId = transferId ?? _newTransferId();
+    _cancelScheduledCleanup(effectiveId);
     final slotAcquired = _tryAcquireTransferAdmission(
       context: 'friend_send:$effectiveId',
       kind: WebRTCTransferAdmissionKind.send,
@@ -34,19 +35,34 @@ extension FriendShareSenderSingle on FriendShareController {
     }
 
     try {
+      final descriptor =
+          _BatchFileDescriptor(file: file, transferId: effectiveId);
       _update(effectiveId, status: 'Preparing transfer...');
-      await _progressService.createProgressNode(
+      final progressFuture = _progressService.createProgressNode(
         transferId: effectiveId,
         recipientUid: friendUid,
         fileName: file.name,
         fileSize: file.size,
       );
-      _update(effectiveId, status: 'Calculating integrity...');
-      final checksum = await TransferChecksum.sha256ForShareableFile(file);
+      _primeChecksum(descriptor);
+      await progressFuture;
       _telemetry.event(effectiveId, 'progress_node_created');
+      _update(effectiveId, status: 'Calculating integrity...');
+      await _ensureChecksum(descriptor);
 
-      _update(effectiveId, status: 'Notifying friend...');
-      await _nudgeFriend(friendUid, file.name);
+      _update(effectiveId, status: 'Creating request...');
+      unawaited(
+        _nudgeFriend(friendUid, file.name).then((_) {
+          _telemetry.event(effectiveId, 'friend_nudged', data: {
+            'friendUid': friendUid,
+          });
+        }).catchError((Object error, StackTrace stackTrace) {
+          _telemetry.event(effectiveId, 'friend_nudge_failed', data: {
+            'friendUid': friendUid,
+            'error': error.toString(),
+          });
+        }),
+      );
       final requestId = await _requestService.sendRequest(
         recipientUid: friendUid,
         fileName: file.name,
@@ -57,7 +73,7 @@ extension FriendShareSenderSingle on FriendShareController {
             fileSize: file.size,
             senderTransferId: effectiveId,
             relativePath: file.normalizedRelativePath,
-            sha256: checksum,
+            sha256: descriptor.checksumSha256,
           ),
         ],
       );
@@ -82,12 +98,33 @@ extension FriendShareSenderSingle on FriendShareController {
       if (result.decision == _AcceptanceDecision.cancelled) return;
       if (result.decision == _AcceptanceDecision.requestUnavailable) {
         await _handleRequestUnavailable(friendUid, requestId, [effectiveId]);
+        _setRetryActions(
+          [effectiveId],
+          onRetry: () => sendToFriend(
+            file,
+            friendUid,
+            friendName: friendName,
+            transferId: effectiveId,
+          ),
+        );
         return;
       }
       if (result.decision != _AcceptanceDecision.accepted ||
           result.deviceId == null) {
         await _handleRejectionOrTimeout(
             friendUid, requestId, [effectiveId], 'no-accept');
+        _setRetryActions(
+          [effectiveId],
+          onRetry: () => sendToFriend(
+            file,
+            friendUid,
+            friendName: friendName,
+            transferId: effectiveId,
+          ),
+          label: result.decision == _AcceptanceDecision.rejected
+              ? 'Send again'
+              : 'Retry',
+        );
         return;
       }
       _update(effectiveId, detail: '');
@@ -99,6 +136,15 @@ extension FriendShareSenderSingle on FriendShareController {
       if (myDeviceId == null) {
         _update(effectiveId,
             status: 'Failed (prepare)', detail: 'Device not ready');
+        _setRetryActions(
+          [effectiveId],
+          onRetry: () => sendToFriend(
+            file,
+            friendUid,
+            friendName: friendName,
+            transferId: effectiveId,
+          ),
+        );
         _telemetry.end(effectiveId, 'no-device-id');
         return;
       }
@@ -106,7 +152,8 @@ extension FriendShareSenderSingle on FriendShareController {
       await _establishConnectionAndSend(
         friendUid,
         result.deviceId!,
-        [_BatchFileDescriptor(file: file, transferId: effectiveId)],
+        [descriptor],
+        friendName: friendName,
       );
     } on TimeoutException {
       _update(effectiveId,
@@ -114,6 +161,15 @@ extension FriendShareSenderSingle on FriendShareController {
           detail: 'Connection timed out. Please retry.');
       await _progressService.markCancelled(effectiveId);
       _scheduleCleanup(effectiveId);
+      _setRetryActions(
+        [effectiveId],
+        onRetry: () => sendToFriend(
+          file,
+          friendUid,
+          friendName: friendName,
+          transferId: effectiveId,
+        ),
+      );
       AppToast.error('Connection timed out',
           detail: 'Check your network and try again.');
       _telemetry.end(effectiveId, 'timeout');
@@ -128,6 +184,15 @@ extension FriendShareSenderSingle on FriendShareController {
           status: 'Failed (request)', detail: e.message ?? e.code);
       await _progressService.markCancelled(effectiveId);
       _scheduleCleanup(effectiveId);
+      _setRetryActions(
+        [effectiveId],
+        onRetry: () => sendToFriend(
+          file,
+          friendUid,
+          friendName: friendName,
+          transferId: effectiveId,
+        ),
+      );
       AppToast.error('Transfer request failed', detail: e.message ?? e.code);
       _telemetry.end(effectiveId, 'failed',
           data: {'code': e.code, 'message': e.message});
@@ -135,6 +200,15 @@ extension FriendShareSenderSingle on FriendShareController {
       _update(effectiveId,
           status: 'Failed (send)', detail: e.toString().split('\n').first);
       await _progressService.markCancelled(effectiveId);
+      _setRetryActions(
+        [effectiveId],
+        onRetry: () => sendToFriend(
+          file,
+          friendUid,
+          friendName: friendName,
+          transferId: effectiveId,
+        ),
+      );
       _telemetry.end(effectiveId, 'failed', data: {'error': e.toString()});
     } finally {
       _releaseTransferAdmissionFor(

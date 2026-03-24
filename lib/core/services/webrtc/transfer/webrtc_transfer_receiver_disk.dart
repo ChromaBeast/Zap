@@ -1,6 +1,19 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCTransferReceiverDisk on WebRTCManager {
+  Future<void> _moveOrCopyTempFile(File tempFile, File finalFile) async {
+    if (tempFile.path == finalFile.path) return;
+
+    try {
+      await tempFile.rename(finalFile.path);
+    } on FileSystemException {
+      await tempFile.copy(finalFile.path);
+      if (await tempFile.exists()) {
+        await tempFile.delete();
+      }
+    }
+  }
+
   Future<void> _finalizeFile({String? transferSessionId}) async {
     if (transferSessionId != null) {
       _resolveSessionForTransfer(transferSessionId, activate: true);
@@ -62,15 +75,14 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
           }
 
           if (_isCompressed) {
-            final compressedBytes = await tempFile.readAsBytes();
-            final decompressedBytes =
-                CompressionUtils.decompress(compressedBytes);
-            await finalFile.writeAsBytes(decompressedBytes, flush: true);
+            final sink = finalFile.openWrite();
+            await CompressionUtils.decompressStream(tempFile.openRead())
+                .pipe(sink);
+            if (await tempFile.exists()) {
+              await tempFile.delete();
+            }
           } else {
-            await tempFile.copy(finalFile.path);
-          }
-          if (await tempFile.exists()) {
-            await tempFile.delete();
+            await _moveOrCopyTempFile(tempFile, finalFile);
           }
 
           final verified = await _verifyIncomingChecksum(

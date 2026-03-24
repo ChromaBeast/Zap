@@ -30,6 +30,7 @@ import 'package:unishare_app/core/utils/transfer_checksum.dart';
 part 'core/friend_share_controller_impl.dart';
 part 'sender/friend_share_sender_single.dart';
 part 'sender/friend_share_sender_batch.dart';
+part 'sender/friend_share_sender_batch_support.dart';
 part 'sender/friend_share_sender_logic.dart';
 part 'sender/friend_share_sender_connection.dart';
 part 'core/friend_share_queue.dart';

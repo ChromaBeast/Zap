@@ -28,6 +28,7 @@ class DirectTransferConnection {
   final bool sameLocalNetwork;
   final bool allowPrivateHostCandidates;
   final WebRTCTransportPreference effectivePreference;
+  final WebRTCConnectionProfile connectionProfile;
   final TransferSessionCreateResult sessionResult;
 
   const DirectTransferConnection({
@@ -35,6 +36,7 @@ class DirectTransferConnection {
     required this.sameLocalNetwork,
     required this.allowPrivateHostCandidates,
     required this.effectivePreference,
+    required this.connectionProfile,
     required this.sessionResult,
   });
 }
@@ -43,11 +45,13 @@ class DirectTransferRoutePlan {
   final bool sameLocalNetwork;
   final bool allowPrivateHostCandidates;
   final WebRTCTransportPreference effectivePreference;
+  final WebRTCConnectionProfile connectionProfile;
 
   const DirectTransferRoutePlan({
     required this.sameLocalNetwork,
     required this.allowPrivateHostCandidates,
     required this.effectivePreference,
+    required this.connectionProfile,
   });
 }
 

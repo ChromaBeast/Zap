@@ -24,26 +24,13 @@ extension FriendShareSenderBatch on FriendShareController {
             ? transferIds
             : null;
     final batchId = DateTime.now().millisecondsSinceEpoch.toString();
-    final descriptors = <_BatchFileDescriptor>[];
-    for (var i = 0; i < files.length; i += 1) {
-      final file = files[i];
-      final transferId = providedIds?[i] ?? _newTransferId(i);
-      if (!_transfers.containsKey(transferId)) {
-        _addTransfer(transferId, file.name, isDownload: false);
-      }
-      _setAction(transferId);
-      _update(transferId, status: 'Preparing...');
-      _telemetry.start(transferId, type: 'friend_send', context: {
-        'batchId': batchId,
-        'index': i + 1,
-        'count': files.length,
-        'friendUid': friendUid,
-        if (friendName != null) 'friendName': friendName,
-        'fileName': file.name,
-        'fileSize': file.size,
-      });
-      descriptors.add(_BatchFileDescriptor(file: file, transferId: transferId));
-    }
+    final descriptors = _initialiseBatchDescriptors(
+      files: files,
+      providedIds: providedIds,
+      batchId: batchId,
+      friendUid: friendUid,
+      friendName: friendName,
+    );
 
     final rateWait = _requestService.rateLimitRemaining(friendUid);
     if (rateWait != null) {
@@ -65,16 +52,36 @@ extension FriendShareSenderBatch on FriendShareController {
           fileName: desc.file.name,
           fileSize: desc.file.size,
         );
-        _update(desc.transferId, status: 'Calculating integrity...');
-        await _ensureChecksum(desc);
+        _primeChecksum(desc);
         _telemetry.event(desc.transferId, 'progress_node_created');
+      }
+      _updateBatchStatus(descriptors, 'Calculating integrity...');
+      for (final desc in descriptors) {
+        await _ensureChecksum(desc);
       }
 
       final totalSize = descriptors.fold<int>(0, (sum, d) => sum + d.file.size);
       final summaryName = '${descriptors.length} files';
 
-      _updateBatchStatus(descriptors, 'Notifying friend...');
-      await _nudgeFriend(friendUid, summaryName);
+      _updateBatchStatus(descriptors, 'Creating request...');
+      unawaited(
+        _nudgeFriend(friendUid, summaryName).then((_) {
+          for (final desc in descriptors) {
+            _telemetry.event(desc.transferId, 'friend_nudged', data: {
+              'friendUid': friendUid,
+              'batchSize': descriptors.length,
+            });
+          }
+        }).catchError((Object error, StackTrace stackTrace) {
+          for (final desc in descriptors) {
+            _telemetry.event(desc.transferId, 'friend_nudge_failed', data: {
+              'friendUid': friendUid,
+              'batchSize': descriptors.length,
+              'error': error.toString(),
+            });
+          }
+        }),
+      );
 
       final requestId = await _requestService.sendRequest(
         recipientUid: friendUid,
@@ -93,18 +100,7 @@ extension FriendShareSenderBatch on FriendShareController {
       _requestService.recordRequestSent(friendUid);
 
       _updateBatchStatus(descriptors, 'Waiting for acceptance...');
-      for (final desc in descriptors) {
-        _setAction(
-          desc.transferId,
-          label: 'Cancel',
-          action: () => _cancelPendingRequest(
-            friendUid,
-            requestId,
-            descriptors.map((d) => d.transferId),
-          ),
-        );
-        _update(desc.transferId, detail: 'Tap Cancel to stop');
-      }
+      _armBatchCancelAction(descriptors, friendUid, requestId);
       AppToast.loading('Waiting for acceptance...');
 
       final result = await _waitForAcceptance(
@@ -120,12 +116,21 @@ extension FriendShareSenderBatch on FriendShareController {
           requestId,
           descriptors.map((d) => d.transferId),
         );
+        _retryBatch(descriptors, friendUid, friendName: friendName);
         return;
       }
       if (result.decision != _AcceptanceDecision.accepted ||
           result.deviceId == null) {
         await _handleRejectionOrTimeout(friendUid, requestId,
             descriptors.map((d) => d.transferId), 'no-accept');
+        _retryBatch(
+          descriptors,
+          friendUid,
+          friendName: friendName,
+          label: result.decision == _AcceptanceDecision.rejected
+              ? 'Send again'
+              : 'Retry batch',
+        );
         return;
       }
       final acceptedDescriptors =
@@ -133,6 +138,7 @@ extension FriendShareSenderBatch on FriendShareController {
       if (acceptedDescriptors.isEmpty) {
         await _handleRejectionOrTimeout(friendUid, requestId,
             descriptors.map((d) => d.transferId), 'empty-selection');
+        _retryBatch(descriptors, friendUid, friendName: friendName);
         return;
       }
       for (final desc in descriptors) {
@@ -151,11 +157,17 @@ extension FriendShareSenderBatch on FriendShareController {
           _scheduleCleanup(desc.transferId);
           _telemetry.end(desc.transferId, 'no-device-id');
         }
+        _retryBatch(
+          acceptedDescriptors,
+          friendUid,
+          friendName: friendName,
+        );
         return;
       }
 
       await _establishConnectionAndSend(
-          friendUid, result.deviceId!, acceptedDescriptors);
+          friendUid, result.deviceId!, acceptedDescriptors,
+          friendName: friendName);
     } on FirebaseFunctionsException catch (e) {
       if (e.code == 'resource-exhausted') {
         for (final desc in descriptors) {
@@ -176,6 +188,7 @@ extension FriendShareSenderBatch on FriendShareController {
         _telemetry.end(desc.transferId, 'failed',
             data: {'code': e.code, 'message': e.message});
       }
+      _retryBatch(descriptors, friendUid, friendName: friendName);
       AppToast.error('Transfer request failed', detail: e.message ?? e.code);
     } catch (e) {
       for (final desc in descriptors) {
@@ -185,18 +198,12 @@ extension FriendShareSenderBatch on FriendShareController {
         _telemetry
             .end(desc.transferId, 'failed', data: {'error': e.toString()});
       }
+      _retryBatch(descriptors, friendUid, friendName: friendName);
     } finally {
       _releaseTransferAdmissionFor(
         lockSeed,
         reason: 'friend_batch_finished',
       );
-    }
-  }
-
-  void _updateBatchStatus(
-      List<_BatchFileDescriptor> descriptors, String status) {
-    for (final desc in descriptors) {
-      _update(desc.transferId, status: status);
     }
   }
 }

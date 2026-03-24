@@ -8,7 +8,7 @@ import 'package:unishare_app/features/history/widgets/history_item_widget_parts.
 enum _HistoryItemAction {
   open,
   reveal,
-  share,
+  resend,
   remove,
   deleteFile,
 }
@@ -89,8 +89,8 @@ class HistoryItemWidget extends StatelessWidget {
                     ),
                   if (hasFile)
                     const PopupMenuItem(
-                      value: _HistoryItemAction.share,
-                      child: Text('Share Again'),
+                      value: _HistoryItemAction.resend,
+                      child: Text('Resend'),
                     ),
                   const PopupMenuItem(
                     value: _HistoryItemAction.remove,
@@ -121,8 +121,8 @@ class HistoryItemWidget extends StatelessWidget {
       case _HistoryItemAction.reveal:
         await controller.revealEntry(item);
         return;
-      case _HistoryItemAction.share:
-        await controller.shareEntry(item);
+      case _HistoryItemAction.resend:
+        await controller.resendEntry(item);
         return;
       case _HistoryItemAction.remove:
         await controller.removeEntry(item);

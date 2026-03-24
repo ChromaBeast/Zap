@@ -4,14 +4,28 @@ extension WebRTCConnectionHandlerUtils on WebRTCManager {
   /// Verifies if PeerConnection is supported on this platform by attempting
   /// to create and close a test connection.
   Future<bool> verifyPeerConnectionSupport() async {
-    try {
-      final testPc = await createPeerConnection(_config);
-      await testPc.close();
-      return true;
-    } catch (e) {
-      Get.log('WebRTC: Platform does not support peer connections: $e');
-      return false;
-    }
+    final cached = _peerConnectionSupportCache;
+    if (cached != null) return cached;
+
+    final existingProbe = _peerConnectionSupportProbe;
+    if (existingProbe != null) return existingProbe;
+
+    final probe = () async {
+      try {
+        final testPc = await createPeerConnection(_buildRtcConfiguration());
+        await testPc.close();
+        _peerConnectionSupportCache = true;
+        return true;
+      } catch (e) {
+        Get.log('WebRTC: Platform does not support peer connections: $e');
+        _peerConnectionSupportCache = false;
+        return false;
+      } finally {
+        _peerConnectionSupportProbe = null;
+      }
+    }();
+    _peerConnectionSupportProbe = probe;
+    return probe;
   }
 
   /// Checks if network permissions are required on this platform.
