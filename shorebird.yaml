@@ -11,4 +11,4 @@ app_id: 0d6edb01-cc36-406b-be2f-746ce26103ea
 # If auto_update: false, you will need to use package:shorebird_code_push to trigger updates.
 # https://pub.dev/packages/shorebird_code_push
 # Uncomment the following line to disable automatic updates.
-# auto_update: false
+auto_update: false

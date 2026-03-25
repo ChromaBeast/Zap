@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/models/active_transfer.dart';
-import 'package:unishare_app/core/services/offline_nearby/offline_nearby_service.dart';
+import 'package:unishare_app/core/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/core/widgets/surfaces/section_header.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
 import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/services/qr/qr_module_manager.dart';
+import 'package:unishare_app/core/services/sharing/qr/qr_module_manager.dart';
 import 'package:unishare_app/core/widgets/surfaces/custom_app_bar.dart';
 
 /// Screen for scanning QR codes to connect to other devices.

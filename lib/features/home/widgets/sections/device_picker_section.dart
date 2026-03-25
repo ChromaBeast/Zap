@@ -5,7 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:unishare_app/core/widgets/feedback/app_loading.dart';
 import 'package:unishare_app/core/widgets/surfaces/section_header.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
-import 'package:unishare_app/core/services/offline_nearby/offline_nearby_service.dart';
+import 'package:unishare_app/core/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/core/database/database.dart';
 import 'package:unishare_app/features/home/widgets/devices/remote_device_item.dart';

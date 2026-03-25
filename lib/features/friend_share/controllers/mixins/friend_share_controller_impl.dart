@@ -1,0 +1,169 @@
+part of '../friend_share_controller.dart';
+
+/// Handles friend-to-friend WebRTC transfers.
+class FriendShareController extends GetxController {
+  final WebRTCManager _webRTCManager;
+  final TransferRequestService _requestService;
+  final TransferProgressService _progressService;
+  final DeviceService _deviceService;
+  final AuthService _authService;
+  final FriendsService _friendsService;
+  final TransferTelemetryService _telemetry;
+  final DirectTransferService _directTransferService;
+
+  FriendShareController({
+    WebRTCManager? webRTCManager,
+    TransferRequestService? requestService,
+    TransferProgressService? progressService,
+    DeviceService? deviceService,
+    AuthService? authService,
+    FriendsService? friendsService,
+    TransferTelemetryService? telemetry,
+    DirectTransferService? directTransferService,
+  })  : _webRTCManager = webRTCManager ?? WebRTCManager.to,
+        _requestService = requestService ?? Get.find<TransferRequestService>(),
+        _progressService =
+            progressService ?? Get.find<TransferProgressService>(),
+        _deviceService = deviceService ?? Get.find<DeviceService>(),
+        _authService = authService ?? Get.find<AuthService>(),
+        _friendsService = friendsService ?? Get.find<FriendsService>(),
+        _telemetry = telemetry ?? Get.find<TransferTelemetryService>(),
+        _directTransferService =
+            directTransferService ?? Get.find<DirectTransferService>();
+
+  // transferId -> transfer row. Sender and receiver maintain their own rows.
+  final _transfers = <String, ActiveTransfer>{}.obs;
+  List<ActiveTransfer> get transfers => _transfers.values.toList();
+
+  // Incoming request dialogs.
+  final Set<String> _handledRequestIds = {};
+  final Set<String> _requestActionsInFlight = {};
+  StreamSubscription<List<TransferRequest>>? _incomingRequestsSub;
+  final Map<String, DateTime> _autoAcceptSenders = {};
+  static const int _autoAcceptWindowSeconds = 120;
+
+  // Social nudge debounce
+  static const _nudgeDebounceSeconds = 30;
+  final Map<String, DateTime> _lastNudgeTimes = {};
+  final Map<String, Timer> _cleanupTimers = {};
+
+  int _transferSequence = 0;
+  void Function(String transferId, double progress)? _progressListener;
+  void Function(String transferId, int receivedBytes, int totalBytes)?
+      _resumeListener;
+  void Function(String transferId, int offset, int totalBytes)?
+      _senderResumeListener;
+  void Function(String transferId, String path)? _fileReceivedListener;
+
+  static const int _maxFileSizeBytes = 2 * 1024 * 1024 * 1024;
+
+  final List<_QueuedFriendTransfer> _sendQueue = [];
+  bool _isProcessingQueue = false;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _bindWebRTCCallbacks();
+    _watchIncomingRequests();
+    _restoreFriendRecoveryTransfers();
+    // Process requests that arrived before onInit was called.
+    final existing = _requestService.incomingRequests;
+    if (existing.isNotEmpty) {
+      _handleRequests(existing);
+    }
+  }
+
+  @override
+  void onClose() {
+    _incomingRequestsSub?.cancel();
+    for (final timer in _cleanupTimers.values) {
+      timer.cancel();
+    }
+    _cleanupTimers.clear();
+    if (_progressListener != null) {
+      _webRTCManager.removeProgressListener(_progressListener!);
+    }
+    if (_resumeListener != null) {
+      _webRTCManager.removeResumeListener(_resumeListener!);
+    }
+    if (_senderResumeListener != null) {
+      _webRTCManager.removeSenderResumeListener(_senderResumeListener!);
+    }
+    if (_fileReceivedListener != null) {
+      _webRTCManager.removeFileReceivedListener(_fileReceivedListener!);
+    }
+    _progressService.onClose();
+    super.onClose();
+  }
+
+  /// Attempts to open the incoming request dialog if any pending requests exist.
+  /// Returns true if incoming requests were surfaced for the user.
+  bool promptIncomingRequestDialog() {
+    final requests = _requestService.incomingRequests;
+    if (requests.isEmpty) return false;
+    _handleRequests(requests);
+    return requests.any((req) => req.isPending);
+  }
+
+  Future<bool> handleIncomingRequestAction(
+    TransferRequest request, {
+    required bool accept,
+  }) async {
+    _handledRequestIds.add(request.id);
+
+    // Notification actions can race with an already-visible incoming-request
+    // modal. Close it first so follow-up toasts do not render behind the dialog.
+    if (Get.isDialogOpen ?? false) {
+      Get.back();
+      await Future<void>.delayed(const Duration(milliseconds: 16));
+    }
+
+    if (accept) {
+      await _acceptRequest(request);
+    } else {
+      await _requestService.rejectRequest(request.id);
+    }
+
+    return true;
+  }
+
+  bool _tryAcquireTransferAdmission({
+    required String context,
+    required WebRTCTransferAdmissionKind kind,
+    String? transferId,
+  }) {
+    final admission = WebRTCTransferAdmission(
+      context: context,
+      kind: kind,
+      transferId: transferId,
+    );
+    if (_webRTCManager.tryAcquireTransferAdmission(admission)) {
+      return true;
+    }
+    final activeContext = _webRTCManager.activeTransferSlot;
+    AppToast.info(
+      'Another transfer is in progress',
+      detail: activeContext == null
+          ? 'Finish the current transfer, then try again.'
+          : 'Current session: $activeContext',
+    );
+    return false;
+  }
+
+  void _releaseTransferSlotIfIdle({String? reason}) {
+    final hasActiveTransfers = _transfers.values.any((transfer) {
+      return !TransferStringUtils.isTerminalStatus(transfer.status);
+    });
+    if (!hasActiveTransfers) {
+      _webRTCManager.releaseTransferAdmission(reason: reason);
+    }
+  }
+
+  void _releaseTransferAdmissionFor(String transferId, {String? reason}) {
+    _webRTCManager.releaseTransferAdmission(
+      transferId: transferId,
+      reason: reason,
+    );
+    _releaseTransferSlotIfIdle(reason: reason);
+  }
+}

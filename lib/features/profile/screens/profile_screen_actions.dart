@@ -1,8 +1,8 @@
 import 'package:get/get.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
-import 'package:unishare_app/core/services/shorebird/shorebird_service.dart';
-import 'package:unishare_app/core/services/shorebird/shorebird_update_result.dart';
+import 'package:unishare_app/core/services/system/shorebird/shorebird_service.dart';
+import 'package:unishare_app/core/services/system/shorebird/shorebird_update_result.dart';
 import 'package:unishare_app/core/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/features/profile/controllers/profile_controller.dart';

@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/models/shareable_file.dart';
-import 'package:unishare_app/core/services/friends/friends_service.dart';
+import 'package:unishare_app/core/services/sharing/friends/friends_service.dart';
 import 'package:unishare_app/core/utils/platform_file_dedupe.dart';
 import 'package:unishare_app/core/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';

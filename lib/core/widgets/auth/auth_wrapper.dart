@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
-import 'package:unishare_app/core/services/shorebird/shorebird_service.dart';
+import 'package:unishare_app/core/services/system/shorebird/shorebird_service.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/widgets/feedback/app_loading.dart';
 import 'package:unishare_app/features/auth/screens/login_screen.dart';

@@ -3,10 +3,10 @@ import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
-import 'package:unishare_app/core/services/history/history_service.dart';
-import 'package:unishare_app/core/services/friends/friends_service.dart';
+import 'package:unishare_app/core/services/system/history/history_service.dart';
+import 'package:unishare_app/core/services/sharing/friends/friends_service.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
-import 'package:unishare_app/core/services/transfer/telemetry/transfer_log_file_service.dart';
+import 'package:unishare_app/core/services/sharing/transfer/telemetry/transfer_log_file_service.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 
 class ProfileController extends GetxController {

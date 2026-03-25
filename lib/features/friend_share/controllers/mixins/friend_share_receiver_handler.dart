@@ -1,0 +1,107 @@
+part of '../friend_share_controller.dart';
+
+extension FriendShareReceiverHandler on FriendShareController {
+  String _requestTransferId(String requestId) => 'friend_request:$requestId';
+
+  String _requestSummaryName(TransferRequest request) {
+    final files = request.files;
+    if (files.length > 1) return '${files.length} files';
+    if (files.isNotEmpty) return files.first.fileName;
+    return request.fileName ?? 'Incoming file';
+  }
+
+  String _requestDetail(TransferRequest request) {
+    final sender = request.senderName ?? 'Someone';
+    final totalSize = request.totalSize ?? request.fileSize ?? 0;
+    final sizeMb = (totalSize / (1024 * 1024)).toStringAsFixed(1);
+    return '$sender wants to send $sizeMb MB';
+  }
+
+  void _syncPendingRequestCards(List<TransferRequest> requests) {
+    final pendingIds = <String>{};
+    for (final req in requests) {
+      if (!req.isPending ||
+          _handledRequestIds.contains(req.id) ||
+          _requestActionsInFlight.contains(req.id)) {
+        continue;
+      }
+      pendingIds.add(_requestTransferId(req.id));
+      final transferId = _requestTransferId(req.id);
+      _transfers[transferId] = (_transfers[transferId] ??
+              ActiveTransfer(
+                id: transferId,
+                fileName: _requestSummaryName(req),
+                status: 'Waiting for your decision',
+                progress: 0.0,
+                isDownload: true,
+              ))
+          .copyWith(
+        fileName: _requestSummaryName(req),
+        status: 'Waiting for your decision',
+        detail: _requestDetail(req),
+      );
+      _setActions(
+        transferId,
+        primaryLabel: 'Accept',
+        primaryAction: () {
+          unawaited(_promptRequestAcceptance(req));
+        },
+        secondaryLabel: 'Decline',
+        secondaryAction: () {
+          if (!_requestActionsInFlight.add(req.id)) return;
+          _handledRequestIds.add(req.id);
+          _update(transferId,
+              status: 'Declining...', detail: _requestDetail(req));
+          _setActions(transferId);
+          _requestService.rejectRequest(req.id).whenComplete(() {
+            _requestActionsInFlight.remove(req.id);
+            _transfers.remove(transferId);
+          });
+        },
+      );
+    }
+
+    final staleIds = _transfers.keys
+        .where((id) =>
+            id.startsWith('friend_request:') && !pendingIds.contains(id))
+        .toList(growable: false);
+    for (final staleId in staleIds) {
+      _transfers.remove(staleId);
+    }
+  }
+
+  void _watchIncomingRequests() {
+    _incomingRequestsSub?.cancel();
+    // Use listen() so we do not miss the first emission.
+    _incomingRequestsSub = _requestService.incomingRequests.listen(
+      _handleRequests,
+    );
+  }
+
+  /// Called when the app is foregrounded after a notification tap.
+  void recheckPendingRequests() {
+    _handleRequests(_requestService.incomingRequests);
+  }
+
+  void _handleRequests(List<TransferRequest> requests) {
+    _syncPendingRequestCards(requests);
+    for (final req in requests) {
+      final id = req.id;
+      if (!req.isPending) continue;
+      if (_handledRequestIds.contains(id)) continue;
+      if (_requestActionsInFlight.contains(id)) continue;
+
+      final senderUid = req.senderId;
+      if (senderUid != null) {
+        final lastAccepted = _autoAcceptSenders[senderUid];
+        if (lastAccepted != null &&
+            DateTime.now().difference(lastAccepted).inSeconds <=
+                FriendShareController._autoAcceptWindowSeconds) {
+          _handledRequestIds.add(id);
+          _acceptRequest(req);
+          break;
+        }
+      }
+    }
+  }
+}

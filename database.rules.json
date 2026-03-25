@@ -24,6 +24,13 @@
             }
           }
         },
+        "friends": {
+          "$friendUid": {
+            ".read": "auth != null && (auth.uid == $uid || auth.uid == $friendUid)",
+            ".write": "auth != null && auth.uid == $uid",
+            ".validate": "!newData.exists() || newData.val() == true"
+          }
+        },
         "transfer_requests": {
           ".indexOn": ["status"],
           "$requestId": {
