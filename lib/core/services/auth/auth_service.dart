@@ -2,7 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
-import 'package:unishare_app/core/services/notification/notification_service.dart';
+import 'package:unishare_app/core/services/sharing/notification/notification_service.dart';
 
 class AuthService extends GetxService {
   final FirebaseAuth _auth;

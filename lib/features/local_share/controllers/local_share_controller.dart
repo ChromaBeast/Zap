@@ -6,22 +6,22 @@ import 'package:file_picker/file_picker.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:unishare_app/core/models/active_transfer.dart';
 import 'package:unishare_app/core/models/device_model.dart';
-import 'package:unishare_app/core/services/webrtc/webrtc_manager.dart';
-import 'package:unishare_app/core/services/webrtc/models/webrtc_transfer_models.dart';
+import 'package:unishare_app/core/services/networking/webrtc/webrtc_manager.dart';
+import 'package:unishare_app/core/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
-import 'package:unishare_app/core/services/storage/storage_health_service.dart';
-import 'package:unishare_app/core/services/transfer/receive/receive_preferences_service.dart';
-import 'package:unishare_app/core/services/transfer/session/transfer_session_service.dart';
-import 'package:unishare_app/core/services/notification/notification_service.dart';
+import 'package:unishare_app/core/services/system/storage/storage_health_service.dart';
+import 'package:unishare_app/core/services/sharing/transfer/receive/receive_preferences_service.dart';
+import 'package:unishare_app/core/services/sharing/transfer/session/transfer_session_service.dart';
+import 'package:unishare_app/core/services/sharing/notification/notification_service.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/core/widgets/dialogs/transfer_accept_dialog.dart';
 import 'package:unishare_app/core/utils/transfer_string_utils.dart';
 
-part 'core/local_share_state_mixin.dart';
-part 'core/local_share_webrtc_mixin.dart';
-part 'send/local_share_sender_mixin.dart';
-part 'receive/local_share_receiver_mixin.dart';
+part 'mixins/local_share_state_mixin.dart';
+part 'mixins/local_share_webrtc_mixin.dart';
+part 'mixins/local_share_sender_mixin.dart';
+part 'mixins/local_share_receiver_mixin.dart';
 
 /// Handles file transfers between devices on the SAME account (local / LAN).
 class LocalShareController extends GetxController

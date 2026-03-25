@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:unishare_app/core/services/offline_nearby/offline_nearby_service.dart';
+import 'package:unishare_app/core/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/widgets/surfaces/app_card.dart';
 

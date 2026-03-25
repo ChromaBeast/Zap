@@ -1,6 +1,7 @@
 // ignore_for_file: avoid_print
 import 'dart:io';
-import 'package:unishare_app/core/services/compatibility/compatibility_auditor.dart';
+import 'package:unishare_app/core/services/sharing/compatibility/compatibility_auditor.dart';
+import 'package:unishare_app/core/services/sharing/compatibility/models/feature_models.dart';
 
 /// Script to run the compatibility auditor and generate feature matrix reports
 Future<void> main() async {

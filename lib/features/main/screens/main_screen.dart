@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/theme/theme_controller.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
-import 'package:unishare_app/core/services/friends/friends_service.dart';
+import 'package:unishare_app/core/services/sharing/friends/friends_service.dart';
 import 'package:unishare_app/features/main/controllers/main_controller.dart';
 import 'package:unishare_app/features/home/screens/home_screen.dart';
 import 'package:unishare_app/features/friends/screens/friends_screen.dart';

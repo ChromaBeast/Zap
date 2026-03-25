@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/routes/app_routes.dart';
-import 'package:unishare_app/core/services/offline_nearby/offline_nearby_service.dart';
+import 'package:unishare_app/core/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/features/home/widgets/sections/action_option_tile.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';

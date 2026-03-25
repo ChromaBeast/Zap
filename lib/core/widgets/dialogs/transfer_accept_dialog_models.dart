@@ -1,4 +1,4 @@
-import 'package:unishare_app/core/services/transfer/receive/receive_preferences_service.dart';
+import 'package:unishare_app/core/services/sharing/transfer/receive/receive_preferences_service.dart';
 
 class TransferAcceptFileOption {
   const TransferAcceptFileOption({

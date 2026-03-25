@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'package:unishare_app/core/services/transfer/receive/receive_preferences_service.dart';
+import 'package:unishare_app/core/services/sharing/transfer/receive/receive_preferences_service.dart';
 import 'package:unishare_app/core/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:unishare_app/core/widgets/dialogs/transfer_accept_dialog_models.dart';
 import 'package:unishare_app/core/widgets/dialogs/transfer_accept_dialog_sections.dart';

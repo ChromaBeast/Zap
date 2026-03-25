@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/services/offline_nearby/offline_nearby_service.dart';
+import 'package:unishare_app/core/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/features/home/widgets/sections/action_buttons_sheet.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
 

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
-import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/core/utils/asset_directory.dart';
 import 'package:unishare_app/core/widgets/surfaces/app_screen_background.dart';
 import 'package:unishare_app/core/widgets/surfaces/custom_app_bar.dart';
@@ -11,12 +10,14 @@ import 'package:unishare_app/features/profile/screens/profile_screen_actions.dar
 import 'package:unishare_app/features/profile/widgets/dialogs/edit_name_dialog.dart';
 import 'package:unishare_app/features/profile/widgets/sheets/my_devices_sheet.dart';
 import 'package:unishare_app/features/profile/widgets/sheets/data_storage_sheet.dart';
+import 'package:unishare_app/features/profile/widgets/sheets/help_support_sheet.dart';
+import 'package:unishare_app/features/profile/widgets/sheets/notification_settings_sheet.dart';
 import 'package:unishare_app/features/profile/widgets/display/profile_stats_row.dart';
 import 'package:unishare_app/features/profile/widgets/settings/theme_toggle_tile.dart';
 import 'package:unishare_app/features/profile/widgets/display/profile_header.dart';
 import 'package:unishare_app/features/profile/widgets/display/storage_card.dart';
 import 'package:unishare_app/features/profile/widgets/settings/settings_tile.dart';
-import 'package:unishare_app/core/services/shorebird/shorebird_service.dart';
+import 'package:unishare_app/core/services/system/shorebird/shorebird_service.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -76,9 +77,8 @@ class ProfileScreen extends StatelessWidget {
                       color: AppTheme.primaryColor,
                     ),
                     title: 'Notifications',
-                    subtitle: 'Customize alerts',
-                    onTap: () =>
-                        AppToast.info('Notification settings coming soon'),
+                    subtitle: 'Transfer alerts and permissions',
+                    onTap: NotificationSettingsSheet.show,
                   ),
                   SettingsTile(
                     icon: Icons.data_usage,
@@ -103,8 +103,8 @@ class ProfileScreen extends StatelessWidget {
                   SettingsTile(
                     icon: Icons.help_outline,
                     title: 'Help & Support',
-                    subtitle: 'FAQs and contact',
-                    onTap: () => AppToast.info('Help & support coming soon'),
+                    subtitle: 'FAQ, privacy, and contact',
+                    onTap: HelpSupportSheet.show,
                   ),
                   SettingsTile(
                     icon: Icons.send_rounded,

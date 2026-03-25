@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/core/utils/asset_directory.dart';
+import 'package:unishare_app/core/utils/support_actions.dart';
 
 class AuthShell extends StatelessWidget {
   final String title;
@@ -101,7 +101,7 @@ class AuthShell extends StatelessWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
-                            'By continuing, you agree to our ',
+                            'By continuing, you acknowledge our ',
                             style: GoogleFonts.manrope(
                               fontSize: 12.5,
                               color: Theme.of(context)
@@ -111,12 +111,11 @@ class AuthShell extends StatelessWidget {
                             ),
                           ),
                           TextButton(
-                            onPressed: () =>
-                                AppToast.info('Terms of Service coming soon'),
-                            child: const Text('Terms'),
+                            onPressed: SupportActions.openPrivacyPolicy,
+                            child: const Text('Privacy Policy'),
                           ),
                           Text(
-                            ' and ',
+                            '.',
                             style: GoogleFonts.manrope(
                               fontSize: 12.5,
                               color: Theme.of(context)
@@ -124,11 +123,6 @@ class AuthShell extends StatelessWidget {
                                   .onSurface
                                   .withValues(alpha: 0.55),
                             ),
-                          ),
-                          TextButton(
-                            onPressed: () =>
-                                AppToast.info('Privacy Policy coming soon'),
-                            child: const Text('Privacy Policy'),
                           ),
                         ],
                       ),

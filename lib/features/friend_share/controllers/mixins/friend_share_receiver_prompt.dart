@@ -1,0 +1,114 @@
+part of '../friend_share_controller.dart';
+
+extension FriendShareReceiverPrompt on FriendShareController {
+  Future<void> _promptRequestAcceptance(TransferRequest request) {
+    return _promptFriendShareRequestAcceptance(this, request);
+  }
+}
+
+Future<void> _promptFriendShareRequestAcceptance(
+  FriendShareController controller,
+  TransferRequest request,
+) async {
+  final requestTransferId = controller._requestTransferId(request.id);
+  final receivePrefs = Get.find<ReceivePreferencesService>();
+  final storageHealth = Get.find<StorageHealthService>();
+  final files = request.files.isNotEmpty
+      ? request.files
+      : [
+          TransferRequestFile(
+            fileName: request.fileName ?? 'Incoming file',
+            fileSize: request.fileSize ?? 0,
+            senderTransferId: request.senderTransferId,
+          ),
+        ];
+  final totalSize = files.fold<int>(0, (sum, file) => sum + file.fileSize);
+  final initialDirectory = await receivePrefs.initialDirectory();
+  final initialHealth = await storageHealth.checkIncomingCapacity(
+    directoryPath: initialDirectory,
+    bytesNeeded: totalSize,
+  );
+  final decision = await TransferAcceptDialog.show(
+    titleText: files.length > 1 ? 'Incoming Files' : 'Incoming File',
+    senderLabel: 'From ${request.senderName ?? 'Someone'}',
+    summaryName: controller._requestSummaryName(request),
+    sizeLabel: FileSizeFormatter.format(totalSize),
+    fileOptions: files
+        .map(
+          (file) => TransferAcceptFileOption(
+            id: file.senderTransferId ?? file.fileName,
+            name: file.fileName,
+            size: file.fileSize,
+            relativePath: file.relativePath,
+            sha256: file.sha256,
+          ),
+        )
+        .toList(growable: false),
+    initialDirectory: initialDirectory,
+    initialDuplicatePolicy: receivePrefs.duplicatePolicy,
+    availableBytes: initialHealth.availableBytes,
+  );
+  if (decision == null) {
+    if (!controller._requestActionsInFlight.add(request.id)) {
+      return;
+    }
+    controller._handledRequestIds.add(request.id);
+    controller._update(
+      requestTransferId,
+      status: 'Declining...',
+      detail: controller._requestDetail(request),
+    );
+    controller._setActions(requestTransferId);
+    await controller._requestService.rejectRequest(request.id).whenComplete(() {
+      controller._requestActionsInFlight.remove(request.id);
+      controller._transfers.remove(requestTransferId);
+    });
+    return;
+  }
+
+  final selectedFiles = files.where((file) {
+    final id = file.senderTransferId ?? file.fileName;
+    return decision.acceptedFileIds.contains(id);
+  }).toList(growable: false);
+  final selectedBytes =
+      selectedFiles.fold<int>(0, (sum, file) => sum + file.fileSize);
+  final storageResult = await storageHealth.checkIncomingCapacity(
+    directoryPath: decision.destinationDirectory,
+    bytesNeeded: selectedBytes,
+  );
+  if (!storageResult.writable || !storageResult.enoughSpace) {
+    AppToast.error(
+      'Not enough storage',
+      detail:
+          storageResult.errorMessage ?? 'Choose another folder and try again.',
+    );
+    unawaited(_promptFriendShareRequestAcceptance(controller, request));
+    return;
+  }
+
+  receivePrefs.setPendingPlan(
+    PendingReceivePlan(
+      destinationDirectory: decision.destinationDirectory,
+      duplicatePolicy: decision.duplicatePolicy,
+      files: selectedFiles
+          .map(
+            (file) => ReceiveFilePlan(
+              fileName: file.fileName,
+              size: file.fileSize,
+              transferId: file.senderTransferId,
+              relativePath: file.relativePath,
+              sha256: file.sha256,
+            ),
+          )
+          .toList(growable: false),
+    ),
+  );
+  controller._handledRequestIds.add(request.id);
+  controller._update(
+    requestTransferId,
+    status: 'Accepting...',
+    detail: controller._requestDetail(request),
+  );
+  controller._setActions(requestTransferId);
+  await controller._acceptRequest(request, acceptedFiles: selectedFiles);
+}

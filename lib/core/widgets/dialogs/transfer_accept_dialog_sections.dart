@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:unishare_app/core/services/transfer/receive/receive_preferences_service.dart';
+import 'package:unishare_app/core/services/sharing/transfer/receive/receive_preferences_service.dart';
 import 'package:unishare_app/core/utils/file_size_formatter.dart';
 import 'package:unishare_app/core/widgets/dialogs/transfer_accept_dialog_destination_card.dart';
 import 'package:unishare_app/core/widgets/dialogs/transfer_accept_dialog_file_tile.dart';

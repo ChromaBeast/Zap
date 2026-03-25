@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:unishare_app/core/services/friends/friends_service.dart';
+import 'package:unishare_app/core/services/sharing/friends/friends_service.dart';
 import 'package:unishare_app/features/friends/controllers/friends_controller.dart';
 
 class FriendsBinding extends Bindings {
