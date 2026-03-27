@@ -2,26 +2,26 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:unishare_app/core/services/auth/auth_service.dart';
-import 'package:unishare_app/core/services/system/history/history_service.dart';
-import 'package:unishare_app/core/services/sharing/friends/friends_service.dart';
-import 'package:unishare_app/core/services/device/device_service.dart';
-import 'package:unishare_app/core/services/sharing/transfer/telemetry/transfer_log_file_service.dart';
-import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
+import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
+import 'package:unishare_app/shared/services/system/history/history_service.dart';
+import 'package:unishare_app/features/friends/services/friends/friends_service.dart';
+import 'package:unishare_app/shared/services/device/device_service.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
+import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
 
 class ProfileController extends GetxController {
-  // ── Services ──────────────────────────────────────────────────────────────
+  // â”€â”€ Services â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   final AuthService _auth = Get.find<AuthService>();
   final HistoryService _history = Get.find<HistoryService>();
 
-  // ── Reactive state ─────────────────────────────────────────────────────────
+  // â”€â”€ Reactive state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   final totalFiles = 0.obs;
   final totalBytesSent = 0.obs;
   final totalBytesReceived = 0.obs;
   final isUpdatingName = false.obs;
   final appVersion = ''.obs;
 
-  // ── Computed ──────────────────────────────────────────────────────────────
+  // â”€â”€ Computed â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   int get totalBytes => totalBytesSent.value + totalBytesReceived.value;
 
   int get friendCount {
@@ -34,7 +34,7 @@ class ProfileController extends GetxController {
     return Get.find<DeviceService>().myDevices.length;
   }
 
-  // ── Lifecycle ─────────────────────────────────────────────────────────────
+  // â”€â”€ Lifecycle â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   @override
   void onInit() {
     super.onInit();

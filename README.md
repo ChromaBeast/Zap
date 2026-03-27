@@ -13,7 +13,8 @@ The app includes batch transfer flows, folder preservation, duplicate-name handl
 This repository is in active development.
 
 - Core transfer flows are implemented.
-- `flutter analyze lib functions/social_nudge/src` is expected to pass.
+- `flutter analyze lib` is expected to pass.
+- `dart run scripts/check_dart_file_lengths.dart` enforces the handwritten Dart 200-line guardrail.
 - Firebase Cloud Function tests exist under `functions/social_nudge/src/index.test.ts`.
 - The Flutter app does not yet have a checked-in `test/` or `integration_test/` suite.
 - Real-device QA is still required before calling the app production-ready.
@@ -47,8 +48,10 @@ This repository is in active development.
 
 ```text
 lib/
-  core/                  shared services, routes, database, dialogs, transport
-  features/              app features such as home, friends, history, share flows
+  app/                   bootstrap, routing, theme, and app-wide bindings
+  shared/                reusable widgets, utils, and generic services/models
+  features/              feature-owned UI, bindings, controllers, and services
+scripts/                 repo maintenance and reporting scripts
 functions/social_nudge/  Firebase Cloud Functions codebase
 assets/                  app assets
 public_privacy/          static privacy page for Firebase Hosting
@@ -156,6 +159,7 @@ This mode is offline in the sense that it does not require Firebase signaling fo
 - The app uses GetX for routing, bindings, and controller lifecycle.
 - Transfer and history data are persisted with Drift.
 - Non-generated production source files are expected to stay at or under 200 LOC.
+- Run `dart run scripts/check_dart_file_lengths.dart` before opening a PR.
 - The checked-in GitHub Actions workflow currently targets Android internal deployment.
 
 ## Contributing
@@ -165,6 +169,7 @@ Contributions are welcome, but keep changes coherent and reviewable.
 - Open an issue before large feature work.
 - Keep non-generated production source files under the 200 LOC rule used in this repo.
 - Run `flutter analyze lib` before opening a PR.
+- Run `dart run scripts/check_dart_file_lengths.dart` before opening a PR.
 - Run `npm test` inside `functions/social_nudge` when changing Cloud Functions.
 - Do not commit secrets, keystores, or personal Firebase credentials.
 

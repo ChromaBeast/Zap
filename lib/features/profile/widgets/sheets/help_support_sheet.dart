@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/utils/support_actions.dart';
+import 'package:unishare_app/features/profile/utils/support_actions.dart';
 import 'package:unishare_app/features/profile/controllers/profile_controller.dart';
 import 'package:unishare_app/features/profile/widgets/sheets/profile_sheet_action_tile.dart';
 import 'package:unishare_app/features/profile/widgets/sheets/profile_sheet_scaffold.dart';

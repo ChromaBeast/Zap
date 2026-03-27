@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/widgets/dialogs/app_confirm_dialog.dart';
+import 'package:unishare_app/app/theme/app_theme.dart';
+import 'package:unishare_app/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:unishare_app/features/profile/controllers/profile_controller.dart';
 
 /// Dialog to edit the user's display name.

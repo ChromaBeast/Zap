@@ -1,0 +1,143 @@
+part of '../friend_share_controller.dart';
+
+extension FriendShareSenderBatch on FriendShareController {
+  /// Initiate a batch transfer (single request, single accept, multiple files).
+  Future<void> sendBatchToFriend(List<ShareableFile> files, String friendUid,
+      {String? friendName, List<String>? transferIds}) async {
+    if (files.isEmpty) return;
+    final preflightOk =
+        await _preflightBatchSend(files, friendUid, friendName: friendName);
+    if (!preflightOk) return;
+
+    final lockSeed = (transferIds != null && transferIds.isNotEmpty)
+        ? transferIds.first
+        : '${DateTime.now().millisecondsSinceEpoch}_batch_lock';
+    final slotAcquired = _tryAcquireTransferAdmission(
+      context: 'friend_batch:$lockSeed',
+      kind: WebRTCTransferAdmissionKind.batch,
+      transferId: lockSeed,
+    );
+    if (!slotAcquired) return;
+
+    final providedIds =
+        (transferIds != null && transferIds.length == files.length)
+            ? transferIds
+            : null;
+    final batchId = DateTime.now().millisecondsSinceEpoch.toString();
+    final descriptors = _initialiseBatchDescriptors(
+      files: files,
+      providedIds: providedIds,
+      batchId: batchId,
+      friendUid: friendUid,
+      friendName: friendName,
+    );
+
+    final rateWait = _requestService.rateLimitRemaining(friendUid);
+    if (rateWait != null) {
+      _applyRateLimitToTransfers(
+        descriptors.map((d) => d.transferId),
+        friendUid,
+        retryAfter: rateWait,
+        serverTriggered: false,
+      );
+      return;
+    }
+
+    try {
+      await _prepareBatchDescriptorsForSend(
+        descriptors,
+        friendUid,
+        friendName: friendName,
+      );
+      final requestId = await _createBatchRequest(descriptors, friendUid);
+
+      _updateBatchStatus(descriptors, 'Waiting for acceptance...');
+      _armBatchCancelAction(descriptors, friendUid, requestId);
+      AppToast.loading('Waiting for acceptance...');
+
+      final result = await _waitForAcceptance(
+          friendUid, requestId, descriptors.first.transferId);
+      for (final desc in descriptors) {
+        _setAction(desc.transferId);
+      }
+
+      if (result.decision == _AcceptanceDecision.cancelled) return;
+      if (result.decision == _AcceptanceDecision.requestUnavailable) {
+        await _handleRequestUnavailable(
+          friendUid,
+          requestId,
+          descriptors.map((d) => d.transferId),
+        );
+        _retryBatch(descriptors, friendUid, friendName: friendName);
+        return;
+      }
+      if (result.decision != _AcceptanceDecision.accepted ||
+          result.deviceId == null) {
+        await _handleRejectionOrTimeout(friendUid, requestId,
+            descriptors.map((d) => d.transferId), 'no-accept');
+        _retryBatch(
+          descriptors,
+          friendUid,
+          friendName: friendName,
+          label: result.decision == _AcceptanceDecision.rejected
+              ? 'Send again'
+              : 'Retry batch',
+        );
+        return;
+      }
+      final acceptedDescriptors =
+          _acceptedDescriptorsForRequest(result.request!, descriptors);
+      if (acceptedDescriptors.isEmpty) {
+        await _handleRejectionOrTimeout(friendUid, requestId,
+            descriptors.map((d) => d.transferId), 'empty-selection');
+        _retryBatch(descriptors, friendUid, friendName: friendName);
+        return;
+      }
+      for (final desc in descriptors) {
+        _update(desc.transferId, detail: '');
+      }
+      _requestService.deleteRequest(requestId, recipientUid: friendUid);
+      await _connectAcceptedBatch(
+        acceptedDescriptors,
+        friendUid,
+        result.deviceId!,
+        friendName: friendName,
+      );
+    } on FirebaseFunctionsException catch (e) {
+      if (e.code == 'resource-exhausted') {
+        for (final desc in descriptors) {
+          await _progressService.markCancelled(desc.transferId);
+        }
+        _applyRateLimitToTransfers(
+          descriptors.map((d) => d.transferId),
+          friendUid,
+          serverTriggered: true,
+        );
+        return;
+      }
+      await _failBatchDescriptors(
+        descriptors,
+        status: 'Failed (request)',
+        detail: e.message ?? e.code,
+        telemetryEnd: 'failed',
+        telemetryData: {'code': e.code, 'message': e.message},
+      );
+      _retryBatch(descriptors, friendUid, friendName: friendName);
+      AppToast.error('Transfer request failed', detail: e.message ?? e.code);
+    } catch (e) {
+      await _failBatchDescriptors(
+        descriptors,
+        status: 'Failed (send)',
+        detail: e.toString(),
+        telemetryEnd: 'failed',
+        telemetryData: {'error': e.toString()},
+      );
+      _retryBatch(descriptors, friendUid, friendName: friendName);
+    } finally {
+      _releaseTransferAdmissionFor(
+        lockSeed,
+        reason: 'friend_batch_finished',
+      );
+    }
+  }
+}

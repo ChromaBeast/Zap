@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/routes/app_routes.dart';
-import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/widgets/surfaces/app_screen_background.dart';
-import 'package:unishare_app/core/widgets/surfaces/custom_app_bar.dart';
+import 'package:unishare_app/app/routes/app_routes.dart';
+import 'package:unishare_app/app/theme/app_theme.dart';
+import 'package:unishare_app/shared/widgets/surfaces/app_screen_background.dart';
+import 'package:unishare_app/shared/widgets/surfaces/custom_app_bar.dart';
 import 'package:unishare_app/features/friends/controllers/friends_controller.dart';
 import 'package:unishare_app/features/friends/widgets/tabs/friends_tab.dart';
 import 'package:unishare_app/features/friends/widgets/tabs/requests_tab.dart';

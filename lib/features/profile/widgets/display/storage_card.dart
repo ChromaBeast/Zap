@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/utils/file_size_formatter.dart';
+import 'package:unishare_app/app/theme/app_theme.dart';
+import 'package:unishare_app/shared/utils/file_size_formatter.dart';
 
 class StorageCard extends StatelessWidget {
   final int totalBytes;

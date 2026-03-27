@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/routes/app_routes.dart';
-import 'package:unishare_app/core/services/auth/auth_service.dart';
-import 'package:unishare_app/core/services/system/onboarding/onboarding_service.dart';
-import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/widgets/surfaces/app_screen_background.dart';
+import 'package:unishare_app/app/routes/app_routes.dart';
+import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
+import 'package:unishare_app/shared/services/system/onboarding/onboarding_service.dart';
+import 'package:unishare_app/app/theme/app_theme.dart';
+import 'package:unishare_app/shared/widgets/surfaces/app_screen_background.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});

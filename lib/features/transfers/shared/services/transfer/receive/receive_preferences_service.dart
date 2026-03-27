@@ -1,0 +1,171 @@
+import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+
+import 'package:unishare_app/shared/utils/download_directory.dart';
+
+part 'receive_preferences_models.dart';
+
+class ReceivePreferencesService extends GetxService {
+  ReceivePreferencesService({GetStorage? storage})
+      : _storage = storage ?? GetStorage();
+
+  static const _lastDirectoryKey = 'receive.lastDirectory';
+  static const _defaultDirectoryKey = 'receive.defaultDirectory';
+  static const _duplicatePolicyKey = 'receive.duplicatePolicy';
+  static const _autoOpenOnReceiveKey = 'receive.autoOpenOnReceive';
+  static const _autoAcceptSameAccountKey = 'receive.autoAcceptSameAccount';
+  static const _silentReceiveTrustedKey = 'receive.silentReceiveTrusted';
+  static const _trustedFriendIdsKey = 'receive.trustedFriendIds';
+  static const _pendingPlanKey = 'receive.pendingPlan';
+  static const defaultDesktopFallbackDirectory = 'UniShare';
+
+  final GetStorage _storage;
+  PendingReceivePlan? _pendingPlan;
+
+  String? get lastDirectory => _storage.read<String>(_lastDirectoryKey);
+  String? get defaultDirectory =>
+      _storage.read<String>(_defaultDirectoryKey) ??
+      _storage.read<String>(_lastDirectoryKey);
+
+  DuplicateNamePolicy get duplicatePolicy {
+    final value = _storage.read<String>(_duplicatePolicyKey);
+    return DuplicateNamePolicy.values.firstWhereOrNull(
+          (policy) => policy.storageValue == value,
+        ) ??
+        DuplicateNamePolicy.rename;
+  }
+
+  bool get autoOpenOnReceive =>
+      _storage.read<bool>(_autoOpenOnReceiveKey) ?? false;
+
+  bool get autoAcceptSameAccount =>
+      _storage.read<bool>(_autoAcceptSameAccountKey) ?? false;
+
+  bool get silentReceiveTrusted =>
+      _storage.read<bool>(_silentReceiveTrustedKey) ?? false;
+
+  List<String> get trustedFriendIds {
+    final raw = _storage.read<List<dynamic>>(_trustedFriendIdsKey) ?? const [];
+    return raw
+        .whereType<String>()
+        .map((value) => value.trim())
+        .where((value) => value.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+  }
+
+  int get trustedFriendCount => trustedFriendIds.length;
+
+  bool isFriendTrusted(String? friendUserId) {
+    if (friendUserId == null || friendUserId.trim().isEmpty) {
+      return false;
+    }
+    return trustedFriendIds.contains(friendUserId.trim());
+  }
+
+  bool shouldAutoAcceptFriend(String? friendUserId) {
+    return silentReceiveTrusted && isFriendTrusted(friendUserId);
+  }
+
+  Future<String> initialDirectory() async {
+    final stored = defaultDirectory;
+    if (stored != null && stored.isNotEmpty) {
+      return stored;
+    }
+    final defaultDir = await getUniShareDownloadDirectory();
+    return defaultDir.path;
+  }
+
+  void remember({
+    required String destinationDirectory,
+    required DuplicateNamePolicy duplicatePolicy,
+  }) {
+    _storage.write(_lastDirectoryKey, destinationDirectory);
+    _storage.write(_defaultDirectoryKey, destinationDirectory);
+    _storage.write(_duplicatePolicyKey, duplicatePolicy.storageValue);
+  }
+
+  void updateDefaults({
+    String? destinationDirectory,
+    DuplicateNamePolicy? duplicatePolicy,
+    bool? autoOpenOnReceive,
+    bool? autoAcceptSameAccount,
+    bool? silentReceiveTrusted,
+  }) {
+    if (destinationDirectory != null &&
+        destinationDirectory.trim().isNotEmpty) {
+      _storage.write(_defaultDirectoryKey, destinationDirectory);
+      _storage.write(_lastDirectoryKey, destinationDirectory);
+    }
+    if (duplicatePolicy != null) {
+      _storage.write(_duplicatePolicyKey, duplicatePolicy.storageValue);
+    }
+    if (autoOpenOnReceive != null) {
+      _storage.write(_autoOpenOnReceiveKey, autoOpenOnReceive);
+    }
+    if (autoAcceptSameAccount != null) {
+      _storage.write(_autoAcceptSameAccountKey, autoAcceptSameAccount);
+    }
+    if (silentReceiveTrusted != null) {
+      _storage.write(_silentReceiveTrustedKey, silentReceiveTrusted);
+    }
+  }
+
+  void setFriendAutoAccept(String friendUserId, bool enabled) {
+    final normalizedId = friendUserId.trim();
+    if (normalizedId.isEmpty) return;
+    final nextIds = trustedFriendIds.toSet();
+    if (enabled) {
+      nextIds.add(normalizedId);
+    } else {
+      nextIds.remove(normalizedId);
+    }
+    if (nextIds.isEmpty) {
+      _storage.remove(_trustedFriendIdsKey);
+      return;
+    }
+    _storage.write(
+      _trustedFriendIdsKey,
+      nextIds.toList(growable: false),
+    );
+  }
+
+  void clearTrustedFriends() {
+    _storage.remove(_trustedFriendIdsKey);
+  }
+
+  void setPendingPlan(PendingReceivePlan? plan) {
+    _pendingPlan = plan;
+    if (plan != null) {
+      remember(
+        destinationDirectory: plan.destinationDirectory,
+        duplicatePolicy: plan.duplicatePolicy,
+      );
+      _storage.write(_pendingPlanKey, plan.toJson());
+    } else {
+      _storage.remove(_pendingPlanKey);
+    }
+  }
+
+  PendingReceivePlan? get pendingPlan => _pendingPlan ??= _readPendingPlan();
+
+  void completeTransfer(String? transferId) {
+    final plan = _pendingPlan;
+    if (plan == null) return;
+    final nextPlan = plan.removeTransfer(transferId);
+    setPendingPlan(nextPlan.files.isEmpty ? null : nextPlan);
+  }
+
+  void clearPendingPlan() {
+    setPendingPlan(null);
+  }
+
+  PendingReceivePlan? _readPendingPlan() {
+    final raw = _storage.read(_pendingPlanKey);
+    if (raw is! Map) {
+      return null;
+    }
+    final plan = PendingReceivePlan.fromJson(raw);
+    return plan.files.isEmpty ? null : plan;
+  }
+}
