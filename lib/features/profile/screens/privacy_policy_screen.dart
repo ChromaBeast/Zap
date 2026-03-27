@@ -10,49 +10,57 @@ class PrivacyPolicyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CustomAppBar(
-        title: 'Privacy Policy',
-        implyLeading: true,
-      ),
       body: AppScreenBackground(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        child: SafeArea(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _PolicyCard(
-                children: [
-                  _IntroBlock(
-                    title: 'UniShare Privacy Policy',
-                    subtitle: 'Last updated: March 2026',
-                    body:
-                        'UniShare uses your device permissions only for transfer-related features. Shared files move directly between devices and are not stored on our servers.',
+              const CustomAppBar(
+                title: 'Privacy Policy',
+                implyLeading: true,
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _PolicyCard(
+                        children: [
+                          _IntroBlock(
+                            title: 'UniShare Privacy Policy',
+                            subtitle: 'Last updated: March 2026',
+                            body:
+                                'UniShare uses your device permissions only for transfer-related features. Shared files move directly between devices and are not stored on our servers.',
+                          ),
+                          const _PolicySection(
+                            title: 'Information We Collect',
+                            body:
+                                'Camera access is used only for QR scanning. Local network and storage access are used only to discover devices and transfer files that you choose to send or receive.',
+                          ),
+                          const _PolicySection(
+                            title: 'Data Security',
+                            body:
+                                'Files are transferred directly between peers and are encrypted in transit. UniShare does not inspect or keep the contents of the files you transfer.',
+                          ),
+                          const _PolicySection(
+                            title: 'Third-Party Services',
+                            body:
+                                'Firebase is used for authentication, signaling, and related app services. Those services may process basic account or operational data needed to run the app.',
+                          ),
+                          const _PolicySection(
+                            title: 'Policy Updates',
+                            body:
+                                'If this policy changes, the updated version will be published with a new date so you can review it before continuing to use the app.',
+                          ),
+                          _ContactBlock(
+                            email: SupportActions.supportEmail,
+                            onCopy: SupportActions.copySupportEmail,
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  const _PolicySection(
-                    title: 'Information We Collect',
-                    body:
-                        'Camera access is used only for QR scanning. Local network and storage access are used only to discover devices and transfer files that you choose to send or receive.',
-                  ),
-                  const _PolicySection(
-                    title: 'Data Security',
-                    body:
-                        'Files are transferred directly between peers and are encrypted in transit. UniShare does not inspect or keep the contents of the files you transfer.',
-                  ),
-                  const _PolicySection(
-                    title: 'Third-Party Services',
-                    body:
-                        'Firebase is used for authentication, signaling, and related app services. Those services may process basic account or operational data needed to run the app.',
-                  ),
-                  const _PolicySection(
-                    title: 'Policy Updates',
-                    body:
-                        'If this policy changes, the updated version will be published with a new date so you can review it before continuing to use the app.',
-                  ),
-                  _ContactBlock(
-                    email: SupportActions.supportEmail,
-                    onCopy: SupportActions.copySupportEmail,
-                  ),
-                ],
+                ),
               ),
             ],
           ),

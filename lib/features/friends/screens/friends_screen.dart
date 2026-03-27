@@ -2,37 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/app/routes/app_routes.dart';
 import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/shared/widgets/surfaces/app_screen_background.dart';
-import 'package:unishare_app/shared/widgets/surfaces/custom_app_bar.dart';
 import 'package:unishare_app/features/friends/controllers/friends_controller.dart';
 import 'package:unishare_app/features/friends/widgets/tabs/friends_tab.dart';
 import 'package:unishare_app/features/friends/widgets/tabs/requests_tab.dart';
+import 'package:unishare_app/shared/widgets/surfaces/app_screen_background.dart';
+import 'package:unishare_app/shared/widgets/surfaces/custom_app_bar.dart';
 
-class FriendsScreen extends StatefulWidget {
+class FriendsScreen extends StatelessWidget {
   const FriendsScreen({super.key});
 
   @override
-  State<FriendsScreen> createState() => _FriendsScreenState();
-}
-
-class _FriendsScreenState extends State<FriendsScreen> {
-  late final FriendsController controller;
-
-  @override
-  void initState() {
-    super.initState();
-    controller = Get.find<FriendsController>();
-    controller.activate();
-  }
-
-  @override
-  void dispose() {
-    controller.deactivate();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final controller = Get.find<FriendsController>();
     final theme = Theme.of(context);
     final canPop = Navigator.of(context).canPop();
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;

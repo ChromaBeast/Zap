@@ -1,5 +1,62 @@
 part of 'send_target_picker_sheet.dart';
 
+const _targetGridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
+  crossAxisCount: 4,
+  mainAxisSpacing: 18,
+  crossAxisSpacing: 12,
+  mainAxisExtent: 112,
+);
+
+class _SheetHandle extends StatelessWidget {
+  const _SheetHandle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 44,
+        height: 4,
+        decoration: BoxDecoration(
+          color: Get.theme.dividerColor,
+          borderRadius: BorderRadius.circular(999),
+        ),
+      ),
+    );
+  }
+}
+
+class _SheetTitleBlock extends StatelessWidget {
+  const _SheetTitleBlock({
+    required this.title,
+    required this.subtitle,
+  });
+
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: Get.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          subtitle,
+          style: Get.textTheme.bodyMedium?.copyWith(
+            color: Get.theme.colorScheme.onSurface.withValues(alpha: 0.68),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader({required this.title});
 
@@ -11,7 +68,7 @@ class _SectionHeader extends StatelessWidget {
       title,
       style: Get.textTheme.labelLarge?.copyWith(
         fontWeight: FontWeight.w800,
-        color: Get.theme.colorScheme.onSurface.withValues(alpha: 0.74),
+        color: Get.theme.colorScheme.onSurface.withValues(alpha: 0.78),
       ),
     );
   }
@@ -36,107 +93,106 @@ class _HeaderActionChip extends StatelessWidget {
       onPressed: onTap,
       side: BorderSide(color: Get.theme.dividerColor),
       backgroundColor: Get.theme.cardColor,
-      labelStyle:
-          Get.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+      labelStyle: Get.textTheme.labelLarge?.copyWith(
+        fontWeight: FontWeight.w700,
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
     );
   }
 }
 
-class _TargetTileShell extends StatelessWidget {
-  const _TargetTileShell({
-    required this.leading,
+class _TargetGridSection extends StatelessWidget {
+  const _TargetGridSection({
     required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.trailing,
+    required this.childCount,
+    required this.itemBuilder,
   });
 
-  final Widget leading;
   final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  final Widget? trailing;
+  final int childCount;
+  final Widget Function(BuildContext context, int index) itemBuilder;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: Ink(
-            decoration: BoxDecoration(
-              color: Get.theme.cardColor,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: Get.theme.dividerColor.withValues(alpha: 0.72),
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              child: Row(
-                children: [
-                  leading,
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: Get.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          subtitle,
-                          style: Get.textTheme.bodySmall?.copyWith(
-                            color: Get.theme.colorScheme.onSurface
-                                .withValues(alpha: 0.62),
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (trailing != null) ...[
-                    const SizedBox(width: 10),
-                    trailing!,
-                  ],
-                ],
-              ),
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(child: _SectionHeader(title: title)),
+        const SliverToBoxAdapter(child: SizedBox(height: 12)),
+        SliverPadding(
+          padding: const EdgeInsets.only(bottom: 22),
+          sliver: SliverGrid(
+            gridDelegate: _targetGridDelegate,
+            delegate: SliverChildBuilderDelegate(
+              itemBuilder,
+              childCount: childCount,
             ),
           ),
         ),
-      ),
+      ],
     );
   }
 }
 
-class _FavoriteButton extends StatelessWidget {
-  const _FavoriteButton({
-    required this.isFavorite,
-    required this.onPressed,
+class _TargetAvatarButton extends StatelessWidget {
+  const _TargetAvatarButton({
+    required this.avatar,
+    required this.label,
+    required this.onTap,
   });
 
-  final bool isFavorite;
-  final VoidCallback onPressed;
+  final Widget avatar;
+  final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      onPressed: onPressed,
-      icon: Icon(
-        isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-        color: isFavorite ? const Color(0xFFF6B700) : null,
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: [
+        Semantics(
+          button: true,
+          label: 'Send to $label',
+          child: InkResponse(
+            onTap: onTap,
+            radius: 36,
+            containedInkWell: true,
+            customBorder: const CircleBorder(),
+            child: SizedBox(
+              width: 64,
+              height: 64,
+              child: Center(child: avatar),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: Get.textTheme.bodySmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            height: 1.2,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _EmptyTargetState extends StatelessWidget {
+  const _EmptyTargetState();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Text(
+        'No devices, friends, or nearby receivers are ready yet.',
+        textAlign: TextAlign.center,
+        style: Get.textTheme.bodyMedium?.copyWith(
+          color: Get.theme.colorScheme.onSurface.withValues(alpha: 0.62),
+        ),
       ),
-      tooltip: isFavorite ? 'Unfavorite target' : 'Favorite target',
-      constraints: const BoxConstraints.tightFor(width: 48, height: 48),
     );
   }
 }

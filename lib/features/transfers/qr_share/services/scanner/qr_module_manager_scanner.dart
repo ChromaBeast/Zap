@@ -54,47 +54,55 @@ class _QRScannerScreenState extends State<_QRScannerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(
-        title: 'Scan QR Code',
-        implyLeading: true,
-        actions: [
-          CustomAppBarButton(
-            icon: Icons.flash_on,
-            onPressed: () => _scannerController.toggleTorch(),
-          ),
-        ],
-      ),
-      body: Stack(
-        children: [
-          MobileScanner(
-            controller: _scannerController,
-            onDetect: _handleBarcode,
-          ),
-          Positioned(
-            bottom: 32,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
+      body: SafeArea(
+        child: Column(
+          children: [
+            CustomAppBar(
+              title: 'Scan QR Code',
+              implyLeading: true,
+              actions: [
+                CustomAppBarButton(
+                  icon: Icons.flash_on,
+                  onPressed: () => _scannerController.toggleTorch(),
                 ),
-                decoration: BoxDecoration(
-                  color: Colors.black54,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Text(
-                  'Point camera at a UniShare QR code',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
+              ],
+            ),
+            Expanded(
+              child: Stack(
+                children: [
+                  MobileScanner(
+                    controller: _scannerController,
+                    onDetect: _handleBarcode,
                   ),
-                ),
+                  Positioned(
+                    bottom: 32,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black54,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Text(
+                          'Point camera at a UniShare QR code',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

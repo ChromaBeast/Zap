@@ -1,25 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
 import 'package:unishare_app/features/friends/models/friend_model.dart';
-import 'package:unishare_app/features/friends/widgets/tiles/friend_tile_components.dart';
+
+const _onlineFriendColor = Color(0xFF2EAD62);
 
 class FriendListTile extends StatelessWidget {
   final Friend friend;
   final VoidCallback? onTap;
-  final VoidCallback? onFavorite;
   final VoidCallback? onRemove;
-  final VoidCallback? onSendFile;
-  final VoidCallback? onBlock;
 
   const FriendListTile({
     super.key,
     required this.friend,
     this.onTap,
-    this.onFavorite,
     this.onRemove,
-    this.onSendFile,
-    this.onBlock,
   });
 
   @override
@@ -27,125 +21,118 @@ class FriendListTile extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Obx(() {
-      final isOnline = friend.isOnline.value;
-      final displayName = friend.friendDisplayName.trim();
+      final label = _friendLabel(friend);
       final email = friend.friendEmail.trim();
-      final primaryLabel = displayName.isNotEmpty ? displayName : email;
-      final hasDistinctEmail = displayName.isNotEmpty &&
-          displayName.toLowerCase() != email.toLowerCase();
-      final secondaryLabel =
-          hasDistinctEmail ? email : (isOnline ? 'Online now' : 'Offline');
-      final accent = isOnline
-          ? AppTheme.primaryColor
-          : theme.colorScheme.onSurface.withValues(alpha: 0.38);
+      final showEmail = email.isNotEmpty && email.toLowerCase() != label;
 
-      return FriendCardSurface(
-        onTap: onTap,
-        borderColor: isOnline
-            ? AppTheme.primaryColor.withValues(alpha: 0.16)
-            : theme.dividerColor.withValues(alpha: 0.85),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      return Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(
               children: [
-                FriendInitialAvatar(
-                  label: primaryLabel,
-                  isOnline: isOnline,
-                  accent: accent,
+                _FriendManagementAvatar(
+                  label: label,
+                  isOnline: friend.isOnline.value,
                 ),
                 const SizedBox(width: 14),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          primaryLabel,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.2,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.2,
                         ),
-                        const SizedBox(height: 5),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (showEmail) ...[
+                        const SizedBox(height: 4),
                         Text(
-                          secondaryLabel,
+                          email,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onSurface
                                 .withValues(alpha: 0.62),
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
-                    ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 10),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    FriendIconButton(
-                      isFavorite: friend.isFavorite,
-                      onPressed: onFavorite,
-                    ),
-                    PopupMenuButton<String>(
-                      tooltip: 'More actions',
-                      onSelected: (value) {
-                        switch (value) {
-                          case 'block':
-                            onBlock?.call();
-                            return;
-                          case 'remove':
-                            onRemove?.call();
-                            return;
-                        }
-                      },
-                      itemBuilder: (_) => const [
-                        PopupMenuItem<String>(
-                          value: 'remove',
-                          child: Text('Remove'),
-                        ),
-                        PopupMenuItem<String>(
-                          value: 'block',
-                          child: Text('Block'),
-                        ),
-                      ],
+                PopupMenuButton<String>(
+                  tooltip: 'More actions',
+                  onSelected: (value) {
+                    if (value == 'remove') {
+                      onRemove?.call();
+                    }
+                  },
+                  itemBuilder: (_) => const [
+                    PopupMenuItem<String>(
+                      value: 'remove',
+                      child: Text('Remove'),
                     ),
                   ],
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: FriendActionButton(
-                    icon: Icons.send_rounded,
-                    label: 'Send',
-                    onPressed: isOnline ? onSendFile : null,
-                    prominent: true,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: FriendActionButton(
-                    icon: Icons.person_remove_alt_1_rounded,
-                    label: 'Remove',
-                    onPressed: onRemove,
-                    destructive: true,
-                  ),
-                ),
-              ],
-            ),
-          ],
+          ),
         ),
       );
     });
   }
+}
+
+class _FriendManagementAvatar extends StatelessWidget {
+  const _FriendManagementAvatar({
+    required this.label,
+    required this.isOnline,
+  });
+
+  final String label;
+  final bool isOnline;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return CircleAvatar(
+      radius: 24,
+      backgroundColor: isOnline
+          ? _onlineFriendColor.withValues(alpha: 0.14)
+          : theme.colorScheme.surfaceContainerHighest,
+      child: isOnline
+          ? Text(
+              label.characters.first.toUpperCase(),
+              style: const TextStyle(
+                color: _onlineFriendColor,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
+            )
+          : Icon(
+              Icons.person_rounded,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.36),
+            ),
+    );
+  }
+}
+
+String _friendLabel(Friend friend) {
+  if (friend.friendDisplayName.trim().isNotEmpty) {
+    return friend.friendDisplayName.trim();
+  }
+  final email = friend.friendEmail.trim();
+  if (email.contains('@')) {
+    return email.split('@').first.toLowerCase();
+  }
+  return email.isNotEmpty ? email : 'Friend';
 }

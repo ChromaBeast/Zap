@@ -36,42 +36,18 @@ Future<void> showSendTargetPickerSheet(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 44,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Get.theme.dividerColor,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-            ),
+            const _SheetHandle(),
             const SizedBox(height: 18),
             Obx(() {
               final count = controller.selectedFiles.length;
               final primaryName = count == 1
                   ? controller.selectedFiles.first.name
                   : '$count files';
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Choose a target',
-                    style: Get.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    count == 0
-                        ? 'Add files, then send to a recent, device, friend, or nearby receiver.'
-                        : 'Ready to send $primaryName.',
-                    style: Get.textTheme.bodyMedium?.copyWith(
-                      color:
-                          Get.theme.colorScheme.onSurface.withValues(alpha: 0.68),
-                    ),
-                  ),
-                ],
+              return _SheetTitleBlock(
+                title: 'Send To',
+                subtitle: count == 0
+                    ? 'Pick a device, friend, or nearby receiver.'
+                    : 'Tap an avatar to send $primaryName.',
               );
             }),
             const SizedBox(height: 14),
@@ -88,14 +64,6 @@ Future<void> showSendTargetPickerSheet(
                     },
                   ),
                 _HeaderActionChip(
-                  icon: Icons.tune_rounded,
-                  label: 'Advanced Picker',
-                  onTap: () {
-                    Get.back();
-                    Get.toNamed(AppRoutes.fileSelection);
-                  },
-                ),
-                _HeaderActionChip(
                   icon: Icons.qr_code_scanner_rounded,
                   label: 'Scan QR',
                   onTap: () {
@@ -108,10 +76,6 @@ Future<void> showSendTargetPickerSheet(
             const SizedBox(height: 18),
             Expanded(
               child: Obx(() {
-                final recents = targetPrefs.resolveRecents(
-                  devices: controller.deviceService.myDevices,
-                  friends: friendsService.friends,
-                );
                 final devices = targetPrefs.sortDevices(
                   controller.deviceService.myDevices,
                   ownerUid: currentUid,
@@ -119,69 +83,40 @@ Future<void> showSendTargetPickerSheet(
                 final friends = targetPrefs.sortFriends(friendsService.friends);
                 final peers = discovery.nearbyPeers.toList(growable: false);
 
-                if (recents.isEmpty &&
-                    devices.isEmpty &&
-                    friends.isEmpty &&
-                    peers.isEmpty) {
-                  return Center(
-                    child: Text(
-                      'No recent targets yet. Your signed-in devices, friends, and nearby receivers will appear here.',
-                      style: Get.textTheme.bodyMedium?.copyWith(
-                        color: Get.theme.colorScheme.onSurface
-                            .withValues(alpha: 0.62),
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  );
+                if (devices.isEmpty && friends.isEmpty && peers.isEmpty) {
+                  return const _EmptyTargetState();
                 }
 
-                return ListView(
-                  children: [
-                    if (recents.isNotEmpty) ...[
-                      _SectionHeader(title: 'Recents'),
-                      const SizedBox(height: 10),
-                      ...recents.map(
-                        (target) => _RecentTargetTile(
-                          target: target,
-                          controller: controller,
-                          ownerUid: currentUid,
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                    ],
-                    if (devices.isNotEmpty) ...[
-                      _SectionHeader(title: 'My Devices'),
-                      const SizedBox(height: 10),
-                      ...devices.map(
-                        (device) => _DeviceTargetTile(
-                          device: device,
-                          controller: controller,
-                          ownerUid: currentUid,
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                    ],
-                    if (friends.isNotEmpty) ...[
-                      _SectionHeader(title: 'Friends'),
-                      const SizedBox(height: 10),
-                      ...friends.map(
-                        (friend) => _FriendTargetTile(
-                          friend: friend,
+                return CustomScrollView(
+                  slivers: [
+                    if (devices.isNotEmpty)
+                      _TargetGridSection(
+                        title: 'My Devices',
+                        childCount: devices.length,
+                        itemBuilder: (context, index) => _DeviceTargetGridItem(
+                          device: devices[index],
                           controller: controller,
                         ),
                       ),
-                      const SizedBox(height: 18),
-                    ],
-                    if (peers.isNotEmpty) ...[
-                      _SectionHeader(title: 'Nearby'),
-                      const SizedBox(height: 10),
-                      ...peers.map(
-                        (peer) => _NearbyTargetTile(
-                          peer: peer,
+                    if (friends.isNotEmpty)
+                      _TargetGridSection(
+                        title: 'Friends',
+                        childCount: friends.length,
+                        itemBuilder: (context, index) => _FriendTargetGridItem(
+                          friend: friends[index],
                           controller: controller,
                         ),
                       ),
-                    ],
+                    if (peers.isNotEmpty)
+                      _TargetGridSection(
+                        title: 'Nearby',
+                        childCount: peers.length,
+                        itemBuilder: (context, index) => _NearbyTargetGridItem(
+                          peer: peers[index],
+                          controller: controller,
+                        ),
+                      ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 8)),
                   ],
                 );
               }),
