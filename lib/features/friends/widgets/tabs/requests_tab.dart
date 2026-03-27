@@ -43,6 +43,7 @@ class RequestsTab extends StatelessWidget {
                 request: req,
                 onAccept: () => controller.acceptRequest(req),
                 onReject: () => controller.rejectRequest(req),
+                onBlock: () => controller.blockRequester(req),
               ),
             ),
             const SizedBox(height: 10),

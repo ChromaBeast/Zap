@@ -6,6 +6,7 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
     List<String>? transferIds,
   ) {
     final descriptors = <_OfflineNearbyOutgoingFile>[];
+    final batchId = DateTime.now().microsecondsSinceEpoch.toString();
     final providedIds =
         transferIds != null && transferIds.length == files.length
             ? transferIds
@@ -22,6 +23,22 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
         isDownload: false,
       ));
       _setTransferActions(transferId);
+      if (Get.isRegistered<TransferHistoryMetadataService>()) {
+        Get.find<TransferHistoryMetadataService>().stageTransfer(
+          TransferHistoryMetadata(
+            historyId: transferId,
+            transferId: transferId,
+            batchId: batchId,
+            routeType: TransferRouteType.nearby,
+            encrypted: true,
+            verificationState: TransferVerificationState.none,
+            sourcePath: files[i].path,
+            targetKind: TransferTargetKind.nearby,
+            startedAt: DateTime.now(),
+            status: 'preparing',
+          ),
+        );
+      }
       descriptors.add(
         _OfflineNearbyOutgoingFile(file: files[i], transferId: transferId),
       );
@@ -70,16 +87,22 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
   }
 
   Future<void> _logHistory({
+    String? historyId,
+    String? transferId,
+    String? batchId,
     required String fileName,
     required int fileSize,
     required String userOrDeviceName,
     required bool isSender,
     required String status,
     String? filePath,
+    TransferVerificationState verificationState =
+        TransferVerificationState.none,
   }) async {
+    final effectiveHistoryId = historyId ?? transferId ?? const Uuid().v4();
     await Get.find<HistoryService>().addEntry(
       TransferHistoryTableCompanion.insert(
-        id: const Uuid().v4(),
+        id: effectiveHistoryId,
         fileName: fileName,
         fileSize: fileSize,
         userOrDeviceName: userOrDeviceName,
@@ -89,5 +112,30 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
         filePath: d.Value<String?>(filePath),
       ),
     );
+    if (Get.isRegistered<TransferHistoryMetadataService>()) {
+      Get.find<TransferHistoryMetadataService>().attachToHistory(
+        effectiveHistoryId,
+        transferId: transferId,
+        savedPath: isSender ? null : filePath,
+        sourcePath: isSender ? filePath : null,
+        completedAt: DateTime.now(),
+        status: status,
+        fallback: TransferHistoryMetadata(
+          historyId: effectiveHistoryId,
+          transferId: transferId,
+          batchId: batchId,
+          routeType: TransferRouteType.nearby,
+          encrypted: true,
+          verificationState: verificationState,
+          senderLabel: isSender ? 'This device' : userOrDeviceName,
+          receiverLabel: isSender ? userOrDeviceName : 'This device',
+          savedPath: isSender ? null : filePath,
+          sourcePath: isSender ? filePath : null,
+          targetKind: TransferTargetKind.nearby,
+          completedAt: DateTime.now(),
+          status: status,
+        ),
+      );
+    }
   }
 }

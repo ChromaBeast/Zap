@@ -19,7 +19,8 @@ class NotificationSettingsSheet extends StatefulWidget {
   }
 
   @override
-  State<NotificationSettingsSheet> createState() => _NotificationSettingsSheetState();
+  State<NotificationSettingsSheet> createState() =>
+      _NotificationSettingsSheetState();
 }
 
 class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
@@ -75,7 +76,9 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                       minimumSize: const Size(double.infinity, 52),
                       backgroundColor: AppTheme.primaryColor,
                     ),
-                    child: Text(_isBusy ? 'Updating...' : _actionLabel(permissionState)!),
+                    child: Text(_isBusy
+                        ? 'Updating...'
+                        : _actionLabel(permissionState)!),
                   ),
                 ],
               ],
@@ -115,7 +118,8 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
 
   String? _actionLabel(NotificationPermissionState state) => switch (state) {
         NotificationPermissionState.notRequired ||
-        NotificationPermissionState.granted => null,
+        NotificationPermissionState.granted =>
+          null,
         NotificationPermissionState.denied => 'Turn On Notifications',
         NotificationPermissionState.permanentlyDenied => 'Open System Settings',
       };
@@ -178,7 +182,8 @@ class _StatusCard extends StatelessWidget {
 
   ({Color color, IconData icon, String title, String subtitle}) _stateData(
     NotificationPermissionState state,
-  ) => switch (state) {
+  ) =>
+      switch (state) {
         NotificationPermissionState.notRequired => (
             color: AppTheme.primaryColor,
             icon: Icons.notifications_active_outlined,

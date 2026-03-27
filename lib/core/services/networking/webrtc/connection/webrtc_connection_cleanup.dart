@@ -12,8 +12,8 @@ extension WebRTCConnectionCleanup on WebRTCManager {
         sessionId == null ? _session : _sessionStore.sessionFor(sessionId);
     if (sessionId != null && targetSession == null) return;
 
-    final wasActiveSession =
-        identical(targetSession, _session) || sessionId == _activeTransferSessionId;
+    final wasActiveSession = identical(targetSession, _session) ||
+        sessionId == _activeTransferSessionId;
     final previousSessionId = sessionId;
     final previousAdmission = activeTransferAdmission;
     final previousRemoteDeviceId = targetSession?.remoteDeviceId;
@@ -27,8 +27,7 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     final previousPeerConnection = targetSession?.peerConnection;
 
     if (previousDataChannel != null &&
-        previousDataChannel.state !=
-            RTCDataChannelState.RTCDataChannelClosed) {
+        previousDataChannel.state != RTCDataChannelState.RTCDataChannelClosed) {
       unawaited(previousDataChannel.close());
     }
     previousPeerConnection?.close();

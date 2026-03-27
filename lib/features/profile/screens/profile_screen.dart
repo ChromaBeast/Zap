@@ -12,6 +12,9 @@ import 'package:unishare_app/features/profile/widgets/sheets/my_devices_sheet.da
 import 'package:unishare_app/features/profile/widgets/sheets/data_storage_sheet.dart';
 import 'package:unishare_app/features/profile/widgets/sheets/help_support_sheet.dart';
 import 'package:unishare_app/features/profile/widgets/sheets/notification_settings_sheet.dart';
+import 'package:unishare_app/features/profile/widgets/sheets/personal_automation_sheet.dart';
+import 'package:unishare_app/features/profile/widgets/sheets/privacy_discovery_sheet.dart';
+import 'package:unishare_app/features/profile/widgets/sheets/receive_defaults_sheet.dart';
 import 'package:unishare_app/features/profile/widgets/display/profile_stats_row.dart';
 import 'package:unishare_app/features/profile/widgets/settings/theme_toggle_tile.dart';
 import 'package:unishare_app/features/profile/widgets/display/profile_header.dart';
@@ -85,6 +88,24 @@ class ProfileScreen extends StatelessWidget {
                     title: 'Data & Storage',
                     subtitle: 'View transfer stats',
                     onTap: DataStorageSheet.show,
+                  ),
+                  SettingsTile(
+                    icon: Icons.download_done_rounded,
+                    title: 'Receive Defaults',
+                    subtitle: 'Save folder, duplicates, and auto-open',
+                    onTap: ReceiveDefaultsSheet.show,
+                  ),
+                  SettingsTile(
+                    icon: Icons.privacy_tip_outlined,
+                    title: 'Privacy & Discovery',
+                    subtitle: 'Visibility, friend requests, and blocked people',
+                    onTap: PrivacyDiscoverySheet.show,
+                  ),
+                  SettingsTile(
+                    icon: Icons.auto_mode_rounded,
+                    title: 'Personal Automation',
+                    subtitle: 'Trusted devices, rules, and watch folders',
+                    onTap: PersonalAutomationSheet.show,
                   ),
                   const ThemeToggleTile(),
                   Obx(() {

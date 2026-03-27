@@ -75,12 +75,17 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
     }
     _clearNearbyRecovery([desc.transferId]);
     await _logHistory(
+      historyId: desc.transferId,
+      transferId: desc.transferId,
       fileName: desc.file.name,
       fileSize: desc.file.size,
       userOrDeviceName: peer.displayName,
       isSender: true,
       status: 'completed',
       filePath: filePath,
+      verificationState: desc.sha256 == null
+          ? TransferVerificationState.none
+          : TransferVerificationState.skipped,
     );
     _updateTransfer(desc.transferId, status: 'Completed', progress: 1.0);
     _scheduleTransferCleanup(desc.transferId);

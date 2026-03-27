@@ -8,6 +8,7 @@ import 'package:unishare_app/core/database/database.dart';
 import 'package:unishare_app/core/models/realtime_presence_models.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/core/models/device_model.dart';
+import 'package:unishare_app/features/friends/models/friend_discovery_models.dart';
 import 'package:unishare_app/features/friends/models/friend_model.dart';
 import 'package:unishare_app/features/friends/models/friend_request_model.dart';
 
@@ -17,6 +18,8 @@ part 'lifecycle/friends_service_lifecycle.dart';
 part 'presence/friends_service_presence.dart';
 part 'presence/friends_service_rtdb_sync.dart';
 part 'profiles/friends_service_profiles.dart';
+part 'discovery/friends_service_discovery.dart';
+part 'safety/friends_service_safety.dart';
 
 /// Manages friends and friend requests using a subcollection layout.
 class FriendsService extends GetxService {
@@ -24,15 +27,18 @@ class FriendsService extends GetxService {
   final FirebaseDatabase _rtdb;
   final FirebaseAuth _auth;
   final AppDatabase _localDb;
+  final FirebaseFunctions _functions;
 
   FriendsService({
     FirebaseFirestore? firestore,
     FirebaseDatabase? rtdb,
     FirebaseAuth? auth,
     AppDatabase? localDb,
+    FirebaseFunctions? functions,
   })  : _firestore = firestore ?? FirebaseFirestore.instance,
         _rtdb = rtdb ?? FirebaseDatabase.instance,
         _auth = auth ?? FirebaseAuth.instance,
+        _functions = functions ?? FirebaseFunctions.instance,
         _localDb = localDb ??
             (Get.isRegistered<AppDatabase>()
                 ? Get.find<AppDatabase>()
@@ -62,6 +68,12 @@ class FriendsService extends GetxService {
 
   CollectionReference<Map<String, dynamic>> _outgoingCol(String uid) =>
       _firestore.collection('users').doc(uid).collection('outgoingRequests');
+
+  CollectionReference<Map<String, dynamic>> _blockedCol(String uid) =>
+      _firestore.collection('users').doc(uid).collection('blockedUsers');
+
+  CollectionReference<Map<String, dynamic>> _inviteCol(String uid) =>
+      _firestore.collection('users').doc(uid).collection('inviteRecords');
 
   @override
   void onClose() {

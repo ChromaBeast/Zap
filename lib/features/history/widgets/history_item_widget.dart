@@ -4,8 +4,10 @@ import 'package:unishare_app/core/database/database.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/features/history/controllers/history_controller.dart';
 import 'package:unishare_app/features/history/widgets/history_item_widget_parts.dart';
+import 'package:unishare_app/features/history/widgets/transfer_proof_sheet.dart';
 
 enum _HistoryItemAction {
+  details,
   open,
   reveal,
   resend,
@@ -43,7 +45,7 @@ class HistoryItemWidget extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: hasFile ? () => controller.openEntry(item) : null,
+        onTap: () => TransferProofSheet.showForEntry(item, controller),
         child: Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
@@ -86,6 +88,10 @@ class HistoryItemWidget extends StatelessWidget {
                 ),
                 onSelected: (action) => _handleAction(controller, action),
                 itemBuilder: (context) => [
+                  const PopupMenuItem(
+                    value: _HistoryItemAction.details,
+                    child: Text('Details'),
+                  ),
                   if (hasFile)
                     const PopupMenuItem(
                       value: _HistoryItemAction.open,
@@ -124,6 +130,9 @@ class HistoryItemWidget extends StatelessWidget {
     _HistoryItemAction action,
   ) async {
     switch (action) {
+      case _HistoryItemAction.details:
+        TransferProofSheet.showForEntry(item, controller);
+        return;
       case _HistoryItemAction.open:
         await controller.openEntry(item);
         return;

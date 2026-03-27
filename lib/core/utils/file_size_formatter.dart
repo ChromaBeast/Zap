@@ -11,8 +11,9 @@ class FileSizeFormatter {
       size /= 1024;
       i++;
     }
-    final formatted =
-        size == size.truncateToDouble() ? size.toInt().toString() : size.toStringAsFixed(1);
+    final formatted = size == size.truncateToDouble()
+        ? size.toInt().toString()
+        : size.toStringAsFixed(1);
     return '$formatted ${units[i]}';
   }
 }

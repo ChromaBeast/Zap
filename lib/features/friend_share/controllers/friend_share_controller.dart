@@ -15,6 +15,7 @@ import 'package:unishare_app/core/services/sharing/transfer/progress/transfer_pr
 import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/services/sharing/transfer/direct/direct_transfer_service.dart';
 import 'package:unishare_app/core/services/sharing/transfer/direct/direct_transfer_models.dart';
+import 'package:unishare_app/core/services/sharing/transfer/history/transfer_history_metadata_service.dart';
 import 'package:unishare_app/core/services/sharing/notification/notification_service.dart';
 import 'package:unishare_app/core/services/sharing/friends/friends_service.dart';
 import 'package:unishare_app/core/services/sharing/transfer/recovery/transfer_recovery_models.dart';

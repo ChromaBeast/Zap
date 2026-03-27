@@ -11,6 +11,7 @@ import 'package:unishare_app/core/services/networking/webrtc/models/webrtc_trans
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/services/system/storage/storage_health_service.dart';
+import 'package:unishare_app/core/services/sharing/transfer/automation/transfer_automation_service.dart';
 import 'package:unishare_app/core/services/sharing/transfer/receive/receive_preferences_service.dart';
 import 'package:unishare_app/core/services/sharing/transfer/session/transfer_session_service.dart';
 import 'package:unishare_app/core/services/sharing/notification/notification_service.dart';

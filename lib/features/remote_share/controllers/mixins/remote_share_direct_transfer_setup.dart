@@ -12,6 +12,7 @@ List<_DirectTransferBatchEntry> _buildDirectTransferEntries(
   bool? sameLocalNetworkHint,
 }) {
   final batchSeed = DateTime.now().microsecondsSinceEpoch;
+  final batchId = batchSeed.toString();
   final useProvidedIds =
       transferIds != null && transferIds.length == files.length;
   final entries = <_DirectTransferBatchEntry>[];
@@ -40,6 +41,7 @@ List<_DirectTransferBatchEntry> _buildDirectTransferEntries(
     }
     controller._telemetry
         .start(effectiveTransferId, type: telemetryType, context: {
+      'batchId': batchId,
       'targetUid': targetUid,
       'targetDeviceId': targetDeviceId,
       'targetDisplayName': displayName,
@@ -51,6 +53,25 @@ List<_DirectTransferBatchEntry> _buildDirectTransferEntries(
       if (sameLocalNetworkHint != null)
         'sameLocalNetworkHint': sameLocalNetworkHint,
     });
+    if (Get.isRegistered<TransferHistoryMetadataService>()) {
+      Get.find<TransferHistoryMetadataService>().stageTransfer(
+        TransferHistoryMetadata(
+          historyId: effectiveTransferId,
+          transferId: effectiveTransferId,
+          batchId: batchId,
+          routeType: TransferRouteType.unknown,
+          encrypted: true,
+          verificationState: TransferVerificationState.none,
+          receiverLabel: displayName,
+          sourcePath: files[i].path,
+          targetKind: TransferTargetKind.device,
+          targetUid: targetUid,
+          targetDeviceId: targetDeviceId,
+          startedAt: DateTime.now(),
+          status: 'preparing',
+        ),
+      );
+    }
     entries.add(_DirectTransferBatchEntry(
         file: files[i], transferId: effectiveTransferId));
   }

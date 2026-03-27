@@ -46,8 +46,7 @@ class TransferAcceptContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final subtitleColor =
-        theme.colorScheme.onSurface.withValues(alpha: 0.62);
+    final subtitleColor = theme.colorScheme.onSurface.withValues(alpha: 0.62);
 
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 520),

@@ -87,7 +87,8 @@ extension WebRTCTransferSlot on WebRTCManager {
             ? activeTransferAdmissions
                 .where((admission) => admission.transferId == transferId)
                 .cast<WebRTCTransferAdmission?>()
-                .firstWhere((admission) => admission != null, orElse: () => null)
+                .firstWhere((admission) => admission != null,
+                    orElse: () => null)
             : activeTransferAdmission;
     if (previousAdmission == null) return;
     final previousContext = previousAdmission.context;

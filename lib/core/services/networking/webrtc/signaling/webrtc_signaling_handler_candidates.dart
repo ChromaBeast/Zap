@@ -131,8 +131,8 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
 
   String? _candidateAddress(RTCIceCandidate candidate) {
     final raw = candidate.candidate ?? '';
-    final match = RegExp(r'candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ \S+')
-        .firstMatch(raw);
+    final match =
+        RegExp(r'candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ \S+').firstMatch(raw);
     return match?.group(1);
   }
 

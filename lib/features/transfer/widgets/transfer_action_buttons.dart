@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:unishare_app/core/routes/app_routes.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
 
@@ -36,32 +38,10 @@ class TransferActionButtons extends StatelessWidget {
                 child: SizedBox(
                   height: 56,
                   child: ElevatedButton.icon(
-                    onPressed: () => controller.showDeviceSelectionDialog(),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor:
-                          AppTheme.primaryColor.withValues(alpha: 0.1),
-                      foregroundColor: AppTheme.primaryColor,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      elevation: 0,
+                    onPressed: () => controller.showSendTargetPicker(
+                      pickIfEmpty: false,
+                      allowChangeFiles: false,
                     ),
-                    icon: const Icon(Icons.radar),
-                    label: const Text(
-                      'Nearby',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: SizedBox(
-                  height: 56,
-                  child: ElevatedButton.icon(
-                    onPressed: () async =>
-                        controller.showFriendSelectionDialog(),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryColor,
                       shape: RoundedRectangleBorder(
@@ -69,12 +49,31 @@ class TransferActionButtons extends StatelessWidget {
                       ),
                       elevation: 0,
                     ),
-                    icon: const Icon(Icons.people, color: Colors.white),
+                    icon: const Icon(Icons.send_rounded, color: Colors.white),
                     label: const Text(
-                      'Friend',
+                      'Choose Target',
                       style: TextStyle(fontSize: 16, color: Colors.white),
                     ),
                   ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              SizedBox(
+                height: 56,
+                width: 56,
+                child: ElevatedButton(
+                  onPressed: () => Get.toNamed(AppRoutes.scanQr),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor:
+                        AppTheme.primaryColor.withValues(alpha: 0.1),
+                    foregroundColor: AppTheme.primaryColor,
+                    padding: EdgeInsets.zero,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: const Icon(Icons.qr_code_scanner_rounded),
                 ),
               ),
             ],

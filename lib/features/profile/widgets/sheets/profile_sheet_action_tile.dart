@@ -49,7 +49,8 @@ class ProfileSheetActionTile extends StatelessWidget {
           subtitle,
           style: TextStyle(color: subtitleColor, fontSize: 12.5, height: 1.35),
         ),
-        trailing: trailing ?? Icon(Icons.chevron_right_rounded, color: subtitleColor),
+        trailing:
+            trailing ?? Icon(Icons.chevron_right_rounded, color: subtitleColor),
       ),
     );
   }

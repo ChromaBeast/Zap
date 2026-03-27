@@ -26,6 +26,23 @@ extension FriendShareSenderSingle on FriendShareController {
       'fileName': file.name,
       'fileSize': file.size,
     });
+    if (Get.isRegistered<TransferHistoryMetadataService>()) {
+      Get.find<TransferHistoryMetadataService>().stageTransfer(
+        TransferHistoryMetadata(
+          historyId: effectiveId,
+          transferId: effectiveId,
+          routeType: TransferRouteType.unknown,
+          encrypted: true,
+          verificationState: TransferVerificationState.none,
+          receiverLabel: friendName ?? friendUid,
+          sourcePath: file.path,
+          targetKind: TransferTargetKind.friend,
+          targetUid: friendUid,
+          startedAt: DateTime.now(),
+          status: 'preparing',
+        ),
+      );
+    }
 
     final rateWait = _requestService.rateLimitRemaining(friendUid);
     if (rateWait != null) {

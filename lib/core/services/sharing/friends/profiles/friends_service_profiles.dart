@@ -32,7 +32,8 @@ extension FriendsServiceProfiles on FriendsService {
           final liveEmail = (data['email'] as String? ?? '').trim();
           final nextName =
               liveName.isNotEmpty ? liveName : current.friendDisplayName;
-          final nextEmail = liveEmail.isNotEmpty ? liveEmail : current.friendEmail;
+          final nextEmail =
+              liveEmail.isNotEmpty ? liveEmail : current.friendEmail;
 
           if (nextName == current.friendDisplayName &&
               nextEmail == current.friendEmail) {

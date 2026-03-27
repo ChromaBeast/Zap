@@ -174,7 +174,8 @@ class _ClearHistoryButton extends StatelessWidget {
     Get.dialog(
       AppConfirmDialog(
         titleText: 'Clear History?',
-        contentText: 'This will permanently delete all transfer history records.',
+        contentText:
+            'This will permanently delete all transfer history records.',
         secondaryLabel: 'Cancel',
         onSecondary: () => Get.back(),
         primaryLabel: 'Clear',
@@ -189,4 +190,3 @@ class _ClearHistoryButton extends StatelessWidget {
     );
   }
 }
-

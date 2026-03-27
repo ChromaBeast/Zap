@@ -5,6 +5,103 @@ mixin _RemoteSharePickerMixin
         _RemoteShareStateMixin,
         _RemoteShareFriendSendMixin,
         _RemoteShareDeviceSendMixin {
+  Future<void> showSendTargetPicker({
+    bool pickIfEmpty = false,
+    bool allowChangeFiles = true,
+  }) async {
+    if (pickIfEmpty && selectedFiles.isEmpty) {
+      await pickFiles(replaceSelection: true);
+    }
+    if (selectedFiles.isEmpty) {
+      AppToast.info('Pick files first',
+          detail: 'Choose one or more files before selecting a target.');
+      return;
+    }
+    final friendsService = _friendsService;
+    await friendsService.loadCachedFriends();
+    friendsService.ensureListening();
+    await showSendTargetPickerSheet(
+      this as RemoteShareController,
+      allowChangeFiles: allowChangeFiles,
+    );
+  }
+
+  Future<void> beginUnifiedSendFlow() {
+    return showSendTargetPicker(
+      pickIfEmpty: true,
+      allowChangeFiles: true,
+    );
+  }
+
+  Future<void> sendFilesToDeviceBatch(
+    List<ShareableFile> files,
+    DeviceModel device,
+  ) async {
+    final myUid = _authService.currentUser?.uid;
+    if (myUid == null) {
+      AppToast.error('You must be signed in to send files');
+      return;
+    }
+    await _sendDirectFilesToTargetBatch(
+      this,
+      files: files,
+      targetUid: myUid,
+      targetDeviceId: device.id,
+      displayName: device.name,
+      telemetryType: 'remote_device_send',
+      preference: DirectTransferPreference.auto,
+      sameLocalNetworkHint: _deviceService.isLikelySameLocalNetwork(device),
+    );
+  }
+
+  Future<void> sendFilesToDeviceAndRemember(DeviceModel device) async {
+    final myUid = _authService.currentUser?.uid;
+    if (myUid == null) {
+      AppToast.error('You must be signed in to send files');
+      return;
+    }
+    Get.find<SendTargetPreferencesService>().markDeviceUsed(
+      ownerUid: myUid,
+      device: device,
+    );
+    await sendSelectedFilesToDevice(device);
+  }
+
+  Future<void> sendFilesToFriendAndRemember(Friend friend) async {
+    Get.find<SendTargetPreferencesService>().markFriendUsed(friend);
+    final displayName = friend.friendDisplayName.isNotEmpty
+        ? friend.friendDisplayName
+        : friend.friendEmail;
+    await sendSelectedFilesToFriend(friend.friendUserId, displayName);
+  }
+
+  Future<void> sendFilesToFriendBatch(
+    List<ShareableFile> files,
+    Friend friend,
+  ) async {
+    final displayName = friend.friendDisplayName.isNotEmpty
+        ? friend.friendDisplayName
+        : friend.friendEmail;
+    Get.find<SendTargetPreferencesService>().markFriendUsed(friend);
+    await Get.find<FriendShareController>().queueSendBatch(
+      files,
+      friend.friendUserId,
+      friendName: displayName,
+    );
+  }
+
+  Future<void> prepareFilesForPicker(List<PlatformFile> files) async {
+    replaceSelectedPlatformFiles(files);
+    if (Get.currentRoute != AppRoutes.fileSelection) {
+      await Get.toNamed(AppRoutes.fileSelection);
+      return;
+    }
+    await showSendTargetPicker(
+      pickIfEmpty: false,
+      allowChangeFiles: false,
+    );
+  }
+
   Future<bool> _sendSelectedFilesToDirectTarget({
     required String targetUid,
     required String targetDeviceId,

@@ -22,7 +22,8 @@ extension DiscoveryServiceNearby on DiscoveryService {
     _nearbySub = _db.ref('discovery/$networkHintHash').onValue.listen((event) {
       nearbyPeers.assignAll(_parseNearbyPeers(event.snapshot));
     }, onError: (e) {
-      Get.log('Discovery: failed to watch nearby peers for $networkHintHash: $e');
+      Get.log(
+          'Discovery: failed to watch nearby peers for $networkHintHash: $e');
       _clearNearbyPeersSafely();
     });
   }
@@ -78,8 +79,7 @@ extension DiscoveryServiceNearby on DiscoveryService {
 
     final binding = WidgetsBinding.instance;
     final schedulerPhase = SchedulerBinding.instance.schedulerPhase;
-    final shouldDefer =
-        schedulerPhase == SchedulerPhase.persistentCallbacks ||
+    final shouldDefer = schedulerPhase == SchedulerPhase.persistentCallbacks ||
         schedulerPhase == SchedulerPhase.postFrameCallbacks;
 
     if (shouldDefer) {

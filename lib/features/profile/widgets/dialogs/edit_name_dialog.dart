@@ -69,4 +69,3 @@ class _EditNameDialogState extends State<EditNameDialog> {
     Get.back();
   }
 }
-

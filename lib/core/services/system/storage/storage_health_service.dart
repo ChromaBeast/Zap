@@ -67,7 +67,8 @@ class StorageHealthService extends GetxService {
       await directory.create(recursive: true);
     }
 
-    final probe = File('${directory.path}${Platform.pathSeparator}.unishare_probe');
+    final probe =
+        File('${directory.path}${Platform.pathSeparator}.unishare_probe');
     await probe.writeAsString('ok', flush: true);
     if (await probe.exists()) {
       await probe.delete();

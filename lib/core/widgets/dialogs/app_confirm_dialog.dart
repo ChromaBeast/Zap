@@ -45,7 +45,8 @@ class AppConfirmDialog extends StatelessWidget {
         OutlinedButton(
           onPressed: onSecondary,
           style: OutlinedButton.styleFrom(
-            foregroundColor: theme.colorScheme.onSurface.withValues(alpha: 0.78),
+            foregroundColor:
+                theme.colorScheme.onSurface.withValues(alpha: 0.78),
             side: BorderSide(color: theme.dividerColor.withValues(alpha: 0.92)),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
             shape: RoundedRectangleBorder(
@@ -68,8 +69,9 @@ class AppConfirmDialog extends StatelessWidget {
           FilledButton(
             onPressed: onPrimary,
             style: FilledButton.styleFrom(
-              backgroundColor:
-                  primaryDestructive ? AppTheme.errorColor : AppTheme.primaryColor,
+              backgroundColor: primaryDestructive
+                  ? AppTheme.errorColor
+                  : AppTheme.primaryColor,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
               shape: RoundedRectangleBorder(

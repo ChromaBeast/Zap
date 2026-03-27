@@ -18,8 +18,10 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
     if (transferSessionId != null) {
       _resolveSessionForTransfer(transferSessionId, activate: true);
     }
+    final receivePrefs = Get.find<ReceivePreferencesService>();
     String? savedPath;
     var status = 'completed';
+    var checksumState = TransferVerificationState.none;
     _logTransferState('receive_finalize_started',
         transferId: _incomingTransferId,
         data: {
@@ -45,7 +47,6 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
             'path': savedPath,
           });
     } else {
-      final receivePrefs = Get.find<ReceivePreferencesService>();
       final sink = _fileSink as IOSink?;
       await sink?.flush();
       await sink?.close();
@@ -91,6 +92,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
           );
           if (!verified) {
             status = 'failed';
+            checksumState = TransferVerificationState.failed;
             if (await finalFile.exists()) {
               await finalFile.delete();
             }
@@ -103,6 +105,9 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
           } else {
             savedPath = finalFile.path;
             status = 'completed';
+            checksumState = resolution.expectedSha256 == null
+                ? TransferVerificationState.none
+                : TransferVerificationState.verified;
             for (final listener in List.of(_fileReceivedListeners)) {
               listener(_incomingTransferId ?? '', finalFile.path);
             }
@@ -132,8 +137,9 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
 
     try {
       final historyService = Get.find<HistoryService>();
+      final historyId = _incomingTransferId ?? const Uuid().v4();
       await historyService.addEntry(TransferHistoryTableCompanion.insert(
-        id: const Uuid().v4(),
+        id: historyId,
         fileName: _incomingFileName ?? 'unknown',
         fileSize: _expectedSize,
         userOrDeviceName: _remoteDisplayName ?? _remoteDeviceId ?? 'Unknown',
@@ -142,6 +148,33 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
         status: status,
         filePath: d.Value<String?>(savedPath),
       ));
+      if (Get.isRegistered<TransferHistoryMetadataService>()) {
+        final metadata = Get.find<TransferHistoryMetadataService>();
+        metadata.attachToHistory(
+          historyId,
+          transferId: _incomingTransferId,
+          savedPath: savedPath,
+          completedAt: DateTime.now(),
+          status: status,
+          fallback: TransferHistoryMetadata(
+            historyId: historyId,
+            transferId: _incomingTransferId,
+            routeType: metadata.routeTypeForWebRtc(currentConnectionRoute),
+            encrypted: true,
+            verificationState: checksumState,
+            senderLabel: _remoteDisplayName ?? _remoteDeviceId ?? 'Unknown',
+            receiverLabel: 'This device',
+            savedPath: savedPath,
+            completedAt: DateTime.now(),
+            status: status,
+          ),
+        );
+      }
+      if (status == 'completed' &&
+          savedPath != null &&
+          receivePrefs.autoOpenOnReceive) {
+        await HistoryFileActionsService().openPath(savedPath);
+      }
       _logTransferState('receive_history_written',
           transferId: _incomingTransferId,
           data: {

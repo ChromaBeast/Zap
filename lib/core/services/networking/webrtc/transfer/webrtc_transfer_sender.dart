@@ -47,6 +47,7 @@ extension WebRTCTransferSender on WebRTCManager {
     String? transferSessionId,
     String? relativePath,
     String? sha256,
+    String? sourcePath,
   }) async {
     if (transferSessionId != null) {
       _resolveSessionForTransfer(transferSessionId, activate: true);
@@ -200,15 +201,40 @@ extension WebRTCTransferSender on WebRTCManager {
 
     try {
       final historyService = Get.find<HistoryService>();
+      final historyId = transferId ?? const Uuid().v4();
       await historyService.addEntry(TransferHistoryTableCompanion.insert(
-        id: transferId ?? const Uuid().v4(),
+        id: historyId,
         fileName: name,
         fileSize: size,
         userOrDeviceName: _remoteDisplayName ?? _remoteDeviceId ?? 'Unknown',
         isSender: true,
         timestamp: DateTime.now(),
         status: 'completed',
+        filePath: d.Value<String?>(sourcePath),
       ));
+      if (Get.isRegistered<TransferHistoryMetadataService>()) {
+        final metadata = Get.find<TransferHistoryMetadataService>();
+        metadata.attachToHistory(
+          historyId,
+          transferId: transferId,
+          sourcePath: sourcePath,
+          completedAt: DateTime.now(),
+          status: 'completed',
+          fallback: TransferHistoryMetadata(
+            historyId: historyId,
+            transferId: transferId,
+            routeType: metadata.routeTypeForWebRtc(currentConnectionRoute),
+            encrypted: true,
+            verificationState: sha256 == null || sha256.isEmpty
+                ? TransferVerificationState.none
+                : TransferVerificationState.skipped,
+            receiverLabel: _remoteDisplayName ?? _remoteDeviceId ?? 'Unknown',
+            sourcePath: sourcePath,
+            completedAt: DateTime.now(),
+            status: 'completed',
+          ),
+        );
+      }
       _logTransferState('send_history_written', transferId: transferId);
     } catch (e) {
       Get.log('Error logging history: $e');

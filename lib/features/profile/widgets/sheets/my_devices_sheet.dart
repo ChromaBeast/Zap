@@ -102,5 +102,3 @@ class _EmptyDevices extends StatelessWidget {
     );
   }
 }
-
-

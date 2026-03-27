@@ -14,6 +14,9 @@ import 'package:unishare_app/core/services/sharing/notification/notification_ser
 import 'package:unishare_app/core/services/sharing/qr/qr_module_manager.dart';
 import 'package:unishare_app/core/services/sharing/share/share_service.dart';
 import 'package:unishare_app/core/services/sharing/transfer/direct/direct_transfer_service.dart';
+import 'package:unishare_app/core/services/sharing/targets/send_target_preferences_service.dart';
+import 'package:unishare_app/core/services/sharing/transfer/automation/transfer_automation_service.dart';
+import 'package:unishare_app/core/services/sharing/transfer/history/transfer_history_metadata_service.dart';
 import 'package:unishare_app/core/services/sharing/transfer/direct/transfer_transport_override_service.dart';
 import 'package:unishare_app/core/services/sharing/transfer/progress/transfer_progress_service.dart';
 import 'package:unishare_app/core/services/sharing/transfer/receive/receive_preferences_service.dart';
@@ -23,6 +26,7 @@ import 'package:unishare_app/core/services/sharing/transfer/session/transfer_ses
 import 'package:unishare_app/core/services/sharing/transfer/telemetry/transfer_log_file_service.dart';
 import 'package:unishare_app/core/services/sharing/transfer/telemetry/transfer_telemetry_service.dart';
 import 'package:unishare_app/core/services/system/history/history_service.dart';
+import 'package:unishare_app/core/services/system/onboarding/onboarding_service.dart';
 import 'package:unishare_app/core/services/system/permission/service/permission_service.dart';
 import 'package:unishare_app/core/services/system/shorebird/shorebird_service.dart';
 import 'package:unishare_app/core/services/system/storage/storage_health_service.dart';
@@ -58,6 +62,9 @@ class InitialBinding extends Bindings {
     Get.put(TransferSessionService(), permanent: true);
     Get.put(TransferTransportOverrideService(), permanent: true);
     Get.put(ReceivePreferencesService(), permanent: true);
+    Get.put(SendTargetPreferencesService(), permanent: true);
+    Get.put(TransferAutomationService(), permanent: true);
+    Get.put(TransferHistoryMetadataService(), permanent: true);
     Get.put(TransferRecoveryService(), permanent: true);
     Get.put(StorageHealthService(), permanent: true);
     Get.put(TransferLogFileService(), permanent: true);
@@ -77,6 +84,7 @@ class InitialBinding extends Bindings {
 
     // ── System services ───────────────────────────────────────────────────────
     Get.put(HistoryService(), permanent: true);
+    Get.put(OnboardingService(), permanent: true);
     Get.put(PermissionService(), permanent: true);
     Get.put(ShorebirdService(), permanent: true);
 

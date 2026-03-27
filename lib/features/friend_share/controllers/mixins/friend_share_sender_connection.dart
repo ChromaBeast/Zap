@@ -56,6 +56,7 @@ extension FriendShareSenderConnection on FriendShareController {
           size: desc.file.size,
           relativePath: desc.file.normalizedRelativePath,
           sha256: desc.checksumSha256,
+          sourcePath: desc.file.path,
           createStream: (offset) {
             if (kIsWeb) {
               return desc.file.file.readStream ??

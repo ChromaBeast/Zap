@@ -117,13 +117,19 @@ class ReceivePreferencesService extends GetxService {
       : _storage = storage ?? GetStorage();
 
   static const _lastDirectoryKey = 'receive.lastDirectory';
+  static const _defaultDirectoryKey = 'receive.defaultDirectory';
   static const _duplicatePolicyKey = 'receive.duplicatePolicy';
+  static const _autoOpenOnReceiveKey = 'receive.autoOpenOnReceive';
   static const _pendingPlanKey = 'receive.pendingPlan';
+  static const defaultDesktopFallbackDirectory = 'UniShare';
 
   final GetStorage _storage;
   PendingReceivePlan? _pendingPlan;
 
   String? get lastDirectory => _storage.read<String>(_lastDirectoryKey);
+  String? get defaultDirectory =>
+      _storage.read<String>(_defaultDirectoryKey) ??
+      _storage.read<String>(_lastDirectoryKey);
 
   DuplicateNamePolicy get duplicatePolicy {
     final value = _storage.read<String>(_duplicatePolicyKey);
@@ -133,8 +139,11 @@ class ReceivePreferencesService extends GetxService {
         DuplicateNamePolicy.rename;
   }
 
+  bool get autoOpenOnReceive =>
+      _storage.read<bool>(_autoOpenOnReceiveKey) ?? false;
+
   Future<String> initialDirectory() async {
-    final stored = lastDirectory;
+    final stored = defaultDirectory;
     if (stored != null && stored.isNotEmpty) {
       return stored;
     }
@@ -147,7 +156,26 @@ class ReceivePreferencesService extends GetxService {
     required DuplicateNamePolicy duplicatePolicy,
   }) {
     _storage.write(_lastDirectoryKey, destinationDirectory);
+    _storage.write(_defaultDirectoryKey, destinationDirectory);
     _storage.write(_duplicatePolicyKey, duplicatePolicy.storageValue);
+  }
+
+  void updateDefaults({
+    String? destinationDirectory,
+    DuplicateNamePolicy? duplicatePolicy,
+    bool? autoOpenOnReceive,
+  }) {
+    if (destinationDirectory != null &&
+        destinationDirectory.trim().isNotEmpty) {
+      _storage.write(_defaultDirectoryKey, destinationDirectory);
+      _storage.write(_lastDirectoryKey, destinationDirectory);
+    }
+    if (duplicatePolicy != null) {
+      _storage.write(_duplicatePolicyKey, duplicatePolicy.storageValue);
+    }
+    if (autoOpenOnReceive != null) {
+      _storage.write(_autoOpenOnReceiveKey, autoOpenOnReceive);
+    }
   }
 
   void setPendingPlan(PendingReceivePlan? plan) {

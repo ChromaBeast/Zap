@@ -10,16 +10,25 @@ extension OfflineNearbyReceiveFinalize on OfflineNearbyService {
   ) async {
     final savedPath = await _finalizeIncomingUpload(accepted, file, resolution);
     await _logHistory(
+      historyId: transferId,
+      transferId: transferId,
       fileName: file.fileName,
       fileSize: file.fileSize,
       userOrDeviceName: accepted.senderLabel,
       isSender: false,
       status: 'completed',
       filePath: savedPath,
+      verificationState: file.sha256 == null
+          ? TransferVerificationState.none
+          : TransferVerificationState.verified,
     );
     _updateTransfer(transferId, status: 'Completed', progress: 1.0);
     _scheduleTransferCleanup(transferId);
     Get.find<ReceivePreferencesService>().completeTransfer(transferId);
+    final receivePrefs = Get.find<ReceivePreferencesService>();
+    if (receivePrefs.autoOpenOnReceive) {
+      await HistoryFileActionsService().openPath(savedPath);
+    }
     accepted.completeTransfer(transferId);
     if (accepted.isEmpty) {
       _acceptedRequests.remove(requestId);
@@ -40,6 +49,8 @@ extension OfflineNearbyReceiveFinalize on OfflineNearbyService {
       detail: error.toString().split('\n').first,
     );
     await _logHistory(
+      historyId: transferId,
+      transferId: transferId,
       fileName: file.fileName,
       fileSize: file.fileSize,
       userOrDeviceName: accepted.senderLabel,

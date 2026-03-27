@@ -43,8 +43,7 @@ class TransferLogFileService extends GetxService {
     _pendingWrite = _pendingWrite.then((_) async {
       final file = await getLogFile();
       if (file == null) return;
-      await file.writeAsString('$line\n',
-          mode: FileMode.append, flush: false);
+      await file.writeAsString('$line\n', mode: FileMode.append, flush: false);
     }).catchError((Object error, StackTrace stackTrace) {
       Get.log('TransferLogFileService: write failed: $error');
     });

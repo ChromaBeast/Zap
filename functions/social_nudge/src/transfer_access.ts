@@ -3,7 +3,7 @@ import { createHash } from "crypto";
 import * as admin from "firebase-admin";
 import * as functions from "firebase-functions/v1";
 
-import { areMutualFriends } from "./friend_access";
+import { areMutualFriends, assertNotBlockedEitherWay } from "./friend_access";
 
 export const TransferAuthorizationMode = {
   self: "self",
@@ -48,6 +48,11 @@ export async function resolveTransferAuthorization(
   }
 
   const db = admin.database();
+  await assertNotBlockedEitherWay(
+    senderId,
+    recipientUid,
+    "You cannot contact this user"
+  );
   if (senderId === recipientUid) {
     if (normalizedRecipientDeviceId) {
       await assertDeviceExists(db, recipientUid, normalizedRecipientDeviceId);

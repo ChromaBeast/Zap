@@ -31,4 +31,3 @@ class HomeBinding extends Bindings {
     }
   }
 }
-

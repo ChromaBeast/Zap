@@ -37,7 +37,9 @@ class FirebaseDeviceRepository implements DeviceRepository {
     if (record.privateData.isNotEmpty) {
       await ref.child('private').update(record.privateData);
     }
-    await _db.ref('presence/$userId/$deviceId').update(record.presence.toJson());
+    await _db
+        .ref('presence/$userId/$deviceId')
+        .update(record.presence.toJson());
   }
 
   @override

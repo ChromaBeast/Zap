@@ -39,8 +39,6 @@ class FriendShareController extends GetxController {
   final Set<String> _handledRequestIds = {};
   final Set<String> _requestActionsInFlight = {};
   StreamSubscription<List<TransferRequest>>? _incomingRequestsSub;
-  final Map<String, DateTime> _autoAcceptSenders = {};
-  static const int _autoAcceptWindowSeconds = 120;
 
   // Social nudge debounce
   static const _nudgeDebounceSeconds = 30;

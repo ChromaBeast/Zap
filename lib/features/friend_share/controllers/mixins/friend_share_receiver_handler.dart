@@ -85,23 +85,5 @@ extension FriendShareReceiverHandler on FriendShareController {
 
   void _handleRequests(List<TransferRequest> requests) {
     _syncPendingRequestCards(requests);
-    for (final req in requests) {
-      final id = req.id;
-      if (!req.isPending) continue;
-      if (_handledRequestIds.contains(id)) continue;
-      if (_requestActionsInFlight.contains(id)) continue;
-
-      final senderUid = req.senderId;
-      if (senderUid != null) {
-        final lastAccepted = _autoAcceptSenders[senderUid];
-        if (lastAccepted != null &&
-            DateTime.now().difference(lastAccepted).inSeconds <=
-                FriendShareController._autoAcceptWindowSeconds) {
-          _handledRequestIds.add(id);
-          _acceptRequest(req);
-          break;
-        }
-      }
-    }
   }
 }

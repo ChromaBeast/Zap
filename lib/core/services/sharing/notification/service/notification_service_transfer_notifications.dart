@@ -73,7 +73,8 @@ extension NotificationServiceTransferNotifications on NotificationService {
         _transferNotificationsById[transferId!] = effectiveState;
         _ensureTransferNotificationAnimation(this, transferId);
       } else {
-        _stopTransferNotificationAnimation(this, transferId!, clearState: false);
+        _stopTransferNotificationAnimation(this, transferId!,
+            clearState: false);
         _transferNotificationsById.remove(transferId);
       }
     }

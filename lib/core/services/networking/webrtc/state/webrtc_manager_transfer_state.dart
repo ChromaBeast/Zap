@@ -21,7 +21,8 @@ mixin _WebRTCManagerTransferState {
   set _incomingFileName(String? value) => _session.incomingFileName = value;
 
   String? get _incomingRelativePath => _session.incomingRelativePath;
-  set _incomingRelativePath(String? value) => _session.incomingRelativePath = value;
+  set _incomingRelativePath(String? value) =>
+      _session.incomingRelativePath = value;
 
   String? get _incomingSha256 => _session.incomingSha256;
   set _incomingSha256(String? value) => _session.incomingSha256 = value;
@@ -48,8 +49,8 @@ mixin _WebRTCManagerTransferState {
       _resumeListeners = [];
   final List<void Function(String transferId, int offset, int totalBytes)>
       _senderResumeListeners = [];
-  final List<void Function(String transferId, String path)> _fileReceivedListeners =
-      [];
+  final List<void Function(String transferId, String path)>
+      _fileReceivedListeners = [];
   final List<bool Function(IncomingTransferRequest request)>
       _incomingRequestHandlers = [];
 

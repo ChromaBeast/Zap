@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:unishare_app/core/database/database.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
+import 'package:unishare_app/core/services/sharing/transfer/history/transfer_history_metadata_service.dart';
 import 'package:unishare_app/core/utils/file_size_formatter.dart';
+import 'package:unishare_app/features/history/controllers/history_controller.dart';
 
 class HistoryDirectionIcon extends StatelessWidget {
   const HistoryDirectionIcon({
@@ -44,6 +47,7 @@ class HistoryItemText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final directionLabel = item.isSender ? 'Sent' : 'Received';
+    final metadata = Get.find<HistoryController>().metadataFor(item);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,6 +79,24 @@ class HistoryItemText extends StatelessWidget {
           style: TextStyle(color: subtitleColor, fontSize: 12),
           overflow: TextOverflow.ellipsis,
         ),
+        if (metadata != null) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              _HistoryBadge(
+                label: metadata.routeLabel,
+              ),
+              _HistoryBadge(
+                label: metadata.encrypted ? 'Encrypted' : 'Open',
+              ),
+              if (metadata.verificationState ==
+                  TransferVerificationState.verified)
+                const _HistoryBadge(label: 'Verified'),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -128,6 +150,31 @@ class HistoryItemMeta extends StatelessWidget {
           style: TextStyle(color: subtitleColor, fontSize: 11.5),
         ),
       ],
+    );
+  }
+}
+
+class _HistoryBadge extends StatelessWidget {
+  const _HistoryBadge({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppTheme.primaryColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: AppTheme.primaryColor,
+          fontSize: 10.5,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 }

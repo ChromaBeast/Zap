@@ -96,8 +96,7 @@ Future<void> confirmAndClearLogs(ProfileController controller) async {
   final confirmed = await Get.dialog<bool>(
     AppConfirmDialog(
       titleText: 'Clear Logs',
-      contentText:
-          'This will erase the saved transfer log file. Continue?',
+      contentText: 'This will erase the saved transfer log file. Continue?',
       secondaryLabel: 'Cancel',
       onSecondary: () => Get.back(result: false),
       primaryLabel: 'Clear',

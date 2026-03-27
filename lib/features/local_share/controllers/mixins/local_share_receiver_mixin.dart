@@ -6,12 +6,48 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
     _addTransfer(transferId, fileName, isDownload: true);
 
     final receivePrefs = Get.find<ReceivePreferencesService>();
+    final automation = Get.find<TransferAutomationService>();
     final storageHealth = Get.find<StorageHealthService>();
     final initialDirectory = await receivePrefs.initialDirectory();
+    final senderDevice = _deviceService.myDevices.firstWhereOrNull(
+      (device) => device.id == deviceId,
+    );
+    final autoPlan = automation.resolveAutoReceivePlan(
+      sourceDeviceId: deviceId,
+      fileName: fileName,
+      defaultDirectory: initialDirectory,
+      sameLocalNetwork: _deviceService.isLikelySameLocalNetwork(senderDevice),
+    );
+    final effectiveInitialDirectory =
+        autoPlan?.destinationDirectory ?? initialDirectory;
     final initialHealth = await storageHealth.checkIncomingCapacity(
-      directoryPath: initialDirectory,
+      directoryPath: effectiveInitialDirectory,
       bytesNeeded: size,
     );
+    if (autoPlan?.autoAccept == true &&
+        initialHealth.writable &&
+        initialHealth.enoughSpace) {
+      receivePrefs.setPendingPlan(
+        PendingReceivePlan(
+          destinationDirectory: effectiveInitialDirectory,
+          duplicatePolicy: receivePrefs.duplicatePolicy,
+          files: [
+            ReceiveFilePlan(
+              fileName: fileName,
+              size: size,
+              transferId: transferId,
+            ),
+          ],
+        ),
+      );
+      _webRTCManager.acceptIncomingTransfer();
+      _update(transferId, status: 'Downloading...');
+      AppToast.success(
+        'Trusted device auto-accepted',
+        detail: 'Saving to $effectiveInitialDirectory',
+      );
+      return;
+    }
     final sizeMb = (size / (1024 * 1024)).toStringAsFixed(2);
     final decision = await TransferAcceptDialog.show(
       titleText: 'Incoming File',
@@ -25,7 +61,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
           size: size,
         ),
       ],
-      initialDirectory: initialDirectory,
+      initialDirectory: effectiveInitialDirectory,
       initialDuplicatePolicy: receivePrefs.duplicatePolicy,
       availableBytes: initialHealth.availableBytes,
     );

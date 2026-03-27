@@ -107,10 +107,7 @@ class WebRTCSignalingService {
         ' targetDevice=$targetDeviceId'
         ' senderDevice=$senderDeviceId');
     // Write to recipient's inbox
-    await _db
-        .ref('signaling/$targetUserId/$targetDeviceId')
-        .push()
-        .set({
+    await _db.ref('signaling/$targetUserId/$targetDeviceId').push().set({
       ...offerData.toJson(),
       'senderId': _userId,
       'senderDeviceId': senderDeviceId,
@@ -130,10 +127,7 @@ class WebRTCSignalingService {
         ' targetUser=$targetUserId'
         ' targetDevice=$targetDeviceId'
         ' senderDevice=$senderDeviceId');
-    await _db
-        .ref('signaling/$targetUserId/$targetDeviceId')
-        .push()
-        .set({
+    await _db.ref('signaling/$targetUserId/$targetDeviceId').push().set({
       ...answerData.toJson(),
       'senderId': _userId,
       'senderDeviceId': senderDeviceId,
@@ -153,10 +147,7 @@ class WebRTCSignalingService {
         ' targetUser=$targetUserId'
         ' targetDevice=$targetDeviceId'
         ' senderDevice=$senderDeviceId');
-    await _db
-        .ref('signaling/$targetUserId/$targetDeviceId')
-        .push()
-        .set({
+    await _db.ref('signaling/$targetUserId/$targetDeviceId').push().set({
       ...candidateData.toJson(),
       'senderId': _userId,
       'senderDeviceId': senderDeviceId,

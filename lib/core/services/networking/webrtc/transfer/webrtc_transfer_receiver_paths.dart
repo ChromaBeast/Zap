@@ -35,10 +35,12 @@ Future<_IncomingReceiveResolution> _resolveIncomingReceiveResolution(
       pendingPlan?.fileForTransfer(manager._incomingTransferId) ??
           (pendingPlan?.files.length == 1 ? pendingPlan?.files.first : null);
   final defaultDir = await getUniShareDownloadDirectory();
-  final destinationDirectory = pendingPlan?.destinationDirectory.isNotEmpty == true
-      ? pendingPlan!.destinationDirectory
-      : defaultDir.path;
-  final duplicatePolicy = pendingPlan?.duplicatePolicy ?? receivePrefs.duplicatePolicy;
+  final destinationDirectory =
+      pendingPlan?.destinationDirectory.isNotEmpty == true
+          ? pendingPlan!.destinationDirectory
+          : defaultDir.path;
+  final duplicatePolicy =
+      pendingPlan?.duplicatePolicy ?? receivePrefs.duplicatePolicy;
   final fallbackFileName = manager._incomingFileName ?? 'incoming_file';
   final relativePath = _sanitizeIncomingRelativePath(
     plannedFile?.relativePath ?? manager._incomingRelativePath,

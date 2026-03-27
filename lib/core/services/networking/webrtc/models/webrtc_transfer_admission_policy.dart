@@ -29,7 +29,8 @@ class SingleTransferAdmissionPolicy extends WebRTCTransferAdmissionPolicy {
     required WebRTCTransferAdmission requested,
   }) {
     if (active.isEmpty) return const WebRTCTransferAdmissionDecision.allow();
-    return const WebRTCTransferAdmissionDecision.deny('single_active_admission');
+    return const WebRTCTransferAdmissionDecision.deny(
+        'single_active_admission');
   }
 }
 

@@ -4,7 +4,8 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
   String? _sessionIdForPeerConnection(RTCPeerConnection peerConnection) {
     for (final sessionKey in _sessionStore.sessionKeys) {
       final session = _sessionStore.sessionFor(sessionKey);
-      if (session != null && identical(session.peerConnection, peerConnection)) {
+      if (session != null &&
+          identical(session.peerConnection, peerConnection)) {
         return sessionKey;
       }
     }
@@ -143,7 +144,8 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
     RTCIceCandidate candidate,
   ) {
     if (_isStalePeerConnection(peerConnection)) {
-      Get.log('WebRTC: Ignoring local ICE candidate from stale peer connection');
+      Get.log(
+          'WebRTC: Ignoring local ICE candidate from stale peer connection');
       return;
     }
 

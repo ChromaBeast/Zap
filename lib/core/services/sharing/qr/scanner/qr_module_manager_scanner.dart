@@ -41,8 +41,8 @@ class _QRScannerScreenState extends State<_QRScannerScreen> {
     for (final barcode in barcodes) {
       if (barcode.rawValue != null) {
         final String code = barcode.rawValue!;
-        // Expected format: unishare://connect?ip=192.168.1.5&port=4000&id=DEVICE_ID&name=DeviceName
-        if (code.startsWith('unishare://connect')) {
+        if (code.startsWith('unishare://connect') ||
+            code.startsWith('unishare://person')) {
           _isProcessing = true;
           Get.back(result: code);
           break;
@@ -85,7 +85,7 @@ class _QRScannerScreenState extends State<_QRScannerScreen> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Text(
-                  'Point camera at QR code',
+                  'Point camera at a UniShare QR code',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,

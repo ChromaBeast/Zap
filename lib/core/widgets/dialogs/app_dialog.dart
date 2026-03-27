@@ -60,7 +60,8 @@ class AppDialog extends StatelessWidget {
           decoration: BoxDecoration(
             color: theme.cardColor,
             borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: theme.dividerColor.withValues(alpha: 0.82)),
+            border:
+                Border.all(color: theme.dividerColor.withValues(alpha: 0.82)),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.12),
@@ -86,22 +87,23 @@ class AppDialog extends StatelessWidget {
               ),
               if (titleWidget != null)
                 Padding(
-                  padding: titlePadding ?? const EdgeInsets.fromLTRB(26, 18, 26, 0),
+                  padding:
+                      titlePadding ?? const EdgeInsets.fromLTRB(26, 18, 26, 0),
                   child: titleWidget,
                 ),
               if (contentWidget != null)
                 Padding(
-                  padding:
-                      contentPadding ?? const EdgeInsets.fromLTRB(26, 16, 26, 0),
+                  padding: contentPadding ??
+                      const EdgeInsets.fromLTRB(26, 16, 26, 0),
                   child: contentWidget,
                 ),
               if (actions != null && actions!.isNotEmpty)
                 Padding(
-                  padding:
-                      actionsPadding ?? const EdgeInsets.fromLTRB(18, 22, 18, 18),
+                  padding: actionsPadding ??
+                      const EdgeInsets.fromLTRB(18, 22, 18, 18),
                   child: Wrap(
-                    alignment:
-                        _wrapAlignment(actionsAlignment ?? MainAxisAlignment.end),
+                    alignment: _wrapAlignment(
+                        actionsAlignment ?? MainAxisAlignment.end),
                     spacing: 12,
                     runSpacing: 12,
                     children: actions!,

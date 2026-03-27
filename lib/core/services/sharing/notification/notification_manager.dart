@@ -133,4 +133,3 @@ class NotificationManager extends GetxService {
     Get.log('NotificationManager: Cleaned up');
   }
 }
-
