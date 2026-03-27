@@ -107,4 +107,3 @@ class ShareService extends GetxService {
     super.onClose();
   }
 }
-

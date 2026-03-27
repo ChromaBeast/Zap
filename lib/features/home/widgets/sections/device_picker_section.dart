@@ -6,12 +6,14 @@ import 'package:unishare_app/core/widgets/feedback/app_loading.dart';
 import 'package:unishare_app/core/widgets/surfaces/section_header.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
 import 'package:unishare_app/core/services/networking/offline_nearby/offline_nearby_service.dart';
+import 'package:unishare_app/core/services/sharing/targets/send_target_preferences_service.dart';
 import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/core/database/database.dart';
 import 'package:unishare_app/features/home/widgets/devices/remote_device_item.dart';
 import 'package:unishare_app/features/home/widgets/devices/empty_devices_card.dart';
 import 'package:unishare_app/features/home/widgets/devices/nearby_peer_item.dart';
 import 'package:unishare_app/features/home/widgets/devices/quick_share_card.dart';
+import 'package:unishare_app/features/friends/models/friend_model.dart';
 import 'package:unishare_app/features/history/controllers/history_controller.dart';
 import 'package:unishare_app/features/remote_share/controllers/remote_share_controller.dart';
 
@@ -26,10 +28,14 @@ class DevicePickerSection extends StatelessWidget {
     final discovery = Get.find<OfflineNearbyService>();
     final remoteCtrl = Get.find<RemoteShareController>();
     final historyCtrl = Get.find<HistoryController>();
+    final targetPrefs = Get.find<SendTargetPreferencesService>();
 
     return Obx(() {
-      final recent =
-          _recentDevices(historyCtrl.history, deviceService.myDevices);
+      final recent = _recentDevices(
+        historyCtrl.history,
+        deviceService.myDevices,
+        targetPrefs: targetPrefs,
+      );
       return SliverMainAxisGroup(
         slivers: [
           if (recent.isNotEmpty) ...[
@@ -125,7 +131,7 @@ class DevicePickerSection extends StatelessWidget {
     final result = await FilePicker.platform.pickFiles(allowMultiple: true);
     if (result == null) return;
     ctrl.replaceSelectedPlatformFiles(result.files);
-    await ctrl.sendSelectedFilesToDevice(device);
+    await ctrl.sendFilesToDeviceAndRemember(device);
   }
 
   Future<void> _pickAndSendPeer(
@@ -138,10 +144,24 @@ class DevicePickerSection extends StatelessWidget {
 }
 
 List<DeviceModel> _recentDevices(
-  List<TransferHistoryTableData> history,
-  List<DeviceModel> devices,
-) {
-  if (history.isEmpty || devices.isEmpty) return [];
+    List<TransferHistoryTableData> history, List<DeviceModel> devices,
+    {SendTargetPreferencesService? targetPrefs}) {
+  if (devices.isEmpty) return [];
+  if (targetPrefs != null) {
+    final recent = targetPrefs.resolveRecents(
+      devices: devices,
+      friends: const <Friend>[],
+    );
+    final recentDevices = recent
+        .where((item) => item.device != null)
+        .map((item) => item.device!)
+        .take(3)
+        .toList(growable: false);
+    if (recentDevices.isNotEmpty) {
+      return recentDevices;
+    }
+  }
+  if (history.isEmpty) return [];
   final seen = <String>{};
   final results = <DeviceModel>[];
 

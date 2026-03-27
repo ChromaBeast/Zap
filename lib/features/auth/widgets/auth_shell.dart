@@ -137,4 +137,3 @@ class AuthShell extends StatelessWidget {
     );
   }
 }
-

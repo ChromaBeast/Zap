@@ -115,7 +115,8 @@ class _FaqTile extends StatelessWidget {
         children: [
           Text(
             answer,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.45),
+            style:
+                Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.45),
           ),
         ],
       ),

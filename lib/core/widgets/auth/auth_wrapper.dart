@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/system/shorebird/shorebird_service.dart';
+import 'package:unishare_app/core/services/system/onboarding/onboarding_service.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/widgets/feedback/app_loading.dart';
 import 'package:unishare_app/features/auth/screens/login_screen.dart';
 import 'package:unishare_app/features/main/screens/main_screen.dart';
+import 'package:unishare_app/features/onboarding/screens/onboarding_screen.dart';
 
 class AuthWrapper extends GetView<AuthService> {
   const AuthWrapper({super.key});
@@ -78,6 +80,10 @@ class AuthWrapper extends GetView<AuthService> {
       }
 
       if (controller.user != null) {
+        final onboarding = Get.find<OnboardingService>();
+        if (onboarding.shouldShowForUser(controller.user?.uid)) {
+          return const OnboardingScreen();
+        }
         return const MainScreen();
       }
       return const LoginScreen();

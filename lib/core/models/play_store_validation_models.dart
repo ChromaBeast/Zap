@@ -1,4 +1,3 @@
-
 /// Represents the result of a single validation check
 class ValidationResult {
   final String checkName;

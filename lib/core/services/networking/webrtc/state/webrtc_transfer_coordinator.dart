@@ -65,7 +65,8 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     );
     if (!isValid) {
       Get.log('WebRTC: Invalid session for offer, ignoring');
-      _clearPendingOfferTransfer(transferId, reason: 'invalid_session_rejected');
+      _clearPendingOfferTransfer(transferId,
+          reason: 'invalid_session_rejected');
       _logTransferState('offer_rejected_invalid_session',
           transferId: transferId);
       return;
@@ -108,15 +109,15 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     if (session?.peerConnection != null) {
       _resolveSessionForTransfer(transferId, activate: true);
       _logTransferState('candidate_received', transferId: transferId, data: {
-        'candidateType':
-            RegExp(r'typ ([a-zA-Z0-9]+)').firstMatch(data.candidate)?.group(1) ??
-                'unknown',
-        'candidateProtocol':
-            RegExp(r'candidate:\S+ \d+ ([a-zA-Z0-9]+) \d+')
-                    .firstMatch(data.candidate)
-                    ?.group(1)
-                    ?.toLowerCase() ??
-                'unknown',
+        'candidateType': RegExp(r'typ ([a-zA-Z0-9]+)')
+                .firstMatch(data.candidate)
+                ?.group(1) ??
+            'unknown',
+        'candidateProtocol': RegExp(r'candidate:\S+ \d+ ([a-zA-Z0-9]+) \d+')
+                .firstMatch(data.candidate)
+                ?.group(1)
+                ?.toLowerCase() ??
+            'unknown',
         'candidateAddress':
             RegExp(r'candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ \S+')
                 .firstMatch(data.candidate)
@@ -151,7 +152,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     }
 
     Get.log('WebRTC: Candidate transferId mismatch, ignoring');
-      _logTransferState('candidate_mismatch', transferId: transferId, data: {
+    _logTransferState('candidate_mismatch', transferId: transferId, data: {
       'activeSessionId': _activeTransferSessionId,
     });
   }

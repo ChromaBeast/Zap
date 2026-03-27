@@ -7,12 +7,14 @@ class FriendRequestTile extends StatelessWidget {
   final FriendRequest request;
   final VoidCallback? onAccept;
   final VoidCallback? onReject;
+  final VoidCallback? onBlock;
 
   const FriendRequestTile({
     super.key,
     required this.request,
     this.onAccept,
     this.onReject,
+    this.onBlock,
   });
 
   @override
@@ -69,6 +71,20 @@ class FriendRequestTile extends StatelessWidget {
                     ],
                   ),
                 ),
+              ),
+              PopupMenuButton<String>(
+                tooltip: 'More actions',
+                onSelected: (value) {
+                  if (value == 'block') {
+                    onBlock?.call();
+                  }
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem<String>(
+                    value: 'block',
+                    child: Text('Block'),
+                  ),
+                ],
               ),
             ],
           ),

@@ -19,4 +19,3 @@ part 'permission_manager_ui.dart';
 class PermissionManager extends GetxService {
   final DeviceInfoPlugin _deviceInfo = DeviceInfoPlugin();
 }
-

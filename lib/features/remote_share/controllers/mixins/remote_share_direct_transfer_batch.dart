@@ -111,6 +111,7 @@ Future<void> _sendDirectFilesToTargetBatch(
           size: entry.file.size,
           relativePath: entry.file.normalizedRelativePath,
           sha256: checksumSha256,
+          sourcePath: entry.file.path,
           createStream: (offset) => kIsWeb
               ? entry.file.file.readStream ??
                   Stream.value(entry.file.file.bytes!.toList())

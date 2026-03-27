@@ -10,6 +10,7 @@ class FriendListTile extends StatelessWidget {
   final VoidCallback? onFavorite;
   final VoidCallback? onRemove;
   final VoidCallback? onSendFile;
+  final VoidCallback? onBlock;
 
   const FriendListTile({
     super.key,
@@ -18,6 +19,7 @@ class FriendListTile extends StatelessWidget {
     this.onFavorite,
     this.onRemove,
     this.onSendFile,
+    this.onBlock,
   });
 
   @override
@@ -85,9 +87,37 @@ class FriendListTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                FriendIconButton(
-                  isFavorite: friend.isFavorite,
-                  onPressed: onFavorite,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FriendIconButton(
+                      isFavorite: friend.isFavorite,
+                      onPressed: onFavorite,
+                    ),
+                    PopupMenuButton<String>(
+                      tooltip: 'More actions',
+                      onSelected: (value) {
+                        switch (value) {
+                          case 'block':
+                            onBlock?.call();
+                            return;
+                          case 'remove':
+                            onRemove?.call();
+                            return;
+                        }
+                      },
+                      itemBuilder: (_) => const [
+                        PopupMenuItem<String>(
+                          value: 'remove',
+                          child: Text('Remove'),
+                        ),
+                        PopupMenuItem<String>(
+                          value: 'block',
+                          child: Text('Block'),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ],
             ),

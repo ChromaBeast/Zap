@@ -92,7 +92,8 @@ class _TransferAcceptDialogState extends State<TransferAcceptDialog> {
     try {
       final path = await FilePicker.platform.getDirectoryPath(
         dialogTitle: 'Choose where to save received files',
-        initialDirectory: _supportsInitialDirectory() ? _destinationDirectory : null,
+        initialDirectory:
+            _supportsInitialDirectory() ? _destinationDirectory : null,
       );
       if (!mounted || path == null || path.isEmpty) return;
       setState(() => _destinationDirectory = path);

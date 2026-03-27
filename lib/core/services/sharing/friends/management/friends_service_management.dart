@@ -13,8 +13,7 @@ extension FriendsServiceManagement on FriendsService {
 
       await (_localDb.delete(_localDb.friendsTable)
             ..where((tbl) => tbl.userId.equals(currentUser.uid))
-            ..where((tbl) =>
-                tbl.friendUserId.equals(friend.friendUserId)))
+            ..where((tbl) => tbl.friendUserId.equals(friend.friendUserId)))
           .go();
 
       AppToast.success('Friend removed');
@@ -68,15 +67,16 @@ extension FriendsServiceManagement on FriendsService {
           isFavorite: data['isFavorite'] as bool? ?? false,
           addedAt: (data['addedAt'] as Timestamp).toDate(),
         );
-        
+
         // Use cached online status if available to avoid N+1 queries
-        final existing = _friends.firstWhereOrNull((f) => f.friendUserId == friendUserId);
+        final existing =
+            _friends.firstWhereOrNull((f) => f.friendUserId == friendUserId);
         if (existing != null) {
           friend.isOnline.value = existing.isOnline.value;
         } else {
           friend.isOnline.value = await _checkOnlineStatus(friendUserId);
         }
-        
+
         return friend;
       });
 

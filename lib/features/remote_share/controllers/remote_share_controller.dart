@@ -16,6 +16,8 @@ import 'package:unishare_app/core/services/sharing/friends/friends_service.dart'
 import 'package:unishare_app/core/services/sharing/notification/notification_service.dart';
 import 'package:unishare_app/core/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/core/services/sharing/qr/qr_module_manager.dart';
+import 'package:unishare_app/core/services/sharing/targets/send_target_preferences_service.dart';
+import 'package:unishare_app/core/services/sharing/transfer/history/transfer_history_metadata_service.dart';
 import 'package:unishare_app/core/services/system/storage/storage_health_service.dart';
 import 'package:unishare_app/core/services/sharing/transfer/direct/direct_transfer_models.dart';
 import 'package:unishare_app/core/services/sharing/transfer/direct/direct_transfer_service.dart';
@@ -32,6 +34,8 @@ import 'package:unishare_app/core/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:unishare_app/core/widgets/dialogs/transfer_accept_dialog.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/features/friend_share/controllers/friend_share_controller.dart';
+import 'package:unishare_app/features/friends/models/friend_model.dart';
+import 'package:unishare_app/features/remote_share/widgets/send_target_picker_sheet.dart';
 
 part 'mixins/remote_share_transfer_mixin.dart';
 part 'mixins/remote_share_state_mixin.dart';
@@ -124,6 +128,8 @@ class RemoteShareController extends GetxController
   @override
   DirectTransferService get _directTransferService =>
       _directTransferServiceImpl;
+
+  DeviceService get deviceService => _deviceService;
 
   @override
   void onInit() {

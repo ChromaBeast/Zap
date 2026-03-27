@@ -12,4 +12,3 @@ class AuthMiddleware extends GetMiddleware {
         : const RouteSettings(name: AppRoutes.login);
   }
 }
-

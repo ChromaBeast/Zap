@@ -165,7 +165,8 @@ class _ContactBlock extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'Questions about privacy can be sent to $email.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.45),
+            style:
+                Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.45),
           ),
           const SizedBox(height: 14),
           OutlinedButton.icon(

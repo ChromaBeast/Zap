@@ -53,7 +53,7 @@ class ActionButtonsSection extends StatelessWidget {
 
   static void _showSendOptions() {
     final controller = Get.find<RemoteShareController>();
-    showSendOptionsSheet(controller);
+    controller.beginUnifiedSendFlow();
   }
 
   static void _showReceiveOptions() {

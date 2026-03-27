@@ -91,12 +91,20 @@ class AuthService extends GetxService {
     final ref = _firestore.collection('users').doc(user.uid);
     final publicRef = ref.collection('public').doc('profile');
     final snap = await ref.get();
+    final existingData = snap.data();
+    final visibility =
+        (existingData?['visibility'] as String?)?.trim().isNotEmpty == true
+            ? (existingData!['visibility'] as String).trim()
+            : 'discoverable_by_exact_email';
+    final acceptsInvites = existingData?['acceptsInvites'] as bool? ?? true;
     final Map<String, Object?> data = {
       'uid': user.uid,
       'email': user.email,
       'searchableEmail': user.email?.toLowerCase(),
       'displayName': user.displayName ?? '',
       'photoURL': user.photoURL,
+      'visibility': visibility,
+      'acceptsInvites': acceptsInvites,
       'updatedAt': FieldValue.serverTimestamp(),
     };
     if (!snap.exists) {
@@ -108,6 +116,8 @@ class AuthService extends GetxService {
       'searchableEmail': user.email?.toLowerCase(),
       'displayName': user.displayName ?? '',
       'photoURL': user.photoURL,
+      'visibility': visibility,
+      'acceptsInvites': acceptsInvites,
       'updatedAt': FieldValue.serverTimestamp(),
     };
     final batch = _firestore.batch();

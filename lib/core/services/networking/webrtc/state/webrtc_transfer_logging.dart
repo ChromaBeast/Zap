@@ -6,7 +6,8 @@ extension WebRTCTransferLogging on WebRTCManager {
     final effectiveTransferId =
         transferId ?? _incomingTransferId ?? _activeTransferSessionId;
     final payload = {
-      if (_activeTransferSessionId != null) 'sessionId': _activeTransferSessionId,
+      if (_activeTransferSessionId != null)
+        'sessionId': _activeTransferSessionId,
       if (_myDeviceId != null) 'myDeviceId': _myDeviceId,
       if (_remoteDeviceId != null) 'remoteDeviceId': _remoteDeviceId,
       if (_remoteUserId != null) 'remoteUserId': _remoteUserId,
@@ -15,7 +16,8 @@ extension WebRTCTransferLogging on WebRTCManager {
       'iceConnectionState': iceConnectionState.value,
       'iceGatheringState': iceGatheringState.value,
       'dataChannelState': dataChannelState.value,
-      if (turnDiagnostics.value.isNotEmpty) 'turnDiagnostics': turnDiagnostics.value,
+      if (turnDiagnostics.value.isNotEmpty)
+        'turnDiagnostics': turnDiagnostics.value,
       if (data != null) ...data,
     };
     final event = WebRTCDebugEvent(
@@ -32,7 +34,8 @@ extension WebRTCTransferLogging on WebRTCManager {
     if (Get.isRegistered<TransferLogFileService>()) {
       final logFile = Get.find<TransferLogFileService>();
       logFile.appendLine('TransferState: ${event.toJson()}');
-      final pretty = _buildPrettySessionLine(stage, effectiveTransferId, payload);
+      final pretty =
+          _buildPrettySessionLine(stage, effectiveTransferId, payload);
       if (pretty != null) {
         logFile.appendLine(pretty);
       }
@@ -73,18 +76,21 @@ extension WebRTCTransferLogging on WebRTCManager {
     if (rawType == 'relay') return true;
 
     final turn = event.data['turnDiagnostics']?.toString().toLowerCase() ?? '';
-    return turn.contains('localtype=relay') || turn.contains('remotetype=relay');
+    return turn.contains('localtype=relay') ||
+        turn.contains('remotetype=relay');
   }
 
   String _buildCandidateSummary(List<WebRTCDebugEvent> events) {
     final localRelaySeen = events.any((event) =>
-        event.stage == 'local_candidate_generated' && _eventHasRelayCandidate(event));
+        event.stage == 'local_candidate_generated' &&
+        _eventHasRelayCandidate(event));
     final remoteRelaySeen = events.any((event) =>
         event.stage == 'candidate_received' && _eventHasRelayCandidate(event));
     final remoteRelayAdded = events.any((event) =>
         event.stage == 'candidate_added' && _eventHasRelayCandidate(event));
     final selectedRelayPair = events.any((event) =>
-        event.stage == 'selected_candidate_pair' && _eventHasRelayCandidate(event));
+        event.stage == 'selected_candidate_pair' &&
+        _eventHasRelayCandidate(event));
 
     return [
       'localRelayCandidate=${localRelaySeen ? 'yes' : 'no'}',
@@ -128,7 +134,9 @@ extension WebRTCTransferLogging on WebRTCManager {
   String buildDebugReport({String? transferId}) {
     final filtered = transferId == null
         ? _debugEvents
-        : _debugEvents.where((event) => event.transferId == transferId).toList();
+        : _debugEvents
+            .where((event) => event.transferId == transferId)
+            .toList();
     final events = filtered.isNotEmpty
         ? filtered
         : _debugEvents.length <= 40

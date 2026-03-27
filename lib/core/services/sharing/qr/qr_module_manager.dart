@@ -27,6 +27,18 @@ class QRConnectionTarget {
   });
 }
 
+class QRPersonTarget {
+  final String uid;
+  final String email;
+  final String displayName;
+
+  const QRPersonTarget({
+    required this.uid,
+    required this.email,
+    required this.displayName,
+  });
+}
+
 /// QR Module Manager for handling QR code scanning and generation
 /// with platform-appropriate behavior.
 ///
@@ -98,6 +110,39 @@ class QRModuleManager extends GetxService {
       uid: uid,
       deviceId: id,
       displayName: name ?? 'Scanned Device',
+    );
+  }
+
+  String buildPersonTargetUri({
+    required String uid,
+    required String email,
+    required String displayName,
+  }) {
+    return 'unishare://person?uid=$uid&email=${Uri.encodeComponent(email)}'
+        '&name=${Uri.encodeComponent(displayName)}';
+  }
+
+  QRPersonTarget? parsePersonTarget(String uriString) {
+    if (!uriString.startsWith('unishare://person')) {
+      return null;
+    }
+
+    final uri = Uri.parse(uriString);
+    final uid = uri.queryParameters['uid']?.trim();
+    final email = uri.queryParameters['email']?.trim();
+    final displayName = uri.queryParameters['name']?.trim();
+
+    if (uid == null || uid.isEmpty || email == null || email.isEmpty) {
+      AppToast.error('The contact code is missing required information');
+      return null;
+    }
+
+    return QRPersonTarget(
+      uid: uid,
+      email: email,
+      displayName: displayName?.isNotEmpty == true
+          ? displayName!
+          : email.split('@').first,
     );
   }
 

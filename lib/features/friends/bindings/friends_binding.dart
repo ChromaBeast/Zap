@@ -9,4 +9,3 @@ class FriendsBinding extends Bindings {
     Get.lazyPut<FriendsController>(() => FriendsController(), fenix: true);
   }
 }
-

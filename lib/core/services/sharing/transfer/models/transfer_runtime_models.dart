@@ -83,9 +83,8 @@ class TransferSessionRecord {
       createdAt: (data['createdAt'] as num?)?.toInt() ?? 0,
       expiresAt: (data['expiresAt'] as num?)?.toInt() ?? 0,
       status: data['status'] as String? ?? TransferProgressStatus.pending,
-      authorizationMode:
-          data['authorizationMode'] as String? ??
-              TransferAuthorizationMode.unknown,
+      authorizationMode: data['authorizationMode'] as String? ??
+          TransferAuthorizationMode.unknown,
       networkHintHash: data['networkHintHash'] as String?,
     );
   }

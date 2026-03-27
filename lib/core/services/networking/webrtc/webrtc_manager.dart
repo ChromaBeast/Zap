@@ -25,11 +25,13 @@ import 'package:uuid/uuid.dart';
 import 'package:drift/drift.dart' as d;
 import 'package:path/path.dart' as p;
 import 'package:unishare_app/core/services/system/history/history_service.dart';
+import 'package:unishare_app/core/services/system/history/history_file_actions_service.dart';
 import 'package:unishare_app/core/database/database.dart';
 
 import 'package:get/get.dart';
 import 'package:unishare_app/core/services/auth/auth_service.dart';
 import 'package:unishare_app/core/services/sharing/notification/notification_service.dart';
+import 'package:unishare_app/core/services/sharing/transfer/history/transfer_history_metadata_service.dart';
 import 'package:unishare_app/core/services/sharing/transfer/receive/receive_preferences_service.dart';
 import 'package:unishare_app/core/services/sharing/transfer/models/transfer_runtime_models.dart';
 import 'package:unishare_app/core/services/sharing/transfer/telemetry/transfer_log_file_service.dart';

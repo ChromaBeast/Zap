@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:unishare_app/core/database/database.dart';
+import 'package:unishare_app/features/history/controllers/history_controller.dart';
+import 'package:unishare_app/features/history/widgets/history_batch_item_widget.dart';
 import 'package:unishare_app/features/history/widgets/history_item_widget.dart';
 
 class HistoryTimelineList extends StatelessWidget {
@@ -9,6 +12,7 @@ class HistoryTimelineList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.find<HistoryController>();
     final Map<String, List<TransferHistoryTableData>> grouped = {};
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -57,11 +61,38 @@ class HistoryTimelineList extends StatelessWidget {
                 ),
               ),
             ),
-            ...items.map((item) => HistoryItemWidget(item: item)),
+            ..._buildSectionItems(items, controller),
             if (sectionIndex < keys.length - 1) const SizedBox(height: 8),
           ],
         );
       },
     );
+  }
+
+  List<Widget> _buildSectionItems(
+    List<TransferHistoryTableData> items,
+    HistoryController controller,
+  ) {
+    final widgets = <Widget>[];
+    final consumedIds = <String>{};
+    for (final item in items) {
+      if (consumedIds.contains(item.id)) continue;
+      final metadata = controller.metadataFor(item);
+      final batchId = metadata?.batchId;
+      final batchItems = controller.entriesForBatch(batchId);
+      if (batchId != null && batchItems.length > 1) {
+        widgets.add(
+          HistoryBatchItemWidget(
+            items: batchItems,
+            metadata: metadata,
+          ),
+        );
+        consumedIds.addAll(batchItems.map((entry) => entry.id));
+        continue;
+      }
+      widgets.add(HistoryItemWidget(item: item));
+      consumedIds.add(item.id);
+    }
+    return widgets;
   }
 }

@@ -120,7 +120,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
               borderRadius: BorderRadius.circular(18),
             ),
             icon: const Icon(Icons.person_add_alt_1_rounded),
-            label: const Text('Add Friend'),
+            label: const Text('Find People'),
           ),
         ),
       ),

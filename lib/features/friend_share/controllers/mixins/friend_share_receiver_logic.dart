@@ -46,16 +46,11 @@ extension FriendShareReceiverLogic on FriendShareController {
       return;
     }
 
-    final senderUid = request.senderId;
-    if (senderUid != null) {
-      _autoAcceptSenders[senderUid] = DateTime.now();
-    }
-
     if (files.isNotEmpty) {
       _watchFriendShareAcceptedFiles(
         this,
         requestId: requestId,
-        senderUid: senderUid,
+        senderUid: request.senderId,
         files: files,
       );
     } else {
@@ -63,7 +58,7 @@ extension FriendShareReceiverLogic on FriendShareController {
         this,
         request: request,
         requestId: requestId,
-        senderUid: senderUid,
+        senderUid: request.senderId,
       );
     }
 

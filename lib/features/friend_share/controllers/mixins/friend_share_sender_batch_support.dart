@@ -27,6 +27,24 @@ extension FriendShareSenderBatchSupport on FriendShareController {
         'fileName': file.name,
         'fileSize': file.size,
       });
+      if (Get.isRegistered<TransferHistoryMetadataService>()) {
+        Get.find<TransferHistoryMetadataService>().stageTransfer(
+          TransferHistoryMetadata(
+            historyId: transferId,
+            transferId: transferId,
+            batchId: batchId,
+            routeType: TransferRouteType.unknown,
+            encrypted: true,
+            verificationState: TransferVerificationState.none,
+            receiverLabel: friendName ?? friendUid,
+            sourcePath: file.path,
+            targetKind: TransferTargetKind.friend,
+            targetUid: friendUid,
+            startedAt: DateTime.now(),
+            status: 'preparing',
+          ),
+        );
+      }
       descriptors.add(_BatchFileDescriptor(file: file, transferId: transferId));
     }
     return descriptors;

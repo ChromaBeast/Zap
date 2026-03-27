@@ -2,6 +2,7 @@ type JsonMap = Record<string, any>;
 
 let dbState: JsonMap = {};
 const firestoreFriendDocs = new Set<string>();
+const firestoreBlockedDocs = new Set<string>();
 let pushCounter = 0;
 
 const mockSendEachForMulticast = jest.fn();
@@ -163,6 +164,10 @@ function addFriendEdge(userId: string, friendUid: string): void {
   firestoreFriendDocs.add(`${userId}:${friendUid}`);
 }
 
+function addBlockedEdge(userId: string, blockedUid: string): void {
+  firestoreBlockedDocs.add(`${userId}:${blockedUid}`);
+}
+
 function addDevice(
   uid: string,
   deviceId: string,
@@ -232,17 +237,27 @@ jest.mock("firebase-admin", () => ({
       return {
         doc: (uid: string) => ({
           collection: (subcollection: string) => {
-            if (subcollection !== "friends") {
-              throw new Error(`Unexpected subcollection ${subcollection}`);
+            if (subcollection === "friends") {
+              return {
+                doc: (friendUid: string) => ({
+                  get: async () => ({
+                    exists: firestoreFriendDocs.has(`${uid}:${friendUid}`),
+                  }),
+                }),
+              };
             }
 
-            return {
-              doc: (friendUid: string) => ({
-                get: async () => ({
-                  exists: firestoreFriendDocs.has(`${uid}:${friendUid}`),
+            if (subcollection === "blockedUsers") {
+              return {
+                doc: (blockedUid: string) => ({
+                  get: async () => ({
+                    exists: firestoreBlockedDocs.has(`${uid}:${blockedUid}`),
+                  }),
                 }),
-              }),
-            };
+              };
+            }
+
+            throw new Error(`Unexpected subcollection ${subcollection}`);
           },
         }),
       };
@@ -277,6 +292,7 @@ describe("transfer authorization contract", () => {
   beforeEach(() => {
     dbState = {};
     firestoreFriendDocs.clear();
+    firestoreBlockedDocs.clear();
     pushCounter = 0;
     jest.clearAllMocks();
 
@@ -334,6 +350,31 @@ describe("transfer authorization contract", () => {
 
     expect(result.authorizationMode).toBe("friends");
     expect(result.networkHintHash).toBeNull();
+  });
+
+  test("CreateTransferSession rejects blocked users before transfer setup", async () => {
+    addFriendEdge("alice", "bob");
+    addFriendEdge("bob", "alice");
+    addBlockedEdge("bob", "alice");
+    addDevice("bob", "laptop");
+
+    await expect(
+      CreateTransferSession(
+        {
+          recipientUid: "bob",
+          recipientDeviceId: "laptop",
+          senderDeviceId: "phone",
+        },
+        {
+          auth: {
+            uid: "alice",
+            token: {},
+          },
+        }
+      )
+    ).rejects.toMatchObject({
+      code: "permission-denied",
+    });
   });
 
   test("CreateTransferSession allows nearby authorization when the target device has a matching discovery window", async () => {

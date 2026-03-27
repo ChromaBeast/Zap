@@ -55,6 +55,7 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
         transferSessionId: sessionId,
         name: file.name,
         size: file.size,
+        sourcePath: file.path,
         createStream: (offset) {
           if (kIsWeb) {
             return file.readStream ?? Stream.value(file.bytes!.toList());

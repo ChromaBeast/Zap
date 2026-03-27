@@ -39,7 +39,8 @@ extension WebRTCTransferLoggingPretty on WebRTCManager {
       'dc=${_shortValue(data['dataChannelState'])}',
       if (data['route'] != null) 'net=${data['route']}',
       if (data['candidateType'] != null) 'cand=${data['candidateType']}',
-      if (data['localCandidateType'] != null && data['remoteCandidateType'] != null)
+      if (data['localCandidateType'] != null &&
+          data['remoteCandidateType'] != null)
         'pair=${data['localCandidateType']}->${data['remoteCandidateType']}',
       if (data['localAddress'] != null && data['remoteAddress'] != null)
         'path=${data['localAddress']}=>${data['remoteAddress']}',
@@ -96,7 +97,8 @@ extension WebRTCTransferLoggingPretty on WebRTCManager {
   String _shortValue(Object? value) {
     final text = value?.toString() ?? '-';
     final lastDot = text.split('.').last;
-    return lastDot.replaceAll('RTCPeerConnectionState', '').replaceAll(
-        'RTCIceConnectionState', '');
+    return lastDot
+        .replaceAll('RTCPeerConnectionState', '')
+        .replaceAll('RTCIceConnectionState', '');
   }
 }

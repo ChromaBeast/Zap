@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/core/models/device_model.dart';
 import 'package:unishare_app/core/services/device/device_service.dart';
+import 'package:unishare_app/core/services/sharing/transfer/automation/transfer_automation_service.dart';
 import 'package:unishare_app/core/theme/app_theme.dart';
 import 'package:unishare_app/core/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
@@ -45,61 +46,69 @@ class MyDeviceTile extends StatelessWidget {
     final subtitleColor = textColor.withValues(alpha: 0.55);
     final iconBg = AppTheme.primaryColor.withValues(alpha: 0.1);
     final offlineDot = Theme.of(context).dividerColor;
+    final automation = Get.find<TransferAutomationService>();
 
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(vertical: 8),
-      leading: Stack(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(_icon, color: AppTheme.primaryColor),
-          ),
-          Positioned(
-            right: 2,
-            bottom: 2,
-            child: Container(
-              width: 10,
-              height: 10,
+    return Obx(
+      () => ListTile(
+        contentPadding: const EdgeInsets.symmetric(vertical: 8),
+        leading: Stack(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: device.isRecentlyActive ? Colors.green : offlineDot,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Theme.of(context).cardColor,
-                  width: 2,
+                color: iconBg,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(_icon, color: AppTheme.primaryColor),
+            ),
+            Positioned(
+              right: 2,
+              bottom: 2,
+              child: Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: device.isRecentlyActive ? Colors.green : offlineDot,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Theme.of(context).cardColor,
+                    width: 2,
+                  ),
                 ),
               ),
             ),
+          ],
+        ),
+        title: Text(
+          device.name,
+          style: TextStyle(fontWeight: FontWeight.w600, color: textColor),
+        ),
+        subtitle: Text(
+          '${device.os.capitalize ?? device.os} - Trusted receive ${automation.isTrustedDevice(device.id) ? 'on' : 'off'} - Last seen $_lastSeen',
+          style: TextStyle(fontSize: 12, color: subtitleColor),
+        ),
+        trailing: SizedBox(
+          width: 132,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Switch.adaptive(
+                value: automation.isTrustedDevice(device.id),
+                onChanged: (value) =>
+                    automation.setTrustedDevice(device.id, value),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close_rounded),
+                color: AppTheme.errorColor,
+                tooltip: 'Remove device',
+                onPressed: () => _confirmRemove(context),
+              ),
+            ],
           ),
-        ],
-      ),
-      title: Text(
-        device.name,
-        style: TextStyle(fontWeight: FontWeight.w600, color: textColor),
-      ),
-      subtitle: Text(
-        device.os.capitalize ?? device.os,
-        style: TextStyle(fontSize: 12, color: subtitleColor),
-      ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          IconButton(
-            icon: const Icon(Icons.close_rounded),
-            color: AppTheme.errorColor,
-            tooltip: 'Remove device',
-            onPressed: () => _confirmRemove(context),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            _lastSeen,
-            style: TextStyle(fontSize: 11, color: subtitleColor),
-          ),
-        ],
+        ),
+        isThreeLine: true,
+        dense: false,
+        minVerticalPadding: 10,
       ),
     );
   }

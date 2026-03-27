@@ -137,5 +137,3 @@ class ProfileController extends GetxController {
     }
   }
 }
-
-

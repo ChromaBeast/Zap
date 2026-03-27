@@ -43,8 +43,9 @@ TransferRequest? _matchPendingRequest(
     if (!request.isPending) continue;
     final senderMatches =
         payload.senderId == null || request.senderId == payload.senderId;
-    final fileName =
-        request.files.isNotEmpty ? request.files.first.fileName : request.fileName;
+    final fileName = request.files.isNotEmpty
+        ? request.files.first.fileName
+        : request.fileName;
     if (senderMatches && fileName == payload.filename) {
       return request;
     }
@@ -67,7 +68,8 @@ Future<TransferRequest?> _resolvePendingRequest(
       await requestService.refreshPendingRequests();
     }
 
-    final request = _matchPendingRequest(payload, requestService.incomingRequests);
+    final request =
+        _matchPendingRequest(payload, requestService.incomingRequests);
     if (request != null) {
       return request;
     }

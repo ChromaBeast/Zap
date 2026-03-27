@@ -30,7 +30,8 @@ void _handleNotificationMessageData(
   final startupDelay = coldStart ? const Duration(seconds: 1) : Duration.zero;
   Future.delayed(startupDelay, () {
     Future.microtask(() async {
-      final shownInPlace = await _tryShowIncomingDialogWithRetry(service, attempts: 1);
+      final shownInPlace =
+          await _tryShowIncomingDialogWithRetry(service, attempts: 1);
       if (shownInPlace) {
         return;
       }

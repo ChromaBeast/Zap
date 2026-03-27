@@ -63,7 +63,6 @@ mixin _RemoteShareStateMixin on GetxController {
   Future<void> _sendSocialNudge(
       String recipientUid, String recipientDeviceId, String filename);
   Future<void> _sendFriendNudge(String uid, String filename);
-  Future<void> _initiateTransfer(ShareableFile file, DeviceModel device);
   Future<void> initiateUserTransfer(ShareableFile file, String targetUid,
       {String? transferId});
   Future<void> _startTransferToUserDevice(
