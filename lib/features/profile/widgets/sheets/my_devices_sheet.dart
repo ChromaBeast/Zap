@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/services/device/device_service.dart';
+import 'package:unishare_app/shared/services/device/device_service.dart';
 import 'package:unishare_app/features/profile/widgets/sheets/my_device_tile.dart';
 
 /// Bottom sheet that shows all registered devices from [DeviceService].

@@ -1,0 +1,130 @@
+part of '../local_share_controller.dart';
+
+mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
+  Future<void> _showAcceptDialog(
+      String fileName, String deviceId, int size, String transferId) async {
+    _addTransfer(transferId, fileName, isDownload: true);
+
+    final receivePrefs = Get.find<ReceivePreferencesService>();
+    final automation = Get.find<TransferAutomationService>();
+    final storageHealth = Get.find<StorageHealthService>();
+    final initialDirectory = await receivePrefs.initialDirectory();
+    final senderDevice = _deviceService.myDevices.firstWhereOrNull(
+      (device) => device.id == deviceId,
+    );
+    final autoPlan = automation.resolveAutoReceivePlan(
+      sourceDeviceId: deviceId,
+      fileName: fileName,
+      defaultDirectory: initialDirectory,
+      sameLocalNetwork: _deviceService.isLikelySameLocalNetwork(senderDevice),
+    );
+    final effectiveInitialDirectory =
+        autoPlan?.destinationDirectory ?? initialDirectory;
+    final initialHealth = await storageHealth.checkIncomingCapacity(
+      directoryPath: effectiveInitialDirectory,
+      bytesNeeded: size,
+    );
+    if (autoPlan?.autoAccept == true &&
+        initialHealth.writable &&
+        initialHealth.enoughSpace) {
+      receivePrefs.setPendingPlan(
+        PendingReceivePlan(
+          destinationDirectory: effectiveInitialDirectory,
+          duplicatePolicy: receivePrefs.duplicatePolicy,
+          files: [
+            ReceiveFilePlan(
+              fileName: fileName,
+              size: size,
+              transferId: transferId,
+            ),
+          ],
+        ),
+      );
+      _webRTCManager.acceptIncomingTransfer();
+      _update(transferId, status: 'Downloading...');
+      AppToast.success(
+        'Trusted device auto-accepted',
+        detail: 'Saving to $effectiveInitialDirectory',
+      );
+      return;
+    }
+    if (receivePrefs.autoAcceptSameAccount &&
+        initialHealth.writable &&
+        initialHealth.enoughSpace) {
+      receivePrefs.setPendingPlan(
+        PendingReceivePlan(
+          destinationDirectory: initialDirectory,
+          duplicatePolicy: receivePrefs.duplicatePolicy,
+          files: [
+            ReceiveFilePlan(
+              fileName: fileName,
+              size: size,
+              transferId: transferId,
+            ),
+          ],
+        ),
+      );
+      _webRTCManager.acceptIncomingTransfer();
+      _update(transferId, status: 'Downloading...');
+      AppToast.success(
+        'Receiving from ${senderDevice?.name ?? deviceId}',
+        detail: 'Using your saved receive defaults.',
+      );
+      return;
+    }
+    final sizeMb = (size / (1024 * 1024)).toStringAsFixed(2);
+    final decision = await TransferAcceptDialog.show(
+      titleText: 'Incoming File',
+      senderLabel: 'Device: ${senderDevice?.name ?? deviceId}',
+      summaryName: fileName,
+      sizeLabel: '$sizeMb MB',
+      fileOptions: [
+        TransferAcceptFileOption(
+          id: transferId,
+          name: fileName,
+          size: size,
+        ),
+      ],
+      initialDirectory: effectiveInitialDirectory,
+      initialDuplicatePolicy: receivePrefs.duplicatePolicy,
+      availableBytes: initialHealth.availableBytes,
+    );
+    if (decision == null) {
+      _webRTCManager.rejectIncomingTransfer();
+      _update(transferId, status: 'Rejected');
+      _scheduleCleanup(transferId);
+      return;
+    }
+
+    final storageResult = await storageHealth.checkIncomingCapacity(
+      directoryPath: decision.destinationDirectory,
+      bytesNeeded: size,
+    );
+    if (!storageResult.writable || !storageResult.enoughSpace) {
+      AppToast.error(
+        'Not enough storage',
+        detail: storageResult.errorMessage ??
+            'Choose another folder and try again.',
+      );
+      unawaited(_showAcceptDialog(fileName, deviceId, size, transferId));
+      return;
+    }
+
+    receivePrefs.setPendingPlan(
+      PendingReceivePlan(
+        destinationDirectory: decision.destinationDirectory,
+        duplicatePolicy: decision.duplicatePolicy,
+        files: [
+          ReceiveFilePlan(
+            fileName: fileName,
+            size: size,
+            transferId: transferId,
+          ),
+        ],
+      ),
+    );
+    _webRTCManager.acceptIncomingTransfer();
+    _update(transferId, status: 'Downloading...');
+    AppToast.loading('Downloading $fileName...');
+  }
+}

@@ -71,6 +71,12 @@ jobs:
 
     - name: Install Dependencies
       run: flutter pub get
+
+    - name: Check handwritten Dart file lengths
+      run: dart run scripts/check_dart_file_lengths.dart
+
+    - name: Analyze Flutter app
+      run: flutter analyze lib
       
     - name: Setup Fastlane
       uses: ruby/setup-ruby@v1

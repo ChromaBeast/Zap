@@ -1,0 +1,117 @@
+part of 'friends_controller.dart';
+
+extension FriendsControllerActions on FriendsController {
+  Future<void> removeFriend(Friend friend) async {
+    final label = friend.friendDisplayName.trim().isNotEmpty
+        ? friend.friendDisplayName
+        : friend.friendEmail;
+    final confirmed = await Get.dialog<bool>(
+      AppConfirmDialog(
+        titleText: 'Remove Friend',
+        contentText: 'Are you sure you want to remove $label?',
+        secondaryLabel: 'Cancel',
+        onSecondary: () => Get.back(result: false),
+        primaryLabel: 'Remove',
+        primaryFilled: false,
+        primaryDestructive: true,
+        onPrimary: () => Get.back(result: true),
+      ),
+    );
+
+    if (confirmed == true) {
+      try {
+        isProcessing.value = true;
+        await _friendsService.removeFriend(friend);
+      } catch (e) {
+        AppToast.error(e.toString());
+      } finally {
+        isProcessing.value = false;
+      }
+    }
+  }
+
+  Future<void> blockFriend(Friend friend) async {
+    await _confirmAndBlock(
+      targetUserId: friend.friendUserId,
+      email: friend.friendEmail,
+      displayName: friend.friendDisplayName,
+      label: friend.friendDisplayName.trim().isNotEmpty
+          ? friend.friendDisplayName
+          : friend.friendEmail,
+    );
+  }
+
+  Future<void> blockRequester(FriendRequest request) async {
+    final label = request.fromDisplayName.trim().isNotEmpty
+        ? request.fromDisplayName
+        : request.fromEmail;
+    await _confirmAndBlock(
+      targetUserId: request.fromUserId,
+      email: request.fromEmail,
+      displayName: request.fromDisplayName,
+      label: label,
+    );
+  }
+
+  Future<void> blockSearchResult() async {
+    final result = searchResult.value;
+    final targetUserId = result?.userId;
+    if (result == null || targetUserId == null || targetUserId.isEmpty) {
+      return;
+    }
+
+    await _confirmAndBlock(
+      targetUserId: targetUserId,
+      email: result.email,
+      displayName: result.displayName,
+      label: result.primaryLabel,
+    );
+    searchResult.value = FriendSearchResult(
+      kind: FriendSearchKind.invite,
+      email: result.email,
+    );
+  }
+
+  Future<void> toggleFavorite(Friend friend) async {
+    try {
+      await _friendsService.toggleFavorite(friend);
+    } catch (e) {
+      AppToast.error(e.toString());
+    }
+  }
+
+  Future<void> _confirmAndBlock({
+    required String targetUserId,
+    required String email,
+    required String displayName,
+    required String label,
+  }) async {
+    final confirmed = await Get.dialog<bool>(
+      AppConfirmDialog(
+        titleText: 'Block User',
+        contentText:
+            'Block $label? They will not be able to find you or send new requests.',
+        secondaryLabel: 'Cancel',
+        onSecondary: () => Get.back(result: false),
+        primaryLabel: 'Block',
+        primaryFilled: false,
+        primaryDestructive: true,
+        onPrimary: () => Get.back(result: true),
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      isProcessing.value = true;
+      await _friendsService.blockUser(
+        targetUserId: targetUserId,
+        email: email,
+        displayName: displayName,
+      );
+    } catch (e) {
+      AppToast.error('Could not block user', detail: e.toString());
+    } finally {
+      isProcessing.value = false;
+    }
+  }
+}

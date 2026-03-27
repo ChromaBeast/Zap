@@ -1,12 +1,14 @@
 // ignore_for_file: avoid_print
 import 'dart:io';
-import 'package:unishare_app/core/services/sharing/compatibility/compatibility_auditor.dart';
+import 'package:unishare_app/features/transfers/shared/services/compatibility/compatibility_auditor.dart';
 
 /// Script to run the compatibility auditor and generate feature matrix reports
 Future<void> main() async {
-  print('═══════════════════════════════════════════════════════');
+  print(
+      'â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•');
   print('   UniShare Cross-Platform Compatibility Audit');
-  print('═══════════════════════════════════════════════════════');
+  print(
+      'â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•');
   print('');
 
   final auditor = CompatibilityAuditor();
@@ -25,7 +27,7 @@ Future<void> main() async {
   final markdownFile = File('docs/feature_compatibility_matrix.md');
   await markdownFile.create(recursive: true);
   await markdownFile.writeAsString(markdownReport);
-  print('✅ Markdown report saved to: ${markdownFile.path}');
+  print('âœ… Markdown report saved to: ${markdownFile.path}');
   print('');
 
   // Generate JSON report
@@ -34,13 +36,15 @@ Future<void> main() async {
   final jsonFile = File('docs/feature_compatibility_matrix.json');
   await jsonFile.create(recursive: true);
   await jsonFile.writeAsString(jsonReport);
-  print('✅ JSON report saved to: ${jsonFile.path}');
+  print('âœ… JSON report saved to: ${jsonFile.path}');
   print('');
 
   // Print summary to console
-  print('═══════════════════════════════════════════════════════');
+  print(
+      'â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•');
   print('                    Summary');
-  print('═══════════════════════════════════════════════════════');
+  print(
+      'â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•');
   print('');
 
   // Count features by status for each platform
@@ -104,24 +108,25 @@ Future<void> main() async {
   }
 
   print('Android:');
-  print('  ✅ Supported: $androidSupported');
-  print('  ⚠️  Platform-Specific: $androidPlatformSpecific');
-  print('  ❌ Unsupported: $androidUnsupported');
+  print('  âœ… Supported: $androidSupported');
+  print('  âš ï¸  Platform-Specific: $androidPlatformSpecific');
+  print('  âŒ Unsupported: $androidUnsupported');
   print('');
 
   print('iOS:');
-  print('  ✅ Supported: $iosSupported');
-  print('  ⚠️  Platform-Specific: $iosPlatformSpecific');
-  print('  ❌ Unsupported: $iosUnsupported');
+  print('  âœ… Supported: $iosSupported');
+  print('  âš ï¸  Platform-Specific: $iosPlatformSpecific');
+  print('  âŒ Unsupported: $iosUnsupported');
   print('');
 
   print('Windows:');
-  print('  ✅ Supported: $windowsSupported');
-  print('  ⚠️  Platform-Specific: $windowsPlatformSpecific');
-  print('  ❌ Unsupported: $windowsUnsupported');
+  print('  âœ… Supported: $windowsSupported');
+  print('  âš ï¸  Platform-Specific: $windowsPlatformSpecific');
+  print('  âŒ Unsupported: $windowsUnsupported');
   print('');
 
-  print('═══════════════════════════════════════════════════════');
+  print(
+      'â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•');
   print('');
   print('Audit complete! Check the docs/ directory for detailed reports.');
 }

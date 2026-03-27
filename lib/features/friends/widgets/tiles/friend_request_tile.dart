@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:unishare_app/core/theme/app_theme.dart';
+import 'package:unishare_app/app/theme/app_theme.dart';
 import 'package:unishare_app/features/friends/models/friend_request_model.dart';
 import 'package:unishare_app/features/friends/widgets/tiles/friend_tile_components.dart';
 

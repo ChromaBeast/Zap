@@ -4,12 +4,14 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/models/device_model.dart';
-import 'package:unishare_app/core/services/device/device_service.dart';
-import 'package:unishare_app/core/services/sharing/transfer/automation/transfer_automation_models.dart';
-import 'package:unishare_app/core/services/sharing/transfer/automation/transfer_automation_service.dart';
-import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
+import 'package:unishare_app/shared/models/device_model.dart';
+import 'package:unishare_app/shared/services/device/device_service.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/automation/transfer_automation_models.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/automation/transfer_automation_service.dart';
+import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
+
+part 'personal_automation_sheet_tiles.dart';
 
 class PersonalAutomationSheet extends StatelessWidget {
   const PersonalAutomationSheet({super.key});
@@ -170,123 +172,5 @@ class PersonalAutomationSheet extends StatelessWidget {
       targetDeviceId: (selectedDevice as DeviceModel).id,
     );
     AppToast.success('Watch folder added');
-  }
-}
-
-class _InfoCard extends StatelessWidget {
-  const _InfoCard({
-    required this.title,
-    required this.subtitle,
-    required this.actionLabel,
-    this.onAction,
-  });
-
-  final String title;
-  final String subtitle;
-  final String actionLabel;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: Theme.of(context).dividerColor.withValues(alpha: 0.72),
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  subtitle,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.66),
-                      ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          FilledButton.tonal(
-            onPressed: onAction,
-            child: Text(actionLabel),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RuleTile extends StatelessWidget {
-  const _RuleTile({
-    required this.rule,
-    required this.onToggle,
-    required this.onDelete,
-  });
-
-  final AutomationRule rule;
-  final ValueChanged<bool> onToggle;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: Theme.of(context).dividerColor.withValues(alpha: 0.72),
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  rule.name,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${rule.type.name} • ${rule.fileCategory.name}',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.64),
-                      ),
-                ),
-              ],
-            ),
-          ),
-          Switch.adaptive(
-            value: rule.enabled,
-            onChanged: onToggle,
-          ),
-          IconButton(
-            onPressed: onDelete,
-            icon: const Icon(Icons.delete_outline_rounded),
-          ),
-        ],
-      ),
-    );
   }
 }

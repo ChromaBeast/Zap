@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:get/get.dart' hide Value;
-import 'package:unishare_app/core/database/database.dart';
+import 'package:unishare_app/shared/database/database.dart';
 
 /// Model representing a friend relationship
 class Friend {

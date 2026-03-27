@@ -1,0 +1,180 @@
+import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
+
+part 'transfer_history_metadata_models.dart';
+
+class TransferHistoryMetadataService extends GetxService {
+  TransferHistoryMetadataService({GetStorage? storage})
+      : _storage = storage ?? GetStorage();
+
+  static const _entriesKey = 'history.metadata.entries';
+  static const _stagedKey = 'history.metadata.staged';
+
+  final GetStorage _storage;
+  final Map<String, TransferHistoryMetadata> _entryMetadata = {};
+  final Map<String, TransferHistoryMetadata> _stagedMetadata = {};
+
+  @override
+  void onInit() {
+    super.onInit();
+    _entryMetadata
+      ..clear()
+      ..addAll(_readMap(_entriesKey));
+    _stagedMetadata
+      ..clear()
+      ..addAll(_readMap(_stagedKey));
+  }
+
+  TransferHistoryMetadata? metadataForHistory(String historyId) {
+    return _entryMetadata[historyId];
+  }
+
+  List<TransferHistoryMetadata> metadataForBatch(String? batchId) {
+    if (batchId == null || batchId.isEmpty) return const [];
+    final values = _entryMetadata.values
+        .where((metadata) => metadata.batchId == batchId)
+        .toList(growable: false);
+    values.sort((left, right) {
+      final leftTime = left.completedAt ?? left.startedAt;
+      final rightTime = right.completedAt ?? right.startedAt;
+      if (leftTime == null || rightTime == null) return 0;
+      return leftTime.compareTo(rightTime);
+    });
+    return values;
+  }
+
+  void stageTransfer(TransferHistoryMetadata metadata) {
+    final key = metadata.transferId ?? metadata.historyId;
+    if (key.isEmpty) return;
+    _stagedMetadata[key] = metadata;
+    _persist(_stagedKey, _stagedMetadata);
+  }
+
+  void updateStagedTransfer(
+    String transferId, {
+    TransferRouteType? routeType,
+    bool? encrypted,
+    TransferVerificationState? verificationState,
+    String? senderLabel,
+    String? receiverLabel,
+    String? savedPath,
+    String? sourcePath,
+    DateTime? completedAt,
+    String? status,
+  }) {
+    final existing = _stagedMetadata[transferId];
+    if (existing == null) return;
+    _stagedMetadata[transferId] = existing.copyWith(
+      routeType: routeType,
+      encrypted: encrypted,
+      verificationState: verificationState,
+      senderLabel: senderLabel,
+      receiverLabel: receiverLabel,
+      savedPath: savedPath,
+      sourcePath: sourcePath,
+      completedAt: completedAt,
+      status: status,
+    );
+    _persist(_stagedKey, _stagedMetadata);
+  }
+
+  void attachToHistory(
+    String historyId, {
+    String? transferId,
+    TransferHistoryMetadata? fallback,
+    String? savedPath,
+    String? sourcePath,
+    DateTime? completedAt,
+    String? status,
+  }) {
+    final staged =
+        transferId == null ? null : _stagedMetadata.remove(transferId);
+    final base = staged == null
+        ? fallback
+        : fallback == null
+            ? staged
+            : staged.copyWith(
+                routeType: staged.routeType == TransferRouteType.unknown
+                    ? fallback.routeType
+                    : staged.routeType,
+                encrypted: staged.encrypted || fallback.encrypted,
+                verificationState:
+                    staged.verificationState == TransferVerificationState.none
+                        ? fallback.verificationState
+                        : staged.verificationState,
+                senderLabel: staged.senderLabel ?? fallback.senderLabel,
+                receiverLabel: staged.receiverLabel ?? fallback.receiverLabel,
+                savedPath: staged.savedPath ?? fallback.savedPath,
+                sourcePath: staged.sourcePath ?? fallback.sourcePath,
+                targetKind: staged.targetKind == TransferTargetKind.unknown
+                    ? fallback.targetKind
+                    : staged.targetKind,
+                targetUid: staged.targetUid ?? fallback.targetUid,
+                targetDeviceId:
+                    staged.targetDeviceId ?? fallback.targetDeviceId,
+                sourceDeviceId:
+                    staged.sourceDeviceId ?? fallback.sourceDeviceId,
+                startedAt: staged.startedAt ?? fallback.startedAt,
+                completedAt: staged.completedAt ?? fallback.completedAt,
+                authorizationMode:
+                    staged.authorizationMode ?? fallback.authorizationMode,
+                status: staged.status ?? fallback.status,
+              );
+    if (base == null) return;
+    final metadata = base.copyWith(
+      historyId: historyId,
+      savedPath: savedPath ?? base.savedPath,
+      sourcePath: sourcePath ?? base.sourcePath,
+      completedAt: completedAt ?? base.completedAt,
+      status: status ?? base.status,
+    );
+    _entryMetadata[historyId] = metadata;
+    _persist(_entriesKey, _entryMetadata);
+    _persist(_stagedKey, _stagedMetadata);
+  }
+
+  void removeHistory(String historyId) {
+    _entryMetadata.remove(historyId);
+    _persist(_entriesKey, _entryMetadata);
+  }
+
+  void clearAll() {
+    _entryMetadata.clear();
+    _stagedMetadata.clear();
+    _storage.remove(_entriesKey);
+    _storage.remove(_stagedKey);
+  }
+
+  TransferRouteType routeTypeForWebRtc(WebRTCConnectionRoute route) {
+    switch (route) {
+      case WebRTCConnectionRoute.localNetwork:
+      case WebRTCConnectionRoute.directInternet:
+        return TransferRouteType.direct;
+      case WebRTCConnectionRoute.relayed:
+        return TransferRouteType.relay;
+      case WebRTCConnectionRoute.unknown:
+        return TransferRouteType.unknown;
+    }
+  }
+
+  Map<String, TransferHistoryMetadata> _readMap(String key) {
+    final raw = _storage.read<Map<dynamic, dynamic>>(key) ?? const {};
+    final result = <String, TransferHistoryMetadata>{};
+    raw.forEach((entryKey, entryValue) {
+      if (entryKey is! String || entryValue is! Map) return;
+      result[entryKey] = TransferHistoryMetadata.fromJson(entryValue);
+    });
+    return result;
+  }
+
+  void _persist(
+    String key,
+    Map<String, TransferHistoryMetadata> values,
+  ) {
+    _storage.write(
+      key,
+      values.map((entryKey, value) => MapEntry(entryKey, value.toJson())),
+    );
+  }
+}

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:unishare_app/core/theme/app_theme.dart';
+import 'package:unishare_app/app/theme/app_theme.dart';
 
 class ProfileSheetActionTile extends StatelessWidget {
   final IconData icon;

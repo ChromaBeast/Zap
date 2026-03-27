@@ -1,0 +1,163 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:path/path.dart' as p;
+import 'package:uuid/uuid.dart';
+import 'package:unishare_app/shared/models/device_model.dart';
+import 'package:unishare_app/shared/models/shareable_file.dart';
+import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
+import 'package:unishare_app/shared/services/device/device_service.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:unishare_app/shared/utils/platform_detector.dart';
+import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
+
+import 'transfer_automation_models.dart';
+
+part 'transfer_automation_service_plan.dart';
+part 'transfer_automation_service_queue.dart';
+part 'transfer_automation_service_rules.dart';
+part 'transfer_automation_service_storage.dart';
+
+class TransferAutomationService extends GetxService {
+  TransferAutomationService({GetStorage? storage})
+      : _storage = storage ?? GetStorage();
+
+  static const _rulesKey = 'automation.rules';
+  static const _queueKey = 'automation.queue';
+  static const _trustedDevicesKey = 'automation.trustedDevices';
+  static const _sentSignaturesKey = 'automation.sentSignatures';
+  static const _maxSentSignatures = 256;
+
+  final GetStorage _storage;
+  final RxList<AutomationRule> _rules = <AutomationRule>[].obs;
+  final RxList<AutomationQueueItem> _queue = <AutomationQueueItem>[].obs;
+  final RxSet<String> _trustedDeviceIds = <String>{}.obs;
+  final RxSet<String> _sentSignatures = <String>{}.obs;
+  final Map<String, StreamSubscription<FileSystemEvent>> _watchers = {};
+  Worker? _deviceWatcher;
+  bool _isProcessingQueue = false;
+
+  List<AutomationRule> get rules => _rules.toList(growable: false);
+  List<AutomationQueueItem> get queue => _queue.toList(growable: false);
+  Set<String> get trustedDeviceIds => _trustedDeviceIds.toSet();
+
+  @override
+  void onInit() {
+    super.onInit();
+    _rules.assignAll(_readRules());
+    _queue.assignAll(_readQueue());
+    _trustedDeviceIds.addAll(_readTrustedDevices());
+    _sentSignatures.addAll(_readSentSignatures());
+    if (Get.isRegistered<DeviceService>()) {
+      _deviceWatcher = ever<List<DeviceModel>>(
+        Get.find<DeviceService>().myDevices,
+        (_) => _processQueue(),
+      );
+    }
+    _refreshWatchers();
+    unawaited(_processQueue());
+  }
+
+  @override
+  void onClose() {
+    _deviceWatcher?.dispose();
+    for (final watcher in _watchers.values) {
+      watcher.cancel();
+    }
+    _watchers.clear();
+    super.onClose();
+  }
+
+  bool isTrustedDevice(String deviceId) => _trustedDeviceIds.contains(deviceId);
+
+  Future<void> setTrustedDevice(String deviceId, bool trusted) async {
+    if (trusted) {
+      _trustedDeviceIds.add(deviceId);
+    } else {
+      _trustedDeviceIds.remove(deviceId);
+    }
+    _persistTrustedDevices();
+  }
+
+  Future<void> upsertRule(AutomationRule rule) async {
+    final index = _rules.indexWhere((existing) => existing.id == rule.id);
+    if (index == -1) {
+      _rules.add(rule);
+    } else {
+      _rules[index] = rule;
+    }
+    _persistRules();
+    _refreshWatchers();
+    unawaited(_processQueue());
+  }
+
+  Future<void> removeRule(String ruleId) async {
+    _rules.removeWhere((rule) => rule.id == ruleId);
+    _queue.removeWhere((item) => item.ruleId == ruleId);
+    _persistRules();
+    _persistQueue();
+    _refreshWatchers();
+  }
+
+  Future<void> installStarterRules() => _installStarterRules(this);
+
+  Future<void> createWatchFolderRule({
+    required String name,
+    required String watchFolderPath,
+    required String targetDeviceId,
+    AutomationFileCategory fileCategory = AutomationFileCategory.any,
+    bool wifiOnly = true,
+  }) {
+    return _createWatchFolderRule(
+      this,
+      name: name,
+      watchFolderPath: watchFolderPath,
+      targetDeviceId: targetDeviceId,
+      fileCategory: fileCategory,
+      wifiOnly: wifiOnly,
+    );
+  }
+
+  AutoReceivePlan? resolveAutoReceivePlan({
+    required String sourceDeviceId,
+    required String fileName,
+    required String defaultDirectory,
+    required bool sameLocalNetwork,
+  }) {
+    return _resolveAutoReceivePlan(
+      this,
+      sourceDeviceId: sourceDeviceId,
+      fileName: fileName,
+      defaultDirectory: defaultDirectory,
+      sameLocalNetwork: sameLocalNetwork,
+    );
+  }
+
+  Future<void> maybeQueueWatchFolderFile(
+    AutomationRule rule,
+    String filePath,
+  ) {
+    return _maybeQueueWatchFolderFile(this, rule, filePath);
+  }
+
+  Future<void> _processQueue() => _processAutomationQueue(this);
+
+  void _refreshWatchers() => _refreshAutomationWatchers(this);
+
+  void _persistRules() => _persistAutomationRules(_storage, _rules);
+  void _persistQueue() => _persistAutomationQueue(_storage, _queue);
+  void _persistTrustedDevices() =>
+      _persistAutomationTrustedDevices(_storage, _trustedDeviceIds);
+  void _persistSentSignatures() =>
+      _persistAutomationSentSignatures(_storage, _sentSignatures);
+
+  List<AutomationRule> _readRules() => _readAutomationRules(_storage);
+  List<AutomationQueueItem> _readQueue() => _readAutomationQueue(_storage);
+  Set<String> _readTrustedDevices() =>
+      _readAutomationTrustedDevices(_storage);
+  Set<String> _readSentSignatures() =>
+      _readAutomationSentSignatures(_storage);
+}

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/theme/app_theme.dart';
-import 'package:unishare_app/core/theme/theme_controller.dart';
+import 'package:unishare_app/app/theme/app_theme.dart';
+import 'package:unishare_app/app/theme/theme_controller.dart';
 
 /// A settings tile that toggles between light and dark theme.
 /// Reads [ThemeController.isDark] and calls [ThemeController.toggle].

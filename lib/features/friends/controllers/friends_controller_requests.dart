@@ -1,0 +1,86 @@
+part of 'friends_controller.dart';
+
+extension FriendsControllerRequests on FriendsController {
+  Future<void> sendFriendRequest() async {
+    final result = searchResult.value;
+    final email = emailController.text.trim();
+    if (result != null && result.email.toLowerCase() == email.toLowerCase()) {
+      await sendSearchResultRequest();
+      return;
+    }
+
+    try {
+      isProcessing.value = true;
+      await _friendsService.sendFriendRequest(email);
+      searchResult.value = FriendSearchResult(
+        kind: FriendSearchKind.found,
+        email: email,
+        relationship: FriendRelationshipState.outgoingRequest,
+      );
+    } catch (e) {
+      AppToast.error(e.toString());
+    } finally {
+      isProcessing.value = false;
+    }
+  }
+
+  Future<void> sendSearchResultRequest() async {
+    final result = searchResult.value;
+    if (result == null || !result.canSendRequest) {
+      AppToast.info('Search for someone you can add first');
+      return;
+    }
+
+    final userId = result.userId;
+    if (userId == null || userId.isEmpty) return;
+
+    try {
+      isProcessing.value = true;
+      await _friendsService.sendFriendRequestToIdentity(
+        targetUserId: userId,
+        email: result.email,
+        displayName: result.displayName,
+      );
+      searchResult.value = result.copyWith(
+        relationship: FriendRelationshipState.outgoingRequest,
+      );
+    } catch (e) {
+      AppToast.error(e.toString());
+    } finally {
+      isProcessing.value = false;
+    }
+  }
+
+  Future<void> acceptRequest(FriendRequest request) async {
+    try {
+      isProcessing.value = true;
+      await _friendsService.acceptFriendRequest(request);
+    } catch (e) {
+      AppToast.error(e.toString());
+    } finally {
+      isProcessing.value = false;
+    }
+  }
+
+  Future<void> rejectRequest(FriendRequest request) async {
+    try {
+      isProcessing.value = true;
+      await _friendsService.rejectFriendRequest(request);
+    } catch (e) {
+      AppToast.error(e.toString());
+    } finally {
+      isProcessing.value = false;
+    }
+  }
+
+  Future<void> cancelOutgoingRequest(FriendRequest request) async {
+    try {
+      isProcessing.value = true;
+      await _friendsService.cancelFriendRequest(request);
+    } catch (e) {
+      AppToast.error(e.toString());
+    } finally {
+      isProcessing.value = false;
+    }
+  }
+}

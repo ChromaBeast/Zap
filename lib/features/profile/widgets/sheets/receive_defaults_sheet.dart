@@ -4,9 +4,11 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/core/services/sharing/transfer/receive/receive_preferences_service.dart';
-import 'package:unishare_app/core/widgets/feedback/app_toast.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
+
+part 'receive_defaults_sheet_cards.dart';
 
 class ReceiveDefaultsSheet extends StatefulWidget {
   const ReceiveDefaultsSheet({super.key});
@@ -27,6 +29,8 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
   late final ReceivePreferencesService _preferences;
   late DuplicateNamePolicy _duplicatePolicy;
   late bool _autoOpenOnReceive;
+  late bool _autoAcceptSameAccount;
+  late bool _silentReceiveTrusted;
   String? _directory;
   bool _isPicking = false;
 
@@ -36,6 +40,8 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
     _preferences = Get.find<ReceivePreferencesService>();
     _duplicatePolicy = _preferences.duplicatePolicy;
     _autoOpenOnReceive = _preferences.autoOpenOnReceive;
+    _autoAcceptSameAccount = _preferences.autoAcceptSameAccount;
+    _silentReceiveTrusted = _preferences.silentReceiveTrusted;
     _directory = _preferences.defaultDirectory;
     if (_directory == null || _directory!.isEmpty) {
       _preferences.initialDirectory().then((value) {
@@ -43,11 +49,6 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
         setState(() => _directory = value);
       });
     }
-  }
-
-  bool get _supportsDirectoryPicker {
-    if (kIsWeb) return false;
-    return Platform.isWindows || Platform.isLinux || Platform.isMacOS;
   }
 
   Future<void> _pickDirectory() async {
@@ -73,6 +74,8 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
       destinationDirectory: _directory,
       duplicatePolicy: _duplicatePolicy,
       autoOpenOnReceive: _autoOpenOnReceive,
+      autoAcceptSameAccount: _autoAcceptSameAccount,
+      silentReceiveTrusted: _silentReceiveTrusted,
     );
   }
 
@@ -116,22 +119,50 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
             ),
           ),
           const SizedBox(height: 12),
-          SwitchListTile.adaptive(
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-              side: BorderSide(
-                color: Theme.of(context).dividerColor.withValues(alpha: 0.72),
-              ),
+          _ReceiveToggleCard(
+            title: 'Auto-accept your devices',
+            subtitle:
+                'Skip the receive dialog for transfers from devices signed into your account.',
+            value: _autoAcceptSameAccount,
+            onChanged: (value) {
+              setState(() => _autoAcceptSameAccount = value);
+              _save();
+            },
+          ),
+          const SizedBox(height: 12),
+          _ReceiveToggleCard(
+            title: 'Silent receive from trusted friends',
+            subtitle: _preferences.trustedFriendCount == 0
+                ? 'Trusted friends can be added from the receive dialog.'
+                : '${_preferences.trustedFriendCount} trusted friend(s) will skip the receive dialog.',
+            value: _silentReceiveTrusted,
+            onChanged: (value) {
+              setState(() => _silentReceiveTrusted = value);
+              _save();
+            },
+          ),
+          const SizedBox(height: 12),
+          _SettingCard(
+            title: 'Trusted friends',
+            subtitle: _preferences.trustedFriendCount == 0
+                ? 'No friends are marked for silent receive yet.'
+                : '${_preferences.trustedFriendCount} friend(s) are marked for silent receive.',
+            trailing: FilledButton.tonal(
+              onPressed: _preferences.trustedFriendCount == 0
+                  ? null
+                  : () {
+                      setState(() {
+                        _preferences.clearTrustedFriends();
+                      });
+                    },
+              child: const Text('Clear'),
             ),
-            title: const Text(
-              'Auto-open after receive',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
-            subtitle: const Text(
-              'Open saved files automatically when the platform supports it.',
-            ),
+          ),
+          const SizedBox(height: 12),
+          _ReceiveToggleCard(
+            title: 'Auto-open after receive',
+            subtitle:
+                'Open saved files automatically when the platform supports it.',
             value: _autoOpenOnReceive,
             onChanged: (value) {
               setState(() => _autoOpenOnReceive = value);
@@ -150,59 +181,6 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
               ),
             ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _SettingCard extends StatelessWidget {
-  const _SettingCard({
-    required this.title,
-    required this.subtitle,
-    required this.trailing,
-  });
-
-  final String title;
-  final String subtitle;
-  final Widget trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: Theme.of(context).dividerColor.withValues(alpha: 0.72),
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  subtitle,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.66),
-                      ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          trailing,
         ],
       ),
     );
