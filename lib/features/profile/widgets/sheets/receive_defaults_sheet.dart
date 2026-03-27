@@ -85,7 +85,7 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
       title: 'Receive Defaults',
       subtitle: 'Choose how trusted incoming files should be saved.',
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _SettingCard(
             title: 'Default save folder',

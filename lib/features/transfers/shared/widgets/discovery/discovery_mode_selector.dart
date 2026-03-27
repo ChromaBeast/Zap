@@ -13,35 +13,36 @@ class DiscoveryModeSelector extends StatelessWidget {
 
     return Obx(() {
       final active = discovery.isDiscoverable.value;
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
-        child: Material(
-          color: theme.cardColor.withValues(alpha: 0.88),
-          borderRadius: BorderRadius.circular(22),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: theme.dividerColor.withValues(alpha: 0.82),
+      return Material(
+        color: theme.cardColor.withValues(alpha: 0.88),
+        borderRadius: BorderRadius.circular(22),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: theme.dividerColor.withValues(alpha: 0.82),
+            ),
+          ),
+          padding: const EdgeInsets.all(4),
+          child: Row(
+            children: [
+              _Chip(
+                label: 'My Devices',
+                icon: Icons.devices_other_rounded,
+                selected: !active,
+                onTap: () {
+                  discovery.disable();
+                },
               ),
-            ),
-            padding: const EdgeInsets.all(4),
-            child: Row(
-              children: [
-                _Chip(
-                  label: 'My Devices',
-                  icon: Icons.devices_other_rounded,
-                  selected: !active,
-                  onTap: discovery.disable,
-                ),
-                _Chip(
-                  label: 'Nearby',
-                  icon: Icons.wifi_tethering_rounded,
-                  selected: active,
-                  onTap: discovery.enable,
-                ),
-              ],
-            ),
+              _Chip(
+                label: 'Nearby',
+                icon: Icons.wifi_tethering_rounded,
+                selected: active,
+                onTap: () {
+                  discovery.enable();
+                },
+              ),
+            ],
           ),
         ),
       );

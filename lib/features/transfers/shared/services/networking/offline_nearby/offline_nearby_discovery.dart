@@ -6,28 +6,37 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
     if (_auth.currentUser == null) return false;
     final deviceId = _deviceService.currentDeviceId;
     if (deviceId == null || deviceId.isEmpty) return false;
-    await _ensureSecurityIdentity();
-    await _ensureSocket();
-    await _ensureServer();
-    if (_server == null) return false;
-    isDiscoverable.value = true;
-    remainingSeconds.value = OfflineNearbyService._windowDuration.inSeconds;
-    _countdownTimer?.cancel();
-    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (remainingSeconds.value > 0) remainingSeconds.value -= 1;
-    });
-    _expiryTimer?.cancel();
-    _expiryTimer = Timer(OfflineNearbyService._windowDuration, disable);
-    _broadcastPresence();
-    _broadcastTimer?.cancel();
-    _broadcastTimer = Timer.periodic(
-      OfflineNearbyService._broadcastInterval,
-      (_) {
-        _broadcastPresence();
-      },
-    );
-    _startPeerPruneTimer();
-    return true;
+    try {
+      await _ensureSecurityIdentity();
+      await _ensureSocket();
+      await _ensureServer();
+      if (_server == null) return false;
+      isDiscoverable.value = true;
+      remainingSeconds.value = OfflineNearbyService._windowDuration.inSeconds;
+      _countdownTimer?.cancel();
+      _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (remainingSeconds.value > 0) remainingSeconds.value -= 1;
+      });
+      _expiryTimer?.cancel();
+      _expiryTimer = Timer(OfflineNearbyService._windowDuration, disable);
+      _broadcastPresence();
+      _broadcastTimer?.cancel();
+      _broadcastTimer = Timer.periodic(
+        OfflineNearbyService._broadcastInterval,
+        (_) {
+          _broadcastPresence();
+        },
+      );
+      _startPeerPruneTimer();
+      return true;
+    } catch (error) {
+      await disable();
+      AppToast.error(
+        'Nearby unavailable',
+        detail: 'Could not start nearby mode. ${error.toString()}',
+      );
+      return false;
+    }
   }
 
   Future<void> disable() async {
@@ -47,8 +56,7 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
 
   void startWatchingNearby() {
     _shouldWatchNearby = true;
-    unawaited(_ensureSocket());
-    _startPeerPruneTimer();
+    unawaited(_startWatchingNearbySafely());
   }
 
   void stopWatchingNearby({bool clearPeers = true}) {
@@ -65,7 +73,24 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
     _socket = socket;
   }
 
+  Future<void> _startWatchingNearbySafely() async {
+    try {
+      await _ensureSocket();
+      _startPeerPruneTimer();
+    } catch (_) {
+      _clearNearbyPeersSafely();
+    }
+  }
+
   Future<RawDatagramSocket> _bindDiscoverySocket() async {
+    if (GetPlatform.isAndroid) {
+      return RawDatagramSocket.bind(
+        InternetAddress.anyIPv4,
+        OfflineNearbyService._discoveryPort,
+        reuseAddress: true,
+      );
+    }
+
     try {
       return await RawDatagramSocket.bind(
         InternetAddress.anyIPv4,

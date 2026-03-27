@@ -83,16 +83,6 @@ Future<void> showSendOptionsSheet(RemoteShareController controller) {
                 await controller.showFriendSelectionDialog();
               },
             ),
-            const SizedBox(height: 12),
-            ActionOptionTile(
-              icon: Icons.tune_rounded,
-              title: 'Advanced Picker',
-              subtitle: 'Open the full file selection screen.',
-              onTap: () {
-                Get.back();
-                Get.toNamed(AppRoutes.fileSelection);
-              },
-            ),
           ],
         ),
       ),

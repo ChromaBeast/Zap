@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/features/transfers/qr_share/services/qr_module_manager.dart';
-import 'package:unishare_app/shared/widgets/surfaces/custom_app_bar.dart';
 import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:unishare_app/shared/widgets/surfaces/custom_app_bar.dart';
 
 class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key});
@@ -34,20 +34,17 @@ class _ScanScreenState extends State<ScanScreen> {
     try {
       final rawCode = await _qrManager.scanQRCode();
       if (rawCode == null || rawCode.isEmpty) {
-        if (mounted) {
-          Get.back(result: false);
-        }
+        if (mounted) Get.back(result: false);
         return;
       }
 
       final target = _qrManager.parseConnectionTarget(rawCode);
       if (target == null) {
-        if (mounted) {
-          setState(() {
-            _isProcessing = false;
-            _errorMessage = 'Scan a valid UniShare device QR code.';
-          });
-        }
+        if (!mounted) return;
+        setState(() {
+          _isProcessing = false;
+          _errorMessage = 'Scan a valid UniShare device QR code.';
+        });
         return;
       }
 
@@ -58,73 +55,79 @@ class _ScanScreenState extends State<ScanScreen> {
         return;
       }
 
-      if (mounted) {
-        setState(() {
-          _isProcessing = false;
-          _errorMessage =
-              'No files were sent. Scan again and choose files after the device is found.';
-        });
-      }
+      if (!mounted) return;
+      setState(() {
+        _isProcessing = false;
+        _errorMessage =
+            'No files were sent. Scan again and choose files after the device is found.';
+      });
     } catch (error) {
-      if (mounted) {
-        setState(() {
-          _isProcessing = false;
-          _errorMessage = 'Scan failed: $error';
-        });
-      }
+      if (!mounted) return;
+      setState(() {
+        _isProcessing = false;
+        _errorMessage = 'Scan failed: $error';
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CustomAppBar(
-        title: 'Scan QR Code',
-        implyLeading: true,
-      ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: _isProcessing
-              ? const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircularProgressIndicator(),
-                    SizedBox(height: 16),
-                    Text('Scanning and preparing send...'),
-                  ],
-                )
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_errorMessage != null) ...[
-                      Icon(
-                        Icons.error_outline,
-                        color: Theme.of(context).colorScheme.error,
-                        size: 48,
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        _errorMessage!,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+      body: SafeArea(
+        child: Column(
+          children: [
+            const CustomAppBar(
+              title: 'Scan QR Code',
+              implyLeading: true,
+            ),
+            Expanded(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: _isProcessing
+                      ? const Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircularProgressIndicator(),
+                            SizedBox(height: 16),
+                            Text('Scanning and preparing send...'),
+                          ],
+                        )
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (_errorMessage != null) ...[
+                              Icon(
+                                Icons.error_outline,
+                                color: Theme.of(context).colorScheme.error,
+                                size: 48,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                _errorMessage!,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                              const SizedBox(height: 24),
+                            ],
+                            FilledButton.icon(
+                              onPressed: _startScanning,
+                              icon: const Icon(Icons.qr_code_scanner),
+                              label: const Text('Scan Again'),
+                            ),
+                            const SizedBox(height: 12),
+                            TextButton(
+                              onPressed: () => Get.back(result: false),
+                              child: const Text('Cancel'),
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: 24),
-                    ],
-                    FilledButton.icon(
-                      onPressed: _startScanning,
-                      icon: const Icon(Icons.qr_code_scanner),
-                      label: const Text('Scan Again'),
-                    ),
-                    const SizedBox(height: 12),
-                    TextButton(
-                      onPressed: () => Get.back(result: false),
-                      child: const Text('Cancel'),
-                    ),
-                  ],
                 ),
+              ),
+            ),
+          ],
         ),
       ),
     );
