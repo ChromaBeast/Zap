@@ -7,13 +7,14 @@ extension FriendShareSenderConnection on FriendShareController {
     List<_BatchFileDescriptor> files, {
     String? friendName,
   }) async {
+    final target = DirectTransferTarget(
+      recipientUid: friendUid,
+      recipientDeviceId: acceptedDeviceId,
+      displayName: friendUid,
+      preference: DirectTransferPreference.auto,
+    );
     final connection = await _directTransferService.connectToTarget(
-      target: DirectTransferTarget(
-        recipientUid: friendUid,
-        recipientDeviceId: acceptedDeviceId,
-        displayName: friendUid,
-        preference: DirectTransferPreference.auto,
-      ),
+      target: target,
       onStatus: (status, {detail}) {
         for (final desc in files) {
           _update(desc.transferId, status: status, detail: detail);
@@ -23,22 +24,40 @@ extension FriendShareSenderConnection on FriendShareController {
         _telemetry.event(files.first.transferId, event, data: data ?? const {});
       },
     );
-    await _streamFilesOverConnection(
-      files,
-      friendUid,
-      acceptedDeviceId,
-      connection.sessionId,
-      friendName: friendName,
-    );
+    var keepWarm = false;
+    try {
+      final allSucceeded = await _streamFilesOverConnection(
+        files,
+        friendUid,
+        acceptedDeviceId,
+        connection.sessionId,
+        friendName: friendName,
+      );
+      if (allSucceeded) {
+        keepWarm = true;
+        await _directTransferService.retainConnection(
+          target: target,
+          connection: connection,
+        );
+      }
+    } finally {
+      if (!keepWarm) {
+        await _directTransferService.closeConnection(
+          connection: connection,
+          reason: 'friend_batch_finished',
+        );
+      }
+    }
   }
 
-  Future<void> _streamFilesOverConnection(
+  Future<bool> _streamFilesOverConnection(
     List<_BatchFileDescriptor> files,
     String friendUid,
     String acceptedDeviceId,
     String sessionId, {
     String? friendName,
   }) async {
+    var allSucceeded = true;
     for (final (_, desc) in files.indexed) {
       _update(desc.transferId, status: 'Sending...');
       if (Get.isRegistered<NotificationService>()) {
@@ -84,6 +103,7 @@ extension FriendShareSenderConnection on FriendShareController {
           'targetDeviceId': acceptedDeviceId,
         });
       } catch (e) {
+        allSucceeded = false;
         _update(desc.transferId, status: 'Failed (send)', detail: e.toString());
         _updateFriendRecovery(
           [desc.transferId],
@@ -113,5 +133,6 @@ extension FriendShareSenderConnection on FriendShareController {
             .end(desc.transferId, 'failed', data: {'error': e.toString()});
       }
     }
+    return allSucceeded;
   }
 }

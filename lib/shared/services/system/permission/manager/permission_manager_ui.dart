@@ -29,7 +29,8 @@ extension PermissionManagerUI on PermissionManager {
       '$permissionName permission error',
       detail: error.toString(),
     );
-    debugPrint(
-        'PermissionManager: Error requesting $permissionName permission: $error');
+    Get.log(
+      'PermissionManager: Error requesting $permissionName permission: $error',
+    );
   }
 }

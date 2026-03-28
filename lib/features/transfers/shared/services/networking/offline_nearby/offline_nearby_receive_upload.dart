@@ -1,0 +1,95 @@
+part of 'offline_nearby_service.dart';
+
+extension OfflineNearbyReceiveUpload on OfflineNearbyService {
+  Future<void> _handleIncomingUpload(HttpRequest request) async {
+    final requestId = request.uri.queryParameters['requestId'] ?? '';
+    final transferId = request.uri.queryParameters['transferId'] ?? '';
+    final accepted = _acceptedRequests[requestId];
+    final file = accepted?.fileForTransfer(transferId);
+    final session = await _verifiedSecureSession(request, requestId);
+    if (accepted == null || file == null || session == null) {
+      await _writeJson(
+        request.response,
+        HttpStatus.notFound,
+        {'ok': false, 'error': 'transfer-not-accepted'},
+      );
+      return;
+    }
+
+    final resolution = await _resolveReceiveResolution(accepted, file);
+    final tempFile = File(resolution.tempPath);
+    await tempFile.parent.create(recursive: true);
+    final nextChunkIndex = await _nextChunkIndexForTemp(tempFile, file.fileSize);
+    final chunkIndex =
+        int.tryParse(request.headers.value('x-unishare-chunk-index') ?? '') ??
+            -1;
+    final plainSize =
+        int.tryParse(request.headers.value('x-unishare-plain-size') ?? '') ??
+            -1;
+    final payload = await _readEncryptedUpload(request);
+    if (chunkIndex != nextChunkIndex || plainSize < 0) {
+      await _writeJson(
+        request.response,
+        HttpStatus.conflict,
+        {'ok': false, 'error': 'unexpected-chunk'},
+      );
+      return;
+    }
+
+    final plainBytes = await _decryptChunk(
+      session,
+      transferId,
+      chunkIndex,
+      file.fileSize,
+      plainSize,
+      payload,
+    );
+    if (plainBytes.length != plainSize) {
+      await _writeJson(
+        request.response,
+        HttpStatus.badRequest,
+        {'ok': false, 'error': 'chunk-size-mismatch'},
+      );
+      return;
+    }
+
+    await tempFile.writeAsBytes(plainBytes, mode: FileMode.append, flush: true);
+    final writtenBytes = await tempFile.length();
+    _updateTransfer(
+      transferId,
+      status: chunkIndex > 0 ? 'Resuming...' : 'Receiving...',
+      progress: file.fileSize <= 0 ? 0.0 : writtenBytes / file.fileSize,
+    );
+
+    try {
+      if (writtenBytes < file.fileSize) {
+        await _writeJson(
+          request.response,
+          HttpStatus.ok,
+          {'ok': true, 'complete': false, 'receivedBytes': writtenBytes},
+        );
+        return;
+      }
+
+      final savedPath = await _completeIncomingUpload(
+        requestId,
+        transferId,
+        accepted,
+        file,
+        resolution,
+      );
+      await _writeJson(
+        request.response,
+        HttpStatus.ok,
+        {'ok': true, 'complete': true, 'savedPath': savedPath},
+      );
+    } catch (e) {
+      await _failIncomingUpload(transferId, accepted, file, e);
+      await _writeJson(
+        request.response,
+        HttpStatus.internalServerError,
+        {'ok': false, 'error': e.toString()},
+      );
+    }
+  }
+}

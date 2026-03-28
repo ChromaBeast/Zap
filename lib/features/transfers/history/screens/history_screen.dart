@@ -5,6 +5,7 @@ import 'package:unishare_app/shared/widgets/surfaces/app_screen_background.dart'
 import 'package:unishare_app/features/transfers/history/controllers/history_controller.dart';
 import 'package:unishare_app/features/transfers/history/widgets/history_header.dart';
 import 'package:unishare_app/features/transfers/history/widgets/history_timeline_list.dart';
+import 'package:unishare_app/shared/widgets/surfaces/responsive_content.dart';
 
 class HistoryScreen extends GetView<HistoryController> {
   const HistoryScreen({super.key});
@@ -17,29 +18,34 @@ class HistoryScreen extends GetView<HistoryController> {
         child: SafeArea(
           child: Column(
             children: [
-              const HistoryHeader(),
+              const ResponsiveContent(
+                padding: EdgeInsets.zero,
+                child: HistoryHeader(),
+              ),
               Expanded(
                 child: Obx(() {
                   if (controller.filteredHistory.isEmpty) {
-                    return _buildEmptyState(context);
+                    return const ResponsiveContent(
+                      child: EmptyStateWidget(
+                        title: 'No transfers yet',
+                        message:
+                            'Completed and failed transfers will show up here so you can reopen, resend, and recover them quickly.',
+                        icon: Icons.history_toggle_off_rounded,
+                      ),
+                    );
                   }
-                  return HistoryTimelineList(
-                      history: controller.filteredHistory);
+                  return ResponsiveContent(
+                    padding: EdgeInsets.zero,
+                    child: HistoryTimelineList(
+                      history: controller.filteredHistory,
+                    ),
+                  );
                 }),
               ),
             ],
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildEmptyState(BuildContext context) {
-    return const EmptyStateWidget(
-      title: 'No transfers yet',
-      message:
-          'Completed and failed transfers will show up here so you can reopen, resend, and recover them quickly.',
-      icon: Icons.history_toggle_off_rounded,
     );
   }
 }

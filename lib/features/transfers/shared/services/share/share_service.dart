@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:get/get.dart';
+import 'package:unishare_app/app/routes/app_shell_navigation.dart';
 import 'package:share_handler/share_handler.dart';
-import 'package:unishare_app/app/routes/app_routes.dart';
 import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
 
@@ -45,10 +45,7 @@ class ShareService extends GetxService {
   void _handleSharedFiles(SharedMedia media) {
     Get.log("ShareService: Received shared media");
 
-    // Navigate to remote share if not already there
-    if (Get.currentRoute != AppRoutes.navigation) {
-      Get.offAllNamed(AppRoutes.navigation);
-    }
+    unawaited(ensureMainShellVisible());
 
     // Convert attachments to File objects, with intake validation.
     // RemoteShareController expects objects with a .path property.

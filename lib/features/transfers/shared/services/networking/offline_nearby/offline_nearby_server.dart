@@ -8,7 +8,7 @@ extension OfflineNearbyServer on OfflineNearbyService {
   }
 
   Future<void> _closeServerIfIdle({required bool force}) async {
-    if (!force && isDiscoverable.value) return;
+    if (!force && (isDiscoverable.value || _shouldAdvertiseOwnDevices)) return;
     await _server?.close(force: true);
     _server = null;
   }
@@ -53,6 +53,7 @@ extension OfflineNearbyServer on OfflineNearbyService {
       context: 'request:$requestId',
     );
     final senderName = decrypted['senderName'] as String? ?? 'Nearby device';
+    final senderUid = decrypted['senderUid'] as String?;
     final files = ((decrypted['files'] as List?) ?? const [])
         .whereType<Map>()
         .map((item) => _OfflineNearbyRequestFile.fromJson(
@@ -63,6 +64,7 @@ extension OfflineNearbyServer on OfflineNearbyService {
       requestId,
       senderName,
       files,
+      senderUid: senderUid,
       secureSession: session,
     );
     if (accepted == null || accepted.files.isEmpty) {

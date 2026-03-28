@@ -25,6 +25,8 @@ import 'package:unishare_app/features/transfers/shared/services/transfer/receive
 import 'package:unishare_app/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
+import 'package:unishare_app/features/transfers/shared/services/smart_transfer_coordinator.dart';
+import 'package:unishare_app/features/transfers/shared/services/smart_transfer_gateways.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart';
 import 'package:unishare_app/shared/services/system/history/history_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
@@ -93,7 +95,8 @@ class RemoteShareController extends GetxController
         _RemoteSharePickerRecentMixin,
         _RemoteSharePickerMixin,
         _RemoteShareDialogsMixin,
-        _RemoteShareExternalShareMixin {
+        _RemoteShareExternalShareMixin
+    implements SmartTransferRemoteGateway {
   final AuthService _authServiceImpl;
   final DeviceService _deviceServiceImpl;
   final TransferRequestService _requestServiceImpl;

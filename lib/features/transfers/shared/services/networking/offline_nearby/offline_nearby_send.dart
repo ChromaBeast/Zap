@@ -5,11 +5,14 @@ extension OfflineNearbySend on OfflineNearbyService {
     OfflineNearbyPeer peer,
     List<ShareableFile> files, {
     List<String>? transferIds,
+    Duration handshakeTimeout = const Duration(seconds: 4),
+    bool silentFailure = false,
   }) async {
     if (files.isEmpty) return false;
     final requestId = 'nearby_req_${DateTime.now().microsecondsSinceEpoch}';
     final descriptors = _buildOutgoingFiles(files, transferIds);
     final session = await _createSecureSession(requestId, peer.publicKey);
+    final senderUid = _auth.currentUser?.uid;
     final senderName = _auth.currentUser?.displayName ??
         _auth.currentUser?.email?.split('@').first ??
         'Nearby device';
@@ -36,8 +39,9 @@ extension OfflineNearbySend on OfflineNearbyService {
         requestId: requestId,
         session: session,
         senderName: senderName,
+        senderUid: senderUid ?? '',
         files: requestFiles,
-      );
+      ).timeout(handshakeTimeout);
       final acceptedIds = response.acceptedIds;
       if (acceptedIds.isEmpty) {
         for (final desc in descriptors) {
@@ -48,7 +52,8 @@ extension OfflineNearbySend on OfflineNearbyService {
         AppToast.info('Nearby transfer was declined');
         return false;
       }
-      final verified = await _confirmSenderVerification(peer, session);
+      final verified = await _confirmSenderVerification(peer, session)
+          .timeout(handshakeTimeout);
       if (!verified) {
         for (final desc in descriptors) {
           _updateTransfer(desc.transferId, status: 'Cancelled');
@@ -57,7 +62,7 @@ extension OfflineNearbySend on OfflineNearbyService {
         }
         return false;
       }
-      await _confirmNearbySession(peer, session);
+      await _confirmNearbySession(peer, session).timeout(handshakeTimeout);
 
       for (final desc in descriptors) {
         if (!acceptedIds.contains(desc.transferId)) {
@@ -81,7 +86,9 @@ extension OfflineNearbySend on OfflineNearbyService {
         status: 'Failed (nearby)',
         detail: 'Tap Retry to continue on the same local network.',
       );
-      AppToast.error('Nearby transfer failed', detail: e.toString());
+      if (!silentFailure) {
+        AppToast.error('Nearby transfer failed', detail: e.toString());
+      }
       return false;
     }
   }

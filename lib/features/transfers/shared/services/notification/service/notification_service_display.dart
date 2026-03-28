@@ -93,16 +93,7 @@ Future<void> _cancelPendingRequestNotificationsForFile(
 }
 
 bool _isMainShellActive() {
-  if (Get.currentRoute == AppRoutes.navigation) {
-    return true;
-  }
-  if (Get.currentRoute != AppRoutes.root) {
-    return false;
-  }
-  if (!Get.isRegistered<AuthService>()) {
-    return false;
-  }
-  return Get.find<AuthService>().user != null;
+  return isMainShellVisible();
 }
 
 String _progressBody(String body, double progress) {

@@ -1,12 +1,16 @@
 package com.sheersh.unishare
 
+import android.content.Context
 import android.content.Intent
+import android.net.wifi.WifiManager
 import android.os.StatFs
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private var multicastLock: WifiManager.MulticastLock? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
@@ -42,6 +46,32 @@ class MainActivity : FlutterActivity() {
                 result.notImplemented()
             }
         }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "unishare/local_network"
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "acquireMulticastLock" -> {
+                    try {
+                        acquireMulticastLock()
+                        result.success(true)
+                    } catch (error: Exception) {
+                        result.error("multicast-lock", error.message, null)
+                    }
+                }
+                "releaseMulticastLock" -> {
+                    releaseMulticastLock()
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        releaseMulticastLock()
+        super.onDestroy()
     }
 
     private fun restartApp() {
@@ -57,5 +87,26 @@ class MainActivity : FlutterActivity() {
 
         finishAffinity()
         Runtime.getRuntime().exit(0)
+    }
+
+    private fun acquireMulticastLock() {
+        if (multicastLock?.isHeld == true) {
+            return
+        }
+        val wifiManager = applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+            ?: error("WifiManager unavailable")
+        multicastLock = wifiManager.createMulticastLock("unishare-local-nearby").apply {
+            setReferenceCounted(false)
+            acquire()
+        }
+    }
+
+    private fun releaseMulticastLock() {
+        multicastLock?.let { lock ->
+            if (lock.isHeld) {
+                lock.release()
+            }
+        }
+        multicastLock = null
     }
 }

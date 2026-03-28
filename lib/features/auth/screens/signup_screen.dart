@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'package:unishare_app/app/routes/app_routes.dart';
+import 'package:unishare_app/app/routes/app_shell_navigation.dart';
 import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
 import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/shared/widgets/forms/custom_button.dart';
@@ -44,8 +44,7 @@ class _SignupScreenState extends State<SignupScreen> {
         // is written with the correct name (not empty string).
         await authService.updateDisplayName(_usernameController.text.trim());
 
-        // Normalize navigation through the auth gate.
-        Get.offAllNamed(AppRoutes.root);
+        await settleIntoAuthenticatedShell();
       } catch (e) {
         AppToast.error('Signup failed', detail: e.toString());
       } finally {

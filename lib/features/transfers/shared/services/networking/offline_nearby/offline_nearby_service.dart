@@ -30,7 +30,10 @@ import 'package:unishare_app/shared/database/database.dart';
 import 'package:unishare_app/shared/models/active_transfer.dart';
 import 'package:unishare_app/shared/models/shareable_file.dart';
 import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
+import 'package:unishare_app/features/transfers/shared/services/smart_transfer_gateways.dart';
 import 'package:unishare_app/shared/services/device/device_service.dart';
+import 'package:unishare_app/shared/services/system/network/local_network_platform_service.dart';
+import 'package:unishare_app/shared/services/system/permission/service/permission_service.dart';
 import 'package:unishare_app/shared/services/system/history/history_file_actions_service.dart';
 import 'package:unishare_app/shared/services/system/history/history_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
@@ -46,13 +49,17 @@ import 'package:unishare_app/shared/widgets/dialogs/transfer_accept_dialog.dart'
 import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
 
 part 'offline_nearby_internal_models.dart';
+part 'offline_nearby_peer.dart';
 part 'offline_nearby_security_identity.dart';
 part 'offline_nearby_security_crypto.dart';
 part 'offline_nearby_security_dialogs.dart';
 part 'offline_nearby_security_client.dart';
 part 'offline_nearby_discovery.dart';
 part 'offline_nearby_discovery_presence.dart';
+part 'offline_nearby_matching.dart';
+part 'offline_nearby_readiness.dart';
 part 'offline_nearby_receive.dart';
+part 'offline_nearby_receive_upload.dart';
 part 'offline_nearby_receive_secure.dart';
 part 'offline_nearby_receive_finalize.dart';
 part 'offline_nearby_receive_paths.dart';
@@ -63,30 +70,7 @@ part 'offline_nearby_server.dart';
 part 'offline_nearby_transfers.dart';
 part 'offline_nearby_recovery.dart';
 
-class OfflineNearbyPeer {
-  final String uid;
-  final String displayName;
-  final String deviceId;
-  final String publicKey;
-  final DateTime expiresAt;
-  final String address;
-  final int port;
-
-  const OfflineNearbyPeer({
-    required this.uid,
-    required this.displayName,
-    required this.deviceId,
-    required this.publicKey,
-    required this.expiresAt,
-    required this.address,
-    required this.port,
-  });
-
-  bool get isExpired => DateTime.now().isAfter(expiresAt);
-  String get key => '$uid::$deviceId::$address::$port';
-}
-
-class OfflineNearbyService extends GetxService {
+class LocalNearbyService extends GetxService implements SmartTransferLocalGateway {
   static const _windowMinutes = 15;
   static const _windowDuration = Duration(minutes: _windowMinutes);
   static const _broadcastInterval = Duration(seconds: 2);
@@ -103,16 +87,17 @@ class OfflineNearbyService extends GetxService {
   final GetStorage _storage = GetStorage();
   StreamSubscription? _authSub;
 
-  OfflineNearbyService({AuthService? auth, DeviceService? deviceService})
+  LocalNearbyService({AuthService? auth, DeviceService? deviceService})
       : _auth = auth ?? Get.find<AuthService>(),
         _deviceService = deviceService ?? Get.find<DeviceService>();
 
   final isDiscoverable = false.obs;
   final remainingSeconds = 0.obs;
-  final nearbyPeers = <OfflineNearbyPeer>[].obs;
+  final nearbyPeers = <LocalNearbyPeer>[].obs;
   final activeTransfers = <ActiveTransfer>[].obs;
+  final availabilityIssue = RxnString();
 
-  final Map<String, OfflineNearbyPeer> _peerCache = {};
+  final Map<String, LocalNearbyPeer> _peerCache = {};
   final Map<String, _OfflineNearbyAcceptedRequest> _acceptedRequests = {};
   final Map<String, _OfflineNearbySecureSession> _secureSessions = {};
   final Map<String, Timer> _transferCleanupTimers = {};
@@ -126,17 +111,63 @@ class OfflineNearbyService extends GetxService {
   RawDatagramSocket? _socket;
   HttpServer? _server;
   bool _shouldWatchNearby = false;
+  bool _shouldAdvertiseOwnDevices = false;
+
+  @override
+  void startWatchingNearby() => OfflineNearbyDiscovery(this).startWatchingNearby();
+
+  @override
+  Future<void> startOwnDevicePresence() =>
+      OfflineNearbyReadiness(this).startOwnDevicePresence();
+
+  @override
+  Future<LocalNearbyPeer?> waitForDevicePeer({
+    required String uid,
+    required String deviceId,
+    Duration timeout = const Duration(milliseconds: 1500),
+  }) {
+    return OfflineNearbyMatching(this)
+        .waitForDevicePeer(uid: uid, deviceId: deviceId, timeout: timeout);
+  }
+
+  @override
+  Future<LocalNearbyPeer?> waitForUserPeer(
+    String uid, {
+    Duration timeout = const Duration(milliseconds: 1500),
+  }) => OfflineNearbyMatching(this).waitForUserPeer(uid, timeout: timeout);
+
+  @override
+  Future<bool> sendFilesToPeer(
+    LocalNearbyPeer peer,
+    List<ShareableFile> files, {
+    List<String>? transferIds,
+    Duration handshakeTimeout = const Duration(seconds: 4),
+    bool silentFailure = false,
+  }) {
+    return OfflineNearbySend(this).sendFilesToPeer(
+      peer,
+      files,
+      transferIds: transferIds,
+      handshakeTimeout: handshakeTimeout,
+      silentFailure: silentFailure,
+    );
+  }
 
   @override
   void onInit() {
     super.onInit();
     _restoreNearbyRecoveryTransfers();
     _authSub = _auth.userChanges.listen((user) async {
-      if (user != null && _shouldWatchNearby) {
-        await _ensureSocket();
+      if (user != null && (_shouldWatchNearby || _shouldAdvertiseOwnDevices)) {
+        await _startWatchingNearbySafely();
+        if (_shouldAdvertiseOwnDevices) {
+          await _ensureServer();
+          _restartPresenceBroadcasting();
+        }
         return;
       }
       await disable();
+      await stopOwnDevicePresence();
       stopWatchingNearby(clearPeers: false);
       _clearNearbyPeersSafely();
     });
@@ -165,3 +196,5 @@ class OfflineNearbyService extends GetxService {
     super.onClose();
   }
 }
+
+typedef OfflineNearbyService = LocalNearbyService;

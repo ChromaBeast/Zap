@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/features/transfers/friend_share/controllers/friend_share_controller.dart';
-import 'package:unishare_app/features/transfers/local_share/controllers/local_share_controller.dart';
 import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/features/transfers/shared/widgets/transfer/transfer_progress_item.dart';
@@ -15,14 +14,12 @@ class ActiveTransfersSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final remoteController = Get.find<RemoteShareController>();
     final friendController = Get.find<FriendShareController>();
-    final localController = Get.find<LocalShareController>();
     final offlineNearby = Get.find<OfflineNearbyService>();
 
     return Obx(() {
       final combined = <ActiveTransfer>[
         ...remoteController.activeRemoteTransfers,
         ...friendController.transfers,
-        ...localController.transfers,
         ...offlineNearby.activeTransfers,
       ];
 

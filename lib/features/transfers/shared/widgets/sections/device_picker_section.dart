@@ -9,6 +9,7 @@ import 'package:unishare_app/features/transfers/shared/services/targets/send_tar
 import 'package:unishare_app/shared/models/device_model.dart';
 import 'package:unishare_app/shared/services/device/device_service.dart';
 import 'package:unishare_app/shared/widgets/feedback/app_loading.dart';
+import 'package:unishare_app/shared/widgets/surfaces/responsive_content.dart';
 
 part 'device_picker_section_avatars.dart';
 part 'device_picker_section_support.dart';

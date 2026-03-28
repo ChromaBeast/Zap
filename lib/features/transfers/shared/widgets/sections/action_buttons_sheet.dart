@@ -148,7 +148,7 @@ Future<void> showReceiveOptionsSheet(OfflineNearbyService discovery) {
                   : 'Open to Nearby',
               subtitle: discovery.isDiscoverable.value
                   ? 'Devices on the same local network can already find this device.'
-                  : 'Make this device visible offline on the same local network for 15 minutes.',
+                  : 'Make this device visible on the same local network for 15 minutes.',
               onTap: () async {
                 Get.back();
                 if (!discovery.isDiscoverable.value) {
@@ -157,7 +157,7 @@ Future<void> showReceiveOptionsSheet(OfflineNearbyService discovery) {
                     AppToast.success(
                       'Nearby receive enabled',
                       detail:
-                          'This device is visible offline on the same local network for 15 minutes.',
+                          'This device is visible on the same local network for 15 minutes.',
                     );
                   } else {
                     AppToast.info(

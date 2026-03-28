@@ -1,0 +1,76 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:unishare_app/features/transfers/shared/services/smart_transfer_coordinator.dart';
+import '../../../../support/smart_transfer_test_support.dart';
+
+void main() {
+  group('SmartTransferCoordinator', () {
+    late FakeAuthGateway auth;
+    late FakeDeviceGateway device;
+    late FakeLocalGateway local;
+    late FakeRemoteGateway remote;
+    late SmartTransferCoordinator coordinator;
+
+    setUp(() {
+      auth = FakeAuthGateway();
+      device = FakeDeviceGateway();
+      local = FakeLocalGateway();
+      remote = FakeRemoteGateway();
+      coordinator = SmartTransferCoordinator(
+        authService: auth,
+        deviceService: device,
+        localNearbyService: local,
+        remoteShareController: remote,
+      );
+    });
+
+    test('starts local discovery on init', () async {
+      coordinator.onInit();
+
+      expect(local.startWatchingCalls, 1);
+      expect(local.startOwnPresenceCalls, 1);
+    });
+
+    test('uses local lane for own device when local peer is available', () async {
+      auth.currentUserId = 'me';
+      local.devicePeer = samplePeer(uid: 'me', deviceId: 'device-2');
+
+      final lane = await coordinator.sendToDevice(sampleDevice(), [sampleFile()]);
+
+      expect(lane, SmartTransferLane.local);
+      expect(device.refreshCalls, 1);
+      expect(local.sentPeers.single.deviceId, 'device-2');
+      expect(remote.deviceBatchCalls, 0);
+    });
+
+    test('falls back to remote device lane when local send fails', () async {
+      auth.currentUserId = 'me';
+      local.devicePeer = samplePeer(uid: 'me', deviceId: 'device-2');
+      local.sendSucceeds = false;
+
+      final lane = await coordinator.sendToDevice(sampleDevice(), [sampleFile()]);
+
+      expect(lane, SmartTransferLane.remote);
+      expect(remote.deviceBatchCalls, 1);
+    });
+
+    test('uses local lane for friend when local peer is available', () async {
+      local.userPeer = samplePeer(uid: 'friend-1', deviceId: 'friend-device');
+
+      final lane = await coordinator.sendToFriend(sampleFriend(), [sampleFile()]);
+
+      expect(lane, SmartTransferLane.local);
+      expect(remote.friendBatchCalls, 0);
+    });
+
+    test('uses local-only lane for nearby peers', () async {
+      final peer = samplePeer(uid: 'nearby-user', deviceId: 'nearby-device');
+
+      final lane = await coordinator.sendToNearbyPeer(peer, [sampleFile()]);
+
+      expect(lane, SmartTransferLane.local);
+      expect(local.sentPeers.single, peer);
+      expect(remote.deviceBatchCalls, 0);
+      expect(remote.friendBatchCalls, 0);
+    });
+  });
+}

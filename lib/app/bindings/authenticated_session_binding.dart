@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/discovery/discovery_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:unishare_app/features/transfers/shared/services/notification/notification_service.dart';
@@ -70,8 +69,7 @@ class AuthenticatedSessionBinding extends Bindings {
       Get.lazyPut<ShareService>(() => ShareService(), fenix: true);
     }
 
-    _putIfMissing(DiscoveryService(), permanent: true);
-    _putIfMissing(OfflineNearbyService(), permanent: true);
+    _putIfMissing(LocalNearbyService(), permanent: true);
 
     _scheduleDeferredTasks();
   }
@@ -83,8 +81,7 @@ class AuthenticatedSessionBinding extends Bindings {
       Get.find<NotificationService>().cleanup();
     }
 
-    await _deleteIfRegistered<OfflineNearbyService>();
-    await _deleteIfRegistered<DiscoveryService>();
+    await _deleteIfRegistered<LocalNearbyService>();
     await _deleteIfRegistered<ShareService>();
     await _deleteIfRegistered<NotificationService>();
     await _deleteIfRegistered<QRModuleManager>();

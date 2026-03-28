@@ -4,23 +4,12 @@ mixin _RemoteShareDeviceSendMixin
     on _RemoteShareStateMixin, _RemoteShareDirectTransferMixin {
   Future<void> sendFileToDevice(DeviceModel device) async {
     try {
-      final myUid = _authService.currentUser?.uid;
-      if (myUid == null) {
-        AppToast.error('You must be signed in to send files');
-        return;
-      }
       final result = await FilePicker.platform
           .pickFiles(withReadStream: kIsWeb, allowMultiple: true);
       if (result == null) return;
-      await _sendDirectFilesToTargetBatch(
-        this,
-        files: result.files.map(ShareableFile.fromPlatformFile).toList(),
-        targetUid: myUid,
-        targetDeviceId: device.id,
-        displayName: device.name,
-        telemetryType: 'remote_device_send',
-        preference: DirectTransferPreference.auto,
-        sameLocalNetworkHint: _deviceService.isLikelySameLocalNetwork(device),
+      await Get.find<SmartTransferCoordinator>().sendToDevice(
+        device,
+        result.files.map(ShareableFile.fromPlatformFile).toList(),
       );
     } catch (e) {
       AppToast.error('Remote transfer failed', detail: e.toString());

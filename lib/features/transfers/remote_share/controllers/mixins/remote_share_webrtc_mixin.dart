@@ -62,18 +62,15 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
 
     _incomingRequestHandler = (request) {
       final myUid = _authService.currentUser?.uid;
-      if (myUid == null) return false;
-      final isMyDevice =
-          _deviceService.myDevices.any((d) => d.id == request.deviceId);
-      if (request.remoteUserId != null && request.remoteUserId == myUid) {
+      if (myUid == null || request.remoteUserId == null) {
         return false;
       }
-      if (request.remoteUserId == null && isMyDevice) return false;
       _showAcceptDialog(
         request.fileName,
         request.deviceId,
         request.size,
         request.transferId,
+        remoteUserId: request.remoteUserId,
         relativePath: request.relativePath,
         sha256: request.sha256,
       );
@@ -141,6 +138,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
     String senderId,
     int size,
     String transferId, {
+    String? remoteUserId,
     String? relativePath,
     String? sha256,
   }) {
@@ -150,6 +148,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
       senderId: senderId,
       size: size,
       transferId: transferId,
+      remoteUserId: remoteUserId,
       relativePath: relativePath,
       sha256: sha256,
     );

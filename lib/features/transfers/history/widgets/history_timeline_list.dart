@@ -4,6 +4,7 @@ import 'package:unishare_app/shared/database/database.dart';
 import 'package:unishare_app/features/transfers/history/controllers/history_controller.dart';
 import 'package:unishare_app/features/transfers/history/widgets/history_batch_item_widget.dart';
 import 'package:unishare_app/features/transfers/history/widgets/history_item_widget.dart';
+import 'package:unishare_app/shared/widgets/surfaces/responsive_content.dart';
 
 class HistoryTimelineList extends StatelessWidget {
   final List<TransferHistoryTableData> history;
@@ -36,34 +37,47 @@ class HistoryTimelineList extends StatelessWidget {
         .where((k) => grouped.containsKey(k))
         .toList();
 
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      itemCount: keys.length,
-      itemBuilder: (context, sectionIndex) {
-        final key = keys[sectionIndex];
-        final items = grouped[key]!;
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                key,
-                style: TextStyle(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.6),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
-                  letterSpacing: 0.2,
-                ),
-              ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: appContentMaxWidth(constraints.maxWidth),
             ),
-            ..._buildSectionItems(items, controller),
-            if (sectionIndex < keys.length - 1) const SizedBox(height: 8),
-          ],
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              itemCount: keys.length,
+              itemBuilder: (context, sectionIndex) {
+                final key = keys[sectionIndex];
+                final items = grouped[key]!;
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(
+                        key,
+                        style: TextStyle(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withValues(alpha: 0.6),
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
+                    ),
+                    ..._buildSectionItems(items, controller),
+                    if (sectionIndex < keys.length - 1)
+                      const SizedBox(height: 8),
+                  ],
+                );
+              },
+            ),
+          ),
         );
       },
     );

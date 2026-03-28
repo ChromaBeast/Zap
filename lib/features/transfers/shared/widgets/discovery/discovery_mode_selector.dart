@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/app/theme/app_theme.dart';
+import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
 
 class DiscoveryModeSelector extends StatelessWidget {
   const DiscoveryModeSelector({super.key});
@@ -30,16 +31,22 @@ class DiscoveryModeSelector extends StatelessWidget {
                 label: 'My Devices',
                 icon: Icons.devices_other_rounded,
                 selected: !active,
-                onTap: () {
-                  discovery.disable();
+                onTap: () async {
+                  await discovery.disable();
                 },
               ),
               _Chip(
                 label: 'Nearby',
                 icon: Icons.wifi_tethering_rounded,
                 selected: active,
-                onTap: () {
-                  discovery.enable();
+                onTap: () async {
+                  final enabled = await discovery.enable();
+                  if (!enabled && discovery.availabilityIssue.value != null) {
+                    AppToast.info(
+                      'Local Share unavailable',
+                      detail: discovery.availabilityIssue.value,
+                    );
+                  }
                 },
               ),
             ],

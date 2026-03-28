@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/routes/app_routes.dart';
+import 'package:unishare_app/app/routes/app_shell_navigation.dart';
 import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
 import 'package:unishare_app/shared/services/system/onboarding/onboarding_service.dart';
 import 'package:unishare_app/app/theme/app_theme.dart';
@@ -174,7 +174,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     await Get.find<OnboardingService>()
         .markCompletedForUser(authService.currentUser?.uid);
     if (!mounted) return;
-    Get.offAllNamed(AppRoutes.root);
+    await settleIntoAuthenticatedShell();
   }
 
   Future<void> _nextPage() async {

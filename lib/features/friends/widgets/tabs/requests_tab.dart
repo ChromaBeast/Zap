@@ -4,6 +4,7 @@ import 'package:unishare_app/features/friends/controllers/friends_controller.dar
 import 'package:unishare_app/features/friends/widgets/states/friends_empty_state.dart';
 import 'package:unishare_app/features/friends/widgets/tiles/friend_request_tile.dart';
 import 'package:unishare_app/features/friends/widgets/tiles/outgoing_request_tile.dart';
+import 'package:unishare_app/shared/widgets/surfaces/responsive_content.dart';
 
 class RequestsTab extends StatelessWidget {
   final FriendsController controller;
@@ -22,46 +23,60 @@ class RequestsTab extends StatelessWidget {
       final outgoing = controller.outgoingRequests;
 
       if (incoming.isEmpty && outgoing.isEmpty) {
-        return const FriendsEmptyState(
-          icon: Icons.inbox_outlined,
-          message: 'No pending requests',
-          hint: 'New requests will show up here.',
+        return const ResponsiveContent(
+          child: FriendsEmptyState(
+            icon: Icons.inbox_outlined,
+            message: 'No pending requests',
+            hint: 'New requests will show up here.',
+          ),
         );
       }
 
-      return ListView(
-        padding: EdgeInsets.fromLTRB(20, 4, 20, bottomPadding),
-        children: [
-          if (incoming.isNotEmpty) ...[
-            _SectionHeader(
-              title: 'Received',
-              count: incoming.length,
-            ),
-            const SizedBox(height: 10),
-            ...incoming.map(
-              (req) => FriendRequestTile(
-                request: req,
-                onAccept: () => controller.acceptRequest(req),
-                onReject: () => controller.rejectRequest(req),
-                onBlock: () => controller.blockRequester(req),
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          return Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: appContentMaxWidth(constraints.maxWidth),
+              ),
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(20, 4, 20, bottomPadding),
+                children: [
+                  if (incoming.isNotEmpty) ...[
+                    _SectionHeader(
+                      title: 'Received',
+                      count: incoming.length,
+                    ),
+                    const SizedBox(height: 10),
+                    ...incoming.map(
+                      (req) => FriendRequestTile(
+                        request: req,
+                        onAccept: () => controller.acceptRequest(req),
+                        onReject: () => controller.rejectRequest(req),
+                        onBlock: () => controller.blockRequester(req),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  if (outgoing.isNotEmpty) ...[
+                    _SectionHeader(
+                      title: 'Sent',
+                      count: outgoing.length,
+                    ),
+                    const SizedBox(height: 10),
+                    ...outgoing.map(
+                      (req) => OutgoingRequestTile(
+                        request: req,
+                        onCancel: () => controller.cancelOutgoingRequest(req),
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
-            const SizedBox(height: 10),
-          ],
-          if (outgoing.isNotEmpty) ...[
-            _SectionHeader(
-              title: 'Sent',
-              count: outgoing.length,
-            ),
-            const SizedBox(height: 10),
-            ...outgoing.map(
-              (req) => OutgoingRequestTile(
-                request: req,
-                onCancel: () => controller.cancelOutgoingRequest(req),
-              ),
-            ),
-          ],
-        ],
+          );
+        },
       );
     });
   }

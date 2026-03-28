@@ -46,6 +46,14 @@ class PermissionService extends GetxService {
     return status.isGranted;
   }
 
+  Future<bool> requestLocationPermission() async {
+    if (!Platform.isAndroid && !Platform.isIOS) {
+      return true;
+    }
+    final status = await Permission.locationWhenInUse.request();
+    return status.isGranted;
+  }
+
   /// Requests notification permission.
   Future<bool> requestNotificationPermission() async {
     final currentState = await getNotificationPermissionState();
@@ -77,6 +85,14 @@ class PermissionService extends GetxService {
     final state = await getNotificationPermissionState();
     return state == NotificationPermissionState.notRequired ||
         state == NotificationPermissionState.granted;
+  }
+
+  Future<bool> isLocationPermissionGranted() async {
+    if (!Platform.isAndroid && !Platform.isIOS) {
+      return true;
+    }
+    final status = await Permission.locationWhenInUse.status;
+    return status.isGranted;
   }
 
   Future<bool> openSystemSettings() async => openAppSettings();

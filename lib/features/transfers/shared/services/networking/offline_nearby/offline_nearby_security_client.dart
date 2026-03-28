@@ -6,6 +6,7 @@ extension OfflineNearbySecurityClient on OfflineNearbyService {
     required String requestId,
     required _OfflineNearbySecureSession session,
     required String senderName,
+    required String senderUid,
     required List<Map<String, dynamic>> files,
   }) async {
     final client = HttpClient();
@@ -14,7 +15,7 @@ extension OfflineNearbySecurityClient on OfflineNearbyService {
     );
     final payload = await _encryptJson(
       session,
-      {'senderName': senderName, 'files': files},
+      {'senderName': senderName, 'senderUid': senderUid, 'files': files},
       context: 'request:$requestId',
     );
     request.headers.set(HttpHeaders.contentTypeHeader, 'application/json');

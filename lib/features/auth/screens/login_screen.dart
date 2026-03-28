@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import 'package:unishare_app/app/routes/app_shell_navigation.dart';
 import 'package:unishare_app/app/routes/app_routes.dart';
 import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
 import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
@@ -37,8 +38,7 @@ class _LoginScreenState extends State<LoginScreen> {
           _emailController.text.trim(),
           _passwordController.text.trim(),
         );
-        // Normalize navigation through the auth gate.
-        Get.offAllNamed(AppRoutes.root);
+        await settleIntoAuthenticatedShell();
       } catch (e) {
         AppToast.error('Login failed', detail: e.toString());
       } finally {

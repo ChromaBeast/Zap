@@ -11,10 +11,9 @@ import 'package:unishare_app/features/transfers/friend_share/controllers/friend_
 import 'package:unishare_app/features/transfers/friend_share/services/friend_share_runtime_service.dart';
 import 'package:unishare_app/features/transfers/history/bindings/history_binding.dart';
 import 'package:unishare_app/features/transfers/history/controllers/history_controller.dart';
-import 'package:unishare_app/features/transfers/local_share/bindings/local_share_binding.dart';
-import 'package:unishare_app/features/transfers/local_share/controllers/local_share_controller.dart';
 import 'package:unishare_app/features/transfers/remote_share/bindings/remote_share_binding.dart';
 import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:unishare_app/features/transfers/shared/services/smart_transfer_coordinator.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer_controller_warmup_service.dart';
 import 'package:unishare_app/shared/services/system/history/history_service.dart';
 
@@ -33,9 +32,11 @@ class AppShellBinding extends Bindings {
     friendsService.ensureListening();
 
     HistoryBinding().dependencies();
-    LocalShareBinding().dependencies();
     FriendShareBinding().dependencies();
     RemoteShareBinding().dependencies();
+    if (!Get.isRegistered<SmartTransferCoordinator>()) {
+      Get.put(SmartTransferCoordinator(), permanent: true);
+    }
 
     if (!Get.isRegistered<TransferControllerWarmupService>()) {
       Get.put(TransferControllerWarmupService(), permanent: true);
@@ -44,8 +45,8 @@ class AppShellBinding extends Bindings {
 
   static Future<void> disposeDependencies() async {
     await _deleteIfRegistered<TransferControllerWarmupService>();
+    await _deleteIfRegistered<SmartTransferCoordinator>();
     await _deleteIfRegistered<RemoteShareController>();
-    await _deleteIfRegistered<LocalShareController>();
     await _deleteIfRegistered<FriendShareController>();
     await _deleteIfRegistered<FriendShareRuntimeService>();
     await _deleteIfRegistered<HistoryController>();
