@@ -1,5 +1,5 @@
-import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
+import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import { transitionTransferRequest } from "./transfer_request_transition";
 
 interface TransferRequestRespond {
@@ -10,16 +10,17 @@ interface TransferRequestRespond {
   recipientUid?: string;
 }
 
-export const RespondTransferRequest = functions.https.onCall(
-  async (data: TransferRequestRespond, context) => {
-    if (!context.auth) {
-      throw new functions.https.HttpsError(
+export const RespondTransferRequest = onCall(
+  async (request: CallableRequest<TransferRequestRespond>) => {
+    if (!request.auth) {
+      throw new HttpsError(
         "unauthenticated",
         "User must be authenticated"
       );
     }
 
-    const actorUid = context.auth.uid;
+    const data = request.data;
+    const actorUid = request.auth.uid;
     const {
       requestId,
       action,
@@ -28,7 +29,7 @@ export const RespondTransferRequest = functions.https.onCall(
       recipientUid,
     } = data;
     if (!requestId || !action) {
-      throw new functions.https.HttpsError(
+      throw new HttpsError(
         "invalid-argument",
         "Missing required fields: requestId, action"
       );
@@ -39,12 +40,12 @@ export const RespondTransferRequest = functions.https.onCall(
     const requestRef = db.ref(`users/${targetRecipient}/transfer_requests/${requestId}`);
     const requestSnap = await requestRef.get();
     if (!requestSnap.exists()) {
-      throw new functions.https.HttpsError("not-found", "Request not found");
+      throw new HttpsError("not-found", "Request not found");
     }
 
     const senderId = requestSnap.child("senderId").val() as string | null;
     if (!senderId) {
-      throw new functions.https.HttpsError(
+      throw new HttpsError(
         "failed-precondition",
         "Request missing senderId"
       );
@@ -52,7 +53,7 @@ export const RespondTransferRequest = functions.https.onCall(
 
     assertAllowedAction(actorUid, targetRecipient, senderId, action);
     if (action === "accepted" && !acceptedDeviceId) {
-      throw new functions.https.HttpsError(
+      throw new HttpsError(
         "invalid-argument",
         "acceptedDeviceId is required"
       );
@@ -64,7 +65,7 @@ export const RespondTransferRequest = functions.https.onCall(
           (value) => typeof value !== "string" || value.length === 0
         ))
     ) {
-      throw new functions.https.HttpsError(
+      throw new HttpsError(
         "invalid-argument",
         "acceptedSenderTransferIds must be a list of strings"
       );
@@ -96,21 +97,21 @@ function assertAllowedAction(
   const isSender = actorUid === senderId;
 
   if ((action === "accepted" || action === "rejected") && !isRecipient) {
-    throw new functions.https.HttpsError(
+    throw new HttpsError(
       "permission-denied",
       "Only the recipient can accept or reject"
     );
   }
 
   if (action === "cancelled" && !isSender) {
-    throw new functions.https.HttpsError(
+    throw new HttpsError(
       "permission-denied",
       "Only the sender can cancel"
     );
   }
 
   if (action === "delete" && !isRecipient && !isSender) {
-    throw new functions.https.HttpsError(
+    throw new HttpsError(
       "permission-denied",
       "Only sender or recipient can delete"
     );

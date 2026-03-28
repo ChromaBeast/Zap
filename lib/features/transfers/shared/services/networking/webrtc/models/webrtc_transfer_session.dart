@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
@@ -27,6 +28,7 @@ class WebRTCTransferSession {
   bool isCompressed = false;
   final List<int> webReceivedChunks = [];
   bool endSignalPending = false;
+  final List<Uint8List> bufferedIncomingChunks = [];
 
   final List<RTCIceCandidate> queuedCandidates = [];
   final Map<String, List<RTCIceCandidate>> preSessionCandidates = {};

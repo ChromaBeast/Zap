@@ -31,6 +31,27 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
         final fileToUpload = _hostedFile!;
 
         try {
+          if (kIsWeb &&
+              fileToUpload.readStream == null &&
+              fileToUpload.bytes == null) {
+            _hostedFile = null;
+            const errorMessage =
+                'The selected file could not be read in this session.';
+            Get.log('Error sending hosted file: selected file unavailable');
+            _logTransferState('hosted_file_send_failed', data: {
+              'error': 'Selected file is unavailable in this browser session',
+            });
+            if (kIsWeb || !Get.isRegistered<NotificationService>()) {
+              Get.snackbar('Transfer failed', errorMessage);
+            } else {
+              unawaited(
+                  Get.find<NotificationService>().showTransferNotification(
+                title: 'Transfer failed',
+                body: errorMessage,
+              ));
+            }
+            return;
+          }
           await sendData(
             name: fileToUpload.name,
             size: fileToUpload.size,
@@ -53,6 +74,17 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
           _logTransferState('hosted_file_send_failed', data: {
             'error': e.toString(),
           });
+          if (kIsWeb || !Get.isRegistered<NotificationService>()) {
+            Get.snackbar(
+              'Transfer failed',
+              'The selected file could not be read in this session.',
+            );
+          } else {
+            unawaited(Get.find<NotificationService>().showTransferNotification(
+              title: 'Transfer failed',
+              body: 'The selected file could not be read in this session.',
+            ));
+          }
         }
       }
     }
@@ -74,35 +106,63 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
         _resolveSessionForTransfer(transferSessionId, activate: true);
       }
       if (!message.isBinary) {
-        final data = jsonDecode(message.text);
-        _logTransferState('data_channel_message_text',
-            transferId: data['id'],
-            data: {
-              'messageType': data['type'],
-            });
-        if (data['type'] == 'metadata') {
-          _handleIncomingMetadata(
-            IncomingTransferMetadata.fromMap(Map<String, dynamic>.from(data)),
-            transferSessionId: transferSessionId,
-          );
-        } else if (data['type'] == 'end') {
-          if (_expectedSize == 0 || _receivedBytes >= _expectedSize) {
-            await _finalizeFile(transferSessionId: transferSessionId);
-          } else {
+        try {
+          final decoded = jsonDecode(message.text);
+          if (decoded is! Map) {
+            throw FormatException('Expected message object');
+          }
+          final data = Map<String, dynamic>.from(decoded);
+          _logTransferState('data_channel_message_text',
+              transferId: data['id'],
+              data: {
+                'messageType': data['type'],
+              });
+          if (data['type'] == 'metadata') {
+            final metadata = IncomingTransferMetadata.fromMap(data);
+            await _handleIncomingMetadata(
+              metadata,
+              transferSessionId: transferSessionId,
+            );
+          } else if (data['type'] == 'end') {
             _endSignalPending = true;
-            Get.log('WebRTC: end received early '
-                '($_receivedBytes/$_expectedSize bytes), deferring finalization');
-            _logTransferState('receive_end_deferred', data: {
+            Get.log('WebRTC: end received, checking if finalization is ready');
+            _logTransferState('receive_end_pending', data: {
               'receivedBytes': _receivedBytes,
               'expectedBytes': _expectedSize,
             });
+            await _finalizeIncomingTransferIfReady(
+              transferSessionId: transferSessionId,
+            );
+          } else if (data['type'] == 'accept') {
+            _transferAcceptanceCompleter?.complete(
+              (data['offset'] as num?)?.toInt() ?? 0,
+            );
+          } else if (data['type'] == 'reject') {
+            _transferAcceptanceCompleter?.completeError('Rejected');
           }
-        } else if (data['type'] == 'accept') {
-          _transferAcceptanceCompleter?.complete(data['offset'] ?? 0);
-        } else if (data['type'] == 'reject') {
-          _transferAcceptanceCompleter?.completeError('Rejected');
+        } on FormatException catch (e) {
+          Get.log('Ignoring malformed data channel message: $e');
+          _logTransferState('data_channel_message_malformed', data: {
+            'error': e.toString(),
+          });
+        } catch (e) {
+          Get.log('Ignoring malformed data channel message: $e');
+          _logTransferState('data_channel_message_malformed', data: {
+            'error': e.toString(),
+          });
         }
       } else {
+        if (_fileSink == null) {
+          _bufferedIncomingChunks.add(Uint8List.fromList(message.binary));
+          _logTransferState('receive_chunk_buffered_pre_metadata',
+              transferId: _incomingTransferId,
+              data: {
+                'chunkBytes': message.binary.length,
+                'bufferedCount': _bufferedIncomingChunks.length,
+              });
+          return;
+        }
+
         if (_incomingTransferId != null &&
             _expectedSize > 0 &&
             _receivedBytes == 0) {

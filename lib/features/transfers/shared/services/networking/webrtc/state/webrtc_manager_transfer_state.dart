@@ -31,6 +31,8 @@ mixin _WebRTCManagerTransferState {
   set _isCompressed(bool value) => _session.isCompressed = value;
 
   List<int> get _webReceivedChunks => _session.webReceivedChunks;
+  List<Uint8List> get _bufferedIncomingChunks =>
+      _session.bufferedIncomingChunks;
 
   bool get _endSignalPending => _session.endSignalPending;
   set _endSignalPending(bool value) => _session.endSignalPending = value;

@@ -1,6 +1,27 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCSignalingHandlerCandidates on WebRTCManager {
+  static const int _maxQueuedCandidates = 500;
+
+  bool _enqueueCandidate(
+    RTCIceCandidate candidate, {
+    required String reason,
+  }) {
+    if (_queuedCandidates.length >= _maxQueuedCandidates) {
+      Get.log(
+          'WebRTC: Candidate queue limit reached ($_maxQueuedCandidates), dropping candidate');
+      _logTransferState('candidate_queue_limit_exceeded', data: {
+        'reason': reason,
+        'maxQueuedCandidates': _maxQueuedCandidates,
+        'queuedCount': _queuedCandidates.length,
+      });
+      return false;
+    }
+
+    _queuedCandidates.add(candidate);
+    return true;
+  }
+
   Future<void> _handleRemoteCandidate(RTCIceCandidate candidate) async {
     final candidateType = _candidateType(candidate);
     final candidateAddress = _candidateAddress(candidate);
@@ -26,7 +47,9 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
 
     if (_peerConnection == null) {
       Get.log('WebRTC: PC not ready, queueing candidate');
-      _queuedCandidates.add(candidate);
+      if (!_enqueueCandidate(candidate, reason: 'peer_connection_null')) {
+        return;
+      }
       _logTransferState('candidate_queued_no_peer_connection', data: {
         'candidateType': candidateType,
         'candidateProtocol': candidateProtocol,
@@ -44,7 +67,10 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
       final remoteDesc = await _peerConnection!.getRemoteDescription();
       if (remoteDesc == null) {
         Get.log('WebRTC: Remote description not set, queueing candidate');
-        _queuedCandidates.add(candidate);
+        if (!_enqueueCandidate(candidate,
+            reason: 'remote_description_missing')) {
+          return;
+        }
         _logTransferState('candidate_queued_no_remote_description', data: {
           'candidateType': candidateType,
           'candidateProtocol': candidateProtocol,
@@ -73,7 +99,9 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
       });
     } catch (e) {
       Get.log('WebRTC: Error checking desc or adding candidate: $e');
-      _queuedCandidates.add(candidate);
+      if (!_enqueueCandidate(candidate, reason: 'candidate_add_failed')) {
+        return;
+      }
       _logTransferState('candidate_add_failed', data: {
         'candidateType': candidateType,
         'candidateProtocol': candidateProtocol,
@@ -95,7 +123,7 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
     _logTransferState('candidate_flush_started', data: {
       'queuedCount': _queuedCandidates.length,
     });
-    for (final candidate in _queuedCandidates) {
+    for (final candidate in List<RTCIceCandidate>.of(_queuedCandidates)) {
       try {
         final candidateType = _candidateType(candidate);
         final candidateAddress = _candidateAddress(candidate);
@@ -104,7 +132,9 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
         final isPrivateCandidateAddress =
             _isPrivateCandidateAddress(candidateAddress);
         final isHostCandidate = candidateType == 'host';
-        await _peerConnection!.addCandidate(candidate);
+        await _peerConnection!
+            .addCandidate(candidate)
+            .timeout(const Duration(seconds: 5));
         _logTransferState('candidate_flushed', data: {
           'candidateType': candidateType,
           'candidateProtocol': candidateProtocol,

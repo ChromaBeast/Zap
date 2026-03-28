@@ -6,6 +6,7 @@ extension WebRTCTransferSenderFlowControl on WebRTCManager {
     required int highWaterMark,
     required int lowWaterMark,
   }) async {
+    if (channel.state != RTCDataChannelState.RTCDataChannelOpen) return;
     if ((channel.bufferedAmount ?? 0) <= highWaterMark) return;
 
     final previousThreshold = channel.bufferedAmountLowThreshold;
@@ -13,20 +14,31 @@ extension WebRTCTransferSenderFlowControl on WebRTCManager {
     final completer = Completer<void>();
 
     void completeIfReady([int? _]) {
-      if (!completer.isCompleted &&
-          (channel.bufferedAmount ?? 0) <= lowWaterMark) {
+      if (completer.isCompleted) return;
+      if (channel.state != RTCDataChannelState.RTCDataChannelOpen) {
+        completer.complete();
+        return;
+      }
+      if ((channel.bufferedAmount ?? 0) <= lowWaterMark) {
         completer.complete();
       }
     }
 
-    channel.bufferedAmountLowThreshold = lowWaterMark;
-    channel.onBufferedAmountLow = (amount) {
-      previousOnBufferedAmountLow?.call(amount);
-      completeIfReady(amount);
-    };
-
     try {
-      while ((channel.bufferedAmount ?? 0) > highWaterMark) {
+      try {
+        channel.bufferedAmountLowThreshold = lowWaterMark;
+        channel.onBufferedAmountLow = (amount) {
+          if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
+            previousOnBufferedAmountLow?.call(amount);
+          }
+          completeIfReady(amount);
+        };
+      } catch (_) {
+        return;
+      }
+
+      while (channel.state == RTCDataChannelState.RTCDataChannelOpen &&
+          (channel.bufferedAmount ?? 0) > highWaterMark) {
         await Future.any([
           completer.future,
           Future<void>.delayed(const Duration(milliseconds: 10)),
@@ -34,8 +46,14 @@ extension WebRTCTransferSenderFlowControl on WebRTCManager {
         completeIfReady();
       }
     } finally {
-      channel.bufferedAmountLowThreshold = previousThreshold;
-      channel.onBufferedAmountLow = previousOnBufferedAmountLow;
+      if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
+        try {
+          channel.bufferedAmountLowThreshold = previousThreshold;
+        } catch (_) {}
+        try {
+          channel.onBufferedAmountLow = previousOnBufferedAmountLow;
+        } catch (_) {}
+      }
     }
   }
 }

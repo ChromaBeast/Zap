@@ -92,8 +92,34 @@ Future<void> _sendDirectFilesToTargetBatch(
         );
       }
       try {
-        final checksumSha256 =
-            skipChecksum ? null : await _resolveDirectTransferChecksum(entry);
+        String? checksumSha256;
+        if (!skipChecksum) {
+          try {
+            checksumSha256 = await _resolveDirectTransferChecksum(entry);
+          } catch (e) {
+            checksumSha256 = null;
+            Get.log(
+                'Direct transfer checksum failed for ${entry.file.name}: $e');
+            controller._telemetry.event(entry.transferId, 'checksum_failed',
+                data: {'error': e.toString()});
+          }
+        }
+
+        Stream<List<int>> createStream(int offset) {
+          if (kIsWeb) {
+            final readStream = entry.file.file.readStream;
+            if (readStream != null) return readStream;
+            final bytes = entry.file.file.bytes;
+            if (bytes == null) {
+              throw StateError(
+                'Selected web file data is unavailable. Please reselect the file.',
+              );
+            }
+            return Stream.value(bytes.toList());
+          }
+          return File(entry.file.path!).openRead(offset);
+        }
+
         controller._telemetry.event(entry.transferId, 'send_started', data: {
           'fileName': entry.file.name,
           'fileSize': entry.file.size,
@@ -113,10 +139,7 @@ Future<void> _sendDirectFilesToTargetBatch(
           relativePath: entry.file.normalizedRelativePath,
           sha256: checksumSha256,
           sourcePath: entry.file.path,
-          createStream: (offset) => kIsWeb
-              ? entry.file.file.readStream ??
-                  Stream.value(entry.file.file.bytes!.toList())
-              : File(entry.file.path!).openRead(offset),
+          createStream: createStream,
         );
         remainingIds.remove(entry.transferId);
         controller._clearRemoteRecovery([entry.transferId]);

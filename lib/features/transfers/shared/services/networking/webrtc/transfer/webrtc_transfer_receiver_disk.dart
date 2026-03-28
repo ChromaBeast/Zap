@@ -142,5 +142,6 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
       checksumState: checksumState,
     );
     _isCompressed = false;
+    _bufferedIncomingChunks.clear();
   }
 }

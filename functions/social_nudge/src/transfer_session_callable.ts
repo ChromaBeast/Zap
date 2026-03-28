@@ -1,5 +1,5 @@
-import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
+import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import {
   enforceNearbyDeviceRateLimit,
   writeNearbyAudit,
@@ -13,23 +13,24 @@ interface TransferSessionRequest {
   transferId?: string;
 }
 
-const SESSION_TTL_MS = 15 * 60 * 1000;
+const SESSION_TTL_MS = 2 * 60 * 60 * 1000;
 const NEARBY_SESSION_WINDOW_MS = 60 * 1000;
 const MAX_NEARBY_SESSIONS_PER_MINUTE = 6;
 
-export const CreateTransferSession = functions.https.onCall(
-  async (data: TransferSessionRequest, context) => {
-    if (!context.auth) {
-      throw new functions.https.HttpsError(
+export const CreateTransferSession = onCall(
+  async (request: CallableRequest<TransferSessionRequest>) => {
+    if (!request.auth) {
+      throw new HttpsError(
         "unauthenticated",
         "User must be authenticated"
       );
     }
 
-    const senderId = context.auth.uid;
+    const data = request.data;
+    const senderId = request.auth.uid;
     const { recipientUid, recipientDeviceId, senderDeviceId, transferId } = data;
     if (!recipientUid || !recipientDeviceId || !senderDeviceId) {
-      throw new functions.https.HttpsError(
+      throw new HttpsError(
         "invalid-argument",
         "Missing required fields: recipientUid, recipientDeviceId, senderDeviceId"
       );
@@ -60,7 +61,7 @@ export const CreateTransferSession = functions.https.onCall(
     const transferRef = transferId ? senderRef.child(transferId) : senderRef.push();
     const sessionId = transferId ?? transferRef.key;
     if (!sessionId) {
-      throw new functions.https.HttpsError(
+      throw new HttpsError(
         "internal",
         "Failed to create transfer session"
       );

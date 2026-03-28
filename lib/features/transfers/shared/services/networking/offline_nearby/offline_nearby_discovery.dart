@@ -19,7 +19,9 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
       await _ensureServer();
       if (_server == null) return false;
       isDiscoverable.value = true;
+      _discoveryStartTime = DateTime.now();
       remainingSeconds.value = OfflineNearbyService._windowDuration.inSeconds;
+      availabilityIssue.value = null;
       _countdownTimer?.cancel();
       _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
         if (remainingSeconds.value > 0) remainingSeconds.value -= 1;
@@ -46,6 +48,7 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
     _expiryTimer = null;
     isDiscoverable.value = false;
     remainingSeconds.value = 0;
+    _discoveryStartTime = null;
     _acceptedRequests.clear();
     _secureSessions.clear();
     _restartPresenceBroadcasting();
@@ -76,9 +79,15 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
       await LocalNetworkPlatformService.acquireMulticastLock();
     }
     final socket = await _bindDiscoverySocket();
-    socket.broadcastEnabled = true;
-    socket.listen(_handleSocketEvent);
-    _socket = socket;
+    try {
+      socket.broadcastEnabled = true;
+      socket.listen(_handleSocketEvent);
+      _socket = socket;
+      _socketInitialized = true;
+    } catch (_) {
+      socket.close();
+      rethrow;
+    }
   }
 
   Future<void> _startWatchingNearbySafely() async {

@@ -65,8 +65,8 @@ extension OfflineNearbyDiscoveryPresence on OfflineNearbyService {
 
   void _refreshNearbyPeers() {
     final peers = _peerCache.values.toList(growable: false)
-      ..retainWhere((peer) =>
-          peer.isNearbyVisible && peer.uid != _auth.currentUser?.uid)
+      ..retainWhere(
+          (peer) => peer.isNearbyVisible && peer.uid != _auth.currentUser?.uid)
       ..sort((a, b) {
         final byName =
             a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase());
@@ -79,6 +79,8 @@ extension OfflineNearbyDiscoveryPresence on OfflineNearbyService {
 
   Future<void> _closeSocketIfIdle({required bool force}) async {
     if (!force && (_shouldWatchNearby || isDiscoverable.value)) return;
+    if (!_socketInitialized && _socket == null) return;
+    _socketInitialized = false;
     _socket?.close();
     _socket = null;
     if (GetPlatform.isAndroid) {

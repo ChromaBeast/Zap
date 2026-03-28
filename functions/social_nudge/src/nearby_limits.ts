@@ -1,5 +1,5 @@
 import * as admin from "firebase-admin";
-import * as functions from "firebase-functions/v1";
+import { HttpsError } from "firebase-functions/v2/https";
 
 interface NearbyRateLimitOptions {
   db: admin.database.Database;
@@ -80,7 +80,7 @@ export async function enforceNearbyDeviceRateLimit(
   );
 
   if (blocked || !result.committed) {
-    throw new functions.https.HttpsError("resource-exhausted", errorMessage);
+    throw new HttpsError("resource-exhausted", errorMessage);
   }
 }
 

@@ -1,5 +1,6 @@
 import * as admin from "firebase-admin";
-import * as functions from "firebase-functions/v1";
+import { logger } from "firebase-functions/v2";
+import { HttpsError } from "firebase-functions/v2/https";
 
 export async function loadDevices(
   db: admin.database.Database,
@@ -11,7 +12,7 @@ export async function loadDevices(
       .ref(`users/${recipientUid}/devices/${recipientDeviceId}`)
       .get();
     if (!deviceSnap.exists()) {
-      throw new functions.https.HttpsError(
+      throw new HttpsError(
         "not-found",
         `Device ${recipientDeviceId} not found for ${recipientUid}`
       );
@@ -21,7 +22,7 @@ export async function loadDevices(
 
   const devicesSnap = await db.ref(`users/${recipientUid}/devices`).once("value");
   if (!devicesSnap.exists()) {
-    functions.logger.warn(`No devices found for recipient ${recipientUid}`);
+    logger.warn(`No devices found for recipient ${recipientUid}`);
     return {};
   }
   return devicesSnap.val() as Record<string, Record<string, unknown>>;
@@ -76,7 +77,7 @@ export async function cleanupStaleTokens(
       continue;
     }
 
-    functions.logger.warn(`Stale token for device ${deviceId} - clearing`);
+    logger.warn(`Stale token for device ${deviceId} - clearing`);
     cleanupTasks.push(
       db.ref(`users/${recipientUid}/devices/${deviceId}/private/fcmToken`).remove()
     );

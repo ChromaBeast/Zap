@@ -1,5 +1,6 @@
-import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
+import { logger } from "firebase-functions/v2";
+import { HttpsError } from "firebase-functions/v2/https";
 
 export async function isBlockedEitherWay(
   senderId: string,
@@ -56,10 +57,10 @@ export async function assertNotBlockedEitherWay(
 
   const blocked = await isBlockedEitherWay(senderId, recipientUid);
   if (blocked) {
-    functions.logger.warn(
+    logger.warn(
       `Blocked contact attempt between ${senderId} and ${recipientUid}`
     );
-    throw new functions.https.HttpsError("permission-denied", errorMessage);
+    throw new HttpsError("permission-denied", errorMessage);
   }
 }
 
@@ -73,10 +74,10 @@ export async function assertFriendsOrSelf(
   await assertNotBlockedEitherWay(senderId, recipientUid);
   const isMutualFriend = await areMutualFriends(senderId, recipientUid);
   if (!isMutualFriend) {
-    functions.logger.warn(
+    logger.warn(
       `Blocked: ${senderId} and ${recipientUid} are not mutually trusted friends`
     );
-    throw new functions.https.HttpsError("permission-denied", errorMessage);
+    throw new HttpsError("permission-denied", errorMessage);
   }
 }
 
@@ -88,9 +89,9 @@ export async function assertMutualFriends(
   await assertNotBlockedEitherWay(senderId, recipientUid);
   const isMutualFriend = await areMutualFriends(senderId, recipientUid);
   if (!isMutualFriend) {
-    functions.logger.warn(
+    logger.warn(
       `Blocked: ${senderId} and ${recipientUid} are not mutually trusted friends`
     );
-    throw new functions.https.HttpsError("permission-denied", errorMessage);
+    throw new HttpsError("permission-denied", errorMessage);
   }
 }

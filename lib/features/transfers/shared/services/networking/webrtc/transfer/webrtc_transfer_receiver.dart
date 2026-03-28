@@ -38,6 +38,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
       }
       _incomingFileName = null;
       _expectedSize = 0;
+      _bufferedIncomingChunks.clear();
       return;
     }
 
@@ -138,6 +139,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
   void _handleIncomingChunk(
     Uint8List chunk, {
     String? transferSessionId,
+    bool finalizeIfReady = true,
   }) {
     if (transferSessionId != null) {
       _resolveSessionForTransfer(transferSessionId, activate: true);
@@ -173,12 +175,57 @@ extension WebRTCTransferReceiver on WebRTCManager {
       }
     }
 
-    if (_endSignalPending && _receivedBytes >= _expectedSize) {
-      _endSignalPending = false;
-      Get.log('WebRTC: All bytes received after deferred end, finalizing');
-      _logTransferState('receive_finalize_after_deferred_end',
-          transferId: _incomingTransferId);
-      _finalizeFile(transferSessionId: transferSessionId);
+    if (finalizeIfReady &&
+        _endSignalPending &&
+        _receivedBytes >= _expectedSize) {
+      unawaited(_finalizeIncomingTransferIfReady(
+        transferSessionId: transferSessionId,
+      ));
     }
+  }
+
+  void _flushBufferedIncomingChunks({String? transferSessionId}) {
+    if (_bufferedIncomingChunks.isEmpty) return;
+
+    final bufferedChunks = List<Uint8List>.from(_bufferedIncomingChunks);
+    _bufferedIncomingChunks.clear();
+    _logTransferState('receive_buffered_chunks_flushed',
+        transferId: _incomingTransferId,
+        data: {
+          'chunkCount': bufferedChunks.length,
+        });
+
+    for (final chunk in bufferedChunks) {
+      _handleIncomingChunk(
+        chunk,
+        transferSessionId: transferSessionId,
+        finalizeIfReady: false,
+      );
+    }
+
+    unawaited(_finalizeIncomingTransferIfReady(
+      transferSessionId: transferSessionId,
+    ));
+  }
+
+  bool _incomingTransferReadyToFinalize() {
+    return _fileSink != null &&
+        _incomingTransferId != null &&
+        _endSignalPending &&
+        (_expectedSize == 0
+            ? _receivedBytes == 0
+            : _receivedBytes >= _expectedSize);
+  }
+
+  Future<void> _finalizeIncomingTransferIfReady({
+    String? transferSessionId,
+  }) async {
+    if (!_incomingTransferReadyToFinalize()) return;
+
+    _endSignalPending = false;
+    Get.log('WebRTC: All bytes received and end signal pending, finalizing');
+    _logTransferState('receive_finalize_after_deferred_end',
+        transferId: _incomingTransferId);
+    await _finalizeFile(transferSessionId: transferSessionId);
   }
 }

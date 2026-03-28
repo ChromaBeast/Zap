@@ -47,6 +47,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
           '$activeSessionId is still active. Concurrent transfer sessions '
           'must use isolated peer connections.');
     }
+    await _refreshTurnConfiguration();
     final config = _buildRtcConfiguration(
       connectionProfile: connectionProfile,
       forceRelay: forceRelay,
@@ -99,6 +100,11 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
               RTCIceConnectionState.RTCIceConnectionStateDisconnected ||
           connectionState ==
               RTCIceConnectionState.RTCIceConnectionStateFailed) {
+        if (_iceRestartInProgress) {
+          Get.log('WebRTC: ICE restart already in progress, skipping retry');
+          _logTransferState('ice_restart_skipped_in_progress');
+          return;
+        }
         Get.log('WebRTC: Network may be restored, attempting ICE restart');
         _logTransferState('ice_restart_requested');
         await _restartIce();
@@ -109,7 +115,13 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
   /// Restarts the ICE gathering process.
   Future<void> _restartIce() async {
     if (_peerConnection == null) return;
+    if (_iceRestartInProgress) {
+      Get.log('WebRTC: ICE restart already in progress');
+      _logTransferState('ice_restart_skipped_in_progress');
+      return;
+    }
 
+    _iceRestartInProgress = true;
     try {
       await _sendIceRestartOffer();
     } catch (e) {
@@ -117,6 +129,8 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
       _logTransferState('ice_restart_failed', data: {
         'error': e.toString(),
       });
+    } finally {
+      _iceRestartInProgress = false;
     }
   }
 
@@ -152,15 +166,17 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     if (turnUrls.isEmpty) return 'none';
 
     final normalizedUrls = turnUrls.map((url) => url.toLowerCase()).toList();
-    final usesPrimaryCoturn =
-        normalizedUrls.any((url) => url.contains('turn.sheershjaiswal.in'));
+    final bundledTurnUrls = _WebRTCManagerRtcConfiguration._defaultTurnUrls
+        .map((url) => url.toLowerCase());
+    final usesBundledTurn =
+        normalizedUrls.any((url) => bundledTurnUrls.contains(url));
     final usesOpenRelay =
         normalizedUrls.any((url) => url.contains('openrelay.metered.ca'));
 
-    if (usesPrimaryCoturn && usesOpenRelay) {
-      return 'mixed_primary_and_openrelay';
+    if (usesBundledTurn && usesOpenRelay) {
+      return 'mixed_bundled_and_openrelay';
     }
-    if (usesPrimaryCoturn) return 'primary_coturn_only';
+    if (usesBundledTurn) return 'bundled_turn_only';
     if (usesOpenRelay) return 'openrelay_only';
     return 'custom_turn';
   }

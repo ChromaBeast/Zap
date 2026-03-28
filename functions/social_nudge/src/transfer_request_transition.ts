@@ -1,5 +1,5 @@
-import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
+import { HttpsError } from "firebase-functions/v2/https";
 
 type RequestAction = "accepted" | "rejected" | "delete" | "cancelled";
 
@@ -89,12 +89,12 @@ export async function transitionTransferRequest(
   });
 
   if (!result.snapshot.exists() && action !== "delete") {
-    throw new functions.https.HttpsError("not-found", "Request not found");
+    throw new HttpsError("not-found", "Request not found");
   }
 
   if (!result.committed) {
     const finalStatus = result.snapshot.child("status").val() as string | null;
-    throw new functions.https.HttpsError(
+    throw new HttpsError(
       "failed-precondition",
       `Request is no longer pending (current status: ${finalStatus ?? "unknown"})`
     );

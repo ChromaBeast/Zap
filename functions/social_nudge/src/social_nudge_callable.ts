@@ -1,5 +1,6 @@
-import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
+import { logger } from "firebase-functions/v2";
+import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import {
   enforceNearbyDeviceRateLimit,
   writeNearbyAudit,
@@ -26,26 +27,27 @@ interface SocialNudgeRequest {
 const NEARBY_NUDGE_WINDOW_MS = 60 * 1000;
 const MAX_NEARBY_NUDGES_PER_MINUTE = 4;
 
-export const SocialNudge = functions.https.onCall(
-  async (data: SocialNudgeRequest, context) => {
-    if (!context.auth) {
-      throw new functions.https.HttpsError(
+export const SocialNudge = onCall(
+  async (request: CallableRequest<SocialNudgeRequest>) => {
+    if (!request.auth) {
+      throw new HttpsError(
         "unauthenticated",
         "User must be authenticated"
       );
     }
 
+    const data = request.data;
     const { senderId, senderDeviceId, recipientUid, filename, recipientDeviceId } =
       data;
     if (!senderId || !recipientUid || !filename) {
-      throw new functions.https.HttpsError(
+      throw new HttpsError(
         "invalid-argument",
         "Missing required fields: senderId, recipientUid, filename"
       );
     }
 
-    if (senderId !== context.auth.uid) {
-      throw new functions.https.HttpsError(
+    if (senderId !== request.auth.uid) {
+      throw new HttpsError(
         "permission-denied",
         "senderId must match the authenticated user"
       );
@@ -63,7 +65,7 @@ export const SocialNudge = functions.https.onCall(
       authorization.authorizationMode === TransferAuthorizationMode.friends &&
       recipientDeviceId
     ) {
-      functions.logger.info(
+      logger.info(
         "Ignoring recipientDeviceId for friend nudges (multicast only)."
       );
     }
@@ -92,7 +94,7 @@ export const SocialNudge = functions.https.onCall(
     const tokens = collectTokens(devices);
 
     if (tokens.length === 0) {
-      functions.logger.warn(
+      logger.warn(
         `No FCM tokens available for recipient ${recipientUid}`
       );
       return { success: false, message: "Recipient has no FCM tokens registered" };
@@ -116,7 +118,7 @@ export const SocialNudge = functions.https.onCall(
       apns: { headers: { "apns-priority": "10" } },
     });
 
-    functions.logger.info(
+    logger.info(
       `Multicast result: ${response.successCount} sent, ${response.failureCount} failed`
     );
 

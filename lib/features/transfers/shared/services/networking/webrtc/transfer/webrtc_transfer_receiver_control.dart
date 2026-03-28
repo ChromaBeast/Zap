@@ -32,6 +32,11 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
         'offset': _receivedBytes,
       })));
     }
+
+    _flushBufferedIncomingChunks(transferSessionId: transferSessionId);
+    unawaited(_finalizeIncomingTransferIfReady(
+      transferSessionId: transferSessionId,
+    ));
   }
 
   void rejectIncomingTransfer({String? transferSessionId}) {
@@ -47,6 +52,7 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
     _incomingFileName = null;
     _expectedSize = 0;
     _fileSink = null;
+    _bufferedIncomingChunks.clear();
 
     if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
       _dataChannel!.send(RTCDataChannelMessage(jsonEncode({'type': 'reject'})));

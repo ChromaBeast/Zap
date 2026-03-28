@@ -3,12 +3,21 @@ part of 'offline_nearby_service.dart';
 extension OfflineNearbyServer on OfflineNearbyService {
   Future<void> _ensureServer() async {
     if (_server != null) return;
-    _server = await HttpServer.bind(InternetAddress.anyIPv4, 0);
-    _server!.listen(_handleServerRequest);
+    final server = await HttpServer.bind(InternetAddress.anyIPv4, 0);
+    try {
+      server.listen(_handleServerRequest);
+      _server = server;
+      _serverInitialized = true;
+    } catch (_) {
+      await server.close(force: true);
+      rethrow;
+    }
   }
 
   Future<void> _closeServerIfIdle({required bool force}) async {
     if (!force && (isDiscoverable.value || _shouldAdvertiseOwnDevices)) return;
+    if (!_serverInitialized && _server == null) return;
+    _serverInitialized = false;
     await _server?.close(force: true);
     _server = null;
   }
@@ -39,8 +48,22 @@ extension OfflineNearbyServer on OfflineNearbyService {
   }
 
   Future<void> _handleIncomingRequest(HttpRequest request) async {
-    final body = await utf8.decoder.bind(request).join();
-    final data = jsonDecode(body) as Map<String, dynamic>;
+    Map<String, dynamic> data;
+    try {
+      final body = await utf8.decoder.bind(request).join();
+      final decoded = jsonDecode(body);
+      if (decoded is! Map) {
+        throw const FormatException('Expected JSON object');
+      }
+      data = Map<String, dynamic>.from(decoded);
+    } catch (_) {
+      await _writeJson(
+        request.response,
+        HttpStatus.badRequest,
+        {'accepted': false, 'error': 'invalid-json'},
+      );
+      return;
+    }
     final requestId = data['requestId'] as String? ?? '';
     final senderPublicKey = data['senderPublicKey'] as String? ?? '';
     final session = await _createSecureSession(requestId, senderPublicKey);
@@ -89,8 +112,20 @@ extension OfflineNearbyServer on OfflineNearbyService {
   }
 
   Future<void> _handleConfirmRequest(HttpRequest request) async {
-    final body = await utf8.decoder.bind(request).join();
-    final data = Map<String, dynamic>.from(jsonDecode(body) as Map);
+    Map<String, dynamic> data;
+    try {
+      final body = await utf8.decoder.bind(request).join();
+      final decoded = jsonDecode(body);
+      if (decoded is! Map) {
+        throw const FormatException('Expected JSON object');
+      }
+      data = Map<String, dynamic>.from(decoded);
+    } catch (_) {
+      request.response.statusCode = HttpStatus.badRequest;
+      request.response.write('invalid-json');
+      await request.response.close();
+      return;
+    }
     final requestId = data['requestId'] as String? ?? '';
     final proof = data['proof'] as String? ?? '';
     final session = _secureSessions[requestId];

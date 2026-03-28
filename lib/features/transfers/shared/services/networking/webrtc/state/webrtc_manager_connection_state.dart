@@ -23,6 +23,7 @@ mixin _WebRTCManagerConnectionState {
   final List<WebRTCDebugEvent> _debugEvents = [];
   bool? _peerConnectionSupportCache;
   Future<bool>? _peerConnectionSupportProbe;
+  bool _iceRestartInProgress = false;
 
   String? _myDeviceId;
   int _autoAcceptRemaining = 0;
