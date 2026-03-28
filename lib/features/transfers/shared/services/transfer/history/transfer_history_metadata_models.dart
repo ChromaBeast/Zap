@@ -1,26 +1,5 @@
 part of 'transfer_history_metadata_service.dart';
 
-enum TransferRouteType {
-  direct,
-  relay,
-  nearby,
-  unknown,
-}
-
-enum TransferVerificationState {
-  none,
-  verified,
-  failed,
-  skipped,
-}
-
-enum TransferTargetKind {
-  device,
-  friend,
-  nearby,
-  unknown,
-}
-
 class TransferHistoryMetadata {
   const TransferHistoryMetadata({
     required this.historyId,
@@ -62,21 +41,26 @@ class TransferHistoryMetadata {
   final String? authorizationMode;
   final String? status;
 
-  String get routeLabel {
-    switch (routeType) {
-      case TransferRouteType.direct:
-        return 'Direct';
-      case TransferRouteType.relay:
-        return 'Relay';
-      case TransferRouteType.nearby:
-        return 'Nearby';
-      case TransferRouteType.unknown:
-        return 'Unknown';
-    }
-  }
+  String get routeLabel => routeType.label;
 
-  bool get isVerified =>
-      verificationState == TransferVerificationState.verified;
+  bool get isVerified => verificationState.isVerified;
+
+  TransferWorkflowStatus? get workflowStatus =>
+      TransferWorkflowStatusCodec.fromWireName(status);
+
+  TransferProof get proof => TransferProof(
+        routeType: routeType,
+        encrypted: encrypted,
+        verificationState: verificationState,
+        authorizationMode:
+            TransferAuthorizationModeValueCodec.fromWireName(authorizationMode),
+        senderLabel: senderLabel,
+        receiverLabel: receiverLabel,
+        savedPath: savedPath,
+        sourcePath: sourcePath,
+        startedAt: startedAt,
+        completedAt: completedAt,
+      );
 
   TransferHistoryMetadata copyWith({
     String? historyId,
@@ -96,6 +80,7 @@ class TransferHistoryMetadata {
     DateTime? startedAt,
     DateTime? completedAt,
     String? authorizationMode,
+    TransferWorkflowStatus? workflowStatus,
     String? status,
   }) {
     return TransferHistoryMetadata(
@@ -116,7 +101,7 @@ class TransferHistoryMetadata {
       startedAt: startedAt ?? this.startedAt,
       completedAt: completedAt ?? this.completedAt,
       authorizationMode: authorizationMode ?? this.authorizationMode,
-      status: status ?? this.status,
+      status: workflowStatus?.wireName ?? status ?? this.status,
     );
   }
 

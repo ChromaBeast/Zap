@@ -1,3 +1,7 @@
+import 'package:unishare_app/features/transfers/shared/services/transfer/workflow/transfer_workflow_models.dart';
+
+export 'package:unishare_app/features/transfers/shared/services/transfer/workflow/transfer_workflow_models.dart';
+
 class TransferProgressStatus {
   static const String transferring = 'transferring';
   static const String done = 'done';
@@ -51,6 +55,9 @@ class TransferProgressNode {
       if (startedAt != null) 'startedAt': startedAt,
     };
   }
+
+  TransferWorkflowStatus? get statusValue =>
+      TransferWorkflowStatusCodec.fromWireName(status);
 }
 
 class TransferSessionRecord {
@@ -101,6 +108,12 @@ class TransferSessionRecord {
       if (networkHintHash != null) 'networkHintHash': networkHintHash,
     };
   }
+
+  TransferWorkflowStatus? get statusValue =>
+      TransferWorkflowStatusCodec.fromWireName(status);
+
+  TransferAuthorizationModeValue get authorizationModeValue =>
+      TransferAuthorizationModeValueCodec.fromWireName(authorizationMode);
 }
 
 class TransferSessionCreateResult {

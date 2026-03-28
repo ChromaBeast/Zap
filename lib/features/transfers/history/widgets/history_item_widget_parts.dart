@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:unishare_app/shared/database/database.dart';
 import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
-import 'package:unishare_app/shared/utils/file_size_formatter.dart';
 import 'package:unishare_app/features/transfers/history/controllers/history_controller.dart';
+import 'package:unishare_app/shared/database/database.dart';
+import 'package:unishare_app/shared/utils/file_size_formatter.dart';
 
 class HistoryDirectionIcon extends StatelessWidget {
   const HistoryDirectionIcon({
@@ -48,6 +47,7 @@ class HistoryItemText extends StatelessWidget {
   Widget build(BuildContext context) {
     final directionLabel = item.isSender ? 'Sent' : 'Received';
     final metadata = Get.find<HistoryController>().metadataFor(item);
+    final proof = metadata?.proof;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,13 +86,12 @@ class HistoryItemText extends StatelessWidget {
             runSpacing: 6,
             children: [
               _HistoryBadge(
-                label: metadata.routeLabel,
+                label: proof?.routeLabel ?? metadata.routeLabel,
               ),
               _HistoryBadge(
-                label: metadata.encrypted ? 'Encrypted' : 'Open',
+                label: proof?.encrypted == true ? 'Encrypted' : 'Open',
               ),
-              if (metadata.verificationState ==
-                  TransferVerificationState.verified)
+              if (proof?.isVerified ?? metadata.isVerified)
                 const _HistoryBadge(label: 'Verified'),
             ],
           ),

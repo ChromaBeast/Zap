@@ -6,10 +6,10 @@ class FriendsBinding extends Bindings {
   @override
   void dependencies() {
     if (!Get.isRegistered<FriendsService>()) {
-      Get.put(FriendsService(), permanent: true);
+      Get.lazyPut<FriendsService>(() => FriendsService());
     }
     if (!Get.isRegistered<FriendsController>()) {
-      Get.put(FriendsController(), permanent: true);
+      Get.lazyPut<FriendsController>(() => FriendsController());
     }
   }
 }

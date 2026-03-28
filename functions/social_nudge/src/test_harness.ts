@@ -1,0 +1,502 @@
+type JsonMap = Record<string, any>;
+
+type BatchOperation =
+  | { type: "set"; path: string; data: JsonMap; options?: JsonMap }
+  | { type: "delete"; path: string };
+
+let rtdbState: JsonMap = {};
+let firestoreState: JsonMap = { users: {} };
+let pushCounter = 0;
+
+const firestoreFriendDocs = new Set<string>();
+const firestoreBlockedDocs = new Set<string>();
+const firestoreIncomingRequestDocs = new Set<string>();
+const firestoreOutgoingRequestDocs = new Set<string>();
+
+const mockSendEachForMulticast = jest.fn();
+const mockGetUser = jest.fn();
+
+const batchOperations: BatchOperation[] = [];
+
+function pathSegments(path: string): string[] {
+  return path.split("/").filter(Boolean);
+}
+
+function getAtPath(root: JsonMap, path: string): any {
+  let current: any = root;
+  for (const segment of pathSegments(path)) {
+    if (current == null || typeof current !== "object") {
+      return undefined;
+    }
+    current = current[segment];
+  }
+  return current;
+}
+
+function setAtPath(root: JsonMap, path: string, value: any): void {
+  const segments = pathSegments(path);
+  if (segments.length === 0) {
+    throw new Error("Cannot set root path");
+  }
+
+  let current: any = root;
+  for (let i = 0; i < segments.length - 1; i += 1) {
+    const segment = segments[i];
+    if (current[segment] == null || typeof current[segment] !== "object") {
+      current[segment] = {};
+    }
+    current = current[segment];
+  }
+  current[segments[segments.length - 1]] = value;
+}
+
+function removeAtPath(root: JsonMap, path: string): void {
+  const segments = pathSegments(path);
+  if (segments.length === 0) {
+    throw new Error("Cannot remove root path");
+  }
+
+  let current: any = root;
+  for (let i = 0; i < segments.length - 1; i += 1) {
+    const segment = segments[i];
+    if (current[segment] == null || typeof current[segment] !== "object") {
+      return;
+    }
+    current = current[segment];
+  }
+  delete current[segments[segments.length - 1]];
+}
+
+function makeSnapshot(value: any): any {
+  return {
+    exists: () => value !== undefined && value !== null,
+    val: () => value,
+    data: () => value,
+    get value() {
+      return value;
+    },
+    child: (childPath: string) =>
+      makeSnapshot(childValue(value, childPath)),
+  };
+}
+
+function childValue(value: any, childPath: string): any {
+  let current = value;
+  for (const segment of pathSegments(childPath)) {
+    if (current == null || typeof current !== "object") {
+      return undefined;
+    }
+    current = current[segment];
+  }
+  return current;
+}
+
+class MockRef {
+  constructor(readonly path: string) {}
+
+  get key(): string | null {
+    const segments = pathSegments(this.path);
+    return segments.length === 0 ? null : segments[segments.length - 1];
+  }
+
+  child(segment: string): MockRef {
+    return new MockRef(this.path ? `${this.path}/${segment}` : segment);
+  }
+
+  async get(): Promise<any> {
+    return makeSnapshot(getAtPath(rtdbState, this.path));
+  }
+
+  async once(_event: string): Promise<any> {
+    return this.get();
+  }
+
+  async set(value: any): Promise<void> {
+    setAtPath(rtdbState, this.path, value);
+  }
+
+  async update(value: JsonMap): Promise<void> {
+    const current = getAtPath(rtdbState, this.path);
+    setAtPath(rtdbState, this.path, {
+      ...(current && typeof current === "object" ? current : {}),
+      ...value,
+    });
+  }
+
+  async remove(): Promise<void> {
+    removeAtPath(rtdbState, this.path);
+  }
+
+  push(): MockRef {
+    pushCounter += 1;
+    return this.child(`push_${pushCounter}`);
+  }
+
+  async transaction(
+    updateFn: (
+      current:
+        | {
+            windowStart?: number;
+            count?: number;
+            lastSentAt?: number;
+          }
+        | null
+    ) => unknown
+  ): Promise<{ committed: boolean; snapshot: any }> {
+    const current = getAtPath(rtdbState, this.path);
+    const next = updateFn(
+      current && typeof current === "object" ? current : current ?? null
+    );
+
+    if (next === undefined) {
+      return {
+        committed: false,
+        snapshot: makeSnapshot(current),
+      };
+    }
+
+    setAtPath(rtdbState, this.path, next);
+    return {
+      committed: true,
+      snapshot: makeSnapshot(next),
+    };
+  }
+
+  onDisconnect(): { remove: () => Promise<void>; update: () => Promise<void> } {
+    return {
+      remove: async () => undefined,
+      update: async () => undefined,
+    };
+  }
+}
+
+function getUserProfile(uid: string): JsonMap | undefined {
+  const profile = getAtPath(firestoreState, `users/${uid}`);
+  return profile && typeof profile === "object" ? profile : undefined;
+}
+
+function setUserProfile(uid: string, data: JsonMap): void {
+  const existing = getUserProfile(uid) ?? {};
+  setAtPath(firestoreState, `users/${uid}`, {
+    ...existing,
+    ...data,
+  });
+}
+
+function applyBatchOperation(operation: BatchOperation): void {
+  if (operation.type === "set") {
+    setAtPath(firestoreState, operation.path, operation.data);
+    return;
+  }
+  removeAtPath(firestoreState, operation.path);
+}
+
+class MockFirestoreDocument {
+  constructor(public readonly path: string) {}
+
+  async get(): Promise<any> {
+    const data = getAtPath(firestoreState, this.path);
+    const segments = pathSegments(this.path);
+    if (
+      data === undefined &&
+      segments.length === 4 &&
+      segments[0] === "users" &&
+      (segments[2] === "friends" ||
+        segments[2] === "blockedUsers" ||
+        segments[2] === "incomingRequests" ||
+        segments[2] === "outgoingRequests")
+    ) {
+      return {
+        exists: false,
+        id: this.id,
+        data: () => undefined,
+      };
+    }
+
+    return {
+      exists: data !== undefined && data !== null,
+      id: this.id,
+      data: () => data,
+    };
+  }
+
+  async set(data: JsonMap, _options?: JsonMap): Promise<void> {
+    setAtPath(firestoreState, this.path, data);
+  }
+
+  async delete(): Promise<void> {
+    removeAtPath(firestoreState, this.path);
+  }
+
+  collection(subcollection: string): any {
+    if (
+      subcollection === "friends" ||
+      subcollection === "blockedUsers" ||
+      subcollection === "incomingRequests" ||
+      subcollection === "outgoingRequests"
+    ) {
+      return {
+        doc: (childUid: string) =>
+          new MockFirestoreDocument(`${this.path}/${subcollection}/${childUid}`),
+      };
+    }
+
+    throw new Error(`Unexpected subcollection ${subcollection}`);
+  }
+
+  get id(): string {
+    const segments = pathSegments(this.path);
+    return segments.length === 0 ? "" : segments[segments.length - 1];
+  }
+}
+
+class MockFirestoreQuery {
+  constructor(
+    private readonly field: string,
+    private readonly value: any,
+    private readonly limitValue = 0
+  ) {}
+
+  limit(limitValue: number): MockFirestoreQuery {
+    return new MockFirestoreQuery(this.field, this.value, limitValue);
+  }
+
+  async get(): Promise<any> {
+    const users = getAtPath(firestoreState, "users") ?? {};
+    const docs = Object.entries(users)
+      .filter(([, value]) => value && typeof value === "object")
+      .filter(([, value]) => (value as JsonMap)[this.field] === this.value)
+      .map(([id, value]) => ({
+        id,
+        data: () => value as JsonMap,
+      }));
+
+    const limitedDocs = this.limitValue > 0 ? docs.slice(0, this.limitValue) : docs;
+    return {
+      empty: limitedDocs.length === 0,
+      docs: limitedDocs,
+    };
+  }
+}
+
+class MockFirestoreBatch {
+  set(ref: MockFirestoreDocument, data: JsonMap, options?: JsonMap): void {
+    batchOperations.push({
+      type: "set",
+      path: ref.path,
+      data,
+      ...(options ? { options } : {}),
+    });
+  }
+
+  delete(ref: MockFirestoreDocument): void {
+    batchOperations.push({
+      type: "delete",
+      path: ref.path,
+    });
+  }
+
+  async commit(): Promise<void> {
+    for (const operation of batchOperations) {
+      applyBatchOperation(operation);
+    }
+  }
+}
+
+function firestoreApi(): any {
+  return {
+    collection: (name: string) => {
+      if (name !== "users") {
+        throw new Error(`Unexpected collection ${name}`);
+      }
+
+      return {
+        doc: (uid: string) => new MockFirestoreDocument(`users/${uid}`),
+        where: (field: string, op: string, value: any) => {
+          if (op !== "==") {
+            throw new Error(`Unexpected operator ${op}`);
+          }
+          return new MockFirestoreQuery(field, value);
+        },
+      };
+    },
+    batch: () => new MockFirestoreBatch(),
+  };
+}
+
+const firestoreFunction = Object.assign(
+  jest.fn(() => firestoreApi()),
+  {
+    FieldValue: {
+      serverTimestamp: jest.fn(() => ({ __type: "serverTimestamp" })),
+    },
+  }
+);
+
+jest.mock("firebase-admin", () => ({
+  initializeApp: jest.fn(),
+  messaging: jest.fn(() => ({
+    sendEachForMulticast: mockSendEachForMulticast,
+  })),
+  auth: jest.fn(() => ({
+    getUser: mockGetUser,
+  })),
+  database: Object.assign(
+    jest.fn(() => ({
+      ref: (path: string) => new MockRef(path),
+    })),
+    {
+      ServerValue: {
+        TIMESTAMP: { ".sv": "timestamp" },
+      },
+    }
+  ),
+  firestore: firestoreFunction,
+}));
+
+jest.mock("firebase-functions/v1", () => ({
+  https: {
+    onCall: (handler: any) => ({ handler }),
+    HttpsError: class HttpsError extends Error {
+      constructor(public code: string, message: string) {
+        super(message);
+        this.name = "HttpsError";
+      }
+    },
+  },
+  logger: {
+    info: jest.fn(),
+    warn: jest.fn(),
+    error: jest.fn(),
+  },
+}));
+
+function resetHarness(): void {
+  rtdbState = {};
+  firestoreState = { users: {} };
+  firestoreFriendDocs.clear();
+  firestoreBlockedDocs.clear();
+  firestoreIncomingRequestDocs.clear();
+  firestoreOutgoingRequestDocs.clear();
+  batchOperations.length = 0;
+  pushCounter = 0;
+  mockSendEachForMulticast.mockReset();
+  mockGetUser.mockReset();
+}
+
+function addFriendEdge(userId: string, friendUid: string): void {
+  firestoreFriendDocs.add(`${userId}:${friendUid}`);
+  setAtPath(firestoreState, `users/${userId}/friends/${friendUid}`, true);
+  setAtPath(firestoreState, `users/${friendUid}/friends/${userId}`, true);
+}
+
+function addBlockedEdge(userId: string, blockedUid: string): void {
+  firestoreBlockedDocs.add(`${userId}:${blockedUid}`);
+  setAtPath(firestoreState, `users/${userId}/blockedUsers/${blockedUid}`, true);
+}
+
+function addIncomingRequestEdge(requesterUid: string, targetUid: string): void {
+  firestoreIncomingRequestDocs.add(`${requesterUid}:${targetUid}`);
+  setAtPath(
+    firestoreState,
+    `users/${requesterUid}/incomingRequests/${targetUid}`,
+    true
+  );
+}
+
+function addOutgoingRequestEdge(requesterUid: string, targetUid: string): void {
+  firestoreOutgoingRequestDocs.add(`${requesterUid}:${targetUid}`);
+  setAtPath(
+    firestoreState,
+    `users/${requesterUid}/outgoingRequests/${targetUid}`,
+    true
+  );
+}
+
+function addUserProfile(
+  uid: string,
+  data: JsonMap & {
+    searchableEmail?: string;
+    email?: string;
+    displayName?: string;
+    visibility?: string;
+    acceptsInvites?: boolean;
+  }
+): void {
+  setUserProfile(uid, {
+    friends: getAtPath(firestoreState, `users/${uid}/friends`) ?? {},
+    blockedUsers: getAtPath(firestoreState, `users/${uid}/blockedUsers`) ?? {},
+    incomingRequests:
+      getAtPath(firestoreState, `users/${uid}/incomingRequests`) ?? {},
+    outgoingRequests:
+      getAtPath(firestoreState, `users/${uid}/outgoingRequests`) ?? {},
+    ...data,
+  });
+}
+
+function addDevice(
+  uid: string,
+  deviceId: string,
+  options: {
+    token?: string;
+    localNetworkPrefix?: string;
+  } = {}
+): void {
+  setAtPath(rtdbState, `users/${uid}/devices/${deviceId}`, {
+    private: {
+      ...(options.token ? { fcmToken: options.token } : {}),
+      ...(options.localNetworkPrefix
+        ? { localNetworkPrefix: options.localNetworkPrefix }
+        : {}),
+    },
+  });
+}
+
+function addDiscoveryWindow(
+  hashNetworkHint: (value: string) => string,
+  options: {
+    uid: string;
+    deviceId: string;
+    displayName: string;
+    localNetworkPrefix: string;
+    expiresAt: number;
+  }
+): string {
+  const networkHintHash = hashNetworkHint(options.localNetworkPrefix);
+  setAtPath(rtdbState, `discovery/${networkHintHash}/${options.uid}/${options.deviceId}`, {
+    uid: options.uid,
+    deviceId: options.deviceId,
+    displayName: options.displayName,
+    expiresAt: options.expiresAt,
+    networkHintHash,
+  });
+  return networkHintHash;
+}
+
+function getRtdbValue(path: string): any {
+  return getAtPath(rtdbState, path);
+}
+
+function getFirestoreValue(path: string): any {
+  return getAtPath(firestoreState, path);
+}
+
+function getBatchOperations(): BatchOperation[] {
+  return batchOperations.slice();
+}
+
+export {
+  addBlockedEdge,
+  addDevice,
+  addDiscoveryWindow,
+  addFriendEdge,
+  addIncomingRequestEdge,
+  addOutgoingRequestEdge,
+  addUserProfile,
+  getBatchOperations,
+  getFirestoreValue,
+  getRtdbValue,
+  mockGetUser,
+  mockSendEachForMulticast,
+  resetHarness,
+};

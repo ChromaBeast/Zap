@@ -11,7 +11,6 @@ class ActionButtonsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<RemoteShareController>();
     final hasSignedInUser = Get.find<AuthService>().currentUser != null;
 
     return Wrap(
@@ -27,6 +26,7 @@ class ActionButtonsSection extends StatelessWidget {
           icon: Icons.people_alt_rounded,
           label: 'Friends',
           onTap: () async {
+            final controller = Get.find<RemoteShareController>();
             final picked =
                 await controller.pickFilesForSend(replaceSelection: true);
             if (!picked) return;
@@ -37,7 +37,7 @@ class ActionButtonsSection extends StatelessWidget {
           _ShortcutChip(
             icon: Icons.more_horiz_rounded,
             label: 'All Targets',
-            onTap: () => controller.beginUnifiedSendFlow(),
+            onTap: () => Get.find<RemoteShareController>().beginUnifiedSendFlow(),
           ),
       ],
     );

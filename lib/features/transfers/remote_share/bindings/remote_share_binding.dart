@@ -5,7 +5,7 @@ class RemoteShareBinding extends Bindings {
   @override
   void dependencies() {
     if (!Get.isRegistered<RemoteShareController>()) {
-      Get.put(RemoteShareController(), permanent: true);
+      Get.lazyPut<RemoteShareController>(() => RemoteShareController());
     }
   }
 }

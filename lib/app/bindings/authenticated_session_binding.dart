@@ -27,19 +27,19 @@ class AuthenticatedSessionBinding extends Bindings {
 
   @override
   void dependencies() {
-    _putIfMissing(WebRTCManager(), permanent: true);
+    _lazyPutIfMissing(() => WebRTCManager());
     _putIfMissing(DeviceService(), permanent: true);
 
-    _putIfMissing(TransferSessionService(), permanent: true);
-    _putIfMissing(TransferTransportOverrideService(), permanent: true);
-    _putIfMissing(ReceivePreferencesService(), permanent: true);
-    _putIfMissing(SendTargetPreferencesService(), permanent: true);
-    _putIfMissing(TransferAutomationService(), permanent: true);
-    _putIfMissing(TransferHistoryMetadataService(), permanent: true);
-    _putIfMissing(TransferRecoveryService(), permanent: true);
-    _putIfMissing(StorageHealthService(), permanent: true);
-    _putIfMissing(TransferLogFileService(), permanent: true);
-    _putIfMissing(TransferTelemetryService(), permanent: true);
+    _lazyPutIfMissing(() => TransferSessionService());
+    _lazyPutIfMissing(() => TransferTransportOverrideService());
+    _lazyPutIfMissing(() => ReceivePreferencesService());
+    _lazyPutIfMissing(() => SendTargetPreferencesService());
+    _lazyPutIfMissing(() => TransferAutomationService());
+    _lazyPutIfMissing(() => TransferHistoryMetadataService());
+    _lazyPutIfMissing(() => TransferRecoveryService());
+    _lazyPutIfMissing(() => StorageHealthService());
+    _lazyPutIfMissing(() => TransferLogFileService());
+    _lazyPutIfMissing(() => TransferTelemetryService());
 
     if (!Get.isRegistered<DirectTransferService>()) {
       Get.lazyPut<DirectTransferService>(
@@ -60,7 +60,7 @@ class AuthenticatedSessionBinding extends Bindings {
       );
     }
 
-    _putIfMissing(QRModuleManager(), permanent: true);
+    _lazyPutIfMissing(() => QRModuleManager());
     if (!Get.isRegistered<NotificationService>()) {
       Get.lazyPut<NotificationService>(() => NotificationService(),
           fenix: true);
@@ -130,6 +130,12 @@ class AuthenticatedSessionBinding extends Bindings {
   void _putIfMissing<T>(T dependency, {bool permanent = false}) {
     if (!Get.isRegistered<T>()) {
       Get.put<T>(dependency, permanent: permanent);
+    }
+  }
+
+  void _lazyPutIfMissing<T>(T Function() builder, {bool fenix = false}) {
+    if (!Get.isRegistered<T>()) {
+      Get.lazyPut<T>(builder, fenix: fenix);
     }
   }
 

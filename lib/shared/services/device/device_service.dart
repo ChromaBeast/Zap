@@ -29,6 +29,7 @@ class DeviceService extends GetxService
   final DeviceInfoPlugin _deviceInfo = DeviceInfoPlugin();
   String? _currentDeviceId;
   String? _lastRegisteredUid;
+  String? _pendingRegistrationUid;
   String? _currentLocalNetworkPrefix;
 
   DeviceService({FirebaseDatabase? db, FirebaseAuth? auth})
@@ -64,11 +65,31 @@ class DeviceService extends GetxService
           return;
         }
 
-        _lastRegisteredUid = user.uid;
-        _registerCurrentDevice(user.uid);
-        _listenToDevices(user.uid);
+        if (_pendingRegistrationUid == user.uid) {
+          return;
+        }
+
+        _pendingRegistrationUid = user.uid;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_auth.currentUser?.uid != user.uid) {
+            if (_pendingRegistrationUid == user.uid) {
+              _pendingRegistrationUid = null;
+            }
+            return;
+          }
+
+          _pendingRegistrationUid = null;
+          if (_lastRegisteredUid == user.uid && _currentDeviceId != null) {
+            return;
+          }
+
+          _lastRegisteredUid = user.uid;
+          _listenToDevices(user.uid);
+          unawaited(_registerCurrentDevice(user.uid));
+        });
       } else {
         _lastRegisteredUid = null;
+        _pendingRegistrationUid = null;
         _devicesSub?.cancel();
         _myDevices.clear();
       }

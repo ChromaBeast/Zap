@@ -1,14 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:unishare_app/app/routes/app_routes.dart';
 import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
 import 'package:unishare_app/shared/services/system/shorebird/shorebird_service.dart';
 import 'package:unishare_app/shared/services/system/onboarding/onboarding_service.dart';
 import 'package:unishare_app/app/theme/app_theme.dart';
 import 'package:unishare_app/shared/widgets/feedback/app_loading.dart';
 import 'package:unishare_app/features/auth/screens/login_screen.dart';
-import 'package:unishare_app/features/app_shell/bindings/app_shell_binding.dart';
-import 'package:unishare_app/features/app_shell/screens/main_screen.dart';
 import 'package:unishare_app/features/onboarding/screens/onboarding_screen.dart';
+
+bool _shellRouteRedirectInFlight = false;
 
 class AuthWrapper extends GetView<AuthService> {
   const AuthWrapper({super.key});
@@ -80,15 +83,45 @@ class AuthWrapper extends GetView<AuthService> {
             isFullScreen: true, message: 'Starting UniShare...');
       }
 
+      final onboarding = Get.find<OnboardingService>();
+      if (onboarding.shouldShow()) {
+        return const OnboardingScreen();
+      }
+
       if (controller.user != null) {
-        final onboarding = Get.find<OnboardingService>();
-        if (onboarding.shouldShowForUser(controller.user?.uid)) {
-          return const OnboardingScreen();
-        }
-        AppShellBinding().dependencies();
-        return const MainScreen();
+        return const _ShellRouteRedirect();
       }
       return const LoginScreen();
     });
+  }
+}
+
+class _ShellRouteRedirect extends StatelessWidget {
+  const _ShellRouteRedirect();
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_shellRouteRedirectInFlight ||
+          Get.currentRoute == AppRoutes.navigation) {
+        return;
+      }
+
+      _shellRouteRedirectInFlight = true;
+      unawaited(
+        Future<void>(() async {
+          try {
+            await Get.offAllNamed(AppRoutes.navigation);
+          } finally {
+            _shellRouteRedirectInFlight = false;
+          }
+        }),
+      );
+    });
+
+    return const AppLoading(
+      isFullScreen: true,
+      message: 'Opening UniShare...',
+    );
   }
 }
