@@ -22,7 +22,7 @@ import 'package:unishare_app/shared/services/system/shorebird/shorebird_service.
 import 'package:unishare_app/shared/utils/asset_directory.dart';
 import 'package:unishare_app/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:unishare_app/shared/widgets/surfaces/custom_app_bar.dart';
-
+import 'package:unishare_app/shared/widgets/surfaces/responsive_content.dart';
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -42,130 +42,146 @@ class ProfileScreen extends StatelessWidget {
             child: SafeArea(
               child: Column(
                 children: [
-                  const CustomAppBar(
-                    title: 'Profile',
-                    implyLeading: true,
+                  const ResponsiveContent(
+                    padding: EdgeInsets.zero,
+                    child: CustomAppBar(
+                      title: 'Profile',
+                      implyLeading: true,
+                    ),
                   ),
                   Expanded(
                     child: SingleChildScrollView(
-                      padding: EdgeInsets.fromLTRB(20, 8, 20, 120 + bottomInset),
-                      child: Column(
-                        children: [
-                          ProfileHeader(
-                            name: userName,
-                            email: userEmail,
-                            photoUrl: userPhotoUrl,
-                            onEdit: () => showDialog(
-                              context: context,
-                              builder: (_) =>
-                                  EditNameDialog(currentName: userName),
-                            ),
-                            onShowQr: () => Get.toNamed(AppRoutes.showQr),
-                          ),
-                          const SizedBox(height: 24),
-                          Obx(() => ProfileStatsRow(
-                                filesShared: ctrl.totalFiles.value,
-                                friendCount: ctrl.friendCount,
-                                deviceCount: ctrl.deviceCount,
-                              )),
-                          const SizedBox(height: 24),
-                          Obx(() => StorageCard(
-                                totalBytes: ctrl.totalBytes,
-                                totalFiles: ctrl.totalFiles.value,
-                              )),
-                          const SizedBox(height: 24),
-                          SettingsTile(
-                            icon: Icons.devices,
-                            title: 'My Devices',
-                            subtitle: 'View paired devices',
-                            onTap: MyDevicesSheet.show,
-                          ),
-                          SettingsTile(
-                            leading: Image.asset(
-                              AssetDirectory.logoTransparent,
-                              width: 20,
-                              height: 20,
-                              color: AppTheme.primaryColor,
-                            ),
-                            title: 'Notifications',
-                            subtitle: 'Transfer alerts and permissions',
-                            onTap: NotificationSettingsSheet.show,
-                          ),
-                          SettingsTile(
-                            icon: Icons.data_usage,
-                            title: 'Data & Storage',
-                            subtitle: 'View transfer stats',
-                            onTap: DataStorageSheet.show,
-                          ),
-                          SettingsTile(
-                            icon: Icons.download_done_rounded,
-                            title: 'Receive Defaults',
-                            subtitle: 'Save folder, duplicates, and auto-open',
-                            onTap: ReceiveDefaultsSheet.show,
-                          ),
-                          SettingsTile(
-                            icon: Icons.privacy_tip_outlined,
-                            title: 'Privacy & Discovery',
-                            subtitle:
-                                'Visibility, friend requests, and blocked people',
-                            onTap: PrivacyDiscoverySheet.show,
-                          ),
-                          SettingsTile(
-                            icon: Icons.auto_mode_rounded,
-                            title: 'Personal Automation',
-                            subtitle: 'Trusted devices, rules, and watch folders',
-                            onTap: PersonalAutomationSheet.show,
-                          ),
-                          const ThemeToggleTile(),
-                          Obx(() {
-                            final shorebird = Get.isRegistered<ShorebirdService>()
-                                ? ShorebirdService.to
-                                : null;
-                            if (shorebird == null) return const SizedBox.shrink();
-                            final version = ctrl.appVersion.value;
-                            return SettingsTile(
-                              icon: Icons.update,
-                              title: 'Check for Updates',
-                              subtitle: buildUpdateSubtitle(shorebird, version),
-                              onTap: () => handleUpdateTap(shorebird),
-                            );
-                          }),
-                          SettingsTile(
-                            icon: Icons.help_outline,
-                            title: 'Help & Support',
-                            subtitle: 'FAQ, privacy, and contact',
-                            onTap: HelpSupportSheet.show,
-                          ),
-                          SettingsTile(
-                            icon: Icons.send_rounded,
-                            title: 'Send Logs',
-                            subtitle: 'Share saved transfer log.txt',
-                            onTap: ctrl.sendLogs,
-                          ),
-                          SettingsTile(
-                            icon: Icons.delete_sweep_outlined,
-                            title: 'Clear Logs',
-                            subtitle: 'Erase saved transfer log.txt',
-                            onTap: () => confirmAndClearLogs(ctrl),
-                          ),
-                          const SizedBox(height: 40),
-                          OutlinedButton(
-                            onPressed: confirmLogout,
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppTheme.errorColor,
-                              side: const BorderSide(color: AppTheme.errorColor),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(18),
+                      child: ResponsiveContent(
+                        child: Padding(
+                          padding:
+                              EdgeInsets.fromLTRB(0, 8, 0, 120 + bottomInset),
+                          child: Column(
+                            children: [
+                              ProfileHeader(
+                                name: userName,
+                                email: userEmail,
+                                photoUrl: userPhotoUrl,
+                                onEdit: () => showDialog(
+                                  context: context,
+                                  builder: (_) =>
+                                      EditNameDialog(currentName: userName),
+                                ),
+                                onShowQr: () => Get.toNamed(AppRoutes.showQr),
                               ),
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              minimumSize: const Size(double.infinity, 54),
-                            ),
-                            child: const Text(
-                              'Log Out',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
+                              const SizedBox(height: 24),
+                              Obx(() => ProfileStatsRow(
+                                    filesShared: ctrl.totalFiles.value,
+                                    friendCount: ctrl.friendCount,
+                                    deviceCount: ctrl.deviceCount,
+                                  )),
+                              const SizedBox(height: 24),
+                              Obx(() => StorageCard(
+                                    totalBytes: ctrl.totalBytes,
+                                    totalFiles: ctrl.totalFiles.value,
+                                  )),
+                              const SizedBox(height: 24),
+                              SettingsTile(
+                                icon: Icons.devices,
+                                title: 'My Devices',
+                                subtitle: 'View paired devices',
+                                onTap: MyDevicesSheet.show,
+                              ),
+                              SettingsTile(
+                                leading: Image.asset(
+                                  AssetDirectory.logoTransparent,
+                                  width: 20,
+                                  height: 20,
+                                  color: AppTheme.primaryColor,
+                                ),
+                                title: 'Notifications',
+                                subtitle: 'Transfer alerts and permissions',
+                                onTap: NotificationSettingsSheet.show,
+                              ),
+                              SettingsTile(
+                                icon: Icons.data_usage,
+                                title: 'Data & Storage',
+                                subtitle: 'View transfer stats',
+                                onTap: DataStorageSheet.show,
+                              ),
+                              SettingsTile(
+                                icon: Icons.download_done_rounded,
+                                title: 'Receive Defaults',
+                                subtitle:
+                                    'Save folder, duplicates, and auto-open',
+                                onTap: ReceiveDefaultsSheet.show,
+                              ),
+                              SettingsTile(
+                                icon: Icons.privacy_tip_outlined,
+                                title: 'Privacy & Discovery',
+                                subtitle:
+                                    'Visibility, friend requests, and blocked people',
+                                onTap: PrivacyDiscoverySheet.show,
+                              ),
+                              SettingsTile(
+                                icon: Icons.auto_mode_rounded,
+                                title: 'Personal Automation',
+                                subtitle:
+                                    'Trusted devices, rules, and watch folders',
+                                onTap: PersonalAutomationSheet.show,
+                              ),
+                              const ThemeToggleTile(),
+                              Obx(() {
+                                final shorebird =
+                                    Get.isRegistered<ShorebirdService>()
+                                    ? ShorebirdService.to
+                                    : null;
+                                if (shorebird == null) return const SizedBox.shrink();
+                                final version = ctrl.appVersion.value;
+                                return SettingsTile(
+                                  icon: Icons.update,
+                                  title: 'Check for Updates',
+                                  subtitle:
+                                      buildUpdateSubtitle(shorebird, version),
+                                  onTap: () => handleUpdateTap(shorebird),
+                                );
+                              }),
+                              SettingsTile(
+                                icon: Icons.help_outline,
+                                title: 'Help & Support',
+                                subtitle: 'FAQ, privacy, and contact',
+                                onTap: HelpSupportSheet.show,
+                              ),
+                              SettingsTile(
+                                icon: Icons.send_rounded,
+                                title: 'Send Logs',
+                                subtitle: 'Share saved transfer log.txt',
+                                onTap: ctrl.sendLogs,
+                              ),
+                              SettingsTile(
+                                icon: Icons.delete_sweep_outlined,
+                                title: 'Clear Logs',
+                                subtitle: 'Erase saved transfer log.txt',
+                                onTap: () => confirmAndClearLogs(ctrl),
+                              ),
+                              const SizedBox(height: 40),
+                              OutlinedButton(
+                                onPressed: confirmLogout,
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppTheme.errorColor,
+                                  side: const BorderSide(
+                                    color: AppTheme.errorColor,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(18),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  minimumSize: const Size(double.infinity, 54),
+                                ),
+                                child: const Text(
+                                  'Log Out',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),

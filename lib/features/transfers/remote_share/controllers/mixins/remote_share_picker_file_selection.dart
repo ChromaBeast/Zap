@@ -100,18 +100,18 @@ mixin _RemoteSharePickerFileSelectionMixin
 
   @override
   Future<void> sendSelectedFilesToDevice(DeviceModel device) async {
-    final myUid = _authService.currentUser?.uid;
-    if (myUid == null) {
-      AppToast.error('You must be signed in to send files');
-      return;
+    final files = List<ShareableFile>.from(selectedFiles);
+    if (files.isEmpty) return;
+
+    selectedFiles.clear();
+    if (Get.currentRoute == AppRoutes.fileSelection) {
+      Get.back();
     }
-    await _sendSelectedFilesToDirectTarget(
-      targetUid: myUid,
-      targetDeviceId: device.id,
-      displayName: device.name,
-      telemetryType: 'remote_device_send',
-      preference: DirectTransferPreference.auto,
-      sameLocalNetworkHint: _deviceService.isLikelySameLocalNetwork(device),
+
+    await Get.find<SmartTransferCoordinator>().sendToDevice(device, files);
+    AppToast.success(
+      'Transfer started',
+      detail: '${files.length} file(s) queued for ${device.name}.',
     );
   }
 
@@ -128,11 +128,18 @@ mixin _RemoteSharePickerFileSelectionMixin
       Get.back();
     }
 
-    unawaited(Get.find<FriendShareRuntimeService>().queueSendBatch(
-      files,
-      targetUid,
-      friendName: friendName,
-    ));
+    final friend = _friendsService.friends.firstWhereOrNull(
+      (item) => item.friendUserId == targetUid,
+    );
+    if (friend != null) {
+      await Get.find<SmartTransferCoordinator>().sendToFriend(friend, files);
+    } else {
+      unawaited(Get.find<FriendShareRuntimeService>().queueSendBatch(
+        files,
+        targetUid,
+        friendName: friendName,
+      ));
+    }
 
     AppToast.success(
       'Transfer started',
@@ -152,7 +159,7 @@ mixin _RemoteSharePickerFileSelectionMixin
       Get.back();
     }
 
-    unawaited(Get.find<OfflineNearbyService>().sendFilesToPeer(peer, files));
+    await Get.find<SmartTransferCoordinator>().sendToNearbyPeer(peer, files);
     AppToast.success(
       'Transfer started',
       detail: '${files.length} file(s) queued for ${peer.displayName}.',

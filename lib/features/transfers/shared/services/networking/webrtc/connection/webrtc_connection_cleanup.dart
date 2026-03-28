@@ -1,6 +1,51 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCConnectionCleanup on WebRTCManager {
+  bool canReuseTransferSession({
+    required String transferSessionId,
+    required String targetDeviceId,
+    String? targetUserId,
+  }) {
+    final session = _sessionStore.sessionFor(transferSessionId);
+    final peerConnection = session?.peerConnection;
+    final dataChannel = session?.dataChannel;
+    if (peerConnection == null || dataChannel == null) {
+      return false;
+    }
+    final peerState = peerConnection.connectionState;
+    if (peerState == RTCPeerConnectionState.RTCPeerConnectionStateClosed ||
+        peerState == RTCPeerConnectionState.RTCPeerConnectionStateFailed ||
+        dataChannel.state != RTCDataChannelState.RTCDataChannelOpen) {
+      return false;
+    }
+    final sameTarget = session?.remoteDeviceId == targetDeviceId &&
+        (targetUserId == null || session?.remoteUserId == targetUserId);
+    if (!sameTarget) {
+      return false;
+    }
+    _resolveSessionForTransfer(transferSessionId, activate: true);
+    return true;
+  }
+
+  Future<void> closeTransferSession({
+    required String transferSessionId,
+    required String reason,
+    bool keepWarm = false,
+  }) async {
+    if (keepWarm) {
+      _logTransferState('connection_kept_warm', transferId: transferSessionId, data: {
+        'reason': reason,
+      });
+      return;
+    }
+    _resetConnectionArtifacts(
+      reason: reason,
+      preserveTransferSlot: false,
+      targetTransferSessionId: transferSessionId,
+    );
+    _sessionStore.removeSession(transferSessionId);
+  }
+
   void _resetConnectionArtifacts({
     required String reason,
     bool preserveTransferSlot = true,

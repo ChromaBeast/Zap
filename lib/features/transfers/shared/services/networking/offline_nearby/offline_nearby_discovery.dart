@@ -7,6 +7,13 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
     final deviceId = _deviceService.currentDeviceId;
     if (deviceId == null || deviceId.isEmpty) return false;
     try {
+      if (!await ensureLocalNetworkReady(requestPermission: true)) {
+        AppToast.info(
+          'Local Share unavailable',
+          detail: availabilityIssue.value,
+        );
+        return false;
+      }
       await _ensureSecurityIdentity();
       await _ensureSocket();
       await _ensureServer();
@@ -19,14 +26,7 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
       });
       _expiryTimer?.cancel();
       _expiryTimer = Timer(OfflineNearbyService._windowDuration, disable);
-      _broadcastPresence();
-      _broadcastTimer?.cancel();
-      _broadcastTimer = Timer.periodic(
-        OfflineNearbyService._broadcastInterval,
-        (_) {
-          _broadcastPresence();
-        },
-      );
+      _restartPresenceBroadcasting();
       _startPeerPruneTimer();
       return true;
     } catch (error) {
@@ -42,16 +42,19 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
   Future<void> disable() async {
     _countdownTimer?.cancel();
     _expiryTimer?.cancel();
-    _broadcastTimer?.cancel();
     _countdownTimer = null;
     _expiryTimer = null;
-    _broadcastTimer = null;
     isDiscoverable.value = false;
     remainingSeconds.value = 0;
     _acceptedRequests.clear();
     _secureSessions.clear();
-    await _closeServerIfIdle(force: true);
-    await _closeSocketIfIdle(force: !_shouldWatchNearby);
+    _restartPresenceBroadcasting();
+    await _closeServerIfIdle(
+      force: !_shouldWatchNearby && !_shouldAdvertiseOwnDevices,
+    );
+    await _closeSocketIfIdle(
+      force: !_shouldWatchNearby && !_shouldAdvertiseOwnDevices,
+    );
   }
 
   void startWatchingNearby() {
@@ -62,11 +65,16 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
   void stopWatchingNearby({bool clearPeers = true}) {
     _shouldWatchNearby = false;
     if (clearPeers) _clearNearbyPeersSafely();
-    unawaited(_closeSocketIfIdle(force: !isDiscoverable.value));
+    unawaited(_closeSocketIfIdle(
+      force: !isDiscoverable.value && !_shouldAdvertiseOwnDevices,
+    ));
   }
 
   Future<void> _ensureSocket() async {
     if (_socket != null) return;
+    if (GetPlatform.isAndroid) {
+      await LocalNetworkPlatformService.acquireMulticastLock();
+    }
     final socket = await _bindDiscoverySocket();
     socket.broadcastEnabled = true;
     socket.listen(_handleSocketEvent);
@@ -75,6 +83,10 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
 
   Future<void> _startWatchingNearbySafely() async {
     try {
+      if (!await ensureLocalNetworkReady(requestPermission: false)) {
+        _clearNearbyPeersSafely();
+        return;
+      }
       await _ensureSocket();
       _startPeerPruneTimer();
     } catch (_) {
@@ -140,7 +152,7 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
     }
   }
 
-  OfflineNearbyPeer? _peerFromPayload(
+  LocalNearbyPeer? _peerFromPayload(
       Map<String, dynamic> payload, String address) {
     if (payload['type'] != 'presence' ||
         payload['v'] != OfflineNearbyService._protocolVersion) {
@@ -149,6 +161,7 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
     final uid = payload['uid'] as String? ?? '';
     final deviceId = payload['deviceId'] as String? ?? '';
     final publicKey = payload['publicKey'] as String? ?? '';
+    final visibility = payload['visibility'] as String? ?? 'nearby';
     final port = (payload['port'] as num?)?.toInt() ?? 0;
     final expiresAtMs = (payload['expiresAt'] as num?)?.toInt() ?? 0;
     if (uid.isEmpty ||
@@ -162,7 +175,10 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
         deviceId == _deviceService.currentDeviceId) {
       return null;
     }
-    return OfflineNearbyPeer(
+    if (visibility == 'own_device' && uid != _auth.currentUser?.uid) {
+      return null;
+    }
+    return LocalNearbyPeer(
       uid: uid,
       displayName: payload['displayName'] as String? ?? 'Nearby device',
       deviceId: deviceId,
@@ -170,6 +186,7 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
       expiresAt: DateTime.fromMillisecondsSinceEpoch(expiresAtMs),
       address: address,
       port: port,
+      visibility: visibility,
     );
   }
 }

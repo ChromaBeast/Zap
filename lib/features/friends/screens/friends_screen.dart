@@ -7,6 +7,7 @@ import 'package:unishare_app/features/friends/widgets/tabs/friends_tab.dart';
 import 'package:unishare_app/features/friends/widgets/tabs/requests_tab.dart';
 import 'package:unishare_app/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:unishare_app/shared/widgets/surfaces/custom_app_bar.dart';
+import 'package:unishare_app/shared/widgets/surfaces/responsive_content.dart';
 
 class FriendsScreen extends StatelessWidget {
   const FriendsScreen({super.key});
@@ -28,62 +29,68 @@ class FriendsScreen extends StatelessWidget {
           child: SafeArea(
             child: Column(
               children: [
-                CustomAppBar(
-                  title: 'Friends',
-                  leading: canPop
-                      ? CustomAppBarButton(
-                          icon: Icons.arrow_back_ios_new_rounded,
-                          onPressed: Get.back,
-                        )
-                      : null,
-                  bottom: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: theme.cardColor.withValues(alpha: 0.92),
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(
-                        color: theme.dividerColor.withValues(alpha: 0.8),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
-                          blurRadius: 20,
-                          offset: const Offset(0, 12),
+                ResponsiveContent(
+                  padding: EdgeInsets.zero,
+                  child: CustomAppBar(
+                    title: 'Friends',
+                    leading: canPop
+                        ? CustomAppBarButton(
+                            icon: Icons.arrow_back_ios_new_rounded,
+                            onPressed: Get.back,
+                          )
+                        : null,
+                    bottom: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: theme.cardColor.withValues(alpha: 0.92),
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(
+                          color: theme.dividerColor.withValues(alpha: 0.8),
                         ),
-                      ],
-                    ),
-                    child: TabBar(
-                      dividerColor: Colors.transparent,
-                      indicator: BoxDecoration(
-                        color: AppTheme.primaryColor,
-                        borderRadius: BorderRadius.circular(18),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.04),
+                            blurRadius: 20,
+                            offset: const Offset(0, 12),
+                          ),
+                        ],
                       ),
-                      indicatorSize: TabBarIndicatorSize.tab,
-                      labelColor: Colors.white,
-                      unselectedLabelColor:
-                          theme.colorScheme.onSurface.withValues(alpha: 0.62),
-                      labelStyle: theme.textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                      child: TabBar(
+                        dividerColor: Colors.transparent,
+                        indicator: BoxDecoration(
+                          color: AppTheme.primaryColor,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        indicatorSize: TabBarIndicatorSize.tab,
+                        labelColor: Colors.white,
+                        unselectedLabelColor:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.62),
+                        labelStyle: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                        tabs: const [
+                          Tab(text: 'Friends'),
+                          Tab(text: 'Requests'),
+                        ],
                       ),
-                      tabs: const [
-                        Tab(text: 'Friends'),
-                        Tab(text: 'Requests'),
-                      ],
                     ),
                   ),
                 ),
                 Expanded(
-                  child: TabBarView(
-                    children: [
-                      FriendsTab(
-                        controller: controller,
-                        bottomPadding: contentBottomPadding,
-                      ),
-                      RequestsTab(
-                        controller: controller,
-                        bottomPadding: contentBottomPadding,
-                      ),
-                    ],
+                  child: ResponsiveContent(
+                    padding: EdgeInsets.zero,
+                    child: TabBarView(
+                      children: [
+                        FriendsTab(
+                          controller: controller,
+                          bottomPadding: contentBottomPadding,
+                        ),
+                        RequestsTab(
+                          controller: controller,
+                          bottomPadding: contentBottomPadding,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -91,18 +98,29 @@ class FriendsScreen extends StatelessWidget {
           ),
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-        floatingActionButton: Padding(
-          padding: EdgeInsets.only(bottom: navClearance),
-          child: FloatingActionButton.extended(
-            onPressed: () => Get.toNamed(AppRoutes.addFriend),
-            backgroundColor: AppTheme.primaryColor,
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-            ),
-            icon: const Icon(Icons.person_add_alt_1_rounded),
-            label: const Text('Find People'),
-          ),
+        floatingActionButton: Builder(
+          builder: (context) {
+            final width = MediaQuery.sizeOf(context).width;
+            return SizedBox(
+              width: appContentMaxWidthFor(width),
+              child: Padding(
+                padding: EdgeInsets.only(bottom: navClearance),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: FloatingActionButton.extended(
+                    onPressed: () => Get.toNamed(AppRoutes.addFriend),
+                    backgroundColor: AppTheme.primaryColor,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    icon: const Icon(Icons.person_add_alt_1_rounded),
+                    label: const Text('Find People'),
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );

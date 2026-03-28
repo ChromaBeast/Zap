@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -10,15 +11,19 @@ import 'package:network_info_plus/network_info_plus.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
+import 'package:unishare_app/features/transfers/shared/services/smart_transfer_gateways.dart';
 import 'package:unishare_app/shared/models/device_model.dart';
 import 'package:unishare_app/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 
 part 'device_service_registration.dart';
+part 'device_service_network_context.dart';
 part 'device_service_presence.dart';
 part 'device_service_utils.dart';
 
-class DeviceService extends GetxService {
+class DeviceService extends GetxService
+    with WidgetsBindingObserver
+    implements SmartTransferDeviceGateway {
   final FirebaseDatabase _db;
   final FirebaseAuth _auth;
   final DeviceInfoPlugin _deviceInfo = DeviceInfoPlugin();
@@ -43,8 +48,15 @@ class DeviceService extends GetxService {
   StreamSubscription? _devicesSub;
 
   @override
+  Future<void> refreshNetworkContext({bool syncToDatabase = true}) {
+    return DeviceServiceNetworkContext(this)
+        .refreshNetworkContext(syncToDatabase: syncToDatabase);
+  }
+
+  @override
   void onInit() {
     super.onInit();
+    WidgetsBinding.instance.addObserver(this);
     _auth.authStateChanges().listen((user) {
       if (user != null) {
         // Prevent redundant registration if UID hasn't changed
@@ -65,7 +77,15 @@ class DeviceService extends GetxService {
 
   @override
   void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
     _devicesSub?.cancel();
     super.onClose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(refreshNetworkContext());
+    }
   }
 }

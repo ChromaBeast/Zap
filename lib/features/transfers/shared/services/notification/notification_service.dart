@@ -10,15 +10,13 @@ import 'package:flutter/foundation.dart'
     show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/routes/app_routes.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
+import 'package:unishare_app/app/routes/app_shell_navigation.dart';
 import 'package:unishare_app/shared/services/device/device_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/notification/notification_payload.dart';
 import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
 import 'package:local_notifier/local_notifier.dart';
 import 'package:unishare_app/features/transfers/friend_share/controllers/friend_share_controller.dart';
 import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
-import 'package:unishare_app/features/transfers/local_share/controllers/local_share_controller.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';
 import 'package:unishare_app/firebase_options.dart';
@@ -100,6 +98,8 @@ class NotificationService extends GetxService {
   final Set<String> _pendingTransferRequestKeys = <String>{};
   final Map<String, DateTime> _suppressedTransferRequestUi =
       <String, DateTime>{};
+  final Map<String, DateTime> _recentTransferRequestPayloads =
+      <String, DateTime>{};
   final Map<String, _TransferNotificationState> _transferNotificationsById =
       <String, _TransferNotificationState>{};
   final Map<String, Timer> _transferNotificationAnimationTimers =
@@ -120,6 +120,7 @@ class NotificationService extends GetxService {
     _notificationIdsByKey.clear();
     _pendingTransferRequestKeys.clear();
     _suppressedTransferRequestUi.clear();
+    _recentTransferRequestPayloads.clear();
     _disposeTransferNotificationAnimations();
     _transferNotificationsById.clear();
     Get.log('NotificationService: Cleaned up');

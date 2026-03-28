@@ -1,12 +1,5 @@
 part of 'device_picker_section.dart';
 
-const _homeTargetGridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
-  crossAxisCount: 4,
-  mainAxisSpacing: 18,
-  crossAxisSpacing: 12,
-  mainAxisExtent: 112,
-);
-
 class _TargetGridSection extends StatelessWidget {
   const _TargetGridSection({
     required this.title,
@@ -20,20 +13,32 @@ class _TargetGridSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _GridSectionTitle(title: title),
-        const SizedBox(height: 12),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: _homeTargetGridDelegate,
-          itemCount: childCount,
-          itemBuilder: itemBuilder,
-        ),
-        const SizedBox(height: 22),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final gridWidth = constraints.maxWidth;
+        final crossAxisCount = appTargetGridColumns(gridWidth);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _GridSectionTitle(title: title),
+            const SizedBox(height: 12),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: crossAxisCount,
+                mainAxisSpacing: 18,
+                crossAxisSpacing: 12,
+                mainAxisExtent: 112,
+              ),
+              itemCount: childCount,
+              itemBuilder: itemBuilder,
+            ),
+            const SizedBox(height: 22),
+          ],
+        );
+      },
     );
   }
 }

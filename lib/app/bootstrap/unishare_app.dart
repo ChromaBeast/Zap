@@ -4,7 +4,6 @@ import 'package:unishare_app/app/bindings/initial_binding.dart';
 import 'package:unishare_app/app/routes/app_pages.dart';
 import 'package:unishare_app/app/theme/app_theme.dart';
 import 'package:unishare_app/app/theme/theme_controller.dart';
-import 'package:unishare_app/features/auth/widgets/auth_wrapper.dart';
 
 class UniShareApp extends StatelessWidget {
   final Bindings? initialBinding;
@@ -21,8 +20,8 @@ class UniShareApp extends StatelessWidget {
         darkTheme: AppTheme.darkTheme,
         themeMode: theme.mode,
         initialBinding: initialBinding ?? InitialBinding(),
+        initialRoute: AppPages.initial,
         getPages: AppPages.routes,
-        home: const AuthWrapper(),
       ),
     );
   }

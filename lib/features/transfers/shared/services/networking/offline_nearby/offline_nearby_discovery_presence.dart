@@ -22,6 +22,7 @@ extension OfflineNearbyDiscoveryPresence on OfflineNearbyService {
               OfflineNearbyService._peerGracePeriod,
         )
         .millisecondsSinceEpoch;
+    final visibility = isDiscoverable.value ? 'nearby' : 'own_device';
     unawaited(Future<void>(() async {
       final payload = utf8.encode(jsonEncode({
         'type': 'presence',
@@ -32,12 +33,22 @@ extension OfflineNearbyDiscoveryPresence on OfflineNearbyService {
         'publicKey': await _identityPublicKeyB64(),
         'port': server.port,
         'expiresAt': expiresAt,
+        'visibility': visibility,
       }));
-      socket.send(
-        payload,
+      final addresses = <InternetAddress>{
         InternetAddress('255.255.255.255'),
-        OfflineNearbyService._discoveryPort,
-      );
+      };
+      final localPrefix = _deviceService.currentLocalNetworkPrefix;
+      if (localPrefix != null && localPrefix.isNotEmpty) {
+        addresses.add(InternetAddress('$localPrefix.255'));
+      }
+      for (final address in addresses) {
+        socket.send(
+          payload,
+          address,
+          OfflineNearbyService._discoveryPort,
+        );
+      }
     }));
   }
 
@@ -54,6 +65,8 @@ extension OfflineNearbyDiscoveryPresence on OfflineNearbyService {
 
   void _refreshNearbyPeers() {
     final peers = _peerCache.values.toList(growable: false)
+      ..retainWhere((peer) =>
+          peer.isNearbyVisible && peer.uid != _auth.currentUser?.uid)
       ..sort((a, b) {
         final byName =
             a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase());
@@ -68,6 +81,9 @@ extension OfflineNearbyDiscoveryPresence on OfflineNearbyService {
     if (!force && (_shouldWatchNearby || isDiscoverable.value)) return;
     _socket?.close();
     _socket = null;
+    if (GetPlatform.isAndroid) {
+      await LocalNetworkPlatformService.releaseMulticastLock();
+    }
   }
 
   void _clearNearbyPeersSafely() {

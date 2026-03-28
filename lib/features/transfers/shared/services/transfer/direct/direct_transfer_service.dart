@@ -2,13 +2,16 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/shared/services/device/device_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_route_planner.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_connection_support.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
+import 'package:unishare_app/shared/services/device/device_service.dart';
+
+part 'direct_transfer_service_internal.dart';
 
 class DirectTransferService extends GetxService {
   final AuthService _authService;
@@ -16,6 +19,8 @@ class DirectTransferService extends GetxService {
   final TransferSessionService _sessionService;
   final WebRTCManager _webRTCManager;
   final TransferTransportOverrideService _transportOverrideService;
+  Timer? _warmConnectionTimer;
+  WarmDirectTransferConnection? _warmConnection;
 
   DirectTransferService({
     AuthService? authService,
@@ -30,11 +35,25 @@ class DirectTransferService extends GetxService {
         _transportOverrideService = transportOverrideService ??
             Get.find<TransferTransportOverrideService>();
 
+  @override
+  void onClose() {
+    final warmConnection = _warmConnection;
+    if (warmConnection != null) {
+      unawaited(closeConnection(
+        connection: warmConnection.connection,
+        reason: 'service_disposed',
+      ));
+    }
+    _warmConnectionTimer?.cancel();
+    super.onClose();
+  }
+
   Future<DirectTransferConnection> connectToTarget({
     required DirectTransferTarget target,
     required DirectTransferStatusCallback onStatus,
     DirectTransferEventCallback? onEvent,
   }) async {
+    await _deviceService.refreshNetworkContext();
     final myDeviceId = _deviceService.currentDeviceId;
     if (myDeviceId == null || myDeviceId.isEmpty) {
       throw StateError('Device not ready');
@@ -57,26 +76,6 @@ class DirectTransferService extends GetxService {
         'preference': target.preference.name,
       },
     );
-    final sessionResultFuture = _sessionService
-        .createSessionResult(
-      recipientUid: target.recipientUid,
-      recipientDeviceId: target.recipientDeviceId,
-      senderDeviceId: myDeviceId,
-    )
-        .then((result) {
-      sessionStopwatch.stop();
-      onEvent?.call(
-        'session_created',
-        data: {
-          'sessionId': result.transferId,
-          'targetUid': target.recipientUid,
-          'targetDeviceId': target.recipientDeviceId,
-          'senderDeviceId': myDeviceId,
-          'elapsedMs': sessionStopwatch.elapsedMilliseconds,
-        },
-      );
-      return result;
-    });
     final routePlanFuture = resolveDirectTransferRoutePlan(
       target: target,
       authService: _authService,
@@ -98,91 +97,43 @@ class DirectTransferService extends GetxService {
       );
       return plan;
     });
-    final sessionResult = await sessionResultFuture;
     final routePlan = await routePlanFuture;
-    final sessionId = sessionResult.transferId;
-    final forceRelay = _transportOverrideService.overrideMode ==
-            TransferTransportOverride.forceRelay ||
-        (_transportOverrideService.overrideMode ==
-                TransferTransportOverride.auto &&
-            target.preference == DirectTransferPreference.preferRelay);
-
-    onStatus(
-      forceRelay
-          ? 'Connecting (relay)...'
-          : routePlan.connectionProfile == WebRTCConnectionProfile.lanOptimized
-              ? 'Connecting on local network...'
-              : 'Connecting...',
-    );
-
-    final slotStopwatch = Stopwatch()..start();
-    await _webRTCManager.waitForConnectionSlot(
-      transferSessionId: sessionId,
-      timeoutSeconds: 90,
-    );
-    slotStopwatch.stop();
-    onEvent?.call(
-      'webrtc_slot_acquired',
-      data: {
-        'sessionId': sessionId,
-        'elapsedMs': slotStopwatch.elapsedMilliseconds,
-      },
-    );
-    await _webRTCManager.startConnection(
-      target.recipientDeviceId,
-      targetUserId: target.recipientUid,
-      transferSessionId: sessionId,
-      forceRelay: forceRelay,
-      allowPrivateHostCandidates: routePlan.allowPrivateHostCandidates,
-      connectionProfile: routePlan.connectionProfile,
-    );
-    onEvent?.call(
-      'webrtc_wait_started',
-      data: {
-        'sessionId': sessionId,
-        'targetUid': target.recipientUid,
-        'targetDeviceId': target.recipientDeviceId,
-        'forceRelay': forceRelay,
-        'connectionProfile': routePlan.connectionProfile.name,
-      },
-    );
-
-    final connectStopwatch = Stopwatch()..start();
-    try {
-      await _webRTCManager.waitUntilConnected(
-        timeoutSeconds: 45,
-        transferSessionId: sessionId,
-      );
-      connectStopwatch.stop();
-      onEvent?.call(
-        'webrtc_connected',
-        data: {
-          'sessionId': sessionId,
-          'forceRelay': forceRelay,
-          'connectionProfile': routePlan.connectionProfile.name,
-          'elapsedMs': connectStopwatch.elapsedMilliseconds,
-        },
-      );
-      return DirectTransferConnection(
-        sessionId: sessionId,
-        sameLocalNetwork: routePlan.sameLocalNetwork,
-        allowPrivateHostCandidates: routePlan.allowPrivateHostCandidates,
-        effectivePreference: routePlan.effectivePreference,
-        connectionProfile: routePlan.connectionProfile,
-        sessionResult: sessionResult,
-      );
-    } on TimeoutException {
-      connectStopwatch.stop();
-      onEvent?.call(
-        'webrtc_wait_timeout',
-        data: {
-          'sessionId': sessionId,
-          'forceRelay': forceRelay,
-          'connectionProfile': routePlan.connectionProfile.name,
-          'elapsedMs': connectStopwatch.elapsedMilliseconds,
-        },
-      );
-      throw TimeoutException('Connection timed out. Please retry.');
+    final warmConnection = await _tryReuseWarmConnection(target, onEvent);
+    if (warmConnection != null) {
+      return warmConnection;
     }
+
+    final sessionResult = await _createSessionResult(
+      target: target,
+      senderDeviceId: myDeviceId,
+      stopwatch: sessionStopwatch,
+      onEvent: onEvent,
+    );
+    final attempts = buildDirectTransferAttempts(
+      target: target,
+      routePlan: routePlan,
+      overrideMode: _transportOverrideService.overrideMode,
+    );
+
+    Object? lastError;
+    for (final attempt in attempts) {
+      try {
+        onStatus(attempt.status);
+        return await _connectAttempt(
+          target: target,
+          sessionResult: sessionResult,
+          routePlan: routePlan,
+          attempt: attempt,
+          onEvent: onEvent,
+        );
+      } catch (error) {
+        lastError = error;
+        await _webRTCManager.closeTransferSession(
+          transferSessionId: sessionResult.transferId,
+          reason: 'attempt_failed',
+        );
+      }
+    }
+    throw lastError ?? TimeoutException('Connection timed out. Please retry.');
   }
 }

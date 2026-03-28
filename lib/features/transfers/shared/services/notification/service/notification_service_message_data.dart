@@ -1,5 +1,7 @@
 part of '../notification_service.dart';
 
+const Duration _transferRequestPayloadDedupWindow = Duration(seconds: 3);
+
 extension NotificationServiceMessageData on NotificationService {
   void _handleMessageData(
     NotificationPayload payload, {
@@ -20,6 +22,9 @@ void _handleNotificationMessageData(
   if (_isTransferRequestUiSuppressed(service, payload)) {
     return;
   }
+  if (!_markTransferRequestPayloadAsFresh(service, payload)) {
+    return;
+  }
 
   final senderName = payload.senderName;
   final filename = payload.filename;
@@ -37,7 +42,7 @@ void _handleNotificationMessageData(
       }
 
       if (!_isMainShellActive()) {
-        Get.toNamed(AppRoutes.navigation);
+        await ensureMainShellVisible();
       }
 
       Future.microtask(() => _tryShowIncomingDialogWithRetry(service));
@@ -49,6 +54,26 @@ void _handleNotificationMessageData(
       });
     });
   });
+}
+
+bool _markTransferRequestPayloadAsFresh(
+  NotificationService service,
+  TransferRequestNotificationPayload payload,
+) {
+  final now = DateTime.now();
+  service._recentTransferRequestPayloads.removeWhere((_, handledAt) {
+    return now.difference(handledAt) > _transferRequestPayloadDedupWindow;
+  });
+
+  final handledAt =
+      service._recentTransferRequestPayloads[_transferRequestKey(payload)];
+  if (handledAt != null &&
+      now.difference(handledAt) <= _transferRequestPayloadDedupWindow) {
+    return false;
+  }
+
+  service._recentTransferRequestPayloads[_transferRequestKey(payload)] = now;
+  return true;
 }
 
 Future<bool> _tryShowIncomingDialogWithRetry(
@@ -89,9 +114,6 @@ void _ensureIncomingControllersRegistered() {
   }
   if (!Get.isRegistered<TransferProgressService>()) {
     Get.put(TransferProgressService(), permanent: true);
-  }
-  if (!Get.isRegistered<LocalShareController>()) {
-    Get.put(LocalShareController(), permanent: true);
   }
   if (!Get.isRegistered<FriendShareController>()) {
     Get.put(FriendShareController(), permanent: true);

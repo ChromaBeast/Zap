@@ -76,7 +76,7 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
                   child: Text(
-                    'Nearby Offline',
+                    'Local Nearby',
                     style: Get.textTheme.labelLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),

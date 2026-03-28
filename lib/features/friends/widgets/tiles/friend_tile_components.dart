@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:unishare_app/app/theme/app_theme.dart';
 
-part 'friend_tile_components_actions.dart';
-
 class FriendInitialAvatar extends StatelessWidget {
   final String label;
   final bool isOnline;

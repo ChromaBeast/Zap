@@ -122,6 +122,7 @@ extension OfflineNearbyRecovery on OfflineNearbyService {
         expiresAt: DateTime.now().add(const Duration(minutes: 15)),
         address: job.stringMeta('peerAddress') ?? '',
         port: job.intMeta('peerPort') ?? OfflineNearbyService._discoveryPort,
+        visibility: 'nearby',
       ),
       files.map((file) => file.toShareableFile()).toList(growable: false),
       transferIds: files.map((file) => file.transferId).toList(growable: false),

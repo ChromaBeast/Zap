@@ -4,9 +4,10 @@ import 'package:get/get.dart';
 import 'package:unishare_app/app/bindings/authenticated_session_binding.dart';
 import 'package:unishare_app/shared/services/device/device_service.dart';
 import 'package:unishare_app/features/app_shell/bindings/app_shell_binding.dart';
+import 'package:unishare_app/features/transfers/shared/services/smart_transfer_gateways.dart';
 import 'package:unishare_app/features/transfers/shared/services/notification/notification_service.dart';
 
-class AuthService extends GetxService {
+class AuthService extends GetxService implements SmartTransferAuthGateway {
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
 
@@ -36,6 +37,8 @@ class AuthService extends GetxService {
 
   Stream<User?> get userChanges => _auth.authStateChanges();
   User? get currentUser => _auth.currentUser;
+  @override
+  String? get currentUserId => currentUser?.uid;
 
   Future<User?> signInAnonymously() async {
     try {

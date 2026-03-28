@@ -45,18 +45,9 @@ extension DeviceServiceRegistration on DeviceService {
       deviceName = 'Linux Device';
       os = 'linux';
     }
-
-    String? ipAddress;
-    String? localNetworkPrefix;
-    try {
-      if (!kIsWeb) {
-        final info = NetworkInfo();
-        ipAddress = await info.getWifiIP();
-        localNetworkPrefix = _deriveLocalNetworkPrefix(ipAddress);
-      }
-    } catch (e) {
-      Get.log('Error getting IP: $e');
-    }
+    final networkContext = await _captureNetworkContext();
+    final ipAddress = networkContext.ipAddress;
+    final localNetworkPrefix = networkContext.localNetworkPrefix;
 
     // Sanitize deviceId for Firebase path (no slashes, dots, etc)
     deviceId = deviceId.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
@@ -102,6 +93,8 @@ extension DeviceServiceRegistration on DeviceService {
     } catch (e) {
       Get.log('Error initializing WebRTCManager: $e');
     }
+
+    unawaited(refreshNetworkContext(syncToDatabase: true));
 
     // When I disconnect, set isOnline to false
     deviceRef.onDisconnect().update({

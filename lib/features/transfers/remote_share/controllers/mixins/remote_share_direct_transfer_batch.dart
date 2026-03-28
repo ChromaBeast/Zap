@@ -47,16 +47,18 @@ Future<void> _sendDirectFilesToTargetBatch(
       });
     }
   }));
-
+  final target = DirectTransferTarget(
+    recipientUid: targetUid,
+    recipientDeviceId: targetDeviceId,
+    displayName: displayName,
+    preference: preference,
+    sameLocalNetworkHint: sameLocalNetworkHint,
+  );
+  DirectTransferConnection? connection;
+  var keepWarm = false;
   try {
-    final connection = await controller._directTransferService.connectToTarget(
-      target: DirectTransferTarget(
-        recipientUid: targetUid,
-        recipientDeviceId: targetDeviceId,
-        displayName: displayName,
-        preference: preference,
-        sameLocalNetworkHint: sameLocalNetworkHint,
-      ),
+    connection = await controller._directTransferService.connectToTarget(
+      target: target,
       onStatus: (status, {detail}) {
         for (final transferId in remainingIds) {
           controller._updateTransfer(transferId,
@@ -70,7 +72,6 @@ Future<void> _sendDirectFilesToTargetBatch(
         }
       },
     );
-
     for (var i = 0; i < entries.length; i += 1) {
       final entry = entries[i];
       final skipChecksum = _shouldSkipDirectTransferChecksum(
@@ -138,6 +139,11 @@ Future<void> _sendDirectFilesToTargetBatch(
         return;
       }
     }
+    keepWarm = true;
+    await controller._directTransferService.retainConnection(
+      target: target,
+      connection: connection,
+    );
   } on TimeoutException {
     _failDirectTransferEntries(
       controller,
@@ -183,5 +189,12 @@ Future<void> _sendDirectFilesToTargetBatch(
       telemetryEnd: 'failed',
     );
     AppToast.error('Transfer failed', detail: e.toString());
+  } finally {
+    if (connection != null && !keepWarm) {
+      await controller._directTransferService.closeConnection(
+        connection: connection,
+        reason: 'direct_batch_finished',
+      );
+    }
   }
 }

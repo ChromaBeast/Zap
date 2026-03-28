@@ -6,6 +6,7 @@ Future<void> _handleRemoteShareAcceptDialog(
   required String senderId,
   required int size,
   required String transferId,
+  String? remoteUserId,
   String? relativePath,
   String? sha256,
 }) async {
@@ -16,6 +17,43 @@ Future<void> _handleRemoteShareAcceptDialog(
     directoryPath: initialDirectory,
     bytesNeeded: size,
   );
+  final myUid = controller._authService.currentUser?.uid;
+  if (remoteUserId != null &&
+      myUid != null &&
+      remoteUserId == myUid &&
+      receivePrefs.autoAcceptSameAccount &&
+      initialHealth.writable &&
+      initialHealth.enoughSpace) {
+    receivePrefs.setPendingPlan(
+      PendingReceivePlan(
+        destinationDirectory: initialDirectory,
+        duplicatePolicy: receivePrefs.duplicatePolicy,
+        files: [
+          ReceiveFilePlan(
+            fileName: fileName,
+            size: size,
+            transferId: transferId,
+            relativePath: relativePath,
+            sha256: sha256,
+          ),
+        ],
+      ),
+    );
+    controller._webRTCManager.acceptIncomingTransfer();
+    AppToast.loading('Downloading $fileName...');
+    final effectiveId = transferId.isNotEmpty
+        ? transferId
+        : DateTime.now().millisecondsSinceEpoch.toString();
+    controller._currentTransferId = effectiveId;
+    controller._addTransfer(ActiveTransfer(
+      id: effectiveId,
+      fileName: fileName,
+      status: 'Downloading...',
+      progress: 0.0,
+      isDownload: true,
+    ));
+    return;
+  }
   final decision = await TransferAcceptDialog.show(
     titleText: 'Incoming File Request',
     senderLabel: 'Device: $senderId',

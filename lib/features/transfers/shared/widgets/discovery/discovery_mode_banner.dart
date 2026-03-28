@@ -11,7 +11,45 @@ class DiscoveryModeBanner extends StatelessWidget {
     final discovery = Get.find<OfflineNearbyService>();
 
     return Obx(() {
-      if (!discovery.isDiscoverable.value) return const SizedBox.shrink();
+      if (!discovery.isDiscoverable.value &&
+          discovery.availabilityIssue.value == null) {
+        return const SizedBox.shrink();
+      }
+      if (!discovery.isDiscoverable.value) {
+        return Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardColor.withValues(alpha: 0.94),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: Theme.of(context).dividerColor.withValues(alpha: 0.72),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.info_outline_rounded,
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withValues(alpha: 0.72),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    discovery.availabilityIssue.value!,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          height: 1.35,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
       return _DiscoveryBannerContent(discovery: discovery);
     });
   }
