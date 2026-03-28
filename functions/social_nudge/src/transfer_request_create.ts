@@ -1,5 +1,5 @@
-import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
+import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import { assertMutualFriends } from "./friend_access";
 
 interface TransferRequestCreate {
@@ -21,16 +21,17 @@ const RATE_WINDOW_MS = 60 * 1000;
 const MAX_FILES_PER_REQUEST = 50;
 const MAX_TOTAL_BYTES = 2 * 1024 * 1024 * 1024;
 
-export const CreateTransferRequest = functions.https.onCall(
-  async (data: TransferRequestCreate, context) => {
-    if (!context.auth) {
-      throw new functions.https.HttpsError(
+export const CreateTransferRequest = onCall(
+  async (request: CallableRequest<TransferRequestCreate>) => {
+    if (!request.auth) {
+      throw new HttpsError(
         "unauthenticated",
         "User must be authenticated"
       );
     }
 
-    const senderId = context.auth.uid;
+    const data = request.data;
+    const senderId = request.auth.uid;
     const { recipientUid, fileName, fileSize, senderTransferId, files } = data;
     const fileList = Array.isArray(files) ? files : [];
     const hasFiles = fileList.length > 0;
@@ -42,7 +43,7 @@ export const CreateTransferRequest = functions.https.onCall(
     const db = admin.database();
     await enforceRateLimit(db, senderId, recipientUid);
 
-    const senderName = context.auth.token.name || "Unknown User";
+    const senderName = request.auth.token.name || "Unknown User";
     const requestRef = db.ref(`users/${recipientUid}/transfer_requests`).push();
     await requestRef.set({
       senderId,
@@ -59,7 +60,7 @@ export const CreateTransferRequest = functions.https.onCall(
 
     const requestId = requestRef.key;
     if (!requestId) {
-      throw new functions.https.HttpsError("internal", "Failed to create request");
+      throw new HttpsError("internal", "Failed to create request");
     }
 
     await db.ref(`transfer_request_audit/${recipientUid}/${requestId}`).push().set({
@@ -86,7 +87,7 @@ function validateRequestPayload(
   hasFiles: boolean
 ): void {
   if (!recipientUid || (!hasFiles && (!fileName || !fileSize))) {
-    throw new functions.https.HttpsError(
+    throw new HttpsError(
       "invalid-argument",
       "Missing required fields: recipientUid, fileName, fileSize"
     );
@@ -107,13 +108,13 @@ function summarizeFiles(
 ): { name: string; size: number; total: number } {
   if (!hasFiles) {
     if (!fileSize || fileSize <= 0 || fileSize > MAX_TOTAL_BYTES) {
-      throw new functions.https.HttpsError("invalid-argument", "Invalid fileSize");
+      throw new HttpsError("invalid-argument", "Invalid fileSize");
     }
     return { name: fileName ?? "file", size: fileSize, total: fileSize };
   }
 
   if (fileList.length > MAX_FILES_PER_REQUEST) {
-    throw new functions.https.HttpsError(
+    throw new HttpsError(
       "invalid-argument",
       `Too many files. Max ${MAX_FILES_PER_REQUEST} per request.`
     );
@@ -121,19 +122,19 @@ function summarizeFiles(
 
   const total = fileList.reduce((sum, file) => {
     if (!file.fileName || !file.fileSize || file.fileSize > MAX_TOTAL_BYTES) {
-      throw new functions.https.HttpsError("invalid-argument", "Invalid files payload");
+      throw new HttpsError("invalid-argument", "Invalid files payload");
     }
     if (file.relativePath !== undefined && typeof file.relativePath !== "string") {
-      throw new functions.https.HttpsError("invalid-argument", "Invalid relativePath");
+      throw new HttpsError("invalid-argument", "Invalid relativePath");
     }
     if (file.sha256 !== undefined && typeof file.sha256 !== "string") {
-      throw new functions.https.HttpsError("invalid-argument", "Invalid sha256");
+      throw new HttpsError("invalid-argument", "Invalid sha256");
     }
     return sum + file.fileSize;
   }, 0);
 
   if (total <= 0 || total > MAX_TOTAL_BYTES) {
-    throw new functions.https.HttpsError(
+    throw new HttpsError(
       "invalid-argument",
       "Invalid total file size"
     );
@@ -185,7 +186,7 @@ async function enforceRateLimit(
   });
 
   if (blocked || !result.committed) {
-    throw new functions.https.HttpsError(
+    throw new HttpsError(
       "resource-exhausted",
       "Too many requests. Please wait and try again."
     );

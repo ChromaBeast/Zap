@@ -33,9 +33,11 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     bool keepWarm = false,
   }) async {
     if (keepWarm) {
-      _logTransferState('connection_kept_warm', transferId: transferSessionId, data: {
-        'reason': reason,
-      });
+      _logTransferState('connection_kept_warm',
+          transferId: transferSessionId,
+          data: {
+            'reason': reason,
+          });
       return;
     }
     _resetConnectionArtifacts(
@@ -55,7 +57,14 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     final sessionId = targetTransferSessionId ?? _activeTransferSessionId;
     final targetSession =
         sessionId == null ? _session : _sessionStore.sessionFor(sessionId);
-    if (sessionId != null && targetSession == null) return;
+    if (sessionId != null && targetSession == null) {
+      Get.log(
+          'WebRTC: cleanup requested for missing transfer session $sessionId');
+      _logTransferState('connection_artifacts_reset_missing_session', data: {
+        'reason': reason,
+        'targetTransferSessionId': targetTransferSessionId,
+      });
+    }
 
     final wasActiveSession = identical(targetSession, _session) ||
         sessionId == _activeTransferSessionId;
@@ -118,7 +127,17 @@ extension WebRTCConnectionCleanup on WebRTCManager {
 
     if (!preserveTransferSlot) {
       if (targetTransferSessionId != null) {
+        final hadAdmission = _admissionRegistry.admissions.any(
+            (admission) => admission.transferId == targetTransferSessionId);
         _admissionRegistry.removeByTransferId(targetTransferSessionId);
+        if (!hadAdmission) {
+          Get.log(
+              'WebRTC: cleanup could not find transfer slot for $targetTransferSessionId');
+          _logTransferState('connection_cleanup_missing_transfer_slot', data: {
+            'targetTransferSessionId': targetTransferSessionId,
+            'reason': reason,
+          });
+        }
       } else {
         _admissionRegistry.clear();
       }

@@ -1,30 +1,31 @@
-import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
+import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 
 interface RemoveFriendRequest {
   friendUid?: string;
 }
 
-export const RemoveFriend = functions.https.onCall(
-  async (data: RemoveFriendRequest, context) => {
-    if (!context.auth) {
-      throw new functions.https.HttpsError(
+export const RemoveFriend = onCall(
+  async (request: CallableRequest<RemoveFriendRequest>) => {
+    if (!request.auth) {
+      throw new HttpsError(
         "unauthenticated",
         "User must be authenticated"
       );
     }
 
-    const requesterUid = context.auth.uid;
+    const data = request.data;
+    const requesterUid = request.auth.uid;
     const friendUid = data.friendUid?.trim();
     if (!friendUid) {
-      throw new functions.https.HttpsError(
+      throw new HttpsError(
         "invalid-argument",
         "Missing required field: friendUid"
       );
     }
 
     if (friendUid === requesterUid) {
-      throw new functions.https.HttpsError(
+      throw new HttpsError(
         "invalid-argument",
         "Cannot remove yourself as a friend"
       );

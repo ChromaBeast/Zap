@@ -6,6 +6,7 @@ import { RespondTransferRequest } from "./transfer_request_respond";
 import { RemoveFriend } from "./friend_remove_callable";
 import { FindPeopleByEmail } from "./people_lookup_callable";
 import { BlockUser } from "./block_user_callable";
+import { SignalAbuseGuard } from "./signaling_abuse_guard";
 
 admin.initializeApp();
 
@@ -17,4 +18,5 @@ export {
   RemoveFriend,
   FindPeopleByEmail,
   BlockUser,
+  SignalAbuseGuard,
 };

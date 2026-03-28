@@ -25,14 +25,10 @@ extension WebRTCTransferSender on WebRTCManager {
       throw Exception('Data channel not open. Wait for connection.');
     }
 
-    final compressible = CompressionUtils.shouldCompress(name) && size > 1024;
-    // Compression stays off until the protocol tracks transmitted byte counts
-    // end-to-end; the current metadata/progress flow assumes original size.
     const shouldCompress = false;
     _logTransferState('send_started', transferId: transferId, data: {
       'fileName': name,
       'fileSize': size,
-      'compressible': compressible,
       'compressed': shouldCompress,
     });
 
@@ -91,6 +87,18 @@ extension WebRTCTransferSender on WebRTCManager {
 
     final stream = createStream(offset);
 
+    bool shouldLogProgress() {
+      if (sent == size) return true;
+      if (sent - lastLoggedSent >= 10 * 1024 * 1024) return true;
+      if (size <= 0) return false;
+
+      final currentProgress = sent / size;
+      final previousProgress = lastLoggedSent / size;
+      return (currentProgress >= 0.25 && previousProgress < 0.25) ||
+          (currentProgress >= 0.50 && previousProgress < 0.50) ||
+          (currentProgress >= 0.75 && previousProgress < 0.75);
+    }
+
     await for (final chunk in stream) {
       final processedChunk = Uint8List.fromList(chunk);
 
@@ -123,11 +131,7 @@ extension WebRTCTransferSender on WebRTCManager {
               });
         }
 
-        if (sent == size ||
-            sent - lastLoggedSent >= 512 * 1024 ||
-            (size > 0 && sent / size >= 0.25 && lastLoggedSent / size < 0.25) ||
-            (size > 0 && sent / size >= 0.50 && lastLoggedSent / size < 0.50) ||
-            (size > 0 && sent / size >= 0.75 && lastLoggedSent / size < 0.75)) {
+        if (shouldLogProgress()) {
           _logTransferState('send_progress', transferId: transferId, data: {
             'sentBytes': sent,
             'fileSize': size,

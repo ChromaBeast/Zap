@@ -1,6 +1,25 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCSignalingHandler on WebRTCManager {
+  bool _isValidRemoteSessionDescription(
+    RTCSessionDescription description, {
+    required String context,
+  }) {
+    final sdp = description.sdp?.trim() ?? '';
+    final sdpType = description.type?.trim() ?? '';
+    if (sdp.isEmpty || sdpType.isEmpty) {
+      Get.log('WebRTC: Rejecting $context with empty or missing SDP');
+      _logTransferState('remote_description_rejected_invalid_sdp', data: {
+        'context': context,
+        'sdpType': sdpType,
+        'hasSdp': sdp.isNotEmpty,
+      });
+      return false;
+    }
+
+    return true;
+  }
+
   Future<void> _handleOffer(
     RTCSessionDescription offer, {
     String? transferSessionId,
@@ -21,6 +40,7 @@ extension WebRTCSignalingHandler on WebRTCManager {
       preserveTransferSlot: true,
       preserveSignalingContext: true,
     );
+    await _refreshTurnConfiguration();
     final config = _buildRtcConfiguration(
       connectionProfile: _session.connectionProfile,
     );
@@ -39,6 +59,16 @@ extension WebRTCSignalingHandler on WebRTCManager {
         'sdpType': offer.type,
       });
       unawaited(peerConnection.close());
+      return;
+    }
+
+    if (!_isValidRemoteSessionDescription(offer, context: 'offer')) {
+      _resetConnectionArtifacts(
+        reason: 'offer_rejected_invalid_sdp',
+        preserveTransferSlot: true,
+        preserveSignalingContext: true,
+        targetTransferSessionId: sessionId,
+      );
       return;
     }
 
@@ -104,6 +134,10 @@ extension WebRTCSignalingHandler on WebRTCManager {
       _logTransferState('answer_ignored_duplicate', data: {
         'existingType': existing.type,
       });
+      return;
+    }
+
+    if (!_isValidRemoteSessionDescription(answer, context: 'answer')) {
       return;
     }
 

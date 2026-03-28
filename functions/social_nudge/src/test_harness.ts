@@ -354,21 +354,43 @@ jest.mock("firebase-admin", () => ({
   firestore: firestoreFunction,
 }));
 
-jest.mock("firebase-functions/v1", () => ({
-  https: {
-    onCall: (handler: any) => ({ handler }),
-    HttpsError: class HttpsError extends Error {
-      constructor(public code: string, message: string) {
-        super(message);
-        this.name = "HttpsError";
-      }
-    },
-  },
-  logger: {
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn(),
-  },
+const mockLogger = {
+  info: jest.fn(),
+  warn: jest.fn(),
+  error: jest.fn(),
+};
+
+class MockHttpsError extends Error {
+  constructor(public code: string, message: string) {
+    super(message);
+    this.name = "HttpsError";
+  }
+}
+
+jest.mock("firebase-functions/v2/https", () => ({
+  onCall: (handler: any) => ({
+    handler: (data: any, context: any = {}) =>
+      handler({
+        data,
+        rawRequest: {},
+        ...context,
+      }),
+  }),
+  HttpsError: MockHttpsError,
+}));
+
+jest.mock("firebase-functions/v2/database", () => ({
+  onValueCreated: (_path: string, handler: any) => ({
+    handler: (snapshot: any, context: any = {}) =>
+      handler({
+        data: snapshot,
+        params: context.params ?? {},
+      }),
+  }),
+}));
+
+jest.mock("firebase-functions/v2", () => ({
+  logger: mockLogger,
 }));
 
 function resetHarness(): void {

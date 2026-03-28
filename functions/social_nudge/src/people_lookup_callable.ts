@@ -1,5 +1,5 @@
-import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
+import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 
 import { isBlockedEitherWay } from "./friend_access";
 
@@ -7,19 +7,20 @@ interface FindPeopleRequest {
   email?: string;
 }
 
-export const FindPeopleByEmail = functions.https.onCall(
-  async (data: FindPeopleRequest, context) => {
-    if (!context.auth) {
-      throw new functions.https.HttpsError(
+export const FindPeopleByEmail = onCall(
+  async (request: CallableRequest<FindPeopleRequest>) => {
+    if (!request.auth) {
+      throw new HttpsError(
         "unauthenticated",
         "User must be authenticated"
       );
     }
 
-    const requesterUid = context.auth.uid;
+    const data = request.data;
+    const requesterUid = request.auth.uid;
     const email = data.email?.trim().toLowerCase();
     if (!email || !email.includes("@")) {
-      throw new functions.https.HttpsError(
+      throw new HttpsError(
         "invalid-argument",
         "A valid email is required"
       );

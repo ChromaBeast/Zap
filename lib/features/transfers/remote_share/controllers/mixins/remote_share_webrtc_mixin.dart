@@ -1,12 +1,23 @@
 part of '../remote_share_controller.dart';
 
+final Expando<Set<String>> _completedRemoteShareTransfers =
+    Expando<Set<String>>();
+
+Set<String> _completedTransferIdsFor(_RemoteShareStateMixin controller) {
+  return _completedRemoteShareTransfers[controller] ??= <String>{};
+}
+
 mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
   void _initWebRTC() {
+    final completedTransferIds = _completedTransferIdsFor(this);
     _progressListener = (transferId, progress) {
       final id = _activeRemoteTransfers.any((t) => t.id == transferId)
           ? transferId
           : _currentTransferId;
       if (id == null) return;
+      if (progress < 1.0) {
+        completedTransferIds.remove(id);
+      }
       final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
       if (idx == -1) return;
       final transfer = _activeRemoteTransfers[idx];
@@ -25,6 +36,9 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
         );
       }
       if (progress >= 1.0) {
+        if (!completedTransferIds.add(id)) {
+          return;
+        }
         if (Get.isRegistered<NotificationService>()) {
           Get.find<NotificationService>().completeTransferNotification(
             transferId: id,

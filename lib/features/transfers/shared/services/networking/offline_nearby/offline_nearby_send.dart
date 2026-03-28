@@ -9,6 +9,26 @@ extension OfflineNearbySend on OfflineNearbyService {
     bool silentFailure = false,
   }) async {
     if (files.isEmpty) return false;
+    final requiresNearbyWindow = peer.isNearbyVisible;
+    const expiredMessage =
+        'Nearby session expired, re-open the app to reconnect.';
+    if (requiresNearbyWindow && (_isNearbySessionExpired || peer.isExpired)) {
+      availabilityIssue.value = expiredMessage;
+      if (!silentFailure) {
+        AppToast.error('Nearby session expired', detail: expiredMessage);
+      }
+      return false;
+    }
+    if (requiresNearbyWindow && !isDiscoverable.value) {
+      availabilityIssue.value = 'Open Nearby sharing and try again.';
+      if (!silentFailure) {
+        AppToast.info(
+          'Nearby unavailable',
+          detail: 'Open Nearby sharing and try again.',
+        );
+      }
+      return false;
+    }
     final requestId = 'nearby_req_${DateTime.now().microsecondsSinceEpoch}';
     final descriptors = _buildOutgoingFiles(files, transferIds);
     final session = await _createSecureSession(requestId, peer.publicKey);

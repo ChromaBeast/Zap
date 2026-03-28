@@ -1,5 +1,5 @@
-import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
+import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 
 interface BlockUserRequest {
   targetUid?: string;
@@ -7,25 +7,26 @@ interface BlockUserRequest {
   displayName?: string;
 }
 
-export const BlockUser = functions.https.onCall(
-  async (data: BlockUserRequest, context) => {
-    if (!context.auth) {
-      throw new functions.https.HttpsError(
+export const BlockUser = onCall(
+  async (request: CallableRequest<BlockUserRequest>) => {
+    if (!request.auth) {
+      throw new HttpsError(
         "unauthenticated",
         "User must be authenticated"
       );
     }
 
-    const requesterUid = context.auth.uid;
+    const data = request.data;
+    const requesterUid = request.auth.uid;
     const targetUid = data.targetUid?.trim();
     if (!targetUid) {
-      throw new functions.https.HttpsError(
+      throw new HttpsError(
         "invalid-argument",
         "Missing required field: targetUid"
       );
     }
     if (targetUid === requesterUid) {
-      throw new functions.https.HttpsError(
+      throw new HttpsError(
         "invalid-argument",
         "Cannot block yourself"
       );

@@ -70,7 +70,8 @@ part 'offline_nearby_server.dart';
 part 'offline_nearby_transfers.dart';
 part 'offline_nearby_recovery.dart';
 
-class LocalNearbyService extends GetxService implements SmartTransferLocalGateway {
+class LocalNearbyService extends GetxService
+    implements SmartTransferLocalGateway {
   static const _windowMinutes = 15;
   static const _windowDuration = Duration(minutes: _windowMinutes);
   static const _broadcastInterval = Duration(seconds: 2);
@@ -103,6 +104,7 @@ class LocalNearbyService extends GetxService implements SmartTransferLocalGatewa
   final Map<String, Timer> _transferCleanupTimers = {};
   SimpleKeyPair? _identityKeyPair;
   SimplePublicKey? _identityPublicKey;
+  DateTime? _discoveryStartTime;
 
   Timer? _countdownTimer;
   Timer? _expiryTimer;
@@ -110,11 +112,14 @@ class LocalNearbyService extends GetxService implements SmartTransferLocalGatewa
   Timer? _peerPruneTimer;
   RawDatagramSocket? _socket;
   HttpServer? _server;
+  bool _socketInitialized = false;
+  bool _serverInitialized = false;
   bool _shouldWatchNearby = false;
   bool _shouldAdvertiseOwnDevices = false;
 
   @override
-  void startWatchingNearby() => OfflineNearbyDiscovery(this).startWatchingNearby();
+  void startWatchingNearby() =>
+      OfflineNearbyDiscovery(this).startWatchingNearby();
 
   @override
   Future<void> startOwnDevicePresence() =>
@@ -134,7 +139,8 @@ class LocalNearbyService extends GetxService implements SmartTransferLocalGatewa
   Future<LocalNearbyPeer?> waitForUserPeer(
     String uid, {
     Duration timeout = const Duration(milliseconds: 1500),
-  }) => OfflineNearbyMatching(this).waitForUserPeer(uid, timeout: timeout);
+  }) =>
+      OfflineNearbyMatching(this).waitForUserPeer(uid, timeout: timeout);
 
   @override
   Future<bool> sendFilesToPeer(
@@ -180,6 +186,12 @@ class LocalNearbyService extends GetxService implements SmartTransferLocalGatewa
     return '${m.toString().padLeft(2, '0')}:${sec.toString().padLeft(2, '0')}';
   }
 
+  bool get _isNearbySessionExpired {
+    final start = _discoveryStartTime;
+    if (start == null) return false;
+    return DateTime.now().isAfter(start.add(_windowDuration));
+  }
+
   @override
   void onClose() {
     _authSub?.cancel();
@@ -191,8 +203,17 @@ class LocalNearbyService extends GetxService implements SmartTransferLocalGatewa
       timer.cancel();
     }
     _transferCleanupTimers.clear();
-    _socket?.close();
-    _server?.close(force: true);
+    if (_socketInitialized) {
+      _socketInitialized = false;
+      _socket?.close();
+    }
+    if (_serverInitialized) {
+      _serverInitialized = false;
+      unawaited(_server?.close(force: true));
+    }
+    _socket = null;
+    _server = null;
+    _discoveryStartTime = null;
     super.onClose();
   }
 }

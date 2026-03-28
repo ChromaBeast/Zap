@@ -28,6 +28,19 @@ mixin _WebRTCManagerRtcConfiguration {
     'UNISHARE_TURN_CREDENTIAL',
     defaultValue: 'sheersh123',
   );
+  static const String _turnConfigCollection = 'app_config';
+  static const String _turnConfigDocument = 'webrtc_turn';
+  static const Duration _turnConfigCacheTtl = Duration(minutes: 5);
+
+  Future<void>? _turnConfigRefresh;
+  DateTime? _lastTurnConfigFetchAt;
+  List<String> _remotePrimaryTurnUrls = const [];
+  List<String> _remoteAsiaTurnUrls = const [];
+  List<String> _remoteEuropeTurnUrls = const [];
+  List<String> _remoteAmericasTurnUrls = const [];
+  String? _remoteTurnRegion;
+  String? _remoteTurnUsername;
+  String? _remoteTurnCredential;
 
   List<String> _parseIceUrlList(String raw) {
     return raw
@@ -37,7 +50,87 @@ mixin _WebRTCManagerRtcConfiguration {
         .toList(growable: false);
   }
 
+  String? _readOptionalString(dynamic value) {
+    if (value is! String) return null;
+    final normalized = value.trim();
+    return normalized.isEmpty ? null : normalized;
+  }
+
+  List<String> _readIceUrlConfig(dynamic value) {
+    if (value is String) {
+      return _parseIceUrlList(value);
+    }
+    if (value is Iterable) {
+      return value
+          .whereType<String>()
+          .map((item) => item.trim())
+          .where((item) => item.isNotEmpty)
+          .toList(growable: false);
+    }
+    return const [];
+  }
+
+  void _clearRemoteTurnConfiguration() {
+    _remotePrimaryTurnUrls = const [];
+    _remoteAsiaTurnUrls = const [];
+    _remoteEuropeTurnUrls = const [];
+    _remoteAmericasTurnUrls = const [];
+    _remoteTurnRegion = null;
+    _remoteTurnUsername = null;
+    _remoteTurnCredential = null;
+  }
+
+  Future<void> _refreshTurnConfiguration({bool force = false}) async {
+    final now = DateTime.now();
+    if (!force) {
+      final existingRefresh = _turnConfigRefresh;
+      if (existingRefresh != null) {
+        return existingRefresh;
+      }
+      final lastFetchAt = _lastTurnConfigFetchAt;
+      if (lastFetchAt != null &&
+          now.difference(lastFetchAt) < _turnConfigCacheTtl) {
+        return;
+      }
+    }
+
+    final refresh = () async {
+      try {
+        final snapshot = await FirebaseFirestore.instance
+            .collection(_turnConfigCollection)
+            .doc(_turnConfigDocument)
+            .get()
+            .timeout(const Duration(seconds: 2));
+        final data = snapshot.data();
+        if (data == null) {
+          _clearRemoteTurnConfiguration();
+          return;
+        }
+
+        _remotePrimaryTurnUrls =
+            _readIceUrlConfig(data['primaryUrls'] ?? data['urls']);
+        _remoteAsiaTurnUrls = _readIceUrlConfig(data['asiaUrls']);
+        _remoteEuropeTurnUrls = _readIceUrlConfig(data['europeUrls']);
+        _remoteAmericasTurnUrls = _readIceUrlConfig(data['americasUrls']);
+        _remoteTurnRegion = _readOptionalString(data['region']);
+        _remoteTurnUsername = _readOptionalString(data['username']);
+        _remoteTurnCredential = _readOptionalString(data['credential']);
+      } catch (e) {
+        Get.log('WebRTC: Failed to refresh TURN configuration: $e');
+      } finally {
+        _lastTurnConfigFetchAt = DateTime.now();
+        _turnConfigRefresh = null;
+      }
+    }();
+
+    _turnConfigRefresh = refresh;
+    return refresh;
+  }
+
   String _resolveTurnRegion() {
+    final remoteRegion = _remoteTurnRegion?.trim().toLowerCase() ?? '';
+    if (remoteRegion.isNotEmpty) return remoteRegion;
+
     final configured = _envTurnRegion.trim().toLowerCase();
     if (configured.isNotEmpty) return configured;
 
@@ -48,20 +141,41 @@ mixin _WebRTCManagerRtcConfiguration {
   }
 
   List<String> _resolveRegionalTurnUrls() {
-    final primaryUrls = _parseIceUrlList(_envTurnUrlsPrimary);
-    final fallbackUrls = primaryUrls.isEmpty ? _defaultTurnUrls : primaryUrls;
+    final envPrimaryUrls = _parseIceUrlList(_envTurnUrlsPrimary);
+    final fallbackUrls = _remotePrimaryTurnUrls.isNotEmpty
+        ? _remotePrimaryTurnUrls
+        : envPrimaryUrls.isEmpty
+            ? _defaultTurnUrls
+            : envPrimaryUrls;
 
     switch (_resolveTurnRegion()) {
       case 'asia':
-        return _regionalTurnUrls(_envTurnUrlsAsia, fallbackUrls);
+        return _regionalTurnUrls(
+          remoteUrls: _remoteAsiaTurnUrls,
+          envRawUrls: _envTurnUrlsAsia,
+          fallbackUrls: fallbackUrls,
+        );
       case 'europe':
-        return _regionalTurnUrls(_envTurnUrlsEurope, fallbackUrls);
+        return _regionalTurnUrls(
+          remoteUrls: _remoteEuropeTurnUrls,
+          envRawUrls: _envTurnUrlsEurope,
+          fallbackUrls: fallbackUrls,
+        );
       case 'americas':
-        return _regionalTurnUrls(_envTurnUrlsAmericas, fallbackUrls);
+        return _regionalTurnUrls(
+          remoteUrls: _remoteAmericasTurnUrls,
+          envRawUrls: _envTurnUrlsAmericas,
+          fallbackUrls: fallbackUrls,
+        );
       default:
         return fallbackUrls;
     }
   }
+
+  String get _resolvedTurnUsername => _remoteTurnUsername ?? _turnUsername;
+
+  String get _resolvedTurnCredential =>
+      _remoteTurnCredential ?? _turnCredential;
 
   List<String> _prioritizeTurnUrls(
     List<String> urls, {
@@ -118,8 +232,8 @@ mixin _WebRTCManagerRtcConfiguration {
     if (turnUrls.isNotEmpty) {
       iceServers.add({
         'urls': turnUrls,
-        'username': _turnUsername,
-        'credential': _turnCredential,
+        'username': _resolvedTurnUsername,
+        'credential': _resolvedTurnCredential,
       });
     }
 
@@ -130,8 +244,13 @@ mixin _WebRTCManagerRtcConfiguration {
     };
   }
 
-  List<String> _regionalTurnUrls(String raw, List<String> fallbackUrls) {
-    final regionUrls = _parseIceUrlList(raw);
+  List<String> _regionalTurnUrls({
+    required List<String> remoteUrls,
+    required String envRawUrls,
+    required List<String> fallbackUrls,
+  }) {
+    if (remoteUrls.isNotEmpty) return remoteUrls;
+    final regionUrls = _parseIceUrlList(envRawUrls);
     return regionUrls.isEmpty ? fallbackUrls : regionUrls;
   }
 }

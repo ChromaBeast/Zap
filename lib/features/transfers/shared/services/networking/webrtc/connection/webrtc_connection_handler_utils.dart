@@ -12,6 +12,7 @@ extension WebRTCConnectionHandlerUtils on WebRTCManager {
 
     final probe = () async {
       try {
+        await _refreshTurnConfiguration();
         final testPc = await createPeerConnection(_buildRtcConfiguration());
         await testPc.close();
         _peerConnectionSupportCache = true;

@@ -1,7 +1,7 @@
 import { createHash } from "crypto";
 
 import * as admin from "firebase-admin";
-import * as functions from "firebase-functions/v1";
+import { HttpsError } from "firebase-functions/v2/https";
 
 import { areMutualFriends, assertNotBlockedEitherWay } from "./friend_access";
 
@@ -41,7 +41,7 @@ export async function resolveTransferAuthorization(
   const normalizedRecipientDeviceId = recipientDeviceId?.trim();
   const normalizedSenderDeviceId = senderDeviceId?.trim();
   if (requireRecipientDevice && !normalizedRecipientDeviceId) {
-    throw new functions.https.HttpsError(
+    throw new HttpsError(
       "invalid-argument",
       "recipientDeviceId is required"
     );
@@ -72,14 +72,14 @@ export async function resolveTransferAuthorization(
   }
 
   if (!normalizedRecipientDeviceId) {
-    throw new functions.https.HttpsError(
+    throw new HttpsError(
       "permission-denied",
       "You can only contact non-friends through Nearby on this network"
     );
   }
 
   if (!normalizedSenderDeviceId) {
-    throw new functions.https.HttpsError(
+    throw new HttpsError(
       "invalid-argument",
       "senderDeviceId is required for nearby transfers"
     );
@@ -117,7 +117,7 @@ async function resolveSenderNetworkHintHash(
     .ref(`users/${senderId}/devices/${senderDeviceId}`)
     .get();
   if (!senderDeviceSnap.exists()) {
-    throw new functions.https.HttpsError(
+    throw new HttpsError(
       "not-found",
       "Sender device is not registered"
     );
@@ -128,7 +128,7 @@ async function resolveSenderNetworkHintHash(
     .child("localNetworkPrefix")
     .val() as string | null;
   if (!localNetworkPrefix || !localNetworkPrefix.trim()) {
-    throw new functions.https.HttpsError(
+    throw new HttpsError(
       "failed-precondition",
       "Nearby transfers require a local network connection"
     );
@@ -144,7 +144,7 @@ async function assertDeviceExists(
 ): Promise<void> {
   const deviceSnap = await db.ref(`users/${uid}/devices/${deviceId}`).get();
   if (!deviceSnap.exists()) {
-    throw new functions.https.HttpsError(
+    throw new HttpsError(
       "not-found",
       "Target device is not registered"
     );
@@ -161,7 +161,7 @@ async function assertActiveDiscoveryWindow(
     .ref(`discovery/${networkHintHash}/${recipientUid}/${recipientDeviceId}`)
     .get();
   if (!discoverySnap.exists()) {
-    throw new functions.https.HttpsError(
+    throw new HttpsError(
       "permission-denied",
       "This device is not currently open to nearby transfers"
     );
@@ -182,7 +182,7 @@ async function assertActiveDiscoveryWindow(
     !entryNetworkHintHash ||
     entryNetworkHintHash !== networkHintHash
   ) {
-    throw new functions.https.HttpsError(
+    throw new HttpsError(
       "permission-denied",
       "This device is not currently open to nearby transfers"
     );
