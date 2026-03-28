@@ -2,17 +2,30 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 class OnboardingService extends GetxService {
+  static const _globalKey = 'onboarding.completed';
+  static const _legacyPrefix = 'onboarding.completed.';
+
   OnboardingService({GetStorage? storage}) : _storage = storage ?? GetStorage();
 
   final GetStorage _storage;
 
-  String _keyForUser(String? uid) =>
-      uid == null ? 'onboarding.completed' : 'onboarding.completed.$uid';
+  bool shouldShow() {
+    if (_storage.read<bool>(_globalKey) == true) {
+      return false;
+    }
+    for (final rawKey in _storage.getKeys()) {
+      final key = rawKey?.toString();
+      if (key == null || !key.startsWith(_legacyPrefix)) {
+        continue;
+      }
+      if (_storage.read<bool>(key) == true) {
+        return false;
+      }
+    }
+    return true;
+  }
 
-  bool shouldShowForUser(String? uid) =>
-      !(_storage.read<bool>(_keyForUser(uid)) ?? false);
-
-  Future<void> markCompletedForUser(String? uid) async {
-    await _storage.write(_keyForUser(uid), true);
+  Future<void> markCompleted() async {
+    await _storage.write(_globalKey, true);
   }
 }

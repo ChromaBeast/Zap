@@ -6,10 +6,10 @@ class HistoryBinding extends Bindings {
   @override
   void dependencies() {
     if (!Get.isRegistered<HistoryService>()) {
-      Get.put<HistoryService>(HistoryService(), permanent: true);
+      Get.lazyPut<HistoryService>(() => HistoryService());
     }
     if (!Get.isRegistered<HistoryController>()) {
-      Get.put<HistoryController>(HistoryController(), permanent: true);
+      Get.lazyPut<HistoryController>(() => HistoryController());
     }
   }
 }

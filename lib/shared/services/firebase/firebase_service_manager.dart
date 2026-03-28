@@ -8,6 +8,11 @@ import 'package:unishare_app/firebase_options.dart';
 import '../../utils/capability_detector.dart';
 import '../../utils/platform_detector.dart';
 
+const bool _enableDebugAppCheck = bool.fromEnvironment(
+  'UNISHARE_ENABLE_DEBUG_APP_CHECK',
+  defaultValue: false,
+);
+
 /// Manages Firebase service initialization with platform-specific configuration.
 ///
 /// This service handles:
@@ -72,6 +77,14 @@ class FirebaseServiceManager {
   /// App Check is only supported on Android, iOS, and macOS platforms.
   /// Uses debug provider in debug mode, production providers otherwise.
   Future<void> _initializeAppCheck() async {
+    if (kDebugMode && !_enableDebugAppCheck) {
+      Get.log(
+        'Firebase App Check skipped in debug. Set '
+        '--dart-define=UNISHARE_ENABLE_DEBUG_APP_CHECK=true to test it.',
+      );
+      return;
+    }
+
     try {
       await FirebaseAppCheck.instance.activate(
         // Default provider for Android is Play Integrity

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/shared/database/database.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
-import 'package:unishare_app/shared/utils/file_size_formatter.dart';
 import 'package:unishare_app/features/transfers/history/controllers/history_controller.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
+import 'package:unishare_app/shared/database/database.dart';
+import 'package:unishare_app/shared/utils/file_size_formatter.dart';
 
 part 'transfer_proof_sheet_components.dart';
 
@@ -58,6 +58,7 @@ class TransferProofSheet extends StatelessWidget {
     final batchMode = entries.length > 1;
     final effectiveMetadata = metadata ??
         (entries.isEmpty ? null : controller.metadataFor(entries.first));
+    final proof = effectiveMetadata?.proof;
 
     return SafeArea(
       top: false,
@@ -90,7 +91,7 @@ class TransferProofSheet extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              '${entries.length} file(s) â€¢ ${FileSizeFormatter.format(totalBytes)}',
+              '${entries.length} file(s) - ${FileSizeFormatter.format(totalBytes)}',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context)
                         .colorScheme
@@ -104,41 +105,43 @@ class TransferProofSheet extends StatelessWidget {
               runSpacing: 10,
               children: [
                 _ProofBadge(
-                  label: effectiveMetadata?.routeLabel ?? 'Unknown route',
+                  label: proof?.routeLabel ??
+                      effectiveMetadata?.routeLabel ??
+                      'Unknown route',
                 ),
                 _ProofBadge(
-                  label: effectiveMetadata?.encrypted == true
-                      ? 'Encrypted'
-                      : 'Not encrypted',
+                  label:
+                      proof?.encrypted == true ? 'Encrypted' : 'Not encrypted',
                 ),
                 _ProofBadge(
-                  label: switch (effectiveMetadata?.verificationState) {
-                    TransferVerificationState.verified => 'Verified',
-                    TransferVerificationState.failed => 'Verification failed',
-                    TransferVerificationState.skipped => 'Verification skipped',
-                    _ => 'Not verified',
-                  },
+                  label: proof?.verificationState.label ?? 'Not verified',
                 ),
               ],
             ),
             const SizedBox(height: 18),
             _ProofRow(
               label: 'Sender',
-              value: effectiveMetadata?.senderLabel ?? 'Unknown',
+              value: proof?.senderLabel ??
+                  effectiveMetadata?.senderLabel ??
+                  'Unknown',
             ),
             _ProofRow(
               label: 'Receiver',
-              value: effectiveMetadata?.receiverLabel ?? 'Unknown',
+              value: proof?.receiverLabel ??
+                  effectiveMetadata?.receiverLabel ??
+                  'Unknown',
             ),
             _ProofRow(
               label: 'Saved path',
-              value: effectiveMetadata?.savedPath ??
+              value: proof?.savedPath ??
+                  effectiveMetadata?.savedPath ??
                   entries.first.filePath ??
                   'Not available',
             ),
             _ProofRow(
               label: 'Completed',
-              value: entries.first.timestamp.toLocal().toString(),
+              value: proof?.completedAt?.toLocal().toString() ??
+                  entries.first.timestamp.toLocal().toString(),
             ),
             const SizedBox(height: 18),
             Text(
@@ -158,7 +161,7 @@ class TransferProofSheet extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     title: Text(entry.fileName),
                     subtitle: Text(
-                      '${entry.isSender ? 'Sent' : 'Received'} â€¢ ${entry.status}',
+                      '${entry.isSender ? 'Sent' : 'Received'} - ${entry.status}',
                     ),
                     trailing: Text(FileSizeFormatter.format(entry.fileSize)),
                   );

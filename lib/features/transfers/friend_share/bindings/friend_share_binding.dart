@@ -6,10 +6,10 @@ class FriendShareBinding extends Bindings {
   @override
   void dependencies() {
     if (!Get.isRegistered<FriendShareRuntimeService>()) {
-      Get.put(FriendShareRuntimeService(), permanent: true);
+      Get.lazyPut<FriendShareRuntimeService>(() => FriendShareRuntimeService());
     }
     if (!Get.isRegistered<FriendShareController>()) {
-      Get.put(FriendShareController(), permanent: true);
+      Get.lazyPut<FriendShareController>(() => FriendShareController());
     }
   }
 }

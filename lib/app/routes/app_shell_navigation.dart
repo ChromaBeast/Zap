@@ -27,7 +27,7 @@ bool isMainShellVisible() {
   }
   if (Get.isRegistered<OnboardingService>()) {
     final onboarding = Get.find<OnboardingService>();
-    if (onboarding.shouldShowForUser(currentUser.uid)) {
+    if (onboarding.shouldShow()) {
       return false;
     }
   }

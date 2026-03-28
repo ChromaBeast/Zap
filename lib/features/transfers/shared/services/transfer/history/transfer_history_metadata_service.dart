@@ -1,6 +1,9 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/workflow/transfer_workflow_models.dart';
+
+export 'package:unishare_app/features/transfers/shared/services/transfer/workflow/transfer_workflow_models.dart';
 
 part 'transfer_history_metadata_models.dart';
 
@@ -56,6 +59,7 @@ class TransferHistoryMetadataService extends GetxService {
     TransferRouteType? routeType,
     bool? encrypted,
     TransferVerificationState? verificationState,
+    TransferWorkflowStatus? workflowStatus,
     String? senderLabel,
     String? receiverLabel,
     String? savedPath,
@@ -69,6 +73,7 @@ class TransferHistoryMetadataService extends GetxService {
       routeType: routeType,
       encrypted: encrypted,
       verificationState: verificationState,
+      workflowStatus: workflowStatus,
       senderLabel: senderLabel,
       receiverLabel: receiverLabel,
       savedPath: savedPath,
@@ -86,6 +91,7 @@ class TransferHistoryMetadataService extends GetxService {
     String? savedPath,
     String? sourcePath,
     DateTime? completedAt,
+    TransferWorkflowStatus? workflowStatus,
     String? status,
   }) {
     final staged =
@@ -127,6 +133,7 @@ class TransferHistoryMetadataService extends GetxService {
       savedPath: savedPath ?? base.savedPath,
       sourcePath: sourcePath ?? base.sourcePath,
       completedAt: completedAt ?? base.completedAt,
+      workflowStatus: workflowStatus,
       status: status ?? base.status,
     );
     _entryMetadata[historyId] = metadata;

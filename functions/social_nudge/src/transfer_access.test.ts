@@ -1,301 +1,23 @@
-type JsonMap = Record<string, any>;
+import {
+  addBlockedEdge,
+  addDevice,
+  addDiscoveryWindow,
+  addFriendEdge,
+  getRtdbValue,
+  mockGetUser,
+  mockSendEachForMulticast,
+  resetHarness,
+} from "./test_harness";
 
-let dbState: JsonMap = {};
-const firestoreFriendDocs = new Set<string>();
-const firestoreBlockedDocs = new Set<string>();
-let pushCounter = 0;
-
-const mockSendEachForMulticast = jest.fn();
-const mockGetUser = jest.fn();
-
-function pathSegments(path: string): string[] {
-  return path.split("/").filter(Boolean);
-}
-
-function getAtPath(path: string): any {
-  let current: any = dbState;
-  for (const segment of pathSegments(path)) {
-    if (current == null || typeof current !== "object") {
-      return undefined;
-    }
-    current = current[segment];
-  }
-  return current;
-}
-
-function setAtPath(path: string, value: any): void {
-  const segments = pathSegments(path);
-  if (segments.length === 0) {
-    dbState = value ?? {};
-    return;
-  }
-
-  let current: any = dbState;
-  for (let i = 0; i < segments.length - 1; i += 1) {
-    const segment = segments[i];
-    if (current[segment] == null || typeof current[segment] !== "object") {
-      current[segment] = {};
-    }
-    current = current[segment];
-  }
-  current[segments[segments.length - 1]] = value;
-}
-
-function removeAtPath(path: string): void {
-  const segments = pathSegments(path);
-  if (segments.length === 0) {
-    dbState = {};
-    return;
-  }
-
-  let current: any = dbState;
-  for (let i = 0; i < segments.length - 1; i += 1) {
-    const segment = segments[i];
-    if (current[segment] == null || typeof current[segment] !== "object") {
-      return;
-    }
-    current = current[segment];
-  }
-  delete current[segments[segments.length - 1]];
-}
-
-function childValue(value: any, childPath: string): any {
-  let current = value;
-  for (const segment of pathSegments(childPath)) {
-    if (current == null || typeof current !== "object") {
-      return undefined;
-    }
-    current = current[segment];
-  }
-  return current;
-}
-
-function makeSnapshot(value: any): any {
-  return {
-    exists: () => value !== undefined && value !== null,
-    val: () => value,
-    get value() {
-      return value;
-    },
-    child: (childPath: string) => makeSnapshot(childValue(value, childPath)),
-  };
-}
-
-class MockRef {
-  constructor(readonly path: string) {}
-
-  get key(): string | null {
-    const segments = pathSegments(this.path);
-    return segments.length === 0 ? null : segments[segments.length - 1];
-  }
-
-  child(segment: string): MockRef {
-    return new MockRef(this.path ? `${this.path}/${segment}` : segment);
-  }
-
-  async get(): Promise<any> {
-    return makeSnapshot(getAtPath(this.path));
-  }
-
-  async once(_event: string): Promise<any> {
-    return this.get();
-  }
-
-  async set(value: any): Promise<void> {
-    setAtPath(this.path, value);
-  }
-
-  async update(value: JsonMap): Promise<void> {
-    const current = getAtPath(this.path);
-    setAtPath(this.path, {
-      ...(current && typeof current === "object" ? current : {}),
-      ...value,
-    });
-  }
-
-  async remove(): Promise<void> {
-    removeAtPath(this.path);
-  }
-
-  push(): MockRef {
-    pushCounter += 1;
-    return this.child(`push_${pushCounter}`);
-  }
-
-  async transaction(
-    updateFn: (
-      current:
-        | {
-            windowStart?: number;
-            count?: number;
-            lastSentAt?: number;
-          }
-        | null
-    ) => unknown
-  ): Promise<{ committed: boolean; snapshot: any }> {
-    const current = getAtPath(this.path);
-    const next = updateFn(
-      current && typeof current === "object" ? current : current ?? null
-    );
-
-    if (next === undefined) {
-      return {
-        committed: false,
-        snapshot: makeSnapshot(current),
-      };
-    }
-
-    setAtPath(this.path, next);
-    return {
-      committed: true,
-      snapshot: makeSnapshot(next),
-    };
-  }
-
-  onDisconnect(): { remove: () => Promise<void>; update: () => Promise<void> } {
-    return {
-      remove: async () => undefined,
-      update: async () => undefined,
-    };
-  }
-}
-
-function addFriendEdge(userId: string, friendUid: string): void {
-  firestoreFriendDocs.add(`${userId}:${friendUid}`);
-}
-
-function addBlockedEdge(userId: string, blockedUid: string): void {
-  firestoreBlockedDocs.add(`${userId}:${blockedUid}`);
-}
-
-function addDevice(
-  uid: string,
-  deviceId: string,
-  options: {
-    token?: string;
-    localNetworkPrefix?: string;
-  } = {}
-): void {
-  setAtPath(`users/${uid}/devices/${deviceId}`, {
-    private: {
-      ...(options.token ? { fcmToken: options.token } : {}),
-      ...(options.localNetworkPrefix
-        ? { localNetworkPrefix: options.localNetworkPrefix }
-        : {}),
-    },
-  });
-}
-
-function addDiscoveryWindow(
-  hashNetworkHint: (value: string) => string,
-  options: {
-    uid: string;
-    deviceId: string;
-    displayName: string;
-    localNetworkPrefix: string;
-    expiresAt: number;
-  }
-): string {
-  const networkHintHash = hashNetworkHint(options.localNetworkPrefix);
-  setAtPath(
-    `discovery/${networkHintHash}/${options.uid}/${options.deviceId}`,
-    {
-      uid: options.uid,
-      deviceId: options.deviceId,
-      displayName: options.displayName,
-      expiresAt: options.expiresAt,
-      networkHintHash,
-    }
-  );
-  return networkHintHash;
-}
-
-jest.mock("firebase-admin", () => ({
-  initializeApp: jest.fn(),
-  messaging: jest.fn(() => ({
-    sendEachForMulticast: mockSendEachForMulticast,
-  })),
-  auth: jest.fn(() => ({
-    getUser: mockGetUser,
-  })),
-  database: Object.assign(
-    jest.fn(() => ({
-      ref: (path: string) => new MockRef(path),
-    })),
-    {
-      ServerValue: {
-        TIMESTAMP: { ".sv": "timestamp" },
-      },
-    }
-  ),
-  firestore: jest.fn(() => ({
-    collection: (name: string) => {
-      if (name !== "users") {
-        throw new Error(`Unexpected collection ${name}`);
-      }
-
-      return {
-        doc: (uid: string) => ({
-          collection: (subcollection: string) => {
-            if (subcollection === "friends") {
-              return {
-                doc: (friendUid: string) => ({
-                  get: async () => ({
-                    exists: firestoreFriendDocs.has(`${uid}:${friendUid}`),
-                  }),
-                }),
-              };
-            }
-
-            if (subcollection === "blockedUsers") {
-              return {
-                doc: (blockedUid: string) => ({
-                  get: async () => ({
-                    exists: firestoreBlockedDocs.has(`${uid}:${blockedUid}`),
-                  }),
-                }),
-              };
-            }
-
-            throw new Error(`Unexpected subcollection ${subcollection}`);
-          },
-        }),
-      };
-    },
-  })),
-}));
-
-jest.mock("firebase-functions/v1", () => ({
-  https: {
-    onCall: (handler: any) => ({ handler }),
-    HttpsError: class HttpsError extends Error {
-      constructor(public code: string, message: string) {
-        super(message);
-        this.name = "HttpsError";
-      }
-    },
-  },
-  logger: {
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn(),
-  },
-}));
-
-const indexModule = require("./index");
 const { hashNetworkHint } = require("./transfer_access");
+const indexModule = require("./index");
 const CreateTransferSession = indexModule.CreateTransferSession.handler;
 const CreateTransferRequest = indexModule.CreateTransferRequest.handler;
 const SocialNudge = indexModule.SocialNudge.handler;
 
-describe("transfer authorization contract", () => {
+describe("transfer access contract", () => {
   beforeEach(() => {
-    dbState = {};
-    firestoreFriendDocs.clear();
-    firestoreBlockedDocs.clear();
-    pushCounter = 0;
-    jest.clearAllMocks();
-
+    resetHarness();
     mockGetUser.mockResolvedValue({
       uid: "sender-uid",
       displayName: "Test Sender",
@@ -327,6 +49,14 @@ describe("transfer authorization contract", () => {
 
     expect(result.authorizationMode).toBe("self");
     expect(result.transferId).toBeTruthy();
+    expect(getRtdbValue(`transfer_sessions/alice/${result.transferId}`)).toMatchObject(
+      {
+        recipientUid: "alice",
+        recipientDeviceId: "desktop",
+        senderDeviceId: "phone",
+        authorizationMode: "self",
+      }
+    );
   });
 
   test("CreateTransferSession returns friends authorization for a mutual friend target", async () => {
@@ -497,11 +227,11 @@ describe("transfer authorization contract", () => {
     });
   });
 
-  test("CreateTransferRequest stays friend-only", async () => {
+  test("CreateTransferRequest rejects non-mutual recipients", async () => {
     await expect(
       CreateTransferRequest(
         {
-          recipientUid: "alice",
+          recipientUid: "bob",
           fileName: "secret.pdf",
           fileSize: 123,
         },
@@ -515,6 +245,36 @@ describe("transfer authorization contract", () => {
     ).rejects.toMatchObject({
       code: "permission-denied",
     });
+  });
+
+  test("CreateTransferRequest succeeds for mutual friends", async () => {
+    addFriendEdge("alice", "bob");
+    addFriendEdge("bob", "alice");
+
+    const result = await CreateTransferRequest(
+      {
+        recipientUid: "bob",
+        fileName: "hello.txt",
+        fileSize: 123,
+      },
+      {
+        auth: {
+          uid: "alice",
+          token: { name: "Alice" },
+        },
+      }
+    );
+
+    expect(result.requestId).toBeTruthy();
+    expect(getRtdbValue(`users/bob/transfer_requests/${result.requestId}`)).toMatchObject(
+      {
+        senderId: "alice",
+        senderName: "Alice",
+        fileName: "hello.txt",
+        fileSize: 123,
+        status: "pending",
+      }
+    );
   });
 
   test("SocialNudge multicasts to all friend devices", async () => {

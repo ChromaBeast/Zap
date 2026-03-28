@@ -38,6 +38,12 @@ class FriendsController extends GetxController {
   final isInviting = false.obs;
   final searchResult = Rxn<FriendSearchResult>();
 
+  @override
+  void onInit() {
+    super.onInit();
+    unawaited(activate());
+  }
+
   Future<void> activate() async {
     await _friendsService.loadCachedFriends();
     _friendsService.ensureListening();

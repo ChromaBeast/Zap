@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/app/bindings/authenticated_session_binding.dart';
 import 'package:unishare_app/features/app_shell/controllers/main_controller.dart';
@@ -18,6 +19,8 @@ import 'package:unishare_app/features/transfers/shared/services/transfer_control
 import 'package:unishare_app/shared/services/system/history/history_service.dart';
 
 class AppShellBinding extends Bindings {
+  static bool _deferredTasksScheduled = false;
+
   @override
   void dependencies() {
     AuthenticatedSessionBinding().dependencies();
@@ -27,23 +30,25 @@ class AppShellBinding extends Bindings {
     }
 
     FriendsBinding().dependencies();
-    final friendsService = Get.find<FriendsService>();
-    unawaited(friendsService.loadCachedFriends());
-    friendsService.ensureListening();
-
     HistoryBinding().dependencies();
     FriendShareBinding().dependencies();
     RemoteShareBinding().dependencies();
     if (!Get.isRegistered<SmartTransferCoordinator>()) {
-      Get.put(SmartTransferCoordinator(), permanent: true);
+      Get.lazyPut<SmartTransferCoordinator>(
+        () => SmartTransferCoordinator(),
+      );
     }
 
     if (!Get.isRegistered<TransferControllerWarmupService>()) {
       Get.put(TransferControllerWarmupService(), permanent: true);
     }
+
+    _scheduleDeferredTasks();
   }
 
   static Future<void> disposeDependencies() async {
+    _deferredTasksScheduled = false;
+
     await _deleteIfRegistered<TransferControllerWarmupService>();
     await _deleteIfRegistered<SmartTransferCoordinator>();
     await _deleteIfRegistered<RemoteShareController>();
@@ -54,6 +59,19 @@ class AppShellBinding extends Bindings {
     await _deleteIfRegistered<FriendsController>();
     await _deleteIfRegistered<FriendsService>();
     await _deleteIfRegistered<MainController>();
+  }
+
+  void _scheduleDeferredTasks() {
+    if (_deferredTasksScheduled) return;
+    _deferredTasksScheduled = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (Get.isRegistered<FriendsService>()) {
+        final friendsService = Get.find<FriendsService>();
+        unawaited(friendsService.loadCachedFriends());
+        friendsService.ensureListening();
+      }
+    });
   }
 
   static Future<void> _deleteIfRegistered<T>() async {

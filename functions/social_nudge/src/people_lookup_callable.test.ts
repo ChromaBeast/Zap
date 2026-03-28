@@ -1,0 +1,178 @@
+import {
+  addBlockedEdge,
+  addFriendEdge,
+  addIncomingRequestEdge,
+  addOutgoingRequestEdge,
+  addUserProfile,
+  resetHarness,
+} from "./test_harness";
+
+import * as peopleLookupModule from "./people_lookup_callable";
+
+const FindPeopleByEmail = (peopleLookupModule.FindPeopleByEmail as any).handler as any;
+
+describe("people lookup callable", () => {
+  beforeEach(() => {
+    resetHarness();
+  });
+
+  test("rejects unauthenticated calls", async () => {
+    await expect(
+      FindPeopleByEmail(
+        { email: "bob@example.com" },
+        {} as { auth?: { uid: string } }
+      )
+    ).rejects.toMatchObject({
+      code: "unauthenticated",
+    });
+  });
+
+  test("rejects invalid email input", async () => {
+    await expect(
+      FindPeopleByEmail(
+        { email: "not-an-email" },
+        { auth: { uid: "alice" } }
+      )
+    ).rejects.toMatchObject({
+      code: "invalid-argument",
+    });
+  });
+
+  test("returns invite for unknown email", async () => {
+    const result = await FindPeopleByEmail(
+      { email: "new.person@example.com" },
+      { auth: { uid: "alice" } }
+    );
+
+    expect(result).toEqual({
+      status: "invite",
+      email: "new.person@example.com",
+    });
+  });
+
+  test("returns a found user with profile metadata and relationship", async () => {
+    addUserProfile("bob", {
+      searchableEmail: "bob@example.com",
+      email: "Bob@Example.com",
+      displayName: "Bob",
+      visibility: "discoverable_by_exact_email",
+      acceptsInvites: false,
+    });
+
+    const result = await FindPeopleByEmail(
+      { email: "bob@example.com" },
+      { auth: { uid: "alice" } }
+    );
+
+    expect(result).toMatchObject({
+      status: "found",
+      uid: "bob",
+      email: "Bob@Example.com",
+      displayName: "Bob",
+      visibility: "discoverable_by_exact_email",
+      acceptsInvites: false,
+      relationship: "eligible",
+    });
+  });
+
+  test("classifies self lookups separately", async () => {
+    addUserProfile("alice", {
+      searchableEmail: "alice@example.com",
+      email: "alice@example.com",
+      displayName: "Alice",
+      visibility: "hidden",
+    });
+
+    const result = await FindPeopleByEmail(
+      { email: "alice@example.com" },
+      { auth: { uid: "alice" } }
+    );
+
+    expect(result).toMatchObject({
+      status: "found",
+      uid: "alice",
+      relationship: "self",
+      visibility: "hidden",
+    });
+  });
+
+  test("detects friend, outgoing, and incoming relationships", async () => {
+    addUserProfile("bob", {
+      searchableEmail: "bob@example.com",
+      email: "bob@example.com",
+      displayName: "Bob",
+    });
+    addFriendEdge("alice", "bob");
+    addOutgoingRequestEdge("alice", "bob");
+    addIncomingRequestEdge("alice", "bob");
+
+    const friendResult = await FindPeopleByEmail(
+      { email: "bob@example.com" },
+      { auth: { uid: "alice" } }
+    );
+    expect(friendResult.relationship).toBe("friend");
+
+    resetHarness();
+    addUserProfile("bob", {
+      searchableEmail: "bob@example.com",
+      email: "bob@example.com",
+      displayName: "Bob",
+    });
+    addOutgoingRequestEdge("alice", "bob");
+
+    const outgoingResult = await FindPeopleByEmail(
+      { email: "bob@example.com" },
+      { auth: { uid: "alice" } }
+    );
+    expect(outgoingResult.relationship).toBe("outgoing");
+
+    resetHarness();
+    addUserProfile("bob", {
+      searchableEmail: "bob@example.com",
+      email: "bob@example.com",
+      displayName: "Bob",
+    });
+    addIncomingRequestEdge("alice", "bob");
+
+    const incomingResult = await FindPeopleByEmail(
+      { email: "bob@example.com" },
+      { auth: { uid: "alice" } }
+    );
+    expect(incomingResult.relationship).toBe("incoming");
+  });
+
+  test("returns invite for hidden or blocked users", async () => {
+    addUserProfile("bob", {
+      searchableEmail: "bob@example.com",
+      email: "bob@example.com",
+      displayName: "Bob",
+      visibility: "hidden",
+    });
+
+    const hiddenResult = await FindPeopleByEmail(
+      { email: "bob@example.com" },
+      { auth: { uid: "alice" } }
+    );
+    expect(hiddenResult).toEqual({
+      status: "invite",
+      email: "bob@example.com",
+    });
+
+    resetHarness();
+    addUserProfile("bob", {
+      searchableEmail: "bob@example.com",
+      email: "bob@example.com",
+      displayName: "Bob",
+    });
+    addBlockedEdge("alice", "bob");
+
+    const blockedResult = await FindPeopleByEmail(
+      { email: "bob@example.com" },
+      { auth: { uid: "alice" } }
+    );
+    expect(blockedResult).toEqual({
+      status: "invite",
+      email: "bob@example.com",
+    });
+  });
+});
