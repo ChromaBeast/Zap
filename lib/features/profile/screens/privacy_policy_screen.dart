@@ -183,7 +183,7 @@ class _ContactBlock extends StatelessWidget {
             label: const Text('Copy support email'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppTheme.primaryColor,
-              side: const BorderSide(color: AppTheme.primaryColor),
+              side: BorderSide(color: AppTheme.primaryColor),
             ),
           ),
         ],

@@ -39,7 +39,7 @@ class _EditNameDialogState extends State<EditNameDialog> {
         autofocus: true,
         textCapitalization: TextCapitalization.words,
         style: TextStyle(color: textColor),
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
           hintText: 'Your display name',
           prefixIcon: Icon(Icons.person_outline, color: AppTheme.primaryColor),
         ),

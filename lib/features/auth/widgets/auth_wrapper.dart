@@ -36,7 +36,7 @@ class AuthWrapper extends GetView<AuthService> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.system_update,
+                    Icon(Icons.system_update,
                         size: 64, color: AppTheme.primaryColor),
                     const SizedBox(height: 24),
                     const Text('Update Installed',

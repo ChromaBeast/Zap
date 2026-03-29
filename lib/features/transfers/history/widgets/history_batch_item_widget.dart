@@ -61,7 +61,7 @@ class HistoryBatchItemWidget extends StatelessWidget {
                   color: AppTheme.primaryColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.folder_zip_rounded,
                   color: AppTheme.primaryColor,
                 ),
@@ -164,7 +164,7 @@ class _MiniBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppTheme.primaryColor,
           fontSize: 11,
           fontWeight: FontWeight.w700,

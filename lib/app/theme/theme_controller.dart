@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:unishare_app/app/theme/app_color.dart';
 import 'package:unishare_app/app/theme/app_theme.dart';
 
 enum AppThemeSelection {
@@ -22,17 +23,25 @@ extension AppThemeSelectionX on AppThemeSelection {
 /// [GetBuilder] so it rebuilds whenever the user changes the mode.
 class ThemeController extends GetxController {
   static const _prefKey = 'unishare_theme_mode';
+  static const _colorPrefKey = 'unishare_app_color';
 
   ThemeController({GetStorage? storage}) : _box = storage ?? GetStorage();
 
   final GetStorage _box;
   final _selection = AppThemeSelection.light.obs;
+  final _appColor = AppColor.blue.obs;
 
   AppThemeSelection get selection => _selection.value;
+  AppColor get appColor => _appColor.value;
+  Color get primaryColor => appColor.primaryColor;
+  Color get secondaryColor => appColor.secondaryColor;
   ThemeMode get materialThemeMode => isDark ? ThemeMode.dark : ThemeMode.light;
   ThemeData get activeDarkTheme =>
-      isSuperDark ? AppTheme.superDarkTheme : AppTheme.darkTheme;
-  ThemeData get activeTheme => isDark ? activeDarkTheme : AppTheme.lightTheme;
+      isSuperDark
+          ? AppTheme.superDarkThemeFor(appColor)
+          : AppTheme.darkThemeFor(appColor);
+  ThemeData get activeTheme =>
+      isDark ? activeDarkTheme : AppTheme.lightThemeFor(appColor);
 
   @override
   void onInit() {
@@ -44,8 +53,13 @@ class ThemeController extends GetxController {
     final saved = _box.read<String>(_prefKey);
     if (saved != null) {
       _selection.value = _resolveSavedSelection(saved);
-      update();
     }
+    final savedColor = _box.read<String>(_colorPrefKey);
+    if (savedColor != null) {
+      _appColor.value = _resolveSavedColor(savedColor);
+    }
+    AppTheme.setAppColor(_appColor.value);
+    update();
   }
 
   Future<void> setSelection(AppThemeSelection selection) async {
@@ -54,6 +68,15 @@ class ThemeController extends GetxController {
     _selection.value = selection;
     update();
     await _box.write(_prefKey, selection.name);
+  }
+
+  Future<void> setAppColor(AppColor appColor) async {
+    if (_appColor.value == appColor) return;
+
+    _appColor.value = appColor;
+    AppTheme.setAppColor(appColor);
+    update();
+    await _box.write(_colorPrefKey, appColor.name);
   }
 
   bool get isDark => selection != AppThemeSelection.light;
@@ -74,6 +97,16 @@ class ThemeController extends GetxController {
     return AppThemeSelection.values.firstWhere(
       (selection) => selection.name == saved,
       orElse: _systemDefaultSelection,
+    );
+  }
+
+  AppColor _resolveSavedColor(String saved) {
+    if (saved == 'current') {
+      return AppColor.blue;
+    }
+    return AppColor.values.firstWhere(
+      (color) => color.name == saved,
+      orElse: () => AppColor.blue,
     );
   }
 

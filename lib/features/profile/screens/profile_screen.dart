@@ -9,6 +9,7 @@ import 'package:unishare_app/features/profile/widgets/dialogs/edit_name_dialog.d
 import 'package:unishare_app/features/profile/widgets/display/profile_header.dart';
 import 'package:unishare_app/features/profile/widgets/display/profile_stats_row.dart';
 import 'package:unishare_app/features/profile/widgets/display/storage_card.dart';
+import 'package:unishare_app/features/profile/widgets/settings/app_color_tile.dart';
 import 'package:unishare_app/features/profile/widgets/settings/settings_tile.dart';
 import 'package:unishare_app/features/profile/widgets/settings/theme_toggle_tile.dart';
 import 'package:unishare_app/features/profile/widgets/sheets/data_storage_sheet.dart';
@@ -54,8 +55,7 @@ class ProfileScreen extends StatelessWidget {
                     child: SingleChildScrollView(
                       child: ResponsiveContent(
                         child: Padding(
-                          padding:
-                              EdgeInsets.fromLTRB(0, 8, 0, 120 + bottomInset),
+                          padding: EdgeInsets.fromLTRB(0, 8, 0, 120 + bottomInset),
                           child: Column(
                             children: [
                               ProfileHeader(
@@ -107,8 +107,7 @@ class ProfileScreen extends StatelessWidget {
                               SettingsTile(
                                 icon: Icons.download_done_rounded,
                                 title: 'Receive Defaults',
-                                subtitle:
-                                    'Save folder, duplicates, and auto-open',
+                                subtitle: 'Save folder, duplicates, and auto-open',
                                 onTap: ReceiveDefaultsSheet.show,
                               ),
                               SettingsTile(
@@ -125,12 +124,12 @@ class ProfileScreen extends StatelessWidget {
                                     'Trusted devices, rules, and watch folders',
                                 onTap: PersonalAutomationSheet.show,
                               ),
+                              const AppColorTile(),
                               const ThemeModeTile(),
                               Obx(() {
-                                final shorebird =
-                                    Get.isRegistered<ShorebirdService>()
-                                        ? ShorebirdService.to
-                                        : null;
+                                final shorebird = Get.isRegistered<ShorebirdService>()
+                                    ? ShorebirdService.to
+                                    : null;
                                 if (shorebird == null) {
                                   return const SizedBox.shrink();
                                 }

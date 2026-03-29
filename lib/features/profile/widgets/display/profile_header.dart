@@ -122,7 +122,7 @@ class _Avatar extends StatelessWidget {
       children: [
         Container(
           padding: const EdgeInsets.all(5),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: LinearGradient(
               colors: [
@@ -142,7 +142,7 @@ class _Avatar extends StatelessWidget {
                   backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.12),
                   child: Text(
                     name.isNotEmpty ? name[0].toUpperCase() : 'U',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 30,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.primaryColor,
