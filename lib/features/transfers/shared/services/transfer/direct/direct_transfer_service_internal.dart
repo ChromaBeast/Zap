@@ -1,5 +1,115 @@
 part of 'direct_transfer_service.dart';
 
+abstract interface class DirectTransferWebRTCClient {
+  bool canReuseTransferSession({
+    required String transferSessionId,
+    required String targetDeviceId,
+    String? targetUserId,
+  });
+
+  Future<void> closeTransferSession({
+    required String transferSessionId,
+    required String reason,
+    bool keepWarm,
+  });
+
+  Future<void> waitForConnectionSlot({
+    required String transferSessionId,
+    int timeoutSeconds,
+  });
+
+  Future<void> startConnection(
+    String targetDeviceId, {
+    String? targetUserId,
+    String? displayName,
+    String? transferSessionId,
+    bool forceRelay,
+    bool allowPrivateHostCandidates,
+    WebRTCConnectionProfile connectionProfile,
+  });
+
+  Future<void> waitUntilConnected({
+    int timeoutSeconds,
+    String? transferSessionId,
+  });
+}
+
+class WebRTCDirectTransferClient implements DirectTransferWebRTCClient {
+  final WebRTCManager _manager;
+
+  WebRTCDirectTransferClient(this._manager);
+
+  @override
+  bool canReuseTransferSession({
+    required String transferSessionId,
+    required String targetDeviceId,
+    String? targetUserId,
+  }) {
+    return _manager.canReuseTransferSession(
+      transferSessionId: transferSessionId,
+      targetDeviceId: targetDeviceId,
+      targetUserId: targetUserId,
+    );
+  }
+
+  @override
+  Future<void> closeTransferSession({
+    required String transferSessionId,
+    required String reason,
+    bool keepWarm = false,
+  }) {
+    return _manager.closeTransferSession(
+      transferSessionId: transferSessionId,
+      reason: reason,
+      keepWarm: keepWarm,
+    );
+  }
+
+  @override
+  Future<void> waitForConnectionSlot({
+    required String transferSessionId,
+    int timeoutSeconds = 90,
+  }) {
+    return _manager.waitForConnectionSlot(
+      transferSessionId: transferSessionId,
+      timeoutSeconds: timeoutSeconds,
+    );
+  }
+
+  @override
+  Future<void> startConnection(
+    String targetDeviceId, {
+    String? targetUserId,
+    String? displayName,
+    String? transferSessionId,
+    bool forceRelay = false,
+    bool allowPrivateHostCandidates = true,
+    WebRTCConnectionProfile connectionProfile =
+        WebRTCConnectionProfile.balanced,
+  }) {
+    return _manager.startConnection(
+      targetDeviceId,
+      targetUserId: targetUserId,
+      displayName: displayName,
+      transferSessionId: transferSessionId,
+      forceRelay: forceRelay,
+      allowPrivateHostCandidates: allowPrivateHostCandidates,
+      connectionProfile: connectionProfile,
+    );
+  }
+
+  @override
+  Future<void> waitUntilConnected({
+    int timeoutSeconds = 30,
+    String? transferSessionId,
+  }) {
+    return _manager.waitUntilConnected(
+      timeoutSeconds: timeoutSeconds,
+      transferSessionId: transferSessionId,
+    );
+  }
+}
+
 extension DirectTransferServiceInternal on DirectTransferService {
   Future<void> retainConnection({
     required DirectTransferTarget target,
@@ -18,7 +128,7 @@ extension DirectTransferServiceInternal on DirectTransferService {
         reason: 'warm_session_expired',
       ));
     });
-    await _webRTCManager.closeTransferSession(
+    await _webRTCClient.closeTransferSession(
       transferSessionId: connection.sessionId,
       reason: 'keep_warm',
       keepWarm: true,
@@ -34,7 +144,7 @@ extension DirectTransferServiceInternal on DirectTransferService {
       _warmConnectionTimer = null;
       _warmConnection = null;
     }
-    await _webRTCManager.closeTransferSession(
+    await _webRTCClient.closeTransferSession(
       transferSessionId: connection.sessionId,
       reason: reason,
     );
@@ -49,7 +159,7 @@ extension DirectTransferServiceInternal on DirectTransferService {
     if (warmConnection.isExpired ||
         warmConnection.target.recipientUid != target.recipientUid ||
         warmConnection.target.recipientDeviceId != target.recipientDeviceId ||
-        !_webRTCManager.canReuseTransferSession(
+        !_webRTCClient.canReuseTransferSession(
           transferSessionId: warmConnection.connection.sessionId,
           targetDeviceId: target.recipientDeviceId,
           targetUserId: target.recipientUid,
@@ -98,7 +208,7 @@ extension DirectTransferServiceInternal on DirectTransferService {
     DirectTransferEventCallback? onEvent,
   }) async {
     final slotStopwatch = Stopwatch()..start();
-    await _webRTCManager.waitForConnectionSlot(
+    await _webRTCClient.waitForConnectionSlot(
       transferSessionId: sessionResult.transferId,
       timeoutSeconds: 90,
     );
@@ -107,7 +217,7 @@ extension DirectTransferServiceInternal on DirectTransferService {
       'sessionId': sessionResult.transferId,
       'elapsedMs': slotStopwatch.elapsedMilliseconds,
     });
-    await _webRTCManager.startConnection(
+    await _webRTCClient.startConnection(
       target.recipientDeviceId,
       targetUserId: target.recipientUid,
       transferSessionId: sessionResult.transferId,
@@ -116,7 +226,7 @@ extension DirectTransferServiceInternal on DirectTransferService {
       connectionProfile: attempt.connectionProfile,
     );
     final connectStopwatch = Stopwatch()..start();
-    await _webRTCManager.waitUntilConnected(
+    await _webRTCClient.waitUntilConnected(
       timeoutSeconds: 45,
       transferSessionId: sessionResult.transferId,
     );

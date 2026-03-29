@@ -106,60 +106,64 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     );
 
     final session = _sessionStore.sessionFor(transferId);
-    if (session?.peerConnection != null) {
-      _resolveSessionForTransfer(transferId, activate: true);
-      _logTransferState('candidate_received', transferId: transferId, data: {
-        'candidateType': RegExp(r'typ ([a-zA-Z0-9]+)')
-                .firstMatch(data.candidate)
-                ?.group(1) ??
-            'unknown',
-        'candidateProtocol': RegExp(r'candidate:\S+ \d+ ([a-zA-Z0-9]+) \d+')
-                .firstMatch(data.candidate)
-                ?.group(1)
-                ?.toLowerCase() ??
-            'unknown',
-        'candidateAddress':
-            RegExp(r'candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ \S+')
-                .firstMatch(data.candidate)
-                ?.group(1),
-        'candidateRelatedAddress':
-            RegExp(r'raddr (\S+)').firstMatch(data.candidate)?.group(1),
-      });
-      await _handleRemoteCandidate(candidate);
-      return;
-    }
+    final disposition = WebRTCIncomingCandidateRouter.decide(
+      WebRTCIncomingCandidateState(
+        transferId: transferId,
+        isActiveSession: _activeTransferSessionId == transferId,
+        hasPendingOfferTransfer: _hasPendingOfferTransfer(transferId),
+        sessionHasPeerConnection: session?.peerConnection != null,
+        isInitiator: _isInitiator,
+        hasActiveTransferAdmission: hasActiveTransferAdmission,
+      ),
+    );
 
-    if (_hasPendingOfferTransfer(transferId)) {
-      Get.log('WebRTC: Candidate arrived before session activation, buffering');
-      _bufferPreSessionCandidate(
-        transferId,
-        candidate,
-        stage: 'candidate_buffered_pending_offer',
-      );
-      return;
+    switch (disposition) {
+      case WebRTCIncomingCandidateDisposition.bufferPendingOffer:
+        Get.log('WebRTC: Candidate arrived before session activation, buffering');
+        _bufferPreSessionCandidate(
+          transferId,
+          candidate,
+          stage: 'candidate_buffered_pending_offer',
+        );
+        return;
+      case WebRTCIncomingCandidateDisposition.queueActiveSession:
+      case WebRTCIncomingCandidateDisposition.applyNow:
+        _resolveSessionForTransfer(transferId, activate: true);
+        _logTransferState('candidate_received', transferId: transferId, data: {
+          'candidateType': RegExp(r'typ ([a-zA-Z0-9]+)')
+                  .firstMatch(data.candidate)
+                  ?.group(1) ??
+              'unknown',
+          'candidateProtocol':
+              RegExp(r'candidate:\S+ \d+ ([a-zA-Z0-9]+) \d+')
+                      .firstMatch(data.candidate)
+                      ?.group(1)
+                      ?.toLowerCase() ??
+                  'unknown',
+          'candidateAddress':
+              RegExp(r'candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ \S+')
+                  .firstMatch(data.candidate)
+                  ?.group(1),
+          'candidateRelatedAddress':
+              RegExp(r'raddr (\S+)').firstMatch(data.candidate)?.group(1),
+          'disposition': disposition.name,
+        });
+        await _handleRemoteCandidate(candidate);
+        return;
+      case WebRTCIncomingCandidateDisposition.queuePreValidation:
+        Get.log('WebRTC: Candidate arrived before offer validation, buffering');
+        _bufferPreSessionCandidate(
+          transferId,
+          candidate,
+          stage: 'candidate_buffered_pre_validation',
+        );
+        return;
+      case WebRTCIncomingCandidateDisposition.ignoreMismatch:
+        Get.log('WebRTC: Candidate transferId mismatch, ignoring');
+        _logTransferState('candidate_mismatch', transferId: transferId, data: {
+          'activeSessionId': _activeTransferSessionId,
+        });
+        return;
     }
-
-    if (_activeTransferSessionId == transferId) {
-      _resolveSessionForTransfer(transferId, activate: true);
-      await _handleRemoteCandidate(candidate);
-      return;
-    }
-
-    if (_activeTransferSessionId == null &&
-        !_isInitiator &&
-        hasActiveTransferAdmission) {
-      Get.log('WebRTC: Candidate arrived before offer validation, buffering');
-      _bufferPreSessionCandidate(
-        transferId,
-        candidate,
-        stage: 'candidate_buffered_pre_validation',
-      );
-      return;
-    }
-
-    Get.log('WebRTC: Candidate transferId mismatch, ignoring');
-    _logTransferState('candidate_mismatch', transferId: transferId, data: {
-      'activeSessionId': _activeTransferSessionId,
-    });
   }
 }

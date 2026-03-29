@@ -103,10 +103,56 @@ extension FriendShareWebRtc on FriendShareController {
     _webRTCManager.addFileReceivedListener(_fileReceivedListener!);
   }
 
+  @visibleForTesting
+  void debugTriggerFileReceived(String transferId, String path) {
+    final activeId = _transfers.containsKey(transferId)
+        ? transferId
+        : _firstDownloadInProgress();
+    if (activeId != null) {
+      final transfer = _transfers[activeId];
+      _update(
+        activeId,
+        status: 'Completed',
+        progress: 1.0,
+        etaRemaining: Duration.zero,
+        phase: TransferUiPhase.completed,
+      );
+      if (transfer != null && Get.isRegistered<NotificationService>()) {
+        Get.find<NotificationService>().completeTransferNotification(
+          transferId: activeId,
+          fileName: transfer.fileName,
+          isDownload: true,
+        );
+      }
+      _scheduleCleanup(activeId);
+    }
+    _releaseTransferSlotIfIdle(reason: 'friend_receive_file_saved');
+    if (!(Get.isDialogOpen ?? false)) {
+      Get.dialog(AppConfirmDialog(
+        titleText: 'File Received',
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('File saved to:'),
+            const SizedBox(height: 8),
+            SelectableText(TransferStringUtils.friendlyPath(path),
+                style: const TextStyle(fontWeight: FontWeight.bold)),
+          ],
+        ),
+        primaryLabel: 'OK',
+        primaryFilled: false,
+        onPrimary: Get.back,
+      ));
+    }
+  }
+
   String? _firstDownloadInProgress() {
     for (final entry in _transfers.entries) {
       final t = entry.value;
-      if (t.isDownload && !TransferStringUtils.isTerminalStatus(t.status)) {
+      if (t.isDownload &&
+          !t.phase.isTerminal &&
+          !TransferStringUtils.isTerminalStatus(t.status)) {
         return entry.key;
       }
     }

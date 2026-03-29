@@ -48,6 +48,9 @@ class AppToast {
     required IconData icon,
     required Color iconColor,
   }) {
+    if (Get.testMode) {
+      return;
+    }
     if (Get.isSnackbarOpen) Get.closeCurrentSnackbar();
 
     final isDark = Get.isDarkMode;

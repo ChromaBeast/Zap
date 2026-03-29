@@ -8,12 +8,8 @@ void main() {
   late GetStorage storage;
   late ReceivePreferencesService service;
 
-  setUpAll(() async {
-    storage = await initTestStorage('receive_preferences_service_test');
-  });
-
   setUp(() async {
-    await storage.erase();
+    storage = await initTestStorage('receive_preferences_service_test');
     service = ReceivePreferencesService(storage: storage);
   });
 

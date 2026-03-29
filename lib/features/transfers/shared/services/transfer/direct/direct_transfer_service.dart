@@ -5,6 +5,7 @@ import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_route_planner.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_connection_support.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
@@ -17,7 +18,7 @@ class DirectTransferService extends GetxService {
   final AuthService _authService;
   final DeviceService _deviceService;
   final TransferSessionService _sessionService;
-  final WebRTCManager _webRTCManager;
+  final DirectTransferWebRTCClient _webRTCClient;
   final TransferTransportOverrideService _transportOverrideService;
   Timer? _warmConnectionTimer;
   WarmDirectTransferConnection? _warmConnection;
@@ -27,11 +28,13 @@ class DirectTransferService extends GetxService {
     DeviceService? deviceService,
     TransferSessionService? sessionService,
     WebRTCManager? webRTCManager,
+    DirectTransferWebRTCClient? webRTCClient,
     TransferTransportOverrideService? transportOverrideService,
   })  : _authService = authService ?? Get.find<AuthService>(),
         _deviceService = deviceService ?? Get.find<DeviceService>(),
         _sessionService = sessionService ?? Get.find<TransferSessionService>(),
-        _webRTCManager = webRTCManager ?? WebRTCManager.to,
+        _webRTCClient = webRTCClient ??
+            WebRTCDirectTransferClient(webRTCManager ?? WebRTCManager.to),
         _transportOverrideService = transportOverrideService ??
             Get.find<TransferTransportOverrideService>();
 
@@ -128,7 +131,7 @@ class DirectTransferService extends GetxService {
         );
       } catch (error) {
         lastError = error;
-        await _webRTCManager.closeTransferSession(
+        await _webRTCClient.closeTransferSession(
           transferSessionId: sessionResult.transferId,
           reason: 'attempt_failed',
         );
