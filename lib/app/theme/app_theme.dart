@@ -25,26 +25,73 @@ class AppTheme {
   static const Color _darkTextSecondary = Color(0xFF8892B0);
   static const Color _darkDivider = Color(0xFF30384E);
 
-  static ThemeData get lightTheme => _build(Brightness.light);
-  static ThemeData get darkTheme => _build(Brightness.dark);
+  static const Color _superDarkBg = Color(0xFF000000);
+  static const Color _superDarkSurface = Color(0xFF05070D);
+  static const Color _superDarkSurfaceRaised = Color(0xFF0B1020);
+  static const Color _superDarkCard = Color(0xFF101728);
+  static const Color _superDarkTextPrimary = Color(0xFFF4F7FF);
+  static const Color _superDarkTextSecondary = Color(0xFF9AA6C6);
+  static const Color _superDarkDivider = Color(0xFF202A40);
 
-  static ThemeData _build(Brightness brightness) {
-    final isDark = brightness == Brightness.dark;
-    final bg = isDark ? _darkBg : _surfaceColor;
-    final card = isDark ? _darkCard : _cardColor;
-    final body = isDark ? _darkTextPrimary : _textPrimary;
-    final hint = isDark ? _darkTextSecondary : _textSecondary;
-    final divider = isDark ? _darkDivider : _dividerColor;
-    final elevatedSurface = isDark ? _darkSurfaceRaised : _surfaceColorRaised;
-    final scheme = ColorScheme.fromSeed(
+  static const _ThemePalette _darkPalette = _ThemePalette(
+    background: _darkBg,
+    surface: _darkSurface,
+    surfaceRaised: _darkSurfaceRaised,
+    card: _darkCard,
+    textPrimary: _darkTextPrimary,
+    textSecondary: _darkTextSecondary,
+    divider: _darkDivider,
+  );
+
+  static const _ThemePalette _superDarkPalette = _ThemePalette(
+    background: _superDarkBg,
+    surface: _superDarkSurface,
+    surfaceRaised: _superDarkSurfaceRaised,
+    card: _superDarkCard,
+    textPrimary: _superDarkTextPrimary,
+    textSecondary: _superDarkTextSecondary,
+    divider: _superDarkDivider,
+  );
+
+  static ThemeData get lightTheme => _build();
+  static ThemeData get darkTheme => _build(darkPalette: _darkPalette);
+  static ThemeData get superDarkTheme => _build(darkPalette: _superDarkPalette);
+
+  static bool isSuperDarkTheme(ThemeData theme) =>
+      theme.brightness == Brightness.dark &&
+      theme.scaffoldBackgroundColor == _superDarkBg;
+
+  static ThemeData _build({_ThemePalette? darkPalette}) {
+    final isDark = darkPalette != null;
+    final brightness = isDark ? Brightness.dark : Brightness.light;
+    final bg = isDark ? darkPalette.background : _surfaceColor;
+    final card = isDark ? darkPalette.card : _cardColor;
+    final body = isDark ? darkPalette.textPrimary : _textPrimary;
+    final hint = isDark ? darkPalette.textSecondary : _textSecondary;
+    final divider = isDark ? darkPalette.divider : _dividerColor;
+    final elevatedSurface =
+        isDark ? darkPalette.surfaceRaised : _surfaceColorRaised;
+    final baseScheme = ColorScheme.fromSeed(
       seedColor: primaryColor,
       primary: primaryColor,
       secondary: secondaryColor,
       tertiary: accentTeal,
-      surface: isDark ? _darkSurface : _surfaceColor,
+      surface: isDark ? darkPalette.surface : _surfaceColor,
       error: errorColor,
       brightness: brightness,
     );
+    final scheme = isDark
+        ? baseScheme.copyWith(
+            surface: darkPalette.surface,
+            surfaceDim: darkPalette.background,
+            surfaceBright: darkPalette.surfaceRaised,
+            surfaceContainerLowest: darkPalette.background,
+            surfaceContainerLow: darkPalette.surface,
+            surfaceContainer: darkPalette.surface,
+            surfaceContainerHigh: darkPalette.surfaceRaised,
+            surfaceContainerHighest: darkPalette.card,
+          )
+        : baseScheme;
 
     return ThemeData(
       useMaterial3: true,
@@ -180,4 +227,24 @@ class AppTheme {
       dividerTheme: _buildDividerTheme(divider),
     );
   }
+}
+
+class _ThemePalette {
+  final Color background;
+  final Color surface;
+  final Color surfaceRaised;
+  final Color card;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color divider;
+
+  const _ThemePalette({
+    required this.background,
+    required this.surface,
+    required this.surfaceRaised,
+    required this.card,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.divider,
+  });
 }

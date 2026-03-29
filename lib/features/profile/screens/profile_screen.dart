@@ -23,6 +23,7 @@ import 'package:unishare_app/shared/utils/asset_directory.dart';
 import 'package:unishare_app/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:unishare_app/shared/widgets/surfaces/custom_app_bar.dart';
 import 'package:unishare_app/shared/widgets/surfaces/responsive_content.dart';
+
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -124,13 +125,15 @@ class ProfileScreen extends StatelessWidget {
                                     'Trusted devices, rules, and watch folders',
                                 onTap: PersonalAutomationSheet.show,
                               ),
-                              const ThemeToggleTile(),
+                              const ThemeModeTile(),
                               Obx(() {
                                 final shorebird =
                                     Get.isRegistered<ShorebirdService>()
-                                    ? ShorebirdService.to
-                                    : null;
-                                if (shorebird == null) return const SizedBox.shrink();
+                                        ? ShorebirdService.to
+                                        : null;
+                                if (shorebird == null) {
+                                  return const SizedBox.shrink();
+                                }
                                 final version = ctrl.appVersion.value;
                                 return SettingsTile(
                                   icon: Icons.update,
@@ -169,7 +172,8 @@ class ProfileScreen extends StatelessWidget {
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(18),
                                   ),
-                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 16),
                                   minimumSize: const Size(double.infinity, 54),
                                 ),
                                 child: const Text(
