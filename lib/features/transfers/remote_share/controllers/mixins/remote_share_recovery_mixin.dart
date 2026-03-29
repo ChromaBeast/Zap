@@ -1,13 +1,12 @@
 part of '../remote_share_controller.dart';
-
 mixin _RemoteShareRecoveryMixin on _RemoteShareStateMixin {
   TransferRecoveryService get _recovery => Get.find<TransferRecoveryService>();
-
   @override
   void _rememberRemoteFriendRecovery(
     ShareableFile file,
     String targetUid, {
     String? transferId,
+    String? displayName,
   }) {
     final effectiveId =
         transferId ?? DateTime.now().millisecondsSinceEpoch.toString();
@@ -19,11 +18,13 @@ mixin _RemoteShareRecoveryMixin on _RemoteShareStateMixin {
         updatedAt: DateTime.now(),
         status: 'Interrupted',
         detail: 'Tap Retry to continue sending.',
-        metadata: {'targetUid': targetUid},
+        metadata: {
+          'targetUid': targetUid,
+          if (displayName != null) 'displayName': displayName,
+        },
       ),
     );
   }
-
   @override
   void _rememberRemoteDirectRecovery({
     required List<ShareableFile> files,
@@ -58,7 +59,6 @@ mixin _RemoteShareRecoveryMixin on _RemoteShareStateMixin {
       ),
     );
   }
-
   @override
   void _updateRemoteRecovery(
     Iterable<String> transferIds, {
@@ -75,12 +75,10 @@ mixin _RemoteShareRecoveryMixin on _RemoteShareStateMixin {
     if (job == null) return;
     _recovery.updateJob(job.jobId, status: status, detail: detail);
   }
-
   @override
   void _clearRemoteRecovery(Iterable<String> transferIds) {
     _recovery.removeTransferIds(transferIds);
   }
-
   void _restoreRemoteRecoveryTransfers() {
     final jobs = [
       ..._recovery.jobsForKind(TransferRecoveryKind.remoteFriend),
@@ -98,7 +96,10 @@ mixin _RemoteShareRecoveryMixin on _RemoteShareStateMixin {
         );
       }
       final filesToShow = recoverable.isEmpty ? job.files : recoverable;
-      for (final file in filesToShow) {
+      for (var i = 0; i < filesToShow.length; i += 1) {
+        final file = filesToShow[i];
+        final targetLabel =
+            job.stringMeta('displayName') ?? job.stringMeta('targetUid') ?? 'Device';
         final existingIndex = _activeRemoteTransfers
             .indexWhere((item) => item.id == file.transferId);
         final status =
@@ -115,10 +116,22 @@ mixin _RemoteShareRecoveryMixin on _RemoteShareStateMixin {
               progress: 0.0,
               isDownload: false,
               detail: detail,
+              targetLabel: targetLabel,
+              batchIndex: i + 1,
+              batchCount: filesToShow.length,
+              phase: TransferUiPhase.failed,
             ),
           );
         } else {
-          _updateTransfer(file.transferId, status: status, detail: detail);
+          _updateTransfer(
+            file.transferId,
+            status: status,
+            detail: detail,
+            targetLabel: targetLabel,
+            batchIndex: i + 1,
+            batchCount: filesToShow.length,
+            phase: TransferUiPhase.failed,
+          );
         }
         _setTransferActions(
           file.transferId,
@@ -136,60 +149,6 @@ mixin _RemoteShareRecoveryMixin on _RemoteShareStateMixin {
               : () => _dismissRecoveredRemoteJob(job),
         );
       }
-    }
-  }
-
-  Future<void> _retryRecoveredRemoteJob(String jobId) async {
-    TransferRecoveryJob? job;
-    for (final item in _recovery.jobs) {
-      if (item.jobId == jobId) {
-        job = item;
-        break;
-      }
-    }
-    if (job == null) return;
-    final files = job.files.where((file) => file.existsSync).toList();
-    if (files.isEmpty) {
-      _dismissRecoveredRemoteJob(job);
-      return;
-    }
-    _recovery.updateJob(job.jobId, status: 'Retrying...', detail: null);
-    if (job.kind == TransferRecoveryKind.remoteFriend) {
-      final targetUid = job.stringMeta('targetUid');
-      if (targetUid == null) {
-        _dismissRecoveredRemoteJob(job);
-        return;
-      }
-      await initiateUserTransfer(
-        files.first.toShareableFile(),
-        targetUid,
-        transferId: files.first.transferId,
-      );
-      return;
-    }
-    final preferenceName = job.stringMeta('preference');
-    final preference = DirectTransferPreference.values.firstWhere(
-      (item) => item.name == preferenceName,
-      orElse: () => DirectTransferPreference.auto,
-    );
-    await _sendDirectFilesToTargetBatch(
-      this,
-      files:
-          files.map((file) => file.toShareableFile()).toList(growable: false),
-      targetUid: job.stringMeta('targetUid') ?? '',
-      targetDeviceId: job.stringMeta('targetDeviceId') ?? '',
-      displayName: job.stringMeta('displayName') ?? 'Device',
-      telemetryType: job.stringMeta('telemetryType') ?? 'remote_device_send',
-      preference: preference,
-      sameLocalNetworkHint: job.boolMeta('sameLocalNetworkHint'),
-      transferIds: files.map((file) => file.transferId).toList(growable: false),
-    );
-  }
-
-  void _dismissRecoveredRemoteJob(TransferRecoveryJob job) {
-    _clearRemoteRecovery(job.files.map((file) => file.transferId));
-    for (final file in job.files) {
-      _dismissRemoteTransfer(this, file.transferId);
     }
   }
 }

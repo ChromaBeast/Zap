@@ -169,30 +169,11 @@ class TransferProofSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                if (!batchMode)
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => controller.revealEntry(entries.first),
-                      child: const Text('Reveal'),
-                    ),
-                  ),
-                if (!batchMode) const SizedBox(width: 10),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: () async {
-                      if (batchMode) {
-                        await controller
-                            .resendBatch(effectiveMetadata?.batchId);
-                      } else {
-                        await controller.resendEntry(entries.first);
-                      }
-                    },
-                    child: Text(batchMode ? 'Resend batch' : 'Resend'),
-                  ),
-                ),
-              ],
+            _ProofActions(
+              controller: controller,
+              entries: entries,
+              batchMode: batchMode,
+              batchId: effectiveMetadata?.batchId,
             ),
           ],
         ),

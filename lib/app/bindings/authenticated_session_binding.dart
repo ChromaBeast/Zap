@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:unishare_app/app/bindings/authenticated_transfer_workflow_adapters.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:unishare_app/features/transfers/shared/services/notification/notification_service.dart';
@@ -19,6 +20,8 @@ import 'package:unishare_app/features/transfers/shared/services/transfer/request
 import 'package:unishare_app/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/workflow/incoming_transfer_workflow_service.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/workflow/remote_send_workflow_service.dart';
 import 'package:unishare_app/shared/services/device/device_service.dart';
 import 'package:unishare_app/shared/services/system/storage/storage_health_service.dart';
 
@@ -59,6 +62,20 @@ class AuthenticatedSessionBinding extends Bindings {
         fenix: true,
       );
     }
+    if (!Get.isRegistered<IncomingTransferWorkflowService>()) {
+      Get.lazyPut<IncomingTransferWorkflowService>(
+        () => buildAuthenticatedIncomingTransferWorkflowService(
+          requestService: Get.find<TransferRequestService>(),
+        ),
+        fenix: true,
+      );
+    }
+    if (!Get.isRegistered<RemoteSendWorkflowService>()) {
+      Get.lazyPut<RemoteSendWorkflowService>(
+        buildAuthenticatedRemoteSendWorkflowService,
+        fenix: true,
+      );
+    }
 
     _lazyPutIfMissing(() => QRModuleManager());
     if (!Get.isRegistered<NotificationService>()) {
@@ -90,6 +107,8 @@ class AuthenticatedSessionBinding extends Bindings {
     await _deleteIfRegistered<DirectTransferService>();
     await _deleteIfRegistered<TransferTelemetryService>();
     await _deleteIfRegistered<TransferLogFileService>();
+    await _deleteIfRegistered<RemoteSendWorkflowService>();
+    await _deleteIfRegistered<IncomingTransferWorkflowService>();
     await _deleteIfRegistered<StorageHealthService>();
     await _deleteIfRegistered<TransferRecoveryService>();
     await _deleteIfRegistered<TransferHistoryMetadataService>();

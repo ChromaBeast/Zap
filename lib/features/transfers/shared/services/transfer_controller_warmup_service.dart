@@ -6,6 +6,8 @@ import 'package:unishare_app/features/transfers/friend_share/controllers/friend_
 import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
 
 class TransferControllerWarmupService {
+  Future<void>? _warmupFuture;
+
   bool get hasWarmControllers =>
       _hasResolved<FriendsService>() &&
       _hasResolved<FriendShareController>() &&
@@ -13,9 +15,17 @@ class TransferControllerWarmupService {
 
   bool _hasResolved<T>() => Get.isRegistered<T>() && !Get.isPrepared<T>();
 
-  void warmControllers() {
+  Future<void> warmControllers() {
+    return _warmupFuture ??= _warmControllers();
+  }
+
+  Future<void> _warmControllers() async {
     final friendsService = Get.find<FriendsService>();
-    unawaited(friendsService.loadCachedFriends());
+    try {
+      await friendsService.loadCachedFriends();
+    } catch (e) {
+      Get.log('TransferControllerWarmupService: loadCachedFriends failed: $e');
+    }
     friendsService.ensureListening();
 
     Get.find<FriendShareController>();

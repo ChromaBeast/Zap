@@ -3,14 +3,22 @@ part of '../local_share_controller.dart';
 mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
   Future<void> _showAcceptDialog(
       String fileName, String deviceId, int size, String transferId) async {
-    _addTransfer(transferId, fileName, isDownload: true);
-
     final receivePrefs = Get.find<ReceivePreferencesService>();
     final automation = Get.find<TransferAutomationService>();
     final storageHealth = Get.find<StorageHealthService>();
     final initialDirectory = await receivePrefs.initialDirectory();
     final senderDevice = _deviceService.myDevices.firstWhereOrNull(
       (device) => device.id == deviceId,
+    );
+    final senderLabel = senderDevice?.name ?? deviceId;
+    _addTransfer(
+      transferId,
+      fileName,
+      isDownload: true,
+      targetLabel: senderLabel,
+      batchIndex: 1,
+      batchCount: 1,
+      phase: TransferUiPhase.waiting,
     );
     final autoPlan = automation.resolveAutoReceivePlan(
       sourceDeviceId: deviceId,
@@ -41,7 +49,11 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
         ),
       );
       _webRTCManager.acceptIncomingTransfer();
-      _update(transferId, status: 'Downloading...');
+      _update(
+        transferId,
+        status: 'Downloading...',
+        phase: TransferUiPhase.transferring,
+      );
       AppToast.success(
         'Trusted device auto-accepted',
         detail: 'Saving to $effectiveInitialDirectory',
@@ -65,7 +77,11 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
         ),
       );
       _webRTCManager.acceptIncomingTransfer();
-      _update(transferId, status: 'Downloading...');
+      _update(
+        transferId,
+        status: 'Downloading...',
+        phase: TransferUiPhase.transferring,
+      );
       AppToast.success(
         'Receiving from ${senderDevice?.name ?? deviceId}',
         detail: 'Using your saved receive defaults.',
@@ -91,7 +107,11 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
     );
     if (decision == null) {
       _webRTCManager.rejectIncomingTransfer();
-      _update(transferId, status: 'Rejected');
+      _update(
+        transferId,
+        status: 'Rejected',
+        phase: TransferUiPhase.cancelled,
+      );
       _scheduleCleanup(transferId);
       return;
     }
@@ -124,7 +144,11 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       ),
     );
     _webRTCManager.acceptIncomingTransfer();
-    _update(transferId, status: 'Downloading...');
+    _update(
+      transferId,
+      status: 'Downloading...',
+      phase: TransferUiPhase.transferring,
+    );
     AppToast.loading('Downloading $fileName...');
   }
 }

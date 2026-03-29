@@ -3,12 +3,20 @@ part of '../controllers/friend_share_controller.dart';
 class _BatchFileDescriptor {
   final ShareableFile file;
   final String transferId;
+  final String? targetLabel;
+  final int? batchIndex;
+  final int? batchCount;
+  final TransferUiPhase? phase;
   String? checksumSha256;
   Future<String?>? checksumFuture;
 
   _BatchFileDescriptor({
     required this.file,
     required this.transferId,
+    this.targetLabel,
+    this.batchIndex,
+    this.batchCount,
+    this.phase,
   });
 }
 

@@ -9,12 +9,10 @@ import 'package:unishare_app/app/theme/app_theme.dart';
 /// AppToast.success('File sent!');
 /// AppToast.error('Upload failed', detail: e.toString());
 /// AppToast.info('Coming soon');
-/// AppToast.loading('Connectingâ€¦');
+/// AppToast.loading('Connecting...');
 /// ```
 class AppToast {
   AppToast._();
-
-  // â”€â”€ Variants â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   static void success(String message, {String? detail}) => _show(
         title: message,
@@ -44,22 +42,18 @@ class AppToast {
         iconColor: AppTheme.primaryColor,
       );
 
-  // â”€â”€ Core â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
   static void _show({
     required String title,
     String? detail,
     required IconData icon,
     required Color iconColor,
   }) {
-    // Dismiss any existing snackbar so toasts don't stack.
     if (Get.isSnackbarOpen) Get.closeCurrentSnackbar();
 
     final isDark = Get.isDarkMode;
     final bg = isDark ? const Color(0xFF171823) : const Color(0xFFFDFDFE);
     final fg = isDark ? const Color(0xFFF4F6FB) : const Color(0xFF1B1D2A);
     final border = isDark ? const Color(0xFF2A2C3A) : const Color(0xFFE6E8EF);
-
     final hasDetail = detail != null && detail.isNotEmpty;
 
     Get.rawSnackbar(

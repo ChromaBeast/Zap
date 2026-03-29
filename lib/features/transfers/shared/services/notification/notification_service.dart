@@ -13,12 +13,11 @@ import 'package:get/get.dart';
 import 'package:unishare_app/app/routes/app_shell_navigation.dart';
 import 'package:unishare_app/shared/services/device/device_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/notification/notification_payload.dart';
+import 'package:unishare_app/shared/services/system/permission/service/permission_service.dart';
 import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
 import 'package:local_notifier/local_notifier.dart';
-import 'package:unishare_app/features/transfers/friend_share/controllers/friend_share_controller.dart';
-import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/workflow/incoming_transfer_workflow_service.dart';
 import 'package:unishare_app/firebase_options.dart';
 
 part 'service/notification_service_init.dart';
@@ -30,6 +29,7 @@ part 'service/notification_service_transfer_animation.dart';
 part 'service/notification_service_transfer_request_actions.dart';
 part 'service/notification_service_message_data.dart';
 part 'service/notification_service_icon_factory.dart';
+part 'service/notification_service_permissions.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {

@@ -69,13 +69,13 @@ class WebRTCSignalingService {
         }
 
         switch (signal) {
-          case WebRTCOfferSignal offer:
+          case final WebRTCOfferSignal offer:
             onOffer?.call(offer);
             break;
-          case WebRTCAnswerSignal answer:
+          case final WebRTCAnswerSignal answer:
             onAnswer?.call(answer);
             break;
-          case WebRTCIceCandidateSignal candidate:
+          case final WebRTCIceCandidateSignal candidate:
             onIceCandidate?.call(candidate);
             break;
           default:

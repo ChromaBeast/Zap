@@ -22,7 +22,7 @@ class CustomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget buttonContent = Row(
+    final buttonContent = Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -54,7 +54,7 @@ class CustomButton extends StatelessWidget {
     );
     final minSize = const Size.fromHeight(54);
 
-    Widget button;
+    late final Widget button;
     switch (type) {
       case ButtonType.primary:
         button = ElevatedButton(

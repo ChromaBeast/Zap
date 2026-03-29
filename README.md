@@ -13,10 +13,11 @@ The app includes batch transfer flows, folder preservation, duplicate-name handl
 This repository is in active development.
 
 - Core transfer flows are implemented.
-- `flutter analyze lib` is expected to pass.
+- Pull request CI runs `flutter analyze lib`, `flutter test`, and `dart run scripts/check_dart_file_lengths.dart`.
+- `flutter analyze lib` is expected to pass locally.
 - `dart run scripts/check_dart_file_lengths.dart` enforces the handwritten Dart 200-line guardrail.
 - Firebase Cloud Function tests exist under `functions/social_nudge/src/index.test.ts`.
-- The Flutter app does not yet have a checked-in `test/` or `integration_test/` suite.
+- The Flutter app has a checked-in `test/` suite, but broader `integration_test/` coverage is still needed.
 - Real-device QA is still required before calling the app production-ready.
 
 ## Features
@@ -160,7 +161,7 @@ This mode is offline in the sense that it does not require Firebase signaling fo
 - Transfer and history data are persisted with Drift.
 - Non-generated production source files are expected to stay at or under 200 LOC.
 - Run `dart run scripts/check_dart_file_lengths.dart` before opening a PR.
-- The checked-in GitHub Actions workflow currently targets Android internal deployment.
+- The checked-in GitHub Actions workflows include a PR validation job and an Android internal deployment job.
 
 ## Contributing
 
@@ -169,13 +170,14 @@ Contributions are welcome, but keep changes coherent and reviewable.
 - Open an issue before large feature work.
 - Keep non-generated production source files under the 200 LOC rule used in this repo.
 - Run `flutter analyze lib` before opening a PR.
+- Run `flutter test` before opening a PR.
 - Run `dart run scripts/check_dart_file_lengths.dart` before opening a PR.
 - Run `npm test` inside `functions/social_nudge` when changing Cloud Functions.
 - Do not commit secrets, keystores, or personal Firebase credentials.
 
 ## Known Gaps
 
-- The Flutter app still needs automated widget/integration coverage.
+- The Flutter app still needs broader widget and integration coverage across the main transfer flows.
 - The app still needs broader release-build device QA across Android, iOS, and nearby/offline scenarios.
 - Nearby transport is secured at the application layer, but the overall threat model should still be reviewed before sensitive or large-scale deployment.
 

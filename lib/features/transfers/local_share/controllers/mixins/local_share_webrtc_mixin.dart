@@ -12,7 +12,14 @@ mixin _LocalShareWebRTCMixin
 
   void _bindWebRTCCallbacks() {
     _progressListener = (transferId, progress) {
-      _update(transferId, progress: progress);
+      _update(
+        transferId,
+        progress: progress,
+        etaRemaining: _etaRemainingForProgress(transferId, progress),
+        phase: progress >= 1.0
+            ? TransferUiPhase.completed
+            : TransferUiPhase.transferring,
+      );
       final transfer = _transfers[transferId];
       if (transfer != null && Get.isRegistered<NotificationService>()) {
         Get.find<NotificationService>().updateTransferProgressNotification(
@@ -33,7 +40,13 @@ mixin _LocalShareWebRTCMixin
           _transfers.containsKey(transferId) ? transferId : _activeTransferId();
       if (activeId != null) {
         final transfer = _transfers[activeId];
-        _update(activeId, status: 'Completed', progress: 1.0);
+        _update(
+          activeId,
+          status: 'Completed',
+          progress: 1.0,
+          etaRemaining: Duration.zero,
+          phase: TransferUiPhase.completed,
+        );
         if (transfer != null && Get.isRegistered<NotificationService>()) {
           Get.find<NotificationService>().completeTransferNotification(
             transferId: activeId,
@@ -49,14 +62,22 @@ mixin _LocalShareWebRTCMixin
     _resumeListener = (transferId, receivedBytes, totalBytes) {
       if (totalBytes <= 0) return;
       final pct = ((receivedBytes / totalBytes) * 100).clamp(0, 100);
-      _update(transferId, status: 'Resuming... ${pct.toStringAsFixed(0)}%');
+      _update(
+        transferId,
+        status: 'Resuming... ${pct.toStringAsFixed(0)}%',
+        phase: TransferUiPhase.transferring,
+      );
     };
     _webRTCManager.addResumeListener(_resumeListener!);
 
     _senderResumeListener = (transferId, offset, totalBytes) {
       if (totalBytes <= 0) return;
       final pct = ((offset / totalBytes) * 100).clamp(0, 100);
-      _update(transferId, status: 'Resuming... ${pct.toStringAsFixed(0)}%');
+      _update(
+        transferId,
+        status: 'Resuming... ${pct.toStringAsFixed(0)}%',
+        phase: TransferUiPhase.transferring,
+      );
     };
     _webRTCManager.addSenderResumeListener(_senderResumeListener!);
 

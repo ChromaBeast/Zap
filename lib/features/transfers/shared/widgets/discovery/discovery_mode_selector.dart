@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
+import 'package:unishare_app/features/transfers/shared/widgets/sections/action_buttons_sheet.dart';
 import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
 
 class DiscoveryModeSelector extends StatelessWidget {
   const DiscoveryModeSelector({super.key});
@@ -41,11 +41,8 @@ class DiscoveryModeSelector extends StatelessWidget {
                 selected: active,
                 onTap: () async {
                   final enabled = await discovery.enable();
-                  if (!enabled && discovery.availabilityIssue.value != null) {
-                    AppToast.info(
-                      'Local Share unavailable',
-                      detail: discovery.availabilityIssue.value,
-                    );
+                  if (!enabled) {
+                    await showReceiveOptionsSheet(discovery);
                   }
                 },
               ),

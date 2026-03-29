@@ -26,59 +26,20 @@ extension NotificationServiceTransferRequestActions on NotificationService {
   }
 }
 
-TransferRequest? _matchPendingRequest(
-  TransferRequestNotificationPayload payload,
-  List<TransferRequest> requests,
-) {
-  final requestId = payload.requestId?.trim();
-  if (requestId != null && requestId.isNotEmpty) {
-    for (final request in requests) {
-      if (request.id == requestId && request.isPending) {
-        return request;
-      }
-    }
-  }
-
-  for (final request in requests) {
-    if (!request.isPending) continue;
-    final senderMatches =
-        payload.senderId == null || request.senderId == payload.senderId;
-    final fileName = request.files.isNotEmpty
-        ? request.files.first.fileName
-        : request.fileName;
-    if (senderMatches && fileName == payload.filename) {
-      return request;
-    }
-  }
-
-  return null;
-}
-
 Future<TransferRequest?> _resolvePendingRequest(
   NotificationService service,
   TransferRequestNotificationPayload payload, {
   int attempts = 1,
   Duration delay = Duration.zero,
 }) async {
-  _ensureIncomingControllersRegistered();
-  final requestService = Get.find<TransferRequestService>();
-
-  for (var attempt = 0; attempt < attempts; attempt += 1) {
-    if (Get.isRegistered<TransferRequestService>()) {
-      await requestService.refreshPendingRequests();
-    }
-
-    final request =
-        _matchPendingRequest(payload, requestService.incomingRequests);
-    if (request != null) {
-      return request;
-    }
-    if (attempt + 1 < attempts && delay > Duration.zero) {
-      await Future.delayed(delay);
-    }
+  if (!Get.isRegistered<IncomingTransferWorkflowService>()) {
+    return null;
   }
-
-  return null;
+  return Get.find<IncomingTransferWorkflowService>().resolvePendingRequest(
+    payload,
+    attempts: attempts,
+    delay: delay,
+  );
 }
 
 Future<void> _handleTransferRequestAction(
@@ -105,12 +66,13 @@ Future<void> _handleTransferRequestAction(
     return;
   }
 
-  if (!Get.isRegistered<FriendShareController>()) {
-    _ensureIncomingControllersRegistered();
-  }
-
   try {
-    await Get.find<FriendShareController>().handleIncomingRequestAction(
+    if (!Get.isRegistered<IncomingTransferWorkflowService>()) {
+      AppToast.error('Transfer workflow unavailable');
+      return;
+    }
+    await Get.find<IncomingTransferWorkflowService>()
+        .handleIncomingRequestAction(
       request,
       accept: accept,
     );

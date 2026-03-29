@@ -3,10 +3,16 @@ import 'package:unishare_app/features/transfers/shared/services/transfer/models/
 import 'package:unishare_app/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
 
 class TransferTelemetryService extends GetxService {
+  static const _defaultMaxEvents = 256;
+
+  final int _maxEvents;
   final Map<String, DateTime> _startTimes = {};
   final Map<String, DateTime> _lastEventTimes = {};
   final Map<String, Map<String, dynamic>> _startContexts = {};
   final List<TransferTelemetryEvent> _events = [];
+
+  TransferTelemetryService({int maxEvents = _defaultMaxEvents})
+      : _maxEvents = maxEvents;
 
   void start(String transferId,
       {required String type, Map<String, dynamic>? context}) {
@@ -107,6 +113,9 @@ class TransferTelemetryService extends GetxService {
       data: enrichedData,
     );
     _events.add(event);
+    if (_events.length > _maxEvents) {
+      _events.removeRange(0, _events.length - _maxEvents);
+    }
     _lastEventTimes[transferId] = now;
     Get.log('TransferTelemetry: ${event.toJson()}');
     if (Get.isRegistered<TransferLogFileService>()) {

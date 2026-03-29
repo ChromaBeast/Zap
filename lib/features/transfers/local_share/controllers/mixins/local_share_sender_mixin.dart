@@ -3,14 +3,24 @@ part of '../local_share_controller.dart';
 mixin _LocalShareSenderMixin on _LocalShareStateMixin {
   Future<void> sendToDevice(PlatformFile file, DeviceModel device) async {
     final transferId = '${DateTime.now().millisecondsSinceEpoch}';
-    _addTransfer(transferId, file.name, isDownload: false);
+    _addTransfer(
+      transferId,
+      file.name,
+      isDownload: false,
+      targetLabel: device.name,
+      batchIndex: 1,
+      batchCount: 1,
+      phase: TransferUiPhase.preparing,
+    );
 
     try {
       final myUid = _authService.currentUser?.uid;
       final myDeviceId = _deviceService.currentDeviceId;
       if (myUid == null || myDeviceId == null) {
         _update(transferId,
-            status: 'Failed (prepare)', detail: 'Device not ready');
+            status: 'Failed (prepare)',
+            detail: 'Device not ready',
+            phase: TransferUiPhase.failed);
         return;
       }
 
@@ -24,7 +34,11 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
       unawaited(_nudgeSelf(device.id, file.name));
       final sessionId = await sessionFuture;
 
-      _update(transferId, status: 'Connecting...');
+      _update(
+        transferId,
+        status: 'Connecting...',
+        phase: TransferUiPhase.preparing,
+      );
       await _webRTCManager.waitForConnectionSlot(
         transferSessionId: sessionId,
         timeoutSeconds: 90,
@@ -41,7 +55,11 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
         transferSessionId: sessionId,
       );
 
-      _update(transferId, status: 'Waiting for acceptance...');
+      _update(
+        transferId,
+        status: 'Waiting for acceptance...',
+        phase: TransferUiPhase.waiting,
+      );
       if (Get.isRegistered<NotificationService>()) {
         await Get.find<NotificationService>().showTransferStartedNotification(
           transferId: transferId,
@@ -64,7 +82,13 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           }
         },
       );
-      _update(transferId, status: 'Completed', progress: 1.0);
+      _update(
+        transferId,
+        status: 'Completed',
+        progress: 1.0,
+        etaRemaining: Duration.zero,
+        phase: TransferUiPhase.completed,
+      );
       if (Get.isRegistered<NotificationService>()) {
         await Get.find<NotificationService>().completeTransferNotification(
           transferId: transferId,
@@ -75,7 +99,8 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
     } on TimeoutException {
       _update(transferId,
           status: 'Failed (connect)',
-          detail: 'Connection timed out. Please retry.');
+          detail: 'Connection timed out. Please retry.',
+          phase: TransferUiPhase.failed);
       if (Get.isRegistered<NotificationService>()) {
         await Get.find<NotificationService>()
             .cancelTransferNotification(transferId);
@@ -85,7 +110,9 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           detail: 'Check your network and try again.');
     } catch (e) {
       _update(transferId,
-          status: 'Failed (connect)', detail: e.toString().split('\n').first);
+          status: 'Failed (connect)',
+          detail: e.toString().split('\n').first,
+          phase: TransferUiPhase.failed);
       if (Get.isRegistered<NotificationService>()) {
         await Get.find<NotificationService>()
             .cancelTransferNotification(transferId);

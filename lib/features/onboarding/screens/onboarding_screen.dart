@@ -33,7 +33,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       icon: Icons.notifications_active_outlined,
       title: 'Receive With Confidence',
       description:
-          'Turn on notifications so incoming requests, progress updates, and nearby receive prompts are easy to catch.',
+          'Notifications can be enabled later from Settings if you want incoming requests and progress updates.',
     ),
   ];
 

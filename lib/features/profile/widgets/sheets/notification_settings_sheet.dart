@@ -95,10 +95,20 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
     setState(() => _isBusy = true);
     try {
       if (permissionState == NotificationPermissionState.denied) {
-        final granted = await _permissions.requestNotificationPermission();
-        if (granted && Get.isRegistered<NotificationService>()) {
+        final notificationService = Get.isRegistered<NotificationService>()
+            ? Get.find<NotificationService>()
+            : null;
+        final result =
+            await notificationService?.ensureNotificationPermission() ??
+                NotificationPermissionState.denied;
+        if (result == NotificationPermissionState.granted &&
+            Get.isRegistered<NotificationService>()) {
           await Get.find<NotificationService>().refreshToken();
           AppToast.success('Notifications enabled');
+        } else {
+          AppToast.info(
+            'Notifications are still off. You can enable them later in system settings.',
+          );
         }
       } else if (permissionState ==
           NotificationPermissionState.permanentlyDenied) {

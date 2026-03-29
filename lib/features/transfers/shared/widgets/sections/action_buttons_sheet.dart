@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/app/routes/app_routes.dart';
+import 'package:unishare_app/app/theme/app_theme.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/features/transfers/shared/widgets/sections/action_option_tile.dart';
 import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
+
+part 'action_buttons_sheet_recovery.dart';
 
 Future<void> showSendOptionsSheet(RemoteShareController controller) {
   final theme = Get.theme;
@@ -141,40 +144,7 @@ Future<void> showReceiveOptionsSheet(OfflineNearbyService discovery) {
               },
             ),
             const SizedBox(height: 12),
-            ActionOptionTile(
-              icon: Icons.wifi_tethering_rounded,
-              title: discovery.isDiscoverable.value
-                  ? 'Nearby Receive On'
-                  : 'Open to Nearby',
-              subtitle: discovery.isDiscoverable.value
-                  ? 'Devices on the same local network can already find this device.'
-                  : 'Make this device visible on the same local network for 15 minutes.',
-              onTap: () async {
-                Get.back();
-                if (!discovery.isDiscoverable.value) {
-                  final enabled = await discovery.enable();
-                  if (enabled && discovery.isDiscoverable.value) {
-                    AppToast.success(
-                      'Nearby receive enabled',
-                      detail:
-                          'This device is visible on the same local network for 15 minutes.',
-                    );
-                  } else {
-                    AppToast.info(
-                      'Nearby receive unavailable',
-                      detail:
-                          'Connect devices to the same Wi-Fi or hotspot to receive nearby.',
-                    );
-                  }
-                } else {
-                  AppToast.info(
-                    'Nearby receive is already active',
-                    detail:
-                        'Devices on the same Wi-Fi or hotspot can already discover and send to you.',
-                  );
-                }
-              },
-            ),
+            _NearbyReceiveRecoveryCard(discovery: discovery),
           ],
         ),
       ),

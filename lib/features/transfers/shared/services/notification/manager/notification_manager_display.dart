@@ -17,7 +17,7 @@ extension NotificationManagerDisplay on NotificationManager {
 
     try {
       if (PlatformDetector.isDesktop) {
-        LocalNotification notification = LocalNotification(
+        final notification = LocalNotification(
           title: title,
           body: body,
         );

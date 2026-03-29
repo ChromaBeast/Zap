@@ -2,7 +2,6 @@ part of '../notification_service.dart';
 
 extension NotificationServiceInit on NotificationService {
   Future<NotificationService> init() async {
-    // 1. Request Permission (Skip on Windows/Linux as FCM/Permission handler might not support or be needed the same way)
     if (!kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.windows ||
             defaultTargetPlatform == TargetPlatform.linux ||
@@ -16,24 +15,11 @@ extension NotificationServiceInit on NotificationService {
       } catch (e) {
         Get.log('Error setting up local_notifier: $e');
       }
-    } else {
-      NotificationSettings settings = await _fcm.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-
-      if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-        Get.log('User granted permission');
-      } else {
-        Get.log('User declined or has not accepted permission');
-      }
     }
 
     if (!kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.android ||
             defaultTargetPlatform == TargetPlatform.iOS)) {
-      // 2. Local Notifications Setup (Mobile only)
       const AndroidInitializationSettings initializationSettingsAndroid =
           AndroidInitializationSettings('ic_unishare_notification');
 
@@ -84,7 +70,7 @@ extension NotificationServiceInit on NotificationService {
       }
     }
 
-    // 3. Listen to Foreground Messages (Skip on Desktop if plugin throws)
+    // Listen to foreground messages and token refresh after initialization.
     if (kIsWeb ||
         (defaultTargetPlatform == TargetPlatform.android ||
             defaultTargetPlatform == TargetPlatform.iOS ||
@@ -124,7 +110,7 @@ extension NotificationServiceInit on NotificationService {
 
       // 6. Handle Initial Message (if app was terminated)
       try {
-        RemoteMessage? initialMessage = await _fcm.getInitialMessage();
+        final initialMessage = await _fcm.getInitialMessage();
         if (initialMessage != null) {
           final payload = NotificationPayload.tryParse(initialMessage.data);
           if (payload != null) {
@@ -135,13 +121,11 @@ extension NotificationServiceInit on NotificationService {
         Get.log('getInitialMessage error: $e');
       }
 
-      // 7. Listen to Token Refresh
       _fcm.onTokenRefresh.listen((newToken) {
         Get.log('FCM: Token refreshed');
         _syncTokenToDatabase(newToken);
       });
 
-      // 8. Initial Token Sync (only if changed)
       final currentToken = await getToken();
       if (currentToken != null) {
         _syncTokenToDatabase(currentToken);

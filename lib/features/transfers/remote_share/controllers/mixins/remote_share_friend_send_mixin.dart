@@ -1,5 +1,4 @@
 part of '../remote_share_controller.dart';
-
 mixin _RemoteShareFriendSendMixin
     on
         _RemoteShareStateMixin,
@@ -14,6 +13,11 @@ mixin _RemoteShareFriendSendMixin
     String? transferId,
   }) async {
     if (!await _preflightFriendTransfer(file, targetUid)) return;
+    final friend = _friendsService.friends
+        .firstWhereOrNull((item) => item.friendUserId == targetUid);
+    final targetLabel = friend?.friendDisplayName.trim().isNotEmpty == true
+        ? friend!.friendDisplayName
+        : friend?.friendEmail ?? targetUid;
     final effectiveTransferId =
         transferId ?? DateTime.now().millisecondsSinceEpoch.toString();
     _currentTransferId = effectiveTransferId;
@@ -26,13 +30,16 @@ mixin _RemoteShareFriendSendMixin
       status: 'Preparing...',
       progress: 0.0,
       isDownload: false,
+      targetLabel: targetLabel,
+      batchIndex: 1,
+      batchCount: 1,
+      phase: TransferUiPhase.preparing,
     ));
     _telemetry.start(effectiveTransferId, type: 'remote_friend_send', context: {
       'targetUid': targetUid,
       'fileName': file.name,
       'fileSize': file.size,
     });
-
     final rateWait = _requestService.rateLimitRemaining(targetUid);
     if (rateWait != null) {
       _applyRateLimitToTransfer(
@@ -49,8 +56,16 @@ mixin _RemoteShareFriendSendMixin
         file,
         targetUid,
         transferId: effectiveTransferId,
+        displayName: targetLabel,
       );
-      _updateTransfer(effectiveTransferId, status: 'Creating request...');
+      _updateTransfer(
+        effectiveTransferId,
+        status: 'Creating request...',
+        targetLabel: targetLabel,
+        batchIndex: 1,
+        batchCount: 1,
+        phase: TransferUiPhase.waiting,
+      );
       unawaited(_sendFriendNudge(targetUid, file.name));
       final requestId = await _requestService.sendRequest(
         recipientUid: targetUid,
@@ -60,7 +75,6 @@ mixin _RemoteShareFriendSendMixin
       _requestService.recordRequestSent(targetUid);
       Get.dialog(const Center(child: CircularProgressIndicator()),
           barrierDismissible: false);
-
       StreamSubscription<TransferRequest?>? streamSub;
       Timer? fallbackTimer;
       void closeWaiters() {
@@ -68,7 +82,6 @@ mixin _RemoteShareFriendSendMixin
         fallbackTimer?.cancel();
         if (Get.isDialogOpen ?? false) Get.back();
       }
-
       streamSub = _requestService.watchRequest(targetUid, requestId).listen(
         (event) {
           if (event == null) return;
@@ -138,7 +151,6 @@ mixin _RemoteShareFriendSendMixin
           );
         },
       );
-
       fallbackTimer = Timer(const Duration(seconds: 60), () {
         closeWaiters();
         _failRemoteFriendTransfer(

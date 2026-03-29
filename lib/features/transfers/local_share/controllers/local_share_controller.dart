@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:unishare_app/shared/models/active_transfer.dart';
 import 'package:unishare_app/shared/models/device_model.dart';
+import 'package:unishare_app/shared/models/transfer_ui_phase.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:unishare_app/features/auth/services/auth/auth_service.dart';

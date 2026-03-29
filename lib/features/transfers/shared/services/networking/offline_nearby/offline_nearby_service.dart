@@ -1,22 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io'
-    show
-        ContentType,
-        Directory,
-        File,
-        FileMode,
-        HttpClient,
-        HttpHeaders,
-        HttpRequest,
-        HttpResponse,
-        HttpServer,
-        HttpStatus,
-        InternetAddress,
-        RawDatagramSocket,
-        RawSocketEvent,
-        SocketException;
-
+import 'dart:io' show ContentType, Directory, File, FileMode, HttpClient, HttpHeaders, HttpRequest, HttpResponse, HttpServer, HttpStatus, InternetAddress, RawDatagramSocket, RawSocketEvent, SocketException;
 import 'package:drift/drift.dart' as d;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -29,6 +13,7 @@ import 'package:uuid/uuid.dart';
 import 'package:unishare_app/shared/database/database.dart';
 import 'package:unishare_app/shared/models/active_transfer.dart';
 import 'package:unishare_app/shared/models/shareable_file.dart';
+import 'package:unishare_app/shared/models/transfer_ui_phase.dart';
 import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/smart_transfer_gateways.dart';
 import 'package:unishare_app/shared/services/device/device_service.dart';
@@ -54,10 +39,13 @@ part 'offline_nearby_security_identity.dart';
 part 'offline_nearby_security_crypto.dart';
 part 'offline_nearby_security_dialogs.dart';
 part 'offline_nearby_security_client.dart';
+part 'offline_nearby_availability.dart';
 part 'offline_nearby_discovery.dart';
+part 'offline_nearby_discovery_socket.dart';
 part 'offline_nearby_discovery_presence.dart';
 part 'offline_nearby_matching.dart';
 part 'offline_nearby_readiness.dart';
+part 'offline_nearby_service_lifecycle.dart';
 part 'offline_nearby_receive.dart';
 part 'offline_nearby_receive_upload.dart';
 part 'offline_nearby_receive_secure.dart';
@@ -69,8 +57,8 @@ part 'offline_nearby_secure_upload.dart';
 part 'offline_nearby_server.dart';
 part 'offline_nearby_transfers.dart';
 part 'offline_nearby_recovery.dart';
-
 class LocalNearbyService extends GetxService
+    with WidgetsBindingObserver
     implements SmartTransferLocalGateway {
   static const _windowMinutes = 15;
   static const _windowDuration = Duration(minutes: _windowMinutes);
@@ -82,7 +70,6 @@ class LocalNearbyService extends GetxService
   static const _chunkSize = 128 * 1024;
   static const _identityPrivateKeyKey = 'offlineNearby.identity.privateKey';
   static const _identityPublicKeyKey = 'offlineNearby.identity.publicKey';
-
   final AuthService _auth;
   final DeviceService _deviceService;
   final GetStorage _storage = GetStorage();
@@ -96,7 +83,7 @@ class LocalNearbyService extends GetxService
   final remainingSeconds = 0.obs;
   final nearbyPeers = <LocalNearbyPeer>[].obs;
   final activeTransfers = <ActiveTransfer>[].obs;
-  final availabilityIssue = RxnString();
+  final availability = LocalNearbyAvailability.ready().obs;
 
   final Map<String, LocalNearbyPeer> _peerCache = {};
   final Map<String, _OfflineNearbyAcceptedRequest> _acceptedRequests = {};
@@ -116,6 +103,9 @@ class LocalNearbyService extends GetxService
   bool _serverInitialized = false;
   bool _shouldWatchNearby = false;
   bool _shouldAdvertiseOwnDevices = false;
+  AppLifecycleState _lifecycleState = AppLifecycleState.resumed;
+
+  bool get _isLifecycleActive => _lifecycleState == AppLifecycleState.resumed;
 
   @override
   void startWatchingNearby() =>
@@ -139,8 +129,7 @@ class LocalNearbyService extends GetxService
   Future<LocalNearbyPeer?> waitForUserPeer(
     String uid, {
     Duration timeout = const Duration(milliseconds: 1500),
-  }) =>
-      OfflineNearbyMatching(this).waitForUserPeer(uid, timeout: timeout);
+  }) => OfflineNearbyMatching(this).waitForUserPeer(uid, timeout: timeout);
 
   @override
   Future<bool> sendFilesToPeer(
@@ -149,23 +138,27 @@ class LocalNearbyService extends GetxService
     List<String>? transferIds,
     Duration handshakeTimeout = const Duration(seconds: 4),
     bool silentFailure = false,
-  }) {
-    return OfflineNearbySend(this).sendFilesToPeer(
-      peer,
-      files,
-      transferIds: transferIds,
-      handshakeTimeout: handshakeTimeout,
-      silentFailure: silentFailure,
-    );
+  }) => OfflineNearbySend(this).sendFilesToPeer(
+        peer,
+        files,
+        transferIds: transferIds,
+        handshakeTimeout: handshakeTimeout,
+        silentFailure: silentFailure,
+      );
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _offlineNearbyHandleLifecycleState(this, state);
   }
 
   @override
   void onInit() {
     super.onInit();
+    WidgetsBinding.instance.addObserver(this);
     _restoreNearbyRecoveryTransfers();
     _authSub = _auth.userChanges.listen((user) async {
       if (user != null && (_shouldWatchNearby || _shouldAdvertiseOwnDevices)) {
-        await _startWatchingNearbySafely();
+        await _offlineNearbyStartWatchingNearbySafely(this);
         if (_shouldAdvertiseOwnDevices) {
           await _ensureServer();
           _restartPresenceBroadcasting();
@@ -194,28 +187,12 @@ class LocalNearbyService extends GetxService
 
   @override
   void onClose() {
-    _authSub?.cancel();
-    _countdownTimer?.cancel();
-    _expiryTimer?.cancel();
-    _broadcastTimer?.cancel();
-    _peerPruneTimer?.cancel();
-    for (final timer in _transferCleanupTimers.values) {
-      timer.cancel();
-    }
-    _transferCleanupTimers.clear();
-    if (_socketInitialized) {
-      _socketInitialized = false;
-      _socket?.close();
-    }
-    if (_serverInitialized) {
-      _serverInitialized = false;
-      unawaited(_server?.close(force: true));
-    }
-    _socket = null;
-    _server = null;
-    _discoveryStartTime = null;
+    _offlineNearbyOnClose(this);
     super.onClose();
   }
+
+  void _setAvailability(LocalNearbyAvailability value) =>
+      _offlineNearbySetAvailability(this, value);
 }
 
 typedef OfflineNearbyService = LocalNearbyService;

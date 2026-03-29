@@ -60,3 +60,45 @@ class _ProofRow extends StatelessWidget {
     );
   }
 }
+
+class _ProofActions extends StatelessWidget {
+  const _ProofActions({
+    required this.controller,
+    required this.entries,
+    required this.batchMode,
+    required this.batchId,
+  });
+
+  final HistoryController controller;
+  final List<TransferHistoryTableData> entries;
+  final bool batchMode;
+  final String? batchId;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        if (!batchMode)
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () => controller.revealEntry(entries.first),
+              child: const Text('Reveal'),
+            ),
+          ),
+        if (!batchMode) const SizedBox(width: 10),
+        Expanded(
+          child: FilledButton(
+            onPressed: () async {
+              if (batchMode) {
+                await controller.resendBatch(batchId);
+              } else {
+                await controller.resendEntry(entries.first);
+              }
+            },
+            child: Text(batchMode ? 'Resend batch' : 'Resend'),
+          ),
+        ),
+      ],
+    );
+  }
+}

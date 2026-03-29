@@ -39,17 +39,22 @@ extension OfflineNearbyReceive on OfflineNearbyService {
               .toList(growable: false),
         ),
       );
-      for (final file in files) {
-        _addTransfer(
-          ActiveTransfer(
-            id: file.transferId,
-            fileName: file.fileName,
-            status: 'Waiting for sender...',
-            progress: 0.0,
-            isDownload: true,
-          ),
-        );
-      }
+    for (var i = 0; i < files.length; i += 1) {
+      final file = files[i];
+      _addTransfer(
+        ActiveTransfer(
+          id: file.transferId,
+          fileName: file.fileName,
+          status: 'Waiting for sender...',
+          progress: 0.0,
+          isDownload: true,
+          targetLabel: senderLabel,
+          batchIndex: i + 1,
+          batchCount: files.length,
+          phase: TransferUiPhase.waiting,
+        ),
+      );
+    }
       return _OfflineNearbyAcceptedRequest(
         requestId: requestId,
         senderLabel: senderLabel,
@@ -120,7 +125,8 @@ extension OfflineNearbyReceive on OfflineNearbyService {
             .toList(growable: false),
       ),
     );
-    for (final file in acceptedFiles) {
+    for (var i = 0; i < acceptedFiles.length; i += 1) {
+      final file = acceptedFiles[i];
       _addTransfer(
         ActiveTransfer(
           id: file.transferId,
@@ -128,6 +134,10 @@ extension OfflineNearbyReceive on OfflineNearbyService {
           status: 'Waiting for sender...',
           progress: 0.0,
           isDownload: true,
+          targetLabel: senderLabel,
+          batchIndex: i + 1,
+          batchCount: acceptedFiles.length,
+          phase: TransferUiPhase.waiting,
         ),
       );
     }

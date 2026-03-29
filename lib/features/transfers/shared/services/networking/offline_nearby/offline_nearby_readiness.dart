@@ -7,32 +7,38 @@ extension OfflineNearbyReadiness on LocalNearbyService {
         ? await permissions.requestLocationPermission()
         : await permissions.isLocationPermissionGranted();
     if (!locationGranted) {
-      availabilityIssue.value =
-          'Location permission is required for local discovery on Android.';
+      _setAvailability(
+        LocalNearbyAvailability.missingPermission(
+          message:
+              'Location permission is required for local discovery on Android.',
+        ),
+      );
       return false;
     }
 
     await _deviceService.refreshNetworkContext();
     if ((_deviceService.currentLocalNetworkPrefix ?? '').isEmpty) {
-      availabilityIssue.value =
-          'Connect to the same Wi-Fi or hotspot to use Local Share.';
+      _setAvailability(
+        LocalNearbyAvailability.missingNetwork(
+          message: 'Connect to the same Wi-Fi or hotspot to use Local Share.',
+        ),
+      );
       return false;
     }
 
-    availabilityIssue.value = null;
+    _setAvailability(
+      LocalNearbyAvailability.ready(
+        message: isDiscoverable.value
+            ? 'Visible nearby for $formattedCountdown'
+            : 'Nearby is ready.',
+      ),
+    );
     return true;
   }
 
   Future<void> startOwnDevicePresence() async {
     _shouldAdvertiseOwnDevices = true;
-    if (!await ensureLocalNetworkReady(requestPermission: false)) {
-      return;
-    }
-    await _ensureSecurityIdentity();
-    await _ensureSocket();
-    await _ensureServer();
-    _restartPresenceBroadcasting();
-    _startPeerPruneTimer();
+    await _startOwnDevicePresenceSafely();
   }
 
   Future<void> stopOwnDevicePresence() async {
@@ -58,4 +64,28 @@ extension OfflineNearbyReadiness on LocalNearbyService {
 
   bool get _shouldBroadcastPresence =>
       isDiscoverable.value || _shouldAdvertiseOwnDevices;
+
+  Future<void> _startOwnDevicePresenceSafely() async {
+    try {
+      if (!await ensureLocalNetworkReady(requestPermission: false)) {
+        return;
+      }
+      if (!_isLifecycleActive) {
+        return;
+      }
+      await _ensureSecurityIdentity();
+      await _offlineNearbyEnsureSocket(this);
+      await _ensureServer();
+      _restartPresenceBroadcasting();
+      _startPeerPruneTimer();
+    } catch (error) {
+      _setAvailability(
+        LocalNearbyAvailability.startupError(
+          message: 'Nearby could not start. $error',
+        ),
+      );
+      await _closeServerIfIdle(force: true);
+      await _closeSocketIfIdle(force: true);
+    }
+  }
 }

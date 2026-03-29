@@ -9,13 +9,22 @@ extension FriendShareQueue on FriendShareController {
   Future<void> queueSendBatch(List<ShareableFile> files, String friendUid,
       {String? friendName}) async {
     if (files.isEmpty) return;
+    final friendLabel = friendName ?? friendUid;
 
     final rateWait = _requestService.rateLimitRemaining(friendUid);
     if (rateWait != null) {
-      final descriptors = _buildDescriptors(files);
+      final descriptors = _buildDescriptors(files, friendLabel: friendLabel);
       for (final desc in descriptors) {
         if (!_transfers.containsKey(desc.transferId)) {
-          _addTransfer(desc.transferId, desc.file.name, isDownload: false);
+          _addTransfer(
+            desc.transferId,
+            desc.file.name,
+            isDownload: false,
+            targetLabel: desc.targetLabel ?? friendLabel,
+            batchIndex: desc.batchIndex,
+            batchCount: desc.batchCount,
+            phase: desc.phase ?? TransferUiPhase.preparing,
+          );
         }
       }
       _applyRateLimitToTransfers(
@@ -27,7 +36,7 @@ extension FriendShareQueue on FriendShareController {
       return;
     }
 
-    final descriptors = _buildDescriptors(files);
+    final descriptors = _buildDescriptors(files, friendLabel: friendLabel);
     final completer = Completer<void>();
     _sendQueue.add(_QueuedFriendTransfer(
       descriptors: descriptors,
@@ -91,12 +100,29 @@ extension FriendShareQueue on FriendShareController {
   void _markQueuedTransfers(List<_BatchFileDescriptor> descriptors) {
     for (final desc in descriptors) {
       if (!_transfers.containsKey(desc.transferId)) {
-        _addTransfer(desc.transferId, desc.file.name, isDownload: false);
+        _addTransfer(
+          desc.transferId,
+          desc.file.name,
+          isDownload: false,
+          targetLabel: desc.targetLabel,
+          batchIndex: desc.batchIndex,
+          batchCount: desc.batchCount,
+          phase: desc.phase ?? TransferUiPhase.preparing,
+        );
       }
-      _update(desc.transferId, status: 'Queued');
-      _setAction(desc.transferId,
-          label: 'Cancel',
-          action: () => _cancelQueuedTransfer(desc.transferId));
+      _update(
+        desc.transferId,
+        status: 'Queued',
+        targetLabel: desc.targetLabel,
+        batchIndex: desc.batchIndex,
+        batchCount: desc.batchCount,
+        phase: TransferUiPhase.preparing,
+      );
+      _setAction(
+        desc.transferId,
+        label: 'Cancel',
+        action: () => _cancelQueuedTransfer(desc.transferId),
+      );
     }
   }
 
@@ -106,8 +132,15 @@ extension FriendShareQueue on FriendShareController {
       if (idx == -1) continue;
       final desc = job.descriptors.removeAt(idx);
       _setAction(desc.transferId);
-      _update(desc.transferId,
-          status: 'Cancelled', detail: 'Removed from queue');
+      _update(
+        desc.transferId,
+        status: 'Cancelled',
+        detail: 'Removed from queue',
+        targetLabel: desc.targetLabel,
+        batchIndex: desc.batchIndex,
+        batchCount: desc.batchCount,
+        phase: TransferUiPhase.cancelled,
+      );
       _scheduleCleanup(desc.transferId);
       _telemetry.end(desc.transferId, 'cancelled',
           data: {'reason': 'queue_cancelled'});
@@ -125,18 +158,32 @@ extension FriendShareQueue on FriendShareController {
     var position = 1;
     for (final job in _sendQueue) {
       for (final desc in job.descriptors) {
-        _update(desc.transferId, detail: 'Queue position $position');
+        _update(
+          desc.transferId,
+          detail: 'Queue position $position',
+          targetLabel: desc.targetLabel,
+          batchIndex: desc.batchIndex,
+          batchCount: desc.batchCount,
+          phase: TransferUiPhase.waiting,
+        );
         position += 1;
       }
     }
   }
 
-  List<_BatchFileDescriptor> _buildDescriptors(List<ShareableFile> files) {
+  List<_BatchFileDescriptor> _buildDescriptors(
+    List<ShareableFile> files, {
+    required String friendLabel,
+  }) {
     final descriptors = <_BatchFileDescriptor>[];
     for (var i = 0; i < files.length; i += 1) {
       descriptors.add(_BatchFileDescriptor(
         file: files[i],
         transferId: _newTransferId(i),
+        targetLabel: friendLabel,
+        batchIndex: i + 1,
+        batchCount: files.length,
+        phase: TransferUiPhase.preparing,
       ));
     }
     return descriptors;

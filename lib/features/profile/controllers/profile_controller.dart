@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -10,18 +12,18 @@ import 'package:unishare_app/features/transfers/shared/services/transfer/telemet
 import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
 
 class ProfileController extends GetxController {
-  // â”€â”€ Services â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Services.
   final AuthService _auth = Get.find<AuthService>();
   final HistoryService _history = Get.find<HistoryService>();
 
-  // â”€â”€ Reactive state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Reactive state.
   final totalFiles = 0.obs;
   final totalBytesSent = 0.obs;
   final totalBytesReceived = 0.obs;
   final isUpdatingName = false.obs;
   final appVersion = ''.obs;
 
-  // â”€â”€ Computed â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Computed values.
   int get totalBytes => totalBytesSent.value + totalBytesReceived.value;
 
   int get friendCount {
@@ -34,12 +36,12 @@ class ProfileController extends GetxController {
     return Get.find<DeviceService>().myDevices.length;
   }
 
-  // â”€â”€ Lifecycle â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Lifecycle.
   @override
   void onInit() {
     super.onInit();
     loadStats();
-    _loadAppVersion();
+    unawaited(_loadAppVersion());
   }
 
   Future<void> _loadAppVersion() async {
@@ -53,12 +55,13 @@ class ProfileController extends GetxController {
 
   Future<void> loadStats() async {
     final entries = await _history.getHistory();
-    int sent = 0, received = 0;
-    for (final e in entries) {
-      if (e.isSender) {
-        sent += e.fileSize;
+    var sent = 0;
+    var received = 0;
+    for (final entry in entries) {
+      if (entry.isSender) {
+        sent += entry.fileSize;
       } else {
-        received += e.fileSize;
+        received += entry.fileSize;
       }
     }
     totalFiles.value = entries.length;
@@ -69,10 +72,11 @@ class ProfileController extends GetxController {
   Future<void> updateDisplayName(String name) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return;
+
     isUpdatingName.value = true;
     try {
       await _auth.updateDisplayName(trimmed);
-      update(); // rebuild ProfileScreen header
+      update();
     } catch (e) {
       AppToast.error('Could not update name', detail: e.toString());
     } finally {
@@ -96,13 +100,28 @@ class ProfileController extends GetxController {
     }
 
     try {
-      final logFile = await Get.find<TransferLogFileService>().getLogFile();
-      if (logFile == null || !await logFile.exists()) {
+      final logService = Get.find<TransferLogFileService>();
+      await logService.flush();
+      final logFiles = await logService.getLogFiles();
+      if (logFiles.isEmpty) {
         AppToast.info('No log file available yet');
         return;
       }
-      final stat = await logFile.stat();
-      if (stat.size <= 0) {
+
+      final files = <XFile>[];
+      final fileNameOverrides = <String>[];
+      for (final file in logFiles) {
+        if (!await file.exists()) continue;
+        final stat = await file.stat();
+        if (stat.size <= 0) continue;
+
+        files.add(XFile(file.path));
+        fileNameOverrides.add(
+          file.path.endsWith('log.1.txt') ? 'log.1.txt' : 'log.txt',
+        );
+      }
+
+      if (files.isEmpty) {
         AppToast.info('Log file is empty');
         return;
       }
@@ -110,8 +129,8 @@ class ProfileController extends GetxController {
       await SharePlus.instance.share(
         ShareParams(
           text: 'UniShare transfer logs',
-          files: <XFile>[XFile(logFile.path)],
-          fileNameOverrides: const <String>['log.txt'],
+          files: files,
+          fileNameOverrides: fileNameOverrides,
         ),
       );
     } catch (e) {

@@ -4,6 +4,7 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
   List<_OfflineNearbyOutgoingFile> _buildOutgoingFiles(
     List<ShareableFile> files,
     List<String>? transferIds,
+    String targetLabel,
   ) {
     final descriptors = <_OfflineNearbyOutgoingFile>[];
     final batchId = DateTime.now().microsecondsSinceEpoch.toString();
@@ -21,6 +22,10 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
         status: 'Preparing nearby transfer...',
         progress: 0.0,
         isDownload: false,
+        targetLabel: targetLabel,
+        batchIndex: i + 1,
+        batchCount: files.length,
+        phase: TransferUiPhase.preparing,
       ));
       _setTransferActions(transferId);
       if (Get.isRegistered<TransferHistoryMetadataService>()) {
@@ -57,6 +62,7 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
         desc.transferId,
         status: 'Failed (nearby)',
         detail: 'Tap Retry to continue on the same local network.',
+        phase: TransferUiPhase.failed,
       );
       _updateNearbyRecovery(
         [desc.transferId],
