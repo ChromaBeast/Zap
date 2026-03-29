@@ -22,8 +22,17 @@ class AuthShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgTop = AppTheme.primaryColor.withValues(alpha: 0.08);
-    final bgBottom = Theme.of(context).scaffoldBackgroundColor;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final isSuperDark = AppTheme.isSuperDarkTheme(theme);
+    final bgTop = AppTheme.primaryColor.withValues(
+      alpha: isSuperDark
+          ? 0.035
+          : isDark
+              ? 0.06
+              : 0.08,
+    );
+    final bgBottom = theme.scaffoldBackgroundColor;
 
     return Scaffold(
       body: Container(
@@ -78,15 +87,19 @@ class AuthShell extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
+                        color: theme.cardColor,
                         borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.06),
-                            blurRadius: 24,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
+                        boxShadow: isSuperDark
+                            ? const []
+                            : [
+                                BoxShadow(
+                                  color: Colors.black.withValues(
+                                    alpha: isDark ? 0.16 : 0.06,
+                                  ),
+                                  blurRadius: 24,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
                       ),
                       child: form,
                     ),

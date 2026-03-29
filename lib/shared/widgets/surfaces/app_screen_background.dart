@@ -11,9 +11,30 @@ class AppScreenBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final topTone = isDark ? const Color(0xFF131929) : const Color(0xFFF8FBFF);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final isSuperDark = AppTheme.isSuperDarkTheme(theme);
+    final topTone = isSuperDark
+        ? Colors.black
+        : isDark
+            ? const Color(0xFF131929)
+            : const Color(0xFFF8FBFF);
     final bottomTone = Theme.of(context).scaffoldBackgroundColor;
+    final topOrbColor = isSuperDark
+        ? AppTheme.primaryColor.withValues(alpha: 0.05)
+        : isDark
+            ? AppTheme.primaryColor.withValues(alpha: 0.08)
+            : const Color(0x22135BEC);
+    final sideOrbColor = isSuperDark
+        ? AppTheme.accentTeal.withValues(alpha: 0.035)
+        : isDark
+            ? AppTheme.accentTeal.withValues(alpha: 0.06)
+            : AppTheme.accentTeal.withValues(alpha: 0.08);
+    final bottomOrbColor = isSuperDark
+        ? AppTheme.primaryColor.withValues(alpha: 0.03)
+        : isDark
+            ? AppTheme.primaryColor.withValues(alpha: 0.05)
+            : AppTheme.primaryColor.withValues(alpha: 0.06);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -26,12 +47,12 @@ class AppScreenBackground extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const Positioned(
+          Positioned(
             top: -64,
             right: -52,
             child: _AccentOrb(
               size: 188,
-              color: Color(0x22135BEC),
+              color: topOrbColor,
             ),
           ),
           Positioned(
@@ -39,7 +60,7 @@ class AppScreenBackground extends StatelessWidget {
             left: -64,
             child: _AccentOrb(
               size: 164,
-              color: AppTheme.accentTeal.withValues(alpha: 0.08),
+              color: sideOrbColor,
             ),
           ),
           Positioned(
@@ -47,7 +68,7 @@ class AppScreenBackground extends StatelessWidget {
             right: -32,
             child: _AccentOrb(
               size: 176,
-              color: AppTheme.primaryColor.withValues(alpha: 0.06),
+              color: bottomOrbColor,
             ),
           ),
           child,
