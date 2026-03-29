@@ -29,7 +29,7 @@ extension WebRTCSignalingHandler on WebRTCManager {
       _resolveSessionForTransfer(sessionId, activate: true);
     }
     final queuedCandidatesBeforeReset =
-        List<RTCIceCandidate>.of(_queuedCandidates);
+        WebRTCIncomingCandidateRouter.snapshotQueuedCandidates(_queuedCandidates);
     _logTransferState('offer_handling_started', data: {
       'sdpType': offer.type,
     });
@@ -56,7 +56,10 @@ extension WebRTCSignalingHandler on WebRTCManager {
     _bindPeerConnectionHandlers();
 
     if (queuedCandidatesBeforeReset.isNotEmpty) {
-      _queuedCandidates.addAll(queuedCandidatesBeforeReset);
+      WebRTCIncomingCandidateRouter.restoreQueuedCandidates(
+        _queuedCandidates,
+        queuedCandidatesBeforeReset,
+      );
       _logTransferState('candidate_queue_restored_after_offer_reset', data: {
         'restoredCount': queuedCandidatesBeforeReset.length,
       });

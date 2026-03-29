@@ -10,6 +10,8 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:file_picker/file_picker.dart';
 import 'signaling/webrtc_signaling_service.dart';
 import 'signaling/webrtc_signaling_models.dart';
+import 'signaling/webrtc_incoming_candidate_router.dart';
+import 'turn/turn_credentials_service.dart';
 import 'models/webrtc_transfer_admission.dart';
 import 'models/webrtc_transfer_admission_policy.dart';
 import 'models/webrtc_transfer_admission_registry.dart';
@@ -43,6 +45,7 @@ import 'package:unishare_app/shared/utils/transfer_string_utils.dart';
 
 part 'state/webrtc_manager_connection_state.dart';
 part 'state/webrtc_manager_rtc_configuration.dart';
+part 'state/webrtc_manager_turn_configuration_refresh.dart';
 part 'state/webrtc_manager_transfer_state.dart';
 part 'state/webrtc_manager_listeners.dart';
 part 'state/webrtc_transfer_slot.dart';
@@ -76,10 +79,12 @@ part 'signaling/webrtc_session_validation.dart';
 class WebRTCManager extends GetxService
     with
         _WebRTCManagerConnectionState,
+        _WebRTCManagerTurnConfigurationRefresh,
         _WebRTCManagerRtcConfiguration,
         _WebRTCManagerTransferState {
   final AuthService? _auth;
   final FirebaseDatabase _db;
+  TurnCredentialsService? _turnCredentialsService;
 
   static WebRTCManager get to => Get.find<WebRTCManager>();
 
@@ -87,9 +92,114 @@ class WebRTCManager extends GetxService
     AuthService? auth,
     WebRTCSignalingService? signaling,
     FirebaseDatabase? db,
+    TurnCredentialsService? turnCredentialsService,
   })  : _auth = auth,
-        _db = db ?? FirebaseDatabase.instance {
+        _db = db ?? FirebaseDatabase.instance,
+        _turnCredentialsService = turnCredentialsService {
     _signaling = signaling;
+  }
+
+  bool tryAcquireTransferAdmission(WebRTCTransferAdmission admission) {
+    if (hasActiveTransferAdmission) {
+      _recoverStaleTransferAdmission(admission.context);
+    }
+    final decision = _admissionPolicy.canAcquire(
+      active: activeTransferAdmissions,
+      requested: admission,
+    );
+    if (!decision.allowed) {
+      final activeAdmission = activeTransferAdmission;
+      _logTransferState('transfer_admission_busy', data: {
+        'requestedContext': admission.context,
+        'requestedKind': admission.kind.name,
+        'requestedTransferId': admission.transferId,
+        'activeContext': activeAdmission?.context,
+        'activeKind': activeAdmission?.kind.name,
+        'activeTransferId': activeAdmission?.transferId,
+        'activeAdmissionCount': activeTransferAdmissions.length,
+        'policyReason': decision.reason,
+      });
+      return false;
+    }
+    _admissionRegistry.add(admission);
+    _logTransferState('transfer_admission_acquired', data: {
+      'context': admission.context,
+      'kind': admission.kind.name,
+      'transferId': admission.transferId,
+      'activeAdmissionCount': activeTransferAdmissions.length,
+    });
+    return true;
+  }
+
+  bool tryAcquireTransferSlot(String context) {
+    return tryAcquireTransferAdmission(WebRTCTransferAdmission(
+      context: context,
+      kind: WebRTCTransferAdmissionKind.unknown,
+    ));
+  }
+
+  void releaseTransferAdmission({
+    String? reason,
+    String? context,
+    String? transferId,
+  }) {
+    final previousAdmission = context != null
+        ? activeTransferAdmissions
+            .where((admission) => admission.context == context)
+            .cast<WebRTCTransferAdmission?>()
+            .firstWhere((admission) => admission != null, orElse: () => null)
+        : transferId != null
+            ? activeTransferAdmissions
+                .where((admission) => admission.transferId == transferId)
+                .cast<WebRTCTransferAdmission?>()
+                .firstWhere((admission) => admission != null,
+                    orElse: () => null)
+            : activeTransferAdmission;
+    if (previousAdmission == null) return;
+    final previousContext = previousAdmission.context;
+    final previousKind = previousAdmission.kind.name;
+    final previousTransferId = previousAdmission.transferId;
+    final peerState = _peerConnection?.connectionState;
+    final iceState = _peerConnection?.iceConnectionState;
+    final dataState = _dataChannel?.state;
+    final hasLingeringArtifacts = _peerConnection != null ||
+        _dataChannel != null ||
+        _activeTransferSessionId != null;
+    if (hasLingeringArtifacts) {
+      _resetConnectionArtifacts(
+        reason: reason == null
+            ? 'release_transfer_admission'
+            : 'release_transfer_admission_$reason',
+        preserveTransferSlot: false,
+        targetTransferSessionId: previousTransferId,
+      );
+    } else {
+      _admissionRegistry.removeByContext(previousAdmission.context);
+      _activeTransferSessionId = null;
+      _remoteDeviceId = null;
+      _remoteUserId = null;
+      _remoteDisplayName = null;
+      _incomingTransferId = null;
+      _bufferedIncomingRequest = null;
+      _queuedCandidates.clear();
+      _preSessionCandidates.clear();
+      _pendingOfferTransferIds.clear();
+    }
+
+    _logTransferState('transfer_admission_released', data: {
+      'previousContext': previousContext,
+      'previousKind': previousKind,
+      'previousTransferId': previousTransferId,
+      if (reason != null) 'reason': reason,
+      'activeAdmissionCount': activeTransferAdmissions.length,
+      'peerState': peerState?.toString(),
+      'iceState': iceState?.toString(),
+      'dataState': dataState?.toString(),
+    });
+  }
+
+  void releaseTransferSlot({String? reason}) {
+    releaseTransferAdmission(reason: reason);
   }
 
   @override
@@ -104,6 +214,8 @@ class WebRTCManager extends GetxService
           unawaited(_signaling!.listen(_myDeviceId!));
         }
       } else if (user == null) {
+        _turnCredentialsService?.clearCache();
+        _clearResolvedTurnCredentials();
         _signaling?.dispose();
         _signaling = null;
       }

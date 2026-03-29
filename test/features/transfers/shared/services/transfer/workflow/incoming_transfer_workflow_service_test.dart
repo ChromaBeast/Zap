@@ -25,20 +25,99 @@ void main() {
       expect(requestStore.refreshCalls, 1);
     });
 
-    test('promptIncomingRequestDialog checks friend then remote flows', () async {
-      runtime.remotePromptResult = true;
+    test('promptIncomingRequestDialog retries until remote dialog succeeds',
+        () async {
+      runtime.friendPromptResults = [false, false];
+      runtime.remotePromptResults = [false, true];
 
-      final prompted = await service.promptIncomingRequestDialog(attempts: 1);
+      final prompted = await service.promptIncomingRequestDialog(
+        attempts: 3,
+        delay: Duration.zero,
+      );
 
       expect(prompted, isTrue);
       expect(runtime.ensureReadyCalls, 1);
       expect(requestStore.refreshCalls, 1);
-      expect(runtime.friendPromptCalls, 1);
-      expect(runtime.remotePromptCalls, 1);
+      expect(runtime.friendPromptCalls, 2);
+      expect(runtime.remotePromptCalls, 2);
     });
 
-    test('resolvePendingRequest matches refreshed pending request by id', () async {
-      requestStore.requests = [sampleTransferRequest(id: 'request-1')];
+    test('promptIncomingRequestDialog swallows refresh failures', () async {
+      requestStore.failRefresh = true;
+
+      final prompted = await service.promptIncomingRequestDialog(
+        attempts: 2,
+        delay: Duration.zero,
+      );
+
+      expect(prompted, isFalse);
+      expect(runtime.ensureReadyCalls, 1);
+      expect(requestStore.refreshCalls, 1);
+      expect(runtime.friendPromptCalls, 2);
+      expect(runtime.remotePromptCalls, 2);
+    });
+
+    test('resolvePendingRequest retries until a matching request appears',
+        () async {
+      requestStore.onRefresh = () {
+        if (requestStore.refreshCalls == 1) {
+          requestStore.requests = const <TransferRequest>[];
+        } else {
+          requestStore.requests = [
+            sampleTransferRequest(id: 'request-2'),
+          ];
+        }
+      };
+
+      final request = await service.resolvePendingRequest(
+        const TransferRequestNotificationPayload(
+          requestId: 'request-2',
+          senderName: 'Sender',
+          filename: 'sample.txt',
+        ),
+        attempts: 2,
+        delay: Duration.zero,
+      );
+
+      expect(request?.id, 'request-2');
+      expect(runtime.ensureReadyCalls, 1);
+      expect(requestStore.refreshCalls, 2);
+    });
+
+    test('resolvePendingRequest falls back to sender and filename matching',
+        () async {
+      requestStore.requests = [
+        sampleTransferRequest(
+          id: 'request-1',
+          senderId: 'sender-1',
+          fileName: null,
+          files: const [
+            TransferRequestFile(fileName: 'bundle.zip', fileSize: 12),
+            TransferRequestFile(fileName: 'second.txt', fileSize: 8),
+          ],
+        ),
+      ];
+
+      final request = await service.resolvePendingRequest(
+        const TransferRequestNotificationPayload(
+          senderId: 'sender-1',
+          senderName: 'Sender',
+          filename: 'bundle.zip',
+        ),
+      );
+
+      expect(request?.id, 'request-1');
+      expect(runtime.ensureReadyCalls, 1);
+      expect(requestStore.refreshCalls, 1);
+    });
+
+    test('resolvePendingRequest ignores non-pending matches', () async {
+      requestStore.requests = [
+        sampleTransferRequest(
+          id: 'request-1',
+          status: TransferRequestStatus.accepted,
+        ),
+      ];
 
       final request = await service.resolvePendingRequest(
         const TransferRequestNotificationPayload(
@@ -48,7 +127,7 @@ void main() {
         ),
       );
 
-      expect(request?.id, 'request-1');
+      expect(request, isNull);
       expect(runtime.ensureReadyCalls, 1);
       expect(requestStore.refreshCalls, 1);
     });
@@ -67,7 +146,9 @@ void main() {
 
 class _FakeIncomingTransferRequestStore implements IncomingTransferRequestStore {
   int refreshCalls = 0;
+  bool failRefresh = false;
   List<TransferRequest> requests = <TransferRequest>[];
+  void Function()? onRefresh;
 
   @override
   List<TransferRequest> get incomingRequests => requests;
@@ -75,6 +156,10 @@ class _FakeIncomingTransferRequestStore implements IncomingTransferRequestStore 
   @override
   Future<void> refreshPendingRequests() async {
     refreshCalls += 1;
+    if (failRefresh) {
+      throw StateError('refresh failed');
+    }
+    onRefresh?.call();
   }
 }
 
@@ -82,8 +167,8 @@ class _FakeIncomingTransferRuntime implements IncomingTransferRuntime {
   int ensureReadyCalls = 0;
   int friendPromptCalls = 0;
   int remotePromptCalls = 0;
-  bool friendPromptResult = false;
-  bool remotePromptResult = false;
+  List<bool> friendPromptResults = <bool>[];
+  List<bool> remotePromptResults = <bool>[];
   final handledRequests = <TransferRequest>[];
   final handledAccepts = <bool>[];
 
@@ -104,31 +189,40 @@ class _FakeIncomingTransferRuntime implements IncomingTransferRuntime {
   @override
   bool promptFriendIncomingRequestDialog() {
     friendPromptCalls += 1;
-    return friendPromptResult;
+    if (friendPromptResults.isEmpty) return false;
+    return friendPromptResults.removeAt(0);
   }
 
   @override
   bool promptRemoteIncomingRequestDialog() {
     remotePromptCalls += 1;
-    return remotePromptResult;
+    if (remotePromptResults.isEmpty) return false;
+    return remotePromptResults.removeAt(0);
   }
 }
 
-TransferRequest sampleTransferRequest({String id = 'request-1'}) {
+TransferRequest sampleTransferRequest({
+  String id = 'request-1',
+  TransferRequestStatus status = TransferRequestStatus.pending,
+  String? senderId = 'sender-1',
+  String? senderName = 'Sender',
+  String? fileName = 'sample.txt',
+  List<TransferRequestFile> files = const <TransferRequestFile>[],
+}) {
   return TransferRequest(
     id: id,
-    status: TransferRequestStatus.pending,
-    senderId: 'sender-1',
-    senderName: 'Sender',
+    status: status,
+    senderId: senderId,
+    senderName: senderName,
     recipientUid: 'recipient-1',
-    fileName: 'sample.txt',
+    fileName: fileName,
     fileSize: 12,
     totalSize: 12,
     timestamp: 1,
     senderTransferId: 'transfer-1',
     acceptedDeviceId: null,
     acceptedSenderTransferIds: const <String>[],
-    files: const <TransferRequestFile>[],
+    files: files,
     raw: const <String, dynamic>{},
   );
 }

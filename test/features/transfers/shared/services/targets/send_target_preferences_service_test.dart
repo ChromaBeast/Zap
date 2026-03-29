@@ -10,14 +10,10 @@ void main() {
   late GetStorage storage;
   late SendTargetPreferencesService service;
 
-  setUpAll(() async {
+  setUp(() async {
     storage = await initTestStorage(
       'send_target_preferences_service_test',
     );
-  });
-
-  setUp(() async {
-    await storage.erase();
     service = SendTargetPreferencesService(storage: storage);
     service.onInit();
   });

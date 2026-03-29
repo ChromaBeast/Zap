@@ -1,0 +1,131 @@
+import 'dart:async';
+
+import 'package:cloud_functions/cloud_functions.dart';
+import 'package:get/get.dart';
+
+class TurnCredentials {
+  TurnCredentials({
+    required this.username,
+    required this.credential,
+    required this.expiresAt,
+  });
+
+  factory TurnCredentials.fromCallableData(
+    dynamic data, {
+    required DateTime now,
+  }) {
+    if (data is! Map) {
+      throw const FormatException('TURN credentials response must be a map');
+    }
+
+    final username = data['username']?.toString().trim() ?? '';
+    final credential = data['credential']?.toString().trim() ?? '';
+    final expiresAtRaw = data['expiresAt'];
+    final expiresAtMillis = expiresAtRaw is num ? expiresAtRaw.toInt() : null;
+
+    if (username.isEmpty || credential.isEmpty || expiresAtMillis == null) {
+      throw const FormatException('TURN credentials response is incomplete');
+    }
+
+    final expiresAt = DateTime.fromMillisecondsSinceEpoch(expiresAtMillis);
+    if (!expiresAt.isAfter(now)) {
+      throw const FormatException('TURN credentials are already expired');
+    }
+
+    return TurnCredentials(
+      username: username,
+      credential: credential,
+      expiresAt: expiresAt,
+    );
+  }
+
+  static const Duration expirySkew = Duration(seconds: 30);
+
+  final String username;
+  final String credential;
+  final DateTime expiresAt;
+
+  bool isExpiredAt(DateTime now) => now.add(expirySkew).isAfter(expiresAt);
+}
+
+class TurnCredentialsService {
+  TurnCredentialsService({
+    FirebaseFunctions? functions,
+    DateTime Function()? clock,
+  })  : _functions = functions ?? FirebaseFunctions.instance,
+        _clock = clock ?? DateTime.now;
+
+  static const Duration defaultTtl = Duration(hours: 1);
+  static const Duration minTtl = Duration(minutes: 1);
+  static const Duration maxTtl = Duration(hours: 6);
+
+  final FirebaseFunctions _functions;
+  final DateTime Function() _clock;
+
+  TurnCredentials? _cachedCredentials;
+  Future<TurnCredentials?>? _refresh;
+
+  Future<TurnCredentials?> getCredentials({
+    bool force = false,
+    Duration ttl = defaultTtl,
+  }) async {
+    if (!force) {
+      final cachedCredentials = _cachedCredentials;
+      if (cachedCredentials != null &&
+          !cachedCredentials.isExpiredAt(_clock())) {
+        return cachedCredentials;
+      }
+
+      final inFlightRefresh = _refresh;
+      if (inFlightRefresh != null) {
+        return inFlightRefresh;
+      }
+    }
+
+    final refresh = () async {
+      try {
+        final callable = _functions.httpsCallable('GetTurnCredentials');
+        final result = await callable.call(<String, Object>{
+          'ttlSeconds': _normalizeTtl(ttl).inSeconds,
+        });
+
+        final credentials = TurnCredentials.fromCallableData(
+          result.data,
+          now: _clock(),
+        );
+        _cachedCredentials = credentials;
+        return credentials;
+      } on FirebaseFunctionsException catch (error) {
+        Get.log('WebRTC: Failed to fetch TURN credentials: $error');
+        return _fallbackCachedCredentials();
+      } catch (error) {
+        Get.log('WebRTC: Failed to parse TURN credentials: $error');
+        return _fallbackCachedCredentials();
+      } finally {
+        _refresh = null;
+      }
+    }();
+
+    _refresh = refresh;
+    return refresh;
+  }
+
+  void clearCache() {
+    _cachedCredentials = null;
+    _refresh = null;
+  }
+
+  TurnCredentials? _fallbackCachedCredentials() {
+    final cachedCredentials = _cachedCredentials;
+    if (cachedCredentials != null && !cachedCredentials.isExpiredAt(_clock())) {
+      return cachedCredentials;
+    }
+    return null;
+  }
+
+  Duration _normalizeTtl(Duration ttl) {
+    if (ttl < minTtl) return minTtl;
+    if (ttl > maxTtl) return maxTtl;
+    return ttl;
+  }
+}

@@ -151,7 +151,8 @@ class FriendShareController extends GetxController {
 
   void _releaseTransferSlotIfIdle({String? reason}) {
     final hasActiveTransfers = _transfers.values.any((transfer) {
-      return !TransferStringUtils.isTerminalStatus(transfer.status);
+      return !transfer.phase.isTerminal &&
+          !TransferStringUtils.isTerminalStatus(transfer.status);
     });
     if (!hasActiveTransfers) {
       _webRTCManager.releaseTransferAdmission(reason: reason);

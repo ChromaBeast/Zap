@@ -7,6 +7,7 @@ type BatchOperation =
 let rtdbState: JsonMap = {};
 let firestoreState: JsonMap = { users: {} };
 let pushCounter = 0;
+const secretValues = new Map<string, string>();
 
 const firestoreFriendDocs = new Set<string>();
 const firestoreBlockedDocs = new Set<string>();
@@ -368,14 +369,18 @@ class MockHttpsError extends Error {
 }
 
 jest.mock("firebase-functions/v2/https", () => ({
-  onCall: (handler: any) => ({
-    handler: (data: any, context: any = {}) =>
-      handler({
-        data,
-        rawRequest: {},
-        ...context,
-      }),
-  }),
+  onCall: (optsOrHandler: any, maybeHandler?: any) => {
+    const handler =
+      typeof optsOrHandler === "function" ? optsOrHandler : maybeHandler;
+    return {
+      handler: (data: any, context: any = {}) =>
+        handler({
+          data,
+          rawRequest: {},
+          ...context,
+        }),
+    };
+  },
   HttpsError: MockHttpsError,
 }));
 
@@ -386,6 +391,13 @@ jest.mock("firebase-functions/v2/database", () => ({
         data: snapshot,
         params: context.params ?? {},
       }),
+  }),
+}));
+
+jest.mock("firebase-functions/params", () => ({
+  defineSecret: (name: string) => ({
+    name,
+    value: () => secretValues.get(name) ?? "",
   }),
 }));
 
@@ -402,8 +414,13 @@ function resetHarness(): void {
   firestoreOutgoingRequestDocs.clear();
   batchOperations.length = 0;
   pushCounter = 0;
+  secretValues.clear();
   mockSendEachForMulticast.mockReset();
   mockGetUser.mockReset();
+}
+
+function setSecretValue(name: string, value: string): void {
+  secretValues.set(name, value);
 }
 
 function addFriendEdge(userId: string, friendUid: string): void {
@@ -521,4 +538,5 @@ export {
   mockGetUser,
   mockSendEachForMulticast,
   resetHarness,
+  setSecretValue,
 };
