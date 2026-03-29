@@ -15,17 +15,56 @@ extension NotificationServiceTransferNotifications on NotificationService {
   }) async {
     if (kIsWeb) return;
 
+    final effectivePayload = payload ??
+        _buildTransferActivityPayload(
+          transferId: transferId,
+          fileName: fileName,
+          isDownload: isDownload,
+          progress: progress,
+          ongoing: ongoing,
+          showCompleteIcon: showCompleteIcon,
+        );
+    final preferences = notificationPreferences;
+    final notificationBody =
+        showCompleteIcon ? body : progress == null ? body : _progressBody(body, progress);
+
+    if (fileName != null && fileName.isNotEmpty) {
+      await _cancelPendingRequestNotificationsForFile(this, fileName);
+    }
+
+    if (effectivePayload is TransferRequestNotificationPayload) {
+      if (!preferences.requestAlertsEnabled) {
+        await _cancelNotificationKey(
+          this,
+          _transferRequestKey(effectivePayload),
+        );
+        return;
+      }
+    } else if (effectivePayload is TransferActivityNotificationPayload) {
+      final alertsEnabled = effectivePayload.isComplete
+          ? preferences.completionAlertsEnabled
+          : preferences.progressAlertsEnabled;
+      if (!alertsEnabled) {
+        await cancelTransferNotification(effectivePayload.transferId);
+        return;
+      }
+    }
+
     if (defaultTargetPlatform == TargetPlatform.windows ||
         defaultTargetPlatform == TargetPlatform.linux ||
         defaultTargetPlatform == TargetPlatform.macOS) {
       try {
         final notification = LocalNotification(
           title: title,
-          body: progress == null ? body : _progressBody(body, progress),
+          body: notificationBody,
         );
         notification.onClick = () {
-          if (payload != null) {
-            _handleNotificationMessageData(this, payload);
+          if (effectivePayload != null) {
+            _handleNotificationMessageData(
+              this,
+              effectivePayload,
+              restoreContext: true,
+            );
           }
         };
         await notification.show();
@@ -46,10 +85,6 @@ extension NotificationServiceTransferNotifications on NotificationService {
       }
     }
 
-    if (fileName != null && fileName.isNotEmpty) {
-      await _cancelPendingRequestNotificationsForFile(this, fileName);
-    }
-
     final safeProgress = progress?.clamp(0.0, 1.0);
     final existingState =
         transferId == null ? null : _transferNotificationsById[transferId];
@@ -62,7 +97,7 @@ extension NotificationServiceTransferNotifications on NotificationService {
             transferId: transferId,
             title: title,
             body: body,
-            payload: payload,
+            payload: effectivePayload,
             isDownload: isDownload ?? existingState?.isDownload ?? false,
             progress: safeProgress,
             ongoing: ongoing,
@@ -104,9 +139,13 @@ extension NotificationServiceTransferNotifications on NotificationService {
     await _localNotifications.show(
       id: notificationId,
       title: title,
-      body: safeProgress == null ? body : _progressBody(body, safeProgress),
+      body: showCompleteIcon
+          ? body
+          : safeProgress == null
+              ? body
+              : _progressBody(body, safeProgress),
       notificationDetails: NotificationDetails(android: androidDetails),
-      payload: payload?.toJsonString(),
+      payload: effectivePayload?.toJsonString(),
     );
   }
 

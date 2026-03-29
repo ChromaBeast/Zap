@@ -47,7 +47,10 @@ class SelectedFilesList extends StatelessWidget {
                   height: 40,
                   decoration: BoxDecoration(
                     color: isInvalid
-                        ? Theme.of(context).colorScheme.error.withValues(alpha: 0.1)
+                        ? Theme.of(context)
+                            .colorScheme
+                            .error
+                            .withValues(alpha: 0.1)
                         : AppTheme.primaryColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -67,24 +70,25 @@ class SelectedFilesList extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: isInvalid ? Theme.of(context).colorScheme.error : null,
+                    color:
+                        isInvalid ? Theme.of(context).colorScheme.error : null,
                   ),
                 ),
                 subtitle: Text(
                   isInvalid
-                      ? '${file.cameFromDirectory ? file.displayPath : file.name}\nMissing path or zero-byte file'
+                      ? '${file.cameFromDirectory ? file.displayPath : file.name}\nInvalid file. Remove it or replace it.'
                       : file.cameFromDirectory
                           ? '${file.displayPath}\n$sizeLabel'
                           : sizeLabel,
                   maxLines: isInvalid || file.cameFromDirectory ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: isInvalid
-                        ? Theme.of(context).colorScheme.error
-                        : null,
+                    color:
+                        isInvalid ? Theme.of(context).colorScheme.error : null,
                   ),
                 ),
                 trailing: IconButton(
+                  tooltip: 'Remove from batch',
                   icon: Icon(
                     Icons.close_rounded,
                     color: Theme.of(context)

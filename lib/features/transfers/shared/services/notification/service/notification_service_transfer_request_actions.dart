@@ -19,7 +19,11 @@ extension NotificationServiceTransferRequestActions on NotificationService {
         return;
       }
 
-      _handleNotificationMessageData(this, payload);
+      _handleNotificationMessageData(
+        this,
+        payload,
+        restoreContext: true,
+      );
     } catch (e) {
       Get.log('NotificationService: Failed to parse payload: $e');
     }
@@ -48,11 +52,16 @@ Future<void> _handleTransferRequestAction(
   required bool accept,
 }) async {
   if (payload is! TransferRequestNotificationPayload) {
-    _handleNotificationMessageData(service, payload);
+    _handleNotificationMessageData(
+      service,
+      payload,
+      restoreContext: true,
+    );
     return;
   }
 
   _suppressTransferRequestUiFor(service, payload);
+  await focusMainShellTab(MainController.homeIndex);
   await _cancelNotificationKey(service, _transferRequestKey(payload));
 
   final request = await _resolvePendingRequest(

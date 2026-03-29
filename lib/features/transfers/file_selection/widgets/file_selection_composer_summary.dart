@@ -19,6 +19,8 @@ class FileSelectionSummary {
 
   bool get hasFiles => fileCount > 0;
   bool get hasInvalidFiles => invalidCount > 0;
+  bool get canSend => hasFiles && !hasInvalidFiles;
+  int get validCount => fileCount - invalidCount;
   String get countLabel => fileCount == 1 ? '1 file' : '$fileCount files';
   String get sizeLabel => FileSizeFormatter.format(totalBytes);
 }
@@ -116,7 +118,8 @@ class FileSelectionComposerSummary extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.errorContainer.withValues(alpha: 0.28),
+                  color:
+                      theme.colorScheme.errorContainer.withValues(alpha: 0.28),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Row(
@@ -129,7 +132,7 @@ class FileSelectionComposerSummary extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        '${summary.invalidCount} file(s) are missing a path or are zero bytes. Replace or remove them before sending.',
+                        '${summary.invalidCount} file(s) are missing a path or are zero bytes. Remove them or replace them before sending.',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.error,
                           fontWeight: FontWeight.w600,
@@ -137,6 +140,18 @@ class FileSelectionComposerSummary extends StatelessWidget {
                       ),
                     ),
                   ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () {
+                    controller.selectedFiles
+                        .removeWhere(isInvalidSelectionFile);
+                  },
+                  icon: const Icon(Icons.cleaning_services_rounded),
+                  label: const Text('Remove invalid files'),
                 ),
               ),
             ],

@@ -47,10 +47,33 @@ abstract class NotificationPayload {
     switch (type) {
       case TransferRequestNotificationPayload.typeValue:
         return TransferRequestNotificationPayload.fromMap(data);
+      case TransferActivityNotificationPayload.typeValue:
+        return TransferActivityNotificationPayload.fromMap(data);
       default:
         return UnknownNotificationPayload(data);
     }
   }
+}
+
+enum TransferActivityNotificationKind {
+  started,
+  progress,
+  complete,
+}
+
+extension TransferActivityNotificationKindX on TransferActivityNotificationKind {
+  String get wireValue => name;
+
+  bool get opensHistory => this == TransferActivityNotificationKind.complete;
+}
+
+TransferActivityNotificationKind _transferActivityKindFromWireValue(
+  String? value,
+) {
+  return TransferActivityNotificationKind.values.firstWhere(
+    (kind) => kind.wireValue == value,
+    orElse: () => TransferActivityNotificationKind.progress,
+  );
 }
 
 class TransferRequestNotificationPayload extends NotificationPayload {
@@ -94,6 +117,70 @@ class TransferRequestNotificationPayload extends NotificationPayload {
   }
 }
 
+class TransferActivityNotificationPayload extends NotificationPayload {
+  static const String typeValue = 'transfer_activity';
+
+  final String transferId;
+  final String fileName;
+  final bool isDownload;
+  final TransferActivityNotificationKind kind;
+  final int? preferredTabIndex;
+
+  const TransferActivityNotificationPayload({
+    required this.transferId,
+    required this.fileName,
+    required this.isDownload,
+    required this.kind,
+    this.preferredTabIndex,
+  }) : super(typeValue);
+
+  factory TransferActivityNotificationPayload.fromTransfer({
+    required String transferId,
+    required String fileName,
+    required bool isDownload,
+    required TransferActivityNotificationKind kind,
+    int? preferredTabIndex,
+  }) {
+    return TransferActivityNotificationPayload(
+      transferId: transferId,
+      fileName: fileName,
+      isDownload: isDownload,
+      kind: kind,
+      preferredTabIndex:
+          preferredTabIndex ?? (kind.opensHistory ? 2 : 0),
+    );
+  }
+
+  factory TransferActivityNotificationPayload.fromMap(
+    Map<String, dynamic> data,
+  ) {
+    final kind = _transferActivityKindFromWireValue(data['kind'] as String?);
+    return TransferActivityNotificationPayload(
+      transferId: data['transferId'] as String? ?? '',
+      fileName: data['fileName'] as String? ?? 'a file',
+      isDownload: data['isDownload'] as bool? ?? false,
+      kind: kind,
+      preferredTabIndex: _readInt(data['preferredTabIndex'] ?? data['tabIndex']),
+    );
+  }
+
+  int get resolvedTabIndex => preferredTabIndex ?? (kind.opensHistory ? 2 : 0);
+
+  bool get isComplete => kind == TransferActivityNotificationKind.complete;
+
+  @override
+  Map<String, dynamic> toJson() {
+    return {
+      'type': type,
+      'transferId': transferId,
+      'fileName': fileName,
+      'isDownload': isDownload,
+      'kind': kind.wireValue,
+      if (preferredTabIndex != null) 'preferredTabIndex': preferredTabIndex,
+    };
+  }
+}
+
 class UnknownNotificationPayload extends NotificationPayload {
   final Map<String, dynamic> raw;
 
@@ -102,4 +189,10 @@ class UnknownNotificationPayload extends NotificationPayload {
 
   @override
   Map<String, dynamic> toJson() => Map<String, dynamic>.from(raw);
+}
+
+int? _readInt(dynamic value) {
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  return int.tryParse(value?.toString() ?? '');
 }

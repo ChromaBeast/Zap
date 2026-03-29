@@ -106,12 +106,19 @@ extension NotificationServiceDisplay on NotificationService {
     if (kIsWeb) return;
 
     final payload = NotificationPayload.tryParse(message.data);
+    final preferences = notificationPreferences;
+    if (!_shouldDisplayNotificationPayload(payload, preferences)) {
+      return;
+    }
     final presentation = _resolveNotificationPresentation(
       message: message,
       payload: payload,
     );
     final notificationKey = payload is TransferRequestNotificationPayload
         ? _transferRequestKey(payload)
+        : payload is TransferActivityNotificationPayload &&
+                payload.transferId.trim().isNotEmpty
+            ? _transferNotificationKey(payload.transferId)
         : 'fcm:${message.messageId ?? message.hashCode}';
     final notificationId = _notificationIdForKey(this, notificationKey);
     if (payload is TransferRequestNotificationPayload) {

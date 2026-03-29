@@ -36,27 +36,78 @@ class ActiveTransfersSection extends StatelessWidget {
         return const SizedBox.shrink();
       }
 
+      final attentionNeeded = combined
+          .where((item) =>
+              item.actionLabel != null || item.secondaryActionLabel != null)
+          .toList(growable: false);
+      final activeOnly = combined
+          .where((item) =>
+              item.actionLabel == null && item.secondaryActionLabel == null)
+          .toList(growable: false);
+
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeader(
-            title: 'Active Transfers',
+          SectionHeader(
+            title: attentionNeeded.isNotEmpty
+                ? 'Needs Attention'
+                : 'Active Transfers',
             icon: Icons.swap_horiz,
           ),
           const SizedBox(height: 16),
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: combined.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              return TransferProgressItem(transfer: combined[index]);
-            },
-          ),
+          if (attentionNeeded.isNotEmpty) ...[
+            Text(
+              'Incoming requests, retries, and other decisions stay here until you act on them.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.68),
+                    height: 1.35,
+                  ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (attentionNeeded.isNotEmpty)
+            _TransferGroupList(transfers: attentionNeeded),
+          if (attentionNeeded.isNotEmpty && activeOnly.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            Text(
+              'In Progress',
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.7),
+                  ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          if (activeOnly.isNotEmpty) _TransferGroupList(transfers: activeOnly),
           const SizedBox(height: 16),
         ],
       );
     });
+  }
+}
+
+class _TransferGroupList extends StatelessWidget {
+  const _TransferGroupList({required this.transfers});
+
+  final List<ActiveTransfer> transfers;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: transfers.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        return TransferProgressItem(transfer: transfers[index]);
+      },
+    );
   }
 }
 

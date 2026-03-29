@@ -52,11 +52,22 @@ _ResolvedNotificationPresentation _resolveNotificationPresentation({
   required NotificationPayload? payload,
 }) {
   final isTransferRequest = payload is TransferRequestNotificationPayload;
+  final isTransferActivity = payload is TransferActivityNotificationPayload;
   final title = message.notification?.title ??
-      (isTransferRequest ? payload.senderName : 'UniShare');
+      (isTransferRequest
+          ? payload.senderName
+          : isTransferActivity
+              ? payload.fileName
+              : 'UniShare');
   final body = message.notification?.body ??
       (isTransferRequest
           ? '${payload.filename} is ready to receive'
+          : isTransferActivity
+              ? payload.isComplete
+                  ? 'Transfer complete'
+                  : payload.isDownload
+                      ? 'Receiving transfer'
+                      : 'Sending transfer'
           : 'Open UniShare to view this update');
 
   return _ResolvedNotificationPresentation(

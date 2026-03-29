@@ -38,34 +38,65 @@ class _ScanScreenState extends State<ScanScreen> {
         return;
       }
 
-      final target = _qrManager.parseConnectionTarget(rawCode);
-      if (target == null) {
-        if (!mounted) return;
-        setState(() {
-          _isProcessing = false;
-          _errorMessage = 'Scan a valid UniShare device QR code.';
-        });
-        return;
-      }
-
-      final success = await _remoteShare.sendSelectedFilesToQrTarget(target);
-      if (success && mounted) {
-        await Future.delayed(const Duration(seconds: 1));
-        Get.back(result: true);
-        return;
-      }
-
-      if (!mounted) return;
-      setState(() {
-        _isProcessing = false;
-        _errorMessage =
-            'No files were sent. Scan again and choose files after the device is found.';
-      });
+      await _handleConnectionCode(rawCode);
     } catch (error) {
       if (!mounted) return;
       setState(() {
         _isProcessing = false;
         _errorMessage = 'Scan failed: $error';
+      });
+    }
+  }
+
+  Future<void> _handleConnectionCode(String rawCode) async {
+    final target = _qrManager.parseConnectionTarget(rawCode);
+    if (target == null) {
+      if (!mounted) return;
+      setState(() {
+        _isProcessing = false;
+        _errorMessage = 'Scan a valid UniShare device QR code.';
+      });
+      return;
+    }
+
+    final success = await _remoteShare.sendSelectedFilesToQrTarget(target);
+    if (success && mounted) {
+      await Future.delayed(const Duration(seconds: 1));
+      Get.back(result: true);
+      return;
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _isProcessing = false;
+      _errorMessage =
+          'No files were sent. Scan again or enter the connection code manually.';
+    });
+  }
+
+  Future<void> _enterManualConnectionCode() async {
+    if (_isProcessing) return;
+    setState(() {
+      _isProcessing = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final rawCode = await _qrManager.enterManualConnectionCode();
+      if (rawCode == null || rawCode.isEmpty) {
+        if (!mounted) return;
+        setState(() {
+          _isProcessing = false;
+        });
+        return;
+      }
+
+      await _handleConnectionCode(rawCode);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isProcessing = false;
+        _errorMessage = 'Manual entry failed: $error';
       });
     }
   }
@@ -116,6 +147,12 @@ class _ScanScreenState extends State<ScanScreen> {
                               onPressed: _startScanning,
                               icon: const Icon(Icons.qr_code_scanner),
                               label: const Text('Scan Again'),
+                            ),
+                            const SizedBox(height: 12),
+                            TextButton.icon(
+                              onPressed: _enterManualConnectionCode,
+                              icon: const Icon(Icons.keyboard_alt_rounded),
+                              label: const Text('Enter Code Manually'),
                             ),
                             const SizedBox(height: 12),
                             TextButton(

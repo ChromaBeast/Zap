@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'package:unishare_app/app/routes/app_shell_navigation.dart';
+import 'package:unishare_app/app/routes/app_routes.dart';
 import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
+import 'package:unishare_app/features/auth/utils/auth_feedback_messages.dart';
 import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/shared/widgets/forms/custom_button.dart';
 import 'package:unishare_app/shared/widgets/forms/custom_text_field.dart';
@@ -43,10 +44,30 @@ class _SignupScreenState extends State<SignupScreen> {
         // Fix #1: set display name BEFORE Firestore sync so the document
         // is written with the correct name (not empty string).
         await authService.updateDisplayName(_usernameController.text.trim());
+        try {
+          await authService.sendEmailVerification();
+          AppToast.success(
+            'Account created',
+            detail:
+                'We sent a verification email. Check your inbox to continue.',
+          );
+        } catch (error) {
+          final feedback = authFeedbackMessage(
+            error,
+            fallbackTitle: 'Verification email not sent',
+            fallbackDetail: 'Open the verification screen and try again.',
+          );
+          AppToast.error(feedback.title, detail: feedback.detail);
+        }
 
-        await settleIntoAuthenticatedShell();
-      } catch (e) {
-        AppToast.error('Signup failed', detail: e.toString());
+        await Get.offAllNamed(AppRoutes.root);
+      } catch (error) {
+        final feedback = authFeedbackMessage(
+          error,
+          fallbackTitle: 'Signup failed',
+          fallbackDetail: 'Please try again.',
+        );
+        AppToast.error(feedback.title, detail: feedback.detail);
       } finally {
         if (mounted) {
           setState(() => _isLoading = false);
@@ -60,73 +81,86 @@ class _SignupScreenState extends State<SignupScreen> {
     return AuthShell(
       title: 'Create your account',
       subtitle: 'Start sharing files with friends in seconds.',
-      form: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CustomTextField(
-              label: 'Username',
-              controller: _usernameController,
-              prefixIcon: Icons.person_outline,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter a username';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 20),
-            CustomTextField(
-              label: 'Email Address',
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              prefixIcon: Icons.email_outlined,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your email';
-                }
-                if (!value.contains('@')) {
-                  return 'Please enter a valid email';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 20),
-            CustomTextField(
-              label: 'Password',
-              controller: _passwordController,
-              obscureText: _obscurePassword,
-              prefixIcon: Icons.lock_outline,
-              suffixIcon: IconButton(
-                icon: Icon(
-                  _obscurePassword
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
-                ),
-                onPressed: () {
-                  setState(() {
-                    _obscurePassword = !_obscurePassword;
-                  });
+      form: AutofillGroup(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CustomTextField(
+                label: 'Username',
+                controller: _usernameController,
+                prefixIcon: Icons.person_outline,
+                autofillHints: const [AutofillHints.nickname],
+                textInputAction: TextInputAction.next,
+                onFieldSubmitted: (_) => FocusScope.of(context).nextFocus(),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter a username';
+                  }
+                  return null;
                 },
               ),
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your password';
-                }
-                if (value.length < 6) {
-                  return 'Password must be at least 6 characters';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 20),
-            CustomButton(
-              text: 'Sign Up',
-              isLoading: _isLoading,
-              onPressed: _handleSignup,
-            ),
-          ],
+              const SizedBox(height: 20),
+              CustomTextField(
+                label: 'Email Address',
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                prefixIcon: Icons.email_outlined,
+                autofillHints: const [AutofillHints.email],
+                textInputAction: TextInputAction.next,
+                onFieldSubmitted: (_) => FocusScope.of(context).nextFocus(),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter your email';
+                  }
+                  if (!value.contains('@')) {
+                    return 'Please enter a valid email';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 20),
+              CustomTextField(
+                label: 'Password',
+                controller: _passwordController,
+                obscureText: _obscurePassword,
+                prefixIcon: Icons.lock_outline,
+                autofillHints: const [AutofillHints.newPassword],
+                textInputAction: TextInputAction.done,
+                enableSuggestions: false,
+                autocorrect: false,
+                onFieldSubmitted: (_) => _handleSignup(),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscurePassword
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _obscurePassword = !_obscurePassword;
+                    });
+                  },
+                ),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter your password';
+                  }
+                  if (value.length < 6) {
+                    return 'Password must be at least 6 characters';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 20),
+              CustomButton(
+                text: 'Sign Up',
+                isLoading: _isLoading,
+                onPressed: _handleSignup,
+              ),
+            ],
+          ),
         ),
       ),
       footer: Wrap(

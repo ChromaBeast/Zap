@@ -1,11 +1,33 @@
 part of 'send_target_picker_sheet.dart';
 
-const _targetGridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
-  crossAxisCount: 4,
-  mainAxisSpacing: 18,
-  crossAxisSpacing: 12,
-  mainAxisExtent: 112,
-);
+SliverGridDelegateWithFixedCrossAxisCount _targetGridDelegateForWidth(
+  double width,
+) {
+  if (width < 360) {
+    return const SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 2,
+      mainAxisSpacing: 14,
+      crossAxisSpacing: 12,
+      mainAxisExtent: 132,
+    );
+  }
+
+  if (width < 520) {
+    return const SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 3,
+      mainAxisSpacing: 16,
+      crossAxisSpacing: 12,
+      mainAxisExtent: 124,
+    );
+  }
+
+  return const SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: 4,
+    mainAxisSpacing: 18,
+    crossAxisSpacing: 12,
+    mainAxisExtent: 112,
+  );
+}
 
 class _SheetHandle extends StatelessWidget {
   const _SheetHandle();
@@ -114,21 +136,26 @@ class _TargetGridSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SliverMainAxisGroup(
-      slivers: [
-        SliverToBoxAdapter(child: _SectionHeader(title: title)),
-        const SliverToBoxAdapter(child: SizedBox(height: 12)),
-        SliverPadding(
-          padding: const EdgeInsets.only(bottom: 22),
-          sliver: SliverGrid(
-            gridDelegate: _targetGridDelegate,
-            delegate: SliverChildBuilderDelegate(
-              itemBuilder,
-              childCount: childCount,
+    return SliverLayoutBuilder(
+      builder: (context, constraints) {
+        return SliverMainAxisGroup(
+          slivers: [
+            SliverToBoxAdapter(child: _SectionHeader(title: title)),
+            const SliverToBoxAdapter(child: SizedBox(height: 12)),
+            SliverPadding(
+              padding: const EdgeInsets.only(bottom: 22),
+              sliver: SliverGrid(
+                gridDelegate:
+                    _targetGridDelegateForWidth(constraints.crossAxisExtent),
+                delegate: SliverChildBuilderDelegate(
+                  itemBuilder,
+                  childCount: childCount,
+                ),
+              ),
             ),
-          ),
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 }
@@ -187,7 +214,7 @@ class _EmptyTargetState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Text(
-        'No devices, friends, or nearby receivers are ready yet.',
+        'No devices, friends, or nearby receivers are ready yet. Try Scan QR or add files first.',
         textAlign: TextAlign.center,
         style: Get.textTheme.bodyMedium?.copyWith(
           color: Get.theme.colorScheme.onSurface.withValues(alpha: 0.62),

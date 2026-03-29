@@ -155,26 +155,29 @@ mixin _RemoteSharePickerTargetFlowMixin
     final files = List<ShareableFile>.from(selectedFiles);
     if (files.isEmpty) return false;
 
-    selectedFiles.clear();
-    if (Get.currentRoute == AppRoutes.fileSelection) {
-      Get.back();
+    try {
+      await _sendDirectFilesToTargetBatch(
+        this,
+        files: files,
+        targetUid: targetUid,
+        targetDeviceId: targetDeviceId,
+        displayName: displayName,
+        telemetryType: telemetryType,
+        preference: preference,
+        sameLocalNetworkHint: sameLocalNetworkHint,
+      );
+      selectedFiles.clear();
+      if (Get.currentRoute == AppRoutes.fileSelection) {
+        Get.back();
+      }
+      AppToast.success(
+        'Transfer started',
+        detail: '${files.length} file(s) queued for $displayName.',
+      );
+      return true;
+    } catch (e) {
+      AppToast.error('Transfer failed', detail: e.toString());
+      return false;
     }
-
-    unawaited(_sendDirectFilesToTargetBatch(
-      this,
-      files: files,
-      targetUid: targetUid,
-      targetDeviceId: targetDeviceId,
-      displayName: displayName,
-      telemetryType: telemetryType,
-      preference: preference,
-      sameLocalNetworkHint: sameLocalNetworkHint,
-    ));
-
-    AppToast.success(
-      'Transfer started',
-      detail: '${files.length} file(s) queued for $displayName.',
-    );
-    return true;
   }
 }

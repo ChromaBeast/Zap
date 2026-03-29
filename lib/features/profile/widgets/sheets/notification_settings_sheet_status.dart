@@ -2,8 +2,12 @@ part of 'notification_settings_sheet.dart';
 
 class _StatusCard extends StatelessWidget {
   final NotificationPermissionState state;
+  final NotificationPreferencesSnapshot preferences;
 
-  const _StatusCard({required this.state});
+  const _StatusCard({
+    required this.state,
+    required this.preferences,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +51,14 @@ class _StatusCard extends StatelessWidget {
                   data.subtitle,
                   style: TextStyle(color: subtitleColor, height: 1.35),
                 ),
+                const SizedBox(height: 10),
+                Text(
+                  _preferencesSummary(preferences),
+                  style: TextStyle(
+                    color: subtitleColor,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ],
             ),
           ),
@@ -86,3 +98,12 @@ class _StatusCard extends StatelessWidget {
               subtitle: 'Open system settings to enable notifications again.',
             ),
         };
+
+String _preferencesSummary(NotificationPreferencesSnapshot preferences) {
+  final chips = <String>[
+    'Requests ${preferences.requestAlertsEnabled ? 'on' : 'off'}',
+    'Progress ${preferences.progressAlertsEnabled ? 'on' : 'off'}',
+    'Completion ${preferences.completionAlertsEnabled ? 'on' : 'off'}',
+  ];
+  return chips.join(' · ');
+}
