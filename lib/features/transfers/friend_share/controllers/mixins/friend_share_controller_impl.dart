@@ -165,4 +165,12 @@ class FriendShareController extends GetxController {
     );
     _releaseTransferSlotIfIdle(reason: reason);
   }
+
+  void _releaseIncomingRequestAdmission(String requestId, {String? reason}) {
+    _webRTCManager.releaseTransferAdmission(
+      context: 'friend_receive:$requestId',
+      reason: reason,
+    );
+    _releaseTransferSlotIfIdle(reason: reason);
+  }
 }

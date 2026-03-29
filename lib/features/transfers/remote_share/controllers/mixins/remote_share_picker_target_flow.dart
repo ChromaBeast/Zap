@@ -16,7 +16,10 @@ mixin _RemoteSharePickerTargetFlowMixin
   });
 
   Future<bool> pickAndSendToDevice(DeviceModel device) async {
-    final picked = await pickFilesForSend(replaceSelection: true);
+    final picked = await pickFilesForSend(
+      replaceSelection: true,
+      allowRecentSuggestions: false,
+    );
     if (!picked || selectedFiles.isEmpty) {
       return false;
     }
@@ -149,7 +152,10 @@ mixin _RemoteSharePickerTargetFlowMixin
     bool pickIfEmpty = false,
   }) async {
     if (pickIfEmpty && selectedFiles.isEmpty) {
-      await pickFilesForSend(replaceSelection: true);
+      await pickFilesForSend(
+        replaceSelection: true,
+        allowRecentSuggestions: false,
+      );
     }
 
     final files = List<ShareableFile>.from(selectedFiles);

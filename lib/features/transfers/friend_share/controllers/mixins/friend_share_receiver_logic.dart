@@ -23,7 +23,6 @@ extension FriendShareReceiverLogic on FriendShareController {
     if (!_tryAcquireTransferAdmission(
       context: 'friend_receive:$requestId',
       kind: WebRTCTransferAdmissionKind.receive,
-      transferId: requestId,
     )) {
       _requestActionsInFlight.remove(request.id);
       return;
@@ -49,7 +48,6 @@ extension FriendShareReceiverLogic on FriendShareController {
     if (files.isNotEmpty) {
       _watchFriendShareAcceptedFiles(
         this,
-        requestId: requestId,
         senderUid: request.senderId,
         senderLabel: request.senderName ?? request.senderId,
         files: files,
@@ -58,7 +56,6 @@ extension FriendShareReceiverLogic on FriendShareController {
       _watchFriendShareSingleFile(
         this,
         request: request,
-        requestId: requestId,
         senderUid: request.senderId,
         senderLabel: request.senderName ?? request.senderId,
       );
@@ -86,7 +83,7 @@ extension FriendShareReceiverLogic on FriendShareController {
       );
       return true;
     } on FirebaseFunctionsException catch (e) {
-      _releaseTransferAdmissionFor(
+      _releaseIncomingRequestAdmission(
         requestId,
         reason: 'friend_receive_accept_failed',
       );
@@ -102,7 +99,7 @@ extension FriendShareReceiverLogic on FriendShareController {
         Get.log('FriendShare: acceptRequest failed: ${e.code} ${e.message}');
       }
     } catch (e) {
-      _releaseTransferAdmissionFor(
+      _releaseIncomingRequestAdmission(
         requestId,
         reason: 'friend_receive_accept_failed',
       );

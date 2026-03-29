@@ -72,9 +72,10 @@ mixin _RemoteSharePickerRecentMixin on _RemoteShareStateMixin {
               ),
               const SizedBox(height: 6),
               Text(
-                'Reuse something you already sent, or browse for a new file.',
+                'Reuse something you already sent, or choose a different file.',
                 style: Get.textTheme.bodyMedium?.copyWith(
-                  color: Get.theme.colorScheme.onSurface.withValues(alpha: 0.68),
+                  color:
+                      Get.theme.colorScheme.onSurface.withValues(alpha: 0.68),
                 ),
               ),
               const SizedBox(height: 16),
@@ -155,7 +156,7 @@ mixin _RemoteSharePickerRecentMixin on _RemoteShareStateMixin {
                       Get.back(result: const _RecentSendSelection.browse());
                     },
                     icon: const Icon(Icons.folder_open_rounded),
-                    label: const Text('Browse files'),
+                    label: const Text('Choose different files'),
                   ),
                 ],
               ),

@@ -2,7 +2,6 @@ part of '../friend_share_controller.dart';
 
 void _watchFriendShareAcceptedFiles(
   FriendShareController controller, {
-  required String requestId,
   required String? senderUid,
   required String? senderLabel,
   required List<TransferRequestFile> files,
@@ -39,7 +38,6 @@ void _watchFriendShareAcceptedFiles(
     if (senderUid != null && file.senderTransferId != null) {
       _watchFriendShareProgress(
         controller,
-        requestId: requestId,
         senderUid: senderUid,
         localTransferId: localId,
         remoteTransferId: file.senderTransferId!,
@@ -48,16 +46,15 @@ void _watchFriendShareAcceptedFiles(
     } else {
       _markFriendShareMissingSender(
         controller,
-        requestId: requestId,
         transferId: localId,
       );
     }
   }
 }
+
 void _watchFriendShareSingleFile(
   FriendShareController controller, {
   required TransferRequest request,
-  required String requestId,
   required String? senderUid,
   required String? senderLabel,
 }) {
@@ -90,7 +87,6 @@ void _watchFriendShareSingleFile(
   if (senderUid != null && senderTransferId != null) {
     _watchFriendShareProgress(
       controller,
-      requestId: requestId,
       senderUid: senderUid,
       localTransferId: transferId,
       remoteTransferId: senderTransferId,
@@ -101,13 +97,12 @@ void _watchFriendShareSingleFile(
 
   _markFriendShareMissingSender(
     controller,
-    requestId: requestId,
     transferId: transferId,
   );
 }
+
 void _watchFriendShareProgress(
   FriendShareController controller, {
-  required String requestId,
   required String senderUid,
   required String localTransferId,
   required String remoteTransferId,
@@ -125,7 +120,6 @@ void _watchFriendShareProgress(
     ),
     onStatus: (status) => _handleFriendShareProgressStatus(
       controller,
-      requestId: requestId,
       localTransferId: localTransferId,
       remoteTransferId: remoteTransferId,
       fileName: fileName,
@@ -133,10 +127,10 @@ void _watchFriendShareProgress(
     ),
     onError: (Object error) => _handleFriendShareProgressWatchError(
       controller,
-      requestId: requestId,
       localTransferId: localTransferId,
       remoteTransferId: remoteTransferId,
       error: error,
     ),
+    timeout: const Duration(seconds: 45),
   );
 }

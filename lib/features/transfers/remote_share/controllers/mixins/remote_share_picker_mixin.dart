@@ -70,7 +70,11 @@ mixin _RemoteSharePickerMixin
     bool replaceSelection = true,
     bool allowRecentSuggestions = true,
   }) async {
-    if (allowRecentSuggestions) {
+    if (!allowRecentSuggestions) {
+      _suppressRecentSendSuggestionsForSession();
+    }
+
+    if (allowRecentSuggestions && !_suppressRecentSendSuggestions) {
       final recentFiles = await _loadRecentSendCandidates();
       if (recentFiles.isNotEmpty) {
         final selection = await _showRecentSendSheet(recentFiles);
@@ -78,12 +82,14 @@ mixin _RemoteSharePickerMixin
           return false;
         }
         if (!selection.browse) {
+          _resumeRecentSendSuggestions();
           _mergeSelectedFiles(
             selection.files.map(ShareableFile.fromPlatformFile),
             replaceSelection: replaceSelection,
           );
           return selectedFiles.isNotEmpty;
         }
+        _suppressRecentSendSuggestionsForSession();
       }
     }
 

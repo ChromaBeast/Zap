@@ -60,7 +60,10 @@ Future<void> showSendTargetPickerSheet(
                     icon: Icons.add_rounded,
                     label: 'Change Files',
                     onTap: () async {
-                      await controller.pickFilesForSend(replaceSelection: true);
+                      await controller.pickFilesForSend(
+                        replaceSelection: true,
+                        allowRecentSuggestions: false,
+                      );
                     },
                   ),
                 _HeaderActionChip(

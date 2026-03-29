@@ -26,7 +26,10 @@ Future<void> _pickAndSendToFriend(
   RemoteShareController controller,
   Friend friend,
 ) async {
-  final picked = await controller.pickFilesForSend(replaceSelection: true);
+  final picked = await controller.pickFilesForSend(
+    replaceSelection: true,
+    allowRecentSuggestions: false,
+  );
   if (!picked || controller.selectedFiles.isEmpty) {
     return;
   }

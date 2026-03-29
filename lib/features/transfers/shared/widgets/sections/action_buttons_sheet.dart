@@ -56,8 +56,10 @@ Future<void> showSendOptionsSheet(RemoteShareController controller) {
                   'Pick a file, then send to another device on your account.',
               onTap: () async {
                 Get.back();
-                final picked =
-                    await controller.pickFilesForSend(replaceSelection: true);
+                final picked = await controller.pickFilesForSend(
+                  replaceSelection: true,
+                  allowRecentSuggestions: false,
+                );
                 if (!picked || controller.selectedFiles.isEmpty) return;
                 await controller.showDeviceSelectionDialog();
               },
@@ -80,8 +82,10 @@ Future<void> showSendOptionsSheet(RemoteShareController controller) {
               subtitle: 'Choose a file, then send to one of your contacts.',
               onTap: () async {
                 Get.back();
-                final picked =
-                    await controller.pickFilesForSend(replaceSelection: true);
+                final picked = await controller.pickFilesForSend(
+                  replaceSelection: true,
+                  allowRecentSuggestions: false,
+                );
                 if (!picked || controller.selectedFiles.isEmpty) return;
                 await controller.showFriendSelectionDialog();
               },

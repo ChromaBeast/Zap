@@ -2,7 +2,6 @@ part of '../friend_share_controller.dart';
 
 void _handleFriendShareProgressStatus(
   FriendShareController controller, {
-  required String requestId,
   required String localTransferId,
   required String remoteTransferId,
   required String fileName,
@@ -26,10 +25,7 @@ void _handleFriendShareProgressStatus(
     controller._progressService.cancelWatch(remoteTransferId);
     controller._scheduleCleanup(localTransferId);
     controller._telemetry.end(localTransferId, 'completed');
-    controller._releaseTransferAdmissionFor(
-      requestId,
-      reason: 'friend_receive_done',
-    );
+    controller._releaseTransferSlotIfIdle(reason: 'friend_receive_done');
     return;
   }
 
@@ -46,10 +42,7 @@ void _handleFriendShareProgressStatus(
     controller._progressService.cancelWatch(remoteTransferId);
     controller._scheduleCleanup(localTransferId);
     controller._telemetry.end(localTransferId, 'cancelled');
-    controller._releaseTransferAdmissionFor(
-      requestId,
-      reason: 'friend_receive_cancelled',
-    );
+    controller._releaseTransferSlotIfIdle(reason: 'friend_receive_cancelled');
     return;
   }
 
@@ -62,7 +55,6 @@ void _handleFriendShareProgressStatus(
 
 void _handleFriendShareProgressWatchError(
   FriendShareController controller, {
-  required String requestId,
   required String localTransferId,
   required String remoteTransferId,
   required Object error,
@@ -88,15 +80,13 @@ void _handleFriendShareProgressWatchError(
     'reason': 'progress_watch_failed',
     'error': error.toString(),
   });
-  controller._releaseTransferAdmissionFor(
-    requestId,
+  controller._releaseTransferSlotIfIdle(
     reason: 'friend_receive_progress_watch_failed',
   );
 }
 
 void _markFriendShareMissingSender(
   FriendShareController controller, {
-  required String requestId,
   required String transferId,
 }) {
   controller._update(
@@ -110,8 +100,5 @@ void _markFriendShareMissingSender(
     'failed',
     data: {'reason': 'missing sender info'},
   );
-  controller._releaseTransferAdmissionFor(
-    requestId,
-    reason: 'friend_receive_missing_sender',
-  );
+  controller._releaseTransferSlotIfIdle(reason: 'friend_receive_missing_sender');
 }

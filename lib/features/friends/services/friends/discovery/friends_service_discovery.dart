@@ -22,18 +22,16 @@ extension FriendsServiceDiscovery on FriendsService {
     required String email,
     required String displayName,
   }) async {
-    final currentUser = _auth.currentUser;
-    if (currentUser == null) throw Exception('Not authenticated');
+    if (_auth.currentUser == null) throw Exception('Not authenticated');
 
     _isLoading.value = true;
     try {
-      await _sendFriendRequestToIdentity(
-        this,
-        currentUser: currentUser,
-        targetUserId: targetUserId,
-        email: email,
-        displayName: displayName,
-      );
+      final callable = _functions.httpsCallable('SendFriendRequest');
+      await callable.call({
+        'targetUid': targetUserId,
+        'email': email,
+        'displayName': displayName,
+      });
       AppToast.success('Friend request sent');
     } finally {
       _isLoading.value = false;
@@ -88,63 +86,6 @@ extension FriendsServiceDiscovery on FriendsService {
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
   }
-}
-
-Future<void> _sendFriendRequestToIdentity(
-  FriendsService service, {
-  required User currentUser,
-  required String targetUserId,
-  required String email,
-  required String displayName,
-}) async {
-  if (targetUserId == currentUser.uid) {
-    throw Exception("You can't send a friend request to yourself.");
-  }
-
-  final existingFriend = await service._firestore
-      .collection('users')
-      .doc(currentUser.uid)
-      .collection('friends')
-      .doc(targetUserId)
-      .get();
-  if (existingFriend.exists) {
-    throw Exception('Already friends with this user');
-  }
-
-  final existingOutgoing =
-      await service._outgoingCol(currentUser.uid).doc(targetUserId).get();
-  if (existingOutgoing.exists) {
-    throw Exception('Friend request already sent');
-  }
-
-  final existingIncoming =
-      await service._incomingCol(currentUser.uid).doc(targetUserId).get();
-  if (existingIncoming.exists) {
-    throw Exception(
-      'This user already sent you a friend request. Check the Requests tab.',
-    );
-  }
-
-  final request = FriendRequest(
-    id: targetUserId,
-    fromUserId: currentUser.uid,
-    fromEmail: currentUser.email ?? '',
-    fromDisplayName: currentUser.displayName ?? '',
-    toUserId: targetUserId,
-    toEmail: email.trim(),
-    createdAt: DateTime.now(),
-  );
-
-  final batch = service._firestore.batch();
-  batch.set(
-    service._incomingCol(targetUserId).doc(currentUser.uid),
-    request.toFirestore(),
-  );
-  batch.set(
-    service._outgoingCol(currentUser.uid).doc(targetUserId),
-    request.toFirestore(),
-  );
-  await batch.commit();
 }
 
 String _normalizeDiscoveryEmail(String email) => email.trim().toLowerCase();

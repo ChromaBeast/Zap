@@ -18,7 +18,7 @@ extension FriendsControllerRequests on FriendsController {
         relationship: FriendRelationshipState.outgoingRequest,
       );
     } catch (e) {
-      AppToast.error(e.toString());
+      AppToast.error(_friendErrorMessage(e));
     } finally {
       isProcessing.value = false;
     }
@@ -45,7 +45,7 @@ extension FriendsControllerRequests on FriendsController {
         relationship: FriendRelationshipState.outgoingRequest,
       );
     } catch (e) {
-      AppToast.error(e.toString());
+      AppToast.error(_friendErrorMessage(e));
     } finally {
       isProcessing.value = false;
     }
@@ -56,7 +56,7 @@ extension FriendsControllerRequests on FriendsController {
       isProcessing.value = true;
       await _friendsService.acceptFriendRequest(request);
     } catch (e) {
-      AppToast.error(e.toString());
+      AppToast.error(_friendErrorMessage(e));
     } finally {
       isProcessing.value = false;
     }
@@ -67,7 +67,7 @@ extension FriendsControllerRequests on FriendsController {
       isProcessing.value = true;
       await _friendsService.rejectFriendRequest(request);
     } catch (e) {
-      AppToast.error(e.toString());
+      AppToast.error(_friendErrorMessage(e));
     } finally {
       isProcessing.value = false;
     }
@@ -78,7 +78,7 @@ extension FriendsControllerRequests on FriendsController {
       isProcessing.value = true;
       await _friendsService.cancelFriendRequest(request);
     } catch (e) {
-      AppToast.error(e.toString());
+      AppToast.error(_friendErrorMessage(e));
     } finally {
       isProcessing.value = false;
     }

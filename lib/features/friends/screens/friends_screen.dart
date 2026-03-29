@@ -106,7 +106,7 @@ class FriendsScreen extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.only(bottom: navClearance),
                 child: Align(
-                  alignment: Alignment.centerRight,
+                  alignment: Alignment.bottomRight,
                   child: FloatingActionButton.extended(
                     onPressed: () => Get.toNamed(AppRoutes.addFriend),
                     backgroundColor: AppTheme.primaryColor,

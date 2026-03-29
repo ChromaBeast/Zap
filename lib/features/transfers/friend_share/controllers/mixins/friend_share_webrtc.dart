@@ -80,10 +80,7 @@ extension FriendShareWebRtc on FriendShareController {
         }
         _scheduleCleanup(activeId);
       }
-      _releaseTransferAdmissionFor(
-        transferId,
-        reason: 'friend_receive_file_saved',
-      );
+      _releaseTransferSlotIfIdle(reason: 'friend_receive_file_saved');
       if (!(Get.isDialogOpen ?? false)) {
         Get.dialog(AppConfirmDialog(
           titleText: 'File Received',

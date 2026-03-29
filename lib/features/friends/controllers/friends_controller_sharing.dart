@@ -23,7 +23,8 @@ extension FriendsControllerSharing on FriendsController {
       );
       AppToast.success('Invite is ready to share');
     } catch (e) {
-      AppToast.error('Could not prepare invite', detail: e.toString());
+      AppToast.error('Could not prepare invite',
+          detail: _friendErrorMessage(e));
     } finally {
       isInviting.value = false;
     }
@@ -56,7 +57,7 @@ extension FriendsControllerSharing on FriendsController {
         relationship: FriendRelationshipState.outgoingRequest,
       );
     } catch (e) {
-      AppToast.error(e.toString());
+      AppToast.error(_friendErrorMessage(e));
     } finally {
       isProcessing.value = false;
     }
