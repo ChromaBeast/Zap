@@ -64,6 +64,7 @@ class AuthService extends GetxService implements SmartTransferAuthGateway {
 
       // Sync user to Firestore on explicit sign in
       if (credential.user != null) {
+        _user.value = credential.user;
         await _createOrUpdateUserDocument(credential.user!);
       }
       return credential.user;
@@ -82,12 +83,37 @@ class AuthService extends GetxService implements SmartTransferAuthGateway {
 
       // Create user document in Firestore
       if (credential.user != null) {
+        _user.value = credential.user;
         await _createOrUpdateUserDocument(credential.user!);
       }
       return credential.user;
     } catch (e) {
       rethrow;
     }
+  }
+
+  bool get needsEmailVerification {
+    final user = currentUser;
+    return user != null && !user.isAnonymous && !user.emailVerified;
+  }
+
+  Future<User?> refreshCurrentUser() async {
+    final user = _auth.currentUser;
+    if (user == null) return null;
+    await user.reload();
+    _user.value = _auth.currentUser;
+    return _auth.currentUser;
+  }
+
+  Future<void> sendEmailVerification() async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw StateError('No authenticated user is available.');
+    }
+    if (user.isAnonymous) {
+      throw StateError('Anonymous users cannot verify an email address.');
+    }
+    await user.sendEmailVerification();
   }
 
   /// Create or update user document in Firestore user directory.
@@ -168,6 +194,7 @@ class AuthService extends GetxService implements SmartTransferAuthGateway {
     }
 
     await _auth.signOut();
+    _user.value = null;
     await AppShellBinding.disposeDependencies();
     await AuthenticatedSessionBinding.disposeDependencies();
   }

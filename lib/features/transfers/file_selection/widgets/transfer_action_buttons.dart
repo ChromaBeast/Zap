@@ -33,6 +33,22 @@ class TransferActionButtons extends StatelessWidget {
         child: Obx(() {
           final summary = summarizeSelectedFiles(controller.selectedFiles);
           final theme = Theme.of(context);
+          final canSend = summary.canSend;
+          final primaryLabel = !summary.hasFiles
+              ? 'Add Files'
+              : summary.hasInvalidFiles
+                  ? 'Remove Invalid Files'
+                  : 'Choose Target';
+          final primaryIcon = !summary.hasFiles
+              ? Icons.add_rounded
+              : summary.hasInvalidFiles
+                  ? Icons.cleaning_services_rounded
+                  : Icons.send_rounded;
+          final helperText = !summary.hasFiles
+              ? 'Add at least one file before choosing a target.'
+              : summary.hasInvalidFiles
+                  ? 'Remove invalid files to continue.'
+                  : 'Files are ready to send.';
 
           return Column(
             mainAxisSize: MainAxisSize.min,
@@ -63,10 +79,17 @@ class TransferActionButtons extends StatelessWidget {
                     child: SizedBox(
                       height: 56,
                       child: ElevatedButton.icon(
-                        onPressed: () => controller.showSendTargetPicker(
-                          pickIfEmpty: false,
-                          allowChangeFiles: false,
-                        ),
+                        onPressed: !summary.hasFiles
+                            ? () => controller.pickFilesForSend(
+                                  replaceSelection: true,
+                                )
+                            : summary.hasInvalidFiles
+                                ? () => controller.selectedFiles
+                                    .removeWhere(isInvalidSelectionFile)
+                                : () => controller.showSendTargetPicker(
+                                      pickIfEmpty: false,
+                                      allowChangeFiles: false,
+                                    ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.primaryColor,
                           shape: RoundedRectangleBorder(
@@ -74,35 +97,56 @@ class TransferActionButtons extends StatelessWidget {
                           ),
                           elevation: 0,
                         ),
-                        icon:
-                            const Icon(Icons.send_rounded, color: Colors.white),
-                        label: const Text(
-                          'Choose Target',
-                          style: TextStyle(fontSize: 16, color: Colors.white),
+                        icon: Icon(primaryIcon, color: Colors.white),
+                        label: Text(
+                          primaryLabel,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 12),
-                  SizedBox(
-                    height: 56,
-                    width: 56,
-                    child: ElevatedButton(
-                      onPressed: () => Get.toNamed(AppRoutes.scanQr),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            AppTheme.primaryColor.withValues(alpha: 0.1),
-                        foregroundColor: AppTheme.primaryColor,
-                        padding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                  Tooltip(
+                    message: canSend
+                        ? 'Scan a QR code'
+                        : 'Add valid files before scanning a QR code',
+                    child: SizedBox(
+                      height: 56,
+                      width: 56,
+                      child: ElevatedButton(
+                        onPressed: canSend
+                            ? () => Get.toNamed(AppRoutes.scanQr)
+                            : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              AppTheme.primaryColor.withValues(alpha: 0.1),
+                          foregroundColor: AppTheme.primaryColor,
+                          disabledBackgroundColor:
+                              AppTheme.primaryColor.withValues(alpha: 0.08),
+                          disabledForegroundColor:
+                              AppTheme.primaryColor.withValues(alpha: 0.28),
+                          padding: EdgeInsets.zero,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          elevation: 0,
                         ),
-                        elevation: 0,
+                        child: const Icon(Icons.qr_code_scanner_rounded),
                       ),
-                      child: const Icon(Icons.qr_code_scanner_rounded),
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                helperText,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.68),
+                  height: 1.35,
+                ),
               ),
             ],
           );

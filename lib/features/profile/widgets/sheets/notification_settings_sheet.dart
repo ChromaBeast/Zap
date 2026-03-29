@@ -28,7 +28,9 @@ class NotificationSettingsSheet extends StatefulWidget {
 class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
     with WidgetsBindingObserver {
   final PermissionService _permissions = Get.find<PermissionService>();
+  final NotificationService _notifications = Get.find<NotificationService>();
   NotificationPermissionState? _state;
+  NotificationPreferencesSnapshot? _preferences;
   bool _isBusy = false;
 
   @override
@@ -54,22 +56,77 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
   @override
   Widget build(BuildContext context) {
     final permissionState = _state;
+    final preferences = _preferences;
     return ProfileSheetScaffold(
       title: 'Notifications',
-      subtitle: 'Transfer alerts and permission status',
-      child: permissionState == null
+      subtitle: 'System permission and in-app alert preferences',
+      child: permissionState == null || preferences == null
           ? const Center(child: CircularProgressIndicator())
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _StatusCard(state: permissionState),
+                _StatusCard(state: permissionState, preferences: preferences),
                 const SizedBox(height: 16),
                 Text(
-                  'UniShare uses notifications for incoming transfer requests and transfer progress updates.',
+                  'Control the system permission separately from the three alert categories below.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         height: 1.45,
                       ),
                 ),
+                const SizedBox(height: 16),
+                _NotificationPreferenceCard(
+                  title: 'In-app alert preferences',
+                  subtitle:
+                      'These switches are saved on this device and only change what UniShare shows.',
+                  children: [
+                    _NotificationPreferenceTile(
+                      title: 'Incoming transfer requests',
+                      subtitle:
+                          'Shows an alert when someone wants to send you a file.',
+                      value: preferences.requestAlertsEnabled,
+                      onChanged: _isBusy
+                          ? null
+                          : (value) => _updatePreferences(
+                                requestAlertsEnabled: value,
+                              ),
+                    ),
+                    const Divider(height: 1),
+                    _NotificationPreferenceTile(
+                      title: 'Transfer progress',
+                      subtitle:
+                          'Shows updates while a transfer is in progress.',
+                      value: preferences.progressAlertsEnabled,
+                      onChanged: _isBusy
+                          ? null
+                          : (value) => _updatePreferences(
+                                progressAlertsEnabled: value,
+                              ),
+                    ),
+                    const Divider(height: 1),
+                    _NotificationPreferenceTile(
+                      title: 'Transfer completion',
+                      subtitle:
+                          'Shows a final alert when the transfer finishes.',
+                      value: preferences.completionAlertsEnabled,
+                      onChanged: _isBusy
+                          ? null
+                          : (value) => _updatePreferences(
+                                completionAlertsEnabled: value,
+                              ),
+                    ),
+                  ],
+                ),
+                if (permissionState == NotificationPermissionState.denied ||
+                    permissionState ==
+                        NotificationPermissionState.permanentlyDenied) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    'System notifications are currently blocked, so these preferences will apply once permission is restored.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          height: 1.45,
+                        ),
+                  ),
+                ],
                 if (_actionLabel(permissionState) != null) ...[
                   const SizedBox(height: 20),
                   FilledButton(
@@ -125,7 +182,39 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
   Future<void> _loadState() async {
     final permissionState = await _permissions.getNotificationPermissionState();
     if (!mounted) return;
-    setState(() => _state = permissionState);
+    setState(() {
+      _state = permissionState;
+      _preferences = _notifications.notificationPreferences;
+    });
+  }
+
+  Future<void> _updatePreferences({
+    bool? requestAlertsEnabled,
+    bool? progressAlertsEnabled,
+    bool? completionAlertsEnabled,
+  }) async {
+    final preferences = _preferences;
+    if (preferences == null || _isBusy) return;
+
+    setState(() => _isBusy = true);
+    try {
+      await _notifications.updateNotificationPreferences(
+        requestAlertsEnabled: requestAlertsEnabled,
+        progressAlertsEnabled: progressAlertsEnabled,
+        completionAlertsEnabled: completionAlertsEnabled,
+      );
+      if (!mounted) return;
+      setState(() => _preferences = _notifications.notificationPreferences);
+    } catch (e) {
+      AppToast.error(
+        'Could not save notification preferences',
+        detail: e.toString(),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isBusy = false);
+      }
+    }
   }
 
   String? _actionLabel(NotificationPermissionState state) => switch (state) {
@@ -135,4 +224,83 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
         NotificationPermissionState.denied => 'Turn On Notifications',
         NotificationPermissionState.permanentlyDenied => 'Open System Settings',
       };
+}
+
+class _NotificationPreferenceCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final List<Widget> children;
+
+  const _NotificationPreferenceCard({
+    required this.title,
+    required this.subtitle,
+    required this.children,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final dividerColor = Theme.of(context).dividerColor.withValues(alpha: 0.7);
+    final textColor = Theme.of(context).colorScheme.onSurface;
+    final subdued = textColor.withValues(alpha: 0.66);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: dividerColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              color: textColor,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            subtitle,
+            style: TextStyle(
+              color: subdued,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 12),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
+class _NotificationPreferenceTile extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  const _NotificationPreferenceTile({
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SwitchListTile.adaptive(
+      contentPadding: EdgeInsets.zero,
+      title: Text(
+        title,
+        style: const TextStyle(fontWeight: FontWeight.w700),
+      ),
+      subtitle: Text(subtitle),
+      value: value,
+      onChanged: onChanged,
+    );
+  }
 }

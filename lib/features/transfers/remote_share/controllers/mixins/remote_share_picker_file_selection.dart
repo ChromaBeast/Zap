@@ -103,16 +103,19 @@ mixin _RemoteSharePickerFileSelectionMixin
     final files = List<ShareableFile>.from(selectedFiles);
     if (files.isEmpty) return;
 
-    selectedFiles.clear();
-    if (Get.currentRoute == AppRoutes.fileSelection) {
-      Get.back();
+    try {
+      await Get.find<SmartTransferCoordinator>().sendToDevice(device, files);
+      selectedFiles.clear();
+      if (Get.currentRoute == AppRoutes.fileSelection) {
+        Get.back();
+      }
+      AppToast.success(
+        'Transfer started',
+        detail: '${files.length} file(s) queued for ${device.name}.',
+      );
+    } catch (e) {
+      AppToast.error('Transfer failed', detail: e.toString());
     }
-
-    await Get.find<SmartTransferCoordinator>().sendToDevice(device, files);
-    AppToast.success(
-      'Transfer started',
-      detail: '${files.length} file(s) queued for ${device.name}.',
-    );
   }
 
   @override
@@ -123,28 +126,32 @@ mixin _RemoteSharePickerFileSelectionMixin
     final files = List<ShareableFile>.from(selectedFiles);
     if (files.isEmpty) return;
 
-    selectedFiles.clear();
-    if (Get.currentRoute == AppRoutes.fileSelection) {
-      Get.back();
-    }
+    try {
+      final friend = _friendsService.friends.firstWhereOrNull(
+        (item) => item.friendUserId == targetUid,
+      );
+      if (friend != null) {
+        await Get.find<SmartTransferCoordinator>().sendToFriend(friend, files);
+      } else {
+        await Get.find<FriendShareRuntimeService>().queueSendBatch(
+          files,
+          targetUid,
+          friendName: friendName,
+        );
+      }
 
-    final friend = _friendsService.friends.firstWhereOrNull(
-      (item) => item.friendUserId == targetUid,
-    );
-    if (friend != null) {
-      await Get.find<SmartTransferCoordinator>().sendToFriend(friend, files);
-    } else {
-      unawaited(Get.find<FriendShareRuntimeService>().queueSendBatch(
-        files,
-        targetUid,
-        friendName: friendName,
-      ));
-    }
+      selectedFiles.clear();
+      if (Get.currentRoute == AppRoutes.fileSelection) {
+        Get.back();
+      }
 
-    AppToast.success(
-      'Transfer started',
-      detail: '${files.length} file(s) queued for $friendName.',
-    );
+      AppToast.success(
+        'Transfer started',
+        detail: '${files.length} file(s) queued for $friendName.',
+      );
+    } catch (e) {
+      AppToast.error('Transfer failed', detail: e.toString());
+    }
   }
 
   Future<bool> sendSelectedFilesToNearbyPeer(OfflineNearbyPeer peer) async {
@@ -154,17 +161,21 @@ mixin _RemoteSharePickerFileSelectionMixin
     final files = List<ShareableFile>.from(selectedFiles);
     if (files.isEmpty) return false;
 
-    selectedFiles.clear();
-    if (Get.currentRoute == AppRoutes.fileSelection) {
-      Get.back();
+    try {
+      await Get.find<SmartTransferCoordinator>().sendToNearbyPeer(peer, files);
+      selectedFiles.clear();
+      if (Get.currentRoute == AppRoutes.fileSelection) {
+        Get.back();
+      }
+      AppToast.success(
+        'Transfer started',
+        detail: '${files.length} file(s) queued for ${peer.displayName}.',
+      );
+      return true;
+    } catch (e) {
+      AppToast.error('Transfer failed', detail: e.toString());
+      return false;
     }
-
-    await Get.find<SmartTransferCoordinator>().sendToNearbyPeer(peer, files);
-    AppToast.success(
-      'Transfer started',
-      detail: '${files.length} file(s) queued for ${peer.displayName}.',
-    );
-    return true;
   }
 
   Future<bool> sendSelectedFilesToQrTarget(QRConnectionTarget target) {

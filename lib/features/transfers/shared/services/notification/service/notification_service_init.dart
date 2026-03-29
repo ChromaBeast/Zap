@@ -104,7 +104,7 @@ extension NotificationServiceInit on NotificationService {
         Get.log('App opened from notification!');
         final payload = NotificationPayload.tryParse(message.data);
         if (payload != null) {
-          _handleMessageData(payload);
+          _handleMessageData(payload, restoreContext: true);
         }
       });
 
@@ -114,7 +114,11 @@ extension NotificationServiceInit on NotificationService {
         if (initialMessage != null) {
           final payload = NotificationPayload.tryParse(initialMessage.data);
           if (payload != null) {
-            _handleMessageData(payload, coldStart: true);
+            _handleMessageData(
+              payload,
+              coldStart: true,
+              restoreContext: true,
+            );
           }
         }
       } catch (e) {

@@ -6,8 +6,14 @@ extension NotificationServiceMessageData on NotificationService {
   void _handleMessageData(
     NotificationPayload payload, {
     bool coldStart = false,
+    bool restoreContext = false,
   }) {
-    _handleNotificationMessageData(this, payload, coldStart: coldStart);
+    _handleNotificationMessageData(
+      this,
+      payload,
+      coldStart: coldStart,
+      restoreContext: restoreContext,
+    );
   }
 }
 
@@ -15,7 +21,20 @@ void _handleNotificationMessageData(
   NotificationService service,
   NotificationPayload payload, {
   bool coldStart = false,
+  bool restoreContext = false,
 }) {
+  if (payload is TransferActivityNotificationPayload) {
+    if (!restoreContext) {
+      return;
+    }
+    final targetIndex =
+        payload.preferredTabIndex ?? (payload.isComplete ? 2 : 0);
+    Future.microtask(() async {
+      await focusMainShellTab(targetIndex);
+    });
+    return;
+  }
+
   if (payload is! TransferRequestNotificationPayload) {
     return;
   }
@@ -35,6 +54,9 @@ void _handleNotificationMessageData(
   final startupDelay = coldStart ? const Duration(seconds: 1) : Duration.zero;
   Future.delayed(startupDelay, () {
     Future.microtask(() async {
+      if (restoreContext) {
+        await focusMainShellTab(MainController.homeIndex);
+      }
       final shownInPlace =
           await _tryShowIncomingDialogWithRetry(service, attempts: 1);
       if (shownInPlace) {
@@ -43,6 +65,9 @@ void _handleNotificationMessageData(
 
       if (!_isMainShellActive()) {
         await ensureMainShellVisible();
+        if (restoreContext) {
+          await focusMainShellTab(MainController.homeIndex);
+        }
       }
 
       Future.microtask(() => _tryShowIncomingDialogWithRetry(service));

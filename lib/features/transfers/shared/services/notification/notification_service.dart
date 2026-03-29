@@ -10,7 +10,9 @@ import 'package:flutter/foundation.dart'
     show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:unishare_app/app/routes/app_shell_navigation.dart';
+import 'package:unishare_app/features/app_shell/controllers/main_controller.dart';
 import 'package:unishare_app/shared/services/device/device_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/notification/notification_payload.dart';
 import 'package:unishare_app/shared/services/system/permission/service/permission_service.dart';
@@ -30,6 +32,7 @@ part 'service/notification_service_transfer_request_actions.dart';
 part 'service/notification_service_message_data.dart';
 part 'service/notification_service_icon_factory.dart';
 part 'service/notification_service_permissions.dart';
+part 'service/notification_service_preferences.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -48,6 +51,10 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await localNotifications.initialize(settings: initializationSettings);
 
   final payload = NotificationPayload.tryParse(message.data);
+  final preferences = _readNotificationPreferencesSafely();
+  if (!_shouldDisplayNotificationPayload(payload, preferences)) {
+    return;
+  }
   final isTransferRequest = payload is TransferRequestNotificationPayload;
   final resolvedNotification = _resolveNotificationPresentation(
     message: message,
@@ -106,6 +113,10 @@ class NotificationService extends GetxService {
       <String, Timer>{};
 
   static NotificationService get to => Get.find<NotificationService>();
+
+  NotificationService({GetStorage? storage}) : _storage = storage ?? GetStorage();
+
+  final GetStorage _storage;
 
   void _disposeTransferNotificationAnimations() {
     for (final timer in _transferNotificationAnimationTimers.values) {

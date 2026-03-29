@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:unishare_app/shared/utils/capability_detector.dart';
 import 'package:unishare_app/shared/services/system/permission/service/permission_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
@@ -46,14 +47,21 @@ class QRModuleManager extends GetxService {
       return await _showAlternativeConnectionMethod();
     }
 
-    // Check camera permission before scanning
-    final hasPermission = await _permissionService.requestCameraPermission();
-    if (!hasPermission) {
-      AppToast.info('Camera permission is required to scan QR codes');
-      return null;
+    final currentStatus = await Permission.camera.status;
+    if (currentStatus.isGranted) {
+      return await _performScan();
     }
 
-    return await _performScan();
+    if (currentStatus.isPermanentlyDenied || currentStatus.isRestricted) {
+      return await _recoverCameraAccess(currentStatus);
+    }
+
+    final requestedStatus = await Permission.camera.request();
+    if (requestedStatus.isGranted) {
+      return await _performScan();
+    }
+
+    return await _recoverCameraAccess(requestedStatus);
   }
 
   /// Processes a connection URI from a scanned QR code or manual entry.

@@ -9,6 +9,7 @@ import 'package:unishare_app/shared/services/system/onboarding/onboarding_servic
 import 'package:unishare_app/app/theme/app_theme.dart';
 import 'package:unishare_app/shared/widgets/feedback/app_loading.dart';
 import 'package:unishare_app/features/auth/screens/login_screen.dart';
+import 'package:unishare_app/features/auth/screens/verify_email_screen.dart';
 import 'package:unishare_app/features/onboarding/screens/onboarding_screen.dart';
 
 bool _shellRouteRedirectInFlight = false;
@@ -81,6 +82,10 @@ class AuthWrapper extends GetView<AuthService> {
       if (!controller.isReady) {
         return const AppLoading(
             isFullScreen: true, message: 'Starting UniShare...');
+      }
+
+      if (controller.needsEmailVerification) {
+        return const VerifyEmailScreen();
       }
 
       final onboarding = Get.find<OnboardingService>();

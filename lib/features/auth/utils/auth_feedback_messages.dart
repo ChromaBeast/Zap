@@ -1,0 +1,54 @@
+import 'package:firebase_auth/firebase_auth.dart';
+
+class AuthFeedbackMessage {
+  final String title;
+  final String detail;
+
+  const AuthFeedbackMessage({
+    required this.title,
+    required this.detail,
+  });
+}
+
+AuthFeedbackMessage authFeedbackMessage(
+  Object error, {
+  required String fallbackTitle,
+  required String fallbackDetail,
+}) {
+  if (error is FirebaseAuthException) {
+    final message = switch (error.code) {
+      'invalid-email' => 'Enter a valid email address.',
+      'user-not-found' => 'No account was found for that email.',
+      'wrong-password' => 'The password is incorrect.',
+      'invalid-credential' => 'Check your email and password, then try again.',
+      'invalid-login-credentials' =>
+        'Check your email and password, then try again.',
+      'user-disabled' => 'This account has been disabled.',
+      'email-already-in-use' => 'An account already exists for that email.',
+      'weak-password' => 'Choose a stronger password.',
+      'too-many-requests' =>
+        'Too many attempts. Please wait a moment and try again.',
+      'network-request-failed' => 'Check your connection and try again.',
+      'operation-not-allowed' => 'Email and password sign-in is not enabled.',
+      'credential-already-in-use' =>
+        'That sign-in method is already linked to another account.',
+      'requires-recent-login' => 'Please sign in again to continue.',
+      'expired-action-code' => 'This link has expired. Request a new one.',
+      'invalid-action-code' =>
+        'This link is no longer valid. Request a new one.',
+      _ => null,
+    };
+
+    if (message != null) {
+      return AuthFeedbackMessage(
+        title: fallbackTitle,
+        detail: message,
+      );
+    }
+  }
+
+  return AuthFeedbackMessage(
+    title: fallbackTitle,
+    detail: fallbackDetail,
+  );
+}
