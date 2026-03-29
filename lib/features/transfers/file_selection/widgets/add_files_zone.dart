@@ -42,7 +42,7 @@ class AddFilesZone extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                 ),
                 alignment: Alignment.center,
-                child: const Icon(
+                child: Icon(
                   Icons.add_circle_outline_rounded,
                   size: 24,
                   color: AppTheme.primaryColor,

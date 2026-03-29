@@ -66,7 +66,7 @@ class HistoryItemText extends StatelessWidget {
           ),
           child: Text(
             directionLabel,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppTheme.primaryColor,
               fontSize: 11,
               fontWeight: FontWeight.w800,
@@ -168,7 +168,7 @@ class _HistoryBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppTheme.primaryColor,
           fontSize: 10.5,
           fontWeight: FontWeight.w700,

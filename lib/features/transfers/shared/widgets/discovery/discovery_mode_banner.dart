@@ -43,7 +43,7 @@ class _DiscoveryBannerContent extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             colors: [
               AppTheme.primaryColor,
               AppTheme.secondaryColor,

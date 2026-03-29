@@ -42,7 +42,7 @@ class _SearchResultCard extends StatelessWidget {
                 backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
                 child: Text(
                   initial,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppTheme.primaryColor,
                     fontWeight: FontWeight.w800,
                   ),

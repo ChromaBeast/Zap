@@ -39,7 +39,7 @@ class StorageCard extends StatelessWidget {
               color: iconBg,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Icon(Icons.storage_outlined,
+            child: Icon(Icons.storage_outlined,
                 color: AppTheme.primaryColor, size: 28),
           ),
           const SizedBox(width: 16),
@@ -56,7 +56,7 @@ class StorageCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   FileSizeFormatter.format(totalBytes),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: AppTheme.primaryColor,

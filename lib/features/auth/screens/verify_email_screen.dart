@@ -5,9 +5,10 @@ import 'package:get/get.dart';
 import 'package:unishare_app/app/routes/app_routes.dart';
 import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
 import 'package:unishare_app/features/auth/utils/auth_feedback_messages.dart';
+import 'package:unishare_app/features/auth/widgets/auth_shell.dart';
+import 'package:unishare_app/features/auth/widgets/verify_email_notice_card.dart';
 import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
 import 'package:unishare_app/shared/widgets/forms/custom_button.dart';
-import 'package:unishare_app/features/auth/widgets/auth_shell.dart';
 
 class VerifyEmailScreen extends StatefulWidget {
   const VerifyEmailScreen({super.key});
@@ -130,74 +131,15 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
       form: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: Theme.of(context).dividerColor.withValues(alpha: 0.6),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .primary
-                            .withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        Icons.mark_email_read_outlined,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Text(
-                        'Check inbox and spam. Verification is required before you can use sharing.',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              height: 1.45,
-                            ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  'If you do not see the email, resend it or refresh after opening the link.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.68),
-                        height: 1.45,
-                      ),
-                ),
-              ],
-            ),
+          VerifyEmailNoticeCard(
+            isResending: _isResending,
+            onResend: _isResending ? null : _resendVerificationEmail,
           ),
           const SizedBox(height: 18),
           CustomButton(
             text: _isChecking ? 'Checking...' : 'Check Again',
             isLoading: _isChecking,
             onPressed: () => _checkVerification(showSuccessToast: true),
-          ),
-          const SizedBox(height: 12),
-          CustomButton(
-            text: _isResending ? 'Resending...' : 'Resend Verification Email',
-            isLoading: _isResending,
-            type: ButtonType.outline,
-            onPressed: _resendVerificationEmail,
           ),
         ],
       ),
