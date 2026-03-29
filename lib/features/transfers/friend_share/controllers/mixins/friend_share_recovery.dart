@@ -67,11 +67,30 @@ extension FriendShareRecovery on FriendShareController {
           ? 'The original files are no longer available.'
           : (job.detail ?? 'App closed before the transfer finished.');
       final filesToShow = recoverable.isEmpty ? job.files : recoverable;
+      final friendLabel = job.stringMeta('friendName') ?? job.stringMeta('friendUid');
       for (final file in filesToShow) {
         if (!_transfers.containsKey(file.transferId)) {
-          _addTransfer(file.transferId, file.fileName, isDownload: false);
+          _addTransfer(
+            file.transferId,
+            file.fileName,
+            isDownload: false,
+            targetLabel: friendLabel,
+            batchIndex: job.files.indexOf(file) + 1,
+            batchCount: job.files.length,
+            phase: TransferUiPhase.failed,
+          );
         }
-        _update(file.transferId, status: status, detail: detail);
+        _update(
+          file.transferId,
+          status: status,
+          detail: detail,
+          targetLabel: friendLabel,
+          batchIndex: job.files.indexOf(file) + 1,
+          batchCount: job.files.length,
+          phase: recoverable.isEmpty
+              ? TransferUiPhase.failed
+              : TransferUiPhase.preparing,
+        );
         _setActions(
           file.transferId,
           primaryLabel: recoverable.isEmpty ? 'Dismiss' : 'Retry',

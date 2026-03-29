@@ -1,15 +1,45 @@
 part of '../remote_share_controller.dart';
 
+final Expando<Map<String, DateTime>> _remoteTransferStartedAt =
+    Expando<Map<String, DateTime>>();
+
+Map<String, DateTime> _remoteTransferStartTimesFor(
+  _RemoteShareStateMixin controller,
+) {
+  return _remoteTransferStartedAt[controller] ??= <String, DateTime>{};
+}
+
+Duration? _remoteTransferEtaFor(
+  _RemoteShareStateMixin controller,
+  String transferId,
+  double progress,
+) {
+  if (progress <= 0 || progress >= 1) {
+    return progress >= 1 ? Duration.zero : null;
+  }
+  final startedAt = _remoteTransferStartTimesFor(controller)[transferId];
+  if (startedAt == null) return null;
+  final elapsed = DateTime.now().difference(startedAt);
+  if (elapsed.inMilliseconds <= 0) return null;
+  final remainingMillis =
+      (elapsed.inMilliseconds * ((1 / progress) - 1)).round();
+  if (remainingMillis <= 0) return null;
+  return Duration(milliseconds: remainingMillis);
+}
+
 mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
   @override
   void _addTransfer(ActiveTransfer transfer) {
+    final startedAt = _remoteTransferStartTimesFor(this);
     while (_activeRemoteTransfers.length >= _maxTransfers) {
       final oldest = _activeRemoteTransfers.first;
       final id = oldest.id;
       _transferCleanupTimers[id]?.cancel();
       _transferCleanupTimers.remove(id);
+      startedAt.remove(id);
       _activeRemoteTransfers.removeAt(0);
     }
+    startedAt.putIfAbsent(transfer.id, DateTime.now);
     _activeRemoteTransfers.add(transfer);
     final transferId = transfer.id;
     Get.log('RemoteShareTransfer: added'
@@ -26,14 +56,33 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
 
   @override
   void _updateTransfer(String transferId,
-      {String? status, double? progress, String? detail}) {
+      {String? status,
+      double? progress,
+      String? detail,
+      String? targetLabel,
+      int? batchIndex,
+      int? batchCount,
+      TransferUiPhase? phase}) {
     final idx = _activeRemoteTransfers.indexWhere((t) => t.id == transferId);
     if (idx == -1) return;
+    if (progress != null) {
+      _remoteTransferStartTimesFor(this).putIfAbsent(transferId, DateTime.now);
+    }
     final current = _activeRemoteTransfers[idx];
     final previousStatus = current.status;
     final previousDetail = current.detail;
-    _activeRemoteTransfers[idx] =
-        current.copyWith(status: status, progress: progress, detail: detail);
+    _activeRemoteTransfers[idx] = current.copyWith(
+      status: status,
+      progress: progress,
+      detail: detail,
+      targetLabel: targetLabel,
+      batchIndex: batchIndex,
+      batchCount: batchCount,
+      etaRemaining: progress == null
+          ? null
+          : _remoteTransferEtaFor(this, transferId, progress),
+      phase: phase,
+    );
     if ((status != null && status != previousStatus) ||
         (detail != null && detail != previousDetail) ||
         progress == 1.0) {
@@ -79,6 +128,7 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
       () {
         _activeRemoteTransfers.removeWhere((t) => t.id == transferId);
         _transferCleanupTimers.remove(transferId);
+        _remoteTransferStartTimesFor(this).remove(transferId);
         Get.log('Auto-removed transfer: $transferId');
         _telemetry.event(transferId, 'ui_transfer_removed');
       },

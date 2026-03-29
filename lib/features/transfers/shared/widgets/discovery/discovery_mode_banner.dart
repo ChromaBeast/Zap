@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
+import 'package:unishare_app/features/transfers/shared/widgets/sections/action_buttons_sheet.dart';
 import 'package:unishare_app/app/theme/app_theme.dart';
+
+part 'discovery_mode_banner_recovery.dart';
 
 class DiscoveryModeBanner extends StatelessWidget {
   const DiscoveryModeBanner({super.key});
@@ -11,46 +14,17 @@ class DiscoveryModeBanner extends StatelessWidget {
     final discovery = Get.find<OfflineNearbyService>();
 
     return Obx(() {
-      if (!discovery.isDiscoverable.value &&
-          discovery.availabilityIssue.value == null) {
+      final availability = discovery.availability.value;
+      if (discovery.isDiscoverable.value) {
+        return _DiscoveryBannerContent(discovery: discovery);
+      }
+      if (availability.isReady) {
         return const SizedBox.shrink();
       }
-      if (!discovery.isDiscoverable.value) {
-        return Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor.withValues(alpha: 0.94),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: Theme.of(context).dividerColor.withValues(alpha: 0.72),
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.info_outline_rounded,
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.72),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    discovery.availabilityIssue.value!,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          height: 1.35,
-                        ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      }
-      return _DiscoveryBannerContent(discovery: discovery);
+      return _NearbyRecoveryBanner(
+        discovery: discovery,
+        availability: availability,
+      );
     });
   }
 }
@@ -117,7 +91,11 @@ class _DiscoveryBannerContent extends StatelessWidget {
                   const SizedBox(height: 4),
                   Obx(
                     () => Text(
-                      'Closes in ${discovery.formattedCountdown}',
+                      nearbyAvailabilitySubtitle(
+                        discovery.availability.value,
+                        isDiscoverable: discovery.isDiscoverable.value,
+                        countdown: discovery.formattedCountdown,
+                      ),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: Colors.white.withValues(alpha: 0.78),
                         height: 1.4,

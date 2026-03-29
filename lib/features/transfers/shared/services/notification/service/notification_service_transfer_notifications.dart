@@ -35,6 +35,17 @@ extension NotificationServiceTransferNotifications on NotificationService {
       return;
     }
 
+    if (ongoing && indeterminate) {
+      final permissionState = await ensureNotificationPermission();
+      if (permissionState != NotificationPermissionState.notRequired &&
+          permissionState != NotificationPermissionState.granted) {
+        AppToast.info(
+          'Enable notifications in Settings to receive transfer alerts.',
+        );
+        return;
+      }
+    }
+
     if (fileName != null && fileName.isNotEmpty) {
       await _cancelPendingRequestNotificationsForFile(this, fileName);
     }

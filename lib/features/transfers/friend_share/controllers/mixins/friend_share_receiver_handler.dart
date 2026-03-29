@@ -27,6 +27,8 @@ extension FriendShareReceiverHandler on FriendShareController {
       }
       pendingIds.add(_requestTransferId(req.id));
       final transferId = _requestTransferId(req.id);
+      final senderLabel = req.senderName ?? req.senderId;
+      final batchCount = req.files.isNotEmpty ? req.files.length : 1;
       _transfers[transferId] = (_transfers[transferId] ??
               ActiveTransfer(
                 id: transferId,
@@ -34,11 +36,19 @@ extension FriendShareReceiverHandler on FriendShareController {
                 status: 'Waiting for your decision',
                 progress: 0.0,
                 isDownload: true,
+                targetLabel: senderLabel,
+                batchIndex: 1,
+                batchCount: batchCount,
+                phase: TransferUiPhase.waiting,
               ))
           .copyWith(
         fileName: _requestSummaryName(req),
         status: 'Waiting for your decision',
         detail: _requestDetail(req),
+        targetLabel: senderLabel,
+        batchIndex: 1,
+        batchCount: batchCount,
+        phase: TransferUiPhase.waiting,
       );
       _setActions(
         transferId,
@@ -51,7 +61,12 @@ extension FriendShareReceiverHandler on FriendShareController {
           if (!_requestActionsInFlight.add(req.id)) return;
           _handledRequestIds.add(req.id);
           _update(transferId,
-              status: 'Declining...', detail: _requestDetail(req));
+              status: 'Declining...',
+              detail: _requestDetail(req),
+              targetLabel: senderLabel,
+              batchIndex: 1,
+              batchCount: batchCount,
+              phase: TransferUiPhase.cancelled);
           _setActions(transferId);
           _requestService.rejectRequest(req.id).whenComplete(() {
             _requestActionsInFlight.remove(req.id);

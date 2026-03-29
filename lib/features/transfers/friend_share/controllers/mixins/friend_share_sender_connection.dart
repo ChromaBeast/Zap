@@ -17,7 +17,21 @@ extension FriendShareSenderConnection on FriendShareController {
       target: target,
       onStatus: (status, {detail}) {
         for (final desc in files) {
-          _update(desc.transferId, status: status, detail: detail);
+          _update(
+            desc.transferId,
+            status: status,
+            detail: detail,
+            targetLabel: desc.targetLabel,
+            batchIndex: desc.batchIndex,
+            batchCount: desc.batchCount,
+            phase: status.toLowerCase().contains('wait')
+                ? TransferUiPhase.waiting
+                : status.toLowerCase().contains('connect')
+                    ? TransferUiPhase.preparing
+                    : status.toLowerCase().contains('send')
+                        ? TransferUiPhase.transferring
+                        : null,
+          );
         }
       },
       onEvent: (event, {data}) {
@@ -59,7 +73,14 @@ extension FriendShareSenderConnection on FriendShareController {
   }) async {
     var allSucceeded = true;
     for (final (_, desc) in files.indexed) {
-      _update(desc.transferId, status: 'Sending...');
+      _update(
+        desc.transferId,
+        status: 'Sending...',
+        targetLabel: desc.targetLabel,
+        batchIndex: desc.batchIndex,
+        batchCount: desc.batchCount,
+        phase: TransferUiPhase.transferring,
+      );
       if (Get.isRegistered<NotificationService>()) {
         await Get.find<NotificationService>().showTransferStartedNotification(
           transferId: desc.transferId,
@@ -85,7 +106,16 @@ extension FriendShareSenderConnection on FriendShareController {
           },
         );
         await _progressService.markDone(desc.transferId);
-        _update(desc.transferId, status: 'Completed', progress: 1.0);
+        _update(
+          desc.transferId,
+          status: 'Completed',
+          progress: 1.0,
+          etaRemaining: Duration.zero,
+          targetLabel: desc.targetLabel,
+          batchIndex: desc.batchIndex,
+          batchCount: desc.batchCount,
+          phase: TransferUiPhase.completed,
+        );
         if (Get.isRegistered<NotificationService>()) {
           await Get.find<NotificationService>().completeTransferNotification(
             transferId: desc.transferId,
@@ -104,7 +134,15 @@ extension FriendShareSenderConnection on FriendShareController {
         });
       } catch (e) {
         allSucceeded = false;
-        _update(desc.transferId, status: 'Failed (send)', detail: e.toString());
+        _update(
+          desc.transferId,
+          status: 'Failed (send)',
+          detail: e.toString(),
+          targetLabel: desc.targetLabel,
+          batchIndex: desc.batchIndex,
+          batchCount: desc.batchCount,
+          phase: TransferUiPhase.failed,
+        );
         _updateFriendRecovery(
           [desc.transferId],
           status: 'Failed (send)',

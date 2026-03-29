@@ -51,6 +51,10 @@ Future<void> _handleRemoteShareAcceptDialog(
       status: 'Downloading...',
       progress: 0.0,
       isDownload: true,
+      targetLabel: senderId,
+      batchIndex: 1,
+      batchCount: 1,
+      phase: TransferUiPhase.transferring,
     ));
     return;
   }
@@ -126,6 +130,10 @@ Future<void> _handleRemoteShareAcceptDialog(
     status: 'Downloading...',
     progress: 0.0,
     isDownload: true,
+    targetLabel: senderId,
+    batchIndex: 1,
+    batchCount: 1,
+    phase: TransferUiPhase.transferring,
   ));
   if (Get.isRegistered<NotificationService>()) {
     Get.find<NotificationService>().showTransferStartedNotification(

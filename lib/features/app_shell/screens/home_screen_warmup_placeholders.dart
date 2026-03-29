@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+
+class HomeWarmupSectionStack extends StatelessWidget {
+  const HomeWarmupSectionStack({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        HomeWarmupPlaceholderSection(
+          title: 'Target sync',
+          subtitle: 'Loading devices and saved targets',
+          icon: Icons.devices_outlined,
+        ),
+        SizedBox(height: 12),
+        HomeWarmupPlaceholderSection(
+          title: 'Friend sync',
+          subtitle: 'Loading friends and shared targets',
+          icon: Icons.group_outlined,
+        ),
+        SizedBox(height: 12),
+        HomeWarmupPlaceholderSection(
+          title: 'Nearby scan',
+          subtitle: 'Starting local discovery',
+          icon: Icons.radar_outlined,
+        ),
+      ],
+    );
+  }
+}
+
+class HomeWarmupPlaceholderSection extends StatelessWidget {
+  const HomeWarmupPlaceholderSection({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final surface = theme.cardColor;
+    final lineColor = theme.colorScheme.onSurface.withValues(alpha: 0.08);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: theme.colorScheme.onSurface.withValues(alpha: 0.08),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: theme.colorScheme.primary, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.62),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Container(
+            height: 10,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: lineColor,
+              borderRadius: BorderRadius.circular(999),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            height: 10,
+            width: MediaQuery.sizeOf(context).width * 0.42,
+            decoration: BoxDecoration(
+              color: lineColor,
+              borderRadius: BorderRadius.circular(999),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

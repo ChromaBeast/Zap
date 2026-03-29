@@ -5,6 +5,7 @@ import 'package:unishare_app/shared/utils/file_size_formatter.dart';
 import 'package:unishare_app/shared/widgets/feedback/empty_state_widget.dart';
 import 'package:unishare_app/shared/widgets/surfaces/app_card.dart';
 import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:unishare_app/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
 
 class SelectedFilesList extends StatelessWidget {
   final RemoteShareController controller;
@@ -25,39 +26,63 @@ class SelectedFilesList extends StatelessWidget {
           );
         }
         return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
           itemCount: files.length,
           separatorBuilder: (_, __) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
             final file = files[index];
+            final isInvalid = isInvalidSelectionFile(file);
+            final sizeLabel = FileSizeFormatter.format(file.size);
             return AppCard(
               borderRadius: 20,
+              color: isInvalid
+                  ? Theme.of(context)
+                      .colorScheme
+                      .errorContainer
+                      .withValues(alpha: 0.28)
+                  : null,
               child: ListTile(
                 leading: Container(
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                    color: isInvalid
+                        ? Theme.of(context).colorScheme.error.withValues(alpha: 0.1)
+                        : AppTheme.primaryColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.insert_drive_file_rounded,
-                    color: AppTheme.primaryColor,
+                  child: Icon(
+                    isInvalid
+                        ? Icons.warning_rounded
+                        : Icons.insert_drive_file_rounded,
+                    color: isInvalid
+                        ? Theme.of(context).colorScheme.error
+                        : AppTheme.primaryColor,
                   ),
                 ),
                 title: Text(
                   file.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: isInvalid ? Theme.of(context).colorScheme.error : null,
+                  ),
                 ),
                 subtitle: Text(
-                  file.cameFromDirectory
-                      ? '${file.displayPath}\n${FileSizeFormatter.format(file.size)}'
-                      : FileSizeFormatter.format(file.size),
-                  maxLines: file.cameFromDirectory ? 2 : 1,
+                  isInvalid
+                      ? '${file.cameFromDirectory ? file.displayPath : file.name}\nMissing path or zero-byte file'
+                      : file.cameFromDirectory
+                          ? '${file.displayPath}\n$sizeLabel'
+                          : sizeLabel,
+                  maxLines: isInvalid || file.cameFromDirectory ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: isInvalid
+                        ? Theme.of(context).colorScheme.error
+                        : null,
+                  ),
                 ),
                 trailing: IconButton(
                   icon: Icon(

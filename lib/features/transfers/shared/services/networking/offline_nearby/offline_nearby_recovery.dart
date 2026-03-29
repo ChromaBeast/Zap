@@ -71,7 +71,8 @@ extension OfflineNearbyRecovery on OfflineNearbyService {
       final detail = recoverable.isEmpty
           ? 'The original files are no longer available.'
           : (job.detail ?? 'App closed before the transfer finished.');
-      for (final file in filesToShow) {
+      for (var i = 0; i < filesToShow.length; i += 1) {
+        final file = filesToShow[i];
         _addTransfer(ActiveTransfer(
           id: file.transferId,
           fileName: file.fileName,
@@ -79,6 +80,10 @@ extension OfflineNearbyRecovery on OfflineNearbyService {
           progress: 0.0,
           isDownload: false,
           detail: detail,
+          targetLabel: job.stringMeta('peerDisplayName') ?? 'Nearby device',
+          batchIndex: i + 1,
+          batchCount: filesToShow.length,
+          phase: TransferUiPhase.failed,
         ));
         _setTransferActions(
           file.transferId,

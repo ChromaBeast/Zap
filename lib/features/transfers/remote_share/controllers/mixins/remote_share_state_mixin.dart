@@ -25,7 +25,13 @@ mixin _RemoteShareStateMixin on GetxController {
 
   void _addTransfer(ActiveTransfer t);
   void _updateTransfer(String id,
-      {String? status, double? progress, String? detail});
+      {String? status,
+      double? progress,
+      String? detail,
+      String? targetLabel,
+      int? batchIndex,
+      int? batchCount,
+      TransferUiPhase? phase});
   void _setTransferActions(
     String transferId, {
     String? primaryLabel,
@@ -46,6 +52,7 @@ mixin _RemoteShareStateMixin on GetxController {
     ShareableFile file,
     String targetUid, {
     String? transferId,
+    String? displayName,
   });
   void _rememberRemoteDirectRecovery({
     required List<ShareableFile> files,

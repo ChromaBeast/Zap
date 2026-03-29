@@ -1,30 +1,75 @@
 part of '../controllers/friend_share_controller.dart';
 
 extension FriendShareHelpers on FriendShareController {
-  void _addTransfer(String id, String fileName, {required bool isDownload}) {
+  Duration? _etaRemainingForProgress(String transferId, double progress) {
+    final startedAt = _transferStartedAt[transferId];
+    if (startedAt == null || progress <= 0 || progress >= 1) return null;
+    final elapsed = DateTime.now().difference(startedAt);
+    if (elapsed.inMilliseconds <= 0) return null;
+    final remainingMillis =
+        (elapsed.inMilliseconds * ((1 / progress) - 1)).round();
+    if (remainingMillis <= 0) return null;
+    return Duration(milliseconds: remainingMillis);
+  }
+
+  void _addTransfer(
+    String id,
+    String fileName, {
+    required bool isDownload,
+    String? targetLabel,
+    int? batchIndex,
+    int? batchCount,
+    Duration? etaRemaining,
+    TransferUiPhase? phase,
+  }) {
     if (_transfers.length >= 10) {
       _transfers.remove(_transfers.keys.first);
     }
+    _transferStartedAt[id] = DateTime.now();
     _transfers[id] = ActiveTransfer(
       id: id,
       fileName: fileName,
       status: 'Initialising...',
       progress: 0.0,
       isDownload: isDownload,
+      targetLabel: targetLabel,
+      batchIndex: batchIndex,
+      batchCount: batchCount,
+      etaRemaining: etaRemaining,
+      phase: phase ?? (isDownload ? TransferUiPhase.waiting : TransferUiPhase.preparing),
     );
   }
 
-  void _update(String id, {String? status, double? progress, String? detail}) {
+  void _update(
+    String id, {
+    String? status,
+    double? progress,
+    String? detail,
+    String? targetLabel,
+    int? batchIndex,
+    int? batchCount,
+    Duration? etaRemaining,
+    TransferUiPhase? phase,
+  }) {
     final t = _transfers[id];
     if (t == null) return;
-    _transfers[id] =
-        t.copyWith(status: status, progress: progress, detail: detail);
+    _transfers[id] = t.copyWith(
+      status: status,
+      progress: progress,
+      detail: detail,
+      targetLabel: targetLabel,
+      batchIndex: batchIndex,
+      batchCount: batchCount,
+      etaRemaining: etaRemaining,
+      phase: phase,
+    );
   }
 
   void _scheduleCleanup(String id) {
     _cleanupTimers[id]?.cancel();
     _cleanupTimers[id] = Timer(const Duration(seconds: 30), () async {
       _cleanupTimers.remove(id);
+      _transferStartedAt.remove(id);
       _transfers.remove(id);
       if (Get.isRegistered<NotificationService>()) {
         await Get.find<NotificationService>().cancelTransferNotification(id);
@@ -38,6 +83,7 @@ extension FriendShareHelpers on FriendShareController {
 
   void _dismissTransfer(String id) {
     _cancelScheduledCleanup(id);
+    _transferStartedAt.remove(id);
     _transfers.remove(id);
     if (Get.isRegistered<NotificationService>()) {
       unawaited(Get.find<NotificationService>().cancelTransferNotification(id));

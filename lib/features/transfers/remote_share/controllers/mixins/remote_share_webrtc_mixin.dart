@@ -21,9 +21,13 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
       final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
       if (idx == -1) return;
       final transfer = _activeRemoteTransfers[idx];
-      _activeRemoteTransfers[idx] = transfer.copyWith(
+      _updateTransfer(
+        id,
         progress: progress,
         status: progress >= 1.0 ? 'Completed' : 'Transferring...',
+        phase: progress >= 1.0
+            ? TransferUiPhase.completed
+            : TransferUiPhase.transferring,
       );
       if (Get.isRegistered<NotificationService>()) {
         Get.find<NotificationService>().updateTransferProgressNotification(
@@ -63,7 +67,11 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
           : _currentTransferId;
       if (id == null || totalBytes <= 0) return;
       final pct = ((offset / totalBytes) * 100).clamp(0, 100);
-      _updateTransfer(id, status: 'Resuming... ${pct.toStringAsFixed(0)}%');
+      _updateTransfer(
+        id,
+        status: 'Resuming... ${pct.toStringAsFixed(0)}%',
+        phase: TransferUiPhase.transferring,
+      );
       _telemetry.event(id, 'resume_sender',
           data: {'offsetBytes': offset, 'totalBytes': totalBytes});
     };
@@ -100,7 +108,11 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
         : _currentTransferId;
     if (id == null || totalBytes <= 0) return;
     final pct = ((receivedBytes / totalBytes) * 100).clamp(0, 100);
-    _updateTransfer(id, status: 'Resuming... ${pct.toStringAsFixed(0)}%');
+    _updateTransfer(
+      id,
+      status: 'Resuming... ${pct.toStringAsFixed(0)}%',
+      phase: TransferUiPhase.transferring,
+    );
     _telemetry.event(id, 'resume',
         data: {'receivedBytes': receivedBytes, 'totalBytes': totalBytes});
   }
@@ -112,7 +124,12 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
     if (id != null) {
       final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
       final transfer = idx == -1 ? null : _activeRemoteTransfers[idx];
-      _updateTransfer(id, status: 'Completed', progress: 1.0);
+      _updateTransfer(
+        id,
+        status: 'Completed',
+        progress: 1.0,
+        phase: TransferUiPhase.completed,
+      );
       if (transfer != null && Get.isRegistered<NotificationService>()) {
         Get.find<NotificationService>().completeTransferNotification(
           transferId: id,

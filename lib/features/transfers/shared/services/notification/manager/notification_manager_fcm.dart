@@ -9,23 +9,6 @@ extension NotificationManagerFCM on NotificationManager {
     }
 
     try {
-      // Request notification permissions
-      NotificationSettings settings = await _fcm.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-        provisional: false,
-      );
-
-      if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-        Get.log('NotificationManager: User granted notification permission');
-      } else if (settings.authorizationStatus ==
-          AuthorizationStatus.provisional) {
-        Get.log('NotificationManager: User granted provisional permission');
-      } else {
-        Get.log('NotificationManager: User declined notification permission');
-      }
-
       // Listen to foreground messages
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         Get.log('NotificationManager: Foreground message received');
@@ -50,7 +33,7 @@ extension NotificationManagerFCM on NotificationManager {
       });
 
       // Handle initial message (app was terminated)
-      RemoteMessage? initialMessage = await _fcm.getInitialMessage();
+      final initialMessage = await _fcm.getInitialMessage();
       if (initialMessage != null) {
         Get.log('NotificationManager: Handling initial message');
         final payload = NotificationPayload.tryParse(initialMessage.data);

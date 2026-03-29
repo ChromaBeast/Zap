@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/app/theme/theme_controller.dart';
 import 'package:unishare_app/features/app_shell/widgets/home_header.dart';
+import 'package:unishare_app/features/app_shell/screens/home_screen_warmup_placeholders.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer_controller_warmup_service.dart';
 import 'package:unishare_app/features/transfers/shared/widgets/discovery/discovery_mode_banner.dart';
 import 'package:unishare_app/features/transfers/shared/widgets/discovery/discovery_mode_selector.dart';
@@ -22,24 +23,23 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late final TransferControllerWarmupService _warmupService;
-  late bool _deferredContentReady;
+  late bool _warmupReady;
 
   @override
   void initState() {
     super.initState();
     _warmupService = Get.find<TransferControllerWarmupService>();
-    _deferredContentReady = _warmupService.hasWarmControllers;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_deferredContentReady) return;
-      unawaited(Future<void>(() async {
-        if (!mounted) return;
-        _warmupService.warmControllers();
-        if (!mounted) return;
-        setState(() {
-          _deferredContentReady = true;
-        });
-      }));
-    });
+    _warmupReady = _warmupService.hasWarmControllers;
+    if (!_warmupReady) {
+      unawaited(
+        _warmupService.warmControllers().whenComplete(() {
+          if (!mounted) return;
+          setState(() {
+            _warmupReady = true;
+          });
+        }),
+      );
+    }
   }
 
   @override
@@ -57,15 +57,22 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: HomeHeader(),
               ),
               Expanded(
-                child: SingleChildScrollView(
+                child: CustomScrollView(
                   physics: const BouncingScrollPhysics(
                     parent: AlwaysScrollableScrollPhysics(),
                   ),
-                  child: ResponsiveContent(
-                    child: _HomeBodyContent(
-                      deferredContentReady: _deferredContentReady,
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.only(bottom: 112),
+                      sliver: SliverToBoxAdapter(
+                        child: ResponsiveContent(
+                          child: _HomeBodyContent(
+                            warmupReady: _warmupReady,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ],
@@ -77,9 +84,9 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _HomeBodyContent extends StatelessWidget {
-  final bool deferredContentReady;
+  final bool warmupReady;
 
-  const _HomeBodyContent({required this.deferredContentReady});
+  const _HomeBodyContent({required this.warmupReady});
 
   @override
   Widget build(BuildContext context) {
@@ -91,22 +98,28 @@ class _HomeBodyContent extends StatelessWidget {
         const SizedBox(height: 18),
         const DiscoveryModeSelector(),
         const DiscoveryModeBanner(),
-        if (deferredContentReady) ...[
-          const SizedBox(height: 22),
+        const SizedBox(height: 22),
+        if (warmupReady) ...[
           const DevicePickerSection(),
+        ] else ...[
+          const HomeWarmupSectionStack(),
+          const SizedBox(height: 22),
         ],
       ],
     );
 
-    final rightPane = deferredContentReady
+    final rightPane = warmupReady
         ? const Padding(
             padding: EdgeInsets.only(top: 22),
             child: ActiveTransfersSection(),
           )
-        : const SizedBox.shrink();
+        : const Padding(
+            padding: EdgeInsets.only(top: 22),
+            child: ActiveTransfersSection(isLoading: true),
+          );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 6, 0, 112),
+      padding: const EdgeInsets.fromLTRB(0, 6, 0, 0),
       child: appUsesTwoPaneLayout(width)
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,10 +133,8 @@ class _HomeBodyContent extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 leftPane,
-                if (deferredContentReady) ...[
-                  const SizedBox(height: 20),
-                  rightPane,
-                ],
+                const SizedBox(height: 20),
+                rightPane,
               ],
             ),
     );

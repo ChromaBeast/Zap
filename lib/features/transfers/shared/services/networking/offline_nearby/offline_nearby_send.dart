@@ -13,24 +13,33 @@ extension OfflineNearbySend on OfflineNearbyService {
     const expiredMessage =
         'Nearby session expired, re-open the app to reconnect.';
     if (requiresNearbyWindow && (_isNearbySessionExpired || peer.isExpired)) {
-      availabilityIssue.value = expiredMessage;
+      _setAvailability(
+        LocalNearbyAvailability.startupError(message: expiredMessage),
+      );
       if (!silentFailure) {
         AppToast.error('Nearby session expired', detail: expiredMessage);
       }
       return false;
     }
     if (requiresNearbyWindow && !isDiscoverable.value) {
-      availabilityIssue.value = 'Open Nearby sharing and try again.';
+      const message = 'Open Nearby sharing and try again.';
+      _setAvailability(
+        LocalNearbyAvailability.startupError(message: message),
+      );
       if (!silentFailure) {
         AppToast.info(
           'Nearby unavailable',
-          detail: 'Open Nearby sharing and try again.',
+          detail: message,
         );
       }
       return false;
     }
     final requestId = 'nearby_req_${DateTime.now().microsecondsSinceEpoch}';
-    final descriptors = _buildOutgoingFiles(files, transferIds);
+    final descriptors = _buildOutgoingFiles(
+      files,
+      transferIds,
+      peer.displayName,
+    );
     final session = await _createSecureSession(requestId, peer.publicKey);
     final senderUid = _auth.currentUser?.uid;
     final senderName = _auth.currentUser?.displayName ??

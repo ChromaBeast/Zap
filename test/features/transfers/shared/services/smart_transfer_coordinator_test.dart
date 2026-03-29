@@ -19,7 +19,7 @@ void main() {
         authService: auth,
         deviceService: device,
         localNearbyService: local,
-        remoteShareController: remote,
+        remoteSendWorkflow: remote,
       );
     });
 

@@ -51,6 +51,7 @@ extension FriendShareReceiverLogic on FriendShareController {
         this,
         requestId: requestId,
         senderUid: request.senderId,
+        senderLabel: request.senderName ?? request.senderId,
         files: files,
       );
     } else {
@@ -59,6 +60,7 @@ extension FriendShareReceiverLogic on FriendShareController {
         request: request,
         requestId: requestId,
         senderUid: request.senderId,
+        senderLabel: request.senderName ?? request.senderId,
       );
     }
 

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:unishare_app/app/bindings/authenticated_session_binding.dart';
 import 'package:unishare_app/features/app_shell/controllers/main_controller.dart';
+import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
 import 'package:unishare_app/features/friends/bindings/friends_binding.dart';
 import 'package:unishare_app/features/friends/controllers/friends_controller.dart';
 import 'package:unishare_app/features/friends/services/friends/friends_service.dart';
@@ -14,8 +15,11 @@ import 'package:unishare_app/features/transfers/history/bindings/history_binding
 import 'package:unishare_app/features/transfers/history/controllers/history_controller.dart';
 import 'package:unishare_app/features/transfers/remote_share/bindings/remote_share_binding.dart';
 import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:unishare_app/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/smart_transfer_coordinator.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/workflow/remote_send_workflow_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer_controller_warmup_service.dart';
+import 'package:unishare_app/shared/services/device/device_service.dart';
 import 'package:unishare_app/shared/services/system/history/history_service.dart';
 
 class AppShellBinding extends Bindings {
@@ -35,7 +39,12 @@ class AppShellBinding extends Bindings {
     RemoteShareBinding().dependencies();
     if (!Get.isRegistered<SmartTransferCoordinator>()) {
       Get.lazyPut<SmartTransferCoordinator>(
-        () => SmartTransferCoordinator(),
+        () => SmartTransferCoordinator(
+          authService: Get.find<AuthService>(),
+          deviceService: Get.find<DeviceService>(),
+          localNearbyService: Get.find<LocalNearbyService>(),
+          remoteSendWorkflow: Get.find<RemoteSendWorkflowService>(),
+        ),
       );
     }
 

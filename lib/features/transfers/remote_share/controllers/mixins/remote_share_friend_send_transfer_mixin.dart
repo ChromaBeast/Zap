@@ -9,11 +9,16 @@ mixin _RemoteShareFriendSendTransferMixin
   Future<void> _startTransferToUserDevice(
       ShareableFile file, String targetUid, String targetDeviceId,
       {String? transferId}) async {
+    final friend = _friendsService.friends
+        .firstWhereOrNull((item) => item.friendUserId == targetUid);
+    final displayName = friend?.friendDisplayName.trim().isNotEmpty == true
+        ? friend!.friendDisplayName
+        : friend?.friendEmail ?? targetUid;
     await _sendDirectFileToTarget(
       file: file,
       targetUid: targetUid,
       targetDeviceId: targetDeviceId,
-      displayName: targetUid,
+      displayName: displayName,
       telemetryType: 'remote_friend_direct_send',
       preference: DirectTransferPreference.auto,
       transferId: transferId,

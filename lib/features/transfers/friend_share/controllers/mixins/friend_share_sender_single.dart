@@ -54,6 +54,7 @@ extension FriendShareSenderSingle on FriendShareController {
         descriptor: descriptor,
         friendUid: friendUid,
         transferId: effectiveId,
+        friendName: friendName,
       );
 
       _update(effectiveId, status: 'Waiting for acceptance...');

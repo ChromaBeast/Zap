@@ -35,9 +35,20 @@ List<_DirectTransferBatchEntry> _buildDirectTransferEntries(
         status: 'Preparing...',
         progress: 0.0,
         isDownload: false,
+        targetLabel: displayName,
+        batchIndex: i + 1,
+        batchCount: files.length,
+        phase: TransferUiPhase.preparing,
       ));
     } else {
-      controller._updateTransfer(effectiveTransferId, status: 'Preparing...');
+      controller._updateTransfer(
+        effectiveTransferId,
+        status: 'Preparing...',
+        targetLabel: displayName,
+        batchIndex: i + 1,
+        batchCount: files.length,
+        phase: TransferUiPhase.preparing,
+      );
     }
     controller._telemetry
         .start(effectiveTransferId, type: telemetryType, context: {
