@@ -82,6 +82,7 @@ class TransferActionButtons extends StatelessWidget {
                         onPressed: !summary.hasFiles
                             ? () => controller.pickFilesForSend(
                                   replaceSelection: true,
+                                  allowRecentSuggestions: false,
                                 )
                             : summary.hasInvalidFiles
                                 ? () => controller.selectedFiles

@@ -32,6 +32,7 @@ class ActionButtonsSection extends StatelessWidget {
             final controller = Get.find<RemoteShareController>();
             final picked = await controller.pickFilesForSend(
               replaceSelection: true,
+              allowRecentSuggestions: false,
             );
             if (!picked) return;
             await controller.showFriendSelectionDialog();

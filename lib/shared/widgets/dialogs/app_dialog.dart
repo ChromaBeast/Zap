@@ -29,6 +29,12 @@ class AppDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final effectiveTitlePadding =
+        titlePadding ?? const EdgeInsets.fromLTRB(26, 18, 26, 0);
+    final effectiveContentPadding =
+        contentPadding ?? const EdgeInsets.fromLTRB(26, 16, 26, 0);
+    final effectiveActionsPadding =
+        actionsPadding ?? const EdgeInsets.fromLTRB(18, 22, 18, 18);
     final titleWidget = title ??
         (titleText != null
             ? Text(
@@ -87,20 +93,22 @@ class AppDialog extends StatelessWidget {
               ),
               if (titleWidget != null)
                 Padding(
-                  padding:
-                      titlePadding ?? const EdgeInsets.fromLTRB(26, 18, 26, 0),
+                  padding: effectiveTitlePadding,
                   child: titleWidget,
                 ),
               if (contentWidget != null)
-                Padding(
-                  padding: contentPadding ??
-                      const EdgeInsets.fromLTRB(26, 16, 26, 0),
-                  child: contentWidget,
+                Flexible(
+                  fit: FlexFit.loose,
+                  child: Padding(
+                    padding: effectiveContentPadding,
+                    child: content == null
+                        ? SingleChildScrollView(child: contentWidget)
+                        : contentWidget,
+                  ),
                 ),
               if (actions != null && actions!.isNotEmpty)
                 Padding(
-                  padding: actionsPadding ??
-                      const EdgeInsets.fromLTRB(18, 22, 18, 18),
+                  padding: effectiveActionsPadding,
                   child: Wrap(
                     alignment: _wrapAlignment(
                         actionsAlignment ?? MainAxisAlignment.end),

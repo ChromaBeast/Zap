@@ -2,112 +2,135 @@ name: Deploy Android to Internal Track
 
 on:
   push:
-    branches: [ main ]  # Trigger on push to main branch
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-deploy-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   deploy:
     name: Deploy to Internal Track
-    if: "contains(github.event.head_commit.message, 'deploy-i')"
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message || '', 'deploy-i') }}
     runs-on: ubuntu-latest
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
-    
+      LC_ALL: en_US.UTF-8
+      LANG: en_US.UTF-8
+
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-    # Accept Android SDK licenses upfront (cached on ubuntu-latest)
-    - name: Accept Android licenses
-      run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+      - name: Accept Android licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
-    # Cache NDK to avoid re-downloading
-    - name: Cache NDK
-      uses: actions/cache@v4
-      with:
-        path: ${{ env.ANDROID_HOME }}/ndk/28.2.13676358
-        key: ndk-28.2.13676358
+      - name: Cache NDK
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.ANDROID_HOME }}/ndk/28.2.13676358
+          key: ndk-28.2.13676358
 
-    - name: Install NDK
-      run: |
-        if [ ! -d "$ANDROID_HOME/ndk/28.2.13676358" ]; then
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;28.2.13676358"
-        fi
+      - name: Install NDK
+        run: |
+          if [ ! -d "$ANDROID_HOME/ndk/28.2.13676358" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358"
+          fi
 
-    - name: Set up Java
-      uses: actions/setup-java@v4
-      with:
-        distribution: 'temurin'
-        java-version: '17'
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
 
-    # Cache Gradle dependencies and build outputs
-    - name: Cache Gradle
-      uses: actions/cache@v4
-      with:
-        path: |
-          ~/.gradle/caches
-          ~/.gradle/wrapper
-          android/.gradle
-          build
-        key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'pubspec.lock') }}
-        restore-keys: |
-          gradle-${{ runner.os }}-
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            android/.gradle
+            build
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
 
-    - name: Set up Flutter
-      uses: subosito/flutter-action@v2
-      with:
-        channel: 'stable'
-        cache: true
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.41.3
+          channel: stable
+          cache: true
 
-    # Cache Flutter pub packages
-    - name: Cache pub packages
-      uses: actions/cache@v4
-      with:
-        path: |
-          ~/.pub-cache
-          .dart_tool
-        key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
-        restore-keys: |
-          pub-${{ runner.os }}-
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.pub-cache
+            .dart_tool
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            pub-${{ runner.os }}-
 
-    - name: Install Dependencies
-      run: flutter pub get
+      - name: Install Dependencies
+        run: flutter pub get
 
-    - name: Check handwritten Dart file lengths
-      run: dart run scripts/check_dart_file_lengths.dart
+      - name: Check handwritten Dart file lengths
+        run: dart run scripts/check_dart_file_lengths.dart
 
-    - name: Analyze Flutter app
-      run: flutter analyze lib
-      
-    - name: Setup Fastlane
-      uses: ruby/setup-ruby@v1
-      with:
-        ruby-version: '3.3'
-        bundler-cache: true
+      - name: Analyze Flutter app
+        run: flutter analyze lib
+
+      - name: Setup Fastlane
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: android
+
+      - name: Validate release secrets
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          test -n "$GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON"
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_PASSWORD"
+          test -n "$ANDROID_KEY_ALIAS"
+
+      - name: Create API Key
+        run: |
+          mkdir -p android/fastlane
+          printf '%s' "${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON }}" > android/fastlane/api-key.json
+
+      - name: Verify Key Creation and Validate JSON
+        run: |
+          ls -l android/fastlane/api-key.json
+          jq -e . android/fastlane/api-key.json > /dev/null
+          echo "Google Play service account JSON is valid"
+
+      - name: Validate Google Play credentials
         working-directory: android
-        
-    - name: Create API Key
-      run: printf '%s' "${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON }}" > android/fastlane/api-key.json
-      
-    - name: Verify Key Creation and Validate JSON
-      run: |
-        ls -l android/fastlane/api-key.json
-        cat android/fastlane/api-key.json | jq . > /dev/null && echo "✓ JSON is valid" || echo "✗ JSON is invalid"
-      
-    - name: Decode Keystore
-      run: |
-        echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload-keystore.jks
-        
-    - name: Create key.properties
-      run: |
-        echo "storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" > android/key.properties
-        echo "keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}" >> android/key.properties
-        echo "keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}" >> android/key.properties
-        echo "storeFile=upload-keystore.jks" >> android/key.properties
-        
-    - name: Build and Deploy with Fastlane
-      working-directory: android
-      run: bundle exec fastlane internal
-      env:
-        GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON }}
-        LC_ALL: en_US.UTF-8
-        LANG: en_US.UTF-8
+        run: bundle exec fastlane run validate_play_store_json_key json_key:fastlane/api-key.json
+
+      - name: Decode Keystore
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload-keystore.jks
+
+      - name: Create key.properties
+        run: |
+          echo "storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" > android/key.properties
+          echo "keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}" >> android/key.properties
+          echo "keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}" >> android/key.properties
+          echo "storeFile=upload-keystore.jks" >> android/key.properties
+
+      - name: Build and Deploy with Fastlane
+        working-directory: android
+        run: bundle exec fastlane internal

@@ -12,6 +12,7 @@ mixin _RemoteShareStateMixin on GetxController {
   final _activeRemoteTransfers = <ActiveTransfer>[].obs;
   List<ActiveTransfer> get activeRemoteTransfers => _activeRemoteTransfers;
   final selectedFiles = <ShareableFile>[].obs;
+  bool _suppressRecentSendSuggestions = false;
   final Map<String, Timer> _transferCleanupTimers = {};
   String? _currentTransferId;
   final Set<String> _requestActionsInFlight = {};
@@ -22,6 +23,14 @@ mixin _RemoteShareStateMixin on GetxController {
   void Function(String, int, int)? _senderResumeListener;
   void Function(String, String)? _fileReceivedListener;
   bool Function(IncomingTransferRequest request)? _incomingRequestHandler;
+
+  void _suppressRecentSendSuggestionsForSession() {
+    _suppressRecentSendSuggestions = true;
+  }
+
+  void _resumeRecentSendSuggestions() {
+    _suppressRecentSendSuggestions = false;
+  }
 
   void _addTransfer(ActiveTransfer t);
   void _updateTransfer(String id,

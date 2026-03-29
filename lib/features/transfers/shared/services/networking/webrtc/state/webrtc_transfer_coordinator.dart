@@ -139,6 +139,12 @@ extension WebRTCTransferCoordinator on WebRTCManager {
       return;
     }
 
+    if (_activeTransferSessionId == transferId) {
+      _resolveSessionForTransfer(transferId, activate: true);
+      await _handleRemoteCandidate(candidate);
+      return;
+    }
+
     if (_activeTransferSessionId == null &&
         !_isInitiator &&
         hasActiveTransferAdmission) {

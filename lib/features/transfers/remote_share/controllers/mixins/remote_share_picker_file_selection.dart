@@ -156,7 +156,10 @@ mixin _RemoteSharePickerFileSelectionMixin
 
   Future<bool> sendSelectedFilesToNearbyPeer(OfflineNearbyPeer peer) async {
     if (selectedFiles.isEmpty) {
-      await pickFilesForSend(replaceSelection: true);
+      await pickFilesForSend(
+        replaceSelection: true,
+        allowRecentSuggestions: false,
+      );
     }
     final files = List<ShareableFile>.from(selectedFiles);
     if (files.isEmpty) return false;

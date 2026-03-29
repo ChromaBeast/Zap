@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -69,7 +70,10 @@ class FriendsController extends GetxController {
       isSearching.value = true;
       searchResult.value = await _friendsService.findPersonByEmail(email);
     } catch (e) {
-      AppToast.error('Could not search right now', detail: e.toString());
+      AppToast.error(
+        'Could not search right now',
+        detail: _friendErrorMessage(e),
+      );
     } finally {
       isSearching.value = false;
     }
@@ -107,4 +111,20 @@ class FriendsController extends GetxController {
     emailController.dispose();
     super.onClose();
   }
+}
+
+String _friendErrorMessage(Object error) {
+  if (error is FirebaseFunctionsException) {
+    final message = error.message?.trim();
+    if (message != null && message.isNotEmpty) {
+      return message;
+    }
+  }
+
+  final raw = error.toString().trim();
+  const exceptionPrefix = 'Exception: ';
+  if (raw.startsWith(exceptionPrefix)) {
+    return raw.substring(exceptionPrefix.length).trim();
+  }
+  return raw;
 }

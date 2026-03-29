@@ -28,6 +28,8 @@ extension WebRTCSignalingHandler on WebRTCManager {
     if (sessionId != null) {
       _resolveSessionForTransfer(sessionId, activate: true);
     }
+    final queuedCandidatesBeforeReset =
+        List<RTCIceCandidate>.of(_queuedCandidates);
     _logTransferState('offer_handling_started', data: {
       'sdpType': offer.type,
     });
@@ -52,6 +54,13 @@ extension WebRTCSignalingHandler on WebRTCManager {
       'iceCandidatePoolSize': config['iceCandidatePoolSize'],
     });
     _bindPeerConnectionHandlers();
+
+    if (queuedCandidatesBeforeReset.isNotEmpty) {
+      _queuedCandidates.addAll(queuedCandidatesBeforeReset);
+      _logTransferState('candidate_queue_restored_after_offer_reset', data: {
+        'restoredCount': queuedCandidatesBeforeReset.length,
+      });
+    }
 
     if (!identical(_peerConnection, peerConnection)) {
       Get.log('WebRTC: Offer handling aborted because peer connection changed');
