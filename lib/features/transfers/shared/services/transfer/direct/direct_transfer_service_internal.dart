@@ -11,6 +11,7 @@ abstract interface class DirectTransferWebRTCClient {
     required String transferSessionId,
     required String reason,
     bool keepWarm,
+    bool preserveTransferSlot,
   });
 
   Future<void> waitForConnectionSlot({
@@ -57,11 +58,13 @@ class WebRTCDirectTransferClient implements DirectTransferWebRTCClient {
     required String transferSessionId,
     required String reason,
     bool keepWarm = false,
+    bool preserveTransferSlot = false,
   }) {
     return _manager.closeTransferSession(
       transferSessionId: transferSessionId,
       reason: reason,
       keepWarm: keepWarm,
+      preserveTransferSlot: preserveTransferSlot,
     );
   }
 

@@ -134,6 +134,7 @@ class DirectTransferService extends GetxService {
         await _webRTCClient.closeTransferSession(
           transferSessionId: sessionResult.transferId,
           reason: 'attempt_failed',
+          preserveTransferSlot: true,
         );
       }
     }

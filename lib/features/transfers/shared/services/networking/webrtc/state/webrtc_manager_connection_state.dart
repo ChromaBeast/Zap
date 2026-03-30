@@ -9,7 +9,7 @@ mixin _WebRTCManagerConnectionState {
   StreamSubscription? _networkSubscription;
   StreamSubscription? _authSub;
   final WebRTCTransferAdmissionPolicy _admissionPolicy =
-      const MultiTransferAdmissionPolicy();
+      const SingleTransferAdmissionPolicy();
   final WebRTCTransferAdmissionRegistry _admissionRegistry =
       WebRTCTransferAdmissionRegistry();
 

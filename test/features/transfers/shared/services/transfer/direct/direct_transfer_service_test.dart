@@ -101,6 +101,7 @@ void main() {
       expect(webRTCClient.waitUntilConnectedCalls, hasLength(2));
       expect(webRTCClient.closeCalls, hasLength(1));
       expect(webRTCClient.closeCalls.single.reason, 'attempt_failed');
+      expect(webRTCClient.closeCalls.single.preserveTransferSlot, isTrue);
       expect(connection.connectionProfile, WebRTCConnectionProfile.relayOptimized);
     });
 
@@ -126,6 +127,10 @@ void main() {
         'attempt_failed',
         'attempt_failed',
       ]);
+      expect(
+        webRTCClient.closeCalls.every((call) => call.preserveTransferSlot),
+        isTrue,
+      );
     });
 
     test('expires retained warm connections after the idle window', () {
@@ -274,12 +279,14 @@ class _FakeDirectTransferWebRTCClient implements DirectTransferWebRTCClient {
     required String transferSessionId,
     required String reason,
     bool keepWarm = false,
+    bool preserveTransferSlot = false,
   }) async {
     closeCalls.add(
       _CloseCall(
         transferSessionId: transferSessionId,
         reason: reason,
         keepWarm: keepWarm,
+        preserveTransferSlot: preserveTransferSlot,
       ),
     );
   }
@@ -345,11 +352,13 @@ class _CloseCall {
   final String transferSessionId;
   final String reason;
   final bool keepWarm;
+  final bool preserveTransferSlot;
 
   const _CloseCall({
     required this.transferSessionId,
     required this.reason,
     required this.keepWarm,
+    required this.preserveTransferSlot,
   });
 }
 

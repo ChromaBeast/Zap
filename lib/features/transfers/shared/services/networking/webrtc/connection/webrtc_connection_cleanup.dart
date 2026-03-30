@@ -31,6 +31,7 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     required String transferSessionId,
     required String reason,
     bool keepWarm = false,
+    bool preserveTransferSlot = false,
   }) async {
     if (keepWarm) {
       _logTransferState('connection_kept_warm',
@@ -42,7 +43,7 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     }
     _resetConnectionArtifacts(
       reason: reason,
-      preserveTransferSlot: false,
+      preserveTransferSlot: preserveTransferSlot,
       targetTransferSessionId: transferSessionId,
     );
     _sessionStore.removeSession(transferSessionId);
