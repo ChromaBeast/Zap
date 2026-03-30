@@ -38,6 +38,15 @@ android {
         multiDexEnabled = true
     }
 
+    packaging {
+        dex {
+            useLegacyPackaging = true
+        }
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     // Load keystore info
     val keystoreProperties = Properties()
     val keystorePropertiesFile = rootProject.file("key.properties")
@@ -63,18 +72,6 @@ android {
             isShrinkResources = true
             // ProGuard rules
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-        }
-    }
-
-    splits {
-        abi {
-            // Enable split APKs per architecture
-            isEnable = false
-            reset()
-            // Include common architectures
-            include("armeabi-v7a", "arm64-v8a", "x86_64")
-            // Don't build universal APK (saves ~60-80 MB)
-            isUniversalApk = true
         }
     }
 }
