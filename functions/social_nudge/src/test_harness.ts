@@ -434,21 +434,29 @@ function addBlockedEdge(userId: string, blockedUid: string): void {
   setAtPath(firestoreState, `users/${userId}/blockedUsers/${blockedUid}`, true);
 }
 
-function addIncomingRequestEdge(requesterUid: string, targetUid: string): void {
+function addIncomingRequestEdge(
+  requesterUid: string,
+  targetUid: string,
+  data: JsonMap = {}
+): void {
   firestoreIncomingRequestDocs.add(`${requesterUid}:${targetUid}`);
   setAtPath(
     firestoreState,
     `users/${requesterUid}/incomingRequests/${targetUid}`,
-    true
+    data
   );
 }
 
-function addOutgoingRequestEdge(requesterUid: string, targetUid: string): void {
+function addOutgoingRequestEdge(
+  requesterUid: string,
+  targetUid: string,
+  data: JsonMap = {}
+): void {
   firestoreOutgoingRequestDocs.add(`${requesterUid}:${targetUid}`);
   setAtPath(
     firestoreState,
     `users/${requesterUid}/outgoingRequests/${targetUid}`,
-    true
+    data
   );
 }
 

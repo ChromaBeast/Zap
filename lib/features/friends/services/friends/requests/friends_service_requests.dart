@@ -42,65 +42,15 @@ extension FriendsServiceRequests on FriendsService {
   }
 
   /// Accept an incoming friend request.
-  /// Deletes both subcollection docs and adds both users as friends.
+  /// Uses a callable so both friend docs can be created server-side.
   Future<void> acceptFriendRequest(FriendRequest request) async {
     final currentUser = _auth.currentUser;
     if (currentUser == null) return;
 
     _isLoading.value = true;
     try {
-      final senderProfile = await _firestore
-          .collection('users')
-          .doc(request.fromUserId)
-          .collection('public')
-          .doc('profile')
-          .get();
-      final senderData = senderProfile.data() ?? const <String, dynamic>{};
-      final senderEmail =
-          (senderData['email'] as String?)?.trim().isNotEmpty == true
-              ? (senderData['email'] as String).trim()
-              : request.fromEmail;
-      final senderDisplayName =
-          (senderData['displayName'] as String?)?.trim().isNotEmpty == true
-              ? (senderData['displayName'] as String).trim()
-              : request.fromDisplayName;
-
-      final batch = _firestore.batch();
-
-      batch.delete(_incomingCol(currentUser.uid).doc(request.fromUserId));
-      batch.delete(_outgoingCol(request.fromUserId).doc(currentUser.uid));
-
-      batch.set(
-        _firestore
-            .collection('users')
-            .doc(currentUser.uid)
-            .collection('friends')
-            .doc(request.fromUserId),
-        {
-          'userId': request.fromUserId,
-          'email': senderEmail,
-          'displayName': senderDisplayName,
-          'isFavorite': false,
-          'addedAt': FieldValue.serverTimestamp(),
-        },
-      );
-
-      batch.set(
-        _firestore
-            .collection('users')
-            .doc(request.fromUserId)
-            .collection('friends')
-            .doc(currentUser.uid),
-        {
-          'userId': currentUser.uid,
-          'email': currentUser.email,
-          'displayName': currentUser.displayName ?? '',
-          'isFavorite': false,
-          'addedAt': FieldValue.serverTimestamp(),
-        },
-      );
-
-      await batch.commit();
+      final callable = _functions.httpsCallable('AcceptFriendRequest');
+      await callable.call({'requesterUid': request.fromUserId});
       AppToast.success('Friend request accepted');
     } catch (e) {
       AppToast.error('Failed to accept request', detail: e.toString());
