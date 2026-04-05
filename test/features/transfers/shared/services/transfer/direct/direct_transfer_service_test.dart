@@ -65,6 +65,7 @@ void main() {
 
       expect(identical(connection, warmConnection), isTrue);
       expect(sessionService.createCalls, 0);
+      expect(deviceService.refreshCalls, 0);
       expect(webRTCClient.waitForConnectionSlotCalls, isEmpty);
       expect(webRTCClient.startConnectionCalls, isEmpty);
       expect(webRTCClient.waitUntilConnectedCalls, isEmpty);
@@ -77,11 +78,11 @@ void main() {
       );
     });
 
-    test('falls back to the relay attempt after a direct attempt times out',
+    test('falls back to the direct attempt after a relay attempt times out',
         () async {
       final target = _target();
       webRTCClient.waitUntilConnectedErrors = [
-        TimeoutException('direct attempt timed out'),
+        TimeoutException('relay attempt timed out'),
       ];
 
       final statuses = <String>[];
@@ -91,25 +92,25 @@ void main() {
       );
 
       expect(statuses, [
-        'Connecting...',
         'Connecting (relay)...',
+        'Connecting...',
       ]);
       expect(webRTCClient.waitForConnectionSlotCalls, hasLength(2));
       expect(webRTCClient.startConnectionCalls, hasLength(2));
-      expect(webRTCClient.startConnectionCalls.first.forceRelay, isFalse);
-      expect(webRTCClient.startConnectionCalls.last.forceRelay, isTrue);
+      expect(webRTCClient.startConnectionCalls.first.forceRelay, isTrue);
+      expect(webRTCClient.startConnectionCalls.last.forceRelay, isFalse);
       expect(webRTCClient.waitUntilConnectedCalls, hasLength(2));
       expect(webRTCClient.closeCalls, hasLength(1));
       expect(webRTCClient.closeCalls.single.reason, 'attempt_failed');
       expect(webRTCClient.closeCalls.single.preserveTransferSlot, isTrue);
-      expect(connection.connectionProfile, WebRTCConnectionProfile.relayOptimized);
+      expect(connection.connectionProfile, WebRTCConnectionProfile.balanced);
     });
 
     test('propagates the last timeout when every attempt fails', () async {
       final target = _target();
       webRTCClient.waitUntilConnectedErrors = [
-        TimeoutException('direct attempt timed out'),
         TimeoutException('relay attempt timed out'),
+        TimeoutException('direct attempt timed out'),
       ];
 
       await expectLater(
@@ -185,7 +186,7 @@ DirectTransferConnection _connection({
     allowPrivateHostCandidates: allowPrivateHostCandidates,
     effectivePreference: effectivePreference,
     connectionProfile: connectionProfile,
-  sessionResult: TransferSessionCreateResult(transferId: sessionId),
+    sessionResult: TransferSessionCreateResult(transferId: sessionId),
   );
 }
 
@@ -207,11 +208,15 @@ class _FakeDeviceService extends DeviceService {
           auth: _MockFirebaseAuth(),
         );
 
+  int refreshCalls = 0;
+
   @override
   String? get currentDeviceId => 'device-1';
 
   @override
-  Future<void> refreshNetworkContext({bool syncToDatabase = true}) async {}
+  Future<void> refreshNetworkContext({bool syncToDatabase = true}) async {
+    refreshCalls += 1;
+  }
 }
 
 class _FakeTransferSessionService extends TransferSessionService {
@@ -239,12 +244,10 @@ class _FakeTransferSessionService extends TransferSessionService {
 
 class _FakeTransferTransportOverrideService
     extends TransferTransportOverrideService {
-  _FakeTransferTransportOverrideService()
-      : super(storage: _MockGetStorage());
+  _FakeTransferTransportOverrideService() : super(storage: _MockGetStorage());
 
   @override
-  TransferTransportOverride get overrideMode =>
-      TransferTransportOverride.auto;
+  TransferTransportOverride get overrideMode => TransferTransportOverride.auto;
 }
 
 class _MockFirebaseFunctions extends Mock implements FirebaseFunctions {}

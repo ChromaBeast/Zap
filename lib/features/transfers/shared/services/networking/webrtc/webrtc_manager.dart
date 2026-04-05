@@ -84,6 +84,7 @@ class WebRTCManager extends GetxService
         _WebRTCManagerTransferState {
   final AuthService? _auth;
   final FirebaseDatabase _db;
+  @override
   TurnCredentialsService? _turnCredentialsService;
 
   static WebRTCManager get to => Get.find<WebRTCManager>();

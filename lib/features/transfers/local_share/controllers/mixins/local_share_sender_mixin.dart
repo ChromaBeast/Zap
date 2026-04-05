@@ -68,7 +68,7 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
         );
       }
 
-      await _webRTCManager.sendData(
+      final finalization = await _webRTCManager.sendData(
         transferId: transferId,
         transferSessionId: sessionId,
         name: file.name,
@@ -82,19 +82,37 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           }
         },
       );
-      _update(
-        transferId,
-        status: 'Completed',
-        progress: 1.0,
-        etaRemaining: Duration.zero,
-        phase: TransferUiPhase.completed,
-      );
-      if (Get.isRegistered<NotificationService>()) {
-        await Get.find<NotificationService>().completeTransferNotification(
-          transferId: transferId,
-          fileName: file.name,
-          isDownload: false,
+      if (finalization.isCompleted) {
+        _update(
+          transferId,
+          status: 'Completed',
+          progress: 1.0,
+          etaRemaining: Duration.zero,
+          phase: TransferUiPhase.completed,
         );
+        if (Get.isRegistered<NotificationService>()) {
+          await Get.find<NotificationService>().completeTransferNotification(
+            transferId: transferId,
+            fileName: file.name,
+            isDownload: false,
+          );
+        }
+      } else {
+        _update(
+          transferId,
+          status: finalization.isSkipped
+              ? 'Skipped existing file'
+              : 'Failed to save file',
+          progress: 1.0,
+          detail: finalization.detail,
+          phase: finalization.isSkipped
+              ? TransferUiPhase.completed
+              : TransferUiPhase.failed,
+        );
+        if (Get.isRegistered<NotificationService>()) {
+          await Get.find<NotificationService>()
+              .cancelTransferNotification(transferId);
+        }
       }
     } on TimeoutException {
       _update(transferId,

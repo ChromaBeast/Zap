@@ -113,10 +113,13 @@ void _watchFriendShareProgress(
     transferId: remoteTransferId,
     onProgress: (p) => controller._update(
       localTransferId,
-      progress: p,
-      etaRemaining: controller._etaRemainingForProgress(localTransferId, p),
+      progress: p >= 1.0 ? 0.99 : p,
+      etaRemaining: p >= 1.0
+          ? null
+          : controller._etaRemainingForProgress(localTransferId, p),
+      status: p >= 1.0 ? 'Finalizing...' : null,
       phase:
-          p >= 1.0 ? TransferUiPhase.completed : TransferUiPhase.transferring,
+          p >= 1.0 ? TransferUiPhase.verifying : TransferUiPhase.transferring,
     ),
     onStatus: (status) => _handleFriendShareProgressStatus(
       controller,

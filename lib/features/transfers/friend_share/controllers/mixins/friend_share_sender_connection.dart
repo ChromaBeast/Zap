@@ -89,7 +89,7 @@ extension FriendShareSenderConnection on FriendShareController {
         );
       }
       try {
-        await _webRTCManager.sendData(
+        final finalization = await _webRTCManager.sendData(
           transferId: desc.transferId,
           transferSessionId: sessionId,
           name: desc.file.name,
@@ -106,32 +106,69 @@ extension FriendShareSenderConnection on FriendShareController {
           },
         );
         await _progressService.markDone(desc.transferId);
-        _update(
-          desc.transferId,
-          status: 'Completed',
-          progress: 1.0,
-          etaRemaining: Duration.zero,
-          targetLabel: desc.targetLabel,
-          batchIndex: desc.batchIndex,
-          batchCount: desc.batchCount,
-          phase: TransferUiPhase.completed,
-        );
-        if (Get.isRegistered<NotificationService>()) {
-          await Get.find<NotificationService>().completeTransferNotification(
-            transferId: desc.transferId,
-            fileName: desc.file.name,
-            isDownload: false,
+        if (finalization.isCompleted) {
+          _update(
+            desc.transferId,
+            status: 'Completed',
+            progress: 1.0,
+            etaRemaining: Duration.zero,
+            targetLabel: desc.targetLabel,
+            batchIndex: desc.batchIndex,
+            batchCount: desc.batchCount,
+            phase: TransferUiPhase.completed,
+          );
+          if (Get.isRegistered<NotificationService>()) {
+            await Get.find<NotificationService>().completeTransferNotification(
+              transferId: desc.transferId,
+              fileName: desc.file.name,
+              isDownload: false,
+            );
+          }
+          _clearFriendRecovery([desc.transferId]);
+          _scheduleCleanup(desc.transferId);
+          _releaseTransferAdmissionFor(
+            desc.transferId,
+            reason: 'friend_send_completed',
+          );
+          _telemetry.end(desc.transferId, 'completed', data: {
+            'targetDeviceId': acceptedDeviceId,
+          });
+        } else {
+          _update(
+            desc.transferId,
+            status: finalization.isSkipped
+                ? 'Skipped existing file'
+                : 'Failed to save file',
+            progress: 1.0,
+            detail: finalization.detail,
+            targetLabel: desc.targetLabel,
+            batchIndex: desc.batchIndex,
+            batchCount: desc.batchCount,
+            etaRemaining: Duration.zero,
+            phase: finalization.isSkipped
+                ? TransferUiPhase.completed
+                : TransferUiPhase.failed,
+          );
+          if (Get.isRegistered<NotificationService>()) {
+            await Get.find<NotificationService>()
+                .cancelTransferNotification(desc.transferId);
+          }
+          _scheduleCleanup(desc.transferId);
+          _releaseTransferAdmissionFor(
+            desc.transferId,
+            reason: finalization.isSkipped
+                ? 'friend_send_skipped'
+                : 'friend_send_save_failed',
+          );
+          _telemetry.end(
+            desc.transferId,
+            finalization.isSkipped ? 'skipped' : 'failed',
+            data: {
+              'targetDeviceId': acceptedDeviceId,
+              if (finalization.detail != null) 'detail': finalization.detail,
+            },
           );
         }
-        _clearFriendRecovery([desc.transferId]);
-        _scheduleCleanup(desc.transferId);
-        _releaseTransferAdmissionFor(
-          desc.transferId,
-          reason: 'friend_send_completed',
-        );
-        _telemetry.end(desc.transferId, 'completed', data: {
-          'targetDeviceId': acceptedDeviceId,
-        });
       } catch (e) {
         allSucceeded = false;
         _update(

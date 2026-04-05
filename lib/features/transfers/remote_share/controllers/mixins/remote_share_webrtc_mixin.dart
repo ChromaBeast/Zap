@@ -1,32 +1,57 @@
 part of '../remote_share_controller.dart';
 
-final Expando<Set<String>> _completedRemoteShareTransfers =
-    Expando<Set<String>>();
-
-Set<String> _completedTransferIdsFor(_RemoteShareStateMixin controller) {
-  return _completedRemoteShareTransfers[controller] ??= <String>{};
+Future<void> _showRemoteShareSavedDialog(String path) async {
+  final friendlyPath = TransferStringUtils.friendlyPath(path);
+  for (var attempt = 0; attempt < 12; attempt += 1) {
+    if (!(Get.isDialogOpen ?? false)) {
+      Get.dialog(
+        AppConfirmDialog(
+          titleText: 'File Received',
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('File saved successfully to:'),
+              const SizedBox(height: 8),
+              SelectableText(
+                friendlyPath,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+          primaryLabel: 'OK',
+          primaryFilled: false,
+          onPrimary: () => Get.back(),
+        ),
+      );
+      return;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+  }
+  AppToast.success('File received', detail: friendlyPath);
 }
 
 mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
   void _initWebRTC() {
-    final completedTransferIds = _completedTransferIdsFor(this);
     _progressListener = (transferId, progress) {
       final id = _activeRemoteTransfers.any((t) => t.id == transferId)
           ? transferId
           : _currentTransferId;
       if (id == null) return;
-      if (progress < 1.0) {
-        completedTransferIds.remove(id);
-      }
       final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
       if (idx == -1) return;
       final transfer = _activeRemoteTransfers[idx];
+      final isTerminalProgress = progress >= 1.0;
+      final displayProgress = isTerminalProgress ? 0.99 : progress;
+      final status = isTerminalProgress
+          ? (transfer.isDownload ? 'Finalizing...' : 'Waiting for receiver...')
+          : 'Transferring...';
       _updateTransfer(
         id,
-        progress: progress,
-        status: progress >= 1.0 ? 'Completed' : 'Transferring...',
-        phase: progress >= 1.0
-            ? TransferUiPhase.completed
+        progress: displayProgress,
+        status: status,
+        phase: isTerminalProgress
+            ? TransferUiPhase.verifying
             : TransferUiPhase.transferring,
       );
       if (Get.isRegistered<NotificationService>()) {
@@ -34,24 +59,10 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
           transferId: id,
           fileName: transfer.fileName,
           isDownload: transfer.isDownload,
-          progress: progress,
+          progress: displayProgress,
           status:
               transfer.isDownload ? 'Receiving transfer' : 'Sending transfer',
         );
-      }
-      if (progress >= 1.0) {
-        if (!completedTransferIds.add(id)) {
-          return;
-        }
-        if (Get.isRegistered<NotificationService>()) {
-          Get.find<NotificationService>().completeTransferNotification(
-            transferId: id,
-            fileName: transfer.fileName,
-            isDownload: transfer.isDownload,
-          );
-        }
-        _scheduleTransferCleanup(id);
-        if (_currentTransferId == id) _currentTransferId = null;
       }
     };
     _webRTCManager.addProgressListener(_progressListener!);
@@ -77,10 +88,10 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
     };
     _webRTCManager.addSenderResumeListener(_senderResumeListener!);
 
-    _fileReceivedListener = (transferId, path) {
-      _handleFileReceived(transferId, path);
+    _transferFinalizedListener = (finalization) {
+      _handleTransferFinalized(finalization);
     };
-    _webRTCManager.addFileReceivedListener(_fileReceivedListener!);
+    _webRTCManager.addTransferFinalizedListener(_transferFinalizedListener!);
 
     _incomingRequestHandler = (request) {
       final myUid = _authService.currentUser?.uid;
@@ -117,13 +128,21 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
         data: {'receivedBytes': receivedBytes, 'totalBytes': totalBytes});
   }
 
-  void _handleFileReceived(String transferId, String path) {
-    final id = _activeRemoteTransfers.any((t) => t.id == transferId)
-        ? transferId
-        : (_currentTransferId ?? _firstActiveDownloadId());
-    if (id != null) {
-      final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
-      final transfer = idx == -1 ? null : _activeRemoteTransfers[idx];
+  void _handleTransferFinalized(WebRTCTransferFinalization finalization) {
+    final id =
+        _activeRemoteTransfers.any((t) => t.id == finalization.transferId)
+            ? finalization.transferId
+            : (_currentTransferId ?? _firstActiveDownloadId());
+    if (id == null) {
+      if (finalization.isCompleted && finalization.path != null) {
+        unawaited(_showRemoteShareSavedDialog(finalization.path!));
+      }
+      return;
+    }
+    final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
+    final transfer = idx == -1 ? null : _activeRemoteTransfers[idx];
+    final isDownload = transfer?.isDownload ?? true;
+    if (finalization.isCompleted) {
       _updateTransfer(
         id,
         status: 'Completed',
@@ -134,32 +153,66 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
         Get.find<NotificationService>().completeTransferNotification(
           transferId: id,
           fileName: transfer.fileName,
-          isDownload: true,
+          isDownload: isDownload,
         );
       }
+      if (!isDownload) {
+        _clearRemoteRecovery([id]);
+      }
       _scheduleTransferCleanup(id);
+      _telemetry.end(id, 'completed');
       if (_currentTransferId == id) _currentTransferId = null;
+      if (finalization.path != null) {
+        unawaited(_showRemoteShareSavedDialog(finalization.path!));
+      }
+      return;
     }
-    if (!(Get.isDialogOpen ?? false)) {
-      Get.dialog(
-        AppConfirmDialog(
-          titleText: 'File Received',
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('File saved successfully to:'),
-              const SizedBox(height: 8),
-              SelectableText(
-                TransferStringUtils.friendlyPath(path),
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-          primaryLabel: 'OK',
-          primaryFilled: false,
-          onPrimary: () => Get.back(),
-        ),
+
+    final status = finalization.isSkipped
+        ? 'Skipped existing file'
+        : 'Failed to save file';
+    _updateTransfer(
+      id,
+      status: status,
+      progress: 1.0,
+      detail: finalization.detail,
+      phase: finalization.isSkipped
+          ? TransferUiPhase.completed
+          : TransferUiPhase.failed,
+    );
+    if (Get.isRegistered<NotificationService>()) {
+      Get.find<NotificationService>().cancelTransferNotification(id);
+    }
+    _scheduleTransferCleanup(id);
+    _telemetry.end(
+      id,
+      finalization.isSkipped ? 'skipped' : 'failed',
+      data: {
+        if (finalization.detail != null) 'detail': finalization.detail,
+      },
+    );
+    if (_currentTransferId == id) _currentTransferId = null;
+    if (finalization.isSkipped) {
+      AppToast.info(status,
+          detail: finalization.detail ??
+              (finalization.path == null
+                  ? null
+                  : TransferStringUtils.friendlyPath(finalization.path!)));
+    } else {
+      AppToast.error(status, detail: finalization.detail);
+    }
+  }
+
+  void _handleFileReceived(String transferId, String path) {
+    final id = _activeRemoteTransfers.any((t) => t.id == transferId)
+        ? transferId
+        : (_currentTransferId ?? _firstActiveDownloadId());
+    if (id != null) {
+      _updateTransfer(
+        id,
+        status: 'Finalizing...',
+        progress: 0.99,
+        phase: TransferUiPhase.verifying,
       );
     }
   }

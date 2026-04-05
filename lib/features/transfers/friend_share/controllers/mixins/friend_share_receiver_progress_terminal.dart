@@ -10,22 +10,12 @@ void _handleFriendShareProgressStatus(
   if (status == 'done') {
     controller._update(
       localTransferId,
-      status: 'Completed',
-      progress: 1.0,
-      etaRemaining: Duration.zero,
-      phase: TransferUiPhase.completed,
+      status: 'Finalizing...',
+      progress: 0.99,
+      etaRemaining: null,
+      phase: TransferUiPhase.verifying,
     );
-    if (Get.isRegistered<NotificationService>()) {
-      Get.find<NotificationService>().completeTransferNotification(
-        transferId: remoteTransferId,
-        fileName: fileName,
-        isDownload: true,
-      );
-    }
     controller._progressService.cancelWatch(remoteTransferId);
-    controller._scheduleCleanup(localTransferId);
-    controller._telemetry.end(localTransferId, 'completed');
-    controller._releaseTransferSlotIfIdle(reason: 'friend_receive_done');
     return;
   }
 
@@ -100,5 +90,6 @@ void _markFriendShareMissingSender(
     'failed',
     data: {'reason': 'missing sender info'},
   );
-  controller._releaseTransferSlotIfIdle(reason: 'friend_receive_missing_sender');
+  controller._releaseTransferSlotIfIdle(
+      reason: 'friend_receive_missing_sender');
 }

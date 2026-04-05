@@ -37,6 +37,14 @@ extension WebRTCManagerListeners on WebRTCManager {
           void Function(String transferId, String path) listener) =>
       _fileReceivedListeners.remove(listener);
 
+  void addTransferFinalizedListener(
+          void Function(WebRTCTransferFinalization finalization) listener) =>
+      _transferFinalizedListeners.add(listener);
+
+  void removeTransferFinalizedListener(
+          void Function(WebRTCTransferFinalization finalization) listener) =>
+      _transferFinalizedListeners.remove(listener);
+
   void addIncomingFileRequestHandler(
       bool Function(IncomingTransferRequest request) handler) {
     _incomingRequestHandlers.add(handler);

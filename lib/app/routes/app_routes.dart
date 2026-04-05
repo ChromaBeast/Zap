@@ -9,6 +9,7 @@ abstract class AppRoutes {
   static const showQr = '/show-qr';
   static const fileSelection = '/file-selection';
   static const profile = '/profile';
+  static const settings = '/settings';
   static const friends = '/friends';
   static const addFriend = '/add-friend';
 }

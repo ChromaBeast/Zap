@@ -56,7 +56,12 @@ class DirectTransferService extends GetxService {
     required DirectTransferStatusCallback onStatus,
     DirectTransferEventCallback? onEvent,
   }) async {
-    await _deviceService.refreshNetworkContext();
+    final warmConnection = await _tryReuseWarmConnection(target, onEvent);
+    if (warmConnection != null) {
+      return warmConnection;
+    }
+
+    await _deviceService.refreshNetworkContext(syncToDatabase: false);
     final myDeviceId = _deviceService.currentDeviceId;
     if (myDeviceId == null || myDeviceId.isEmpty) {
       throw StateError('Device not ready');
@@ -100,20 +105,19 @@ class DirectTransferService extends GetxService {
       );
       return plan;
     });
-    final routePlan = await routePlanFuture;
-    final warmConnection = await _tryReuseWarmConnection(target, onEvent);
-    if (warmConnection != null) {
-      return warmConnection;
-    }
-
-    final sessionResult = await _createSessionResult(
+    final sessionResultFuture = _createSessionResult(
       target: target,
       senderDeviceId: myDeviceId,
       stopwatch: sessionStopwatch,
       onEvent: onEvent,
     );
+    final results = await Future.wait<dynamic>([
+      routePlanFuture,
+      sessionResultFuture,
+    ]);
+    final routePlan = results[0] as DirectTransferRoutePlan;
+    final sessionResult = results[1] as TransferSessionCreateResult;
     final attempts = buildDirectTransferAttempts(
-      target: target,
       routePlan: routePlan,
       overrideMode: _transportOverrideService.overrideMode,
     );

@@ -148,6 +148,9 @@ class RemoteShareController extends GetxController
   void onInit() {
     super.onInit();
     _initWebRTC();
+    unawaited(_webRTCManager.prewarmConnectionResources().catchError((error) {
+      Get.log('RemoteShare: prewarmConnectionResources failed: $error');
+    }));
     _initIncomingRequestListener();
     _restoreRemoteRecoveryTransfers();
   }
@@ -170,6 +173,10 @@ class RemoteShareController extends GetxController
     }
     if (_fileReceivedListener != null) {
       _webRTCManager.removeFileReceivedListener(_fileReceivedListener!);
+    }
+    if (_transferFinalizedListener != null) {
+      _webRTCManager
+          .removeTransferFinalizedListener(_transferFinalizedListener!);
     }
     if (_incomingRequestHandler != null) {
       _webRTCManager.removeIncomingFileRequestHandler(_incomingRequestHandler!);

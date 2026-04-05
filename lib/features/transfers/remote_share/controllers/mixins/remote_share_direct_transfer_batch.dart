@@ -12,17 +12,37 @@ Future<void> _sendDirectFilesToTargetBatch(
   List<String>? transferIds,
 }) async {
   if (files.isEmpty) return;
-  final entries = _buildDirectTransferEntries(controller, files: files, targetUid: targetUid, targetDeviceId: targetDeviceId, displayName: displayName, telemetryType: telemetryType, preference: preference, sameLocalNetworkHint: sameLocalNetworkHint, transferIds: transferIds);
-  final entryIds = entries.map((entry) => entry.transferId).toList(growable: false);
+  final entries = _buildDirectTransferEntries(controller,
+      files: files,
+      targetUid: targetUid,
+      targetDeviceId: targetDeviceId,
+      displayName: displayName,
+      telemetryType: telemetryType,
+      preference: preference,
+      sameLocalNetworkHint: sameLocalNetworkHint,
+      transferIds: transferIds);
+  final entryIds =
+      entries.map((entry) => entry.transferId).toList(growable: false);
   final remainingIds = entryIds.toSet();
-  final nudgeFileName = entries.length == 1 ? entries.first.file.name : '${entries.length} files';
-  final target = DirectTransferTarget(recipientUid: targetUid, recipientDeviceId: targetDeviceId, displayName: displayName, preference: preference, sameLocalNetworkHint: sameLocalNetworkHint);
+  final nudgeFileName =
+      entries.length == 1 ? entries.first.file.name : '${entries.length} files';
+  final target = DirectTransferTarget(
+      recipientUid: targetUid,
+      recipientDeviceId: targetDeviceId,
+      displayName: displayName,
+      preference: preference,
+      sameLocalNetworkHint: sameLocalNetworkHint);
 
   void syncBatchMetadata() {
     for (var i = 0; i < entries.length; i += 1) {
-      final index = controller._activeRemoteTransfers.indexWhere((item) => item.id == entries[i].transferId);
+      final index = controller._activeRemoteTransfers
+          .indexWhere((item) => item.id == entries[i].transferId);
       if (index == -1) continue;
-      controller._activeRemoteTransfers[index] = controller._activeRemoteTransfers[index].copyWith(targetLabel: displayName, batchIndex: i + 1, batchCount: entries.length);
+      controller._activeRemoteTransfers[index] =
+          controller._activeRemoteTransfers[index].copyWith(
+              targetLabel: displayName,
+              batchIndex: i + 1,
+              batchCount: entries.length);
     }
   }
 
@@ -40,15 +60,35 @@ Future<void> _sendDirectFilesToTargetBatch(
     }
   }
 
-  void failRemaining({required Iterable<_DirectTransferBatchEntry> failedEntries, required String status, required String detail, required String telemetryEnd, String? toastTitle, String? toastDetail}) {
-    _failDirectTransferEntries(controller, failedEntries, targetUid: targetUid, targetDeviceId: targetDeviceId, displayName: displayName, telemetryType: telemetryType, preference: preference, sameLocalNetworkHint: sameLocalNetworkHint, status: status, detail: detail, telemetryEnd: telemetryEnd);
-    if (toastTitle != null) AppToast.error(toastTitle, detail: toastDetail ?? detail);
+  void failRemaining(
+      {required Iterable<_DirectTransferBatchEntry> failedEntries,
+      required String status,
+      required String detail,
+      required String telemetryEnd,
+      String? toastTitle,
+      String? toastDetail}) {
+    _failDirectTransferEntries(controller, failedEntries,
+        targetUid: targetUid,
+        targetDeviceId: targetDeviceId,
+        displayName: displayName,
+        telemetryType: telemetryType,
+        preference: preference,
+        sameLocalNetworkHint: sameLocalNetworkHint,
+        status: status,
+        detail: detail,
+        telemetryEnd: telemetryEnd);
+    if (toastTitle != null)
+      AppToast.error(toastTitle, detail: toastDetail ?? detail);
   }
 
   syncBatchMetadata();
-  final expectedSelfTransfer = _shouldSkipDirectTransferChecksum(controller, targetUid: targetUid, sameLocalNetwork: sameLocalNetworkHint == true);
-  if (!expectedSelfTransfer && entries.isNotEmpty) _primeDirectTransferChecksum(entries.first);
-  unawaited(controller._sendSocialNudge(targetUid, targetDeviceId, nudgeFileName).then((_) {
+  final expectedSelfTransfer = _shouldSkipDirectTransferChecksum(controller,
+      targetUid: targetUid, sameLocalNetwork: sameLocalNetworkHint == true);
+  if (!expectedSelfTransfer && entries.isNotEmpty)
+    _primeDirectTransferChecksum(entries.first);
+  unawaited(controller
+      ._sendSocialNudge(targetUid, targetDeviceId, nudgeFileName)
+      .then((_) {
     for (final transferId in entryIds) {
       controller._telemetry.event(transferId, 'device_nudged', data: {
         'targetUid': targetUid,
@@ -68,12 +108,16 @@ Future<void> _sendDirectFilesToTargetBatch(
     );
     for (var i = 0; i < entries.length; i += 1) {
       final entry = entries[i];
-      final skipChecksum = _shouldSkipDirectTransferChecksum(controller, targetUid: targetUid, sameLocalNetwork: connection.sameLocalNetwork);
-      if (!skipChecksum && i + 1 < entries.length) _primeDirectTransferChecksum(entries[i + 1]);
+      final skipChecksum = _shouldSkipDirectTransferChecksum(controller,
+          targetUid: targetUid, sameLocalNetwork: connection.sameLocalNetwork);
+      if (!skipChecksum && i + 1 < entries.length)
+        _primeDirectTransferChecksum(entries[i + 1]);
       controller._currentTransferId = entry.transferId;
       controller._updateTransfer(entry.transferId, status: 'Sending...');
       for (var j = i + 1; j < entries.length; j += 1) {
-        controller._updateTransfer(entries[j].transferId, status: 'Queued in batch...', detail: 'Waiting for the active connection.');
+        controller._updateTransfer(entries[j].transferId,
+            status: 'Queued in batch...',
+            detail: 'Waiting for the active connection.');
       }
       try {
         String? checksumSha256;
@@ -82,8 +126,10 @@ Future<void> _sendDirectFilesToTargetBatch(
             checksumSha256 = await _resolveDirectTransferChecksum(entry);
           } catch (e) {
             checksumSha256 = null;
-            Get.log('Direct transfer checksum failed for ${entry.file.name}: $e');
-            controller._telemetry.event(entry.transferId, 'checksum_failed', data: {'error': e.toString()});
+            Get.log(
+                'Direct transfer checksum failed for ${entry.file.name}: $e');
+            controller._telemetry.event(entry.transferId, 'checksum_failed',
+                data: {'error': e.toString()});
           }
         }
         Stream<List<int>> createStream(int offset) {
@@ -91,11 +137,14 @@ Future<void> _sendDirectFilesToTargetBatch(
             final readStream = entry.file.file.readStream;
             if (readStream != null) return readStream;
             final bytes = entry.file.file.bytes;
-            if (bytes == null) throw StateError('Selected web file data is unavailable. Please reselect the file.');
+            if (bytes == null)
+              throw StateError(
+                  'Selected web file data is unavailable. Please reselect the file.');
             return Stream.value(bytes.toList());
           }
           return File(entry.file.path!).openRead(offset);
         }
+
         controller._telemetry.event(entry.transferId, 'send_started', data: {
           'fileName': entry.file.name,
           'fileSize': entry.file.size,
@@ -107,7 +156,7 @@ Future<void> _sendDirectFilesToTargetBatch(
           'batchIndex': i + 1,
           'checksumEnabled': checksumSha256 != null,
         });
-        await controller._webRTCManager.sendData(
+        final finalization = await controller._webRTCManager.sendData(
           transferId: entry.transferId,
           transferSessionId: connection.sessionId,
           name: entry.file.name,
@@ -118,8 +167,51 @@ Future<void> _sendDirectFilesToTargetBatch(
           createStream: createStream,
         );
         remainingIds.remove(entry.transferId);
-        controller._clearRemoteRecovery([entry.transferId]);
-        controller._telemetry.end(entry.transferId, 'completed');
+        if (finalization.isCompleted) {
+          controller._updateTransfer(
+            entry.transferId,
+            status: 'Completed',
+            progress: 1.0,
+            phase: TransferUiPhase.completed,
+          );
+          if (Get.isRegistered<NotificationService>()) {
+            await Get.find<NotificationService>().completeTransferNotification(
+              transferId: entry.transferId,
+              fileName: entry.file.name,
+              isDownload: false,
+            );
+          }
+          controller._clearRemoteRecovery([entry.transferId]);
+          controller._scheduleTransferCleanup(entry.transferId);
+          controller._telemetry.end(entry.transferId, 'completed');
+        } else {
+          controller._updateTransfer(
+            entry.transferId,
+            status: finalization.isSkipped
+                ? 'Skipped existing file'
+                : 'Failed to save file',
+            progress: 1.0,
+            detail: finalization.detail,
+            phase: finalization.isSkipped
+                ? TransferUiPhase.completed
+                : TransferUiPhase.failed,
+          );
+          controller._telemetry.end(
+            entry.transferId,
+            finalization.isSkipped ? 'skipped' : 'failed',
+            data: {
+              if (finalization.detail != null) 'detail': finalization.detail,
+            },
+          );
+          if (Get.isRegistered<NotificationService>()) {
+            await Get.find<NotificationService>()
+                .cancelTransferNotification(entry.transferId);
+          }
+          controller._scheduleTransferCleanup(entry.transferId);
+        }
+        if (controller._currentTransferId == entry.transferId) {
+          controller._currentTransferId = null;
+        }
       } catch (e) {
         failRemaining(
           failedEntries: entries.skip(i),
@@ -132,16 +224,36 @@ Future<void> _sendDirectFilesToTargetBatch(
       }
     }
     keepWarm = true;
-    await controller._directTransferService.retainConnection(target: target, connection: connection);
+    await controller._directTransferService
+        .retainConnection(target: target, connection: connection);
   } on TimeoutException {
-    failRemaining(failedEntries: entries.where((item) => remainingIds.contains(item.transferId)), status: 'Failed (connect)', detail: 'Connection timed out. Please retry.', telemetryEnd: 'timeout', toastTitle: 'Connection timed out', toastDetail: 'Check your network and try again.');
+    failRemaining(
+        failedEntries:
+            entries.where((item) => remainingIds.contains(item.transferId)),
+        status: 'Failed (connect)',
+        detail: 'Connection timed out. Please retry.',
+        telemetryEnd: 'timeout',
+        toastTitle: 'Connection timed out',
+        toastDetail: 'Check your network and try again.');
   } on StateError catch (e) {
-    failRemaining(failedEntries: entries.where((item) => remainingIds.contains(item.transferId)), status: 'Failed (prepare)', detail: e.message, telemetryEnd: 'failed');
+    failRemaining(
+        failedEntries:
+            entries.where((item) => remainingIds.contains(item.transferId)),
+        status: 'Failed (prepare)',
+        detail: e.message,
+        telemetryEnd: 'failed');
   } catch (e) {
-    failRemaining(failedEntries: entries.where((item) => remainingIds.contains(item.transferId)), status: 'Failed (send)', detail: e.toString(), telemetryEnd: 'failed', toastTitle: 'Transfer failed');
+    failRemaining(
+        failedEntries:
+            entries.where((item) => remainingIds.contains(item.transferId)),
+        status: 'Failed (send)',
+        detail: e.toString(),
+        telemetryEnd: 'failed',
+        toastTitle: 'Transfer failed');
   } finally {
     if (connection != null && !keepWarm) {
-      await controller._directTransferService.closeConnection(connection: connection, reason: 'direct_batch_finished');
+      await controller._directTransferService.closeConnection(
+          connection: connection, reason: 'direct_batch_finished');
     }
   }
 }

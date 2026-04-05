@@ -31,7 +31,6 @@ class WarmDirectTransferConnection {
 }
 
 List<DirectTransferAttemptPlan> buildDirectTransferAttempts({
-  required DirectTransferTarget target,
   required DirectTransferRoutePlan routePlan,
   required TransferTransportOverride overrideMode,
 }) {
@@ -58,7 +57,7 @@ List<DirectTransferAttemptPlan> buildDirectTransferAttempts({
   if (overrideMode == TransferTransportOverride.forceRelay) {
     return const [relayAttempt];
   }
-  if (target.preference == DirectTransferPreference.preferRelay) {
+  if (routePlan.effectivePreference == WebRTCTransportPreference.preferRelay) {
     return [relayAttempt, directAttempt()];
   }
   return [directAttempt(), relayAttempt];

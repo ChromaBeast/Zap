@@ -8,7 +8,6 @@ void main() {
   group('buildDirectTransferAttempts', () {
     test('prefers local direct then relay on the same network', () {
       final attempts = buildDirectTransferAttempts(
-        target: _target(),
         routePlan: _routePlan(sameLocalNetwork: true),
         overrideMode: TransferTransportOverride.auto,
       );
@@ -22,25 +21,26 @@ void main() {
       expect(attempts.last.forceRelay, isTrue);
     });
 
-    test('uses balanced direct then relay off-lan', () {
+    test('prefers relay first off-lan in auto mode', () {
       final attempts = buildDirectTransferAttempts(
-        target: _target(),
         routePlan: _routePlan(sameLocalNetwork: false),
         overrideMode: TransferTransportOverride.auto,
       );
 
-      expect(attempts.first.forceRelay, isFalse);
+      expect(attempts.first.forceRelay, isTrue);
       expect(
         attempts.first.connectionProfile,
-        WebRTCConnectionProfile.balanced,
+        WebRTCConnectionProfile.relayOptimized,
       );
-      expect(attempts.last.forceRelay, isTrue);
+      expect(attempts.last.forceRelay, isFalse);
     });
 
     test('tries relay first when the target prefers relay', () {
       final attempts = buildDirectTransferAttempts(
-        target: _target(preference: DirectTransferPreference.preferRelay),
-        routePlan: _routePlan(sameLocalNetwork: false),
+        routePlan: _routePlan(
+          sameLocalNetwork: false,
+          effectivePreference: WebRTCTransportPreference.preferRelay,
+        ),
         overrideMode: TransferTransportOverride.auto,
       );
 
@@ -50,12 +50,10 @@ void main() {
 
     test('honors hard transport overrides', () {
       final forceDirect = buildDirectTransferAttempts(
-        target: _target(),
         routePlan: _routePlan(sameLocalNetwork: false),
         overrideMode: TransferTransportOverride.forceDirect,
       );
       final forceRelay = buildDirectTransferAttempts(
-        target: _target(),
         routePlan: _routePlan(sameLocalNetwork: false),
         overrideMode: TransferTransportOverride.forceRelay,
       );
@@ -68,26 +66,21 @@ void main() {
   });
 }
 
-DirectTransferTarget _target({
-  DirectTransferPreference preference = DirectTransferPreference.auto,
-}) =>
-    DirectTransferTarget(
-      recipientUid: 'user-2',
-      recipientDeviceId: 'device-2',
-      displayName: 'Target Device',
-      preference: preference,
-    );
-
 DirectTransferRoutePlan _routePlan({
   required bool sameLocalNetwork,
+  WebRTCTransportPreference? effectivePreference,
 }) =>
     DirectTransferRoutePlan(
       sameLocalNetwork: sameLocalNetwork,
       allowPrivateHostCandidates: sameLocalNetwork,
-      effectivePreference: sameLocalNetwork
-          ? WebRTCTransportPreference.preferDirect
-          : WebRTCTransportPreference.preferDirect,
+      effectivePreference: effectivePreference ??
+          (sameLocalNetwork
+              ? WebRTCTransportPreference.preferDirect
+              : WebRTCTransportPreference.preferRelay),
       connectionProfile: sameLocalNetwork
           ? WebRTCConnectionProfile.lanOptimized
-          : WebRTCConnectionProfile.balanced,
+          : (effectivePreference ?? WebRTCTransportPreference.preferRelay) ==
+                  WebRTCTransportPreference.preferRelay
+              ? WebRTCConnectionProfile.relayOptimized
+              : WebRTCConnectionProfile.balanced,
     );

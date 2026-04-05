@@ -53,8 +53,12 @@ mixin _WebRTCManagerTransferState {
       _senderResumeListeners = [];
   final List<void Function(String transferId, String path)>
       _fileReceivedListeners = [];
+  final List<void Function(WebRTCTransferFinalization finalization)>
+      _transferFinalizedListeners = [];
   final List<bool Function(IncomingTransferRequest request)>
       _incomingRequestHandlers = [];
+  final Map<String, Completer<WebRTCTransferFinalization>>
+      _pendingTransferFinalizationAcks = {};
 
   IncomingTransferRequest? get _bufferedIncomingRequest =>
       _session.bufferedIncomingRequest;

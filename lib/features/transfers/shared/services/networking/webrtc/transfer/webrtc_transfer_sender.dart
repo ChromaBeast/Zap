@@ -1,7 +1,7 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCTransferSender on WebRTCManager {
-  Future<void> sendData({
+  Future<WebRTCTransferFinalization> sendData({
     required String name,
     required int size,
     required Stream<List<int>> Function(int offset) createStream,
@@ -26,6 +26,12 @@ extension WebRTCTransferSender on WebRTCManager {
     }
 
     const shouldCompress = false;
+    final finalizationCompleter =
+        transferId == null ? null : Completer<WebRTCTransferFinalization>();
+    if (transferId != null) {
+      _pendingTransferFinalizationAcks.remove(transferId);
+      _pendingTransferFinalizationAcks[transferId] = finalizationCompleter!;
+    }
     _logTransferState('send_started', transferId: transferId, data: {
       'fileName': name,
       'fileSize': size,
@@ -171,5 +177,31 @@ extension WebRTCTransferSender on WebRTCManager {
       sourcePath: sourcePath,
       sha256: sha256,
     );
+    if (finalizationCompleter == null) {
+      return WebRTCTransferFinalization(
+        transferId: transferId ?? transferSessionId ?? name,
+        status: 'completed',
+      );
+    }
+    try {
+      final finalization = await finalizationCompleter.future.timeout(
+        const Duration(minutes: 2),
+        onTimeout: () => throw TimeoutException(
+          'Timed out waiting for the recipient to finish saving the file.',
+        ),
+      );
+      _logTransferState('send_finalized_ack_completed',
+          transferId: transferId,
+          data: {
+            'status': finalization.status,
+            if (finalization.detail != null) 'detail': finalization.detail,
+          });
+      return finalization;
+    } finally {
+      final pending = _pendingTransferFinalizationAcks[transferId];
+      if (identical(pending, finalizationCompleter)) {
+        _pendingTransferFinalizationAcks.remove(transferId);
+      }
+    }
   }
 }

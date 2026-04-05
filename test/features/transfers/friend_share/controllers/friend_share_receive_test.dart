@@ -94,13 +94,15 @@ void main() {
       Get.closeAllSnackbars();
 
       expect(requestFunctions.respondCalls, hasLength(1));
-      expect(requestFunctions.respondCalls.single.payload['requestId'], request.id);
+      expect(requestFunctions.respondCalls.single.payload['requestId'],
+          request.id);
       expect(
         requestFunctions.respondCalls.single.payload['acceptedDeviceId'],
         'device-1',
       );
       expect(
-        requestFunctions.respondCalls.single.payload['acceptedSenderTransferIds'],
+        requestFunctions
+            .respondCalls.single.payload['acceptedSenderTransferIds'],
         isEmpty,
       );
 
@@ -131,7 +133,7 @@ void main() {
   );
 
   testWidgets(
-    'releases the receive slot only after every batch file reaches a terminal state',
+    'keeps the receive slot while batch files are still finalizing locally',
     (tester) async {
       await _pumpShell(tester);
       final controller = _buildController(
@@ -151,10 +153,12 @@ void main() {
       await controller.handleIncomingRequestAction(request, accept: true);
       Get.closeAllSnackbars();
 
-      expect(controller.transfers.map((transfer) => transfer.id), containsAll([
-        'remote-a',
-        'remote-b',
-      ]));
+      expect(
+          controller.transfers.map((transfer) => transfer.id),
+          containsAll([
+            'remote-a',
+            'remote-b',
+          ]));
 
       firebaseDatabase.emitProgressNode(
         senderUid: request.senderId!,
@@ -169,7 +173,7 @@ void main() {
         controller.transfers
             .firstWhere((transfer) => transfer.id == 'remote-a')
             .status,
-        'Completed',
+        'Finalizing...',
       );
       expect(
         controller.transfers
@@ -188,12 +192,13 @@ void main() {
         ),
       );
       await tester.pump();
-      final releases = _eventsFor(webRTCManager, 'transfer_admission_released');
-      expect(releases, hasLength(1));
       expect(
-        releases.single.data['previousContext'],
-        'friend_receive:${request.id}',
+        controller.transfers
+            .firstWhere((transfer) => transfer.id == 'remote-b')
+            .status,
+        'Finalizing...',
       );
+      expect(_eventsFor(webRTCManager, 'transfer_admission_released'), isEmpty);
       await tester.pump(const Duration(seconds: 30));
     },
   );
@@ -495,7 +500,7 @@ class _FakeFirebaseDatabase extends Fake implements FirebaseDatabase {
   }) {
     final path = 'transfers/$senderUid/$transferId';
     final ref = _refs.putIfAbsent(path, _FakeDatabaseReference.new);
-    ref.emit(node == null ? null : node.toJson());
+    ref.emit(node?.toJson());
   }
 
   void dispose() {
@@ -522,7 +527,7 @@ class _FakeFirebaseFunctions extends Fake implements FirebaseFunctions {
         if (name == 'RespondTransferRequest') {
           if (failRespondCalls) {
             throw FirebaseFunctionsException(
-              code: 'internal',
+              code: 'permission-denied',
               message: 'boom',
             );
           }
@@ -544,7 +549,8 @@ class _FakeFirebaseFunctions extends Fake implements FirebaseFunctions {
 class _FakeHttpsCallable extends Fake implements HttpsCallable {
   _FakeHttpsCallable({required this.onCall});
 
-  final Future<HttpsCallableResult<Object?>> Function(Object? parameters) onCall;
+  final Future<HttpsCallableResult<Object?>> Function(Object? parameters)
+      onCall;
 
   @override
   Future<HttpsCallableResult<T>> call<T>([Object? parameters]) async {
