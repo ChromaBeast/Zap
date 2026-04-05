@@ -48,6 +48,7 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
                   Get.find<NotificationService>().showTransferNotification(
                 title: 'Transfer failed',
                 body: errorMessage,
+                stage: TransferNotificationStage.failed,
               ));
             }
             return;
@@ -83,6 +84,7 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
             unawaited(Get.find<NotificationService>().showTransferNotification(
               title: 'Transfer failed',
               body: 'The selected file could not be read in this session.',
+              stage: TransferNotificationStage.failed,
             ));
           }
         }

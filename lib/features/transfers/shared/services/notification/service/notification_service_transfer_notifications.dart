@@ -9,6 +9,8 @@ extension NotificationServiceTransferNotifications on NotificationService {
     String? fileName,
     bool? isDownload,
     double? progress,
+    String? detail,
+    TransferNotificationStage? stage,
     bool ongoing = false,
     bool indeterminate = false,
     bool showCompleteIcon = false,
@@ -25,8 +27,17 @@ extension NotificationServiceTransferNotifications on NotificationService {
           showCompleteIcon: showCompleteIcon,
         );
     final preferences = notificationPreferences;
-    final notificationBody =
-        showCompleteIcon ? body : progress == null ? body : _progressBody(body, progress);
+    final safeProgress = progress?.clamp(0.0, 1.0);
+    final appearance = _resolveTransferNotificationAppearance(
+      body: body,
+      detail: detail,
+      isDownload: isDownload ?? false,
+      ongoing: ongoing,
+      indeterminate: indeterminate,
+      showCompleteIcon: showCompleteIcon,
+      progress: safeProgress,
+      stage: stage,
+    );
 
     if (fileName != null && fileName.isNotEmpty) {
       await _cancelPendingRequestNotificationsForFile(this, fileName);
@@ -56,7 +67,9 @@ extension NotificationServiceTransferNotifications on NotificationService {
       try {
         final notification = LocalNotification(
           title: title,
-          body: notificationBody,
+          body: detail == null || detail.trim().isEmpty
+              ? appearance.progressText
+              : '${appearance.progressText}\n${detail.trim()}',
         );
         notification.onClick = () {
           if (effectivePayload != null) {
@@ -85,7 +98,6 @@ extension NotificationServiceTransferNotifications on NotificationService {
       }
     }
 
-    final safeProgress = progress?.clamp(0.0, 1.0);
     final existingState =
         transferId == null ? null : _transferNotificationsById[transferId];
     final notificationId = transferId != null
@@ -99,12 +111,12 @@ extension NotificationServiceTransferNotifications on NotificationService {
             body: body,
             payload: effectivePayload,
             isDownload: isDownload ?? existingState?.isDownload ?? false,
+            stage: appearance.stage,
             progress: safeProgress,
+            detail: detail,
             ongoing: ongoing,
             indeterminate: indeterminate,
-            visualState: showCompleteIcon
-                ? _TransferNotificationVisualState.complete
-                : _TransferNotificationVisualState.inProgress,
+            visualState: appearance.visualState,
             timestampMs: showCompleteIcon
                 ? DateTime.now().millisecondsSinceEpoch
                 : existingState?.timestampMs ??
@@ -131,19 +143,13 @@ extension NotificationServiceTransferNotifications on NotificationService {
       ongoing: ongoing,
       indeterminate: indeterminate,
       isDownload: isDownload ?? false,
-      fallbackVisualState: showCompleteIcon
-          ? _TransferNotificationVisualState.complete
-          : _TransferNotificationVisualState.inProgress,
+      appearance: appearance,
     );
 
     await _localNotifications.show(
       id: notificationId,
       title: title,
-      body: showCompleteIcon
-          ? body
-          : safeProgress == null
-              ? body
-              : _progressBody(body, safeProgress),
+      body: appearance.progressText,
       notificationDetails: NotificationDetails(android: androidDetails),
       payload: effectivePayload?.toJsonString(),
     );
@@ -153,13 +159,19 @@ extension NotificationServiceTransferNotifications on NotificationService {
     required String transferId,
     required String fileName,
     required bool isDownload,
+    String? status,
+    String? detail,
+    TransferNotificationStage? stage,
   }) {
     return showTransferNotification(
       title: fileName,
-      body: isDownload ? 'Receiving transfer' : 'Sending transfer',
+      body: status ??
+          (isDownload ? 'Preparing to receive' : 'Preparing transfer'),
       transferId: transferId,
       fileName: fileName,
       isDownload: isDownload,
+      detail: detail,
+      stage: stage ?? TransferNotificationStage.preparing,
       ongoing: true,
       indeterminate: true,
     );
@@ -171,6 +183,8 @@ extension NotificationServiceTransferNotifications on NotificationService {
     required bool isDownload,
     required double progress,
     String? status,
+    String? detail,
+    TransferNotificationStage? stage,
   }) {
     final direction = isDownload ? 'Receiving transfer' : 'Sending transfer';
     return showTransferNotification(
@@ -180,6 +194,8 @@ extension NotificationServiceTransferNotifications on NotificationService {
       fileName: fileName,
       isDownload: isDownload,
       progress: progress,
+      detail: detail,
+      stage: stage,
       ongoing: progress < 1.0,
     );
   }
@@ -188,16 +204,78 @@ extension NotificationServiceTransferNotifications on NotificationService {
     required String transferId,
     required String fileName,
     required bool isDownload,
+    String? status,
+    String? detail,
   }) {
     return showTransferNotification(
       title: fileName,
-      body: isDownload ? 'Transfer complete' : 'Sent successfully',
+      body: status ??
+          (isDownload ? 'Saved on this device' : 'Saved on recipient device'),
       transferId: transferId,
       fileName: fileName,
       isDownload: isDownload,
+      detail: detail,
+      stage: TransferNotificationStage.completed,
       progress: 1.0,
       ongoing: false,
       showCompleteIcon: true,
+    );
+  }
+
+  Future<void> failTransferNotification({
+    required String transferId,
+    required String fileName,
+    required bool isDownload,
+    required String status,
+    String? detail,
+  }) {
+    return showTransferNotification(
+      title: fileName,
+      body: status,
+      transferId: transferId,
+      fileName: fileName,
+      isDownload: isDownload,
+      detail: detail,
+      stage: TransferNotificationStage.failed,
+      ongoing: false,
+    );
+  }
+
+  Future<void> skipTransferNotification({
+    required String transferId,
+    required String fileName,
+    required bool isDownload,
+    String status = 'Skipped existing file',
+    String? detail,
+  }) {
+    return showTransferNotification(
+      title: fileName,
+      body: status,
+      transferId: transferId,
+      fileName: fileName,
+      isDownload: isDownload,
+      detail: detail,
+      stage: TransferNotificationStage.skipped,
+      ongoing: false,
+    );
+  }
+
+  Future<void> cancelledTransferNotification({
+    required String transferId,
+    required String fileName,
+    required bool isDownload,
+    String status = 'Transfer cancelled',
+    String? detail,
+  }) {
+    return showTransferNotification(
+      title: fileName,
+      body: status,
+      transferId: transferId,
+      fileName: fileName,
+      isDownload: isDownload,
+      detail: detail,
+      stage: TransferNotificationStage.cancelled,
+      ongoing: false,
     );
   }
 

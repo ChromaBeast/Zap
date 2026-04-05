@@ -55,7 +55,7 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
     if (!_supportsDirectoryPicker || _isPicking) return;
     setState(() => _isPicking = true);
     try {
-      final path = await FilePicker.platform.getDirectoryPath(
+      final path = await FilePicker.getDirectoryPath(
         dialogTitle: 'Choose default receive folder',
         initialDirectory: _directory,
       );

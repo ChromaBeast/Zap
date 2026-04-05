@@ -65,6 +65,9 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           transferId: transferId,
           fileName: file.name,
           isDownload: false,
+          status: 'Waiting for acceptance...',
+          detail: 'Recipient device is choosing whether to receive the file.',
+          stage: TransferNotificationStage.waiting,
         );
       }
 
@@ -95,6 +98,7 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
             transferId: transferId,
             fileName: file.name,
             isDownload: false,
+            detail: 'Recipient device confirmed the file was saved.',
           );
         }
       } else {
@@ -110,8 +114,22 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
               : TransferUiPhase.failed,
         );
         if (Get.isRegistered<NotificationService>()) {
-          await Get.find<NotificationService>()
-              .cancelTransferNotification(transferId);
+          if (finalization.isSkipped) {
+            await Get.find<NotificationService>().skipTransferNotification(
+              transferId: transferId,
+              fileName: file.name,
+              isDownload: false,
+              detail: finalization.detail,
+            );
+          } else {
+            await Get.find<NotificationService>().failTransferNotification(
+              transferId: transferId,
+              fileName: file.name,
+              isDownload: false,
+              status: 'Recipient could not save the file',
+              detail: finalization.detail,
+            );
+          }
         }
       }
     } on TimeoutException {
@@ -120,8 +138,13 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           detail: 'Connection timed out. Please retry.',
           phase: TransferUiPhase.failed);
       if (Get.isRegistered<NotificationService>()) {
-        await Get.find<NotificationService>()
-            .cancelTransferNotification(transferId);
+        await Get.find<NotificationService>().failTransferNotification(
+          transferId: transferId,
+          fileName: file.name,
+          isDownload: false,
+          status: 'Connection timed out',
+          detail: 'The recipient device did not connect in time.',
+        );
       }
       _scheduleCleanup(transferId);
       AppToast.error('Connection timed out',
@@ -132,8 +155,13 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           detail: e.toString().split('\n').first,
           phase: TransferUiPhase.failed);
       if (Get.isRegistered<NotificationService>()) {
-        await Get.find<NotificationService>()
-            .cancelTransferNotification(transferId);
+        await Get.find<NotificationService>().failTransferNotification(
+          transferId: transferId,
+          fileName: file.name,
+          isDownload: false,
+          status: 'Transfer failed',
+          detail: e.toString().split('\n').first,
+        );
       }
       Get.log('LocalShare: sendToDevice failed: $e');
     }

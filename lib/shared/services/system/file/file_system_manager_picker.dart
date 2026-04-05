@@ -12,7 +12,7 @@ extension FileSystemPicker on FileSystemManager {
     bool allowMultiple = false,
   }) async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFiles(
         type: type,
         allowMultiple: allowMultiple,
         withData: PlatformDetector.isWeb,

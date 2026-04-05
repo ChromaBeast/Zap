@@ -114,7 +114,8 @@ class NotificationService extends GetxService {
 
   static NotificationService get to => Get.find<NotificationService>();
 
-  NotificationService({GetStorage? storage}) : _storage = storage ?? GetStorage();
+  NotificationService({GetStorage? storage})
+      : _storage = storage ?? GetStorage();
 
   final GetStorage _storage;
 

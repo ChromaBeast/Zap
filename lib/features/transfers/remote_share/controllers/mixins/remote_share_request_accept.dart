@@ -72,12 +72,15 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
             transferId: transferId,
             fileName: file.fileName,
             isDownload: true,
+            status: 'Waiting for sender...',
+            detail: 'Accepted on this device.',
+            stage: TransferNotificationStage.waiting,
           );
         }
       }
     } else {
-      final transferId =
-          request.senderTransferId ?? DateTime.now().millisecondsSinceEpoch.toString();
+      final transferId = request.senderTransferId ??
+          DateTime.now().millisecondsSinceEpoch.toString();
       _currentTransferId = transferId;
       _addTransfer(ActiveTransfer(
         id: transferId,
@@ -95,6 +98,9 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
           transferId: transferId,
           fileName: request.fileName ?? '',
           isDownload: true,
+          status: 'Waiting for sender...',
+          detail: 'Accepted on this device.',
+          stage: TransferNotificationStage.waiting,
         );
       }
     }

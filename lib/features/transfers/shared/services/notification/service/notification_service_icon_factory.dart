@@ -9,6 +9,8 @@ class _NotificationIconFactory {
   static Future<ui.Image>? _baseIconImageFuture;
   static Future<AndroidBitmap<Object>?>? _requestLargeIconFuture;
   static Future<AndroidBitmap<Object>?>? _completeLargeIconFuture;
+  static Future<AndroidBitmap<Object>?>? _warningLargeIconFuture;
+  static Future<AndroidBitmap<Object>?>? _errorLargeIconFuture;
   static final Map<String, Future<AndroidBitmap<Object>?>>
       _progressIconFutures = <String, Future<AndroidBitmap<Object>?>>{};
 
@@ -18,6 +20,45 @@ class _NotificationIconFactory {
 
   static Future<AndroidBitmap<Object>?> completeLargeIcon() {
     return _completeLargeIconFuture ??= _renderCompleteLargeIcon();
+  }
+
+  static Future<AndroidBitmap<Object>?> warningLargeIcon() {
+    return _warningLargeIconFuture ??= _renderStatusLargeIcon(
+      fillColor: const ui.Color(0xFFD97706),
+      strokeColor: const ui.Color(0xFFFFFFFF),
+      drawGlyph: (canvas, rect, paint) {
+        final centerX = rect.center.dx;
+        canvas.drawLine(
+          ui.Offset(centerX, rect.top + rect.height * 0.26),
+          ui.Offset(centerX, rect.top + rect.height * 0.62),
+          paint,
+        );
+        canvas.drawPoints(
+          ui.PointMode.points,
+          [ui.Offset(centerX, rect.top + rect.height * 0.76)],
+          paint,
+        );
+      },
+    );
+  }
+
+  static Future<AndroidBitmap<Object>?> errorLargeIcon() {
+    return _errorLargeIconFuture ??= _renderStatusLargeIcon(
+      fillColor: const ui.Color(0xFFB91C1C),
+      strokeColor: const ui.Color(0xFFFFFFFF),
+      drawGlyph: (canvas, rect, paint) {
+        canvas.drawLine(
+          ui.Offset(rect.left + rect.width * 0.3, rect.top + rect.height * 0.3),
+          ui.Offset(rect.left + rect.width * 0.7, rect.top + rect.height * 0.7),
+          paint,
+        );
+        canvas.drawLine(
+          ui.Offset(rect.left + rect.width * 0.7, rect.top + rect.height * 0.3),
+          ui.Offset(rect.left + rect.width * 0.3, rect.top + rect.height * 0.7),
+          paint,
+        );
+      },
+    );
   }
 
   static Future<AndroidBitmap<Object>?> inProgressLargeIcon({
@@ -123,20 +164,10 @@ class _NotificationIconFactory {
   }
 
   static Future<AndroidBitmap<Object>?> _renderCompleteLargeIcon() async {
-    try {
-      final iconBytes = await _renderIcon((canvas, rect, _) {
-        final circlePaint = ui.Paint()
-          ..color = const ui.Color(0xFF17A34A)
-          ..style = ui.PaintingStyle.fill;
-        final tickPaint = ui.Paint()
-          ..color = const ui.Color(0xFFFFFFFF)
-          ..style = ui.PaintingStyle.stroke
-          ..strokeWidth = 10
-          ..strokeCap = ui.StrokeCap.round
-          ..strokeJoin = ui.StrokeJoin.round;
-        final radius = rect.width / 2;
-
-        canvas.drawCircle(rect.center, radius - 6, circlePaint);
+    return _renderStatusLargeIcon(
+      fillColor: const ui.Color(0xFF17A34A),
+      strokeColor: const ui.Color(0xFFFFFFFF),
+      drawGlyph: (canvas, rect, paint) {
         final tickPath = ui.Path()
           ..moveTo(rect.left + rect.width * 0.28, rect.top + rect.height * 0.54)
           ..lineTo(rect.left + rect.width * 0.45, rect.top + rect.height * 0.7)
@@ -144,7 +175,32 @@ class _NotificationIconFactory {
             rect.left + rect.width * 0.74,
             rect.top + rect.height * 0.36,
           );
-        canvas.drawPath(tickPath, tickPaint);
+        canvas.drawPath(tickPath, paint);
+      },
+    );
+  }
+
+  static Future<AndroidBitmap<Object>?> _renderStatusLargeIcon({
+    required ui.Color fillColor,
+    required ui.Color strokeColor,
+    required void Function(ui.Canvas canvas, ui.Rect rect, ui.Paint paint)
+        drawGlyph,
+  }) async {
+    try {
+      final iconBytes = await _renderIcon((canvas, rect, _) {
+        final circlePaint = ui.Paint()
+          ..color = fillColor
+          ..style = ui.PaintingStyle.fill;
+        final tickPaint = ui.Paint()
+          ..color = strokeColor
+          ..style = ui.PaintingStyle.stroke
+          ..strokeWidth = 10
+          ..strokeCap = ui.StrokeCap.round
+          ..strokeJoin = ui.StrokeJoin.round;
+        final radius = rect.width / 2;
+
+        canvas.drawCircle(rect.center, radius - 6, circlePaint);
+        drawGlyph(canvas, rect, tickPaint);
       });
       if (iconBytes == null) {
         return const DrawableResourceAndroidBitmap('ic_unishare_notification');

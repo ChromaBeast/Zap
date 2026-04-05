@@ -64,7 +64,7 @@ extension FriendsControllerSharing on FriendsController {
   }
 
   Future<void> sendFileToFriend(Friend friend) async {
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       allowMultiple: true,
       withReadStream: kIsWeb,
     );

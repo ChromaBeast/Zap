@@ -4,7 +4,7 @@ mixin _RemoteShareDeviceSendMixin
     on _RemoteShareStateMixin, _RemoteShareDirectTransferMixin {
   Future<void> sendFileToDevice(DeviceModel device) async {
     try {
-      final result = await FilePicker.platform
+      final result = await FilePicker
           .pickFiles(withReadStream: kIsWeb, allowMultiple: true);
       if (result == null) return;
       await Get.find<SmartTransferCoordinator>().sendToDevice(

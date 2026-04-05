@@ -86,6 +86,9 @@ extension FriendShareSenderConnection on FriendShareController {
           transferId: desc.transferId,
           fileName: desc.file.name,
           isDownload: false,
+          status: 'Starting transfer...',
+          detail: 'Opening a direct connection to the recipient device.',
+          stage: TransferNotificationStage.connecting,
         );
       }
       try {
@@ -122,6 +125,7 @@ extension FriendShareSenderConnection on FriendShareController {
               transferId: desc.transferId,
               fileName: desc.file.name,
               isDownload: false,
+              detail: 'Recipient confirmed the file was saved.',
             );
           }
           _clearFriendRecovery([desc.transferId]);
@@ -150,8 +154,22 @@ extension FriendShareSenderConnection on FriendShareController {
                 : TransferUiPhase.failed,
           );
           if (Get.isRegistered<NotificationService>()) {
-            await Get.find<NotificationService>()
-                .cancelTransferNotification(desc.transferId);
+            if (finalization.isSkipped) {
+              await Get.find<NotificationService>().skipTransferNotification(
+                transferId: desc.transferId,
+                fileName: desc.file.name,
+                isDownload: false,
+                detail: finalization.detail,
+              );
+            } else {
+              await Get.find<NotificationService>().failTransferNotification(
+                transferId: desc.transferId,
+                fileName: desc.file.name,
+                isDownload: false,
+                status: 'Recipient could not save the file',
+                detail: finalization.detail,
+              );
+            }
           }
           _scheduleCleanup(desc.transferId);
           _releaseTransferAdmissionFor(
@@ -187,8 +205,13 @@ extension FriendShareSenderConnection on FriendShareController {
         );
         await _progressService.markCancelled(desc.transferId);
         if (Get.isRegistered<NotificationService>()) {
-          await Get.find<NotificationService>()
-              .cancelTransferNotification(desc.transferId);
+          await Get.find<NotificationService>().failTransferNotification(
+            transferId: desc.transferId,
+            fileName: desc.file.name,
+            isDownload: false,
+            status: 'Transfer failed',
+            detail: e.toString(),
+          );
         }
         _scheduleCleanup(desc.transferId);
         _setRetryActions(
