@@ -140,6 +140,9 @@ Future<void> _handleRemoteShareAcceptDialog(
       transferId: effectiveId,
       fileName: fileName,
       isDownload: true,
+      status: 'Receiving on this device...',
+      detail: 'Saving to your selected folder.',
+      stage: TransferNotificationStage.transferring,
     );
   }
 }

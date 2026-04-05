@@ -100,7 +100,7 @@ class _TransferAcceptDialogState extends State<TransferAcceptDialog> {
     if (kIsWeb || _isPickingDirectory) return;
     setState(() => _isPickingDirectory = true);
     try {
-      final path = await FilePicker.platform.getDirectoryPath(
+      final path = await FilePicker.getDirectoryPath(
         dialogTitle: 'Choose where to save received files',
         initialDirectory:
             _supportsInitialDirectory() ? _destinationDirectory : null,

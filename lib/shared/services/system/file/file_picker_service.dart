@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 
 class FilePickerService extends GetxService {
   Future<FilePickerResult?> pickFile() async {
-    return await FilePicker.platform.pickFiles(
+    return await FilePicker.pickFiles(
       withData: kIsWeb,
     );
   }

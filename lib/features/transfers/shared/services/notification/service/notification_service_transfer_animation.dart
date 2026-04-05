@@ -38,15 +38,33 @@ Future<void> _advanceTransferNotificationAnimation(
     ongoing: nextState.ongoing,
     indeterminate: nextState.indeterminate,
     isDownload: nextState.isDownload,
-    fallbackVisualState: nextState.visualState,
+    appearance: _resolveTransferNotificationAppearance(
+      body: nextState.body,
+      detail: nextState.detail,
+      isDownload: nextState.isDownload,
+      ongoing: nextState.ongoing,
+      indeterminate: nextState.indeterminate,
+      showCompleteIcon:
+          nextState.visualState == _TransferNotificationVisualState.complete,
+      progress: nextState.progress,
+      stage: nextState.stage,
+    ),
   );
 
   await service._localNotifications.show(
     id: notificationId,
     title: nextState.title,
-    body: nextState.progress == null
-        ? nextState.body
-        : _progressBody(nextState.body, nextState.progress!),
+    body: _resolveTransferNotificationAppearance(
+      body: nextState.body,
+      detail: nextState.detail,
+      isDownload: nextState.isDownload,
+      ongoing: nextState.ongoing,
+      indeterminate: nextState.indeterminate,
+      showCompleteIcon:
+          nextState.visualState == _TransferNotificationVisualState.complete,
+      progress: nextState.progress,
+      stage: nextState.stage,
+    ).progressText,
     notificationDetails: NotificationDetails(android: androidDetails),
     payload: nextState.payload?.toJsonString(),
   );
@@ -69,15 +87,27 @@ Future<AndroidNotificationDetails> _buildAndroidTransferNotificationDetails(
   required bool ongoing,
   required bool indeterminate,
   required bool isDownload,
-  required _TransferNotificationVisualState fallbackVisualState,
+  required _ResolvedTransferNotificationAppearance appearance,
 }) async {
-  final resolvedState = state?.visualState ?? fallbackVisualState;
-  final largeIcon = resolvedState == _TransferNotificationVisualState.complete
-      ? await _NotificationIconFactory.completeLargeIcon()
-      : await _NotificationIconFactory.inProgressLargeIcon(
-          frame: state?.animationFrame ?? 0,
-          progress: progress,
-        );
+  final resolvedState = state?.visualState ?? appearance.visualState;
+  final largeIcon = switch (resolvedState) {
+    _TransferNotificationVisualState.complete =>
+      await _NotificationIconFactory.completeLargeIcon(),
+    _TransferNotificationVisualState.warning =>
+      await _NotificationIconFactory.warningLargeIcon(),
+    _TransferNotificationVisualState.error =>
+      await _NotificationIconFactory.errorLargeIcon(),
+    _TransferNotificationVisualState.inProgress =>
+      await _NotificationIconFactory.inProgressLargeIcon(
+        frame: state?.animationFrame ?? 0,
+        progress: progress,
+      ),
+  };
+  final showProgress = appearance.showNumericProgress ||
+      (appearance.usesIndeterminateProgress && ongoing);
+  final resolvedProgress = appearance.showNumericProgress && progress != null
+      ? (progress.clamp(0.0, 1.0) * 100).round()
+      : 0;
 
   return AndroidNotificationDetails(
     'unishare_transfers_manual',
@@ -91,14 +121,18 @@ Future<AndroidNotificationDetails> _buildAndroidTransferNotificationDetails(
     showWhen: true,
     when: state?.timestampMs,
     usesChronometer: ongoing && indeterminate,
-    showProgress: progress != null || indeterminate,
+    styleInformation: BigTextStyleInformation(
+      appearance.bigText,
+      contentTitle: state?.title,
+      summaryText: appearance.summaryText,
+    ),
+    showProgress: showProgress,
     maxProgress: 100,
-    progress: progress == null ? 0 : (progress * 100).round(),
-    indeterminate: indeterminate,
-    color: resolvedState == _TransferNotificationVisualState.complete
-        ? const ui.Color(0xFF17A34A)
-        : const ui.Color(0xFF2563EB),
+    progress: resolvedProgress,
+    indeterminate: appearance.usesIndeterminateProgress && ongoing,
+    color: appearance.color,
     largeIcon: largeIcon,
-    subText: isDownload ? 'Incoming transfer' : 'Outgoing transfer',
+    subText: appearance.subText,
+    colorized: true,
   );
 }

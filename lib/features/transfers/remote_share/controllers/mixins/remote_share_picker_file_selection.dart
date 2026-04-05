@@ -18,7 +18,7 @@ mixin _RemoteSharePickerFileSelectionMixin
     bool replaceSelection = false,
   }) async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFiles(
         type: type,
         allowedExtensions: type == FileType.custom ? allowedExtensions : null,
         withReadStream: kIsWeb,
@@ -47,7 +47,7 @@ mixin _RemoteSharePickerFileSelectionMixin
     }
 
     try {
-      final directoryPath = await FilePicker.platform.getDirectoryPath(
+      final directoryPath = await FilePicker.getDirectoryPath(
         dialogTitle: 'Select folder to share',
       );
       if (directoryPath == null || directoryPath.isEmpty) return;

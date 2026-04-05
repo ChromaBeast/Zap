@@ -37,8 +37,16 @@ mixin _LocalShareWebRTCMixin
           fileName: transfer.fileName,
           isDownload: transfer.isDownload,
           progress: displayProgress,
-          status:
-              transfer.isDownload ? 'Receiving transfer' : 'Sending transfer',
+          status: isTerminalProgress
+              ? (transfer.isDownload
+                  ? 'Finalizing...'
+                  : 'Waiting for receiver...')
+              : (transfer.isDownload
+                  ? 'Receiving on this device...'
+                  : 'Sending to recipient...'),
+          stage: isTerminalProgress
+              ? TransferNotificationStage.finalizing
+              : TransferNotificationStage.transferring,
         );
       }
     };
@@ -61,6 +69,7 @@ mixin _LocalShareWebRTCMixin
             transferId: activeId,
             fileName: transfer.fileName,
             isDownload: true,
+            detail: TransferStringUtils.friendlyPath(path),
           );
         }
         _scheduleCleanup(activeId);

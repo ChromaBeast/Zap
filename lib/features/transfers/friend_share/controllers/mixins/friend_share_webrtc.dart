@@ -55,7 +55,14 @@ extension FriendShareWebRtc on FriendShareController {
           fileName: t.fileName,
           isDownload: t.isDownload,
           progress: displayProgress,
-          status: t.isDownload ? 'Receiving transfer' : 'Sending transfer',
+          status: isTerminalProgress
+              ? (t.isDownload ? 'Finalizing...' : 'Waiting for receiver...')
+              : (t.isDownload
+                  ? 'Receiving on this device...'
+                  : 'Sending to recipient...'),
+          stage: isTerminalProgress
+              ? TransferNotificationStage.finalizing
+              : TransferNotificationStage.transferring,
         );
       }
       if (!t.isDownload) {
@@ -147,6 +154,9 @@ extension FriendShareWebRtc on FriendShareController {
           transferId: activeId,
           fileName: transfer.fileName,
           isDownload: true,
+          detail: finalization.path == null
+              ? null
+              : TransferStringUtils.friendlyPath(finalization.path!),
         );
       }
       _scheduleCleanup(activeId);
@@ -172,7 +182,25 @@ extension FriendShareWebRtc on FriendShareController {
           : TransferUiPhase.failed,
     );
     if (Get.isRegistered<NotificationService>()) {
-      Get.find<NotificationService>().cancelTransferNotification(activeId);
+      if (finalization.isSkipped) {
+        Get.find<NotificationService>().skipTransferNotification(
+          transferId: activeId,
+          fileName: transfer?.fileName ?? 'Transfer',
+          isDownload: true,
+          detail: finalization.detail ??
+              (finalization.path == null
+                  ? null
+                  : TransferStringUtils.friendlyPath(finalization.path!)),
+        );
+      } else {
+        Get.find<NotificationService>().failTransferNotification(
+          transferId: activeId,
+          fileName: transfer?.fileName ?? 'Transfer',
+          isDownload: true,
+          status: 'Could not save on this device',
+          detail: finalization.detail,
+        );
+      }
     }
     _scheduleCleanup(activeId);
     _telemetry.end(

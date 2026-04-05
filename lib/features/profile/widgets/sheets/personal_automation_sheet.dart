@@ -146,7 +146,7 @@ class PersonalAutomationSheet extends StatelessWidget {
       return;
     }
 
-    final folderPath = await FilePicker.platform.getDirectoryPath(
+    final folderPath = await FilePicker.getDirectoryPath(
       dialogTitle: 'Choose a folder to watch',
     );
     if (folderPath == null || folderPath.isEmpty) return;

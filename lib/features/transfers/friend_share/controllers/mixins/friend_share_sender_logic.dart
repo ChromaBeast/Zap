@@ -65,7 +65,14 @@ extension FriendShareSenderLogic on FriendShareController {
     for (final id in transferIds) {
       await _progressService.markCancelled(id);
       if (Get.isRegistered<NotificationService>()) {
-        await Get.find<NotificationService>().cancelTransferNotification(id);
+        final fileName = _transfers[id]?.fileName ?? 'Transfer';
+        await Get.find<NotificationService>().failTransferNotification(
+          transferId: id,
+          fileName: fileName,
+          isDownload: false,
+          status: 'Request unavailable',
+          detail: 'Permission denied while checking request status.',
+        );
       }
       _update(
         id,
@@ -89,7 +96,14 @@ extension FriendShareSenderLogic on FriendShareController {
     for (final id in transferIds) {
       await _progressService.markCancelled(id);
       if (Get.isRegistered<NotificationService>()) {
-        await Get.find<NotificationService>().cancelTransferNotification(id);
+        final fileName = _transfers[id]?.fileName ?? 'Transfer';
+        await Get.find<NotificationService>().cancelledTransferNotification(
+          transferId: id,
+          fileName: fileName,
+          isDownload: false,
+          status: 'Request expired or rejected',
+          detail: 'The recipient did not accept the transfer.',
+        );
       }
       _update(id, status: 'Rejected or timed out');
       _scheduleCleanup(id);
@@ -124,7 +138,14 @@ extension FriendShareSenderLogic on FriendShareController {
     for (final id in transferIds) {
       await _progressService.markCancelled(id);
       if (Get.isRegistered<NotificationService>()) {
-        await Get.find<NotificationService>().cancelTransferNotification(id);
+        final fileName = _transfers[id]?.fileName ?? 'Transfer';
+        await Get.find<NotificationService>().cancelledTransferNotification(
+          transferId: id,
+          fileName: fileName,
+          isDownload: false,
+          status: 'Transfer cancelled',
+          detail: 'Cancelled by you.',
+        );
       }
       _update(id, status: 'Cancelled', detail: 'Cancelled by you');
       _scheduleCleanup(id);

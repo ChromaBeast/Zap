@@ -179,6 +179,7 @@ Future<void> _sendDirectFilesToTargetBatch(
               transferId: entry.transferId,
               fileName: entry.file.name,
               isDownload: false,
+              detail: 'Recipient confirmed the file was saved.',
             );
           }
           controller._clearRemoteRecovery([entry.transferId]);
@@ -204,8 +205,22 @@ Future<void> _sendDirectFilesToTargetBatch(
             },
           );
           if (Get.isRegistered<NotificationService>()) {
-            await Get.find<NotificationService>()
-                .cancelTransferNotification(entry.transferId);
+            if (finalization.isSkipped) {
+              await Get.find<NotificationService>().skipTransferNotification(
+                transferId: entry.transferId,
+                fileName: entry.file.name,
+                isDownload: false,
+                detail: finalization.detail,
+              );
+            } else {
+              await Get.find<NotificationService>().failTransferNotification(
+                transferId: entry.transferId,
+                fileName: entry.file.name,
+                isDownload: false,
+                status: 'Recipient could not save the file',
+                detail: finalization.detail,
+              );
+            }
           }
           controller._scheduleTransferCleanup(entry.transferId);
         }

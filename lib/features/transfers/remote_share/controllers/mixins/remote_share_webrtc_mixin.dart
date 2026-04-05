@@ -60,8 +60,10 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
           fileName: transfer.fileName,
           isDownload: transfer.isDownload,
           progress: displayProgress,
-          status:
-              transfer.isDownload ? 'Receiving transfer' : 'Sending transfer',
+          status: status,
+          stage: isTerminalProgress
+              ? TransferNotificationStage.finalizing
+              : TransferNotificationStage.transferring,
         );
       }
     };
@@ -154,6 +156,9 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
           transferId: id,
           fileName: transfer.fileName,
           isDownload: isDownload,
+          detail: isDownload && finalization.path != null
+              ? TransferStringUtils.friendlyPath(finalization.path!)
+              : null,
         );
       }
       if (!isDownload) {
@@ -181,7 +186,27 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
           : TransferUiPhase.failed,
     );
     if (Get.isRegistered<NotificationService>()) {
-      Get.find<NotificationService>().cancelTransferNotification(id);
+      if (finalization.isSkipped) {
+        Get.find<NotificationService>().skipTransferNotification(
+          transferId: id,
+          fileName: transfer?.fileName ?? 'Transfer',
+          isDownload: isDownload,
+          detail: finalization.detail ??
+              (finalization.path == null
+                  ? null
+                  : TransferStringUtils.friendlyPath(finalization.path!)),
+        );
+      } else {
+        Get.find<NotificationService>().failTransferNotification(
+          transferId: id,
+          fileName: transfer?.fileName ?? 'Transfer',
+          isDownload: isDownload,
+          status: isDownload
+              ? 'Could not save on this device'
+              : 'Recipient could not save the file',
+          detail: finalization.detail,
+        );
+      }
     }
     _scheduleTransferCleanup(id);
     _telemetry.end(

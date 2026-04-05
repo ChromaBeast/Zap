@@ -26,8 +26,13 @@ void _handleFriendShareProgressStatus(
       phase: TransferUiPhase.cancelled,
     );
     if (Get.isRegistered<NotificationService>()) {
-      Get.find<NotificationService>()
-          .cancelTransferNotification(remoteTransferId);
+      Get.find<NotificationService>().cancelledTransferNotification(
+        transferId: remoteTransferId,
+        fileName: fileName,
+        isDownload: true,
+        status: 'Transfer cancelled',
+        detail: 'The sender stopped the transfer.',
+      );
     }
     controller._progressService.cancelWatch(remoteTransferId);
     controller._scheduleCleanup(localTransferId);
@@ -50,8 +55,18 @@ void _handleFriendShareProgressWatchError(
   required Object error,
 }) {
   if (Get.isRegistered<NotificationService>()) {
-    Get.find<NotificationService>().cancelTransferNotification(
-      remoteTransferId,
+    final fileName =
+        controller._transfers[localTransferId]?.fileName ?? 'Transfer';
+    Get.find<NotificationService>().failTransferNotification(
+      transferId: remoteTransferId,
+      fileName: fileName,
+      isDownload: true,
+      status: 'Transfer unavailable',
+      detail: error is TimeoutException
+          ? 'Progress updates timed out while waiting for the sender.'
+          : controller._progressService.isPermissionDeniedReadError(error)
+              ? 'Permission denied while reading sender progress.'
+              : 'Could not read sender progress.',
     );
   }
   final detail = error is TimeoutException
