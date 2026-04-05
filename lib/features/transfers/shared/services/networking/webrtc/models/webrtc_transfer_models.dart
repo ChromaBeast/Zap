@@ -59,6 +59,64 @@ class IncomingTransferMetadata {
   }
 }
 
+class WebRTCTransferFinalization {
+  const WebRTCTransferFinalization({
+    required this.transferId,
+    required this.status,
+    this.path,
+    this.detail,
+  });
+
+  final String transferId;
+  final String status;
+  final String? path;
+  final String? detail;
+
+  bool get isCompleted => status == 'completed';
+  bool get isSkipped => status == 'skipped';
+  bool get isFailed => status == 'failed';
+
+  factory WebRTCTransferFinalization.fromMap(Map<String, dynamic> data) {
+    final rawTransferId = data['id'];
+    final rawStatus = data['status'];
+    final rawPath = data['path'];
+    final rawDetail = data['detail'];
+
+    if (rawTransferId is! String || rawTransferId.trim().isEmpty) {
+      throw FormatException('Incoming transfer finalization has an invalid id');
+    }
+    if (rawStatus is! String || rawStatus.trim().isEmpty) {
+      throw FormatException(
+          'Incoming transfer finalization has an invalid status');
+    }
+    if (rawPath != null && (rawPath is! String || rawPath.trim().isEmpty)) {
+      throw FormatException(
+          'Incoming transfer finalization has an invalid path');
+    }
+    if (rawDetail != null &&
+        (rawDetail is! String || rawDetail.trim().isEmpty)) {
+      throw FormatException(
+          'Incoming transfer finalization has an invalid detail');
+    }
+
+    return WebRTCTransferFinalization(
+      transferId: rawTransferId.trim(),
+      status: rawStatus.trim(),
+      path: rawPath as String?,
+      detail: rawDetail as String?,
+    );
+  }
+
+  Map<String, dynamic> toMessage() {
+    return {
+      'type': 'receive_finalized',
+      'id': transferId,
+      'status': status,
+      if (detail != null) 'detail': detail,
+    };
+  }
+}
+
 enum WebRTCConnectionRoute {
   unknown,
   localNetwork,

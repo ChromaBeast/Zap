@@ -18,26 +18,27 @@ mixin _RemoteSharePreflightMixin on _RemoteShareStateMixin {
           detail: 'This device cannot establish peer connections.');
       return false;
     }
-    await _friendsService.loadCachedFriends();
-    _friendsService.ensureListening();
-    try {
-      final friend = _friendsService.friends
-          .firstWhereOrNull((f) => f.friendUserId == targetUid);
-      if (friend == null) {
-        AppToast.error('Friend required',
-            detail: 'You can only send files to friends.');
-        return false;
-      }
-      if (!friend.isOnline.value) {
-        final label = friend.friendDisplayName.isNotEmpty
-            ? friend.friendDisplayName
-            : friend.friendEmail;
-        return _confirmOfflineSend(label);
-      }
-      return true;
-    } finally {
-      _friendsService.stopListening();
+    if (_friendsService.friends.isEmpty) {
+      await _friendsService.loadCachedFriends();
     }
+    _friendsService.ensureListening();
+    final friend = _friendsService.friends
+        .firstWhereOrNull((f) => f.friendUserId == targetUid);
+    if (friend == null) {
+      AppToast.error('Friend required',
+          detail: 'You can only send files to friends.');
+      return false;
+    }
+    unawaited(_webRTCManager.prewarmConnectionResources().catchError((error) {
+      Get.log('RemoteShare: prewarmConnectionResources failed: $error');
+    }));
+    if (!friend.isOnline.value) {
+      final label = friend.friendDisplayName.isNotEmpty
+          ? friend.friendDisplayName
+          : friend.friendEmail;
+      return _confirmOfflineSend(label);
+    }
+    return true;
   }
 
   Future<bool> _confirmOfflineSend(String friendLabel) async {

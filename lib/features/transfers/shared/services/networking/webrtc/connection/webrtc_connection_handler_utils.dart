@@ -1,6 +1,10 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCConnectionHandlerUtils on WebRTCManager {
+  Future<void> prewarmConnectionResources({bool force = false}) {
+    return _refreshTurnConfiguration(force: force);
+  }
+
   /// Verifies if PeerConnection is supported on this platform by attempting
   /// to create and close a test connection.
   Future<bool> verifyPeerConnectionSupport() async {

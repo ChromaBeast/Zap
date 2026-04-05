@@ -10,6 +10,7 @@ import 'package:unishare_app/shared/models/transfer_ui_phase.dart';
 import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_admission.dart';
+import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:unishare_app/shared/utils/transfer_string_utils.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';

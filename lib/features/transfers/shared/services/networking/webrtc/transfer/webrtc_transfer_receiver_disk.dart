@@ -21,6 +21,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
     final receivePrefs = Get.find<ReceivePreferencesService>();
     String? savedPath;
     var status = 'completed';
+    String? detail;
     var checksumState = TransferVerificationState.none;
     _logTransferState('receive_finalize_started',
         transferId: _incomingTransferId,
@@ -62,6 +63,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
           }
           savedPath = decision.finalPath;
           status = 'skipped';
+          detail = 'Skipped because the file already exists.';
           _logTransferState('receive_finalize_skipped',
               transferId: _incomingTransferId,
               data: {
@@ -92,6 +94,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
           );
           if (!verified) {
             status = 'failed';
+            detail = 'Checksum verification failed after saving.';
             checksumState = TransferVerificationState.failed;
             if (await finalFile.exists()) {
               await finalFile.delete();
@@ -124,6 +127,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
         Get.log('Error moving file to destination: $e');
         savedPath = tempFile.path;
         status = 'failed';
+        detail = 'Recipient could not save the file.';
         _logTransferState('receive_finalize_failed',
             transferId: _incomingTransferId,
             data: {
@@ -141,6 +145,23 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
       status: status,
       checksumState: checksumState,
     );
+    final transferId = _incomingTransferId;
+    if (transferId != null && transferId.isNotEmpty) {
+      final finalization = WebRTCTransferFinalization(
+        transferId: transferId,
+        status: status,
+        path: savedPath,
+        detail: detail,
+      );
+      for (final listener in List.of(_transferFinalizedListeners)) {
+        listener(finalization);
+      }
+      if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
+        _dataChannel!.send(
+          RTCDataChannelMessage(jsonEncode(finalization.toMessage())),
+        );
+      }
+    }
     _isCompressed = false;
     _bufferedIncomingChunks.clear();
   }

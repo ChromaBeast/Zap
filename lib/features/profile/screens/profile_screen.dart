@@ -9,16 +9,13 @@ import 'package:unishare_app/features/profile/widgets/dialogs/edit_name_dialog.d
 import 'package:unishare_app/features/profile/widgets/display/profile_header.dart';
 import 'package:unishare_app/features/profile/widgets/display/profile_stats_row.dart';
 import 'package:unishare_app/features/profile/widgets/display/storage_card.dart';
-import 'package:unishare_app/features/profile/widgets/settings/app_color_tile.dart';
 import 'package:unishare_app/features/profile/widgets/settings/settings_tile.dart';
-import 'package:unishare_app/features/profile/widgets/settings/theme_toggle_tile.dart';
 import 'package:unishare_app/features/profile/widgets/sheets/data_storage_sheet.dart';
 import 'package:unishare_app/features/profile/widgets/sheets/help_support_sheet.dart';
 import 'package:unishare_app/features/profile/widgets/sheets/my_devices_sheet.dart';
 import 'package:unishare_app/features/profile/widgets/sheets/notification_settings_sheet.dart';
 import 'package:unishare_app/features/profile/widgets/sheets/personal_automation_sheet.dart';
 import 'package:unishare_app/features/profile/widgets/sheets/privacy_discovery_sheet.dart';
-import 'package:unishare_app/features/profile/widgets/sheets/receive_defaults_sheet.dart';
 import 'package:unishare_app/shared/services/system/shorebird/shorebird_service.dart';
 import 'package:unishare_app/shared/utils/asset_directory.dart';
 import 'package:unishare_app/shared/widgets/surfaces/app_screen_background.dart';
@@ -55,7 +52,8 @@ class ProfileScreen extends StatelessWidget {
                     child: SingleChildScrollView(
                       child: ResponsiveContent(
                         child: Padding(
-                          padding: EdgeInsets.fromLTRB(0, 8, 0, 120 + bottomInset),
+                          padding:
+                              EdgeInsets.fromLTRB(0, 8, 0, 120 + bottomInset),
                           child: Column(
                             children: [
                               ProfileHeader(
@@ -105,10 +103,11 @@ class ProfileScreen extends StatelessWidget {
                                 onTap: DataStorageSheet.show,
                               ),
                               SettingsTile(
-                                icon: Icons.download_done_rounded,
-                                title: 'Receive Defaults',
-                                subtitle: 'Save folder, duplicates, and auto-open',
-                                onTap: ReceiveDefaultsSheet.show,
+                                icon: Icons.settings_outlined,
+                                title: 'Settings',
+                                subtitle:
+                                    'Theme, primary color, connection mode, and file-handling defaults',
+                                onTap: () => Get.toNamed(AppRoutes.settings),
                               ),
                               SettingsTile(
                                 icon: Icons.privacy_tip_outlined,
@@ -124,12 +123,11 @@ class ProfileScreen extends StatelessWidget {
                                     'Trusted devices, rules, and watch folders',
                                 onTap: PersonalAutomationSheet.show,
                               ),
-                              const AppColorTile(),
-                              const ThemeModeTile(),
                               Obx(() {
-                                final shorebird = Get.isRegistered<ShorebirdService>()
-                                    ? ShorebirdService.to
-                                    : null;
+                                final shorebird =
+                                    Get.isRegistered<ShorebirdService>()
+                                        ? ShorebirdService.to
+                                        : null;
                                 if (shorebird == null) {
                                   return const SizedBox.shrink();
                                 }

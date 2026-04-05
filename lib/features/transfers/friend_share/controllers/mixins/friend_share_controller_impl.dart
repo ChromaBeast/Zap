@@ -53,6 +53,8 @@ class FriendShareController extends GetxController {
   void Function(String transferId, int offset, int totalBytes)?
       _senderResumeListener;
   void Function(String transferId, String path)? _fileReceivedListener;
+  void Function(WebRTCTransferFinalization finalization)?
+      _transferFinalizedListener;
 
   static const int _maxFileSizeBytes = 2 * 1024 * 1024 * 1024;
 
@@ -90,6 +92,10 @@ class FriendShareController extends GetxController {
     }
     if (_fileReceivedListener != null) {
       _webRTCManager.removeFileReceivedListener(_fileReceivedListener!);
+    }
+    if (_transferFinalizedListener != null) {
+      _webRTCManager
+          .removeTransferFinalizedListener(_transferFinalizedListener!);
     }
     _progressService.onClose();
     super.onClose();

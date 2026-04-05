@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import 'package:unishare_app/features/friends/services/friends/friends_service.dart';
 import 'package:unishare_app/features/transfers/friend_share/controllers/friend_share_controller.dart';
 import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:unishare_app/shared/services/device/device_service.dart';
 
 class TransferControllerWarmupService {
   Future<void>? _warmupFuture;
@@ -30,5 +32,22 @@ class TransferControllerWarmupService {
 
     Get.find<FriendShareController>();
     Get.find<RemoteShareController>();
+
+    unawaited(Get.find<DeviceService>()
+        .refreshNetworkContext(
+      syncToDatabase: false,
+    )
+        .catchError((e) {
+      Get.log(
+        'TransferControllerWarmupService: refreshNetworkContext failed: $e',
+      );
+    }));
+    unawaited(Get.find<WebRTCManager>().prewarmConnectionResources().catchError(
+      (e) {
+        Get.log(
+          'TransferControllerWarmupService: prewarmConnectionResources failed: $e',
+        );
+      },
+    ));
   }
 }

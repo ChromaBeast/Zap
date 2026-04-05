@@ -30,6 +30,7 @@ class DeviceService extends GetxService
   String? _currentDeviceId;
   String? _lastRegisteredUid;
   String? _pendingRegistrationUid;
+  String? _currentIpAddress;
   String? _currentLocalNetworkPrefix;
 
   DeviceService({FirebaseDatabase? db, FirebaseAuth? auth})
@@ -90,6 +91,8 @@ class DeviceService extends GetxService
       } else {
         _lastRegisteredUid = null;
         _pendingRegistrationUid = null;
+        _currentIpAddress = null;
+        _currentLocalNetworkPrefix = null;
         _devicesSub?.cancel();
         _myDevices.clear();
       }

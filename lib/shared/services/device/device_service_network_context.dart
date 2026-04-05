@@ -13,9 +13,12 @@ class _DeviceNetworkContext {
 extension DeviceServiceNetworkContext on DeviceService {
   Future<void> refreshNetworkContext({bool syncToDatabase = true}) async {
     final context = await _captureNetworkContext();
+    final previousIpAddress = _currentIpAddress;
+    final previousPrefix = _currentLocalNetworkPrefix;
+    _currentIpAddress = context.ipAddress;
     final nextPrefix = context.localNetworkPrefix;
     final hasChanged =
-        context.ipAddress != null || nextPrefix != _currentLocalNetworkPrefix;
+        context.ipAddress != previousIpAddress || nextPrefix != previousPrefix;
     _currentLocalNetworkPrefix = nextPrefix;
     if (!syncToDatabase || !hasChanged) {
       return;

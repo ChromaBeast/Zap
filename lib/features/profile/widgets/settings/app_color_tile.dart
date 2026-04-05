@@ -64,7 +64,7 @@ class AppColorTile extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'AppColor',
+                            'Primary Color',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: textColor,
@@ -72,7 +72,7 @@ class AppColorTile extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Choose Blue, Indigo, or Violet for the app accent.',
+                            'Choose the accent color used across buttons, highlights, and links.',
                             style: TextStyle(
                               color: subtitleColor,
                               fontSize: 12,

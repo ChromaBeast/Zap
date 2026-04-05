@@ -1,23 +1,60 @@
 part of '../friend_share_controller.dart';
 
+Future<void> _showFriendShareSavedDialog(String path) async {
+  final friendlyPath = TransferStringUtils.friendlyPath(path);
+  for (var attempt = 0; attempt < 12; attempt += 1) {
+    if (!(Get.isDialogOpen ?? false)) {
+      Get.dialog(AppConfirmDialog(
+        titleText: 'File Received',
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('File saved to:'),
+            const SizedBox(height: 8),
+            SelectableText(
+              friendlyPath,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+        primaryLabel: 'OK',
+        primaryFilled: false,
+        onPrimary: Get.back,
+      ));
+      return;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+  }
+  AppToast.success('File received', detail: friendlyPath);
+}
+
 extension FriendShareWebRtc on FriendShareController {
   void _bindWebRTCCallbacks() {
     _progressListener = (transferId, progress) {
       final t = _transfers[transferId];
       if (t == null) return;
+      final isTerminalProgress = progress >= 1.0;
+      final displayProgress = isTerminalProgress ? 0.99 : progress;
       _update(
         transferId,
-        progress: progress,
-        etaRemaining: _etaRemainingForProgress(transferId, progress),
-        phase:
-            progress >= 1.0 ? TransferUiPhase.completed : TransferUiPhase.transferring,
+        progress: displayProgress,
+        etaRemaining: isTerminalProgress
+            ? null
+            : _etaRemainingForProgress(transferId, displayProgress),
+        status: isTerminalProgress
+            ? (t.isDownload ? 'Finalizing...' : 'Waiting for receiver...')
+            : null,
+        phase: isTerminalProgress
+            ? TransferUiPhase.verifying
+            : TransferUiPhase.transferring,
       );
       if (Get.isRegistered<NotificationService>()) {
         Get.find<NotificationService>().updateTransferProgressNotification(
           transferId: transferId,
           fileName: t.fileName,
           isDownload: t.isDownload,
-          progress: progress,
+          progress: displayProgress,
           status: t.isDownload ? 'Receiving transfer' : 'Sending transfer',
         );
       }
@@ -58,58 +95,46 @@ extension FriendShareWebRtc on FriendShareController {
     };
     _webRTCManager.addSenderResumeListener(_senderResumeListener!);
 
-    _fileReceivedListener = (transferId, path) {
-      final activeId = _transfers.containsKey(transferId)
-          ? transferId
-          : _firstDownloadInProgress();
-      if (activeId != null) {
-        final transfer = _transfers[activeId];
-        _update(
-          activeId,
-          status: 'Completed',
-          progress: 1.0,
-          etaRemaining: Duration.zero,
-          phase: TransferUiPhase.completed,
-        );
-        if (transfer != null && Get.isRegistered<NotificationService>()) {
-          Get.find<NotificationService>().completeTransferNotification(
-            transferId: activeId,
-            fileName: transfer.fileName,
-            isDownload: true,
-          );
-        }
-        _scheduleCleanup(activeId);
-      }
-      _releaseTransferSlotIfIdle(reason: 'friend_receive_file_saved');
-      if (!(Get.isDialogOpen ?? false)) {
-        Get.dialog(AppConfirmDialog(
-          titleText: 'File Received',
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('File saved to:'),
-              const SizedBox(height: 8),
-              SelectableText(TransferStringUtils.friendlyPath(path),
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
-            ],
-          ),
-          primaryLabel: 'OK',
-          primaryFilled: false,
-          onPrimary: Get.back,
-        ));
-      }
+    _transferFinalizedListener = (finalization) {
+      _handleTransferFinalized(finalization);
     };
-    _webRTCManager.addFileReceivedListener(_fileReceivedListener!);
+    _webRTCManager.addTransferFinalizedListener(_transferFinalizedListener!);
   }
 
   @visibleForTesting
   void debugTriggerFileReceived(String transferId, String path) {
-    final activeId = _transfers.containsKey(transferId)
-        ? transferId
+    _handleTransferFinalized(WebRTCTransferFinalization(
+      transferId: transferId,
+      status: 'completed',
+      path: path,
+    ));
+  }
+
+  String? _firstDownloadInProgress() {
+    for (final entry in _transfers.entries) {
+      final t = entry.value;
+      if (t.isDownload &&
+          !t.phase.isTerminal &&
+          !TransferStringUtils.isTerminalStatus(t.status)) {
+        return entry.key;
+      }
+    }
+    return null;
+  }
+
+  void _handleTransferFinalized(WebRTCTransferFinalization finalization) {
+    _progressService.cancelWatch(finalization.transferId);
+    final activeId = _transfers.containsKey(finalization.transferId)
+        ? finalization.transferId
         : _firstDownloadInProgress();
-    if (activeId != null) {
-      final transfer = _transfers[activeId];
+    if (activeId == null) {
+      if (finalization.isCompleted && finalization.path != null) {
+        unawaited(_showFriendShareSavedDialog(finalization.path!));
+      }
+      return;
+    }
+    final transfer = _transfers[activeId];
+    if (finalization.isCompleted) {
       _update(
         activeId,
         status: 'Completed',
@@ -125,37 +150,47 @@ extension FriendShareWebRtc on FriendShareController {
         );
       }
       _scheduleCleanup(activeId);
-    }
-    _releaseTransferSlotIfIdle(reason: 'friend_receive_file_saved');
-    if (!(Get.isDialogOpen ?? false)) {
-      Get.dialog(AppConfirmDialog(
-        titleText: 'File Received',
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('File saved to:'),
-            const SizedBox(height: 8),
-            SelectableText(TransferStringUtils.friendlyPath(path),
-                style: const TextStyle(fontWeight: FontWeight.bold)),
-          ],
-        ),
-        primaryLabel: 'OK',
-        primaryFilled: false,
-        onPrimary: Get.back,
-      ));
-    }
-  }
-
-  String? _firstDownloadInProgress() {
-    for (final entry in _transfers.entries) {
-      final t = entry.value;
-      if (t.isDownload &&
-          !t.phase.isTerminal &&
-          !TransferStringUtils.isTerminalStatus(t.status)) {
-        return entry.key;
+      _telemetry.end(activeId, 'completed');
+      _releaseTransferSlotIfIdle(reason: 'friend_receive_file_saved');
+      if (finalization.path != null) {
+        unawaited(_showFriendShareSavedDialog(finalization.path!));
       }
+      return;
     }
-    return null;
+
+    final status = finalization.isSkipped
+        ? 'Skipped existing file'
+        : 'Failed to save file';
+    _update(
+      activeId,
+      status: status,
+      progress: 1.0,
+      detail: finalization.detail,
+      etaRemaining: Duration.zero,
+      phase: finalization.isSkipped
+          ? TransferUiPhase.completed
+          : TransferUiPhase.failed,
+    );
+    if (Get.isRegistered<NotificationService>()) {
+      Get.find<NotificationService>().cancelTransferNotification(activeId);
+    }
+    _scheduleCleanup(activeId);
+    _telemetry.end(
+      activeId,
+      finalization.isSkipped ? 'skipped' : 'failed',
+      data: {
+        if (finalization.detail != null) 'detail': finalization.detail,
+      },
+    );
+    _releaseTransferSlotIfIdle(reason: 'friend_receive_file_terminal');
+    if (finalization.isSkipped) {
+      AppToast.info(status,
+          detail: finalization.detail ??
+              (finalization.path == null
+                  ? null
+                  : TransferStringUtils.friendlyPath(finalization.path!)));
+    } else {
+      AppToast.error(status, detail: finalization.detail);
+    }
   }
 }

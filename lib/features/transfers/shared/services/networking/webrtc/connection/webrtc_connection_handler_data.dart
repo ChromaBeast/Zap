@@ -133,6 +133,18 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
             await _finalizeIncomingTransferIfReady(
               transferSessionId: transferSessionId,
             );
+          } else if (data['type'] == 'receive_finalized') {
+            final finalization = WebRTCTransferFinalization.fromMap(data);
+            _pendingTransferFinalizationAcks
+                .remove(finalization.transferId)
+                ?.complete(finalization);
+            _logTransferState('receive_finalized_ack',
+                transferId: finalization.transferId,
+                data: {
+                  'status': finalization.status,
+                  if (finalization.detail != null)
+                    'detail': finalization.detail,
+                });
           } else if (data['type'] == 'accept') {
             _transferAcceptanceCompleter?.complete(
               (data['offset'] as num?)?.toInt() ?? 0,

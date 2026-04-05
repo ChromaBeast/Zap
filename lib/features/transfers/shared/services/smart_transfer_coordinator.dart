@@ -39,7 +39,7 @@ class SmartTransferCoordinator extends GetxService {
     DeviceModel device,
     List<ShareableFile> files,
   ) async {
-    await _deviceService.refreshNetworkContext();
+    unawaited(_deviceService.refreshNetworkContext(syncToDatabase: false));
     final myUid = _authService.currentUserId;
     if (myUid != null) {
       final localPeer = await _localNearbyService.waitForDevicePeer(
@@ -65,7 +65,7 @@ class SmartTransferCoordinator extends GetxService {
     Friend friend,
     List<ShareableFile> files,
   ) async {
-    await _deviceService.refreshNetworkContext();
+    unawaited(_deviceService.refreshNetworkContext(syncToDatabase: false));
     final localPeer =
         await _localNearbyService.waitForUserPeer(friend.friendUserId);
     if (localPeer != null) {

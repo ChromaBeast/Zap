@@ -22,6 +22,7 @@ mixin _RemoteShareStateMixin on GetxController {
   void Function(String, int, int)? _resumeListener;
   void Function(String, int, int)? _senderResumeListener;
   void Function(String, String)? _fileReceivedListener;
+  void Function(WebRTCTransferFinalization)? _transferFinalizedListener;
   bool Function(IncomingTransferRequest request)? _incomingRequestHandler;
 
   void _suppressRecentSendSuggestionsForSession() {
