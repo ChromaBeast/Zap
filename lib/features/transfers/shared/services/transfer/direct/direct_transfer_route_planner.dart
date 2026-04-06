@@ -1,5 +1,6 @@
 import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
 import 'package:unishare_app/shared/services/device/device_service.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_connection_support.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
@@ -92,4 +93,41 @@ DirectTransferRoutePlan resolveDirectTransferRoutePlanFor({
         ? WebRTCConnectionProfile.lanOptimized
         : WebRTCConnectionProfile.relayOptimized,
   );
+}
+
+List<DirectTransferAttemptPlan> buildDirectTransferAttemptsForPlan({
+  required DirectTransferRoutePlan routePlan,
+  required TransferTransportOverride overrideMode,
+  DirectTransferRouteCacheEntry? cachedEntry,
+}) {
+  final attempts = buildDirectTransferAttempts(
+    routePlan: routePlan,
+    overrideMode: overrideMode,
+  );
+  if (overrideMode != TransferTransportOverride.auto || cachedEntry == null) {
+    return attempts;
+  }
+
+  final cachedAttempt = DirectTransferAttemptPlan(
+    forceRelay: cachedEntry.forceRelay,
+    allowPrivateHostCandidates: cachedEntry.allowPrivateHostCandidates,
+    connectionProfile: cachedEntry.connectionProfile,
+    status: cachedEntry.forceRelay
+        ? 'Connecting (relay)...'
+        : (cachedEntry.sameLocalNetwork
+            ? 'Connecting on local network...'
+            : 'Connecting...'),
+  );
+
+  final reordered = <DirectTransferAttemptPlan>[cachedAttempt];
+  for (final attempt in attempts) {
+    final isDuplicate = attempt.forceRelay == cachedAttempt.forceRelay &&
+        attempt.allowPrivateHostCandidates ==
+            cachedAttempt.allowPrivateHostCandidates &&
+        attempt.connectionProfile == cachedAttempt.connectionProfile;
+    if (!isDuplicate) {
+      reordered.add(attempt);
+    }
+  }
+  return reordered;
 }

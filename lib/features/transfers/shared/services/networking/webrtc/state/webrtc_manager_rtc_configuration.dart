@@ -1,5 +1,52 @@
 part of '../webrtc_manager.dart';
 
+int webRtcIceCandidatePoolSizeForProfile(
+  WebRTCConnectionProfile connectionProfile,
+) {
+  switch (connectionProfile) {
+    case WebRTCConnectionProfile.lanOptimized:
+      return 16;
+    case WebRTCConnectionProfile.relayOptimized:
+      return 2;
+    case WebRTCConnectionProfile.balanced:
+      return 4;
+  }
+}
+
+List<String> prioritizeTurnUrlsForTransport(
+  List<String> urls, {
+  String? preferredTransport,
+}) {
+  final udp = <String>[];
+  final tcp = <String>[];
+  final tls = <String>[];
+  final other = <String>[];
+
+  for (final url in urls) {
+    final normalized = url.toLowerCase();
+    if (normalized.startsWith('turns:')) {
+      tls.add(url);
+    } else if (normalized.contains('transport=udp')) {
+      udp.add(url);
+    } else if (normalized.contains('transport=tcp')) {
+      tcp.add(url);
+    } else {
+      other.add(url);
+    }
+  }
+
+  switch (preferredTransport?.trim().toLowerCase()) {
+    case 'tcp':
+      return [...tcp, ...udp, ...tls, ...other];
+    case 'tls':
+    case 'turns':
+      return [...tls, ...tcp, ...udp, ...other];
+    case 'udp':
+    default:
+      return [...udp, ...tcp, ...tls, ...other];
+  }
+}
+
 mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
   static const List<String> _defaultStunUrls = [
     'stun:stun.l.google.com:19302',
@@ -31,37 +78,14 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
     if (connectionProfile == WebRTCConnectionProfile.lanOptimized) {
       return const [];
     }
-
-    final udp = <String>[];
-    final tcp = <String>[];
-    final tls = <String>[];
-    final other = <String>[];
-
-    for (final url in urls) {
-      final normalized = url.toLowerCase();
-      if (normalized.startsWith('turns:')) {
-        tls.add(url);
-      } else if (normalized.contains('transport=udp')) {
-        udp.add(url);
-      } else if (normalized.contains('transport=tcp')) {
-        tcp.add(url);
-      } else {
-        other.add(url);
-      }
-    }
-
-    return [...udp, ...tcp, ...tls, ...other];
+    return prioritizeTurnUrlsForTransport(
+      urls,
+      preferredTransport: _preferredTurnTransportForCurrentNetwork(),
+    );
   }
 
   int _iceCandidatePoolSizeFor(WebRTCConnectionProfile connectionProfile) {
-    switch (connectionProfile) {
-      case WebRTCConnectionProfile.lanOptimized:
-        return 8;
-      case WebRTCConnectionProfile.relayOptimized:
-        return 2;
-      case WebRTCConnectionProfile.balanced:
-        return 4;
-    }
+    return webRtcIceCandidatePoolSizeForProfile(connectionProfile);
   }
 
   Map<String, dynamic> _buildRtcConfiguration({

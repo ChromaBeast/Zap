@@ -4,6 +4,7 @@ mixin _WebRTCManagerTurnConfigurationRefresh {
   static const String _turnConfigCollection = 'app_config';
   static const String _turnConfigDocument = 'webrtc_turn';
   static const Duration _turnConfigCacheTtl = Duration(minutes: 5);
+  static const Duration _turnCredentialRefreshWindow = Duration(minutes: 2);
 
   TurnCredentialsService? get _turnCredentialsService;
   set _turnCredentialsService(TurnCredentialsService? value);
@@ -17,6 +18,7 @@ mixin _WebRTCManagerTurnConfigurationRefresh {
   String? _remoteTurnRegion;
   String? _callableTurnUsername;
   String? _callableTurnCredential;
+  final Map<String, String> _preferredTurnTransportByNetworkHint = {};
 
   List<String> _parseIceUrlList(String raw) => raw
       .split(RegExp(r'[\s,;]+'))
@@ -59,6 +61,11 @@ mixin _WebRTCManagerTurnConfigurationRefresh {
 
   Future<void> _refreshTurnConfiguration({bool force = false}) async {
     final now = DateTime.now();
+    _turnCredentialsService ??= TurnCredentialsService();
+    final shouldRefreshCredentials =
+        _turnCredentialsService!.cachedCredentialsExpireWithin(
+      _turnCredentialRefreshWindow,
+    );
     if (!force) {
       final existingRefresh = _turnConfigRefresh;
       if (existingRefresh != null) {
@@ -67,15 +74,23 @@ mixin _WebRTCManagerTurnConfigurationRefresh {
 
       final lastFetchAt = _lastTurnConfigFetchAt;
       if (lastFetchAt != null &&
-          now.difference(lastFetchAt) < _turnConfigCacheTtl) {
+          now.difference(lastFetchAt) < _turnConfigCacheTtl &&
+          !shouldRefreshCredentials) {
         return;
       }
     }
 
+    final refreshRemoteConfig = force ||
+        _lastTurnConfigFetchAt == null ||
+        now.difference(_lastTurnConfigFetchAt!) >= _turnConfigCacheTtl;
     final refresh = () async {
       try {
-        await _refreshRemoteTurnConfiguration();
-        await _refreshTurnCredentials(force: force);
+        if (refreshRemoteConfig) {
+          await _refreshRemoteTurnConfiguration();
+        }
+        await _refreshTurnCredentials(
+          force: force || shouldRefreshCredentials,
+        );
       } finally {
         _lastTurnConfigFetchAt = DateTime.now();
         _turnConfigRefresh = null;
@@ -115,9 +130,37 @@ mixin _WebRTCManagerTurnConfigurationRefresh {
     final credentials = await _turnCredentialsService!.getCredentials(
       force: force,
       ttl: _WebRTCManagerRtcConfiguration._turnCredentialsTtlRequest,
+      refreshWindow: _turnCredentialRefreshWindow,
     );
     _callableTurnUsername = credentials?.username;
     _callableTurnCredential = credentials?.credential;
+  }
+
+  String? _currentNetworkHintHash() {
+    if (!Get.isRegistered<DeviceService>()) return null;
+    final networkHintHash = Get.find<DeviceService>().currentNetworkHintHash;
+    if (networkHintHash == null || networkHintHash.isEmpty) {
+      return null;
+    }
+    return networkHintHash;
+  }
+
+  String? _preferredTurnTransportForCurrentNetwork() {
+    final networkHintHash = _currentNetworkHintHash();
+    if (networkHintHash == null) return null;
+    return _preferredTurnTransportByNetworkHint[networkHintHash];
+  }
+
+  void _rememberPreferredTurnTransport(String? protocol) {
+    final normalized = protocol?.trim().toLowerCase();
+    final networkHintHash = _currentNetworkHintHash();
+    if (normalized == null ||
+        normalized.isEmpty ||
+        networkHintHash == null ||
+        normalized == 'unknown') {
+      return;
+    }
+    _preferredTurnTransportByNetworkHint[networkHintHash] = normalized;
   }
 
   String _resolveTurnRegion() {

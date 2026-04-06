@@ -1,16 +1,23 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCTransferSenderHistory on WebRTCManager {
+  String _historyStatusForFinalization(
+      WebRTCTransferFinalization finalization) {
+    return finalization.isFailed ? 'failed' : 'completed';
+  }
+
   Future<void> _writeOutgoingTransferHistory({
     required String? transferId,
     required String name,
     required int size,
     required String? sourcePath,
     required String? sha256,
+    required WebRTCTransferFinalization finalization,
   }) async {
     try {
       final historyService = Get.find<HistoryService>();
       final historyId = transferId ?? const Uuid().v4();
+      final historyStatus = _historyStatusForFinalization(finalization);
       await historyService.addEntry(TransferHistoryTableCompanion.insert(
         id: historyId,
         fileName: name,
@@ -18,7 +25,7 @@ extension WebRTCTransferSenderHistory on WebRTCManager {
         userOrDeviceName: _remoteDisplayName ?? _remoteDeviceId ?? 'Unknown',
         isSender: true,
         timestamp: DateTime.now(),
-        status: 'completed',
+        status: historyStatus,
         filePath: d.Value<String?>(sourcePath),
       ));
       if (Get.isRegistered<TransferHistoryMetadataService>()) {
@@ -28,7 +35,7 @@ extension WebRTCTransferSenderHistory on WebRTCManager {
           transferId: transferId,
           sourcePath: sourcePath,
           completedAt: DateTime.now(),
-          status: 'completed',
+          status: finalization.status,
           fallback: TransferHistoryMetadata(
             historyId: historyId,
             transferId: transferId,
@@ -40,11 +47,14 @@ extension WebRTCTransferSenderHistory on WebRTCManager {
             receiverLabel: _remoteDisplayName ?? _remoteDeviceId ?? 'Unknown',
             sourcePath: sourcePath,
             completedAt: DateTime.now(),
-            status: 'completed',
+            status: finalization.status,
           ),
         );
       }
-      _logTransferState('send_history_written', transferId: transferId);
+      _logTransferState('send_history_written', transferId: transferId, data: {
+        'status': historyStatus,
+        'finalizationStatus': finalization.status,
+      });
     } catch (e) {
       Get.log('Error logging history: $e');
       _logTransferState('send_history_failed', transferId: transferId, data: {

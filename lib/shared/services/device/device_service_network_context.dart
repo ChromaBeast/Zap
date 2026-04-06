@@ -10,8 +10,36 @@ class _DeviceNetworkContext {
   });
 }
 
+class _NetworkContextRefreshState {
+  Future<void>? inFlight;
+  bool syncToDatabaseRequested = false;
+}
+
+final Expando<_NetworkContextRefreshState> _networkContextRefreshState =
+    Expando<_NetworkContextRefreshState>();
+
 extension DeviceServiceNetworkContext on DeviceService {
   Future<void> refreshNetworkContext({bool syncToDatabase = true}) async {
+    final state =
+        _networkContextRefreshState[this] ??= _NetworkContextRefreshState();
+    final inFlight = state.inFlight;
+    if (inFlight != null) {
+      if (syncToDatabase) {
+        state.syncToDatabaseRequested = true;
+      }
+      return inFlight;
+    }
+
+    state.syncToDatabaseRequested = syncToDatabase;
+    final future = _refreshNetworkContext(state);
+    state.inFlight = future.whenComplete(() {
+      state.inFlight = null;
+      state.syncToDatabaseRequested = false;
+    });
+    return state.inFlight!;
+  }
+
+  Future<void> _refreshNetworkContext(_NetworkContextRefreshState state) async {
     final context = await _captureNetworkContext();
     final previousIpAddress = _currentIpAddress;
     final previousPrefix = _currentLocalNetworkPrefix;
@@ -20,7 +48,7 @@ extension DeviceServiceNetworkContext on DeviceService {
     final hasChanged =
         context.ipAddress != previousIpAddress || nextPrefix != previousPrefix;
     _currentLocalNetworkPrefix = nextPrefix;
-    if (!syncToDatabase || !hasChanged) {
+    if (!state.syncToDatabaseRequested || !hasChanged) {
       return;
     }
 

@@ -22,6 +22,10 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
     }
     try {
       isDiscoverable.value = true;
+      if (Get.isRegistered<TransferControllerWarmupService>()) {
+        unawaited(
+            Get.find<TransferControllerWarmupService>().warmConnectivity());
+      }
       final ready = await ensureLocalNetworkReady(requestPermission: true);
       if (!ready) {
         isDiscoverable.value = false;
@@ -50,11 +54,11 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
       _expiryTimer = Timer(OfflineNearbyService._windowDuration, disable);
       _restartPresenceBroadcasting();
       _startPeerPruneTimer();
-        _setAvailability(
-          LocalNearbyAvailability.ready(
-            message: 'Visible nearby for $formattedCountdown',
-          ),
-        );
+      _setAvailability(
+        LocalNearbyAvailability.ready(
+          message: 'Visible nearby for $formattedCountdown',
+        ),
+      );
       return true;
     } catch (error) {
       isDiscoverable.value = false;

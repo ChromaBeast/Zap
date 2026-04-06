@@ -139,27 +139,45 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
       }
     }
 
+    final transferId = _incomingTransferId;
+    final finalization = transferId == null || transferId.isEmpty
+        ? null
+        : WebRTCTransferFinalization(
+            transferId: transferId,
+            status: status,
+            path: savedPath,
+            detail: detail,
+          );
+    if (finalization != null) {
+      if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
+        _dataChannel!.send(
+          RTCDataChannelMessage(jsonEncode(finalization.toMessage())),
+        );
+        _logTransferState('receive_finalized_sent',
+            transferId: finalization.transferId,
+            data: {
+              'status': finalization.status,
+              if (finalization.detail != null) 'detail': finalization.detail,
+            });
+      } else {
+        _logTransferState('receive_finalized_send_skipped',
+            transferId: finalization.transferId,
+            data: {
+              'status': finalization.status,
+              'channelState': _dataChannel?.state.toString(),
+            });
+      }
+    }
+
     await _recordIncomingTransferHistory(
       receivePrefs: receivePrefs,
       savedPath: savedPath,
       status: status,
       checksumState: checksumState,
     );
-    final transferId = _incomingTransferId;
-    if (transferId != null && transferId.isNotEmpty) {
-      final finalization = WebRTCTransferFinalization(
-        transferId: transferId,
-        status: status,
-        path: savedPath,
-        detail: detail,
-      );
+    if (finalization != null) {
       for (final listener in List.of(_transferFinalizedListeners)) {
         listener(finalization);
-      }
-      if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
-        _dataChannel!.send(
-          RTCDataChannelMessage(jsonEncode(finalization.toMessage())),
-        );
       }
     }
     _isCompressed = false;

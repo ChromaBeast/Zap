@@ -4,6 +4,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:unishare_app/shared/models/realtime_presence_models.dart';
 import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
 import 'package:unishare_app/shared/services/device/device_service.dart';
@@ -17,6 +18,9 @@ class DiscoveryPeer {
   final String deviceId;
   final DateTime expiresAt;
   final String networkHintHash;
+  final DateTime? webrtcReadyAt;
+  final int? webrtcProtocolVersion;
+  final bool supportsCandidateBatching;
 
   const DiscoveryPeer({
     required this.uid,
@@ -24,9 +28,13 @@ class DiscoveryPeer {
     required this.deviceId,
     required this.expiresAt,
     required this.networkHintHash,
+    required this.webrtcReadyAt,
+    required this.webrtcProtocolVersion,
+    required this.supportsCandidateBatching,
   });
 
   bool get isExpired => DateTime.now().isAfter(expiresAt);
+  bool get isWebRtcReady => webrtcReadyAt != null;
 
   factory DiscoveryPeer.fromPayload(DiscoveryWindowPayload payload) {
     return DiscoveryPeer(
@@ -35,6 +43,11 @@ class DiscoveryPeer {
       deviceId: payload.deviceId,
       expiresAt: DateTime.fromMillisecondsSinceEpoch(payload.expiresAtMs),
       networkHintHash: payload.networkHintHash,
+      webrtcReadyAt: payload.webrtcReadyAtMs == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(payload.webrtcReadyAtMs!),
+      webrtcProtocolVersion: payload.webrtcProtocolVersion,
+      supportsCandidateBatching: payload.supportsCandidateBatching,
     );
   }
 }
@@ -96,6 +109,14 @@ class DiscoveryService extends GetxService {
     final name = user.displayName ?? user.email?.split('@').first ?? 'Someone';
     final expiresAt =
         DateTime.now().add(_windowDuration).millisecondsSinceEpoch;
+    int? webrtcReadyAtMs;
+    if (Get.isRegistered<WebRTCManager>()) {
+      final manager = Get.find<WebRTCManager>();
+      final supported = await manager.verifyPeerConnectionSupport();
+      if (supported) {
+        webrtcReadyAtMs = DateTime.now().millisecondsSinceEpoch;
+      }
+    }
 
     _myRef = _db.ref('discovery/$networkHintHash/${user.uid}/$deviceId');
     final payload = DiscoveryWindowPayload(
@@ -104,6 +125,9 @@ class DiscoveryService extends GetxService {
       deviceId: deviceId,
       expiresAtMs: expiresAt,
       networkHintHash: networkHintHash,
+      webrtcReadyAtMs: webrtcReadyAtMs,
+      webrtcProtocolVersion: 1,
+      supportsCandidateBatching: true,
     );
 
     await _myRef!.set({

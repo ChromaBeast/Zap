@@ -2,51 +2,67 @@ part of '../webrtc_manager.dart';
 
 extension WebRTCConnectionLifecycle on WebRTCManager {
   String? _sessionIdForPeerConnection(RTCPeerConnection peerConnection) {
-    for (final sessionKey in _sessionStore.sessionKeys) {
-      final session = _sessionStore.sessionFor(sessionKey);
-      if (session != null &&
-          identical(session.peerConnection, peerConnection)) {
-        return sessionKey;
-      }
-    }
-
-    if (identical(_session.peerConnection, peerConnection)) {
-      return _session.activeTransferSessionId;
-    }
-    return null;
+    return _sessionStore.findSessionKey(
+      (session) => identical(session.peerConnection, peerConnection),
+    );
   }
 
-  void _bindPeerConnectionHandlers() {
+  void _bindPeerConnectionHandlers({String? transferSessionId}) {
     final peerConnection = _peerConnection;
     if (peerConnection == null) return;
+    final sessionId =
+        transferSessionId ?? _sessionIdForPeerConnection(peerConnection);
+    if (sessionId == null) return;
 
-    peerConnection.onConnectionState =
-        (state) => _handlePeerConnectionStateChanged(peerConnection, state);
-    peerConnection.onIceConnectionState =
-        (state) => _handleIceConnectionStateChanged(peerConnection, state);
-    peerConnection.onIceGatheringState =
-        (state) => _handleIceGatheringStateChanged(peerConnection, state);
+    peerConnection.onConnectionState = (state) =>
+        _handlePeerConnectionStateChanged(peerConnection, state,
+            transferSessionId: sessionId);
+    peerConnection.onIceConnectionState = (state) =>
+        _handleIceConnectionStateChanged(peerConnection, state,
+            transferSessionId: sessionId);
+    peerConnection.onIceGatheringState = (state) =>
+        _handleIceGatheringStateChanged(peerConnection, state,
+            transferSessionId: sessionId);
     peerConnection.onDataChannel =
         (channel) => _handleIncomingDataChannel(peerConnection, channel);
     peerConnection.onIceCandidate =
         (candidate) => _handleLocalIceCandidate(peerConnection, candidate);
   }
 
-  bool _isStalePeerConnection(RTCPeerConnection peerConnection) =>
-      !identical(_peerConnection, peerConnection);
+  bool _isTrackedPeerConnection(
+    RTCPeerConnection peerConnection, {
+    String? transferSessionId,
+  }) {
+    final sessionId =
+        transferSessionId ?? _sessionIdForPeerConnection(peerConnection);
+    if (sessionId == null) return false;
+    final session = _sessionStore.sessionFor(sessionId);
+    return session != null && identical(session.peerConnection, peerConnection);
+  }
 
   void _handlePeerConnectionStateChanged(
     RTCPeerConnection peerConnection,
-    RTCPeerConnectionState state,
-  ) {
-    if (_isStalePeerConnection(peerConnection)) {
+    RTCPeerConnectionState state, {
+    String? transferSessionId,
+  }) {
+    final sessionId =
+        transferSessionId ?? _sessionIdForPeerConnection(peerConnection);
+    if (!_isTrackedPeerConnection(
+      peerConnection,
+      transferSessionId: sessionId,
+    )) {
       Get.log('WebRTC: Ignoring stale peer connection state change: $state');
       return;
     }
 
     Get.log('WebRTC: Connection state changed: $state');
-    connectionState.value = state.toString();
-    _logTransferState('connection_state_changed', data: {
+    if (sessionId != null) {
+      _updateSessionConnectionSnapshot(
+        sessionId,
+        connectionStateValue: state.toString(),
+      );
+    }
+    _logTransferState('connection_state_changed', transferId: sessionId, data: {
       'state': state.toString(),
     });
 
@@ -55,12 +71,13 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
         state == RTCPeerConnectionState.RTCPeerConnectionStateFailed ||
         state == RTCPeerConnectionState.RTCPeerConnectionStateClosed) {
       unawaited(_logSelectedCandidatePair(
-          trigger: 'connection_state_${state.toString()}'));
+        trigger: 'connection_state_${state.toString()}',
+        transferSessionId: sessionId,
+      ));
     }
 
     if (state == RTCPeerConnectionState.RTCPeerConnectionStateFailed ||
         state == RTCPeerConnectionState.RTCPeerConnectionStateClosed) {
-      final sessionId = _sessionIdForPeerConnection(peerConnection);
       _resetConnectionArtifacts(
         reason: 'peer_connection_${state.toString()}',
         preserveTransferSlot: true,
@@ -71,31 +88,45 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
 
   void _handleIceConnectionStateChanged(
     RTCPeerConnection peerConnection,
-    RTCIceConnectionState state,
-  ) {
-    if (_isStalePeerConnection(peerConnection)) {
+    RTCIceConnectionState state, {
+    String? transferSessionId,
+  }) {
+    final sessionId =
+        transferSessionId ?? _sessionIdForPeerConnection(peerConnection);
+    if (!_isTrackedPeerConnection(
+      peerConnection,
+      transferSessionId: sessionId,
+    )) {
       Get.log('WebRTC: Ignoring stale ICE connection state change: $state');
       return;
     }
 
     Get.log('WebRTC: ICE Connection state changed: $state');
-    iceConnectionState.value = state.toString();
-    _logTransferState('ice_connection_state_changed', data: {
-      'state': state.toString(),
-    });
+    if (sessionId != null) {
+      _updateSessionConnectionSnapshot(
+        sessionId,
+        iceConnectionStateValue: state.toString(),
+      );
+    }
+    _logTransferState('ice_connection_state_changed',
+        transferId: sessionId,
+        data: {
+          'state': state.toString(),
+        });
 
     if (state == RTCIceConnectionState.RTCIceConnectionStateChecking ||
         state == RTCIceConnectionState.RTCIceConnectionStateConnected ||
         state == RTCIceConnectionState.RTCIceConnectionStateCompleted ||
         state == RTCIceConnectionState.RTCIceConnectionStateFailed ||
         state == RTCIceConnectionState.RTCIceConnectionStateClosed) {
-      unawaited(
-          _logSelectedCandidatePair(trigger: 'ice_state_${state.toString()}'));
+      unawaited(_logSelectedCandidatePair(
+        trigger: 'ice_state_${state.toString()}',
+        transferSessionId: sessionId,
+      ));
     }
 
     if (state == RTCIceConnectionState.RTCIceConnectionStateFailed ||
         state == RTCIceConnectionState.RTCIceConnectionStateClosed) {
-      final sessionId = _sessionIdForPeerConnection(peerConnection);
       _resetConnectionArtifacts(
         reason: 'ice_connection_${state.toString()}',
         preserveTransferSlot: true,
@@ -106,36 +137,53 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
 
   void _handleIceGatheringStateChanged(
     RTCPeerConnection peerConnection,
-    RTCIceGatheringState state,
-  ) {
-    if (_isStalePeerConnection(peerConnection)) {
+    RTCIceGatheringState state, {
+    String? transferSessionId,
+  }) {
+    final sessionId =
+        transferSessionId ?? _sessionIdForPeerConnection(peerConnection);
+    if (!_isTrackedPeerConnection(
+      peerConnection,
+      transferSessionId: sessionId,
+    )) {
       Get.log('WebRTC: Ignoring stale ICE gathering state change: $state');
       return;
     }
 
     Get.log('WebRTC: ICE Gathering state changed: $state');
-    iceGatheringState.value = state.toString();
-    _logTransferState('ice_gathering_state_changed', data: {
-      'state': state.toString(),
-    });
+    if (sessionId != null) {
+      _updateSessionConnectionSnapshot(
+        sessionId,
+        iceGatheringStateValue: state.toString(),
+      );
+    }
+    _logTransferState('ice_gathering_state_changed',
+        transferId: sessionId,
+        data: {
+          'state': state.toString(),
+        });
   }
 
   void _handleIncomingDataChannel(
     RTCPeerConnection peerConnection,
     RTCDataChannel channel,
   ) {
-    if (_isStalePeerConnection(peerConnection)) {
+    final sessionId = _sessionIdForPeerConnection(peerConnection);
+    if (!_isTrackedPeerConnection(
+      peerConnection,
+      transferSessionId: sessionId,
+    )) {
       Get.log('WebRTC: Ignoring data channel from stale peer connection');
       unawaited(channel.close());
       return;
     }
 
-    _logTransferState('data_channel_received', data: {
+    _logTransferState('data_channel_received', transferId: sessionId, data: {
       'label': channel.label,
     });
     _setupDataChannel(
       channel,
-      transferSessionId: _sessionIdForPeerConnection(peerConnection),
+      transferSessionId: sessionId,
     );
   }
 
@@ -143,29 +191,33 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
     RTCPeerConnection peerConnection,
     RTCIceCandidate candidate,
   ) {
-    if (_isStalePeerConnection(peerConnection)) {
+    final sessionId = _sessionIdForPeerConnection(peerConnection);
+    if (!_isTrackedPeerConnection(
+      peerConnection,
+      transferSessionId: sessionId,
+    )) {
       Get.log(
           'WebRTC: Ignoring local ICE candidate from stale peer connection');
       return;
     }
 
-    _logTransferState('local_candidate_generated', data: {
-      'candidateType': _candidateType(candidate),
-      'candidateProtocol': _candidateProtocol(candidate),
-      'candidateAddress': _candidateAddress(candidate),
-      'candidateRelatedAddress': _candidateRelatedAddress(candidate),
-    });
-    final sessionId = _sessionIdForPeerConnection(peerConnection);
-    if (sessionId != null) {
-      _resolveSessionForTransfer(sessionId, activate: true);
-    }
+    _logTransferState('local_candidate_generated',
+        transferId: sessionId,
+        data: {
+          'candidateType': _candidateType(candidate),
+          'candidateProtocol': _candidateProtocol(candidate),
+          'candidateAddress': _candidateAddress(candidate),
+          'candidateRelatedAddress': _candidateRelatedAddress(candidate),
+        });
+    final session =
+        sessionId == null ? null : _sessionStore.sessionFor(sessionId);
     if (_myDeviceId != null &&
-        _remoteDeviceId != null &&
-        _remoteUserId != null &&
+        session?.remoteDeviceId != null &&
+        session?.remoteUserId != null &&
         sessionId != null) {
       _signaling?.sendCandidate(
-        _remoteUserId!,
-        _remoteDeviceId!,
+        session!.remoteUserId!,
+        session.remoteDeviceId!,
         _myDeviceId!,
         sessionId,
         WebRTCIceCandidateSignal(
@@ -177,6 +229,7 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
           sdpMid: candidate.sdpMid,
           sdpMLineIndex: candidate.sdpMLineIndex,
         ),
+        allowBatching: session.remoteSupportsCandidateBatching,
       );
     }
   }

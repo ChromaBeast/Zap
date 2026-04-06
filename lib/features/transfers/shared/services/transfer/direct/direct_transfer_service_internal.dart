@@ -117,7 +117,7 @@ extension DirectTransferServiceInternal on DirectTransferService {
   Future<void> retainConnection({
     required DirectTransferTarget target,
     required DirectTransferConnection connection,
-    Duration idleWindow = const Duration(seconds: 15),
+    Duration idleWindow = DirectTransferService._defaultWarmIdleWindow,
   }) async {
     _warmConnectionTimer?.cancel();
     _warmConnection = WarmDirectTransferConnection(
@@ -138,6 +138,51 @@ extension DirectTransferServiceInternal on DirectTransferService {
     );
   }
 
+  String _routeCacheKeyFor(
+    DirectTransferTarget target, {
+    required String? networkHintHash,
+  }) =>
+      '${target.recipientUid}::${target.recipientDeviceId}::${networkHintHash ?? 'no-network-hint'}';
+
+  DirectTransferRouteCacheEntry? _cachedRouteEntryFor(
+    DirectTransferTarget target, {
+    String? networkHintHash,
+  }) {
+    final entry = _routeCache[
+        _routeCacheKeyFor(target, networkHintHash: networkHintHash)];
+    if (entry == null) return null;
+    if (target.preference != DirectTransferPreference.auto) return null;
+    if (!entry.matchesNetworkHint(networkHintHash)) return null;
+    if (entry.isExpired(DirectTransferService._routeCacheTtl)) {
+      _routeCache.remove(
+        _routeCacheKeyFor(target, networkHintHash: networkHintHash),
+      );
+      return null;
+    }
+    return entry;
+  }
+
+  void _storeRouteCache({
+    required DirectTransferTarget target,
+    required DirectTransferRoutePlan routePlan,
+    required DirectTransferAttemptPlan attempt,
+    required String? networkHintHash,
+  }) {
+    if (target.preference != DirectTransferPreference.auto) return;
+    _routeCache[_routeCacheKeyFor(target, networkHintHash: networkHintHash)] =
+        DirectTransferRouteCacheEntry(
+      recipientUid: target.recipientUid,
+      recipientDeviceId: target.recipientDeviceId,
+      networkHintHash: networkHintHash,
+      sameLocalNetwork: routePlan.sameLocalNetwork,
+      allowPrivateHostCandidates: attempt.allowPrivateHostCandidates,
+      effectivePreference: routePlan.effectivePreference,
+      connectionProfile: attempt.connectionProfile,
+      forceRelay: attempt.forceRelay,
+      recordedAt: DateTime.now(),
+    );
+  }
+
   Future<void> closeConnection({
     required DirectTransferConnection connection,
     required String reason,
@@ -151,6 +196,56 @@ extension DirectTransferServiceInternal on DirectTransferService {
       transferSessionId: connection.sessionId,
       reason: reason,
     );
+  }
+
+  Future<DirectTransferConnection> _connectUsingPlan({
+    required DirectTransferTarget target,
+    required TransferSessionCreateResult sessionResult,
+    required DirectTransferRoutePlan routePlan,
+    required List<DirectTransferAttemptPlan> attempts,
+    required String? networkHintHash,
+    required DirectTransferStatusCallback onStatus,
+    required DirectTransferEventCallback? onEvent,
+  }) async {
+    Object? lastError;
+    for (final attempt in attempts) {
+      try {
+        onStatus(attempt.status);
+        final connection = await _connectAttempt(
+          target: target,
+          sessionResult: sessionResult,
+          routePlan: routePlan,
+          attempt: attempt,
+          onEvent: onEvent,
+        );
+        _storeRouteCache(
+          target: target,
+          routePlan: routePlan,
+          attempt: attempt,
+          networkHintHash: networkHintHash,
+        );
+        onEvent?.call(
+          'route_cache_stored',
+          data: {
+            'targetUid': target.recipientUid,
+            'targetDeviceId': target.recipientDeviceId,
+            'forceRelay': attempt.forceRelay,
+            'connectionProfile': attempt.connectionProfile.name,
+            'sameLocalNetwork': routePlan.sameLocalNetwork,
+          },
+        );
+        return connection;
+      } catch (error) {
+        lastError = error;
+        await _webRTCClient.closeTransferSession(
+          transferSessionId: sessionResult.transferId,
+          reason: 'attempt_failed',
+          preserveTransferSlot: true,
+        );
+      }
+    }
+
+    throw lastError ?? TimeoutException('Connection timed out. Please retry.');
   }
 
   Future<DirectTransferConnection?> _tryReuseWarmConnection(
@@ -167,6 +262,14 @@ extension DirectTransferServiceInternal on DirectTransferService {
           targetDeviceId: target.recipientDeviceId,
           targetUserId: target.recipientUid,
         )) {
+      onEvent?.call(
+        'webrtc_reused_warm_session_failed',
+        data: {
+          'targetUid': target.recipientUid,
+          'targetDeviceId': target.recipientDeviceId,
+          'expired': warmConnection.isExpired,
+        },
+      );
       await closeConnection(
         connection: warmConnection.connection,
         reason: 'warm_session_mismatch',
@@ -177,6 +280,7 @@ extension DirectTransferServiceInternal on DirectTransferService {
       'sessionId': warmConnection.connection.sessionId,
       'targetUid': target.recipientUid,
       'targetDeviceId': target.recipientDeviceId,
+      'expiresAt': warmConnection.expiresAt.toIso8601String(),
     });
     return warmConnection.connection;
   }
@@ -187,7 +291,8 @@ extension DirectTransferServiceInternal on DirectTransferService {
     required Stopwatch stopwatch,
     DirectTransferEventCallback? onEvent,
   }) async {
-    final sessionResult = await _sessionService.createSessionResult(
+    final sessionResult =
+        await _sessionReservationService.consumeOrCreateSession(
       recipientUid: target.recipientUid,
       recipientDeviceId: target.recipientDeviceId,
       senderDeviceId: senderDeviceId,
@@ -199,6 +304,7 @@ extension DirectTransferServiceInternal on DirectTransferService {
       'targetDeviceId': target.recipientDeviceId,
       'senderDeviceId': senderDeviceId,
       'elapsedMs': stopwatch.elapsedMilliseconds,
+      'networkHintHash': sessionResult.sessionRecord?.networkHintHash,
     });
     return sessionResult;
   }

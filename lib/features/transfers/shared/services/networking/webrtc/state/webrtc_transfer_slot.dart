@@ -1,42 +1,117 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCTransferSlot on WebRTCManager {
-  bool _recoverStaleTransferAdmission(String requestedContext) {
-    final activeAdmission = activeTransferAdmission;
-    if (activeAdmission == null) return false;
+  bool _sessionHasLiveArtifacts(WebRTCTransferSession? session) {
+    if (session == null) return false;
+    final peerState = session.peerConnection?.connectionState;
+    final iceState = session.peerConnection?.iceConnectionState;
+    final dataState = session.dataChannel?.state;
 
-    final peerState = _peerConnection?.connectionState;
-    final iceState = _peerConnection?.iceConnectionState;
-    final dataState = _dataChannel?.state;
+    final livePeer = session.peerConnection != null &&
+        peerState != RTCPeerConnectionState.RTCPeerConnectionStateFailed &&
+        peerState != RTCPeerConnectionState.RTCPeerConnectionStateClosed &&
+        iceState != RTCIceConnectionState.RTCIceConnectionStateFailed &&
+        iceState != RTCIceConnectionState.RTCIceConnectionStateClosed;
+    final liveChannel = session.dataChannel != null &&
+        dataState != RTCDataChannelState.RTCDataChannelClosed;
+    return livePeer || liveChannel;
+  }
 
-    final peerInactive = _peerConnection == null ||
-        peerState == RTCPeerConnectionState.RTCPeerConnectionStateFailed ||
-        peerState == RTCPeerConnectionState.RTCPeerConnectionStateClosed ||
-        iceState == RTCIceConnectionState.RTCIceConnectionStateFailed ||
-        iceState == RTCIceConnectionState.RTCIceConnectionStateClosed;
-    final dataInactive = _dataChannel == null ||
-        dataState == RTCDataChannelState.RTCDataChannelClosed;
-    if (!peerInactive || !dataInactive) return false;
+  bool _sessionHasBufferedArtifacts(WebRTCTransferSession? session) {
+    if (session == null) return false;
+    return session.activeTransferSessionId != null ||
+        session.bufferedIncomingRequest != null ||
+        session.incomingTransferId != null ||
+        session.pendingOfferTransferIds.isNotEmpty ||
+        session.queuedCandidates.isNotEmpty ||
+        session.preSessionCandidates.isNotEmpty ||
+        session.transferAcceptanceCompleter != null;
+  }
 
-    _resetConnectionArtifacts(
-      reason: 'recover_stale_admission',
-      preserveTransferSlot: false,
-    );
+  WebRTCTransferAdmission? _admissionFor({
+    String? context,
+    String? transferId,
+  }) {
+    if (context != null) {
+      return _admissionRegistry.admissionForContext(context);
+    }
+    if (transferId != null) {
+      return _admissionRegistry.admissionForTransferId(transferId);
+    }
+    return activeTransferAdmission;
+  }
+
+  Iterable<String> _liveTransferSessionIds() sync* {
+    for (final entry in _sessionStore.entries) {
+      if (_sessionHasLiveArtifacts(entry.value)) {
+        yield entry.key;
+      }
+    }
+  }
+
+  String? _blockingTransferSessionId(String transferId) {
+    for (final sessionId in _liveTransferSessionIds()) {
+      if (sessionId != transferId) {
+        return sessionId;
+      }
+    }
+    return null;
+  }
+
+  String? _fallbackTransferSessionId({String? excludingTransferId}) {
+    for (final admission in activeTransferAdmissions) {
+      final transferId = admission.transferId;
+      if (transferId != null &&
+          transferId != excludingTransferId &&
+          _sessionStore.sessionFor(transferId) != null) {
+        return transferId;
+      }
+    }
+    for (final sessionId in _sessionStore.sessionKeys) {
+      if (sessionId != excludingTransferId) {
+        return sessionId;
+      }
+    }
+    return null;
+  }
+
+  bool _recoverStaleTransferAdmissions(String requestedContext) {
+    final staleAdmissions = activeTransferAdmissions.where((admission) {
+      final transferId = admission.transferId;
+      if (transferId == null || transferId.isEmpty) {
+        return false;
+      }
+      final session = _sessionStore.sessionFor(transferId);
+      if (session == null) {
+        return false;
+      }
+      return !_sessionHasLiveArtifacts(session) &&
+          !_sessionHasBufferedArtifacts(session);
+    }).toList(growable: false);
+    if (staleAdmissions.isEmpty) return false;
+
+    for (final admission in staleAdmissions) {
+      final transferId = admission.transferId;
+      _admissionRegistry.removeByContext(admission.context);
+      if (transferId != null) {
+        _sessionStore.removeSession(transferId);
+      }
+    }
+
     _logTransferState('transfer_admission_recovered_stale', data: {
       'requestedContext': requestedContext,
-      'previousContext': activeAdmission.context,
-      'previousKind': activeAdmission.kind.name,
-      'previousTransferId': activeAdmission.transferId,
-      'peerState': peerState?.toString(),
-      'iceState': iceState?.toString(),
-      'dataState': dataState?.toString(),
+      'recoveredCount': staleAdmissions.length,
+      'recoveredContexts':
+          staleAdmissions.map((admission) => admission.context).toList(),
+      'recoveredTransferIds':
+          staleAdmissions.map((admission) => admission.transferId).toList(),
     });
     return true;
   }
 
   bool tryAcquireTransferAdmission(WebRTCTransferAdmission admission) {
     if (hasActiveTransferAdmission) {
-      _recoverStaleTransferAdmission(admission.context);
+      _recoverStaleTransferAdmissions(admission.context);
     }
     final decision = _admissionPolicy.canAcquire(
       active: activeTransferAdmissions,
@@ -53,6 +128,7 @@ extension WebRTCTransferSlot on WebRTCManager {
         'activeTransferId': activeAdmission?.transferId,
         'activeAdmissionCount': activeTransferAdmissions.length,
         'policyReason': decision.reason,
+        'maxConcurrentTransferSessions': maxConcurrentTransferSessions,
       });
       return false;
     }
@@ -62,6 +138,7 @@ extension WebRTCTransferSlot on WebRTCManager {
       'kind': admission.kind.name,
       'transferId': admission.transferId,
       'activeAdmissionCount': activeTransferAdmissions.length,
+      'maxConcurrentTransferSessions': maxConcurrentTransferSessions,
     });
     return true;
   }
@@ -78,29 +155,25 @@ extension WebRTCTransferSlot on WebRTCManager {
     String? context,
     String? transferId,
   }) {
-    final previousAdmission = context != null
-        ? activeTransferAdmissions
-            .where((admission) => admission.context == context)
-            .cast<WebRTCTransferAdmission?>()
-            .firstWhere((admission) => admission != null, orElse: () => null)
-        : transferId != null
-            ? activeTransferAdmissions
-                .where((admission) => admission.transferId == transferId)
-                .cast<WebRTCTransferAdmission?>()
-                .firstWhere((admission) => admission != null,
-                    orElse: () => null)
-            : activeTransferAdmission;
+    final previousAdmission = _admissionFor(
+      context: context,
+      transferId: transferId,
+    );
     if (previousAdmission == null) return;
+
     final previousContext = previousAdmission.context;
     final previousKind = previousAdmission.kind.name;
     final previousTransferId = previousAdmission.transferId;
-    final peerState = _peerConnection?.connectionState;
-    final iceState = _peerConnection?.iceConnectionState;
-    final dataState = _dataChannel?.state;
-    final hasLingeringArtifacts = _peerConnection != null ||
-        _dataChannel != null ||
-        _activeTransferSessionId != null;
-    if (hasLingeringArtifacts) {
+    final targetSession = previousTransferId == null
+        ? null
+        : _sessionStore.sessionFor(previousTransferId);
+    final peerState = targetSession?.peerConnection?.connectionState;
+    final iceState = targetSession?.peerConnection?.iceConnectionState;
+    final dataState = targetSession?.dataChannel?.state;
+    final hasLingeringArtifacts = _sessionHasLiveArtifacts(targetSession) ||
+        _sessionHasBufferedArtifacts(targetSession);
+
+    if (previousTransferId != null && hasLingeringArtifacts) {
       _resetConnectionArtifacts(
         reason: reason == null
             ? 'release_transfer_admission'
@@ -109,16 +182,14 @@ extension WebRTCTransferSlot on WebRTCManager {
         targetTransferSessionId: previousTransferId,
       );
     } else {
-      _admissionRegistry.removeByContext(previousAdmission.context);
-      _activeTransferSessionId = null;
-      _remoteDeviceId = null;
-      _remoteUserId = null;
-      _remoteDisplayName = null;
-      _incomingTransferId = null;
-      _bufferedIncomingRequest = null;
-      _queuedCandidates.clear();
-      _preSessionCandidates.clear();
-      _pendingOfferTransferIds.clear();
+      _admissionRegistry.removeByContext(previousContext);
+      if (previousTransferId != null) {
+        _sessionStore.removeSession(previousTransferId);
+      }
+      if (_activeTransferSessionId == previousTransferId) {
+        _activeTransferSessionId =
+            _fallbackTransferSessionId(excludingTransferId: previousTransferId);
+      }
     }
 
     _logTransferState('transfer_admission_released', data: {
@@ -138,6 +209,12 @@ extension WebRTCTransferSlot on WebRTCManager {
   }
 
   bool hasConflictingSession(String transferId) {
-    return false;
+    final maxSessions = maxConcurrentTransferSessions;
+    if (maxSessions <= 0) return false;
+    final requestedSession = _sessionStore.sessionFor(transferId);
+    if (_sessionHasLiveArtifacts(requestedSession)) {
+      return false;
+    }
+    return _liveTransferSessionIds().length >= maxSessions;
   }
 }

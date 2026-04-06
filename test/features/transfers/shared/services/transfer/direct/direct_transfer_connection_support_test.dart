@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_connection_support.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_route_planner.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
 
 void main() {
@@ -62,6 +63,37 @@ void main() {
       expect(forceDirect.single.forceRelay, isFalse);
       expect(forceRelay, hasLength(1));
       expect(forceRelay.single.forceRelay, isTrue);
+    });
+  });
+
+  group('buildDirectTransferAttemptsForPlan', () {
+    test('reuses the cached winning profile before rediscovery attempts', () {
+      final routePlan = _routePlan(sameLocalNetwork: false);
+      final cachedEntry = DirectTransferRouteCacheEntry(
+        recipientUid: 'user-2',
+        recipientDeviceId: 'device-2',
+        networkHintHash: null,
+        sameLocalNetwork: false,
+        allowPrivateHostCandidates: false,
+        effectivePreference: WebRTCTransportPreference.preferRelay,
+        connectionProfile: WebRTCConnectionProfile.balanced,
+        forceRelay: false,
+        recordedAt: DateTime.now(),
+      );
+
+      final attempts = buildDirectTransferAttemptsForPlan(
+        routePlan: routePlan,
+        overrideMode: TransferTransportOverride.auto,
+        cachedEntry: cachedEntry,
+      );
+
+      expect(attempts, hasLength(2));
+      expect(attempts.first.forceRelay, isFalse);
+      expect(
+          attempts.first.connectionProfile, WebRTCConnectionProfile.balanced);
+      expect(attempts.last.forceRelay, isTrue);
+      expect(attempts.last.connectionProfile,
+          WebRTCConnectionProfile.relayOptimized);
     });
   });
 }

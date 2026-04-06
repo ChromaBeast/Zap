@@ -9,10 +9,33 @@ typedef AnswerSignalingCallback = void Function(WebRTCAnswerSignal data);
 typedef IceCandidateSignalingCallback = void Function(
     WebRTCIceCandidateSignal data);
 
+class _QueuedCandidateBatch {
+  _QueuedCandidateBatch({
+    required this.targetUserId,
+    required this.targetDeviceId,
+    required this.senderDeviceId,
+    required this.transferId,
+    required this.allowBatching,
+    required this.candidates,
+  });
+
+  final String targetUserId;
+  final String targetDeviceId;
+  final String senderDeviceId;
+  final String transferId;
+  final bool allowBatching;
+  final List<WebRTCIceCandidateSignal> candidates;
+}
+
 class WebRTCSignalingService {
   final FirebaseDatabase _db;
   final String _userId;
   StreamSubscription? _subscription;
+  final Duration _candidateBatchWindow;
+  final Map<String, List<WebRTCIceCandidateSignal>> _pendingCandidateSignals =
+      {};
+  final Map<String, bool> _pendingCandidateBatchingSupport = {};
+  final Map<String, Timer> _candidateBatchTimers = {};
 
   String get userId => _userId;
 
@@ -20,8 +43,12 @@ class WebRTCSignalingService {
   AnswerSignalingCallback? onAnswer;
   IceCandidateSignalingCallback? onIceCandidate;
 
-  WebRTCSignalingService(this._userId, {FirebaseDatabase? db})
-      : _db = db ?? Get.find<FirebaseDatabase>();
+  WebRTCSignalingService(
+    this._userId, {
+    FirebaseDatabase? db,
+    Duration candidateBatchWindow = const Duration(milliseconds: 40),
+  })  : _db = db ?? Get.find<FirebaseDatabase>(),
+        _candidateBatchWindow = candidateBatchWindow;
 
   /// Purges all stale signals for this device, then starts listening for
   /// new signals written after [listen] is called.
@@ -77,6 +104,11 @@ class WebRTCSignalingService {
             break;
           case final WebRTCIceCandidateSignal candidate:
             onIceCandidate?.call(candidate);
+            break;
+          case final WebRTCIceCandidateBatchSignal batch:
+            for (final candidate in batch.candidates) {
+              onIceCandidate?.call(candidate);
+            }
             break;
           default:
             Get.log('WebRTC Signaling: Ignoring unsupported signal');
@@ -141,22 +173,136 @@ class WebRTCSignalingService {
       String targetDeviceId,
       String senderDeviceId,
       String transferId,
-      WebRTCIceCandidateSignal candidateData) async {
-    Get.log('WebRTC Signaling: Sending candidate'
-        ' transfer=$transferId'
-        ' targetUser=$targetUserId'
-        ' targetDevice=$targetDeviceId'
-        ' senderDevice=$senderDeviceId');
-    await _db.ref('signaling/$targetUserId/$targetDeviceId').push().set({
-      ...candidateData.toJson(),
-      'senderId': _userId,
-      'senderDeviceId': senderDeviceId,
-      'transferId': transferId,
-      'ts': DateTime.now().millisecondsSinceEpoch,
+      WebRTCIceCandidateSignal candidateData, {
+      bool allowBatching = false,
+    }) async {
+    final key = _candidateBatchKey(
+      targetUserId: targetUserId,
+      targetDeviceId: targetDeviceId,
+      senderDeviceId: senderDeviceId,
+      transferId: transferId,
+    );
+    final pending = _pendingCandidateSignals.putIfAbsent(
+      key,
+      () => <WebRTCIceCandidateSignal>[],
+    );
+    pending.add(WebRTCIceCandidateSignal(
+      senderId: _userId,
+      senderDeviceId: senderDeviceId,
+      transferId: transferId,
+      timestamp: DateTime.now().millisecondsSinceEpoch,
+      candidate: candidateData.candidate,
+      sdpMid: candidateData.sdpMid,
+      sdpMLineIndex: candidateData.sdpMLineIndex,
+    ));
+    _pendingCandidateBatchingSupport[key] =
+        (_pendingCandidateBatchingSupport[key] ?? false) || allowBatching;
+    _candidateBatchTimers[key]?.cancel();
+    _candidateBatchTimers[key] = Timer(_candidateBatchWindow, () {
+      unawaited(_flushCandidateBatch(
+        targetUserId: targetUserId,
+        targetDeviceId: targetDeviceId,
+        senderDeviceId: senderDeviceId,
+        transferId: transferId,
+      ));
     });
   }
 
   void dispose() {
+    for (final timer in _candidateBatchTimers.values) {
+      timer.cancel();
+    }
+    _candidateBatchTimers.clear();
+    _pendingCandidateSignals.clear();
+    _pendingCandidateBatchingSupport.clear();
     _subscription?.cancel();
+  }
+
+  String _candidateBatchKey({
+    required String targetUserId,
+    required String targetDeviceId,
+    required String senderDeviceId,
+    required String transferId,
+  }) {
+    return [
+      targetUserId,
+      targetDeviceId,
+      senderDeviceId,
+      transferId,
+    ].join('|');
+  }
+
+  Future<void> _flushCandidateBatch({
+    required String targetUserId,
+    required String targetDeviceId,
+    required String senderDeviceId,
+    required String transferId,
+  }) async {
+    final key = _candidateBatchKey(
+      targetUserId: targetUserId,
+      targetDeviceId: targetDeviceId,
+      senderDeviceId: senderDeviceId,
+      transferId: transferId,
+    );
+    final signals = _pendingCandidateSignals.remove(key);
+    final allowBatching = _pendingCandidateBatchingSupport.remove(key) ?? false;
+    final timer = _candidateBatchTimers.remove(key);
+    timer?.cancel();
+    if (signals == null || signals.isEmpty) {
+      return;
+    }
+
+    final batch = _QueuedCandidateBatch(
+      targetUserId: targetUserId,
+      targetDeviceId: targetDeviceId,
+      senderDeviceId: senderDeviceId,
+      transferId: transferId,
+      allowBatching: allowBatching,
+      candidates: List<WebRTCIceCandidateSignal>.of(signals),
+    );
+    await _sendCandidateBatch(batch);
+  }
+
+  Future<void> _sendCandidateBatch(_QueuedCandidateBatch batch) async {
+    Get.log('WebRTC Signaling: Sending candidate batch'
+        ' transfer=${batch.transferId}'
+        ' targetUser=${batch.targetUserId}'
+        ' targetDevice=${batch.targetDeviceId}'
+        ' senderDevice=${batch.senderDeviceId}'
+        ' allowBatching=${batch.allowBatching}'
+        ' count=${batch.candidates.length}');
+    final shouldSendBatch =
+        batch.allowBatching && batch.candidates.length > 1;
+    if (!shouldSendBatch) {
+      for (final candidate in batch.candidates) {
+        await _db
+            .ref('signaling/${batch.targetUserId}/${batch.targetDeviceId}')
+            .push()
+            .set(
+              WebRTCIceCandidateSignal(
+                senderId: _userId,
+                senderDeviceId: batch.senderDeviceId,
+                transferId: batch.transferId,
+                timestamp: candidate.timestamp,
+                candidate: candidate.candidate,
+                sdpMid: candidate.sdpMid,
+                sdpMLineIndex: candidate.sdpMLineIndex,
+              ).toJson(),
+            );
+      }
+      return;
+    }
+
+    final message = WebRTCIceCandidateBatchSignal(
+            senderId: _userId,
+            senderDeviceId: batch.senderDeviceId,
+            transferId: batch.transferId,
+            timestamp: DateTime.now().millisecondsSinceEpoch,
+            candidates: batch.candidates,
+          ).toJson();
+    await _db
+        .ref('signaling/${batch.targetUserId}/${batch.targetDeviceId}')
+        .push()
+        .set(message);
   }
 }

@@ -17,6 +17,7 @@ import 'package:unishare_app/features/transfers/shared/services/transfer/progres
 import 'package:unishare_app/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/session/transfer_session_reservation_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart';
@@ -34,6 +35,7 @@ class AuthenticatedSessionBinding extends Bindings {
     _putIfMissing(DeviceService(), permanent: true);
 
     _lazyPutIfMissing(() => TransferSessionService());
+    _lazyPutIfMissing(() => TransferSessionReservationService());
     _lazyPutIfMissing(() => TransferTransportOverrideService());
     _lazyPutIfMissing(() => ReceivePreferencesService());
     _lazyPutIfMissing(() => SendTargetPreferencesService());
@@ -116,6 +118,7 @@ class AuthenticatedSessionBinding extends Bindings {
     await _deleteIfRegistered<SendTargetPreferencesService>();
     await _deleteIfRegistered<ReceivePreferencesService>();
     await _deleteIfRegistered<TransferTransportOverrideService>();
+    await _deleteIfRegistered<TransferSessionReservationService>();
     await _deleteIfRegistered<TransferSessionService>();
     await _deleteIfRegistered<DeviceService>();
     await _deleteIfRegistered<WebRTCManager>();

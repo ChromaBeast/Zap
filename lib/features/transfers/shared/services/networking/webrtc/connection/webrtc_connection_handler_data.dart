@@ -6,20 +6,45 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
     RTCDataChannel channel, {
     String? transferSessionId,
   }) {
-    if (transferSessionId != null) {
-      _resolveSessionForTransfer(transferSessionId, activate: true);
+    bool activateExistingSession() {
+      if (transferSessionId == null) {
+        return true;
+      }
+      final session = _sessionStore.sessionFor(transferSessionId);
+      if (session == null) {
+        Get.log(
+            'WebRTC: Ignoring data channel callback for closed session $transferSessionId');
+        return false;
+      }
+      if (_sessionStore.currentSessionKey != transferSessionId) {
+        _sessionStore.switchToSession(transferSessionId);
+      }
+      _syncConnectionObservablesFrom(session);
+      return true;
     }
-    _dataChannel = channel;
+
+    if (!activateExistingSession()) {
+      unawaited(channel.close());
+      return;
+    }
+    if (transferSessionId != null) {
+      _sessionStore.sessionFor(transferSessionId)?.dataChannel = channel;
+      _updateSessionConnectionSnapshot(
+        transferSessionId,
+        dataChannelStateValue: channel.state.toString(),
+      );
+    } else {
+      _dataChannel = channel;
+    }
     Get.log('Data channel setup: ${channel.label}');
-    dataChannelState.value = channel.state.toString();
     _logTransferState('data_channel_setup', data: {
       'label': channel.label,
       'state': channel.state.toString(),
     });
 
     void maybeSendData() async {
-      if (transferSessionId != null) {
-        _resolveSessionForTransfer(transferSessionId, activate: true);
+      if (!activateExistingSession()) {
+        return;
       }
       if (channel.state == RTCDataChannelState.RTCDataChannelOpen &&
           _hostedFile != null) {
@@ -92,8 +117,18 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
     }
 
     channel.onDataChannelState = (state) {
+      if (!activateExistingSession()) {
+        return;
+      }
       Get.log('Data channel state changed: $state');
-      dataChannelState.value = state.toString();
+      if (transferSessionId != null) {
+        _updateSessionConnectionSnapshot(
+          transferSessionId,
+          dataChannelStateValue: state.toString(),
+        );
+      } else {
+        dataChannelState.value = state.toString();
+      }
       _logTransferState('data_channel_state_changed', data: {
         'state': state.toString(),
         'label': channel.label,
@@ -104,8 +139,8 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
     maybeSendData();
 
     channel.onMessage = (RTCDataChannelMessage message) async {
-      if (transferSessionId != null) {
-        _resolveSessionForTransfer(transferSessionId, activate: true);
+      if (!activateExistingSession()) {
+        return;
       }
       if (!message.isBinary) {
         try {

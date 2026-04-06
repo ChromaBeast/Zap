@@ -8,7 +8,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     final session = _sessionStore.ensureSession(transferId);
     session.activeTransferSessionId = transferId;
     if (activate) {
-      _sessionStore.switchToSession(transferId);
+      _activeTransferSessionId = transferId;
     }
     return session;
   }
@@ -30,17 +30,18 @@ extension WebRTCTransferCoordinator on WebRTCManager {
   }
 
   void _dropInactiveSessionsExcept(String transferId) {
-    _sessionStore.switchToSession(transferId);
+    _activeTransferSessionId = transferId;
   }
 
   Future<void> _handleIncomingOfferSignal(WebRTCOfferSignal data) async {
     Get.log(
         'WebRTC: Received offer from ${data.senderDeviceId} (User: ${data.senderId})');
     final transferId = data.transferId;
-    final session = _resolveSessionForTransfer(transferId, activate: true);
+    final session = _resolveSessionForTransfer(transferId);
     session.isInitiator = false;
     session.remoteDeviceId = data.senderDeviceId;
     session.remoteUserId = data.senderId;
+    session.remoteSupportsCandidateBatching = data.supportsCandidateBatching;
 
     if (session.lastReceivedOfferSdp == data.sdp) {
       Get.log('WebRTC: Duplicate offer for session, ignoring');
@@ -56,6 +57,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     _logTransferState('offer_received', transferId: transferId, data: {
       'senderDeviceId': session.remoteDeviceId,
       'senderUserId': session.remoteUserId,
+      'supportsCandidateBatching': session.remoteSupportsCandidateBatching,
     });
     final isValid = await _validateSession(
       senderUid: session.remoteUserId!,
@@ -90,7 +92,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
       return;
     }
 
-    _resolveSessionForTransfer(transferId, activate: true);
+    session!.remoteSupportsCandidateBatching = data.supportsCandidateBatching;
     _logTransferState('answer_received', transferId: transferId);
     final answer = RTCSessionDescription(data.sdp, data.sdpType);
     await _handleAnswer(answer, transferSessionId: transferId);
@@ -112,14 +114,15 @@ extension WebRTCTransferCoordinator on WebRTCManager {
         isActiveSession: _activeTransferSessionId == transferId,
         hasPendingOfferTransfer: _hasPendingOfferTransfer(transferId),
         sessionHasPeerConnection: session?.peerConnection != null,
-        isInitiator: _isInitiator,
+        isInitiator: session?.isInitiator ?? false,
         hasActiveTransferAdmission: hasActiveTransferAdmission,
       ),
     );
 
     switch (disposition) {
       case WebRTCIncomingCandidateDisposition.bufferPendingOffer:
-        Get.log('WebRTC: Candidate arrived before session activation, buffering');
+        Get.log(
+            'WebRTC: Candidate arrived before session activation, buffering');
         _bufferPreSessionCandidate(
           transferId,
           candidate,
@@ -128,18 +131,16 @@ extension WebRTCTransferCoordinator on WebRTCManager {
         return;
       case WebRTCIncomingCandidateDisposition.queueActiveSession:
       case WebRTCIncomingCandidateDisposition.applyNow:
-        _resolveSessionForTransfer(transferId, activate: true);
         _logTransferState('candidate_received', transferId: transferId, data: {
           'candidateType': RegExp(r'typ ([a-zA-Z0-9]+)')
                   .firstMatch(data.candidate)
                   ?.group(1) ??
               'unknown',
-          'candidateProtocol':
-              RegExp(r'candidate:\S+ \d+ ([a-zA-Z0-9]+) \d+')
-                      .firstMatch(data.candidate)
-                      ?.group(1)
-                      ?.toLowerCase() ??
-                  'unknown',
+          'candidateProtocol': RegExp(r'candidate:\S+ \d+ ([a-zA-Z0-9]+) \d+')
+                  .firstMatch(data.candidate)
+                  ?.group(1)
+                  ?.toLowerCase() ??
+              'unknown',
           'candidateAddress':
               RegExp(r'candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ \S+')
                   .firstMatch(data.candidate)
@@ -148,7 +149,10 @@ extension WebRTCTransferCoordinator on WebRTCManager {
               RegExp(r'raddr (\S+)').firstMatch(data.candidate)?.group(1),
           'disposition': disposition.name,
         });
-        await _handleRemoteCandidate(candidate);
+        await _handleRemoteCandidate(
+          candidate,
+          transferSessionId: transferId,
+        );
         return;
       case WebRTCIncomingCandidateDisposition.queuePreValidation:
         Get.log('WebRTC: Candidate arrived before offer validation, buffering');

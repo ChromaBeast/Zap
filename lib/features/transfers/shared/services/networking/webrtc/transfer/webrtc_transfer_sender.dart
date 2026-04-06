@@ -170,21 +170,24 @@ extension WebRTCTransferSender on WebRTCManager {
       'sentBytes': sent,
       'fileSize': size,
     });
-    await _writeOutgoingTransferHistory(
-      transferId: transferId,
-      name: name,
-      size: size,
-      sourcePath: sourcePath,
-      sha256: sha256,
-    );
     if (finalizationCompleter == null) {
-      return WebRTCTransferFinalization(
+      final finalization = WebRTCTransferFinalization(
         transferId: transferId ?? transferSessionId ?? name,
         status: 'completed',
       );
+      await _writeOutgoingTransferHistory(
+        transferId: transferId,
+        name: name,
+        size: size,
+        sourcePath: sourcePath,
+        sha256: sha256,
+        finalization: finalization,
+      );
+      return finalization;
     }
+    late final WebRTCTransferFinalization finalization;
     try {
-      final finalization = await finalizationCompleter.future.timeout(
+      finalization = await finalizationCompleter.future.timeout(
         const Duration(minutes: 2),
         onTimeout: () => throw TimeoutException(
           'Timed out waiting for the recipient to finish saving the file.',
@@ -196,12 +199,20 @@ extension WebRTCTransferSender on WebRTCManager {
             'status': finalization.status,
             if (finalization.detail != null) 'detail': finalization.detail,
           });
-      return finalization;
     } finally {
       final pending = _pendingTransferFinalizationAcks[transferId];
       if (identical(pending, finalizationCompleter)) {
         _pendingTransferFinalizationAcks.remove(transferId);
       }
     }
+    await _writeOutgoingTransferHistory(
+      transferId: transferId,
+      name: name,
+      size: size,
+      sourcePath: sourcePath,
+      sha256: sha256,
+      finalization: finalization,
+    );
+    return finalization;
   }
 }
