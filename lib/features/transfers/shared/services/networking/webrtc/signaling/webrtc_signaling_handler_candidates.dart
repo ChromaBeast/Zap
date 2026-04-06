@@ -4,25 +4,36 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
   static const int _maxQueuedCandidates = 500;
 
   bool _enqueueCandidate(
+    WebRTCTransferSession session,
     RTCIceCandidate candidate, {
     required String reason,
+    String? transferSessionId,
   }) {
-    if (_queuedCandidates.length >= _maxQueuedCandidates) {
+    if (session.queuedCandidates.length >= _maxQueuedCandidates) {
       Get.log(
           'WebRTC: Candidate queue limit reached ($_maxQueuedCandidates), dropping candidate');
-      _logTransferState('candidate_queue_limit_exceeded', data: {
-        'reason': reason,
-        'maxQueuedCandidates': _maxQueuedCandidates,
-        'queuedCount': _queuedCandidates.length,
-      });
+      _logTransferState('candidate_queue_limit_exceeded',
+          transferId: transferSessionId,
+          data: {
+            'reason': reason,
+            'maxQueuedCandidates': _maxQueuedCandidates,
+            'queuedCount': session.queuedCandidates.length,
+          });
       return false;
     }
 
-    _queuedCandidates.add(candidate);
+    session.queuedCandidates.add(candidate);
     return true;
   }
 
-  Future<void> _handleRemoteCandidate(RTCIceCandidate candidate) async {
+  Future<void> _handleRemoteCandidate(
+    RTCIceCandidate candidate, {
+    String? transferSessionId,
+  }) async {
+    final session = transferSessionId == null
+        ? _session
+        : _sessionStore.sessionFor(transferSessionId) ??
+            _resolveSessionForTransfer(transferSessionId);
     final candidateType = _candidateType(candidate);
     final candidateAddress = _candidateAddress(candidate);
     final candidateProtocol = _candidateProtocol(candidate);
@@ -30,100 +41,133 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
     final isPrivateCandidateAddress =
         _isPrivateCandidateAddress(candidateAddress);
     final isHostCandidate = candidateType == 'host';
-    if (!_allowPrivateHostCandidates &&
+    if (!session.allowPrivateHostCandidates &&
         candidateType == 'host' &&
         isPrivateCandidateAddress) {
-      _logTransferState('candidate_dropped_private_host', data: {
-        'candidateType': candidateType,
-        'candidateProtocol': candidateProtocol,
-        'candidateAddress': candidateAddress,
-        'candidateRelatedAddress': candidateRelatedAddress,
-        'isPrivateCandidateAddress': isPrivateCandidateAddress,
-        'isHostCandidate': isHostCandidate,
-        'allowPrivateHostCandidates': _allowPrivateHostCandidates,
-      });
+      _logTransferState('candidate_dropped_private_host',
+          transferId: transferSessionId,
+          data: {
+            'candidateType': candidateType,
+            'candidateProtocol': candidateProtocol,
+            'candidateAddress': candidateAddress,
+            'candidateRelatedAddress': candidateRelatedAddress,
+            'isPrivateCandidateAddress': isPrivateCandidateAddress,
+            'isHostCandidate': isHostCandidate,
+            'allowPrivateHostCandidates': session.allowPrivateHostCandidates,
+          });
       return;
     }
 
-    if (_peerConnection == null) {
+    final peerConnection = session.peerConnection;
+    if (peerConnection == null) {
       Get.log('WebRTC: PC not ready, queueing candidate');
-      if (!_enqueueCandidate(candidate, reason: 'peer_connection_null')) {
+      if (!_enqueueCandidate(
+        session,
+        candidate,
+        reason: 'peer_connection_null',
+        transferSessionId: transferSessionId,
+      )) {
         return;
       }
-      _logTransferState('candidate_queued_no_peer_connection', data: {
-        'candidateType': candidateType,
-        'candidateProtocol': candidateProtocol,
-        'candidateAddress': candidateAddress,
-        'candidateRelatedAddress': candidateRelatedAddress,
-        'isPrivateCandidateAddress': isPrivateCandidateAddress,
-        'isHostCandidate': isHostCandidate,
-        'allowPrivateHostCandidates': _allowPrivateHostCandidates,
-        'queuedCount': _queuedCandidates.length,
-      });
+      _logTransferState('candidate_queued_no_peer_connection',
+          transferId: transferSessionId,
+          data: {
+            'candidateType': candidateType,
+            'candidateProtocol': candidateProtocol,
+            'candidateAddress': candidateAddress,
+            'candidateRelatedAddress': candidateRelatedAddress,
+            'isPrivateCandidateAddress': isPrivateCandidateAddress,
+            'isHostCandidate': isHostCandidate,
+            'allowPrivateHostCandidates': session.allowPrivateHostCandidates,
+            'queuedCount': session.queuedCandidates.length,
+          });
       return;
     }
 
     try {
-      final remoteDesc = await _peerConnection!.getRemoteDescription();
+      final remoteDesc = await peerConnection.getRemoteDescription();
       if (remoteDesc == null) {
         Get.log('WebRTC: Remote description not set, queueing candidate');
-        if (!_enqueueCandidate(candidate,
-            reason: 'remote_description_missing')) {
+        if (!_enqueueCandidate(
+          session,
+          candidate,
+          reason: 'remote_description_missing',
+          transferSessionId: transferSessionId,
+        )) {
           return;
         }
-        _logTransferState('candidate_queued_no_remote_description', data: {
-          'candidateType': candidateType,
-          'candidateProtocol': candidateProtocol,
-          'candidateAddress': candidateAddress,
-          'candidateRelatedAddress': candidateRelatedAddress,
-          'isPrivateCandidateAddress': isPrivateCandidateAddress,
-          'isHostCandidate': isHostCandidate,
-          'allowPrivateHostCandidates': _allowPrivateHostCandidates,
-          'remoteDescriptionType': null,
-          'queuedCount': _queuedCandidates.length,
-        });
+        _logTransferState('candidate_queued_no_remote_description',
+            transferId: transferSessionId,
+            data: {
+              'candidateType': candidateType,
+              'candidateProtocol': candidateProtocol,
+              'candidateAddress': candidateAddress,
+              'candidateRelatedAddress': candidateRelatedAddress,
+              'isPrivateCandidateAddress': isPrivateCandidateAddress,
+              'isHostCandidate': isHostCandidate,
+              'allowPrivateHostCandidates': session.allowPrivateHostCandidates,
+              'remoteDescriptionType': null,
+              'queuedCount': session.queuedCandidates.length,
+            });
         return;
       }
 
-      await _peerConnection!.addCandidate(candidate);
+      await peerConnection.addCandidate(candidate);
       Get.log('WebRTC: Candidate added successfully');
-      _logTransferState('candidate_added', data: {
-        'candidateType': candidateType,
-        'candidateProtocol': candidateProtocol,
-        'candidateAddress': candidateAddress,
-        'candidateRelatedAddress': candidateRelatedAddress,
-        'isPrivateCandidateAddress': isPrivateCandidateAddress,
-        'isHostCandidate': isHostCandidate,
-        'allowPrivateHostCandidates': _allowPrivateHostCandidates,
-        'remoteDescriptionType': remoteDesc.type,
-      });
+      _logTransferState('candidate_added',
+          transferId: transferSessionId,
+          data: {
+            'candidateType': candidateType,
+            'candidateProtocol': candidateProtocol,
+            'candidateAddress': candidateAddress,
+            'candidateRelatedAddress': candidateRelatedAddress,
+            'isPrivateCandidateAddress': isPrivateCandidateAddress,
+            'isHostCandidate': isHostCandidate,
+            'allowPrivateHostCandidates': session.allowPrivateHostCandidates,
+            'remoteDescriptionType': remoteDesc.type,
+          });
     } catch (e) {
       Get.log('WebRTC: Error checking desc or adding candidate: $e');
-      if (!_enqueueCandidate(candidate, reason: 'candidate_add_failed')) {
+      if (!_enqueueCandidate(
+        session,
+        candidate,
+        reason: 'candidate_add_failed',
+        transferSessionId: transferSessionId,
+      )) {
         return;
       }
-      _logTransferState('candidate_add_failed', data: {
-        'candidateType': candidateType,
-        'candidateProtocol': candidateProtocol,
-        'candidateAddress': candidateAddress,
-        'candidateRelatedAddress': candidateRelatedAddress,
-        'isPrivateCandidateAddress': isPrivateCandidateAddress,
-        'isHostCandidate': isHostCandidate,
-        'allowPrivateHostCandidates': _allowPrivateHostCandidates,
-        'error': e.toString(),
-        'queuedCount': _queuedCandidates.length,
-      });
+      _logTransferState('candidate_add_failed',
+          transferId: transferSessionId,
+          data: {
+            'candidateType': candidateType,
+            'candidateProtocol': candidateProtocol,
+            'candidateAddress': candidateAddress,
+            'candidateRelatedAddress': candidateRelatedAddress,
+            'isPrivateCandidateAddress': isPrivateCandidateAddress,
+            'isHostCandidate': isHostCandidate,
+            'allowPrivateHostCandidates': session.allowPrivateHostCandidates,
+            'error': e.toString(),
+            'queuedCount': session.queuedCandidates.length,
+          });
     }
   }
 
-  Future<void> _flushCandidateQueue() async {
-    if (_queuedCandidates.isEmpty || _peerConnection == null) return;
+  Future<void> _flushCandidateQueue({String? transferSessionId}) async {
+    final session = transferSessionId == null
+        ? _session
+        : _sessionStore.sessionFor(transferSessionId) ??
+            _resolveSessionForTransfer(transferSessionId);
+    final peerConnection = session.peerConnection;
+    if (session.queuedCandidates.isEmpty || peerConnection == null) return;
 
-    Get.log('Flushing ${_queuedCandidates.length} queued candidates');
-    _logTransferState('candidate_flush_started', data: {
-      'queuedCount': _queuedCandidates.length,
-    });
-    for (final candidate in List<RTCIceCandidate>.of(_queuedCandidates)) {
+    Get.log('Flushing ${session.queuedCandidates.length} queued candidates');
+    _logTransferState('candidate_flush_started',
+        transferId: transferSessionId,
+        data: {
+          'queuedCount': session.queuedCandidates.length,
+        });
+    for (final candidate
+        in List<RTCIceCandidate>.of(session.queuedCandidates)) {
       try {
         final candidateType = _candidateType(candidate);
         final candidateAddress = _candidateAddress(candidate);
@@ -132,31 +176,36 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
         final isPrivateCandidateAddress =
             _isPrivateCandidateAddress(candidateAddress);
         final isHostCandidate = candidateType == 'host';
-        await _peerConnection!
-            .addCandidate(candidate)
-            .timeout(const Duration(seconds: 5));
-        _logTransferState('candidate_flushed', data: {
-          'candidateType': candidateType,
-          'candidateProtocol': candidateProtocol,
-          'candidateAddress': candidateAddress,
-          'candidateRelatedAddress': candidateRelatedAddress,
-          'isPrivateCandidateAddress': isPrivateCandidateAddress,
-          'isHostCandidate': isHostCandidate,
-          'allowPrivateHostCandidates': _allowPrivateHostCandidates,
-        });
+        await peerConnection.addCandidate(candidate).timeout(
+              const Duration(seconds: 5),
+            );
+        _logTransferState('candidate_flushed',
+            transferId: transferSessionId,
+            data: {
+              'candidateType': candidateType,
+              'candidateProtocol': candidateProtocol,
+              'candidateAddress': candidateAddress,
+              'candidateRelatedAddress': candidateRelatedAddress,
+              'isPrivateCandidateAddress': isPrivateCandidateAddress,
+              'isHostCandidate': isHostCandidate,
+              'allowPrivateHostCandidates': session.allowPrivateHostCandidates,
+            });
       } catch (e) {
         Get.log('WebRTC: Error flushing candidate: $e');
-        _logTransferState('candidate_flush_failed', data: {
-          'candidateType': _candidateType(candidate),
-          'candidateProtocol': _candidateProtocol(candidate),
-          'candidateAddress': _candidateAddress(candidate),
-          'candidateRelatedAddress': _candidateRelatedAddress(candidate),
-          'error': e.toString(),
-        });
+        _logTransferState('candidate_flush_failed',
+            transferId: transferSessionId,
+            data: {
+              'candidateType': _candidateType(candidate),
+              'candidateProtocol': _candidateProtocol(candidate),
+              'candidateAddress': _candidateAddress(candidate),
+              'candidateRelatedAddress': _candidateRelatedAddress(candidate),
+              'error': e.toString(),
+            });
       }
     }
-    _queuedCandidates.clear();
-    _logTransferState('candidate_flush_completed');
+    session.queuedCandidates.clear();
+    _logTransferState('candidate_flush_completed',
+        transferId: transferSessionId);
   }
 
   String? _candidateAddress(RTCIceCandidate candidate) {

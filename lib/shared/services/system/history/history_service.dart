@@ -53,7 +53,7 @@ class HistoryService extends GetxService {
   /// Add a new history entry
   Future<void> addEntry(TransferHistoryTableCompanion entry) async {
     final db = await _ensureDatabase();
-    await db.into(db.transferHistoryTable).insert(entry);
+    await db.into(db.transferHistoryTable).insertOnConflictUpdate(entry);
   }
 
   Future<void> deleteEntry(String id) async {

@@ -51,6 +51,8 @@ class AppShellBinding extends Bindings {
     if (!Get.isRegistered<TransferControllerWarmupService>()) {
       Get.put(TransferControllerWarmupService(), permanent: true);
     }
+    unawaited(Get.find<TransferControllerWarmupService>().warmControllers());
+    unawaited(Get.find<TransferControllerWarmupService>().warmConnectivity());
 
     _scheduleDeferredTasks();
   }

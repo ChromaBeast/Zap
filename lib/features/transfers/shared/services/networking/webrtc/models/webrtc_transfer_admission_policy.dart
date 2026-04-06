@@ -45,3 +45,35 @@ class MultiTransferAdmissionPolicy extends WebRTCTransferAdmissionPolicy {
     return const WebRTCTransferAdmissionDecision.allow();
   }
 }
+
+class BoundedTransferAdmissionPolicy extends WebRTCTransferAdmissionPolicy {
+  const BoundedTransferAdmissionPolicy({
+    this.maxActiveAdmissions = 3,
+  }) : assert(maxActiveAdmissions > 0);
+
+  final int maxActiveAdmissions;
+
+  @override
+  WebRTCTransferAdmissionDecision canAcquire({
+    required Iterable<WebRTCTransferAdmission> active,
+    required WebRTCTransferAdmission requested,
+  }) {
+    final activeAdmissions = active.toList(growable: false);
+    final requestedTransferId = requested.transferId;
+    final isExistingAdmission = activeAdmissions.any((admission) {
+      return admission.context == requested.context ||
+          (requestedTransferId != null &&
+              requestedTransferId.isNotEmpty &&
+              admission.transferId == requestedTransferId);
+    });
+    if (isExistingAdmission) {
+      return const WebRTCTransferAdmissionDecision.allow();
+    }
+    if (activeAdmissions.length >= maxActiveAdmissions) {
+      return const WebRTCTransferAdmissionDecision.deny(
+        'bounded_active_admission_limit',
+      );
+    }
+    return const WebRTCTransferAdmissionDecision.allow();
+  }
+}

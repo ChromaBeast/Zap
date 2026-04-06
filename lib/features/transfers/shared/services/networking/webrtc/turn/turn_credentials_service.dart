@@ -45,6 +45,12 @@ class TurnCredentials {
   final String credential;
   final DateTime expiresAt;
 
+  bool needsRefreshAt(
+    DateTime now, {
+    Duration refreshWindow = expirySkew,
+  }) =>
+      now.add(refreshWindow).isAfter(expiresAt);
+
   bool isExpiredAt(DateTime now) => now.add(expirySkew).isAfter(expiresAt);
 }
 
@@ -68,11 +74,15 @@ class TurnCredentialsService {
   Future<TurnCredentials?> getCredentials({
     bool force = false,
     Duration ttl = defaultTtl,
+    Duration refreshWindow = TurnCredentials.expirySkew,
   }) async {
     if (!force) {
       final cachedCredentials = _cachedCredentials;
       if (cachedCredentials != null &&
-          !cachedCredentials.isExpiredAt(_clock())) {
+          !cachedCredentials.needsRefreshAt(
+            _clock(),
+            refreshWindow: refreshWindow,
+          )) {
         return cachedCredentials;
       }
 
@@ -113,6 +123,12 @@ class TurnCredentialsService {
   void clearCache() {
     _cachedCredentials = null;
     _refresh = null;
+  }
+
+  bool cachedCredentialsExpireWithin(Duration window) {
+    final cachedCredentials = _cachedCredentials;
+    if (cachedCredentials == null) return true;
+    return cachedCredentials.expiresAt.isBefore(_clock().add(window));
   }
 
   TurnCredentials? _fallbackCachedCredentials() {

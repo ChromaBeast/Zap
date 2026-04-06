@@ -1,54 +1,116 @@
 part of '../webrtc_manager.dart';
 
+Map<String, dynamic> buildWebRTCPhaseTelemetry({
+  required String phase,
+  int? elapsedMs,
+  int? timeoutSeconds,
+  String? blockingSessionId,
+  bool? contended,
+  bool? cacheHit,
+  int? cacheAgeMs,
+  String? turnServerGroup,
+  String? turnRegion,
+  int? turnUrlCount,
+  int? iceCandidatePoolSize,
+  String? iceTransportPolicy,
+  bool? forceRelay,
+  bool? allowPrivateHostCandidates,
+  String? connectionProfile,
+  String? peerState,
+  String? iceState,
+  String? dataChannelState,
+}) {
+  return {
+    'phase': phase,
+    if (elapsedMs != null) 'elapsedMs': elapsedMs,
+    if (timeoutSeconds != null) 'timeoutSeconds': timeoutSeconds,
+    if (blockingSessionId != null) 'blockingSessionId': blockingSessionId,
+    if (contended != null) 'contended': contended,
+    if (cacheHit != null) 'cacheHit': cacheHit,
+    if (cacheAgeMs != null) 'cacheAgeMs': cacheAgeMs,
+    if (turnServerGroup != null) 'turnServerGroup': turnServerGroup,
+    if (turnRegion != null) 'turnRegion': turnRegion,
+    if (turnUrlCount != null) 'turnUrlCount': turnUrlCount,
+    if (iceCandidatePoolSize != null)
+      'iceCandidatePoolSize': iceCandidatePoolSize,
+    if (iceTransportPolicy != null) 'iceTransportPolicy': iceTransportPolicy,
+    if (forceRelay != null) 'forceRelay': forceRelay,
+    if (allowPrivateHostCandidates != null)
+      'allowPrivateHostCandidates': allowPrivateHostCandidates,
+    if (connectionProfile != null) 'connectionProfile': connectionProfile,
+    if (peerState != null) 'peerState': peerState,
+    if (iceState != null) 'iceState': iceState,
+    if (dataChannelState != null) 'dataChannelState': dataChannelState,
+  };
+}
+
 extension WebRTCConnectionHandlerWait on WebRTCManager {
   Future<void> waitForConnectionSlot({
     required String transferSessionId,
     int timeoutSeconds = 90,
   }) async {
-    bool hasConflictingActiveSession() {
-      if (_activeTransferSessionId == null ||
-          _activeTransferSessionId == transferSessionId) {
-        return false;
-      }
-      final peerState = _peerConnection?.connectionState;
-      final dataState = _dataChannel?.state;
-      final livePeer = _peerConnection != null &&
-          peerState != RTCPeerConnectionState.RTCPeerConnectionStateClosed &&
-          peerState != RTCPeerConnectionState.RTCPeerConnectionStateFailed;
-      final liveChannel = _dataChannel != null &&
-          dataState != RTCDataChannelState.RTCDataChannelClosed;
-      return livePeer || liveChannel;
+    bool hasConflictingActiveSession() =>
+        hasConflictingSession(transferSessionId);
+
+    if (!hasConflictingActiveSession()) {
+      _logTransferState('wait_connection_slot_completed',
+          transferId: transferSessionId,
+          data: buildWebRTCPhaseTelemetry(
+            phase: 'wait_connection_slot_completed',
+            elapsedMs: 0,
+            timeoutSeconds: timeoutSeconds,
+            contended: false,
+          ));
+      return;
     }
 
-    if (!hasConflictingActiveSession()) return;
-
-    final blockingSessionId = _activeTransferSessionId;
+    final blockingSessionId = _blockingTransferSessionId(transferSessionId);
+    final waitStopwatch = Stopwatch()..start();
     _logTransferState('wait_connection_slot_started',
         transferId: transferSessionId,
         data: {
-          'blockingSessionId': blockingSessionId,
-          'timeoutSeconds': timeoutSeconds,
+          ...buildWebRTCPhaseTelemetry(
+            phase: 'wait_connection_slot_started',
+            elapsedMs: 0,
+            timeoutSeconds: timeoutSeconds,
+            blockingSessionId: blockingSessionId,
+            contended: true,
+          ),
         });
 
     final deadline = DateTime.now().add(Duration(seconds: timeoutSeconds));
     while (hasConflictingActiveSession()) {
       if (DateTime.now().isAfter(deadline)) {
+        waitStopwatch.stop();
         _logTransferState('wait_connection_slot_timed_out',
             transferId: transferSessionId,
             data: {
-              'blockingSessionId': _activeTransferSessionId,
-              'timeoutSeconds': timeoutSeconds,
+              ...buildWebRTCPhaseTelemetry(
+                phase: 'wait_connection_slot_timed_out',
+                elapsedMs: waitStopwatch.elapsedMilliseconds,
+                timeoutSeconds: timeoutSeconds,
+                blockingSessionId:
+                    _blockingTransferSessionId(transferSessionId),
+                contended: true,
+              ),
             });
         throw TimeoutException(
-            'Timed out waiting for active WebRTC session to finish.');
+            'Timed out waiting for an available WebRTC session slot.');
       }
       await Future.delayed(const Duration(milliseconds: 100));
     }
 
+    waitStopwatch.stop();
     _logTransferState('wait_connection_slot_completed',
         transferId: transferSessionId,
         data: {
-          'blockingSessionId': blockingSessionId,
+          ...buildWebRTCPhaseTelemetry(
+            phase: 'wait_connection_slot_completed',
+            elapsedMs: waitStopwatch.elapsedMilliseconds,
+            timeoutSeconds: timeoutSeconds,
+            blockingSessionId: blockingSessionId,
+            contended: true,
+          ),
         });
   }
 
@@ -56,11 +118,36 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
     int timeoutSeconds = 30,
     String? transferSessionId,
   }) async {
-    if (transferSessionId != null) {
-      _resolveSessionForTransfer(transferSessionId, activate: true);
+    final waitStopwatch = Stopwatch()..start();
+    WebRTCTransferSession? sessionForWait() {
+      if (transferSessionId == null) {
+        return _session;
+      }
+      return _sessionStore.sessionFor(transferSessionId);
     }
-    if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
-      _logTransferState('wait_open_skipped_already_open');
+
+    String sessionConnectionState(WebRTCTransferSession? session) =>
+        session?.connectionState ?? connectionState.value;
+
+    String sessionIceConnectionState(WebRTCTransferSession? session) =>
+        session?.iceConnectionState ?? iceConnectionState.value;
+
+    String sessionDataChannelState(WebRTCTransferSession? session) =>
+        session?.dataChannelState ?? dataChannelState.value;
+
+    final initialSession = sessionForWait();
+    if (initialSession?.dataChannel?.state ==
+        RTCDataChannelState.RTCDataChannelOpen) {
+      _logTransferState('wait_open_skipped_already_open', data: {
+        ...buildWebRTCPhaseTelemetry(
+          phase: 'wait_open_skipped_already_open',
+          elapsedMs: 0,
+          timeoutSeconds: timeoutSeconds,
+          peerState: sessionConnectionState(initialSession),
+          iceState: sessionIceConnectionState(initialSession),
+          dataChannelState: sessionDataChannelState(initialSession),
+        ),
+      });
       return;
     }
 
@@ -68,22 +155,54 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
     Timer? pollTimer;
     Timer? timeoutTimer;
     _logTransferState('wait_open_started', data: {
-      'timeoutSeconds': timeoutSeconds,
+      ...buildWebRTCPhaseTelemetry(
+        phase: 'wait_open_started',
+        elapsedMs: 0,
+        timeoutSeconds: timeoutSeconds,
+        peerState: sessionConnectionState(initialSession),
+        iceState: sessionIceConnectionState(initialSession),
+        dataChannelState: sessionDataChannelState(initialSession),
+      ),
     });
 
     pollTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
-      if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
+      final session = sessionForWait();
+      if (transferSessionId != null && session == null) {
         pollTimer?.cancel();
         timeoutTimer?.cancel();
-        _logTransferState('wait_open_completed');
+        waitStopwatch.stop();
+        if (!completer.isCompleted) {
+          completer.completeError(
+            StateError('Transfer session $transferSessionId was closed.'),
+          );
+        }
+        return;
+      }
+
+      if (session?.dataChannel?.state ==
+          RTCDataChannelState.RTCDataChannelOpen) {
+        pollTimer?.cancel();
+        timeoutTimer?.cancel();
+        waitStopwatch.stop();
+        _logTransferState('wait_open_completed', data: {
+          ...buildWebRTCPhaseTelemetry(
+            phase: 'wait_open_completed',
+            elapsedMs: waitStopwatch.elapsedMilliseconds,
+            timeoutSeconds: timeoutSeconds,
+            peerState: sessionConnectionState(session),
+            iceState: sessionIceConnectionState(session),
+            dataChannelState: sessionDataChannelState(session),
+          ),
+        });
         if (!completer.isCompleted) completer.complete();
         return;
       }
 
-      final peerState = _peerConnection?.connectionState;
-      final iceState = _peerConnection?.iceConnectionState;
-      final peerStateText = connectionState.value;
-      final iceStateText = iceConnectionState.value;
+      final peerConnection = session?.peerConnection;
+      final peerState = peerConnection?.connectionState;
+      final iceState = peerConnection?.iceConnectionState;
+      final peerStateText = sessionConnectionState(session);
+      final iceStateText = sessionIceConnectionState(session);
       if (peerState == RTCPeerConnectionState.RTCPeerConnectionStateFailed ||
           peerState == RTCPeerConnectionState.RTCPeerConnectionStateClosed ||
           iceState == RTCIceConnectionState.RTCIceConnectionStateFailed ||
@@ -94,9 +213,16 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
           iceStateText.contains('Closed')) {
         pollTimer?.cancel();
         timeoutTimer?.cancel();
+        waitStopwatch.stop();
         _logTransferState('wait_open_failed_state', data: {
-          'peerState': peerState?.toString() ?? peerStateText,
-          'iceState': iceState?.toString() ?? iceStateText,
+          ...buildWebRTCPhaseTelemetry(
+            phase: 'wait_open_failed_state',
+            elapsedMs: waitStopwatch.elapsedMilliseconds,
+            timeoutSeconds: timeoutSeconds,
+            peerState: peerState?.toString() ?? peerStateText,
+            iceState: iceState?.toString() ?? iceStateText,
+            dataChannelState: sessionDataChannelState(session),
+          ),
         });
         if (!completer.isCompleted) {
           completer.completeError(TimeoutException(
@@ -107,8 +233,16 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
 
     timeoutTimer = Timer(Duration(seconds: timeoutSeconds), () {
       pollTimer?.cancel();
+      waitStopwatch.stop();
       _logTransferState('wait_open_timed_out', data: {
-        'timeoutSeconds': timeoutSeconds,
+        ...buildWebRTCPhaseTelemetry(
+          phase: 'wait_open_timed_out',
+          elapsedMs: waitStopwatch.elapsedMilliseconds,
+          timeoutSeconds: timeoutSeconds,
+          peerState: sessionConnectionState(sessionForWait()),
+          iceState: sessionIceConnectionState(sessionForWait()),
+          dataChannelState: sessionDataChannelState(sessionForWait()),
+        ),
       });
       if (!completer.isCompleted) {
         completer.completeError(TimeoutException(

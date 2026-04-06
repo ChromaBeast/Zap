@@ -32,6 +32,11 @@ Future<void> _sendDirectFilesToTargetBatch(
       displayName: displayName,
       preference: preference,
       sameLocalNetworkHint: sameLocalNetworkHint);
+  final senderDeviceId = controller._deviceService.currentDeviceId;
+  final reservationService =
+      Get.isRegistered<TransferSessionReservationService>()
+          ? Get.find<TransferSessionReservationService>()
+          : null;
 
   void syncBatchMetadata() {
     for (var i = 0; i < entries.length; i += 1) {
@@ -86,6 +91,19 @@ Future<void> _sendDirectFilesToTargetBatch(
       targetUid: targetUid, sameLocalNetwork: sameLocalNetworkHint == true);
   if (!expectedSelfTransfer && entries.isNotEmpty)
     _primeDirectTransferChecksum(entries.first);
+  if (reservationService != null &&
+      senderDeviceId != null &&
+      senderDeviceId.isNotEmpty) {
+    unawaited(reservationService
+        .reserveSession(
+      recipientUid: targetUid,
+      recipientDeviceId: targetDeviceId,
+      senderDeviceId: senderDeviceId,
+    )
+        .catchError((error) {
+      Get.log('RemoteShare: session reservation failed: $error');
+    }));
+  }
   unawaited(controller
       ._sendSocialNudge(targetUid, targetDeviceId, nudgeFileName)
       .then((_) {

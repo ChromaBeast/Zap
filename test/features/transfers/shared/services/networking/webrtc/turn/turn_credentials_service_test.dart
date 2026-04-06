@@ -90,6 +90,35 @@ void main() {
       expect(refreshed?.credential, 'credential-2');
       expect(functions.calls, hasLength(2));
     });
+
+    test('reports when cached credentials are close to expiry', () async {
+      final functions = _FakeFirebaseFunctions();
+      final clock = _MutableClock(DateTime(2026, 3, 30, 12));
+      final service = TurnCredentialsService(
+        functions: functions,
+        clock: clock.call,
+      );
+
+      functions.enqueueResult({
+        'username': '1711803600:alice',
+        'credential': 'credential-1',
+        'expiresAt': DateTime(2026, 3, 30, 12, 10).millisecondsSinceEpoch,
+      });
+
+      await service.getCredentials(ttl: const Duration(minutes: 10));
+
+      expect(
+        service.cachedCredentialsExpireWithin(const Duration(minutes: 2)),
+        isFalse,
+      );
+
+      clock.value = DateTime(2026, 3, 30, 12, 8, 30);
+
+      expect(
+        service.cachedCredentialsExpireWithin(const Duration(minutes: 2)),
+        isTrue,
+      );
+    });
   });
 }
 

@@ -55,92 +55,110 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     bool preserveSignalingContext = false,
     String? targetTransferSessionId,
   }) {
-    final sessionId = targetTransferSessionId ?? _activeTransferSessionId;
-    final targetSession =
-        sessionId == null ? _session : _sessionStore.sessionFor(sessionId);
-    if (sessionId != null && targetSession == null) {
+    if (targetTransferSessionId == null) {
+      final sessionIds = _sessionStore.sessionKeys.toList(growable: false);
+      for (final sessionId in sessionIds) {
+        _resetConnectionArtifacts(
+          reason: reason,
+          preserveTransferSlot: preserveTransferSlot,
+          preserveSignalingContext: preserveSignalingContext,
+          targetTransferSessionId: sessionId,
+        );
+      }
+      if (!preserveTransferSlot) {
+        _admissionRegistry.clear();
+      }
+      if (!preserveSignalingContext) {
+        _sessionStore.clear();
+      }
+      _activeTransferSessionId = null;
+      return;
+    }
+
+    final sessionId = targetTransferSessionId;
+    final targetSession = _sessionStore.sessionFor(sessionId);
+    if (targetSession == null) {
       Get.log(
           'WebRTC: cleanup requested for missing transfer session $sessionId');
+      if (!preserveTransferSlot) {
+        _admissionRegistry.removeByTransferId(sessionId);
+      }
       _logTransferState('connection_artifacts_reset_missing_session', data: {
         'reason': reason,
         'targetTransferSessionId': targetTransferSessionId,
       });
+      return;
     }
 
-    final wasActiveSession = identical(targetSession, _session) ||
-        sessionId == _activeTransferSessionId;
-    final previousSessionId = sessionId;
-    final previousAdmission = activeTransferAdmission;
-    final previousRemoteDeviceId = targetSession?.remoteDeviceId;
-    final previousRemoteUserId = targetSession?.remoteUserId;
+    final wasCurrentSession = _sessionStore.currentSessionKey == sessionId;
+    final previousAdmission = _admissionRegistry.admissionForTransferId(
+      sessionId,
+    );
+    final previousRemoteDeviceId = targetSession.remoteDeviceId;
+    final previousRemoteUserId = targetSession.remoteUserId;
     final previousPeerState =
-        targetSession?.peerConnection?.connectionState?.toString();
+        targetSession.peerConnection?.connectionState?.toString();
     final previousIceState =
-        targetSession?.peerConnection?.iceConnectionState?.toString();
-    final previousDataState = targetSession?.dataChannel?.state?.toString();
-    final previousDataChannel = targetSession?.dataChannel;
-    final previousPeerConnection = targetSession?.peerConnection;
+        targetSession.peerConnection?.iceConnectionState?.toString();
+    final previousDataState = targetSession.dataChannel?.state?.toString();
+    final previousDataChannel = targetSession.dataChannel;
+    final previousPeerConnection = targetSession.peerConnection;
 
     if (previousDataChannel != null &&
         previousDataChannel.state != RTCDataChannelState.RTCDataChannelClosed) {
       unawaited(previousDataChannel.close());
     }
     previousPeerConnection?.close();
-    if (targetSession != null) {
-      targetSession.peerConnection = null;
-      targetSession.dataChannel = null;
-      if (!preserveSignalingContext) {
-        targetSession.activeTransferSessionId = null;
-        targetSession.remoteDeviceId = null;
-        targetSession.remoteUserId = null;
-        targetSession.remoteDisplayName = null;
-        targetSession.lastReceivedOfferSdp = null;
-      }
-      targetSession.incomingTransferId = null;
-      targetSession.bufferedIncomingRequest = null;
-      targetSession.queuedCandidates.clear();
-      targetSession.preSessionCandidates.clear();
-      targetSession.pendingOfferTransferIds.clear();
-      targetSession.lastSelectedIcePairLogKey = null;
-      targetSession.allowPrivateHostCandidates = true;
-    }
 
-    if (wasActiveSession) {
-      _peerConnection = null;
-      _dataChannel = null;
-      if (!preserveSignalingContext) {
-        _activeTransferSessionId = null;
-        _remoteDeviceId = null;
-        _remoteUserId = null;
-        _remoteDisplayName = null;
-        _session.lastReceivedOfferSdp = null;
-      }
-      _incomingTransferId = null;
-      _bufferedIncomingRequest = null;
-      _queuedCandidates.clear();
-      _preSessionCandidates.clear();
-      _pendingOfferTransferIds.clear();
-      _lastSelectedIcePairLogKey = null;
-      _allowPrivateHostCandidates = true;
-      turnDiagnostics.value = '';
-      activeConnectionRoute.value = WebRTCConnectionRoute.unknown;
+    targetSession.peerConnection = null;
+    targetSession.dataChannel = null;
+    if (!preserveSignalingContext) {
+      targetSession.activeTransferSessionId = null;
+      targetSession.remoteDeviceId = null;
+      targetSession.remoteUserId = null;
+      targetSession.remoteDisplayName = null;
+      targetSession.lastReceivedOfferSdp = null;
+      targetSession.remoteSupportsCandidateBatching = false;
     }
+    targetSession.incomingTransferId = null;
+    targetSession.bufferedIncomingRequest = null;
+    targetSession.transferAcceptanceCompleter = null;
+    targetSession.fileSink = null;
+    targetSession.receivedBytes = 0;
+    targetSession.expectedSize = 0;
+    targetSession.incomingFileName = null;
+    targetSession.incomingRelativePath = null;
+    targetSession.incomingSha256 = null;
+    targetSession.isCompressed = false;
+    targetSession.webReceivedChunks.clear();
+    targetSession.endSignalPending = false;
+    targetSession.bufferedIncomingChunks.clear();
+    targetSession.queuedCandidates.clear();
+    targetSession.preSessionCandidates.clear();
+    targetSession.pendingOfferTransferIds.clear();
+    targetSession.lastSelectedIcePairLogKey = null;
+    targetSession.allowPrivateHostCandidates = true;
+    _clearSessionConnectionSnapshot(targetSession);
 
     if (!preserveTransferSlot) {
-      if (targetTransferSessionId != null) {
-        final hadAdmission = _admissionRegistry.admissions.any(
-            (admission) => admission.transferId == targetTransferSessionId);
-        _admissionRegistry.removeByTransferId(targetTransferSessionId);
-        if (!hadAdmission) {
-          Get.log(
-              'WebRTC: cleanup could not find transfer slot for $targetTransferSessionId');
-          _logTransferState('connection_cleanup_missing_transfer_slot', data: {
-            'targetTransferSessionId': targetTransferSessionId,
-            'reason': reason,
-          });
-        }
+      final hadAdmission =
+          _admissionRegistry.admissionForTransferId(sessionId) != null;
+      _admissionRegistry.removeByTransferId(sessionId);
+      if (!hadAdmission) {
+        Get.log('WebRTC: cleanup could not find transfer slot for $sessionId');
+        _logTransferState('connection_cleanup_missing_transfer_slot', data: {
+          'targetTransferSessionId': sessionId,
+          'reason': reason,
+        });
+      }
+    }
+
+    if (wasCurrentSession) {
+      if (preserveSignalingContext) {
+        _syncConnectionObservablesFrom(targetSession);
       } else {
-        _admissionRegistry.clear();
+        _activeTransferSessionId =
+            _fallbackTransferSessionId(excludingTransferId: sessionId);
       }
     }
 
@@ -149,7 +167,7 @@ extension WebRTCConnectionCleanup on WebRTCManager {
       'preserveTransferSlot': preserveTransferSlot,
       'preserveSignalingContext': preserveSignalingContext,
       'targetTransferSessionId': targetTransferSessionId,
-      'previousSessionId': previousSessionId,
+      'previousSessionId': sessionId,
       'previousTransferSlot': previousAdmission?.context,
       'previousTransferKind': previousAdmission?.kind.name,
       'previousTransferId': previousAdmission?.transferId,

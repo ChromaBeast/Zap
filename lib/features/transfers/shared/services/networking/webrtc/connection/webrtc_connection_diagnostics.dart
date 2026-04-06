@@ -1,11 +1,19 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCConnectionDiagnostics on WebRTCManager {
-  Future<void> _logSelectedCandidatePair({required String trigger}) async {
-    if (_peerConnection == null) return;
+  Future<void> _logSelectedCandidatePair({
+    required String trigger,
+    String? transferSessionId,
+  }) async {
+    final sessionId = transferSessionId ?? _activeTransferSessionId;
+    if (sessionId == null) return;
+    final session = _sessionStore.sessionFor(sessionId);
+    if (session == null) return;
+    final peerConnection = session.peerConnection;
+    if (peerConnection == null) return;
 
     try {
-      final reports = await _peerConnection!.getStats();
+      final reports = await peerConnection.getStats();
       if (reports.isEmpty) return;
 
       final byId = <String, StatsReport>{
@@ -45,11 +53,13 @@ extension WebRTCConnectionDiagnostics on WebRTCManager {
 
       if (selectedPair.id.isEmpty) {
         final noPairKey = '$trigger|unavailable';
-        if (_lastSelectedIcePairLogKey != noPairKey) {
-          _lastSelectedIcePairLogKey = noPairKey;
-          _logTransferState('selected_candidate_pair_unavailable', data: {
-            'trigger': trigger,
-          });
+        if (session.lastSelectedIcePairLogKey != noPairKey) {
+          session.lastSelectedIcePairLogKey = noPairKey;
+          _logTransferState('selected_candidate_pair_unavailable',
+              transferId: sessionId,
+              data: {
+                'trigger': trigger,
+              });
         }
         return;
       }
@@ -93,7 +103,16 @@ extension WebRTCConnectionDiagnostics on WebRTCManager {
         localAddress: localAddress,
         remoteAddress: remoteAddress,
       );
-      activeConnectionRoute.value = route;
+      final localProtocol = localCandidate == null
+          ? null
+          : _readStatValue(localCandidate.values, const ['protocol']);
+      final remoteProtocol = remoteCandidate == null
+          ? null
+          : _readStatValue(remoteCandidate.values, const ['protocol']);
+      if (route == WebRTCConnectionRoute.relayed) {
+        _rememberPreferredTurnTransport(localProtocol ?? remoteProtocol);
+      }
+      session.activeConnectionRoute = route;
       final relaySummary = _buildTurnDiagnosticsSummary(
         route: route,
         localCandidateType: localCandidateType,
@@ -102,7 +121,11 @@ extension WebRTCConnectionDiagnostics on WebRTCManager {
         remoteAddress: remoteAddress,
       );
       if (relaySummary.isNotEmpty) {
-        turnDiagnostics.value = relaySummary;
+        session.turnDiagnostics = relaySummary;
+      }
+      if (_activeTransferSessionId == sessionId ||
+          _sessionStore.currentSessionKey == sessionId) {
+        _syncConnectionObservablesFrom(session);
       }
 
       final signature = [
@@ -112,46 +135,50 @@ extension WebRTCConnectionDiagnostics on WebRTCManager {
         remoteCandidate?.id ?? 'none',
         _readStatValue(selectedPair.values, const ['state']) ?? 'unknown',
       ].join('|');
-      if (_lastSelectedIcePairLogKey == signature) return;
-      _lastSelectedIcePairLogKey = signature;
+      if (session.lastSelectedIcePairLogKey == signature) return;
+      session.lastSelectedIcePairLogKey = signature;
 
-      _logTransferState('selected_candidate_pair', data: {
-        'trigger': trigger,
-        'pairId': selectedPair.id,
-        'pairState': _readStatValue(selectedPair.values, const ['state']),
-        'selected':
-            _readStatValue(selectedPair.values, const ['selected']) ?? 'false',
-        'nominated':
-            _readStatValue(selectedPair.values, const ['nominated']) ?? 'false',
-        'writable':
-            _readStatValue(selectedPair.values, const ['writable']) ?? 'false',
-        'bytesSent':
-            _readStatValue(selectedPair.values, const ['bytesSent']) ?? '0',
-        'bytesReceived':
-            _readStatValue(selectedPair.values, const ['bytesReceived']) ?? '0',
-        'route': route.label,
-        'localCandidateType': localCandidateType,
-        'localProtocol': localCandidate == null
-            ? null
-            : _readStatValue(localCandidate.values, const ['protocol']),
-        'localAddress': localAddress,
-        'localPort': localCandidate == null
-            ? null
-            : _readStatValue(localCandidate.values, const ['port']),
-        'remoteCandidateType': remoteCandidateType,
-        'remoteProtocol': remoteCandidate == null
-            ? null
-            : _readStatValue(remoteCandidate.values, const ['protocol']),
-        'remoteAddress': remoteAddress,
-        'remotePort': remoteCandidate == null
-            ? null
-            : _readStatValue(remoteCandidate.values, const ['port']),
-      });
+      _logTransferState('selected_candidate_pair',
+          transferId: sessionId,
+          data: {
+            'trigger': trigger,
+            'pairId': selectedPair.id,
+            'pairState': _readStatValue(selectedPair.values, const ['state']),
+            'selected':
+                _readStatValue(selectedPair.values, const ['selected']) ??
+                    'false',
+            'nominated':
+                _readStatValue(selectedPair.values, const ['nominated']) ??
+                    'false',
+            'writable':
+                _readStatValue(selectedPair.values, const ['writable']) ??
+                    'false',
+            'bytesSent':
+                _readStatValue(selectedPair.values, const ['bytesSent']) ?? '0',
+            'bytesReceived':
+                _readStatValue(selectedPair.values, const ['bytesReceived']) ??
+                    '0',
+            'route': route.label,
+            'localCandidateType': localCandidateType,
+            'localProtocol': localProtocol,
+            'localAddress': localAddress,
+            'localPort': localCandidate == null
+                ? null
+                : _readStatValue(localCandidate.values, const ['port']),
+            'remoteCandidateType': remoteCandidateType,
+            'remoteProtocol': remoteProtocol,
+            'remoteAddress': remoteAddress,
+            'remotePort': remoteCandidate == null
+                ? null
+                : _readStatValue(remoteCandidate.values, const ['port']),
+          });
     } catch (e) {
-      _logTransferState('selected_candidate_pair_log_failed', data: {
-        'trigger': trigger,
-        'error': e.toString(),
-      });
+      _logTransferState('selected_candidate_pair_log_failed',
+          transferId: sessionId,
+          data: {
+            'trigger': trigger,
+            'error': e.toString(),
+          });
     }
   }
 }

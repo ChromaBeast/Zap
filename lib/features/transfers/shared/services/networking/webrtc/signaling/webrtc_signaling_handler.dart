@@ -25,51 +25,56 @@ extension WebRTCSignalingHandler on WebRTCManager {
     String? transferSessionId,
   }) async {
     final sessionId = transferSessionId ?? _activeTransferSessionId;
-    if (sessionId != null) {
-      _resolveSessionForTransfer(sessionId, activate: true);
-    }
+    final session =
+        sessionId == null ? _session : _resolveSessionForTransfer(sessionId);
     final queuedCandidatesBeforeReset =
-        WebRTCIncomingCandidateRouter.snapshotQueuedCandidates(_queuedCandidates);
-    _logTransferState('offer_handling_started', data: {
+        WebRTCIncomingCandidateRouter.snapshotQueuedCandidates(
+      session.queuedCandidates,
+    );
+    _logTransferState('offer_handling_started', transferId: sessionId, data: {
       'sdpType': offer.type,
     });
-    connectionState.value = '';
-    iceConnectionState.value = '';
-    iceGatheringState.value = '';
-    dataChannelState.value = '';
     _resetConnectionArtifacts(
       reason: 'handle_offer',
       preserveTransferSlot: true,
       preserveSignalingContext: true,
+      targetTransferSessionId: sessionId,
     );
     await _refreshTurnConfiguration();
     final config = _buildRtcConfiguration(
-      connectionProfile: _session.connectionProfile,
+      connectionProfile: session.connectionProfile,
     );
     final peerConnection = await createPeerConnection(config);
-    _peerConnection = peerConnection;
-    _logTransferState('peer_connection_created_for_offer', data: {
-      'connectionProfile': _session.connectionProfile.name,
-      'iceTransportPolicy': config['iceTransportPolicy'],
-      'iceCandidatePoolSize': config['iceCandidatePoolSize'],
-    });
-    _bindPeerConnectionHandlers();
+    session.peerConnection = peerConnection;
+    _clearSessionConnectionSnapshot(session);
+    _logTransferState('peer_connection_created_for_offer',
+        transferId: sessionId,
+        data: {
+          'connectionProfile': session.connectionProfile.name,
+          'iceTransportPolicy': config['iceTransportPolicy'],
+          'iceCandidatePoolSize': config['iceCandidatePoolSize'],
+        });
+    _bindPeerConnectionHandlers(transferSessionId: sessionId);
 
     if (queuedCandidatesBeforeReset.isNotEmpty) {
       WebRTCIncomingCandidateRouter.restoreQueuedCandidates(
-        _queuedCandidates,
+        session.queuedCandidates,
         queuedCandidatesBeforeReset,
       );
-      _logTransferState('candidate_queue_restored_after_offer_reset', data: {
-        'restoredCount': queuedCandidatesBeforeReset.length,
-      });
+      _logTransferState('candidate_queue_restored_after_offer_reset',
+          transferId: sessionId,
+          data: {
+            'restoredCount': queuedCandidatesBeforeReset.length,
+          });
     }
 
-    if (!identical(_peerConnection, peerConnection)) {
+    if (!identical(session.peerConnection, peerConnection)) {
       Get.log('WebRTC: Offer handling aborted because peer connection changed');
-      _logTransferState('offer_handling_aborted_stale_peer', data: {
-        'sdpType': offer.type,
-      });
+      _logTransferState('offer_handling_aborted_stale_peer',
+          transferId: sessionId,
+          data: {
+            'sdpType': offer.type,
+          });
       unawaited(peerConnection.close());
       return;
     }
@@ -85,14 +90,15 @@ extension WebRTCSignalingHandler on WebRTCManager {
     }
 
     await peerConnection.setRemoteDescription(offer);
-    _logTransferState('remote_description_set', data: {
+    _logTransferState('remote_description_set', transferId: sessionId, data: {
       'sdpType': offer.type,
     });
-    await _flushCandidateQueue();
-    if (!identical(_peerConnection, peerConnection)) {
+    await _flushCandidateQueue(transferSessionId: sessionId);
+    if (!identical(session.peerConnection, peerConnection)) {
       Get.log(
           'WebRTC: Offer handling aborted after remote description because peer changed');
       _logTransferState('offer_handling_aborted_after_remote_description',
+          transferId: sessionId,
           data: {
             'sdpType': offer.type,
           });
@@ -102,17 +108,17 @@ extension WebRTCSignalingHandler on WebRTCManager {
 
     final answer = await peerConnection.createAnswer();
     await peerConnection.setLocalDescription(answer);
-    _logTransferState('answer_created', data: {
+    _logTransferState('answer_created', transferId: sessionId, data: {
       'sdpType': answer.type,
     });
 
     if (_myDeviceId != null &&
-        _remoteDeviceId != null &&
-        _remoteUserId != null &&
+        session.remoteDeviceId != null &&
+        session.remoteUserId != null &&
         sessionId != null) {
       await _signaling?.sendAnswer(
-        _remoteUserId!,
-        _remoteDeviceId!,
+        session.remoteUserId!,
+        session.remoteDeviceId!,
         _myDeviceId!,
         sessionId,
         WebRTCAnswerSignal(
@@ -122,9 +128,10 @@ extension WebRTCSignalingHandler on WebRTCManager {
           timestamp: DateTime.now().millisecondsSinceEpoch,
           sdp: answer.sdp ?? '',
           sdpType: answer.type ?? 'answer',
+          supportsCandidateBatching: webRtcSupportsCandidateBatching,
         ),
       );
-      _logTransferState('answer_sent');
+      _logTransferState('answer_sent', transferId: sessionId);
     }
   }
 
@@ -132,20 +139,26 @@ extension WebRTCSignalingHandler on WebRTCManager {
     RTCSessionDescription answer, {
     String? transferSessionId,
   }) async {
-    if (transferSessionId != null) {
-      _resolveSessionForTransfer(transferSessionId, activate: true);
-    }
-    if (_peerConnection == null) {
-      _logTransferState('answer_ignored_no_peer_connection');
+    final sessionId = transferSessionId ?? _activeTransferSessionId;
+    final session = sessionId == null
+        ? _session
+        : _sessionStore.sessionFor(sessionId) ??
+            _resolveSessionForTransfer(sessionId);
+    final peerConnection = session.peerConnection;
+    if (peerConnection == null) {
+      _logTransferState('answer_ignored_no_peer_connection',
+          transferId: sessionId);
       return;
     }
 
-    final existing = await _peerConnection!.getRemoteDescription();
+    final existing = await peerConnection.getRemoteDescription();
     if (existing != null) {
       Get.log('WebRTC: Ignoring duplicate answer (already in stable state)');
-      _logTransferState('answer_ignored_duplicate', data: {
-        'existingType': existing.type,
-      });
+      _logTransferState('answer_ignored_duplicate',
+          transferId: sessionId,
+          data: {
+            'existingType': existing.type,
+          });
       return;
     }
 
@@ -153,10 +166,10 @@ extension WebRTCSignalingHandler on WebRTCManager {
       return;
     }
 
-    await _peerConnection!.setRemoteDescription(answer);
-    _logTransferState('answer_applied', data: {
+    await peerConnection.setRemoteDescription(answer);
+    _logTransferState('answer_applied', transferId: sessionId, data: {
       'sdpType': answer.type,
     });
-    await _flushCandidateQueue();
+    await _flushCandidateQueue(transferSessionId: sessionId);
   }
 }

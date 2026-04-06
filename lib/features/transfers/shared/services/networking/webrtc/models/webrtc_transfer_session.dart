@@ -15,9 +15,16 @@ class WebRTCTransferSession {
   RTCDataChannel? dataChannel;
   bool isInitiator = false;
   bool allowPrivateHostCandidates = true;
+  bool remoteSupportsCandidateBatching = false;
   WebRTCConnectionProfile connectionProfile = WebRTCConnectionProfile.balanced;
   String? lastReceivedOfferSdp;
   String? lastSelectedIcePairLogKey;
+  String connectionState = '';
+  String iceConnectionState = '';
+  String iceGatheringState = '';
+  String dataChannelState = '';
+  String turnDiagnostics = '';
+  WebRTCConnectionRoute activeConnectionRoute = WebRTCConnectionRoute.unknown;
 
   dynamic fileSink;
   int receivedBytes = 0;

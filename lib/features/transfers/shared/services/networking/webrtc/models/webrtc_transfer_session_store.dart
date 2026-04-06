@@ -13,12 +13,24 @@ class WebRTCTransferSessionStore {
 
   String? get currentSessionKey => _currentSessionKey;
   Iterable<String> get sessionKeys => _sessions.keys;
+  Iterable<MapEntry<String, WebRTCTransferSession>> get entries =>
+      _sessions.entries;
 
   WebRTCTransferSession ensureSession(String sessionKey) {
     return _sessions.putIfAbsent(sessionKey, WebRTCTransferSession.new);
   }
 
   WebRTCTransferSession? sessionFor(String sessionKey) => _sessions[sessionKey];
+
+  String? findSessionKey(
+      bool Function(WebRTCTransferSession session) predicate) {
+    for (final entry in _sessions.entries) {
+      if (predicate(entry.value)) {
+        return entry.key;
+      }
+    }
+    return null;
+  }
 
   WebRTCTransferSession switchToSession(String? sessionKey) {
     _currentSessionKey = sessionKey;

@@ -13,48 +13,114 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     if (transferSessionId == null || transferSessionId.isEmpty) {
       throw Exception('Transfer session is required for signaling');
     }
-    final activeSessionId = _activeTransferSessionId;
-    final hasLiveConnection = _peerConnection != null &&
-        _peerConnection!.connectionState !=
-            RTCPeerConnectionState.RTCPeerConnectionStateClosed;
+    final session = _resolveSessionForTransfer(transferSessionId);
+    final peerConnection = session.peerConnection;
+    final peerState = peerConnection?.connectionState;
+    final hasLiveConnection = peerConnection != null &&
+        peerState != RTCPeerConnectionState.RTCPeerConnectionStateClosed &&
+        peerState != RTCPeerConnectionState.RTCPeerConnectionStateFailed;
     final hasOpenChannel =
-        _dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen;
+        session.dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen;
 
-    if (activeSessionId == transferSessionId &&
-        _remoteDeviceId == targetDeviceId &&
+    if (session.remoteDeviceId == targetDeviceId &&
         hasLiveConnection &&
         hasOpenChannel) {
       Get.log('WebRTC: Reusing existing open connection to $targetDeviceId');
-      _remoteDisplayName = displayName ?? _remoteDisplayName;
+      session.remoteDisplayName = displayName ?? session.remoteDisplayName;
+      if (_activeTransferSessionId == transferSessionId) {
+        _remoteDisplayName = session.remoteDisplayName;
+      }
       _logTransferState('connect_reused_existing_channel',
           transferId: transferSessionId);
       return;
     }
-    if (activeSessionId != null &&
-        activeSessionId != transferSessionId &&
-        hasLiveConnection) {
-      _logTransferState('connect_blocked_active_session',
+    if (hasConflictingSession(transferSessionId)) {
+      final blockingSessionId = _blockingTransferSessionId(transferSessionId);
+      final blockingSession = blockingSessionId == null
+          ? null
+          : _sessionStore.sessionFor(blockingSessionId);
+      _logTransferState('connect_blocked_session_limit',
           transferId: transferSessionId,
           data: {
-            'activeSessionId': activeSessionId,
+            'blockingSessionId': blockingSessionId,
+            'maxConcurrentTransferSessions': maxConcurrentTransferSessions,
             'targetDeviceId': targetDeviceId,
-            'activeRemoteDeviceId': _remoteDeviceId,
-            'dataChannelState': _dataChannel?.state?.toString(),
-            'peerConnectionState': _peerConnection?.connectionState?.toString(),
+            'blockingRemoteDeviceId': blockingSession?.remoteDeviceId,
+            'dataChannelState': blockingSession?.dataChannel?.state?.toString(),
+            'peerConnectionState':
+                blockingSession?.peerConnection?.connectionState?.toString(),
           });
       throw StateError(
           'Cannot start transfer session $transferSessionId while session '
-          '$activeSessionId is still active. Concurrent transfer sessions '
-          'must use isolated peer connections.');
+          '${blockingSessionId ?? 'unknown'} is still using the bounded '
+          'WebRTC session pool.');
     }
+    final connectionStopwatch = Stopwatch()..start();
+    final turnConfigSnapshotAt = DateTime.now();
+    final lastTurnConfigFetchAt = _lastTurnConfigFetchAt;
+    final cachedTurnConfigAgeMs = lastTurnConfigFetchAt == null
+        ? null
+        : turnConfigSnapshotAt.difference(lastTurnConfigFetchAt).inMilliseconds;
+    final turnConfigCacheHit = _turnConfigRefresh == null &&
+        lastTurnConfigFetchAt != null &&
+        turnConfigSnapshotAt.difference(lastTurnConfigFetchAt) <
+            _WebRTCManagerTurnConfigurationRefresh._turnConfigCacheTtl;
+    _logTransferState(
+      'connect_turn_refresh_started',
+      transferId: transferSessionId,
+      data: buildWebRTCPhaseTelemetry(
+        phase: 'connect_turn_refresh_started',
+        elapsedMs: 0,
+        cacheHit: turnConfigCacheHit,
+        cacheAgeMs: cachedTurnConfigAgeMs,
+        forceRelay: forceRelay,
+        allowPrivateHostCandidates: allowPrivateHostCandidates,
+        connectionProfile: connectionProfile.name,
+      ),
+    );
+    final turnRefreshStopwatch = Stopwatch()..start();
     await _refreshTurnConfiguration();
+    turnRefreshStopwatch.stop();
+    final configBuildStopwatch = Stopwatch()..start();
     final config = _buildRtcConfiguration(
       connectionProfile: connectionProfile,
       forceRelay: forceRelay,
     );
+    configBuildStopwatch.stop();
     final turnUrls = _extractTurnUrls(configOverride: config);
     final turnServerGroup = _describeTurnServerGroup(turnUrls);
     final turnRegion = _resolveTurnRegion();
+    final iceCandidatePoolSize = config['iceCandidatePoolSize'] as int? ??
+        webRtcIceCandidatePoolSizeForProfile(connectionProfile);
+    _logTransferState(
+      'connect_turn_refresh_completed',
+      transferId: transferSessionId,
+      data: buildWebRTCPhaseTelemetry(
+        phase: 'connect_turn_refresh_completed',
+        elapsedMs: turnRefreshStopwatch.elapsedMilliseconds,
+        cacheHit: turnConfigCacheHit,
+        cacheAgeMs: cachedTurnConfigAgeMs,
+        turnServerGroup: turnServerGroup,
+        turnRegion: turnRegion,
+        turnUrlCount: turnUrls.length,
+      ),
+    );
+    _logTransferState(
+      'connect_configuration_built',
+      transferId: transferSessionId,
+      data: buildWebRTCPhaseTelemetry(
+        phase: 'connect_configuration_built',
+        elapsedMs: configBuildStopwatch.elapsedMilliseconds,
+        turnServerGroup: turnServerGroup,
+        turnRegion: turnRegion,
+        turnUrlCount: turnUrls.length,
+        iceCandidatePoolSize: iceCandidatePoolSize,
+        iceTransportPolicy: config['iceTransportPolicy']?.toString(),
+        forceRelay: forceRelay,
+        allowPrivateHostCandidates: allowPrivateHostCandidates,
+        connectionProfile: connectionProfile.name,
+      ),
+    );
     _prepareConnectionAttemptState(
       targetDeviceId: targetDeviceId,
       targetUserId: targetUserId,
@@ -66,25 +132,72 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
       turnServerGroup: turnServerGroup,
       turnUrls: turnUrls,
     );
-    _logTransferState('connect_requested',
-        transferId: transferSessionId,
-        data: {
-          'targetDeviceId': targetDeviceId,
-          'targetUserId': targetUserId,
-          'displayName': displayName,
-          'forceRelay': forceRelay,
-          'allowPrivateHostCandidates': allowPrivateHostCandidates,
-          'turnServerGroup': turnServerGroup,
-          'turnRegion': turnRegion,
-          'turnUrlCount': turnUrls.length,
-          'turnUrls': turnUrls,
-        });
+    _logTransferState(
+      'connect_requested',
+      transferId: transferSessionId,
+      data: {
+        ...buildWebRTCPhaseTelemetry(
+          phase: 'connect_requested',
+          elapsedMs: connectionStopwatch.elapsedMilliseconds,
+          cacheHit: turnConfigCacheHit,
+          cacheAgeMs: cachedTurnConfigAgeMs,
+          turnServerGroup: turnServerGroup,
+          turnRegion: turnRegion,
+          turnUrlCount: turnUrls.length,
+          iceCandidatePoolSize: iceCandidatePoolSize,
+          iceTransportPolicy: config['iceTransportPolicy']?.toString(),
+          forceRelay: forceRelay,
+          allowPrivateHostCandidates: allowPrivateHostCandidates,
+          connectionProfile: connectionProfile.name,
+        ),
+        'targetDeviceId': targetDeviceId,
+        'targetUserId': targetUserId,
+        'displayName': displayName,
+        'turnUrls': turnUrls,
+        'turnRefreshElapsedMs': turnRefreshStopwatch.elapsedMilliseconds,
+        'configBuildElapsedMs': configBuildStopwatch.elapsedMilliseconds,
+      },
+    );
+    final artifactsStopwatch = Stopwatch()..start();
+    _logTransferState(
+      'connect_artifacts_started',
+      transferId: transferSessionId,
+      data: buildWebRTCPhaseTelemetry(
+        phase: 'connect_artifacts_started',
+        elapsedMs: 0,
+        turnServerGroup: turnServerGroup,
+        turnRegion: turnRegion,
+        turnUrlCount: turnUrls.length,
+        iceCandidatePoolSize: iceCandidatePoolSize,
+        iceTransportPolicy: config['iceTransportPolicy']?.toString(),
+        forceRelay: forceRelay,
+        allowPrivateHostCandidates: allowPrivateHostCandidates,
+        connectionProfile: connectionProfile.name,
+      ),
+    );
     await _createConnectionArtifacts(
       transferSessionId: transferSessionId,
       forceRelay: forceRelay,
       connectionProfile: connectionProfile,
       turnServerGroup: turnServerGroup,
       turnUrls: turnUrls,
+    );
+    artifactsStopwatch.stop();
+    _logTransferState(
+      'connect_artifacts_completed',
+      transferId: transferSessionId,
+      data: buildWebRTCPhaseTelemetry(
+        phase: 'connect_artifacts_completed',
+        elapsedMs: artifactsStopwatch.elapsedMilliseconds,
+        turnServerGroup: turnServerGroup,
+        turnRegion: turnRegion,
+        turnUrlCount: turnUrls.length,
+        iceCandidatePoolSize: iceCandidatePoolSize,
+        iceTransportPolicy: config['iceTransportPolicy']?.toString(),
+        forceRelay: forceRelay,
+        allowPrivateHostCandidates: allowPrivateHostCandidates,
+        connectionProfile: connectionProfile.name,
+      ),
     );
     await _sendOfferForCurrentConnection(
       transferSessionId: transferSessionId,

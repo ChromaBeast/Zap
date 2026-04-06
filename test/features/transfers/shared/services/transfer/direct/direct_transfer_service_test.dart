@@ -14,6 +14,7 @@ import 'package:unishare_app/features/transfers/shared/services/transfer/direct/
 import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
+import 'package:unishare_app/features/transfers/shared/services/transfer/session/transfer_session_reservation_service.dart';
 import 'package:unishare_app/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
 import 'package:unishare_app/shared/services/device/device_service.dart';
 
@@ -22,6 +23,7 @@ void main() {
     late _FakeAuthService authService;
     late _FakeDeviceService deviceService;
     late _FakeTransferSessionService sessionService;
+    late TransferSessionReservationService reservationService;
     late _FakeTransferTransportOverrideService overrideService;
     late _FakeDirectTransferWebRTCClient webRTCClient;
     late DirectTransferService service;
@@ -30,6 +32,9 @@ void main() {
       authService = _FakeAuthService();
       deviceService = _FakeDeviceService();
       sessionService = _FakeTransferSessionService();
+      reservationService = TransferSessionReservationService(
+        sessionService: sessionService,
+      );
       overrideService = _FakeTransferTransportOverrideService();
       webRTCClient = _FakeDirectTransferWebRTCClient();
 
@@ -37,6 +42,7 @@ void main() {
         authService: authService,
         deviceService: deviceService,
         sessionService: sessionService,
+        sessionReservationService: reservationService,
         webRTCClient: webRTCClient,
         transportOverrideService: overrideService,
       );
@@ -106,6 +112,105 @@ void main() {
       expect(connection.connectionProfile, WebRTCConnectionProfile.balanced);
     });
 
+    test(
+        'reuses the winning route/profile on the next connection to the same target',
+        () async {
+      final target = _target();
+      webRTCClient.waitUntilConnectedErrors = [
+        TimeoutException('relay attempt timed out'),
+      ];
+
+      final events = <_EventCall>[];
+      final firstConnection = await service.connectToTarget(
+        target: target,
+        onStatus: (_, {detail}) {},
+        onEvent: (event, {data}) => events.add(_EventCall(event, data)),
+      );
+
+      expect(
+          firstConnection.connectionProfile, WebRTCConnectionProfile.balanced);
+      expect(events.map((event) => event.name), contains('route_cache_miss'));
+      expect(events.map((event) => event.name), contains('route_cache_stored'));
+      expect(
+        events.any((event) => event.name == 'route_cache_hit'),
+        isFalse,
+      );
+      expect(deviceService.refreshCalls, 1);
+      final firstStartCount = webRTCClient.startConnectionCalls.length;
+      final firstSlotCount = webRTCClient.waitForConnectionSlotCalls.length;
+
+      webRTCClient.waitUntilConnectedErrors = [];
+      events.clear();
+
+      final secondConnection = await service.connectToTarget(
+        target: target,
+        onStatus: (_, {detail}) {},
+        onEvent: (event, {data}) => events.add(_EventCall(event, data)),
+      );
+
+      expect(
+          secondConnection.connectionProfile, WebRTCConnectionProfile.balanced);
+      expect(webRTCClient.startConnectionCalls.length, firstStartCount + 1);
+      expect(webRTCClient.startConnectionCalls.last.forceRelay, isFalse);
+      expect(
+        webRTCClient.startConnectionCalls.last.connectionProfile,
+        WebRTCConnectionProfile.balanced,
+      );
+      expect(
+          webRTCClient.waitForConnectionSlotCalls.length, firstSlotCount + 1);
+      expect(deviceService.refreshCalls, 1);
+      expect(events.map((event) => event.name), contains('route_cache_hit'));
+      expect(
+        events.any((event) => event.name == 'route_plan_resolved'),
+        isFalse,
+      );
+    });
+
+    test('does not reuse cached route decisions across different networks',
+        () async {
+      final target = _target();
+      sessionService.networkHintHashes = ['network-a', 'network-b'];
+      webRTCClient.waitUntilConnectedErrors = [
+        TimeoutException('relay attempt timed out'),
+      ];
+
+      final firstEvents = <_EventCall>[];
+      await service.connectToTarget(
+        target: target,
+        onStatus: (_, {detail}) {},
+        onEvent: (event, {data}) => firstEvents.add(_EventCall(event, data)),
+      );
+
+      expect(
+          firstEvents.map((event) => event.name), contains('route_cache_miss'));
+      expect(firstEvents.map((event) => event.name),
+          contains('route_cache_stored'));
+      expect(
+        firstEvents.where((event) => event.name == 'route_cache_hit'),
+        isEmpty,
+      );
+
+      webRTCClient.waitUntilConnectedErrors = [];
+      final secondEvents = <_EventCall>[];
+      await service.connectToTarget(
+        target: target,
+        onStatus: (_, {detail}) {},
+        onEvent: (event, {data}) => secondEvents.add(_EventCall(event, data)),
+      );
+
+      expect(secondEvents.map((event) => event.name),
+          contains('route_cache_miss'));
+      expect(
+        secondEvents.where((event) => event.name == 'route_cache_hit'),
+        isEmpty,
+      );
+      expect(
+        secondEvents.map((event) => event.name),
+        contains('route_plan_resolved'),
+      );
+      expect(deviceService.refreshCalls, 2);
+    });
+
     test('propagates the last timeout when every attempt fails', () async {
       final target = _target();
       webRTCClient.waitUntilConnectedErrors = [
@@ -156,6 +261,37 @@ void main() {
 
         async.elapse(const Duration(seconds: 5));
 
+        expect(webRTCClient.closeCalls, hasLength(2));
+        expect(webRTCClient.closeCalls.last.reason, 'warm_session_expired');
+        expect(webRTCClient.closeCalls.last.keepWarm, isFalse);
+      });
+    });
+
+    test(
+        'retains the default warm connection window longer than the old cutoff',
+        () {
+      fakeAsync((async) {
+        final target = _target();
+        final connection = _connection(
+          sessionId: 'warm-session',
+          sameLocalNetwork: true,
+          allowPrivateHostCandidates: true,
+          effectivePreference: WebRTCTransportPreference.preferDirect,
+          connectionProfile: WebRTCConnectionProfile.lanOptimized,
+        );
+
+        service.retainConnection(
+          target: target,
+          connection: connection,
+        );
+
+        expect(webRTCClient.closeCalls, hasLength(1));
+        expect(webRTCClient.closeCalls.single.keepWarm, isTrue);
+
+        async.elapse(const Duration(seconds: 16));
+        expect(webRTCClient.closeCalls, hasLength(1));
+
+        async.elapse(const Duration(seconds: 44));
         expect(webRTCClient.closeCalls, hasLength(2));
         expect(webRTCClient.closeCalls.last.reason, 'warm_session_expired');
         expect(webRTCClient.closeCalls.last.keepWarm, isFalse);
@@ -227,6 +363,7 @@ class _FakeTransferSessionService extends TransferSessionService {
         );
 
   int createCalls = 0;
+  List<String?> networkHintHashes = <String?>[];
 
   @override
   Future<TransferSessionCreateResult> createSessionResult({
@@ -236,8 +373,19 @@ class _FakeTransferSessionService extends TransferSessionService {
     String? transferId,
   }) async {
     createCalls += 1;
+    final networkHintHash =
+        networkHintHashes.isEmpty ? null : networkHintHashes.removeAt(0);
     return TransferSessionCreateResult(
       transferId: 'session-$createCalls',
+      sessionRecord: TransferSessionRecord(
+        recipientUid: recipientUid,
+        recipientDeviceId: recipientDeviceId,
+        senderDeviceId: senderDeviceId,
+        createdAt: 1,
+        expiresAt: 1,
+        status: TransferProgressStatus.pending,
+        networkHintHash: networkHintHash,
+      ),
     );
   }
 }
@@ -403,4 +551,11 @@ class _WaitCall {
     required this.transferSessionId,
     required this.timeoutSeconds,
   });
+}
+
+class _EventCall {
+  final String name;
+  final Map<String, dynamic>? data;
+
+  const _EventCall(this.name, this.data);
 }

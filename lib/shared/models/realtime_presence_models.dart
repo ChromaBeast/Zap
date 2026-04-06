@@ -53,6 +53,9 @@ class DiscoveryWindowPayload {
   final int expiresAtMs;
   final String networkHintHash;
   final int? openedAtMs;
+  final int? webrtcReadyAtMs;
+  final int? webrtcProtocolVersion;
+  final bool supportsCandidateBatching;
 
   const DiscoveryWindowPayload({
     required this.uid,
@@ -61,6 +64,9 @@ class DiscoveryWindowPayload {
     required this.expiresAtMs,
     required this.networkHintHash,
     this.openedAtMs,
+    this.webrtcReadyAtMs,
+    this.webrtcProtocolVersion,
+    this.supportsCandidateBatching = false,
   });
 
   factory DiscoveryWindowPayload.fromMap(Map<dynamic, dynamic> raw) {
@@ -72,6 +78,10 @@ class DiscoveryWindowPayload {
       expiresAtMs: (data['expiresAt'] as num?)?.toInt() ?? 0,
       networkHintHash: data['networkHintHash'] as String? ?? '',
       openedAtMs: (data['openedAt'] as num?)?.toInt(),
+      webrtcReadyAtMs: (data['webrtcReadyAt'] as num?)?.toInt(),
+      webrtcProtocolVersion: (data['webrtcProtocolVersion'] as num?)?.toInt(),
+      supportsCandidateBatching:
+          data['supportsCandidateBatching'] as bool? ?? false,
     );
   }
 
@@ -83,6 +93,10 @@ class DiscoveryWindowPayload {
       'expiresAt': expiresAtMs,
       'networkHintHash': networkHintHash,
       if (openedAtMs != null) 'openedAt': openedAtMs,
+      if (webrtcReadyAtMs != null) 'webrtcReadyAt': webrtcReadyAtMs,
+      if (webrtcProtocolVersion != null)
+        'webrtcProtocolVersion': webrtcProtocolVersion,
+      'supportsCandidateBatching': supportsCandidateBatching,
     };
   }
 }

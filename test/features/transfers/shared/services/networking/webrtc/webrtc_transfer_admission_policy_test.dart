@@ -50,5 +50,34 @@ void main() {
       expect(decision.allowed, isTrue);
       expect(decision.reason, isNull);
     });
+
+    test('bounded policy rejects admissions past the configured limit', () {
+      const policy = BoundedTransferAdmissionPolicy(maxActiveAdmissions: 2);
+      const third = WebRTCTransferAdmission(
+        context: 'friend_send:three',
+        kind: WebRTCTransferAdmissionKind.send,
+        transferId: 'three',
+      );
+
+      final decision = policy.canAcquire(
+        active: const [first, second],
+        requested: third,
+      );
+
+      expect(decision.allowed, isFalse);
+      expect(decision.reason, 'bounded_active_admission_limit');
+    });
+
+    test('bounded policy allows reacquiring the same transfer admission', () {
+      const policy = BoundedTransferAdmissionPolicy(maxActiveAdmissions: 1);
+
+      final decision = policy.canAcquire(
+        active: const [first],
+        requested: first,
+      );
+
+      expect(decision.allowed, isTrue);
+      expect(decision.reason, isNull);
+    });
   });
 }

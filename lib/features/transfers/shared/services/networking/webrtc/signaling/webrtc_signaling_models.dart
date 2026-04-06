@@ -43,9 +43,15 @@ abstract class WebRTCSignalMessage {
         return WebRTCAnswerSignal.fromMap(data);
       case 'candidate':
         return WebRTCIceCandidateSignal.fromMap(data);
+      case 'candidate_batch':
+        return WebRTCIceCandidateBatchSignal.fromMap(data);
       default:
         throw WebRTCSignalParseException('Unsupported signal type: $type');
     }
+  }
+
+  static bool _readBool(Map<String, dynamic> data, String key) {
+    return data[key] == true;
   }
 
   static String _requireString(Map<String, dynamic> data, String key) {
@@ -64,9 +70,12 @@ abstract class WebRTCSignalMessage {
   }
 }
 
+const bool webRtcSupportsCandidateBatching = true;
+
 class WebRTCOfferSignal extends WebRTCSignalMessage {
   final String sdp;
   final String sdpType;
+  final bool supportsCandidateBatching;
 
   const WebRTCOfferSignal({
     required super.senderId,
@@ -75,6 +84,7 @@ class WebRTCOfferSignal extends WebRTCSignalMessage {
     required super.timestamp,
     required this.sdp,
     required this.sdpType,
+    this.supportsCandidateBatching = false,
   }) : super(type: 'offer');
 
   factory WebRTCOfferSignal.fromMap(Map<String, dynamic> data) {
@@ -86,6 +96,8 @@ class WebRTCOfferSignal extends WebRTCSignalMessage {
       timestamp: WebRTCSignalMessage._readTimestamp(data),
       sdp: WebRTCSignalMessage._requireString(data, 'sdp'),
       sdpType: WebRTCSignalMessage._requireString(data, 'sdpType'),
+      supportsCandidateBatching:
+          WebRTCSignalMessage._readBool(data, 'supportsCandidateBatching'),
     );
   }
 
@@ -95,6 +107,7 @@ class WebRTCOfferSignal extends WebRTCSignalMessage {
       ...super.toJson(),
       'sdp': sdp,
       'sdpType': sdpType,
+      'supportsCandidateBatching': supportsCandidateBatching,
     };
   }
 }
@@ -102,6 +115,7 @@ class WebRTCOfferSignal extends WebRTCSignalMessage {
 class WebRTCAnswerSignal extends WebRTCSignalMessage {
   final String sdp;
   final String sdpType;
+  final bool supportsCandidateBatching;
 
   const WebRTCAnswerSignal({
     required super.senderId,
@@ -110,6 +124,7 @@ class WebRTCAnswerSignal extends WebRTCSignalMessage {
     required super.timestamp,
     required this.sdp,
     required this.sdpType,
+    this.supportsCandidateBatching = false,
   }) : super(type: 'answer');
 
   factory WebRTCAnswerSignal.fromMap(Map<String, dynamic> data) {
@@ -121,6 +136,8 @@ class WebRTCAnswerSignal extends WebRTCSignalMessage {
       timestamp: WebRTCSignalMessage._readTimestamp(data),
       sdp: WebRTCSignalMessage._requireString(data, 'sdp'),
       sdpType: WebRTCSignalMessage._requireString(data, 'sdpType'),
+      supportsCandidateBatching:
+          WebRTCSignalMessage._readBool(data, 'supportsCandidateBatching'),
     );
   }
 
@@ -130,6 +147,7 @@ class WebRTCAnswerSignal extends WebRTCSignalMessage {
       ...super.toJson(),
       'sdp': sdp,
       'sdpType': sdpType,
+      'supportsCandidateBatching': supportsCandidateBatching,
     };
   }
 }
@@ -174,6 +192,71 @@ class WebRTCIceCandidateSignal extends WebRTCSignalMessage {
       'candidate': candidate,
       'sdpMid': sdpMid,
       'sdpMLineIndex': sdpMLineIndex,
+    };
+  }
+}
+
+class WebRTCIceCandidateBatchSignal extends WebRTCSignalMessage {
+  final List<WebRTCIceCandidateSignal> candidates;
+
+  const WebRTCIceCandidateBatchSignal({
+    required super.senderId,
+    required super.senderDeviceId,
+    required super.transferId,
+    required super.timestamp,
+    required this.candidates,
+  }) : super(type: 'candidate_batch');
+
+  factory WebRTCIceCandidateBatchSignal.fromMap(Map<String, dynamic> data) {
+    final rawCandidates = data['candidates'];
+    if (rawCandidates is! List) {
+      throw const WebRTCSignalParseException(
+        'Missing or invalid "candidates"',
+      );
+    }
+
+    final transferId = WebRTCSignalMessage._requireString(data, 'transferId');
+    final senderId = WebRTCSignalMessage._requireString(data, 'senderId');
+    final senderDeviceId =
+        WebRTCSignalMessage._requireString(data, 'senderDeviceId');
+    final timestamp = WebRTCSignalMessage._readTimestamp(data);
+    final candidates = rawCandidates.map((rawCandidate) {
+      if (rawCandidate is! Map) {
+        throw const WebRTCSignalParseException(
+          'Candidate batch entry must be a map',
+        );
+      }
+      final candidateData = <String, dynamic>{
+        'type': 'candidate',
+        'senderId': senderId,
+        'senderDeviceId': senderDeviceId,
+        'transferId': transferId,
+        'ts': timestamp,
+        ...Map<String, dynamic>.from(rawCandidate),
+      };
+      return WebRTCIceCandidateSignal.fromMap(candidateData);
+    }).toList(growable: false);
+
+    return WebRTCIceCandidateBatchSignal(
+      senderId: senderId,
+      senderDeviceId: senderDeviceId,
+      transferId: transferId,
+      timestamp: timestamp,
+      candidates: candidates,
+    );
+  }
+
+  @override
+  Map<String, dynamic> toJson() {
+    return {
+      ...super.toJson(),
+      'candidates': candidates
+          .map((candidate) => {
+                'candidate': candidate.candidate,
+                'sdpMid': candidate.sdpMid,
+                'sdpMLineIndex': candidate.sdpMLineIndex,
+              })
+          .toList(growable: false),
     };
   }
 }

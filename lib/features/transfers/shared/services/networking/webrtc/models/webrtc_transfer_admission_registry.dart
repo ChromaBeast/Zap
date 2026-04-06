@@ -12,6 +12,18 @@ class WebRTCTransferAdmissionRegistry {
   WebRTCTransferAdmission? get primaryAdmission =>
       _admissions.values.isEmpty ? null : _admissions.values.first;
 
+  WebRTCTransferAdmission? admissionForContext(String context) =>
+      _admissions[context];
+
+  WebRTCTransferAdmission? admissionForTransferId(String transferId) {
+    for (final admission in _admissions.values) {
+      if (admission.transferId == transferId) {
+        return admission;
+      }
+    }
+    return null;
+  }
+
   void add(WebRTCTransferAdmission admission) {
     _admissions[admission.context] = admission;
   }

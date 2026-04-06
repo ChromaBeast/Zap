@@ -55,6 +55,48 @@ class DirectTransferRoutePlan {
   });
 }
 
+class DirectTransferRouteCacheEntry {
+  final String recipientUid;
+  final String recipientDeviceId;
+  final String? networkHintHash;
+  final bool sameLocalNetwork;
+  final bool allowPrivateHostCandidates;
+  final WebRTCTransportPreference effectivePreference;
+  final WebRTCConnectionProfile connectionProfile;
+  final bool forceRelay;
+  final DateTime recordedAt;
+
+  const DirectTransferRouteCacheEntry({
+    required this.recipientUid,
+    required this.recipientDeviceId,
+    required this.networkHintHash,
+    required this.sameLocalNetwork,
+    required this.allowPrivateHostCandidates,
+    required this.effectivePreference,
+    required this.connectionProfile,
+    required this.forceRelay,
+    required this.recordedAt,
+  });
+
+  DirectTransferRoutePlan get routePlan => DirectTransferRoutePlan(
+        sameLocalNetwork: sameLocalNetwork,
+        allowPrivateHostCandidates: allowPrivateHostCandidates,
+        effectivePreference: effectivePreference,
+        connectionProfile: connectionProfile,
+      );
+
+  bool isForTarget(DirectTransferTarget target) =>
+      recipientUid == target.recipientUid &&
+      recipientDeviceId == target.recipientDeviceId;
+
+  bool matchesNetworkHint(String? value) => networkHintHash == value;
+
+  bool isExpired(Duration ttl, {DateTime? now}) {
+    final reference = now ?? DateTime.now();
+    return reference.isAfter(recordedAt.add(ttl));
+  }
+}
+
 typedef DirectTransferStatusCallback = void Function(
   String status, {
   String? detail,
