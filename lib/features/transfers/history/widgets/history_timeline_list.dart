@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/shared/database/database.dart';
-import 'package:unishare_app/features/transfers/history/controllers/history_controller.dart';
-import 'package:unishare_app/features/transfers/history/widgets/history_timeline_list_rows.dart';
-import 'package:unishare_app/shared/widgets/surfaces/responsive_content.dart';
+import 'package:zap/shared/database/database.dart';
+import 'package:zap/features/transfers/history/controllers/history_controller.dart';
+import 'package:zap/features/transfers/history/widgets/history_timeline_list_rows.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class HistoryTimelineList extends StatelessWidget {
   final List<TransferHistoryTableData> history;

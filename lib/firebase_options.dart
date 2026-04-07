@@ -71,7 +71,7 @@ class DefaultFirebaseOptions {
     storageBucket: 'unishare-sheersh.firebasestorage.app',
     iosClientId:
         '648089645835-32cgrp10delklhtgvhdatuuoataonbi5.apps.googleusercontent.com',
-    iosBundleId: 'com.sheersh.unishare',
+    iosBundleId: 'com.sheersh.zap',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(

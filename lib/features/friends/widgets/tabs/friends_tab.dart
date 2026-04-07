@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/features/friends/controllers/friends_controller.dart';
-import 'package:unishare_app/features/friends/models/friend_model.dart';
-import 'package:unishare_app/features/friends/widgets/states/friends_empty_state.dart';
-import 'package:unishare_app/features/friends/widgets/tiles/friend_list_tile.dart';
-import 'package:unishare_app/shared/widgets/surfaces/responsive_content.dart';
+import 'package:zap/features/friends/controllers/friends_controller.dart';
+import 'package:zap/features/friends/models/friend_model.dart';
+import 'package:zap/features/friends/widgets/states/friends_empty_state.dart';
+import 'package:zap/features/friends/widgets/tiles/friend_list_tile.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class FriendsTab extends StatelessWidget {
   final FriendsController controller;

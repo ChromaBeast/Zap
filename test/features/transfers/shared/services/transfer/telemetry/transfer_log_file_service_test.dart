@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -12,7 +12,7 @@ void main() {
   late Directory tempDir;
 
   setUp(() async {
-    tempDir = await Directory.systemTemp.createTemp('unishare-log-test-');
+    tempDir = await Directory.systemTemp.createTemp('zap-log-test-');
     PathProviderPlatform.instance = _FakePathProviderPlatform(tempDir.path);
   });
 

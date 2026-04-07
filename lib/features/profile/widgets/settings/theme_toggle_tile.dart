@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/theme/theme_controller.dart';
-import 'package:unishare_app/features/profile/widgets/settings/settings_choice_tile.dart';
+import 'package:zap/app/theme/theme_controller.dart';
+import 'package:zap/features/profile/widgets/settings/settings_choice_tile.dart';
 
 class ThemeModeTile extends StatelessWidget {
   const ThemeModeTile({super.key});

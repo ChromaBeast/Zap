@@ -1,13 +1,13 @@
 class TransferStringUtils {
   /// Converts an absolute path to a short user-friendly label.
-  /// '/storage/emulated/0/Download/UniShare/f.jpg' -> 'Download/UniShare/f.jpg'
+  /// '/storage/emulated/0/Download/Zap/f.jpg' -> 'Download/Zap/f.jpg'
   static String friendlyPath(String path) {
     if (path == 'Browser Downloads') return path;
     const androidPrefix = '/storage/emulated/0/';
     if (path.startsWith(androidPrefix)) {
       return path.substring(androidPrefix.length);
     }
-    // Desktop / iOS: show last 2 path segments (e.g. UniShare/file.jpg)
+    // Desktop / iOS: show last 2 path segments (e.g. Zap/file.jpg)
     final parts = path.replaceAll('\\', '/').split('/');
     if (parts.length >= 2) {
       return '${parts[parts.length - 2]}/${parts.last}';

@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
-import 'package:unishare_app/shared/models/compatibility_models.dart';
-export 'package:unishare_app/shared/models/compatibility_models.dart';
+import 'package:zap/shared/models/compatibility_models.dart';
+export 'package:zap/shared/models/compatibility_models.dart';
 
 part 'compatibility_auditor_cloud.dart';
 part 'compatibility_auditor_local.dart';

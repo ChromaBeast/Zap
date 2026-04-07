@@ -27,6 +27,9 @@ extension WebRTCSignalingHandler on WebRTCManager {
     final sessionId = transferSessionId ?? _activeTransferSessionId;
     final session =
         sessionId == null ? _session : _resolveSessionForTransfer(sessionId);
+    if (sessionId != null) {
+      _throwIfTransferCancelled(sessionId);
+    }
     final queuedCandidatesBeforeReset =
         WebRTCIncomingCandidateRouter.snapshotQueuedCandidates(
       session.queuedCandidates,
@@ -41,6 +44,9 @@ extension WebRTCSignalingHandler on WebRTCManager {
       targetTransferSessionId: sessionId,
     );
     await _refreshTurnConfiguration();
+    if (sessionId != null) {
+      _throwIfTransferCancelled(sessionId);
+    }
     final config = _buildRtcConfiguration(
       connectionProfile: session.connectionProfile,
     );
@@ -90,6 +96,9 @@ extension WebRTCSignalingHandler on WebRTCManager {
     }
 
     await peerConnection.setRemoteDescription(offer);
+    if (sessionId != null) {
+      _throwIfTransferCancelled(sessionId);
+    }
     _logTransferState('remote_description_set', transferId: sessionId, data: {
       'sdpType': offer.type,
     });
@@ -108,6 +117,9 @@ extension WebRTCSignalingHandler on WebRTCManager {
 
     final answer = await peerConnection.createAnswer();
     await peerConnection.setLocalDescription(answer);
+    if (sessionId != null) {
+      _throwIfTransferCancelled(sessionId);
+    }
     _logTransferState('answer_created', transferId: sessionId, data: {
       'sdpType': answer.type,
     });
@@ -140,10 +152,16 @@ extension WebRTCSignalingHandler on WebRTCManager {
     String? transferSessionId,
   }) async {
     final sessionId = transferSessionId ?? _activeTransferSessionId;
-    final session = sessionId == null
-        ? _session
-        : _sessionStore.sessionFor(sessionId) ??
-            _resolveSessionForTransfer(sessionId);
+    if (sessionId != null) {
+      _throwIfTransferCancelled(sessionId);
+    }
+    final session =
+        sessionId == null ? _session : _sessionStore.sessionFor(sessionId);
+    if (session == null) {
+      _logTransferState('answer_ignored_missing_session',
+          transferId: sessionId);
+      return;
+    }
     final peerConnection = session.peerConnection;
     if (peerConnection == null) {
       _logTransferState('answer_ignored_no_peer_connection',

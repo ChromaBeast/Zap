@@ -20,7 +20,7 @@ extension PlayStoreValidatorAndroid on PlayStoreValidator {
 
       final content = await manifestFile.readAsString();
 
-      // Required permissions for UniShare
+      // Required permissions for Zap
       final requiredPermissions = {
         'android.permission.INTERNET': 'Required for network communication',
         'android.permission.CAMERA': 'Required for QR code scanning',

@@ -44,6 +44,7 @@ class FriendShareController extends GetxController {
   static const _nudgeDebounceSeconds = 30;
   final Map<String, DateTime> _lastNudgeTimes = {};
   final Map<String, Timer> _cleanupTimers = {};
+  final Map<String, String> _transferSessionIds = {};
   final Map<String, DateTime> _transferStartedAt = {};
 
   int _transferSequence = 0;

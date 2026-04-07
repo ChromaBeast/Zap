@@ -69,6 +69,7 @@ extension FriendShareHelpers on FriendShareController {
     _cleanupTimers[id]?.cancel();
     _cleanupTimers[id] = Timer(const Duration(seconds: 30), () async {
       _cleanupTimers.remove(id);
+      _transferSessionIds.remove(id);
       _transferStartedAt.remove(id);
       _transfers.remove(id);
       if (Get.isRegistered<NotificationService>()) {
@@ -83,6 +84,7 @@ extension FriendShareHelpers on FriendShareController {
 
   void _dismissTransfer(String id) {
     _cancelScheduledCleanup(id);
+    _transferSessionIds.remove(id);
     _transferStartedAt.remove(id);
     _transfers.remove(id);
     if (Get.isRegistered<NotificationService>()) {
@@ -97,15 +99,19 @@ extension FriendShareHelpers on FriendShareController {
       VoidCallback? secondaryAction}) {
     final t = _transfers[id];
     if (t == null) return;
-    if (primaryLabel == null || primaryAction == null) {
+    final hasPrimary = primaryLabel != null && primaryAction != null;
+    final hasSecondary = secondaryLabel != null && secondaryAction != null;
+    if (!hasPrimary && !hasSecondary) {
       _transfers[id] = t.copyWith(clearActions: true);
     } else {
-      _transfers[id] = t.copyWith(
-        actionLabel: primaryLabel,
-        action: primaryAction,
-        secondaryActionLabel: secondaryLabel,
-        secondaryAction: secondaryAction,
-      );
+      _transfers[id] = t
+          .copyWith(clearActions: true)
+          .copyWith(
+            actionLabel: primaryLabel,
+            action: primaryAction,
+            secondaryActionLabel: secondaryLabel,
+            secondaryAction: secondaryAction,
+          );
     }
   }
 

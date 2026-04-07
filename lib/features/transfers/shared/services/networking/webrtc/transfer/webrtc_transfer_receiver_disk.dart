@@ -15,44 +15,49 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
   }
 
   Future<void> _finalizeFile({String? transferSessionId}) async {
-    if (transferSessionId != null) {
-      _resolveSessionForTransfer(transferSessionId, activate: true);
-    }
+    final session = transferSessionId == null
+        ? _session
+        : _existingSessionForTransfer(transferSessionId);
+    if (session == null) return;
     final receivePrefs = Get.find<ReceivePreferencesService>();
     String? savedPath;
     var status = 'completed';
     String? detail;
     var checksumState = TransferVerificationState.none;
     _logTransferState('receive_finalize_started',
-        transferId: _incomingTransferId,
+        transferId: session.incomingTransferId,
         data: {
-          'fileName': _incomingFileName,
-          'receivedBytes': _receivedBytes,
-          'expectedBytes': _expectedSize,
-          'compressed': _isCompressed,
+          'fileName': session.incomingFileName,
+          'receivedBytes': session.receivedBytes,
+          'expectedBytes': session.expectedSize,
+          'compressed': session.isCompressed,
         });
 
     if (kIsWeb) {
-      final finalData = _isCompressed
-          ? CompressionUtils.decompress(_webReceivedChunks)
-          : _webReceivedChunks;
-      WebFileSaver.saveFile(finalData, _incomingFileName ?? 'file');
-      _webReceivedChunks.clear();
+      final finalData = session.isCompressed
+          ? CompressionUtils.decompress(session.webReceivedChunks)
+          : session.webReceivedChunks;
+      WebFileSaver.saveFile(finalData, session.incomingFileName ?? 'file');
+      session.webReceivedChunks.clear();
       for (final listener in List.of(_fileReceivedListeners)) {
-        listener(_incomingTransferId ?? '', 'Browser Downloads');
+        listener(session.incomingTransferId ?? '', 'Browser Downloads');
       }
       savedPath = 'Browser Downloads';
       _logTransferState('receive_finalize_web_saved',
-          transferId: _incomingTransferId,
+          transferId: session.incomingTransferId,
           data: {
             'path': savedPath,
           });
     } else {
-      final sink = _fileSink as IOSink?;
+      final sink = session.fileSink as IOSink?;
       await sink?.flush();
       await sink?.close();
-      _fileSink = null;
-      final resolution = await _resolveIncomingReceiveResolution(this);
+      session.fileSink = null;
+      final resolution = await _resolveIncomingReceiveResolution(
+        this,
+        session: session,
+      );
+      session.incomingTempPath = resolution.tempPath;
       final tempFile = File(resolution.tempPath);
 
       try {
@@ -65,7 +70,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
           status = 'skipped';
           detail = 'Skipped because the file already exists.';
           _logTransferState('receive_finalize_skipped',
-              transferId: _incomingTransferId,
+              transferId: session.incomingTransferId,
               data: {
                 'path': savedPath,
               });
@@ -77,7 +82,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
             await finalFile.delete();
           }
 
-          if (_isCompressed) {
+          if (session.isCompressed) {
             final sink = finalFile.openWrite();
             await CompressionUtils.decompressStream(tempFile.openRead())
                 .pipe(sink);
@@ -100,7 +105,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
               await finalFile.delete();
             }
             _logTransferState('receive_finalize_checksum_failed',
-                transferId: _incomingTransferId,
+                transferId: session.incomingTransferId,
                 data: {
                   'path': finalFile.path,
                   'expectedSha256': resolution.expectedSha256,
@@ -112,13 +117,13 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
                 ? TransferVerificationState.none
                 : TransferVerificationState.verified;
             for (final listener in List.of(_fileReceivedListeners)) {
-              listener(_incomingTransferId ?? '', finalFile.path);
+              listener(session.incomingTransferId ?? '', finalFile.path);
             }
             _logTransferState('receive_finalize_saved',
-                transferId: _incomingTransferId,
+                transferId: session.incomingTransferId,
                 data: {
                   'path': finalFile.path,
-                  'decompressed': _isCompressed,
+                  'decompressed': session.isCompressed,
                   'verified': resolution.expectedSha256 != null,
                 });
           }
@@ -129,17 +134,17 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
         status = 'failed';
         detail = 'Recipient could not save the file.';
         _logTransferState('receive_finalize_failed',
-            transferId: _incomingTransferId,
+            transferId: session.incomingTransferId,
             data: {
               'path': tempFile.path,
               'error': e.toString(),
             });
       } finally {
-        receivePrefs.completeTransfer(_incomingTransferId);
+        receivePrefs.completeTransfer(session.incomingTransferId);
       }
     }
 
-    final transferId = _incomingTransferId;
+    final transferId = session.incomingTransferId;
     final finalization = transferId == null || transferId.isEmpty
         ? null
         : WebRTCTransferFinalization(
@@ -149,8 +154,9 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
             detail: detail,
           );
     if (finalization != null) {
-      if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
-        _dataChannel!.send(
+      if (session.dataChannel?.state ==
+          RTCDataChannelState.RTCDataChannelOpen) {
+        session.dataChannel!.send(
           RTCDataChannelMessage(jsonEncode(finalization.toMessage())),
         );
         _logTransferState('receive_finalized_sent',
@@ -158,13 +164,15 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
             data: {
               'status': finalization.status,
               if (finalization.detail != null) 'detail': finalization.detail,
+              if (finalization.actor != null) 'actor': finalization.actor,
+              if (finalization.reason != null) 'reason': finalization.reason,
             });
       } else {
         _logTransferState('receive_finalized_send_skipped',
             transferId: finalization.transferId,
             data: {
               'status': finalization.status,
-              'channelState': _dataChannel?.state.toString(),
+              'channelState': session.dataChannel?.state.toString(),
             });
       }
     }
@@ -174,13 +182,15 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
       savedPath: savedPath,
       status: status,
       checksumState: checksumState,
+      session: session,
     );
     if (finalization != null) {
       for (final listener in List.of(_transferFinalizedListeners)) {
         listener(finalization);
       }
     }
-    _isCompressed = false;
-    _bufferedIncomingChunks.clear();
+    session.isCompressed = false;
+    session.incomingTempPath = null;
+    session.bufferedIncomingChunks.clear();
   }
 }

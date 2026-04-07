@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:unishare_app/app/theme/app_color.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
+import 'package:zap/app/theme/app_color.dart';
+import 'package:zap/app/theme/app_theme.dart';
 
 enum AppThemeSelection {
   light,
@@ -22,8 +22,8 @@ extension AppThemeSelectionX on AppThemeSelection {
 /// GetStorage. [GetMaterialApp] reads the resolved theme data via
 /// [GetBuilder] so it rebuilds whenever the user changes the mode.
 class ThemeController extends GetxController {
-  static const _prefKey = 'unishare_theme_mode';
-  static const _colorPrefKey = 'unishare_app_color';
+  static const _prefKey = 'zap_theme_mode';
+  static const _colorPrefKey = 'zap_color';
 
   ThemeController({GetStorage? storage}) : _box = storage ?? GetStorage();
 

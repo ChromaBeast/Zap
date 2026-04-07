@@ -1,11 +1,11 @@
 import 'package:get/get.dart';
-import 'package:unishare_app/app/routes/app_routes.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/shared/services/system/shorebird/shorebird_service.dart';
-import 'package:unishare_app/shared/services/system/shorebird/shorebird_update_result.dart';
-import 'package:unishare_app/shared/widgets/dialogs/app_confirm_dialog.dart';
-import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
-import 'package:unishare_app/features/profile/controllers/profile_controller.dart';
+import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/shared/services/system/shorebird/shorebird_service.dart';
+import 'package:zap/shared/services/system/shorebird/shorebird_update_result.dart';
+import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/features/profile/controllers/profile_controller.dart';
 
 Future<void> showRestartDialog(
   ShorebirdService shorebird,

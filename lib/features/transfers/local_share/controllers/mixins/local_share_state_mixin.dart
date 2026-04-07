@@ -8,6 +8,7 @@ mixin _LocalShareStateMixin on GetxController {
 
   final _transfers = <String, ActiveTransfer>{}.obs;
   List<ActiveTransfer> get transfers => _transfers.values.toList();
+  final Map<String, String> _transferSessionIds = {};
 
   final Map<String, DateTime> _lastNudgeTimes = {};
   final Map<String, DateTime> _transferStartedAt = {};
@@ -79,9 +80,37 @@ mixin _LocalShareStateMixin on GetxController {
 
   void _scheduleCleanup(String id) {
     Future.delayed(const Duration(seconds: 30), () {
+      _transferSessionIds.remove(id);
       _transferStartedAt.remove(id);
       _transfers.remove(id);
     });
+  }
+
+  void _setLiveCancelAction(String transferId);
+
+  void _setActions(
+    String id, {
+    String? primaryLabel,
+    VoidCallback? primaryAction,
+    String? secondaryLabel,
+    VoidCallback? secondaryAction,
+  }) {
+    final transfer = _transfers[id];
+    if (transfer == null) return;
+    final hasPrimary = primaryLabel != null && primaryAction != null;
+    final hasSecondary = secondaryLabel != null && secondaryAction != null;
+    if (!hasPrimary && !hasSecondary) {
+      _transfers[id] = transfer.copyWith(clearActions: true);
+      return;
+    }
+    _transfers[id] = transfer
+        .copyWith(clearActions: true)
+        .copyWith(
+          actionLabel: primaryLabel,
+          action: primaryAction,
+          secondaryActionLabel: secondaryLabel,
+          secondaryAction: secondaryAction,
+        );
   }
 
   String? _activeTransferId() {

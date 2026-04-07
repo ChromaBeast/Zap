@@ -4,8 +4,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer_controller_warmup_service.dart';
-import 'package:unishare_app/shared/services/device/device_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer_controller_warmup_service.dart';
+import 'package:zap/shared/services/device/device_service.dart';
 
 void main() {
   group('TransferControllerWarmupService', () {

@@ -8,7 +8,7 @@ String buildMarkdownReport(List<FeatureCompatibility> features) {
   final ios = _summarize(features.map((feature) => feature.ios.status));
   final windows = _summarize(features.map((feature) => feature.windows.status));
   final buffer = StringBuffer()
-    ..writeln('# UniShare Feature Compatibility Matrix')
+    ..writeln('# Zap Feature Compatibility Matrix')
     ..writeln()
     ..writeln('Generated: ${DateTime.now().toIso8601String()}')
     ..writeln()

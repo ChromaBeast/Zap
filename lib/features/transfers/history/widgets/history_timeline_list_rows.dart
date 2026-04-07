@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:unishare_app/features/transfers/history/controllers/history_controller.dart';
-import 'package:unishare_app/features/transfers/history/widgets/history_batch_item_widget.dart';
-import 'package:unishare_app/features/transfers/history/widgets/history_item_widget.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
-import 'package:unishare_app/shared/database/database.dart';
+import 'package:zap/features/transfers/history/controllers/history_controller.dart';
+import 'package:zap/features/transfers/history/widgets/history_batch_item_widget.dart';
+import 'package:zap/features/transfers/history/widgets/history_item_widget.dart';
+import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
+import 'package:zap/shared/database/database.dart';
 
 abstract class HistoryTimelineRow {
   const HistoryTimelineRow();

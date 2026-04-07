@@ -32,6 +32,10 @@ extension OfflineNearbyServer on OfflineNearbyService {
       await _handleConfirmRequest(request);
       return;
     }
+    if (request.method == 'POST' && path == '/nearby/cancel') {
+      await _handleCancelRequest(request);
+      return;
+    }
     if (request.method == 'GET' && path == '/nearby/resume') {
       await _handleResumeRequest(request);
       return;
@@ -90,7 +94,11 @@ extension OfflineNearbyServer on OfflineNearbyService {
       senderUid: senderUid,
       secureSession: session,
     );
-    if (accepted == null || accepted.files.isEmpty) {
+    if (accepted == null ||
+        accepted.files.isEmpty ||
+        accepted.files.values.every(
+          (file) => session.isTransferCancelled(file.transferId),
+        )) {
       await _writeJson(
         request.response,
         HttpStatus.conflict,
@@ -165,6 +173,14 @@ extension OfflineNearbyServer on OfflineNearbyService {
       );
       return;
     }
+    if (session.isTransferCancelled(transferId)) {
+      await _writeJson(
+        request.response,
+        HttpStatus.conflict,
+        {'ok': false, 'error': 'cancelled'},
+      );
+      return;
+    }
     final resolution = await _resolveReceiveResolution(accepted, file);
     final tempFile = File(resolution.tempPath);
     final nextChunkIndex =
@@ -173,6 +189,62 @@ extension OfflineNearbyServer on OfflineNearbyService {
       request.response,
       HttpStatus.ok,
       {'ok': true, 'nextChunkIndex': nextChunkIndex},
+    );
+  }
+
+  Future<void> _handleCancelRequest(HttpRequest request) async {
+    Map<String, dynamic> data;
+    try {
+      final body = await utf8.decoder.bind(request).join();
+      final decoded = jsonDecode(body);
+      if (decoded is! Map) {
+        throw const FormatException('Expected JSON object');
+      }
+      data = Map<String, dynamic>.from(decoded);
+    } catch (_) {
+      await _writeJson(
+        request.response,
+        HttpStatus.badRequest,
+        {'ok': false, 'error': 'invalid-json'},
+      );
+      return;
+    }
+
+    final requestId = data['requestId'] as String? ?? '';
+    final transferId = data['transferId'] as String? ?? '';
+    final actor = data['actor'] as String? ?? 'unknown';
+    final reason = data['reason'] as String? ?? 'user_cancelled';
+    final session = _secureSessions[requestId];
+    if (session == null || transferId.isEmpty) {
+      await _writeJson(
+        request.response,
+        HttpStatus.ok,
+        {'ok': true, 'cancelled': false},
+      );
+      return;
+    }
+
+    session.markTransferCancelled(
+      transferId,
+      actor: actor,
+      reason: reason,
+    );
+    final accepted = _acceptedRequests[requestId];
+    final file = accepted?.fileForTransfer(transferId);
+    if (accepted != null && file != null) {
+      final resolution = await _resolveReceiveResolution(accepted, file);
+      await _handleNearbyCancelledReceive(
+        requestId: requestId,
+        transferId: transferId,
+        accepted: accepted,
+        file: file,
+        resolution: resolution,
+      );
+    }
+    await _writeJson(
+      request.response,
+      HttpStatus.ok,
+      {'ok': true, 'cancelled': true},
     );
   }
 

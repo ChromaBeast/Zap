@@ -32,10 +32,21 @@ class WebRTCTransferSession {
   String? incomingFileName;
   String? incomingRelativePath;
   String? incomingSha256;
+  String? incomingTempPath;
   bool isCompressed = false;
   final List<int> webReceivedChunks = [];
   bool endSignalPending = false;
   final List<Uint8List> bufferedIncomingChunks = [];
+  String? outgoingTransferId;
+  String? outgoingFileName;
+  int outgoingFileSize = 0;
+  String? outgoingRelativePath;
+  String? outgoingSourcePath;
+  String? outgoingSha256;
+  bool cancelRequested = false;
+  String? cancelActor;
+  String? cancelReason;
+  String? cancelTransferId;
 
   final List<RTCIceCandidate> queuedCandidates = [];
   final Map<String, List<RTCIceCandidate>> preSessionCandidates = {};

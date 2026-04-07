@@ -7,8 +7,79 @@ mixin _LocalShareWebRTCMixin
       _resumeListener;
   void Function(String transferId, int offset, int totalBytes)?
       _senderResumeListener;
-  void Function(String transferId, String path)? _fileReceivedListener;
+  void Function(WebRTCTransferFinalization finalization)?
+      _transferFinalizedListener;
   bool Function(IncomingTransferRequest request)? _incomingRequestHandler;
+
+  @override
+  void _setLiveCancelAction(String transferId) {
+    final transfer = _transfers[transferId];
+    if (transfer == null ||
+        transfer.phase.isTerminal ||
+        TransferStringUtils.isTerminalStatus(transfer.status)) {
+      _setActions(transferId);
+      return;
+    }
+    _setActions(
+      transferId,
+      secondaryLabel: 'Cancel',
+      secondaryAction: () {
+        unawaited(_showCancelTransferDialog(transferId));
+      },
+    );
+  }
+
+  Future<void> _showCancelTransferDialog(String transferId) async {
+    final transfer = _transfers[transferId];
+    if (transfer == null ||
+        transfer.phase.isTerminal ||
+        TransferStringUtils.isTerminalStatus(transfer.status)) {
+      return;
+    }
+    Get.dialog(
+      AppConfirmDialog(
+        titleText: 'Cancel transfer?',
+        contentText:
+            'This will stop ${transfer.fileName} and end the current session.',
+        secondaryLabel: 'Keep transfer',
+        onSecondary: Get.back,
+        primaryLabel: 'Cancel transfer',
+        primaryDestructive: true,
+        onPrimary: () {
+          Get.back();
+          unawaited(_cancelTransferFromUi(transferId));
+        },
+      ),
+    );
+  }
+
+  Future<void> _cancelTransferFromUi(String transferId) async {
+    final transfer = _transfers[transferId];
+    if (transfer == null) return;
+    _setActions(transferId);
+    _update(
+      transferId,
+      status: 'Cancelling...',
+      detail: 'Stopping transfer...',
+      phase: TransferUiPhase.cancelled,
+    );
+    try {
+      await _webRTCManager.cancelActiveTransfer(
+        transferId: transferId,
+        transferSessionId: _transferSessionIds[transferId],
+        actor: transfer.isDownload ? 'receiver' : 'sender',
+      );
+    } catch (e) {
+      _update(
+        transferId,
+        status: 'Cancel failed',
+        detail: e.toString(),
+        phase: transfer.phase,
+      );
+      _setLiveCancelAction(transferId);
+      AppToast.error('Failed to cancel transfer', detail: e.toString());
+    }
+  }
 
   void _bindWebRTCCallbacks() {
     _progressListener = (transferId, progress) {
@@ -31,6 +102,7 @@ mixin _LocalShareWebRTCMixin
             ? TransferUiPhase.verifying
             : TransferUiPhase.transferring,
       );
+      _setLiveCancelAction(transferId);
       if (Get.isRegistered<NotificationService>()) {
         Get.find<NotificationService>().updateTransferProgressNotification(
           transferId: transferId,
@@ -52,11 +124,31 @@ mixin _LocalShareWebRTCMixin
     };
     _webRTCManager.addProgressListener(_progressListener!);
 
-    _fileReceivedListener = (transferId, path) {
+    _transferFinalizedListener = (finalization) {
       final activeId =
-          _transfers.containsKey(transferId) ? transferId : _activeTransferId();
-      if (activeId != null) {
-        final transfer = _transfers[activeId];
+          _transfers.containsKey(finalization.transferId) ? finalization.transferId : _activeTransferId();
+      if (activeId == null) return;
+      final transfer = _transfers[activeId];
+      _transferSessionIds.remove(activeId);
+      _setActions(activeId);
+      if (finalization.isCancelled) {
+        _update(
+          activeId,
+          status: 'Cancelled',
+          progress: 0.0,
+          detail: finalization.detail,
+          etaRemaining: Duration.zero,
+          phase: TransferUiPhase.cancelled,
+        );
+        if (transfer != null && Get.isRegistered<NotificationService>()) {
+          Get.find<NotificationService>().cancelledTransferNotification(
+            transferId: activeId,
+            fileName: transfer.fileName,
+            isDownload: transfer.isDownload,
+            detail: finalization.detail,
+          );
+        }
+      } else if (finalization.isCompleted) {
         _update(
           activeId,
           status: 'Completed',
@@ -68,14 +160,49 @@ mixin _LocalShareWebRTCMixin
           Get.find<NotificationService>().completeTransferNotification(
             transferId: activeId,
             fileName: transfer.fileName,
-            isDownload: true,
-            detail: TransferStringUtils.friendlyPath(path),
+            isDownload: transfer.isDownload,
+            detail: finalization.path == null
+                ? null
+                : TransferStringUtils.friendlyPath(finalization.path!),
           );
         }
-        _scheduleCleanup(activeId);
+      } else {
+        _update(
+          activeId,
+          status: finalization.isSkipped
+              ? 'Skipped existing file'
+              : 'Failed to save file',
+          progress: 1.0,
+          detail: finalization.detail,
+          etaRemaining: Duration.zero,
+          phase: finalization.isSkipped
+              ? TransferUiPhase.completed
+              : TransferUiPhase.failed,
+        );
+        if (transfer != null && Get.isRegistered<NotificationService>()) {
+          if (finalization.isSkipped) {
+            Get.find<NotificationService>().skipTransferNotification(
+              transferId: activeId,
+              fileName: transfer.fileName,
+              isDownload: transfer.isDownload,
+              detail: finalization.detail,
+            );
+          } else {
+            Get.find<NotificationService>().failTransferNotification(
+              transferId: activeId,
+              fileName: transfer.fileName,
+              isDownload: transfer.isDownload,
+              status: transfer.isDownload
+                  ? 'Could not save on this device'
+                  : 'Recipient could not save the file',
+              detail: finalization.detail,
+            );
+          }
+        }
       }
+      _scheduleCleanup(activeId);
     };
-    _webRTCManager.addFileReceivedListener(_fileReceivedListener!);
+    _webRTCManager.addTransferFinalizedListener(_transferFinalizedListener!);
 
     _resumeListener = (transferId, receivedBytes, totalBytes) {
       if (totalBytes <= 0) return;
@@ -85,6 +212,7 @@ mixin _LocalShareWebRTCMixin
         status: 'Resuming... ${pct.toStringAsFixed(0)}%',
         phase: TransferUiPhase.transferring,
       );
+      _setLiveCancelAction(transferId);
     };
     _webRTCManager.addResumeListener(_resumeListener!);
 
@@ -96,6 +224,7 @@ mixin _LocalShareWebRTCMixin
         status: 'Resuming... ${pct.toStringAsFixed(0)}%',
         phase: TransferUiPhase.transferring,
       );
+      _setLiveCancelAction(transferId);
     };
     _webRTCManager.addSenderResumeListener(_senderResumeListener!);
 
@@ -124,8 +253,9 @@ mixin _LocalShareWebRTCMixin
     if (_progressListener != null) {
       _webRTCManager.removeProgressListener(_progressListener!);
     }
-    if (_fileReceivedListener != null) {
-      _webRTCManager.removeFileReceivedListener(_fileReceivedListener!);
+    if (_transferFinalizedListener != null) {
+      _webRTCManager
+          .removeTransferFinalizedListener(_transferFinalizedListener!);
     }
     if (_resumeListener != null) {
       _webRTCManager.removeResumeListener(_resumeListener!);

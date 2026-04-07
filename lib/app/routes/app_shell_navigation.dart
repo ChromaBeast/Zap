@@ -1,8 +1,8 @@
 import 'package:get/get.dart';
-import 'package:unishare_app/app/routes/app_routes.dart';
-import 'package:unishare_app/features/app_shell/controllers/main_controller.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/shared/services/system/onboarding/onboarding_service.dart';
+import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/features/app_shell/controllers/main_controller.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/shared/services/system/onboarding/onboarding_service.dart';
 
 const _mainShellNavigationDedupeWindow = Duration(milliseconds: 900);
 const _mainShellControllerWaitWindow = Duration(seconds: 2);

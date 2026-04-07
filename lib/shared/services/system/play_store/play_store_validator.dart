@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:get/get.dart';
-import 'package:unishare_app/shared/models/play_store_validation_models.dart';
-export 'package:unishare_app/shared/models/play_store_validation_models.dart';
+import 'package:zap/shared/models/play_store_validation_models.dart';
+export 'package:zap/shared/models/play_store_validation_models.dart';
 
 part 'play_store_validator_signing.dart';
 part 'play_store_validator_build.dart';

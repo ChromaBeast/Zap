@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/features/transfers/shared/services/notification/notification_service.dart';
-import 'package:unishare_app/shared/services/system/permission/service/permission_service.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
-import 'package:unishare_app/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
+import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
+import 'package:zap/shared/services/system/permission/service/permission_service.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
 
 part 'notification_settings_sheet_status.dart';
 
@@ -77,7 +77,7 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                 _NotificationPreferenceCard(
                   title: 'In-app alert preferences',
                   subtitle:
-                      'These switches are saved on this device and only change what UniShare shows.',
+                      'These switches are saved on this device and only change what Zap shows.',
                   children: [
                     _NotificationPreferenceTile(
                       title: 'Incoming transfer requests',

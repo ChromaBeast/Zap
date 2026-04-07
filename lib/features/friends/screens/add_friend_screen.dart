@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/features/friends/controllers/friends_controller.dart';
-import 'package:unishare_app/features/friends/models/friend_discovery_models.dart';
-import 'package:unishare_app/features/transfers/qr_share/services/qr_module_manager.dart';
-import 'package:unishare_app/shared/widgets/surfaces/custom_app_bar.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/features/friends/controllers/friends_controller.dart';
+import 'package:zap/features/friends/models/friend_discovery_models.dart';
+import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
+import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
 
 part 'add_friend_screen_content.dart';
 

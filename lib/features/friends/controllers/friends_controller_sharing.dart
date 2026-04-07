@@ -16,9 +16,9 @@ extension FriendsControllerSharing on FriendsController {
       await _friendsService.recordInvite(email);
       await SharePlus.instance.share(
         ShareParams(
-          subject: 'Join me on UniShare',
+          subject: 'Join me on Zap',
           text:
-              'Join me on UniShare so we can share files directly between our devices.\n\nUse this email when you sign up: $email',
+              'Join me on Zap so we can share files directly between our devices.\n\nUse this email when you sign up: $email',
         ),
       );
       AppToast.success('Invite is ready to share');
@@ -37,7 +37,7 @@ extension FriendsControllerSharing on FriendsController {
 
     final person = qrManager.parsePersonTarget(raw);
     if (person == null) {
-      AppToast.error('Scan a UniShare contact QR code');
+      AppToast.error('Scan a Zap contact QR code');
       return;
     }
 

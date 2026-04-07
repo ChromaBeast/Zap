@@ -81,6 +81,23 @@ extension OfflineNearbySend on OfflineNearbyService {
         AppToast.info('Nearby transfer was declined');
         return false;
       }
+
+      for (final desc in descriptors
+          .where((item) => acceptedIds.contains(item.transferId))) {
+        _setTransferActions(
+          desc.transferId,
+          primaryLabel: 'Cancel',
+          primaryAction: () {
+            unawaited(_cancelNearbyOutgoingTransfer(
+              peer: peer,
+              session: session,
+              requestId: requestId,
+              desc: desc,
+            ));
+          },
+        );
+      }
+
       final verified = await _confirmSenderVerification(peer, session)
           .timeout(handshakeTimeout);
       if (!verified) {
@@ -103,12 +120,39 @@ extension OfflineNearbySend on OfflineNearbyService {
 
       for (final desc in descriptors
           .where((item) => acceptedIds.contains(item.transferId))) {
-        final nextChunkIndex =
-            await _queryResumeChunkIndex(peer, session, desc.transferId);
-        await _uploadToPeer(peer, session, desc, nextChunkIndex);
+        if (_isNearbyTransferCancelled(desc.transferId)) {
+          continue;
+        }
+        try {
+          final nextChunkIndex =
+              await _queryResumeChunkIndex(peer, session, desc.transferId);
+          await _uploadToPeer(peer, session, desc, nextChunkIndex);
+        } on _OfflineNearbyTransferCancelledException catch (e) {
+          final cancelDetail =
+              e.actor == 'receiver' ? 'Cancelled by receiver.' : 'Cancelled by you.';
+          _markNearbyTransferCancelled(desc.transferId);
+          _markNearbyTransferUiCancelled(
+            desc.transferId,
+            detail: cancelDetail,
+          );
+          _clearNearbyRecovery([desc.transferId]);
+          await _logNearbyCancellationOnce(
+            transferId: desc.transferId,
+            fileName: desc.file.name,
+            fileSize: desc.file.size,
+            userOrDeviceName: peer.displayName,
+            isSender: true,
+            filePath: desc.file.path,
+          );
+          _scheduleTransferCleanup(desc.transferId);
+          continue;
+        }
       }
       return true;
     } catch (e) {
+      if (e is _OfflineNearbyTransferCancelledException) {
+        return true;
+      }
       _armRetry(peer, descriptors);
       _updateNearbyRecovery(
         descriptors.map((item) => item.transferId),

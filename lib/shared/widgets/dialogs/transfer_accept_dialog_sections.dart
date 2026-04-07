@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import 'package:unishare_app/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
-import 'package:unishare_app/shared/utils/file_size_formatter.dart';
-import 'package:unishare_app/shared/widgets/dialogs/transfer_accept_dialog_destination_card.dart';
-import 'package:unishare_app/shared/widgets/dialogs/transfer_accept_dialog_file_tile.dart';
-import 'package:unishare_app/shared/widgets/dialogs/transfer_accept_dialog_models.dart';
-import 'package:unishare_app/shared/widgets/dialogs/transfer_accept_dialog_summary_card.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/shared/utils/file_size_formatter.dart';
+import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_destination_card.dart';
+import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_file_tile.dart';
+import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_models.dart';
+import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_summary_card.dart';
 
 class TransferAcceptContent extends StatelessWidget {
   const TransferAcceptContent({

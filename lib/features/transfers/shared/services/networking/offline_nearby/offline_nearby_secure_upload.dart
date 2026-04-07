@@ -14,9 +14,17 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
           'transferId': transferId,
         }),
       );
-      request.headers.set('x-unishare-auth', _sessionToken(session));
+      request.headers.set('x-zap-auth', _sessionToken(session));
       final response = await request.close();
       final body = await utf8.decoder.bind(response).join();
+      if (response.statusCode == HttpStatus.conflict &&
+          body.contains('cancelled')) {
+        throw _OfflineNearbyTransferCancelledException(
+          transferId: transferId,
+          actor: 'receiver',
+          reason: 'user_cancelled',
+        );
+      }
       if (response.statusCode != HttpStatus.ok || body.isEmpty) return 0;
       final data = jsonDecode(body);
       if (data is! Map) return 0;
@@ -48,6 +56,13 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
     for (var chunkIndex = nextChunkIndex;
         chunkIndex < totalChunks;
         chunkIndex += 1) {
+      if (_isNearbyTransferCancelled(desc.transferId)) {
+        throw _OfflineNearbyTransferCancelledException(
+          transferId: desc.transferId,
+          actor: 'sender',
+          reason: 'user_cancelled',
+        );
+      }
       final start = chunkIndex * OfflineNearbyService._chunkSize;
       final end =
           (start + OfflineNearbyService._chunkSize).clamp(0, totalBytes);
@@ -81,6 +96,13 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
             ? 'Resuming nearby transfer...'
             : 'Uploading...',
         progress: totalBytes <= 0 ? 0.0 : sentBytes / totalBytes,
+      );
+    }
+    if (_isNearbyTransferCancelled(desc.transferId)) {
+      throw _OfflineNearbyTransferCancelledException(
+        transferId: desc.transferId,
+        actor: 'sender',
+        reason: 'user_cancelled',
       );
     }
     _clearNearbyRecovery([desc.transferId]);
@@ -119,13 +141,21 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
         }),
       );
       request.headers.set(HttpHeaders.contentTypeHeader, 'application/json');
-      request.headers.set('x-unishare-auth', _sessionToken(session));
-      request.headers.set('x-unishare-chunk-index', chunkIndex.toString());
-      request.headers.set('x-unishare-file-size', fileSize.toString());
-      request.headers.set('x-unishare-plain-size', plainSize.toString());
+      request.headers.set('x-zap-auth', _sessionToken(session));
+      request.headers.set('x-zap-chunk-index', chunkIndex.toString());
+      request.headers.set('x-zap-file-size', fileSize.toString());
+      request.headers.set('x-zap-plain-size', plainSize.toString());
       request.write(jsonEncode(payload.toJson()));
       final response = await request.close();
       final body = await utf8.decoder.bind(response).join();
+      if (response.statusCode == HttpStatus.conflict &&
+          body.contains('cancelled')) {
+        throw _OfflineNearbyTransferCancelledException(
+          transferId: transferId,
+          actor: 'receiver',
+          reason: 'user_cancelled',
+        );
+      }
       if (response.statusCode != HttpStatus.ok) {
         throw StateError(body.isEmpty ? 'Nearby upload failed' : body);
       }

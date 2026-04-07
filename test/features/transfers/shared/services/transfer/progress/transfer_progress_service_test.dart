@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:fake_async/fake_async.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart';
+import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';
 
 void main() {
   group('TransferProgressThrottleGate', () {

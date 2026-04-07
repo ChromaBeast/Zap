@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/features/transfers/qr_share/services/qr_module_manager.dart';
-import 'package:unishare_app/shared/services/device/device_service.dart';
-import 'package:unishare_app/shared/widgets/surfaces/custom_app_bar.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
+import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
 
 class ShowQrScreen extends StatelessWidget {
   const ShowQrScreen({super.key});
@@ -19,7 +19,7 @@ class ShowQrScreen extends StatelessWidget {
         : authService.currentUser?.email?.split('@').first ?? 'My Device';
     final data = myUid == null || myId == 'unknown'
         ? null
-        : 'unishare://connect?id=$myId&name=${Uri.encodeComponent(name)}&uid=$myUid';
+        : 'zap://connect?id=$myId&name=${Uri.encodeComponent(name)}&uid=$myUid';
 
     final qrManager = QRModuleManager.to;
 

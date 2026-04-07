@@ -1,25 +1,25 @@
 import 'package:get/get.dart';
-import 'package:unishare_app/features/auth/screens/login_screen.dart';
-import 'package:unishare_app/features/auth/screens/signup_screen.dart';
-import 'package:unishare_app/features/auth/screens/forgot_password_screen.dart';
+import 'package:zap/features/auth/screens/login_screen.dart';
+import 'package:zap/features/auth/screens/signup_screen.dart';
+import 'package:zap/features/auth/screens/forgot_password_screen.dart';
 
-import 'package:unishare_app/features/app_shell/screens/main_screen.dart';
-import 'package:unishare_app/features/app_shell/bindings/app_shell_binding.dart';
-import 'package:unishare_app/app/routes/app_routes.dart';
-import 'package:unishare_app/app/middleware/auth_middleware.dart';
-import 'package:unishare_app/features/auth/widgets/auth_wrapper.dart';
-import 'package:unishare_app/features/transfers/history/screens/history_screen.dart';
-import 'package:unishare_app/features/transfers/history/bindings/history_binding.dart';
-import 'package:unishare_app/features/transfers/qr_share/screens/scan_screen.dart';
-import 'package:unishare_app/features/transfers/qr_share/screens/show_qr_screen.dart';
-import 'package:unishare_app/features/transfers/file_selection/screens/file_selection_screen.dart';
-import 'package:unishare_app/features/profile/screens/profile_screen.dart';
-import 'package:unishare_app/features/profile/screens/settings_screen.dart';
-import 'package:unishare_app/features/friends/screens/friends_screen.dart';
-import 'package:unishare_app/features/friends/screens/add_friend_screen.dart';
-import 'package:unishare_app/features/friends/bindings/friends_binding.dart';
-import 'package:unishare_app/features/profile/bindings/profile_binding.dart';
-import 'package:unishare_app/features/profile/bindings/settings_binding.dart';
+import 'package:zap/features/app_shell/screens/main_screen.dart';
+import 'package:zap/features/app_shell/bindings/app_shell_binding.dart';
+import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/app/middleware/auth_middleware.dart';
+import 'package:zap/features/auth/widgets/auth_wrapper.dart';
+import 'package:zap/features/transfers/history/screens/history_screen.dart';
+import 'package:zap/features/transfers/history/bindings/history_binding.dart';
+import 'package:zap/features/transfers/qr_share/screens/scan_screen.dart';
+import 'package:zap/features/transfers/qr_share/screens/show_qr_screen.dart';
+import 'package:zap/features/transfers/file_selection/screens/file_selection_screen.dart';
+import 'package:zap/features/profile/screens/profile_screen.dart';
+import 'package:zap/features/profile/screens/settings_screen.dart';
+import 'package:zap/features/friends/screens/friends_screen.dart';
+import 'package:zap/features/friends/screens/add_friend_screen.dart';
+import 'package:zap/features/friends/bindings/friends_binding.dart';
+import 'package:zap/features/profile/bindings/profile_binding.dart';
+import 'package:zap/features/profile/bindings/settings_binding.dart';
 
 class AppPages {
   static const initial = AppRoutes.root;

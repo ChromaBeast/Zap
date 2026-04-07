@@ -26,8 +26,8 @@
 
 
     <application
-        android:label="UniShare"
-        android:name=".UniShareApplication"
+        android:label="Zap"
+        android:name=".ZapApplication"
         android:icon="@mipmap/ic_launcher"
         android:enableOnBackInvokedCallback="true">
         
@@ -69,7 +69,7 @@
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@drawable/ic_unishare_notification" />
+            android:resource="@drawable/ic_zap_notification" />
 
         <meta-data
             android:name="flutterEmbedding"

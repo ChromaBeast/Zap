@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/features/profile/utils/support_actions.dart';
-import 'package:unishare_app/shared/widgets/surfaces/app_screen_background.dart';
-import 'package:unishare_app/shared/widgets/surfaces/custom_app_bar.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/features/profile/utils/support_actions.dart';
+import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
+import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
 
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
@@ -27,10 +27,10 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       _PolicyCard(
                         children: [
                           _IntroBlock(
-                            title: 'UniShare Privacy Policy',
+                            title: 'Zap Privacy Policy',
                             subtitle: 'Last updated: March 2026',
                             body:
-                                'UniShare uses your device permissions only for transfer-related features. Shared files move directly between devices and are not stored on our servers.',
+                                'Zap uses your device permissions only for transfer-related features. Shared files move directly between devices and are not stored on our servers.',
                           ),
                           const _PolicySection(
                             title: 'Information We Collect',
@@ -40,7 +40,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                           const _PolicySection(
                             title: 'Data Security',
                             body:
-                                'Files are transferred directly between peers and are encrypted in transit. UniShare does not inspect or keep the contents of the files you transfer.',
+                                'Files are transferred directly between peers and are encrypted in transit. Zap does not inspect or keep the contents of the files you transfer.',
                           ),
                           const _PolicySection(
                             title: 'Third-Party Services',

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:unishare_app/app/routes/app_routes.dart';
-import 'package:unishare_app/app/routes/app_shell_navigation.dart';
+import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/app/routes/app_shell_navigation.dart';
 
 void main() {
   test('isAuthGateRoute treats root and empty route as the auth gate', () {

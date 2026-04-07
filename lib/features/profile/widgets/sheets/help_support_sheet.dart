@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/features/profile/utils/support_actions.dart';
-import 'package:unishare_app/features/profile/controllers/profile_controller.dart';
-import 'package:unishare_app/features/profile/widgets/sheets/profile_sheet_action_tile.dart';
-import 'package:unishare_app/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
+import 'package:zap/features/profile/utils/support_actions.dart';
+import 'package:zap/features/profile/controllers/profile_controller.dart';
+import 'package:zap/features/profile/widgets/sheets/profile_sheet_action_tile.dart';
+import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
 
 class HelpSupportSheet extends StatelessWidget {
   const HelpSupportSheet({super.key});
@@ -35,7 +35,7 @@ class HelpSupportSheet extends StatelessWidget {
           ProfileSheetActionTile(
             icon: Icons.privacy_tip_outlined,
             title: 'Privacy Policy',
-            subtitle: 'See how UniShare handles permissions and transfer data',
+            subtitle: 'See how Zap handles permissions and transfer data',
             onTap: () {
               Get.back<void>();
               SupportActions.openPrivacyPolicy();
@@ -51,14 +51,14 @@ class HelpSupportSheet extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           const _FaqTile(
-            question: 'How does UniShare transfer files?',
+            question: 'How does Zap transfer files?',
             answer:
                 'Files are sent directly between devices. Firebase helps with account and connection setup, but your file contents are not uploaded as part of the transfer flow.',
           ),
           const _FaqTile(
             question: 'Why might I need notification access?',
             answer:
-                'Notifications let UniShare alert you about incoming transfer requests and progress updates while you are using other apps.',
+                'Notifications let Zap alert you about incoming transfer requests and progress updates while you are using other apps.',
           ),
           const _FaqTile(
             question: 'Where do my received files go?',
@@ -74,7 +74,7 @@ class HelpSupportSheet extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                'UniShare v$version',
+                'Zap v$version',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             );

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/routes/app_routes.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/features/friends/controllers/friends_controller.dart';
-import 'package:unishare_app/features/friends/widgets/tabs/friends_tab.dart';
-import 'package:unishare_app/features/friends/widgets/tabs/requests_tab.dart';
-import 'package:unishare_app/shared/widgets/surfaces/app_screen_background.dart';
-import 'package:unishare_app/shared/widgets/surfaces/custom_app_bar.dart';
-import 'package:unishare_app/shared/widgets/surfaces/responsive_content.dart';
+import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/features/friends/controllers/friends_controller.dart';
+import 'package:zap/features/friends/widgets/tabs/friends_tab.dart';
+import 'package:zap/features/friends/widgets/tabs/requests_tab.dart';
+import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
+import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class FriendsScreen extends StatelessWidget {
   const FriendsScreen({super.key});

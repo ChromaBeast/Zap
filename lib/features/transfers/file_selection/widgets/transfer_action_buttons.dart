@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/routes/app_routes.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
-import 'package:unishare_app/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
+import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
 
 class TransferActionButtons extends StatelessWidget {
   final RemoteShareController controller;

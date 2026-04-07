@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 
 enum WebRTCIncomingCandidateDisposition {
@@ -30,14 +29,12 @@ class WebRTCIncomingCandidateState {
 class WebRTCIncomingCandidateRouter {
   const WebRTCIncomingCandidateRouter._();
 
-  @visibleForTesting
   static List<RTCIceCandidate> snapshotQueuedCandidates(
     Iterable<RTCIceCandidate> candidates,
   ) {
     return List<RTCIceCandidate>.of(candidates);
   }
 
-  @visibleForTesting
   static void restoreQueuedCandidates(
     List<RTCIceCandidate> target,
     Iterable<RTCIceCandidate> snapshot,
@@ -45,7 +42,6 @@ class WebRTCIncomingCandidateRouter {
     target.addAll(snapshot);
   }
 
-  @visibleForTesting
   static WebRTCIncomingCandidateDisposition decide(
     WebRTCIncomingCandidateState state,
   ) {

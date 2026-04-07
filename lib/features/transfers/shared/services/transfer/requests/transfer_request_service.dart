@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
 
 part 'transfer_request_service_requests.dart';
 part 'transfer_request_models.dart';

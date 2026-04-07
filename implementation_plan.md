@@ -1,4 +1,4 @@
-# UniShare Feature Implementation Plan
+# Zap Feature Implementation Plan
 
 > [!NOTE]
 > **Platform Update**: as of Phase 3, Web support is dropped. Focus is now exclusively on Android and Windows.

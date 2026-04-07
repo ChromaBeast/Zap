@@ -1,12 +1,12 @@
 // ignore_for_file: avoid_print
 import 'dart:io';
-import 'package:unishare_app/features/transfers/shared/services/compatibility/compatibility_auditor.dart';
+import 'package:zap/features/transfers/shared/services/compatibility/compatibility_auditor.dart';
 
 /// Script to run the compatibility auditor and generate feature matrix reports
 Future<void> main() async {
   print(
       'â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•');
-  print('   UniShare Cross-Platform Compatibility Audit');
+  print('   Zap Cross-Platform Compatibility Audit');
   print(
       'â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•');
   print('');

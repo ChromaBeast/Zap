@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/features/transfers/history/controllers/history_controller.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
-import 'package:unishare_app/shared/database/database.dart';
-import 'package:unishare_app/shared/utils/file_size_formatter.dart';
+import 'package:zap/features/transfers/history/controllers/history_controller.dart';
+import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
+import 'package:zap/shared/database/database.dart';
+import 'package:zap/shared/utils/file_size_formatter.dart';
+import 'package:zap/shared/services/system/history/history_presentation.dart';
 
 part 'transfer_proof_sheet_components.dart';
 
@@ -161,7 +162,7 @@ class TransferProofSheet extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     title: Text(entry.fileName),
                     subtitle: Text(
-                      '${entry.isSender ? 'Sent' : 'Received'} - ${entry.status}',
+                      '${entry.isSender ? 'Sent' : 'Received'} - ${historyStatusPresentationForEntry(entry, metadata: controller.metadataFor(entry)).label}',
                     ),
                     trailing: Text(FileSizeFormatter.format(entry.fileSize)),
                   );

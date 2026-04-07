@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/routes/app_routes.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/features/auth/utils/auth_feedback_messages.dart';
-import 'package:unishare_app/features/auth/widgets/auth_shell.dart';
-import 'package:unishare_app/features/auth/widgets/verify_email_notice_card.dart';
-import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
-import 'package:unishare_app/shared/widgets/forms/custom_button.dart';
+import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
+import 'package:zap/features/auth/widgets/auth_shell.dart';
+import 'package:zap/features/auth/widgets/verify_email_notice_card.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/shared/widgets/forms/custom_button.dart';
 
 class VerifyEmailScreen extends StatefulWidget {
   const VerifyEmailScreen({super.key});
@@ -84,7 +84,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
         if (showSuccessToast) {
           AppToast.success(
             'Email verified',
-            detail: 'Opening UniShare...',
+            detail: 'Opening Zap...',
           );
         }
         await Get.offAllNamed(AppRoutes.root);
@@ -126,7 +126,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
     return AuthShell(
       title: 'Verify your email',
       subtitle:
-          'We sent a link to $email. Verify it to finish setting up UniShare.',
+          'We sent a link to $email. Verify it to finish setting up Zap.',
       showLegalFooter: false,
       form: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

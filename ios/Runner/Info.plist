@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Unishare App</string>
+	<string>Zap</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>unishare_app</string>
+	<string>zap</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -48,13 +48,13 @@
 	
 	<!-- Permissions -->
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>UniShare needs access to photos to share them.</string>
+	<string>Zap needs access to photos to share them.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>UniShare needs camera access to scan QR codes.</string>
+	<string>Zap needs camera access to scan QR codes.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>UniShare needs local network access to discover devices.</string>
+	<string>Zap needs local network access to discover devices.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>UniShare needs microphone access for WebRTC connections.</string>
+	<string>Zap needs microphone access for WebRTC connections.</string>
 
 	<!-- File Sharing Support -->
 	<key>LSSupportsOpeningDocumentsInPlace</key>

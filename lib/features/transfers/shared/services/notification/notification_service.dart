@@ -11,16 +11,16 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:unishare_app/app/routes/app_shell_navigation.dart';
-import 'package:unishare_app/features/app_shell/controllers/main_controller.dart';
-import 'package:unishare_app/shared/services/device/device_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/notification/notification_payload.dart';
-import 'package:unishare_app/shared/services/system/permission/service/permission_service.dart';
-import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/app/routes/app_shell_navigation.dart';
+import 'package:zap/features/app_shell/controllers/main_controller.dart';
+import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/features/transfers/shared/services/notification/notification_payload.dart';
+import 'package:zap/shared/services/system/permission/service/permission_service.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:local_notifier/local_notifier.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/workflow/incoming_transfer_workflow_service.dart';
-import 'package:unishare_app/firebase_options.dart';
+import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/workflow/incoming_transfer_workflow_service.dart';
+import 'package:zap/firebase_options.dart';
 
 part 'service/notification_service_init.dart';
 part 'service/notification_service_token.dart';
@@ -45,7 +45,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
   final localNotifications = FlutterLocalNotificationsPlugin();
   const initializationSettings = InitializationSettings(
-    android: AndroidInitializationSettings('ic_unishare_notification'),
+    android: AndroidInitializationSettings('ic_zap_notification'),
     iOS: DarwinInitializationSettings(),
   );
   await localNotifications.initialize(settings: initializationSettings);

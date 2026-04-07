@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
 
 class TransferSessionReservationService extends GetxService {
   static const Duration _fallbackReservationTtl = Duration(minutes: 2);
@@ -40,12 +40,15 @@ class TransferSessionReservationService extends GetxService {
       createdAt: createdAt,
     );
 
-    future.catchError((_) {
-      final current = _reservations[key];
-      if (identical(current?.future, future)) {
-        _reservations.remove(key);
-      }
-    });
+    unawaited(future.then<void>(
+      (_) {},
+      onError: (_, __) {
+        final current = _reservations[key];
+        if (identical(current?.future, future)) {
+          _reservations.remove(key);
+        }
+      },
+    ));
     return future;
   }
 

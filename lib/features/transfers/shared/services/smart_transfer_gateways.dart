@@ -1,7 +1,7 @@
-import 'package:unishare_app/features/friends/models/friend_model.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
-import 'package:unishare_app/shared/models/device_model.dart';
-import 'package:unishare_app/shared/models/shareable_file.dart';
+import 'package:zap/features/friends/models/friend_model.dart';
+import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
+import 'package:zap/shared/models/device_model.dart';
+import 'package:zap/shared/models/shareable_file.dart';
 
 abstract interface class SmartTransferAuthGateway {
   String? get currentUserId;

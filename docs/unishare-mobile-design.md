@@ -1,6 +1,6 @@
-# UniShare Mobile Design Definition
+# Zap Mobile Design Definition
 
-This document applies the `mobile-design` skill to UniShare as it exists today. It defines the mobile design direction for the current Flutter app rather than proposing a generic design system.
+This document applies the `mobile-design` skill to Zap as it exists today. It defines the mobile design direction for the current Flutter app rather than proposing a generic design system.
 
 ## Product Context
 
@@ -67,7 +67,7 @@ Anti-Patterns I Will Avoid:
 
 ## Design North Star
 
-UniShare should feel like a trusted utility, not a social feed or a desktop dashboard compressed onto a phone. The UI should communicate three things immediately:
+Zap should feel like a trusted utility, not a social feed or a desktop dashboard compressed onto a phone. The UI should communicate three things immediately:
 
 - what I can do right now
 - whether this device is discoverable, connected, or waiting
@@ -95,7 +95,7 @@ The home experience should optimize for a distracted user opening the app to sen
 
 ### Brand Direction
 
-Use the existing UniShare palette and keep the visual tone clean, practical, and slightly bold:
+Use the existing Zap palette and keep the visual tone clean, practical, and slightly bold:
 
 - Primary action blue: `#135BEC`
 - Supporting blue: `#5C87F2`

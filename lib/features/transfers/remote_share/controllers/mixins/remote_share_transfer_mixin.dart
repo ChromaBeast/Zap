@@ -108,16 +108,20 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
     final idx = _activeRemoteTransfers.indexWhere((t) => t.id == transferId);
     if (idx == -1) return;
     final current = _activeRemoteTransfers[idx];
-    if (primaryLabel == null || primaryAction == null) {
+    final hasPrimary = primaryLabel != null && primaryAction != null;
+    final hasSecondary = secondaryLabel != null && secondaryAction != null;
+    if (!hasPrimary && !hasSecondary) {
       _activeRemoteTransfers[idx] = current.copyWith(clearActions: true);
       return;
     }
-    _activeRemoteTransfers[idx] = current.copyWith(
-      actionLabel: primaryLabel,
-      action: primaryAction,
-      secondaryActionLabel: secondaryLabel,
-      secondaryAction: secondaryAction,
-    );
+    _activeRemoteTransfers[idx] = current
+        .copyWith(clearActions: true)
+        .copyWith(
+          actionLabel: primaryLabel,
+          action: primaryAction,
+          secondaryActionLabel: secondaryLabel,
+          secondaryAction: secondaryAction,
+        );
   }
 
   @override
@@ -128,6 +132,7 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
       () {
         _activeRemoteTransfers.removeWhere((t) => t.id == transferId);
         _transferCleanupTimers.remove(transferId);
+        _transferSessionIds.remove(transferId);
         _remoteTransferStartTimesFor(this).remove(transferId);
         Get.log('Auto-removed transfer: $transferId');
         _telemetry.event(transferId, 'ui_transfer_removed');

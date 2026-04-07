@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:unishare_app/shared/models/device_model.dart';
-import 'package:unishare_app/features/friends/models/friend_model.dart';
+import 'package:zap/shared/models/device_model.dart';
+import 'package:zap/features/friends/models/friend_model.dart';
 
 part 'send_target_preferences_models.dart';
 part 'send_target_preferences_sorting.dart';

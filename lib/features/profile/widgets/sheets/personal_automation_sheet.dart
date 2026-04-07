@@ -4,12 +4,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/shared/models/device_model.dart';
-import 'package:unishare_app/shared/services/device/device_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/automation/transfer_automation_models.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/automation/transfer_automation_service.dart';
-import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
-import 'package:unishare_app/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
+import 'package:zap/shared/models/device_model.dart';
+import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/automation/transfer_automation_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/automation/transfer_automation_service.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
 
 part 'personal_automation_sheet_tiles.dart';
 

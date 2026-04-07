@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:unishare_app/features/transfers/shared/services/notification/notification_payload.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/workflow/incoming_transfer_workflow_service.dart';
+import 'package:zap/features/transfers/shared/services/notification/notification_payload.dart';
+import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/workflow/incoming_transfer_workflow_service.dart';
 
 void main() {
   group('IncomingTransferWorkflowService', () {

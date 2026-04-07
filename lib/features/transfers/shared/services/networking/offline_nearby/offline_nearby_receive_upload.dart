@@ -15,18 +15,49 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
       );
       return;
     }
+    if (session.isTransferCancelled(transferId)) {
+      final resolution = await _resolveReceiveResolution(accepted, file);
+      await _handleNearbyCancelledReceive(
+        requestId: requestId,
+        transferId: transferId,
+        accepted: accepted,
+        file: file,
+        resolution: resolution,
+      );
+      await _writeJson(
+        request.response,
+        HttpStatus.conflict,
+        {'ok': false, 'error': 'cancelled'},
+      );
+      return;
+    }
 
     final resolution = await _resolveReceiveResolution(accepted, file);
     final tempFile = File(resolution.tempPath);
     await tempFile.parent.create(recursive: true);
     final nextChunkIndex = await _nextChunkIndexForTemp(tempFile, file.fileSize);
     final chunkIndex =
-        int.tryParse(request.headers.value('x-unishare-chunk-index') ?? '') ??
+        int.tryParse(request.headers.value('x-zap-chunk-index') ?? '') ??
             -1;
     final plainSize =
-        int.tryParse(request.headers.value('x-unishare-plain-size') ?? '') ??
+        int.tryParse(request.headers.value('x-zap-plain-size') ?? '') ??
             -1;
     final payload = await _readEncryptedUpload(request);
+    if (session.isTransferCancelled(transferId)) {
+      await _handleNearbyCancelledReceive(
+        requestId: requestId,
+        transferId: transferId,
+        accepted: accepted,
+        file: file,
+        resolution: resolution,
+      );
+      await _writeJson(
+        request.response,
+        HttpStatus.conflict,
+        {'ok': false, 'error': 'cancelled'},
+      );
+      return;
+    }
     if (chunkIndex != nextChunkIndex || plainSize < 0) {
       await _writeJson(
         request.response,
@@ -62,6 +93,21 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
     );
 
     try {
+      if (session.isTransferCancelled(transferId)) {
+        await _handleNearbyCancelledReceive(
+          requestId: requestId,
+          transferId: transferId,
+          accepted: accepted,
+          file: file,
+          resolution: resolution,
+        );
+        await _writeJson(
+          request.response,
+          HttpStatus.conflict,
+          {'ok': false, 'error': 'cancelled'},
+        );
+        return;
+      }
       if (writtenBytes < file.fileSize) {
         await _writeJson(
           request.response,
@@ -78,6 +124,14 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
         file,
         resolution,
       );
+      if (savedPath == null) {
+        await _writeJson(
+          request.response,
+          HttpStatus.conflict,
+          {'ok': false, 'error': 'cancelled'},
+        );
+        return;
+      }
       await _writeJson(
         request.response,
         HttpStatus.ok,

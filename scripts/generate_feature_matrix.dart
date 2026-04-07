@@ -9,7 +9,7 @@ Future<void> main() async {
   final features = buildFeatureMatrix();
 
   stdout.writeln(_divider);
-  stdout.writeln('UniShare Feature Compatibility Matrix');
+  stdout.writeln('Zap Feature Compatibility Matrix');
   stdout.writeln(_divider);
   stdout.writeln('Analyzed ${features.length} features.');
   stdout.writeln();

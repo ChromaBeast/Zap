@@ -235,6 +235,13 @@ extension DirectTransferServiceInternal on DirectTransferService {
           },
         );
         return connection;
+      } on WebRTCTransferCancelledException {
+        await _webRTCClient.closeTransferSession(
+          transferSessionId: sessionResult.transferId,
+          reason: 'attempt_cancelled',
+          preserveTransferSlot: true,
+        );
+        rethrow;
       } catch (error) {
         lastError = error;
         await _webRTCClient.closeTransferSession(

@@ -19,30 +19,30 @@ import 'models/webrtc_transfer_models.dart';
 import 'models/webrtc_transfer_session.dart';
 import 'models/webrtc_transfer_session_store.dart';
 
-import 'package:unishare_app/shared/utils/web_file_saver.dart'
-    if (dart.library.js_interop) 'package:unishare_app/shared/utils/web_file_saver_web.dart'
-    if (dart.library.io) 'package:unishare_app/shared/utils/web_file_saver_io.dart';
-import 'package:unishare_app/shared/utils/compression_utils.dart';
+import 'package:zap/shared/utils/web_file_saver.dart'
+    if (dart.library.js_interop) 'package:zap/shared/utils/web_file_saver_web.dart'
+    if (dart.library.io) 'package:zap/shared/utils/web_file_saver_io.dart';
+import 'package:zap/shared/utils/compression_utils.dart';
 
 import 'package:uuid/uuid.dart';
 import 'package:drift/drift.dart' as d;
 import 'package:path/path.dart' as p;
-import 'package:unishare_app/shared/services/system/history/history_service.dart';
-import 'package:unishare_app/shared/services/system/history/history_file_actions_service.dart';
-import 'package:unishare_app/shared/database/database.dart';
+import 'package:zap/shared/services/system/history/history_service.dart';
+import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
+import 'package:zap/shared/database/database.dart';
 
 import 'package:get/get.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/notification/notification_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart';
-import 'package:unishare_app/shared/services/device/device_service.dart';
-import 'package:unishare_app/shared/utils/download_directory.dart';
-import 'package:unishare_app/shared/utils/transfer_checksum.dart';
-import 'package:unishare_app/shared/utils/transfer_string_utils.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart';
+import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/shared/utils/download_directory.dart';
+import 'package:zap/shared/utils/transfer_checksum.dart';
+import 'package:zap/shared/utils/transfer_string_utils.dart';
 
 part 'state/webrtc_manager_connection_state.dart';
 part 'state/webrtc_manager_rtc_configuration.dart';

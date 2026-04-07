@@ -2,11 +2,12 @@ part of 'offline_nearby_service.dart';
 
 extension OfflineNearbyReceive on OfflineNearbyService {
   Future<_OfflineNearbyAcceptedRequest?> _promptIncomingRequest(
-      String requestId,
-      String senderLabel,
-      List<_OfflineNearbyRequestFile> files,
-      {String? senderUid,
-      required _OfflineNearbySecureSession secureSession}) async {
+    String requestId,
+    String senderLabel,
+    List<_OfflineNearbyRequestFile> files, {
+    String? senderUid,
+    required _OfflineNearbySecureSession secureSession,
+  }) async {
     final receivePrefs = Get.find<ReceivePreferencesService>();
     final storageHealth = Get.find<StorageHealthService>();
     final totalSize = files.fold<int>(0, (sum, file) => sum + file.fileSize);
@@ -16,17 +17,31 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       bytesNeeded: totalSize,
     );
     final myUid = _auth.currentUser?.uid;
+
     if (senderUid != null &&
         myUid != null &&
         senderUid == myUid &&
         receivePrefs.autoAcceptSameAccount &&
         initialHealth.writable &&
         initialHealth.enoughSpace) {
+      final liveFiles = files
+          .where((file) => !secureSession.isTransferCancelled(file.transferId))
+          .toList(growable: false);
+      if (liveFiles.isEmpty) return null;
+      final acceptedRequest = _OfflineNearbyAcceptedRequest(
+        requestId: requestId,
+        senderLabel: senderLabel,
+        destinationDirectory: initialDirectory,
+        duplicatePolicy: receivePrefs.duplicatePolicy,
+        secureSession: secureSession,
+        files: {for (final file in liveFiles) file.transferId: file},
+      );
+
       receivePrefs.setPendingPlan(
         PendingReceivePlan(
           destinationDirectory: initialDirectory,
           duplicatePolicy: receivePrefs.duplicatePolicy,
-          files: files
+          files: liveFiles
               .map(
                 (file) => ReceiveFilePlan(
                   fileName: file.fileName,
@@ -39,31 +54,37 @@ extension OfflineNearbyReceive on OfflineNearbyService {
               .toList(growable: false),
         ),
       );
-    for (var i = 0; i < files.length; i += 1) {
-      final file = files[i];
-      _addTransfer(
-        ActiveTransfer(
-          id: file.transferId,
-          fileName: file.fileName,
-          status: 'Waiting for sender...',
-          progress: 0.0,
-          isDownload: true,
-          targetLabel: senderLabel,
-          batchIndex: i + 1,
-          batchCount: files.length,
-          phase: TransferUiPhase.waiting,
-        ),
-      );
+
+      for (var i = 0; i < liveFiles.length; i += 1) {
+        final file = liveFiles[i];
+        _addTransfer(
+          ActiveTransfer(
+            id: file.transferId,
+            fileName: file.fileName,
+            status: 'Waiting for sender...',
+            progress: 0.0,
+            isDownload: true,
+            targetLabel: senderLabel,
+            batchIndex: i + 1,
+            batchCount: liveFiles.length,
+            phase: TransferUiPhase.waiting,
+          ),
+        );
+        _setTransferActions(
+          file.transferId,
+          primaryLabel: 'Cancel',
+          primaryAction: () {
+            unawaited(_cancelNearbyIncomingTransfer(
+              requestId: requestId,
+              accepted: acceptedRequest,
+              file: file,
+            ));
+          },
+        );
+      }
+      return acceptedRequest;
     }
-      return _OfflineNearbyAcceptedRequest(
-        requestId: requestId,
-        senderLabel: senderLabel,
-        destinationDirectory: initialDirectory,
-        duplicatePolicy: receivePrefs.duplicatePolicy,
-        secureSession: secureSession,
-        files: {for (final file in files) file.transferId: file},
-      );
-    }
+
     final decision = await TransferAcceptDialog.show(
       titleText: files.length > 1 ? 'Incoming Files' : 'Incoming File',
       senderLabel: senderLabel,
@@ -71,13 +92,15 @@ extension OfflineNearbyReceive on OfflineNearbyService {
           files.length > 1 ? '${files.length} files' : files.first.fileName,
       sizeLabel: '${(totalSize / (1024 * 1024)).toStringAsFixed(2)} MB',
       fileOptions: files
-          .map((file) => TransferAcceptFileOption(
-                id: file.transferId,
-                name: file.fileName,
-                size: file.fileSize,
-                relativePath: file.relativePath,
-                sha256: file.sha256,
-              ))
+          .map(
+            (file) => TransferAcceptFileOption(
+              id: file.transferId,
+              name: file.fileName,
+              size: file.fileSize,
+              relativePath: file.relativePath,
+              sha256: file.sha256,
+            ),
+          )
           .toList(growable: false),
       initialDirectory: initialDirectory,
       initialDuplicatePolicy: receivePrefs.duplicatePolicy,
@@ -88,11 +111,15 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     final acceptedFiles = files
         .where((file) => decision.acceptedFileIds.contains(file.transferId))
         .toList(growable: false);
-    final selectedBytes =
-        acceptedFiles.fold<int>(0, (sum, file) => sum + file.fileSize);
+    final liveAcceptedFiles = acceptedFiles
+        .where((file) => !secureSession.isTransferCancelled(file.transferId))
+        .toList(growable: false);
+    if (liveAcceptedFiles.isEmpty) return null;
+
     final storageResult = await storageHealth.checkIncomingCapacity(
       directoryPath: decision.destinationDirectory,
-      bytesNeeded: selectedBytes,
+      bytesNeeded:
+          liveAcceptedFiles.fold<int>(0, (sum, file) => sum + file.fileSize),
     );
     if (!storageResult.writable || !storageResult.enoughSpace) {
       AppToast.error(
@@ -108,11 +135,20 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       );
     }
 
+    final acceptedRequest = _OfflineNearbyAcceptedRequest(
+      requestId: requestId,
+      senderLabel: senderLabel,
+      destinationDirectory: decision.destinationDirectory,
+      duplicatePolicy: decision.duplicatePolicy,
+      secureSession: secureSession,
+      files: {for (final file in liveAcceptedFiles) file.transferId: file},
+    );
+
     receivePrefs.setPendingPlan(
       PendingReceivePlan(
         destinationDirectory: decision.destinationDirectory,
         duplicatePolicy: decision.duplicatePolicy,
-        files: acceptedFiles
+        files: liveAcceptedFiles
             .map(
               (file) => ReceiveFilePlan(
                 fileName: file.fileName,
@@ -125,8 +161,9 @@ extension OfflineNearbyReceive on OfflineNearbyService {
             .toList(growable: false),
       ),
     );
-    for (var i = 0; i < acceptedFiles.length; i += 1) {
-      final file = acceptedFiles[i];
+
+    for (var i = 0; i < liveAcceptedFiles.length; i += 1) {
+      final file = liveAcceptedFiles[i];
       _addTransfer(
         ActiveTransfer(
           id: file.transferId,
@@ -136,19 +173,24 @@ extension OfflineNearbyReceive on OfflineNearbyService {
           isDownload: true,
           targetLabel: senderLabel,
           batchIndex: i + 1,
-          batchCount: acceptedFiles.length,
+          batchCount: liveAcceptedFiles.length,
           phase: TransferUiPhase.waiting,
         ),
       );
+      _setTransferActions(
+        file.transferId,
+        primaryLabel: 'Cancel',
+        primaryAction: () {
+          unawaited(_cancelNearbyIncomingTransfer(
+            requestId: requestId,
+            accepted: acceptedRequest,
+            file: file,
+          ));
+        },
+      );
     }
-    return _OfflineNearbyAcceptedRequest(
-      requestId: requestId,
-      senderLabel: senderLabel,
-      destinationDirectory: decision.destinationDirectory,
-      duplicatePolicy: decision.duplicatePolicy,
-      secureSession: secureSession,
-      files: {for (final file in acceptedFiles) file.transferId: file},
-    );
-  }
 
+    if (acceptedRequest.files.isEmpty) return null;
+    return acceptedRequest;
+  }
 }

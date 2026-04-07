@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:unishare_app/shared/models/device_model.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/shared/widgets/surfaces/app_card.dart';
+import 'package:zap/shared/models/device_model.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/shared/widgets/surfaces/app_card.dart';
 
 part 'remote_device_item_styles.dart';
 

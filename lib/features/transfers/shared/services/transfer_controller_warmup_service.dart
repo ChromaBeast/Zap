@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
-import 'package:unishare_app/features/friends/services/friends/friends_service.dart';
-import 'package:unishare_app/features/transfers/friend_share/controllers/friend_share_controller.dart';
-import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
-import 'package:unishare_app/shared/services/device/device_service.dart';
+import 'package:zap/features/friends/services/friends/friends_service.dart';
+import 'package:zap/features/transfers/friend_share/controllers/friend_share_controller.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:zap/shared/services/device/device_service.dart';
 
 class TransferControllerWarmupService {
   TransferControllerWarmupService({

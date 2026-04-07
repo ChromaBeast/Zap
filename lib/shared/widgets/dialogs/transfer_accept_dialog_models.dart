@@ -1,4 +1,4 @@
-import 'package:unishare_app/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 
 class TransferAcceptFileOption {
   const TransferAcceptFileOption({

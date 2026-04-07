@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:unishare_app/shared/widgets/surfaces/responsive_content.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 void main() {
   group('responsive layout helpers', () {

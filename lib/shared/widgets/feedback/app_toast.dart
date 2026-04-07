@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
+import 'package:zap/app/theme/app_theme.dart';
 
 /// Centralised toast / snackbar helper.
 ///

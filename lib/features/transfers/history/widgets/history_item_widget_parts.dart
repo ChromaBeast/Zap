@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/features/transfers/history/controllers/history_controller.dart';
-import 'package:unishare_app/shared/database/database.dart';
-import 'package:unishare_app/shared/utils/file_size_formatter.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/features/transfers/history/controllers/history_controller.dart';
+import 'package:zap/shared/database/database.dart';
+import 'package:zap/shared/utils/file_size_formatter.dart';
 
 class HistoryDirectionIcon extends StatelessWidget {
   const HistoryDirectionIcon({
@@ -46,7 +46,8 @@ class HistoryItemText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final directionLabel = item.isSender ? 'Sent' : 'Received';
-    final metadata = Get.find<HistoryController>().metadataFor(item);
+    final controller = Get.find<HistoryController>();
+    final metadata = controller.metadataFor(item);
     final proof = metadata?.proof;
 
     return Column(

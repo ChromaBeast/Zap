@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
 
 class TransferTelemetryService extends GetxService {
   static const _defaultMaxEvents = 256;

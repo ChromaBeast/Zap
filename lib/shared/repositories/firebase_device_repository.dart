@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:firebase_database/firebase_database.dart';
-import 'package:unishare_app/shared/models/device_model.dart';
-import 'package:unishare_app/shared/repositories/device_repository.dart';
+import 'package:zap/shared/models/device_model.dart';
+import 'package:zap/shared/repositories/device_repository.dart';
 
 /// Firebase Realtime Database implementation of DeviceRepository.
 class FirebaseDeviceRepository implements DeviceRepository {

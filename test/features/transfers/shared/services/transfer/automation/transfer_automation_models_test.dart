@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/automation/transfer_automation_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/automation/transfer_automation_models.dart';
 
 void main() {
   group('Transfer automation models', () {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/shared/widgets/dialogs/app_dialog.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/shared/widgets/dialogs/app_dialog.dart';
 
 class AppConfirmDialog extends StatelessWidget {
   final Widget? title;

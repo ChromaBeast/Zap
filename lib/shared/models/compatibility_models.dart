@@ -106,7 +106,7 @@ class FeatureMatrix {
   String generateMarkdownReport() {
     final buffer = StringBuffer();
 
-    buffer.writeln('# UniShare Feature Compatibility Matrix');
+    buffer.writeln('# Zap Feature Compatibility Matrix');
     buffer.writeln();
     buffer.writeln(
         'This document provides a comprehensive overview of feature compatibility across Android, iOS, and Windows platforms.');

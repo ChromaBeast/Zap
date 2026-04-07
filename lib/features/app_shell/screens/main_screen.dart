@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/app/theme/theme_controller.dart';
-import 'package:unishare_app/shared/services/device/device_service.dart';
-import 'package:unishare_app/features/friends/services/friends/friends_service.dart';
-import 'package:unishare_app/features/app_shell/controllers/main_controller.dart';
-import 'package:unishare_app/features/app_shell/screens/home_screen.dart';
-import 'package:unishare_app/features/friends/screens/friends_screen.dart';
-import 'package:unishare_app/features/transfers/history/screens/history_screen.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/app/theme/theme_controller.dart';
+import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/features/friends/services/friends/friends_service.dart';
+import 'package:zap/features/app_shell/controllers/main_controller.dart';
+import 'package:zap/features/app_shell/screens/home_screen.dart';
+import 'package:zap/features/friends/screens/friends_screen.dart';
+import 'package:zap/features/transfers/history/screens/history_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});

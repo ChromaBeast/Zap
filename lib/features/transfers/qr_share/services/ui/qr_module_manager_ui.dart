@@ -51,7 +51,7 @@ extension QRModuleManagerUI on QRModuleManager {
               controller: controller,
               decoration: const InputDecoration(
                 labelText: 'Connection Code',
-                hintText: 'unishare://connect?id=...',
+                hintText: 'zap://connect?id=...',
                 border: OutlineInputBorder(),
               ),
               maxLines: 3,

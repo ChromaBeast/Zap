@@ -49,6 +49,7 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
     required String transferSessionId,
     int timeoutSeconds = 90,
   }) async {
+    _throwIfTransferCancelled(transferSessionId);
     bool hasConflictingActiveSession() =>
         hasConflictingSession(transferSessionId);
 
@@ -80,6 +81,7 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
 
     final deadline = DateTime.now().add(Duration(seconds: timeoutSeconds));
     while (hasConflictingActiveSession()) {
+      _throwIfTransferCancelled(transferSessionId);
       if (DateTime.now().isAfter(deadline)) {
         waitStopwatch.stop();
         _logTransferState('wait_connection_slot_timed_out',
@@ -136,6 +138,9 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
         session?.dataChannelState ?? dataChannelState.value;
 
     final initialSession = sessionForWait();
+    if (transferSessionId != null) {
+      _throwIfTransferCancelled(transferSessionId);
+    }
     if (initialSession?.dataChannel?.state ==
         RTCDataChannelState.RTCDataChannelOpen) {
       _logTransferState('wait_open_skipped_already_open', data: {
@@ -167,6 +172,21 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
 
     pollTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
       final session = sessionForWait();
+      if (transferSessionId != null &&
+          session != null &&
+          _sessionCancelMatches(session)) {
+        pollTimer?.cancel();
+        timeoutTimer?.cancel();
+        waitStopwatch.stop();
+        if (!completer.isCompleted) {
+          completer.completeError(
+            WebRTCTransferCancelledException(
+              _cancelFinalizationFor(session),
+            ),
+          );
+        }
+        return;
+      }
       if (transferSessionId != null && session == null) {
         pollTimer?.cancel();
         timeoutTimer?.cancel();

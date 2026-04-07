@@ -56,6 +56,7 @@ Future<void> _handleRemoteShareAcceptDialog(
       batchCount: 1,
       phase: TransferUiPhase.transferring,
     ));
+    controller._setLiveCancelAction(effectiveId);
     return;
   }
   final decision = await TransferAcceptDialog.show(
@@ -135,6 +136,7 @@ Future<void> _handleRemoteShareAcceptDialog(
     batchCount: 1,
     phase: TransferUiPhase.transferring,
   ));
+  controller._setLiveCancelAction(effectiveId);
   if (Get.isRegistered<NotificationService>()) {
     Get.find<NotificationService>().showTransferStartedNotification(
       transferId: effectiveId,

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
+import 'package:zap/app/theme/app_theme.dart';
 
 /// Three mini-stat cards displayed in a row on the profile screen.
 class ProfileStatsRow extends StatelessWidget {

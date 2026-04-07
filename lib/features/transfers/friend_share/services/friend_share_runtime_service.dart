@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
-import 'package:unishare_app/features/transfers/friend_share/controllers/friend_share_controller.dart';
-import 'package:unishare_app/shared/models/shareable_file.dart';
+import 'package:zap/features/transfers/friend_share/controllers/friend_share_controller.dart';
+import 'package:zap/shared/models/shareable_file.dart';
 
 class FriendShareRuntimeService {
   bool get isControllerAvailable => Get.isRegistered<FriendShareController>();

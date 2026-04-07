@@ -14,6 +14,7 @@ mixin _RemoteShareStateMixin on GetxController {
   final selectedFiles = <ShareableFile>[].obs;
   bool _suppressRecentSendSuggestions = false;
   final Map<String, Timer> _transferCleanupTimers = {};
+  final Map<String, String> _transferSessionIds = {};
   String? _currentTransferId;
   final Set<String> _requestActionsInFlight = {};
   final Map<String, DateTime> _lastNudgeTimes = {};
@@ -49,6 +50,8 @@ mixin _RemoteShareStateMixin on GetxController {
     String? secondaryLabel,
     VoidCallback? secondaryAction,
   });
+  void _setLiveCancelAction(String transferId);
+  void _handleTransferFinalized(WebRTCTransferFinalization finalization);
   void _scheduleTransferCleanup(String id);
   String? _firstActiveDownloadId();
   String _formatRateLimitWait(Duration wait);

@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.sheersh" "\0"
-            VALUE "FileDescription", "UniShare" "\0"
+            VALUE "FileDescription", "Zap" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "unishare_app" "\0"
+            VALUE "InternalName", "zap" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.sheersh. All rights reserved." "\0"
-            VALUE "OriginalFilename", "unishare_app.exe" "\0"
-            VALUE "ProductName", "UniShare" "\0"
+            VALUE "OriginalFilename", "zap.exe" "\0"
+            VALUE "ProductName", "Zap" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

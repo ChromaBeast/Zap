@@ -1,15 +1,15 @@
 import 'package:get/get.dart';
-import 'package:unishare_app/features/friends/bindings/friends_binding.dart';
-import 'package:unishare_app/features/friends/models/friend_model.dart';
-import 'package:unishare_app/features/transfers/friend_share/bindings/friend_share_binding.dart';
-import 'package:unishare_app/features/transfers/friend_share/controllers/friend_share_controller.dart';
-import 'package:unishare_app/features/transfers/remote_share/bindings/remote_share_binding.dart';
-import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/workflow/incoming_transfer_workflow_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/workflow/remote_send_workflow_service.dart';
-import 'package:unishare_app/shared/models/device_model.dart';
-import 'package:unishare_app/shared/models/shareable_file.dart';
+import 'package:zap/features/friends/bindings/friends_binding.dart';
+import 'package:zap/features/friends/models/friend_model.dart';
+import 'package:zap/features/transfers/friend_share/bindings/friend_share_binding.dart';
+import 'package:zap/features/transfers/friend_share/controllers/friend_share_controller.dart';
+import 'package:zap/features/transfers/remote_share/bindings/remote_share_binding.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/workflow/incoming_transfer_workflow_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/workflow/remote_send_workflow_service.dart';
+import 'package:zap/shared/models/device_model.dart';
+import 'package:zap/shared/models/shareable_file.dart';
 
 IncomingTransferWorkflowService
     buildAuthenticatedIncomingTransferWorkflowService({

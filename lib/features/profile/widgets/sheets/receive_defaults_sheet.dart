@@ -4,9 +4,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
-import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
-import 'package:unishare_app/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
 
 part 'receive_defaults_sheet_cards.dart';
 
@@ -172,7 +172,7 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
           if (!_supportsDirectoryPicker) ...[
             const SizedBox(height: 12),
             Text(
-              'Folder changes are available on desktop builds. Mobile will continue using the app\'s default UniShare folder.',
+              'Folder changes are available on desktop builds. Mobile will continue using the app\'s default Zap folder.',
               style: Get.textTheme.bodySmall?.copyWith(
                 color: Theme.of(context)
                     .colorScheme

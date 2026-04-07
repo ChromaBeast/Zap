@@ -5,7 +5,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:file_picker/file_picker.dart';
 
-import 'package:unishare_app/shared/models/shareable_file.dart';
+import 'package:zap/shared/models/shareable_file.dart';
 
 class TransferChecksum {
   const TransferChecksum._();

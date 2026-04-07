@@ -1,11 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/bindings/authenticated_session_binding.dart';
-import 'package:unishare_app/shared/services/device/device_service.dart';
-import 'package:unishare_app/features/app_shell/bindings/app_shell_binding.dart';
-import 'package:unishare_app/features/transfers/shared/services/smart_transfer_gateways.dart';
-import 'package:unishare_app/features/transfers/shared/services/notification/notification_service.dart';
+import 'package:zap/app/bindings/authenticated_session_binding.dart';
+import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/features/app_shell/bindings/app_shell_binding.dart';
+import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
+import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 
 class AuthService extends GetxService implements SmartTransferAuthGateway {
   final FirebaseAuth _auth;

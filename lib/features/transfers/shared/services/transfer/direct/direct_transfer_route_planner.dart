@@ -1,9 +1,9 @@
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/shared/services/device/device_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_connection_support.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_connection_support.dart';
+import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 
 Future<DirectTransferRoutePlan> resolveDirectTransferRoutePlan({
   required DirectTransferTarget target,

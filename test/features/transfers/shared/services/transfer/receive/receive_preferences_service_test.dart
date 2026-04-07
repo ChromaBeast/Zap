@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 
 import '../../../../../../shared/get_storage_test_support.dart';
 
@@ -15,15 +15,15 @@ void main() {
 
   test('persists receive defaults without leaking friend auto-accept', () {
     service.updateDefaults(
-      destinationDirectory: '/downloads/unishare',
+      destinationDirectory: '/downloads/zap',
       duplicatePolicy: DuplicateNamePolicy.skip,
       autoOpenOnReceive: true,
       autoAcceptSameAccount: true,
       silentReceiveTrusted: true,
     );
 
-    expect(service.defaultDirectory, '/downloads/unishare');
-    expect(service.lastDirectory, '/downloads/unishare');
+    expect(service.defaultDirectory, '/downloads/zap');
+    expect(service.lastDirectory, '/downloads/zap');
     expect(service.duplicatePolicy, DuplicateNamePolicy.skip);
     expect(service.autoOpenOnReceive, isTrue);
     expect(service.autoAcceptSameAccount, isTrue);
@@ -46,7 +46,7 @@ void main() {
       () {
     service.setPendingPlan(
       PendingReceivePlan(
-        destinationDirectory: '/downloads/unishare',
+        destinationDirectory: '/downloads/zap',
         duplicatePolicy: DuplicateNamePolicy.rename,
         files: [
           const ReceiveFilePlan(
@@ -75,6 +75,6 @@ void main() {
     service.completeTransfer('transfer-b');
 
     expect(service.pendingPlan, isNull);
-    expect(service.defaultDirectory, '/downloads/unishare');
+    expect(service.defaultDirectory, '/downloads/zap');
   });
 }

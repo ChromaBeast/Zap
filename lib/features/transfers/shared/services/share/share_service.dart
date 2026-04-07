@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/routes/app_shell_navigation.dart';
+import 'package:zap/app/routes/app_shell_navigation.dart';
 import 'package:share_handler/share_handler.dart';
-import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
-import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
 
 import 'dart:io';
 

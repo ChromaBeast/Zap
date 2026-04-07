@@ -38,6 +38,10 @@ extension WebRTCTransferCoordinator on WebRTCManager {
         'WebRTC: Received offer from ${data.senderDeviceId} (User: ${data.senderId})');
     final transferId = data.transferId;
     final session = _resolveSessionForTransfer(transferId);
+    if (_sessionCancelMatches(session, transferId: transferId)) {
+      _logTransferState('offer_ignored_cancelled', transferId: transferId);
+      return;
+    }
     session.isInitiator = false;
     session.remoteDeviceId = data.senderDeviceId;
     session.remoteUserId = data.senderId;
@@ -84,6 +88,10 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     Get.log('WebRTC: Received answer');
     final transferId = data.transferId;
     final session = _sessionStore.sessionFor(transferId);
+    if (session != null && _sessionCancelMatches(session, transferId: transferId)) {
+      _logTransferState('answer_ignored_cancelled', transferId: transferId);
+      return;
+    }
     if (session?.peerConnection == null) {
       Get.log('WebRTC: Answer received for unknown session, ignoring');
       _logTransferState('answer_mismatch', transferId: transferId, data: {
@@ -108,6 +116,10 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     );
 
     final session = _sessionStore.sessionFor(transferId);
+    if (session != null && _sessionCancelMatches(session, transferId: transferId)) {
+      _logTransferState('candidate_ignored_cancelled', transferId: transferId);
+      return;
+    }
     final disposition = WebRTCIncomingCandidateRouter.decide(
       WebRTCIncomingCandidateState(
         transferId: transferId,

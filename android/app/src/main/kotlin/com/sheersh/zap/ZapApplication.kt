@@ -1,11 +1,11 @@
-package com.sheersh.unishare
+package com.sheersh.zap
 
 import android.app.Application
 import android.util.Log
 import com.google.firebase.database.DatabaseException
 import com.google.firebase.database.FirebaseDatabase
 
-class UniShareApplication : Application() {
+class ZapApplication : Application() {
     override fun onCreate() {
         super.onCreate()
 
@@ -20,6 +20,6 @@ class UniShareApplication : Application() {
     }
 
     companion object {
-        private const val TAG = "UniShareApplication"
+        private const val TAG = "ZapApplication"
     }
 }

@@ -3,6 +3,7 @@ part of '../remote_share_controller.dart';
 void _dismissRemoteTransfer(
     _RemoteShareStateMixin controller, String transferId) {
   controller._transferCleanupTimers.remove(transferId)?.cancel();
+  controller._transferSessionIds.remove(transferId);
   controller._activeRemoteTransfers
       .removeWhere((transfer) => transfer.id == transferId);
 }

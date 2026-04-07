@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:unishare_app/features/friends/models/friend_model.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/workflow/remote_send_workflow_service.dart';
-import 'package:unishare_app/shared/models/device_model.dart';
-import 'package:unishare_app/shared/models/shareable_file.dart';
+import 'package:zap/features/friends/models/friend_model.dart';
+import 'package:zap/features/transfers/shared/services/transfer/workflow/remote_send_workflow_service.dart';
+import 'package:zap/shared/models/device_model.dart';
+import 'package:zap/shared/models/shareable_file.dart';
 import '../../../../../../support/smart_transfer_test_support.dart';
 
 void main() {

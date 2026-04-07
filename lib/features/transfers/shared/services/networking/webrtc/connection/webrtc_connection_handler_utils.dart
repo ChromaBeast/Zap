@@ -45,8 +45,8 @@ extension WebRTCConnectionHandlerUtils on WebRTCManager {
     return false;
   }
 
-  /// Gets the platform-specific download directory for UniShare.
-  Future<Directory> getDownloadDirectory() => getUniShareDownloadDirectory();
+  /// Gets the platform-specific download directory for Zap.
+  Future<Directory> getDownloadDirectory() => getZapDownloadDirectory();
 
   Future<void> _warmPreparedConnectionArtifacts({bool force = false}) {
     if (!force) {

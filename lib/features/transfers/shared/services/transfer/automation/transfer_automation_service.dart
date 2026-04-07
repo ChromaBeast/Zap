@@ -6,13 +6,13 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
-import 'package:unishare_app/shared/models/device_model.dart';
-import 'package:unishare_app/shared/models/shareable_file.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/shared/services/device/device_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
-import 'package:unishare_app/shared/utils/platform_detector.dart';
-import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/shared/models/device_model.dart';
+import 'package:zap/shared/models/shareable_file.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/shared/utils/platform_detector.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
 
 import 'transfer_automation_models.dart';
 

@@ -13,6 +13,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     if (transferSessionId == null || transferSessionId.isEmpty) {
       throw Exception('Transfer session is required for signaling');
     }
+    _throwIfTransferCancelled(transferSessionId);
     final session = _resolveSessionForTransfer(transferSessionId);
     final peerConnection = session.peerConnection;
     final peerState = peerConnection?.connectionState;
@@ -80,6 +81,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     );
     final turnRefreshStopwatch = Stopwatch()..start();
     await _refreshTurnConfiguration();
+    _throwIfTransferCancelled(transferSessionId);
     turnRefreshStopwatch.stop();
     final configBuildStopwatch = Stopwatch()..start();
     final config = _buildRtcConfiguration(
@@ -182,6 +184,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
       turnServerGroup: turnServerGroup,
       turnUrls: turnUrls,
     );
+    _throwIfTransferCancelled(transferSessionId);
     artifactsStopwatch.stop();
     _logTransferState(
       'connect_artifacts_completed',
@@ -203,6 +206,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
       transferSessionId: transferSessionId,
       forceRelay: forceRelay,
     );
+    _throwIfTransferCancelled(transferSessionId);
   }
 
   /// Handles network changes and attempts ICE restart if connection is lost.

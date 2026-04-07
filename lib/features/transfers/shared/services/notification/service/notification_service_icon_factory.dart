@@ -2,7 +2,7 @@ part of '../notification_service.dart';
 
 class _NotificationIconFactory {
   static const String _appIconAssetPath =
-      'assets/icons/unishare_logo_transparent.png';
+      'assets/icons/zap_logo_transparent.png';
   static const int _iconSize = 128;
   static const int _progressBuckets = 12;
 
@@ -86,7 +86,7 @@ class _NotificationIconFactory {
       final data = await rootBundle.load(_appIconAssetPath);
       return ByteArrayAndroidBitmap(data.buffer.asUint8List());
     } catch (_) {
-      return const DrawableResourceAndroidBitmap('ic_unishare_notification');
+      return const DrawableResourceAndroidBitmap('ic_zap_notification');
     }
   }
 
@@ -155,11 +155,11 @@ class _NotificationIconFactory {
         );
       });
       if (iconBytes == null) {
-        return const DrawableResourceAndroidBitmap('ic_unishare_notification');
+        return const DrawableResourceAndroidBitmap('ic_zap_notification');
       }
       return ByteArrayAndroidBitmap(iconBytes);
     } catch (_) {
-      return const DrawableResourceAndroidBitmap('ic_unishare_notification');
+      return const DrawableResourceAndroidBitmap('ic_zap_notification');
     }
   }
 
@@ -203,11 +203,11 @@ class _NotificationIconFactory {
         drawGlyph(canvas, rect, tickPaint);
       });
       if (iconBytes == null) {
-        return const DrawableResourceAndroidBitmap('ic_unishare_notification');
+        return const DrawableResourceAndroidBitmap('ic_zap_notification');
       }
       return ByteArrayAndroidBitmap(iconBytes);
     } catch (_) {
-      return const DrawableResourceAndroidBitmap('ic_unishare_notification');
+      return const DrawableResourceAndroidBitmap('ic_zap_notification');
     }
   }
 

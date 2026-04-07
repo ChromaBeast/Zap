@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:unishare_app/shared/models/active_transfer.dart';
-import 'package:unishare_app/shared/models/transfer_ui_phase.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/shared/utils/transfer_string_utils.dart';
-import 'package:unishare_app/shared/widgets/surfaces/app_card.dart';
+import 'package:zap/shared/models/active_transfer.dart';
+import 'package:zap/shared/models/transfer_ui_phase.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/shared/utils/transfer_string_utils.dart';
+import 'package:zap/shared/widgets/surfaces/app_card.dart';
 
 part 'transfer_progress_item_content.dart';
 part 'transfer_progress_item_footer.dart';

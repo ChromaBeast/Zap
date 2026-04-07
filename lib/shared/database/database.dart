@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
-import 'package:unishare_app/shared/database/connection/connection.dart' as impl;
-import 'package:unishare_app/shared/database/tables/friend_tables.dart';
+import 'package:zap/shared/database/connection/connection.dart' as impl;
+import 'package:zap/shared/database/tables/friend_tables.dart';
 
 part 'database.g.dart';
 

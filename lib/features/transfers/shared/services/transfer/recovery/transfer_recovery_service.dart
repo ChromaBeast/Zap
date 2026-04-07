@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart';
 
 class TransferRecoveryService extends GetxService {
   TransferRecoveryService({GetStorage? storage})

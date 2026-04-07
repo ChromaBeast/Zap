@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:unishare_app/features/transfers/shared/services/smart_transfer_coordinator.dart';
+import 'package:zap/features/transfers/shared/services/smart_transfer_coordinator.dart';
 import '../../../../support/smart_transfer_test_support.dart';
 
 void main() {

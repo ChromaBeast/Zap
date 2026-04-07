@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/features/friends/models/friend_model.dart';
+import 'package:zap/features/friends/models/friend_model.dart';
 
 const _onlineFriendColor = Color(0xFF2EAD62);
 

@@ -53,7 +53,7 @@ class HistoryFileActionsService {
     await File(path).delete();
     final parent = Directory(p.dirname(path));
     if (await parent.exists() &&
-        p.basename(parent.path) == '.unishare-temp' &&
+        p.basename(parent.path) == '.zap-temp' &&
         (await parent.list().isEmpty)) {
       await parent.delete();
     }

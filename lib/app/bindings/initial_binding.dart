@@ -1,10 +1,14 @@
 import 'package:firebase_database/firebase_database.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/theme/theme_controller.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/shared/services/system/onboarding/onboarding_service.dart';
-import 'package:unishare_app/shared/services/system/permission/service/permission_service.dart';
-import 'package:unishare_app/shared/services/system/shorebird/shorebird_service.dart';
+import 'package:zap/app/theme/theme_controller.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/shared/services/system/app_update/app_update_action_executor.dart';
+import 'package:zap/shared/services/system/app_update/app_update_config_source.dart';
+import 'package:zap/shared/services/system/app_update/app_update_coordinator.dart';
+import 'package:zap/shared/services/system/app_update/app_update_service.dart';
+import 'package:zap/shared/services/system/onboarding/onboarding_service.dart';
+import 'package:zap/shared/services/system/permission/service/permission_service.dart';
+import 'package:zap/shared/services/system/shorebird/shorebird_service.dart';
 
 class InitialBinding extends Bindings {
   @override
@@ -18,6 +22,18 @@ class InitialBinding extends Bindings {
 
     Get.put(OnboardingService(), permanent: true);
     Get.put(PermissionService(), permanent: true);
-    Get.put(ShorebirdService(), permanent: true);
+    final shorebird = Get.put(ShorebirdService(), permanent: true);
+    Get.put(
+      AppUpdateService(
+        coordinator: AppUpdateCoordinator(
+          configSource: FirebaseRemoteConfigAppUpdateConfigSource(),
+          shorebirdService: shorebird,
+          actionExecutor: PlatformAppUpdateActionExecutor(
+            shorebirdService: shorebird,
+          ),
+        ),
+      ),
+      permanent: true,
+    );
   }
 }

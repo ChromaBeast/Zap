@@ -37,9 +37,9 @@ extension NotificationManagerDisplay on NotificationManager {
 
       const AndroidNotificationDetails androidDetails =
           AndroidNotificationDetails(
-        'unishare_default',
-        'UniShare Notifications',
-        channelDescription: 'General notifications for UniShare',
+        'zap_default',
+        'Zap Notifications',
+        channelDescription: 'General notifications for Zap',
         importance: Importance.high,
         priority: Priority.high,
         showWhen: true,
@@ -88,9 +88,9 @@ extension NotificationManagerDisplay on NotificationManager {
     try {
       const AndroidNotificationDetails androidDetails =
           AndroidNotificationDetails(
-        'unishare_fcm',
-        'UniShare Messages',
-        channelDescription: 'Push notifications from UniShare',
+        'zap_fcm',
+        'Zap Messages',
+        channelDescription: 'Push notifications from Zap',
         importance: Importance.max,
         priority: Priority.high,
         showWhen: true,
@@ -109,7 +109,7 @@ extension NotificationManagerDisplay on NotificationManager {
 
       await _localNotifications.show(
         id: message.hashCode,
-        title: message.notification?.title ?? 'UniShare',
+        title: message.notification?.title ?? 'Zap',
         body: message.notification?.body ?? '',
         notificationDetails: platformDetails,
         payload: NotificationPayload.tryParse(message.data)?.toJsonString(),

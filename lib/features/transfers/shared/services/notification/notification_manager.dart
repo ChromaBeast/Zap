@@ -4,10 +4,10 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get/get.dart';
 import 'package:local_notifier/local_notifier.dart';
-import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
-import 'package:unishare_app/shared/utils/capability_detector.dart';
-import 'package:unishare_app/shared/utils/platform_detector.dart';
-import 'package:unishare_app/features/transfers/shared/services/notification/notification_payload.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
+import 'package:zap/shared/utils/platform_detector.dart';
+import 'package:zap/features/transfers/shared/services/notification/notification_payload.dart';
 
 part 'manager/notification_manager_fcm.dart';
 part 'manager/notification_manager_display.dart';
@@ -68,7 +68,7 @@ class NotificationManager extends GetxService {
     try {
       if (PlatformDetector.isDesktop) {
         await localNotifier.setup(
-          appName: 'UniShare',
+          appName: 'Zap',
           shortcutPolicy: ShortcutPolicy.requireCreate,
         );
         Get.log('NotificationManager: Desktop local_notifier initialized');
@@ -76,7 +76,7 @@ class NotificationManager extends GetxService {
       }
 
       const AndroidInitializationSettings initializationSettingsAndroid =
-          AndroidInitializationSettings('ic_unishare_notification');
+          AndroidInitializationSettings('ic_zap_notification');
 
       const DarwinInitializationSettings initializationSettingsIOS =
           DarwinInitializationSettings(
