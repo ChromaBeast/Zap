@@ -3,7 +3,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:get/get.dart';
-import 'package:unishare_app/firebase_options.dart';
+import 'package:zap/firebase_options.dart';
 
 import '../../utils/capability_detector.dart';
 import '../../utils/platform_detector.dart';

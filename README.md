@@ -1,6 +1,6 @@
-# UniShare
+# Zap
 
-UniShare is a Flutter file-sharing app built around three transfer paths:
+Zap is a Flutter file-sharing app built around three transfer paths:
 
 - remote sharing over Firebase-signaled WebRTC
 - friend-based sharing with request/session controls

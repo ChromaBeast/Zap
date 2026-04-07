@@ -3,15 +3,15 @@ import 'package:get/get.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:unishare_app/shared/utils/capability_detector.dart';
-import 'package:unishare_app/shared/services/system/permission/service/permission_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
-import 'package:unishare_app/shared/services/device/device_service.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/shared/widgets/surfaces/custom_app_bar.dart';
-import 'package:unishare_app/shared/widgets/dialogs/app_confirm_dialog.dart';
-import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
+import 'package:zap/shared/services/system/permission/service/permission_service.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
+import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
+import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
 part 'scanner/qr_module_manager_scanner.dart';
 part 'qr_module_manager_models.dart';
@@ -66,14 +66,14 @@ class QRModuleManager extends GetxService {
 
   /// Processes a connection URI from a scanned QR code or manual entry.
   ///
-  /// Expected format: unishare://connect?id=DEVICE_ID&name=DeviceName&uid=USER_ID
+  /// Expected format: zap://connect?id=DEVICE_ID&name=DeviceName&uid=USER_ID
   ///
   /// [uriString] The connection URI to process
   ///
   QRConnectionTarget? parseConnectionTarget(String uriString) {
-    if (!uriString.startsWith('unishare://connect')) {
+    if (!uriString.startsWith('zap://connect')) {
       AppToast.error(
-          'The connection code must start with "unishare://connect"');
+          'The connection code must start with "zap://connect"');
       return null;
     }
 
@@ -103,12 +103,12 @@ class QRModuleManager extends GetxService {
     required String email,
     required String displayName,
   }) {
-    return 'unishare://person?uid=$uid&email=${Uri.encodeComponent(email)}'
+    return 'zap://person?uid=$uid&email=${Uri.encodeComponent(email)}'
         '&name=${Uri.encodeComponent(displayName)}';
   }
 
   QRPersonTarget? parsePersonTarget(String uriString) {
-    if (!uriString.startsWith('unishare://person')) {
+    if (!uriString.startsWith('zap://person')) {
       return null;
     }
 
@@ -134,9 +134,9 @@ class QRModuleManager extends GetxService {
   /// Returns true if the connection was initiated successfully, false otherwise.
   Future<bool> processConnectionUri(String uriString) async {
     try {
-      if (!uriString.startsWith('unishare://connect')) {
+      if (!uriString.startsWith('zap://connect')) {
         AppToast.error(
-            'The connection code must start with "unishare://connect"');
+            'The connection code must start with "zap://connect"');
         return false;
       }
 

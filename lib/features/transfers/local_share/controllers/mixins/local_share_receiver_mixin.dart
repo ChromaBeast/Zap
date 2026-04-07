@@ -54,6 +54,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
         status: 'Downloading...',
         phase: TransferUiPhase.transferring,
       );
+      _setLiveCancelAction(transferId);
       AppToast.success(
         'Trusted device auto-accepted',
         detail: 'Saving to $effectiveInitialDirectory',
@@ -82,6 +83,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
         status: 'Downloading...',
         phase: TransferUiPhase.transferring,
       );
+      _setLiveCancelAction(transferId);
       AppToast.success(
         'Receiving from ${senderDevice?.name ?? deviceId}',
         detail: 'Using your saved receive defaults.',
@@ -149,6 +151,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       status: 'Downloading...',
       phase: TransferUiPhase.transferring,
     );
+    _setLiveCancelAction(transferId);
     AppToast.loading('Downloading $fileName...');
   }
 }

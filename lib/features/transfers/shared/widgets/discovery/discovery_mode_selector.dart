@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
-import 'package:unishare_app/features/transfers/shared/widgets/sections/action_buttons_sheet.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
+import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/action_buttons_sheet.dart';
+import 'package:zap/app/theme/app_theme.dart';
 
 class DiscoveryModeSelector extends StatelessWidget {
   const DiscoveryModeSelector({super.key});

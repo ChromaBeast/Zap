@@ -144,7 +144,7 @@ extension WebRTCTransferLogging on WebRTCManager {
             : _debugEvents.sublist(_debugEvents.length - 40);
 
     final buffer = StringBuffer()
-      ..writeln('UniShare WebRTC Debug Report')
+      ..writeln('Zap WebRTC Debug Report')
       ..writeln('generatedAt=${DateTime.now().toIso8601String()}');
 
     if (transferId != null && transferId.isNotEmpty) {

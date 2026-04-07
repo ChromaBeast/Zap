@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
-import 'package:unishare_app/features/transfers/shared/services/notification/notification_payload.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
+import 'package:zap/features/transfers/shared/services/notification/notification_payload.dart';
+import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
 
 abstract class IncomingTransferRequestStore {
   List<TransferRequest> get incomingRequests;

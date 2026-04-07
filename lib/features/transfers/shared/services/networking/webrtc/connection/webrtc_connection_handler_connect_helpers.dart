@@ -14,6 +14,7 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
   }) {
     final session =
         _resolveSessionForTransfer(transferSessionId, activate: true);
+    _throwIfTransferCancelled(transferSessionId);
 
     _resetConnectionArtifacts(
       reason: 'start_connection_${forceRelay ? 'relay' : 'direct'}',
@@ -55,6 +56,7 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
   }) async {
     final session =
         _resolveSessionForTransfer(transferSessionId, activate: true);
+    _throwIfTransferCancelled(transferSessionId);
     final config = _buildRtcConfiguration(
       connectionProfile: connectionProfile,
       forceRelay: forceRelay,
@@ -98,6 +100,7 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
   }) async {
     final session =
         _resolveSessionForTransfer(transferSessionId, activate: true);
+    _throwIfTransferCancelled(transferSessionId);
     final peerConnection = session.peerConnection;
     if (peerConnection == null) {
       throw StateError(

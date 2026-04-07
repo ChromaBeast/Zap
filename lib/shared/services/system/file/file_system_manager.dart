@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as path;
-import 'package:unishare_app/shared/utils/platform_detector.dart';
+import 'package:zap/shared/utils/platform_detector.dart';
 
 part 'file_system_manager_validator.dart';
 part 'file_system_manager_picker.dart';

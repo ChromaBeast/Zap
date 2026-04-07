@@ -1,8 +1,8 @@
 import 'package:get/get.dart';
-import 'package:unishare_app/features/friends/models/friend_model.dart';
-import 'package:unishare_app/features/transfers/shared/services/smart_transfer_gateways.dart';
-import 'package:unishare_app/shared/models/device_model.dart';
-import 'package:unishare_app/shared/models/shareable_file.dart';
+import 'package:zap/features/friends/models/friend_model.dart';
+import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
+import 'package:zap/shared/models/device_model.dart';
+import 'package:zap/shared/models/shareable_file.dart';
 
 abstract class RemoteSendRuntime {
   void ensureReady();

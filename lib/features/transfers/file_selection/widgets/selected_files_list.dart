@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/shared/utils/file_size_formatter.dart';
-import 'package:unishare_app/shared/widgets/feedback/empty_state_widget.dart';
-import 'package:unishare_app/shared/widgets/surfaces/app_card.dart';
-import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
-import 'package:unishare_app/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/shared/utils/file_size_formatter.dart';
+import 'package:zap/shared/widgets/feedback/empty_state_widget.dart';
+import 'package:zap/shared/widgets/surfaces/app_card.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
 
 class SelectedFilesList extends StatelessWidget {
   final RemoteShareController controller;

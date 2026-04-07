@@ -14,7 +14,7 @@ extension AppColorX on AppColor {
       };
 
   String get description => switch (this) {
-        AppColor.blue => 'Keeps the existing UniShare blue.',
+        AppColor.blue => 'Keeps the existing Zap blue.',
         AppColor.indigo => 'A deeper indigo for a sharper brand.',
         AppColor.violet => 'A richer violet with a premium feel.',
       };

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/features/profile/widgets/settings/app_color_tile.dart';
-import 'package:unishare_app/features/profile/widgets/settings/settings_choice_tile.dart';
-import 'package:unishare_app/features/profile/widgets/settings/settings_tile.dart';
-import 'package:unishare_app/features/profile/widgets/settings/theme_toggle_tile.dart';
-import 'package:unishare_app/features/profile/widgets/sheets/receive_defaults_sheet.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
-import 'package:unishare_app/shared/widgets/surfaces/app_screen_background.dart';
-import 'package:unishare_app/shared/widgets/surfaces/custom_app_bar.dart';
-import 'package:unishare_app/shared/widgets/surfaces/responsive_content.dart';
+import 'package:zap/features/profile/widgets/settings/app_color_tile.dart';
+import 'package:zap/features/profile/widgets/settings/settings_choice_tile.dart';
+import 'package:zap/features/profile/widgets/settings/settings_tile.dart';
+import 'package:zap/features/profile/widgets/settings/theme_toggle_tile.dart';
+import 'package:zap/features/profile/widgets/sheets/receive_defaults_sheet.dart';
+import 'package:zap/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
+import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});

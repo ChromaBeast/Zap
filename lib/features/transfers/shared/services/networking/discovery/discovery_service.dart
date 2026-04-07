@@ -4,10 +4,10 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
-import 'package:unishare_app/shared/models/realtime_presence_models.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/shared/services/device/device_service.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:zap/shared/models/realtime_presence_models.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/shared/services/device/device_service.dart';
 
 part 'discovery_service_nearby.dart';
 

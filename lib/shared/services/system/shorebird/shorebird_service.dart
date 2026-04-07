@@ -2,13 +2,13 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:shorebird_code_push/shorebird_code_push.dart';
 
-import 'package:unishare_app/shared/services/system/shorebird/app_restart.dart';
-import 'package:unishare_app/shared/services/system/shorebird/shorebird_update_result.dart';
+import 'package:zap/shared/services/system/shorebird/app_restart.dart';
+import 'package:zap/shared/services/system/shorebird/shorebird_update_result.dart';
 
 class ShorebirdService extends GetxService {
   static ShorebirdService get to => Get.find();
   static const MethodChannel _restartChannel =
-      MethodChannel('unishare/restart');
+      MethodChannel('zap/restart');
 
   final ShorebirdUpdater _updater = ShorebirdUpdater();
 

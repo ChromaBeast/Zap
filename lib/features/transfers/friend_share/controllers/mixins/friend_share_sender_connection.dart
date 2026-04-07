@@ -32,10 +32,32 @@ extension FriendShareSenderConnection on FriendShareController {
                         ? TransferUiPhase.transferring
                         : null,
           );
+          if (_transferSessionIds.containsKey(desc.transferId)) {
+            _setLiveCancelAction(desc.transferId);
+          }
         }
       },
       onEvent: (event, {data}) {
         _telemetry.event(files.first.transferId, event, data: data ?? const {});
+        final sessionId = data?['sessionId'] as String?;
+        if (event == 'session_created' &&
+            sessionId != null &&
+            sessionId.isNotEmpty) {
+          for (final desc in files) {
+            _transferSessionIds[desc.transferId] = sessionId;
+            _setLiveCancelAction(desc.transferId);
+          }
+          final first = files.first;
+          _webRTCManager.bindOutgoingTransferToSession(
+            transferSessionId: sessionId,
+            transferId: first.transferId,
+            fileName: first.file.name,
+            fileSize: first.file.size,
+            sourcePath: first.file.path,
+            relativePath: first.file.normalizedRelativePath,
+            sha256: first.checksumSha256,
+          );
+        }
       },
     );
     var keepWarm = false;
@@ -81,6 +103,7 @@ extension FriendShareSenderConnection on FriendShareController {
         batchCount: desc.batchCount,
         phase: TransferUiPhase.transferring,
       );
+      _setLiveCancelAction(desc.transferId);
       if (Get.isRegistered<NotificationService>()) {
         await Get.find<NotificationService>().showTransferStartedNotification(
           transferId: desc.transferId,
@@ -187,6 +210,23 @@ extension FriendShareSenderConnection on FriendShareController {
             },
           );
         }
+      } on WebRTCTransferCancelledException catch (e) {
+        for (final cancelled in files.skipWhile((item) => item.transferId != desc.transferId)) {
+          await _progressService.markCancelled(cancelled.transferId);
+          _clearFriendRecovery([cancelled.transferId]);
+          _handleTransferFinalized(
+            WebRTCTransferFinalization(
+              transferId: cancelled.transferId,
+              status: 'cancelled',
+              detail: cancelled.transferId == desc.transferId
+                  ? e.finalization.detail
+                  : 'Batch cancelled by the user.',
+              actor: e.finalization.actor,
+              reason: e.finalization.reason,
+            ),
+          );
+        }
+        return false;
       } catch (e) {
         allSucceeded = false;
         _update(

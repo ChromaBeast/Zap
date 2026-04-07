@@ -1,6 +1,6 @@
-import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
 
 class DirectTransferAttemptPlan {
   final bool forceRelay;

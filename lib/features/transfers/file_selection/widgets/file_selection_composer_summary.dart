@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
-import 'package:unishare_app/shared/models/shareable_file.dart';
-import 'package:unishare_app/shared/utils/file_size_formatter.dart';
-import 'package:unishare_app/shared/widgets/surfaces/app_card.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/shared/models/shareable_file.dart';
+import 'package:zap/shared/utils/file_size_formatter.dart';
+import 'package:zap/shared/widgets/surfaces/app_card.dart';
 
 class FileSelectionSummary {
   const FileSelectionSummary({

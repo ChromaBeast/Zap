@@ -65,22 +65,29 @@ class WebRTCTransferFinalization {
     required this.status,
     this.path,
     this.detail,
+    this.actor,
+    this.reason,
   });
 
   final String transferId;
   final String status;
   final String? path;
   final String? detail;
+  final String? actor;
+  final String? reason;
 
   bool get isCompleted => status == 'completed';
   bool get isSkipped => status == 'skipped';
   bool get isFailed => status == 'failed';
+  bool get isCancelled => status == 'cancelled';
 
   factory WebRTCTransferFinalization.fromMap(Map<String, dynamic> data) {
     final rawTransferId = data['id'];
     final rawStatus = data['status'];
     final rawPath = data['path'];
     final rawDetail = data['detail'];
+    final rawActor = data['actor'];
+    final rawReason = data['reason'];
 
     if (rawTransferId is! String || rawTransferId.trim().isEmpty) {
       throw FormatException('Incoming transfer finalization has an invalid id');
@@ -98,12 +105,24 @@ class WebRTCTransferFinalization {
       throw FormatException(
           'Incoming transfer finalization has an invalid detail');
     }
+    if (rawActor != null &&
+        (rawActor is! String || rawActor.trim().isEmpty)) {
+      throw FormatException(
+          'Incoming transfer finalization has an invalid actor');
+    }
+    if (rawReason != null &&
+        (rawReason is! String || rawReason.trim().isEmpty)) {
+      throw FormatException(
+          'Incoming transfer finalization has an invalid reason');
+    }
 
     return WebRTCTransferFinalization(
       transferId: rawTransferId.trim(),
       status: rawStatus.trim(),
       path: rawPath as String?,
       detail: rawDetail as String?,
+      actor: rawActor as String?,
+      reason: rawReason as String?,
     );
   }
 
@@ -113,8 +132,22 @@ class WebRTCTransferFinalization {
       'id': transferId,
       'status': status,
       if (detail != null) 'detail': detail,
+      if (actor != null) 'actor': actor,
+      if (reason != null) 'reason': reason,
     };
   }
+}
+
+class WebRTCTransferCancelledException implements Exception {
+  const WebRTCTransferCancelledException(this.finalization);
+
+  final WebRTCTransferFinalization finalization;
+
+  @override
+  String toString() =>
+      'WebRTCTransferCancelledException(status=${finalization.status}, '
+      'transferId=${finalization.transferId}, actor=${finalization.actor}, '
+      'reason=${finalization.reason})';
 }
 
 enum WebRTCConnectionRoute {

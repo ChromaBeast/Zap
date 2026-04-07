@@ -5,7 +5,7 @@ extension OfflineNearbyReceivePaths on OfflineNearbyService {
     _OfflineNearbyAcceptedRequest accepted,
     _OfflineNearbyRequestFile file,
   ) async {
-    final defaultDir = await getUniShareDownloadDirectory();
+    final defaultDir = await getZapDownloadDirectory();
     final destinationDirectory = accepted.destinationDirectory.isNotEmpty
         ? accepted.destinationDirectory
         : defaultDir.path;
@@ -13,7 +13,7 @@ extension OfflineNearbyReceivePaths on OfflineNearbyService {
       file.relativePath,
       fallbackFileName: file.fileName,
     );
-    final tempDir = Directory(p.join(destinationDirectory, '.unishare-temp'));
+    final tempDir = Directory(p.join(destinationDirectory, '.zap-temp'));
     final tempName =
         TransferStringUtils.sanitizeFilename('${file.transferId}.part');
     return _OfflineNearbyReceiveResolution(

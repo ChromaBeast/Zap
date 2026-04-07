@@ -41,8 +41,8 @@ class _QRScannerScreenState extends State<_QRScannerScreen> {
     for (final barcode in barcodes) {
       if (barcode.rawValue != null) {
         final String code = barcode.rawValue!;
-        if (code.startsWith('unishare://connect') ||
-            code.startsWith('unishare://person')) {
+        if (code.startsWith('zap://connect') ||
+            code.startsWith('zap://person')) {
           _isProcessing = true;
           Get.back(result: code);
           break;
@@ -89,7 +89,7 @@ class _QRScannerScreenState extends State<_QRScannerScreen> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
-                          'Point camera at a UniShare QR code',
+                          'Point camera at a Zap QR code',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 16,

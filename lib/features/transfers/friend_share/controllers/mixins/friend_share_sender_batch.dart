@@ -103,6 +103,9 @@ extension FriendShareSenderBatch on FriendShareController {
         result.deviceId!,
         friendName: friendName,
       );
+    } on WebRTCTransferCancelledException {
+      // Per-file cancellation is handled inside the shared connection sender path.
+      return;
     } on FirebaseFunctionsException catch (e) {
       if (e.code == 'resource-exhausted') {
         for (final desc in descriptors) {

@@ -1,4 +1,4 @@
-package com.sheersh.unishare
+package com.sheersh.zap
 
 import android.content.Context
 import android.content.Intent
@@ -16,7 +16,7 @@ class MainActivity : FlutterActivity() {
 
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
-            "unishare/restart"
+            "zap/restart"
         ).setMethodCallHandler { call, result ->
             if (call.method == "restartApp") {
                 restartApp()
@@ -28,7 +28,7 @@ class MainActivity : FlutterActivity() {
 
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
-            "unishare/storage"
+            "zap/storage"
         ).setMethodCallHandler { call, result ->
             if (call.method == "availableBytes") {
                 val path = call.argument<String>("path")
@@ -49,7 +49,7 @@ class MainActivity : FlutterActivity() {
 
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
-            "unishare/local_network"
+            "zap/local_network"
         ).setMethodCallHandler { call, result ->
             when (call.method) {
                 "acquireMulticastLock" -> {
@@ -95,7 +95,7 @@ class MainActivity : FlutterActivity() {
         }
         val wifiManager = applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
             ?: error("WifiManager unavailable")
-        multicastLock = wifiManager.createMulticastLock("unishare-local-nearby").apply {
+        multicastLock = wifiManager.createMulticastLock("zap-local-nearby").apply {
             setReferenceCounted(false)
             acquire()
         }

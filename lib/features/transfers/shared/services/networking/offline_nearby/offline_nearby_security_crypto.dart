@@ -53,7 +53,7 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
 
   bool _isAuthorizedRequest(
       HttpRequest request, _OfflineNearbySecureSession session) {
-    final token = request.headers.value('x-unishare-auth') ?? '';
+    final token = request.headers.value('x-zap-auth') ?? '';
     return token.isNotEmpty && token == _sessionToken(session);
   }
 

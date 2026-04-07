@@ -11,10 +11,10 @@ import 'package:network_info_plus/network_info_plus.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
-import 'package:unishare_app/features/transfers/shared/services/smart_transfer_gateways.dart';
-import 'package:unishare_app/shared/models/device_model.dart';
-import 'package:unishare_app/features/transfers/shared/services/notification/notification_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
+import 'package:zap/shared/models/device_model.dart';
+import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 
 part 'device_service_registration.dart';
 part 'device_service_network_context.dart';

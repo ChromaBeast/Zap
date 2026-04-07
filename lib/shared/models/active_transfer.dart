@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:unishare_app/shared/models/transfer_ui_phase.dart';
+import 'package:zap/shared/models/transfer_ui_phase.dart';
 
 class ActiveTransfer {
   final String id;

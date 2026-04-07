@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/shared/widgets/surfaces/custom_app_bar.dart';
-import 'package:unishare_app/features/transfers/history/controllers/history_controller.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
+import 'package:zap/features/transfers/history/controllers/history_controller.dart';
 
 class HistoryHeader extends GetView<HistoryController> {
   const HistoryHeader({super.key});

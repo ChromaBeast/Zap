@@ -19,7 +19,7 @@ Future<AndroidNotificationDetails> _buildTransferRequestAndroidDetails({
   required bool includeActions,
 }) async {
   return AndroidNotificationDetails(
-    'unishare_transfers',
+    'zap_transfers',
     'File Transfers',
     channelDescription: 'Notifications for incoming file transfers',
     importance: Importance.max,
@@ -34,9 +34,9 @@ Future<AndroidNotificationDetails> _buildTransferRequestAndroidDetails({
 
 Future<AndroidNotificationDetails> _buildDefaultAndroidMessageDetails() async {
   return AndroidNotificationDetails(
-    'unishare_messages',
-    'UniShare Updates',
-    channelDescription: 'General UniShare notifications',
+    'zap_messages',
+    'Zap Updates',
+    channelDescription: 'General Zap notifications',
     importance: Importance.high,
     priority: Priority.high,
     onlyAlertOnce: true,
@@ -73,7 +73,7 @@ _ResolvedNotificationPresentation _resolveNotificationPresentation({
           ? payload.senderName
           : isTransferActivity
               ? payload.fileName
-              : 'UniShare');
+              : 'Zap');
   final body = message.notification?.body ??
       (isTransferRequest
           ? 'Action needed: review ${payload.filename}'
@@ -85,7 +85,7 @@ _ResolvedNotificationPresentation _resolveNotificationPresentation({
                   : payload.isDownload
                       ? 'Transfer active on this device'
                       : 'Transfer active to recipient'
-              : 'Open UniShare to view this update');
+              : 'Open Zap to view this update');
 
   return _ResolvedNotificationPresentation(
     title: title,

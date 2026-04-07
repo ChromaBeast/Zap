@@ -1,9 +1,9 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/workflow/transfer_workflow_models.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/workflow/transfer_workflow_models.dart';
 
-export 'package:unishare_app/features/transfers/shared/services/transfer/workflow/transfer_workflow_models.dart';
+export 'package:zap/features/transfers/shared/services/transfer/workflow/transfer_workflow_models.dart';
 
 part 'transfer_history_metadata_models.dart';
 

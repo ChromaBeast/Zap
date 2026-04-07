@@ -1,3 +1,3 @@
-import 'package:unishare_app/app/bootstrap/bootstrap.dart';
+import 'package:zap/app/bootstrap/bootstrap.dart';
 
-Future<void> main() => bootstrapUniShareApp();
+Future<void> main() => bootstrapZapApp();

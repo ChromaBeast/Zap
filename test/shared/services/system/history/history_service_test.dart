@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:unishare_app/shared/database/database.dart';
-import 'package:unishare_app/shared/services/system/history/history_service.dart';
+import 'package:zap/shared/database/database.dart';
+import 'package:zap/shared/services/system/history/history_service.dart';
 
 void main() {
   late AppDatabase database;
@@ -51,5 +51,32 @@ void main() {
     expect(entries.single.status, 'completed');
     expect(entries.single.timestamp, secondTimestamp);
     expect(entries.single.filePath, 'C:/tmp/final.txt');
+  });
+
+  test('watchHistory emits updates when history changes', () async {
+    const id = 'transfer-watch-1';
+    final stream = service.watchHistory(limit: 10);
+
+    final expectation = expectLater(
+      stream,
+      emits(predicate<List<TransferHistoryTableData>>((entries) {
+        return entries.length == 1 &&
+            entries.single.id == id &&
+            entries.single.status == 'completed';
+      })),
+    );
+
+    await service.addEntry(TransferHistoryTableCompanion.insert(
+      id: id,
+      fileName: 'watch.txt',
+      fileSize: 256,
+      userOrDeviceName: 'Receiver',
+      isSender: true,
+      timestamp: DateTime(2026, 4, 5, 12),
+      status: 'completed',
+      filePath: const Value('C:/tmp/watch.txt'),
+    ));
+
+    await expectation;
   });
 }

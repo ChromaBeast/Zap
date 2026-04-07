@@ -30,6 +30,74 @@ Future<void> _showFriendShareSavedDialog(String path) async {
 }
 
 extension FriendShareWebRtc on FriendShareController {
+  void _setLiveCancelAction(String transferId) {
+    final transfer = _transfers[transferId];
+    if (transfer == null ||
+        transfer.phase.isTerminal ||
+        TransferStringUtils.isTerminalStatus(transfer.status) ||
+        transfer.id.startsWith('friend_request:')) {
+      _setActions(transferId);
+      return;
+    }
+    _setActions(
+      transferId,
+      secondaryLabel: 'Cancel',
+      secondaryAction: () {
+        unawaited(_showCancelTransferDialog(transferId));
+      },
+    );
+  }
+
+  Future<void> _showCancelTransferDialog(String transferId) async {
+    final transfer = _transfers[transferId];
+    if (transfer == null ||
+        transfer.phase.isTerminal ||
+        TransferStringUtils.isTerminalStatus(transfer.status)) {
+      return;
+    }
+    Get.dialog(AppConfirmDialog(
+      titleText: 'Cancel transfer?',
+      contentText:
+          'This will stop ${transfer.fileName} and end the current session.',
+      secondaryLabel: 'Keep transfer',
+      onSecondary: Get.back,
+      primaryLabel: 'Cancel transfer',
+      primaryDestructive: true,
+      onPrimary: () {
+        Get.back();
+        unawaited(_cancelTransferFromUi(transferId));
+      },
+    ));
+  }
+
+  Future<void> _cancelTransferFromUi(String transferId) async {
+    final transfer = _transfers[transferId];
+    if (transfer == null) return;
+    _setActions(transferId);
+    _update(
+      transferId,
+      status: 'Cancelling...',
+      detail: 'Stopping transfer...',
+      phase: TransferUiPhase.cancelled,
+    );
+    try {
+      await _webRTCManager.cancelActiveTransfer(
+        transferId: transferId,
+        transferSessionId: _transferSessionIds[transferId],
+        actor: transfer.isDownload ? 'receiver' : 'sender',
+      );
+    } catch (e) {
+      _update(
+        transferId,
+        status: 'Cancel failed',
+        detail: e.toString(),
+        phase: transfer.phase,
+      );
+      _setLiveCancelAction(transferId);
+      AppToast.error('Failed to cancel transfer', detail: e.toString());
+    }
+  }
+
   void _bindWebRTCCallbacks() {
     _progressListener = (transferId, progress) {
       final t = _transfers[transferId];
@@ -49,6 +117,7 @@ extension FriendShareWebRtc on FriendShareController {
             ? TransferUiPhase.verifying
             : TransferUiPhase.transferring,
       );
+      _setLiveCancelAction(transferId);
       if (Get.isRegistered<NotificationService>()) {
         Get.find<NotificationService>().updateTransferProgressNotification(
           transferId: transferId,
@@ -80,6 +149,7 @@ extension FriendShareWebRtc on FriendShareController {
         status: 'Resuming... ${pct.toStringAsFixed(0)}%',
         phase: TransferUiPhase.transferring,
       );
+      _setLiveCancelAction(transferId);
       _telemetry.event(transferId, 'resume', data: {
         'receivedBytes': receivedBytes,
         'totalBytes': totalBytes,
@@ -95,6 +165,7 @@ extension FriendShareWebRtc on FriendShareController {
         status: 'Resuming... ${pct.toStringAsFixed(0)}%',
         phase: TransferUiPhase.transferring,
       );
+      _setLiveCancelAction(transferId);
       _telemetry.event(transferId, 'resume_sender', data: {
         'offsetBytes': offset,
         'totalBytes': totalBytes,
@@ -140,8 +211,37 @@ extension FriendShareWebRtc on FriendShareController {
       }
       return;
     }
+    _transferSessionIds.remove(activeId);
     final transfer = _transfers[activeId];
+    if (finalization.isCancelled) {
+      _setActions(activeId);
+      _update(
+        activeId,
+        status: 'Cancelled',
+        progress: 0.0,
+        detail: finalization.detail,
+        etaRemaining: Duration.zero,
+        phase: TransferUiPhase.cancelled,
+      );
+      if (transfer != null && Get.isRegistered<NotificationService>()) {
+        Get.find<NotificationService>().cancelledTransferNotification(
+          transferId: activeId,
+          fileName: transfer.fileName,
+          isDownload: transfer.isDownload,
+          detail: finalization.detail,
+        );
+      }
+      _scheduleCleanup(activeId);
+      _telemetry.end(activeId, 'cancelled', data: {
+        if (finalization.actor != null) 'actor': finalization.actor,
+        if (finalization.reason != null) 'reason': finalization.reason,
+      });
+      _releaseTransferSlotIfIdle(reason: 'friend_transfer_cancelled');
+      AppToast.info('Transfer cancelled', detail: finalization.detail);
+      return;
+    }
     if (finalization.isCompleted) {
+      _setActions(activeId);
       _update(
         activeId,
         status: 'Completed',
@@ -181,6 +281,7 @@ extension FriendShareWebRtc on FriendShareController {
           ? TransferUiPhase.completed
           : TransferUiPhase.failed,
     );
+    _setActions(activeId);
     if (Get.isRegistered<NotificationService>()) {
       if (finalization.isSkipped) {
         Get.find<NotificationService>().skipTransferNotification(

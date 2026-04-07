@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/shared/utils/asset_directory.dart';
-import 'package:unishare_app/features/profile/utils/support_actions.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/shared/utils/asset_directory.dart';
+import 'package:zap/features/profile/utils/support_actions.dart';
 
 class AuthShell extends StatelessWidget {
   final String title;

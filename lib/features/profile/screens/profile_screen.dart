@@ -1,26 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/routes/app_routes.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/features/profile/controllers/profile_controller.dart';
-import 'package:unishare_app/features/profile/screens/profile_screen_actions.dart';
-import 'package:unishare_app/features/profile/widgets/dialogs/edit_name_dialog.dart';
-import 'package:unishare_app/features/profile/widgets/display/profile_header.dart';
-import 'package:unishare_app/features/profile/widgets/display/profile_stats_row.dart';
-import 'package:unishare_app/features/profile/widgets/display/storage_card.dart';
-import 'package:unishare_app/features/profile/widgets/settings/settings_tile.dart';
-import 'package:unishare_app/features/profile/widgets/sheets/data_storage_sheet.dart';
-import 'package:unishare_app/features/profile/widgets/sheets/help_support_sheet.dart';
-import 'package:unishare_app/features/profile/widgets/sheets/my_devices_sheet.dart';
-import 'package:unishare_app/features/profile/widgets/sheets/notification_settings_sheet.dart';
-import 'package:unishare_app/features/profile/widgets/sheets/personal_automation_sheet.dart';
-import 'package:unishare_app/features/profile/widgets/sheets/privacy_discovery_sheet.dart';
-import 'package:unishare_app/shared/services/system/shorebird/shorebird_service.dart';
-import 'package:unishare_app/shared/utils/asset_directory.dart';
-import 'package:unishare_app/shared/widgets/surfaces/app_screen_background.dart';
-import 'package:unishare_app/shared/widgets/surfaces/custom_app_bar.dart';
-import 'package:unishare_app/shared/widgets/surfaces/responsive_content.dart';
+import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/profile/controllers/profile_controller.dart';
+import 'package:zap/features/profile/screens/profile_screen_actions.dart';
+import 'package:zap/features/profile/widgets/dialogs/edit_name_dialog.dart';
+import 'package:zap/features/profile/widgets/display/profile_header.dart';
+import 'package:zap/features/profile/widgets/display/profile_stats_row.dart';
+import 'package:zap/features/profile/widgets/display/storage_card.dart';
+import 'package:zap/features/profile/widgets/settings/settings_tile.dart';
+import 'package:zap/features/profile/widgets/sheets/data_storage_sheet.dart';
+import 'package:zap/features/profile/widgets/sheets/help_support_sheet.dart';
+import 'package:zap/features/profile/widgets/sheets/my_devices_sheet.dart';
+import 'package:zap/features/profile/widgets/sheets/notification_settings_sheet.dart';
+import 'package:zap/features/profile/widgets/sheets/personal_automation_sheet.dart';
+import 'package:zap/features/profile/widgets/sheets/privacy_discovery_sheet.dart';
+import 'package:zap/shared/services/system/shorebird/shorebird_service.dart';
+import 'package:zap/shared/utils/asset_directory.dart';
+import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
+import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -30,8 +30,8 @@ class ProfileScreen extends StatelessWidget {
     return GetBuilder<ProfileController>(
       builder: (ctrl) {
         final user = Get.find<AuthService>().currentUser;
-        final userName = user?.displayName ?? 'UniShare User';
-        final userEmail = user?.email ?? 'user@unishare.com';
+        final userName = user?.displayName ?? 'Zap User';
+        final userEmail = user?.email ?? 'user@example.com';
         final userPhotoUrl = user?.photoURL;
         final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
 

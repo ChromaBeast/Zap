@@ -3,85 +3,106 @@ part of '../webrtc_manager.dart';
 extension WebRTCTransferReceiver on WebRTCManager {
   Future<void> _handleIncomingMetadata(IncomingTransferMetadata metadata,
       {String? transferSessionId}) async {
-    if (transferSessionId != null)
-      _resolveSessionForTransfer(transferSessionId, activate: true);
-    _incomingFileName = TransferStringUtils.sanitizeFilename(metadata.fileName);
-    _incomingRelativePath = metadata.relativePath;
-    _incomingSha256 = metadata.sha256;
-    _expectedSize = metadata.size;
-    _incomingTransferId = metadata.transferId;
-    _isCompressed = metadata.compressed;
-    _receivedBytes = 0;
-    _endSignalPending = false;
+    final session = transferSessionId == null
+        ? _session
+        : _existingSessionForTransfer(transferSessionId);
+    if (session == null) return;
+    if (_sessionCancelMatches(session, transferId: metadata.transferId)) {
+      _logTransferState('receive_metadata_ignored_cancelled',
+          transferId: metadata.transferId);
+      return;
+    }
+    session.incomingFileName =
+        TransferStringUtils.sanitizeFilename(metadata.fileName);
+    session.incomingRelativePath = metadata.relativePath;
+    session.incomingSha256 = metadata.sha256;
+    session.expectedSize = metadata.size;
+    session.incomingTransferId = metadata.transferId;
+    session.isCompressed = metadata.compressed;
+    session.receivedBytes = 0;
+    session.endSignalPending = false;
     _logTransferState('receive_metadata',
-        transferId: _incomingTransferId,
+        transferId: session.incomingTransferId,
         data: {
-          'fileName': _incomingFileName,
-          'fileSize': _expectedSize,
-          'compressed': _isCompressed
+          'fileName': session.incomingFileName,
+          'fileSize': session.expectedSize,
+          'compressed': session.isCompressed
         });
 
-    if (_expectedSize > _maxFileSizeBytes) {
+    if (session.expectedSize > _maxFileSizeBytes) {
       Get.log(
-          'WebRTC: Rejecting transfer because size $_expectedSize exceeds cap $_maxFileSizeBytes');
+          'WebRTC: Rejecting transfer because size ${session.expectedSize} exceeds cap $_maxFileSizeBytes');
       _logTransferState('receive_rejected_size_limit',
-          transferId: _incomingTransferId, data: {'fileSize': _expectedSize});
-      if (_dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
-        _dataChannel!
+          transferId: session.incomingTransferId,
+          data: {'fileSize': session.expectedSize});
+      if (session.dataChannel?.state ==
+          RTCDataChannelState.RTCDataChannelOpen) {
+        session.dataChannel!
             .send(RTCDataChannelMessage(jsonEncode({'type': 'reject'})));
       }
-      _incomingFileName = null;
-      _expectedSize = 0;
-      _bufferedIncomingChunks.clear();
+      session.incomingFileName = null;
+      session.expectedSize = 0;
+      session.bufferedIncomingChunks.clear();
       return;
     }
 
     int partialSize = 0;
     if (!kIsWeb) {
       try {
-        final resolution = await _resolveIncomingReceiveResolution(this);
+        final resolution = await _resolveIncomingReceiveResolution(
+          this,
+          session: session,
+        );
         final file = File(resolution.tempPath);
         if (await file.exists()) {
           partialSize = await file.length();
-          if (partialSize > _expectedSize || partialSize == _expectedSize)
+          if (partialSize > session.expectedSize ||
+              partialSize == session.expectedSize) {
             partialSize = 0;
+          }
         }
       } catch (e) {
         partialSize = 0;
       }
     }
-    _receivedBytes = partialSize;
-    if (_receivedBytes > 0 &&
-        _expectedSize > 0 &&
-        _incomingTransferId != null) {
+    session.receivedBytes = partialSize;
+    if (session.receivedBytes > 0 &&
+        session.expectedSize > 0 &&
+        session.incomingTransferId != null) {
       for (final listener in List.of(_resumeListeners)) {
-        listener(_incomingTransferId!, _receivedBytes, _expectedSize);
+        listener(
+          session.incomingTransferId!,
+          session.receivedBytes,
+          session.expectedSize,
+        );
       }
       Get.log(
-          'WebRTC: Resuming transfer at $_receivedBytes / $_expectedSize bytes');
+          'WebRTC: Resuming transfer at ${session.receivedBytes} / ${session.expectedSize} bytes');
       _logTransferState('receive_resume_detected',
-          transferId: _incomingTransferId,
+          transferId: session.incomingTransferId,
           data: {
-            'receivedBytes': _receivedBytes,
-            'expectedBytes': _expectedSize
+            'receivedBytes': session.receivedBytes,
+            'expectedBytes': session.expectedSize
           });
     }
-    Get.log('Incoming file: $_incomingFileName (compressed: $_isCompressed)');
-    if (_isInitiator || _autoAcceptRemaining > 0) {
+    Get.log(
+        'Incoming file: ${session.incomingFileName} (compressed: ${session.isCompressed})');
+    if (session.isInitiator || _autoAcceptRemaining > 0) {
       if (_autoAcceptRemaining > 0) _autoAcceptRemaining -= 1;
       Get.log('Auto-accepting requested file (pre-authorized)');
-      _logTransferState('receive_auto_accept', transferId: _incomingTransferId);
+      _logTransferState('receive_auto_accept',
+          transferId: session.incomingTransferId);
       acceptIncomingTransfer(transferSessionId: transferSessionId);
       return;
     }
     try {
       if (Get.isRegistered<NotificationService>()) {
         final notificationService = Get.find<NotificationService>();
-        final transferId = _incomingTransferId;
-        if (transferId != null && _incomingFileName != null) {
+        final transferId = session.incomingTransferId;
+        if (transferId != null && session.incomingFileName != null) {
           notificationService.showTransferStartedNotification(
             transferId: transferId,
-            fileName: _incomingFileName!,
+            fileName: session.incomingFileName!,
             isDownload: true,
             status: 'Incoming file request',
             detail: 'Review the transfer on this device to continue.',
@@ -91,7 +112,8 @@ extension WebRTCTransferReceiver on WebRTCManager {
           notificationService.showTransferNotification(
             title: 'Incoming Transfer',
             body: 'Incoming file request',
-            detail: '${_incomingFileName ?? 'A file'} is ready to review.',
+            detail:
+                '${session.incomingFileName ?? 'A file'} is ready to review.',
             stage: TransferNotificationStage.request,
           );
         }
@@ -99,71 +121,90 @@ extension WebRTCTransferReceiver on WebRTCManager {
     } catch (e) {
       Get.log('Error showing local notification: $e');
       _logTransferState('receive_notification_failed',
-          transferId: _incomingTransferId, data: {'error': e.toString()});
+          transferId: session.incomingTransferId,
+          data: {'error': e.toString()});
     }
-    if (_incomingTransferId != null) {
+    if (session.incomingTransferId != null) {
       final request = IncomingTransferRequest(
-          fileName: _incomingFileName ?? '',
-          deviceId: _remoteDeviceId ?? 'Unknown',
-          size: _expectedSize,
-          transferId: _incomingTransferId!,
-          remoteUserId: _remoteUserId,
+          fileName: session.incomingFileName ?? '',
+          deviceId: session.remoteDeviceId ?? 'Unknown',
+          size: session.expectedSize,
+          transferId: session.incomingTransferId!,
+          remoteUserId: session.remoteUserId,
           relativePath: metadata.relativePath,
           sha256: metadata.sha256);
       if (!_dispatchIncomingRequest(request)) {
         Get.log('WebRTC: No listener for incoming request, buffering...');
-        _bufferedIncomingRequest = request;
+        session.bufferedIncomingRequest = request;
         _logTransferState('receive_request_buffered',
-            transferId: _incomingTransferId);
+            transferId: session.incomingTransferId);
       } else {
         _logTransferState('receive_request_dispatched',
-            transferId: _incomingTransferId);
+            transferId: session.incomingTransferId);
       }
     }
   }
 
   void _handleIncomingChunk(Uint8List chunk,
       {String? transferSessionId, bool finalizeIfReady = true}) {
-    if (transferSessionId != null)
-      _resolveSessionForTransfer(transferSessionId, activate: true);
-    if (_fileSink == null) return;
+    final session = transferSessionId == null
+        ? _session
+        : _existingSessionForTransfer(transferSessionId);
+    if (session == null ||
+        session.fileSink == null ||
+        _sessionCancelMatches(
+          session,
+          transferId: session.incomingTransferId,
+        )) {
+      return;
+    }
     if (kIsWeb) {
-      _webReceivedChunks.addAll(chunk);
+      session.webReceivedChunks.addAll(chunk);
     } else {
-      (_fileSink as IOSink).add(chunk);
+      (session.fileSink as IOSink).add(chunk);
     }
-    _receivedBytes += chunk.length;
-    if (_expectedSize > 0 && _incomingTransferId != null) {
-      final progress = _receivedBytes / _expectedSize;
+    session.receivedBytes += chunk.length;
+    if (session.expectedSize > 0 && session.incomingTransferId != null) {
+      final progress = session.receivedBytes / session.expectedSize;
       for (final listener in List.of(_progressListeners)) {
-        listener(_incomingTransferId!, progress);
+        listener(session.incomingTransferId!, progress);
       }
-      if (_receivedBytes == _expectedSize ||
-          _receivedBytes == chunk.length ||
+      if (session.receivedBytes == session.expectedSize ||
+          session.receivedBytes == chunk.length ||
           progress >= 0.25 &&
-              (_receivedBytes - chunk.length) / _expectedSize < 0.25 ||
+              (session.receivedBytes - chunk.length) / session.expectedSize <
+                  0.25 ||
           progress >= 0.50 &&
-              (_receivedBytes - chunk.length) / _expectedSize < 0.50 ||
+              (session.receivedBytes - chunk.length) / session.expectedSize <
+                  0.50 ||
           progress >= 0.75 &&
-              (_receivedBytes - chunk.length) / _expectedSize < 0.75)
+              (session.receivedBytes - chunk.length) / session.expectedSize <
+                  0.75) {
         _logTransferState('receive_progress',
-            transferId: _incomingTransferId,
+            transferId: session.incomingTransferId,
             data: {
-              'receivedBytes': _receivedBytes,
-              'expectedBytes': _expectedSize
+              'receivedBytes': session.receivedBytes,
+              'expectedBytes': session.expectedSize
             });
+      }
     }
-    if (finalizeIfReady && _endSignalPending && _receivedBytes >= _expectedSize)
+    if (finalizeIfReady &&
+        session.endSignalPending &&
+        session.receivedBytes >= session.expectedSize) {
       unawaited(_finalizeIncomingTransferIfReady(
           transferSessionId: transferSessionId));
+    }
   }
 
   void _flushBufferedIncomingChunks({String? transferSessionId}) {
-    if (_bufferedIncomingChunks.isEmpty) return;
-    final bufferedChunks = List<Uint8List>.from(_bufferedIncomingChunks);
-    _bufferedIncomingChunks.clear();
+    final session = transferSessionId == null
+        ? _session
+        : _existingSessionForTransfer(transferSessionId);
+    if (session == null || session.bufferedIncomingChunks.isEmpty) return;
+    final bufferedChunks = List<Uint8List>.from(session.bufferedIncomingChunks);
+    session.bufferedIncomingChunks.clear();
     _logTransferState('receive_buffered_chunks_flushed',
-        transferId: _incomingTransferId,
+        transferId: session.incomingTransferId,
         data: {'chunkCount': bufferedChunks.length});
     for (final chunk in bufferedChunks) {
       _handleIncomingChunk(chunk,
@@ -173,20 +214,37 @@ extension WebRTCTransferReceiver on WebRTCManager {
         _finalizeIncomingTransferIfReady(transferSessionId: transferSessionId));
   }
 
-  bool _incomingTransferReadyToFinalize() =>
-      _fileSink != null &&
-      _incomingTransferId != null &&
-      _endSignalPending &&
-      (_expectedSize == 0
-          ? _receivedBytes == 0
-          : _receivedBytes >= _expectedSize);
+  bool _incomingTransferReadyToFinalize({String? transferSessionId}) {
+    final session = transferSessionId == null
+        ? _session
+        : _existingSessionForTransfer(transferSessionId);
+    if (session == null) return false;
+    return session.fileSink != null &&
+        session.incomingTransferId != null &&
+        session.endSignalPending &&
+        (session.expectedSize == 0
+            ? session.receivedBytes == 0
+            : session.receivedBytes >= session.expectedSize);
+  }
+
   Future<void> _finalizeIncomingTransferIfReady(
       {String? transferSessionId}) async {
-    if (!_incomingTransferReadyToFinalize()) return;
-    _endSignalPending = false;
+    final session = transferSessionId == null
+        ? _session
+        : _existingSessionForTransfer(transferSessionId);
+    if (session == null ||
+        _sessionCancelMatches(
+          session,
+          transferId: session.incomingTransferId,
+        ) ||
+        !_incomingTransferReadyToFinalize(
+            transferSessionId: transferSessionId)) {
+      return;
+    }
+    session.endSignalPending = false;
     Get.log('WebRTC: All bytes received and end signal pending, finalizing');
     _logTransferState('receive_finalize_after_deferred_end',
-        transferId: _incomingTransferId);
+        transferId: session.incomingTransferId);
     await _finalizeFile(transferSessionId: transferSessionId);
   }
 }

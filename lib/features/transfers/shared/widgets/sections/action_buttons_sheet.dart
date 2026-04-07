@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/routes/app_routes.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
-import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
-import 'package:unishare_app/features/transfers/shared/widgets/sections/action_option_tile.dart';
-import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/action_option_tile.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
 
 part 'action_buttons_sheet_recovery.dart';
 

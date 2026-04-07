@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:unishare_app/shared/utils/file_size_formatter.dart';
-import 'package:unishare_app/shared/widgets/dialogs/transfer_accept_dialog_models.dart';
+import 'package:zap/shared/utils/file_size_formatter.dart';
+import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_models.dart';
 
 class TransferAcceptFileTile extends StatelessWidget {
   const TransferAcceptFileTile({

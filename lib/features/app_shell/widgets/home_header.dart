@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/app/routes/app_routes.dart';
-import 'package:unishare_app/shared/utils/asset_directory.dart';
-import 'package:unishare_app/shared/widgets/surfaces/custom_app_bar.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/shared/utils/asset_directory.dart';
+import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
 
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key});
@@ -30,7 +30,7 @@ class HomeHeader extends StatelessWidget {
 
       return CustomAppBar(
         title: '${_greeting()}, $name',
-        subtitle: 'UniShare',
+        subtitle: 'Zap',
         leading: const _AppLogo(),
         subtitleStyle: theme.textTheme.bodySmall?.copyWith(
           color: AppTheme.primaryColor,

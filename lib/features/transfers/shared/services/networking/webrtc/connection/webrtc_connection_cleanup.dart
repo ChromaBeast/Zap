@@ -129,15 +129,28 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     targetSession.incomingFileName = null;
     targetSession.incomingRelativePath = null;
     targetSession.incomingSha256 = null;
+    targetSession.incomingTempPath = null;
     targetSession.isCompressed = false;
     targetSession.webReceivedChunks.clear();
     targetSession.endSignalPending = false;
     targetSession.bufferedIncomingChunks.clear();
+    targetSession.outgoingTransferId = null;
+    targetSession.outgoingFileName = null;
+    targetSession.outgoingFileSize = 0;
+    targetSession.outgoingRelativePath = null;
+    targetSession.outgoingSourcePath = null;
+    targetSession.outgoingSha256 = null;
     targetSession.queuedCandidates.clear();
     targetSession.preSessionCandidates.clear();
     targetSession.pendingOfferTransferIds.clear();
     targetSession.lastSelectedIcePairLogKey = null;
     targetSession.allowPrivateHostCandidates = true;
+    if (!preserveSignalingContext) {
+      targetSession.cancelRequested = false;
+      targetSession.cancelActor = null;
+      targetSession.cancelReason = null;
+      targetSession.cancelTransferId = null;
+    }
     _clearSessionConnectionSnapshot(targetSession);
 
     if (!preserveTransferSlot) {

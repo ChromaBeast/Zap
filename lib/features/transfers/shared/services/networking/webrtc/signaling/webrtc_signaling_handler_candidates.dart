@@ -32,8 +32,12 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
   }) async {
     final session = transferSessionId == null
         ? _session
-        : _sessionStore.sessionFor(transferSessionId) ??
-            _resolveSessionForTransfer(transferSessionId);
+        : _sessionStore.sessionFor(transferSessionId);
+    if (session == null) {
+      _logTransferState('candidate_ignored_missing_session',
+          transferId: transferSessionId);
+      return;
+    }
     final candidateType = _candidateType(candidate);
     final candidateAddress = _candidateAddress(candidate);
     final candidateProtocol = _candidateProtocol(candidate);
@@ -155,8 +159,12 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
   Future<void> _flushCandidateQueue({String? transferSessionId}) async {
     final session = transferSessionId == null
         ? _session
-        : _sessionStore.sessionFor(transferSessionId) ??
-            _resolveSessionForTransfer(transferSessionId);
+        : _sessionStore.sessionFor(transferSessionId);
+    if (session == null) {
+      _logTransferState('candidate_flush_skipped_missing_session',
+          transferId: transferSessionId);
+      return;
+    }
     final peerConnection = session.peerConnection;
     if (session.queuedCandidates.isEmpty || peerConnection == null) return;
 

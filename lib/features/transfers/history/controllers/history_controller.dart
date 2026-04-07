@@ -1,29 +1,38 @@
+import 'dart:async';
 import 'dart:io' show File;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as p;
-import 'package:unishare_app/shared/models/shareable_file.dart';
-import 'package:unishare_app/app/routes/app_routes.dart';
-import 'package:unishare_app/shared/services/device/device_service.dart';
-import 'package:unishare_app/features/friends/services/friends/friends_service.dart';
-import 'package:unishare_app/shared/services/system/history/history_file_actions_service.dart';
-import 'package:unishare_app/shared/services/system/history/history_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
-import 'package:unishare_app/shared/database/database.dart';
-import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
-import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/shared/models/shareable_file.dart';
+import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/features/friends/services/friends/friends_service.dart';
+import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
+import 'package:zap/shared/services/system/history/history_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
+import 'package:zap/features/transfers/history/models/history_activity_preview_entry.dart';
+import 'package:zap/shared/database/database.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
 
 part 'history_controller_resend.dart';
 
 class HistoryController extends GetxController {
+  static const int _historyLimit = 50;
+  static const int _recentHistoryLimit = 100;
+
   final HistoryService _historyService = Get.find<HistoryService>();
   final HistoryFileActionsService _fileActions = HistoryFileActionsService();
   final TransferHistoryMetadataService _metadataService =
       Get.find<TransferHistoryMetadataService>();
+  StreamSubscription<List<TransferHistoryTableData>>? _historySubscription;
+  StreamSubscription<List<TransferHistoryTableData>>?
+      _recentHistorySubscription;
 
   // Use the generated class from Drift
   final history = <TransferHistoryTableData>[].obs;
+  final recentTerminalHistory = <TransferHistoryTableData>[].obs;
   // Fix #13: search query reactive string
   final searchQuery = ''.obs;
 
@@ -40,11 +49,18 @@ class HistoryController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    loadHistory();
+    _bindHistoryStreams();
+    unawaited(loadHistory());
+    unawaited(loadRecentTerminalHistory());
   }
 
   Future<void> loadHistory() async {
-    history.value = await _historyService.getHistory();
+    history.value = await _historyService.getHistory(limit: _historyLimit);
+  }
+
+  Future<void> loadRecentTerminalHistory() async {
+    recentTerminalHistory.value =
+        await _historyService.getHistory(limit: _recentHistoryLimit);
   }
 
   // Fix #8: await clearHistory and handle errors
@@ -52,7 +68,8 @@ class HistoryController extends GetxController {
     try {
       await _historyService.clearHistory();
       _metadataService.clearAll();
-      await loadHistory();
+      history.clear();
+      recentTerminalHistory.clear();
     } catch (e) {
       Get.log('HistoryController: clearHistory failed: $e');
       AppToast.error('Failed to clear history', detail: e.toString());
@@ -60,7 +77,49 @@ class HistoryController extends GetxController {
   }
 
   void refreshHistory() {
-    loadHistory();
+    unawaited(loadHistory());
+  }
+
+  List<HistoryActivityPreviewEntry> recentActivityEntries({int limit = 5}) {
+    if (limit <= 0) return const [];
+
+    final source = recentTerminalHistory;
+    if (source.isEmpty) return const [];
+
+    final consumedIds = <String>{};
+    final entries = <HistoryActivityPreviewEntry>[];
+
+    for (final item in source) {
+      if (consumedIds.contains(item.id)) continue;
+
+      final metadata = metadataFor(item);
+      final batchId = metadata?.batchId;
+      final batchItems = batchId == null
+          ? <TransferHistoryTableData>[item]
+          : entriesForBatch(batchId, source: recentTerminalHistory);
+
+      if (batchId != null && batchItems.length > 1) {
+        entries.add(
+          HistoryActivityPreviewEntry(
+            items: batchItems,
+            metadata: metadata,
+          ),
+        );
+        consumedIds.addAll(batchItems.map((entry) => entry.id));
+      } else {
+        entries.add(
+          HistoryActivityPreviewEntry(
+            items: [item],
+            metadata: metadata,
+          ),
+        );
+        consumedIds.add(item.id);
+      }
+
+      if (entries.length >= limit) break;
+    }
+
+    return entries;
   }
 
   Future<void> openEntry(TransferHistoryTableData item) async {
@@ -87,13 +146,17 @@ class HistoryController extends GetxController {
     return _metadataService.metadataForHistory(item.id);
   }
 
-  List<TransferHistoryTableData> entriesForBatch(String? batchId) {
+  List<TransferHistoryTableData> entriesForBatch(
+    String? batchId, {
+    Iterable<TransferHistoryTableData>? source,
+  }) {
     if (batchId == null || batchId.isEmpty) return const [];
     final ids = _metadataService
         .metadataForBatch(batchId)
         .map((metadata) => metadata.historyId)
         .toSet();
-    final items = history.where((item) => ids.contains(item.id)).toList();
+    final items =
+        (source ?? history).where((item) => ids.contains(item.id)).toList();
     items.sort((left, right) => left.timestamp.compareTo(right.timestamp));
     return items;
   }
@@ -119,5 +182,37 @@ class HistoryController extends GetxController {
 
   Future<bool> _hasFile(TransferHistoryTableData item) {
     return _fileActions.exists(item.filePath);
+  }
+
+  void _bindHistoryStreams() {
+    _historySubscription?.cancel();
+    _recentHistorySubscription?.cancel();
+
+    _historySubscription =
+        _historyService.watchHistory(limit: _historyLimit).listen(
+      (entries) {
+        history.assignAll(entries);
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        Get.log('HistoryController: history stream failed: $error');
+      },
+    );
+
+    _recentHistorySubscription =
+        _historyService.watchTerminalHistory(limit: _recentHistoryLimit).listen(
+      (entries) {
+        recentTerminalHistory.assignAll(entries);
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        Get.log('HistoryController: recent history stream failed: $error');
+      },
+    );
+  }
+
+  @override
+  void onClose() {
+    _historySubscription?.cancel();
+    _recentHistorySubscription?.cancel();
+    super.onClose();
   }
 }

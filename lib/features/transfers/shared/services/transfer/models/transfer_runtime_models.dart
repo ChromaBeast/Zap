@@ -1,6 +1,6 @@
-import 'package:unishare_app/features/transfers/shared/services/transfer/workflow/transfer_workflow_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/workflow/transfer_workflow_models.dart';
 
-export 'package:unishare_app/features/transfers/shared/services/transfer/workflow/transfer_workflow_models.dart';
+export 'package:zap/features/transfers/shared/services/transfer/workflow/transfer_workflow_models.dart';
 
 class TransferProgressStatus {
   static const String transferring = 'transferring';

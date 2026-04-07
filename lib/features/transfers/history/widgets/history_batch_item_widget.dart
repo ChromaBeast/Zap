@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/shared/database/database.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/shared/utils/file_size_formatter.dart';
-import 'package:unishare_app/features/transfers/history/controllers/history_controller.dart';
-import 'package:unishare_app/features/transfers/history/widgets/transfer_proof_sheet.dart';
+import 'package:zap/shared/database/database.dart';
+import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/shared/utils/file_size_formatter.dart';
+import 'package:zap/features/transfers/history/controllers/history_controller.dart';
+import 'package:zap/features/transfers/history/widgets/transfer_proof_sheet.dart';
+import 'package:zap/shared/services/system/history/history_presentation.dart';
 
 class HistoryBatchItemWidget extends StatelessWidget {
   const HistoryBatchItemWidget({
@@ -21,8 +22,9 @@ class HistoryBatchItemWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.find<HistoryController>();
     final totalSize = items.fold<int>(0, (sum, item) => sum + item.fileSize);
-    final failed = items.any((item) => item.status == 'failed');
-    final statusColor = failed ? AppTheme.errorColor : Colors.green;
+    final presentation =
+        historyStatusPresentationForBatch(items, metadata: metadata);
+    final statusColor = presentation.color;
     final title = metadata?.receiverLabel ??
         metadata?.senderLabel ??
         items.first.userOrDeviceName;
@@ -116,7 +118,7 @@ class HistoryBatchItemWidget extends StatelessWidget {
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      failed ? 'Needs attention' : 'Batch ready',
+                      presentation.label,
                       style: TextStyle(
                         color: statusColor,
                         fontSize: 11,

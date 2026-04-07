@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
-import 'package:unishare_app/shared/utils/download_directory.dart';
+import 'package:zap/shared/utils/download_directory.dart';
 
 part 'receive_preferences_models.dart';
 
@@ -17,7 +17,7 @@ class ReceivePreferencesService extends GetxService {
   static const _silentReceiveTrustedKey = 'receive.silentReceiveTrusted';
   static const _trustedFriendIdsKey = 'receive.trustedFriendIds';
   static const _pendingPlanKey = 'receive.pendingPlan';
-  static const defaultDesktopFallbackDirectory = 'UniShare';
+  static const defaultDesktopFallbackDirectory = 'Zap';
 
   final GetStorage _storage;
   PendingReceivePlan? _pendingPlan;
@@ -72,7 +72,7 @@ class ReceivePreferencesService extends GetxService {
     if (stored != null && stored.isNotEmpty) {
       return stored;
     }
-    final defaultDir = await getUniShareDownloadDirectory();
+    final defaultDir = await getZapDownloadDirectory();
     return defaultDir.path;
   }
 

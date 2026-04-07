@@ -11,8 +11,8 @@ Deploys the Flutter app to Firebase Hosting. Requires the Firebase CLI to be ins
 1. **Ensure WASM assets are present** — the web build needs `sqlite3.wasm` and `drift_worker.dart.js` in the `web/` folder for the Drift database. Check if they exist:
 
 ```powershell
-Test-Path "d:\Projects\UniShare\web\sqlite3.wasm"
-Test-Path "d:\Projects\UniShare\web\drift_worker.dart.js"
+Test-Path "d:\Projects\Zap\web\sqlite3.wasm"
+Test-Path "d:\Projects\Zap\web\drift_worker.dart.js"
 ```
 
 If either is missing, copy them from the drift package cache. You can copy `sqlite3.wasm` from:
@@ -29,7 +29,7 @@ in the project root.
 ```powershell
 flutter pub get
 ```
-Cwd: `d:\Projects\UniShare`
+Cwd: `d:\Projects\Zap`
 
 // turbo
 3. **Build the web release**
@@ -37,7 +37,7 @@ Cwd: `d:\Projects\UniShare`
 ```powershell
 flutter build web --release --web-renderer canvaskit
 ```
-Cwd: `d:\Projects\UniShare`
+Cwd: `d:\Projects\Zap`
 
 The output will be placed in `build/web/`, which matches the `public` directory configured in `firebase.json`.
 
@@ -47,7 +47,7 @@ The output will be placed in `build/web/`, which matches the `public` directory 
 ```powershell
 firebase deploy --only hosting
 ```
-Cwd: `d:\Projects\UniShare`
+Cwd: `d:\Projects\Zap`
 
 This deploys only the hosting target (skipping Firestore rules, functions, etc.). After completion, Firebase CLI will print the live URL.
 

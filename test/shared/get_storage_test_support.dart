@@ -8,7 +8,7 @@ int _testStorageCounter = 0;
 
 Future<GetStorage> initTestStorage(String container) async {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final rootDir = await Directory.systemTemp.createTemp('unishare_test_storage_');
+  final rootDir = await Directory.systemTemp.createTemp('zap_test_storage_');
   final uniqueContainer =
       '${container}_${DateTime.now().microsecondsSinceEpoch}_${_testStorageCounter++}';
   PathProviderPlatform.instance = _FakePathProviderPlatform(rootDir.path);

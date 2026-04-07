@@ -4,12 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/shared/services/system/history/history_service.dart';
-import 'package:unishare_app/features/friends/services/friends/friends_service.dart';
-import 'package:unishare_app/shared/services/device/device_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
-import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/shared/services/system/history/history_service.dart';
+import 'package:zap/features/friends/services/friends/friends_service.dart';
+import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
 class ProfileController extends GetxController {
   // Services.
@@ -128,7 +128,7 @@ class ProfileController extends GetxController {
 
       await SharePlus.instance.share(
         ShareParams(
-          text: 'UniShare transfer logs',
+          text: 'Zap transfer logs',
           files: files,
           fileNameOverrides: fileNameOverrides,
         ),

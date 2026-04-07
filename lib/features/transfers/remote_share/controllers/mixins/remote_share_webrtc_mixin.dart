@@ -32,6 +32,80 @@ Future<void> _showRemoteShareSavedDialog(String path) async {
 }
 
 mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
+  @override
+  void _setLiveCancelAction(String transferId) {
+    final index = _activeRemoteTransfers.indexWhere((item) => item.id == transferId);
+    if (index == -1) return;
+    final transfer = _activeRemoteTransfers[index];
+    if (transfer.phase.isTerminal ||
+        TransferStringUtils.isTerminalStatus(transfer.status) ||
+        transfer.id.startsWith('remote_request:')) {
+      _setTransferActions(transferId);
+      return;
+    }
+    _setTransferActions(
+      transferId,
+      secondaryLabel: 'Cancel',
+      secondaryAction: () {
+        unawaited(_showCancelTransferDialog(transferId));
+      },
+    );
+  }
+
+  Future<void> _showCancelTransferDialog(String transferId) async {
+    final transfer =
+        _activeRemoteTransfers.firstWhereOrNull((item) => item.id == transferId);
+    if (transfer == null ||
+        transfer.phase.isTerminal ||
+        TransferStringUtils.isTerminalStatus(transfer.status)) {
+      return;
+    }
+    Get.dialog(
+      AppConfirmDialog(
+        titleText: 'Cancel transfer?',
+        contentText:
+            'This will stop ${transfer.fileName} and remove the current connection.',
+        secondaryLabel: 'Keep transfer',
+        onSecondary: Get.back,
+        primaryLabel: 'Cancel transfer',
+        primaryDestructive: true,
+        onPrimary: () {
+          Get.back();
+          unawaited(_cancelTransferFromUi(transferId));
+        },
+      ),
+    );
+  }
+
+  Future<void> _cancelTransferFromUi(String transferId) async {
+    final transfer =
+        _activeRemoteTransfers.firstWhereOrNull((item) => item.id == transferId);
+    if (transfer == null) return;
+    _setTransferActions(transferId);
+    _updateTransfer(
+      transferId,
+      status: 'Cancelling...',
+      detail: 'Stopping transfer...',
+      phase: TransferUiPhase.cancelled,
+    );
+    try {
+      await _webRTCManager.cancelActiveTransfer(
+        transferId: transferId,
+        transferSessionId: _transferSessionIds[transferId],
+        actor: transfer.isDownload ? 'receiver' : 'sender',
+      );
+    } catch (e) {
+      _updateTransfer(
+        transferId,
+        status: 'Cancel failed',
+        detail: e.toString(),
+        phase: transfer.phase,
+      );
+      _setLiveCancelAction(transferId);
+      AppToast.error('Failed to cancel transfer', detail: e.toString());
+    }
+  }
+
   void _initWebRTC() {
     _progressListener = (transferId, progress) {
       final id = _activeRemoteTransfers.any((t) => t.id == transferId)
@@ -54,6 +128,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
             ? TransferUiPhase.verifying
             : TransferUiPhase.transferring,
       );
+      _setLiveCancelAction(id);
       if (Get.isRegistered<NotificationService>()) {
         Get.find<NotificationService>().updateTransferProgressNotification(
           transferId: id,
@@ -85,6 +160,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
         status: 'Resuming... ${pct.toStringAsFixed(0)}%',
         phase: TransferUiPhase.transferring,
       );
+      _setLiveCancelAction(id);
       _telemetry.event(id, 'resume_sender',
           data: {'offsetBytes': offset, 'totalBytes': totalBytes});
     };
@@ -126,10 +202,12 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
       status: 'Resuming... ${pct.toStringAsFixed(0)}%',
       phase: TransferUiPhase.transferring,
     );
+    _setLiveCancelAction(id);
     _telemetry.event(id, 'resume',
         data: {'receivedBytes': receivedBytes, 'totalBytes': totalBytes});
   }
 
+  @override
   void _handleTransferFinalized(WebRTCTransferFinalization finalization) {
     final id =
         _activeRemoteTransfers.any((t) => t.id == finalization.transferId)
@@ -141,10 +219,41 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
       }
       return;
     }
+    _transferSessionIds.remove(id);
     final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
     final transfer = idx == -1 ? null : _activeRemoteTransfers[idx];
     final isDownload = transfer?.isDownload ?? true;
+    if (finalization.isCancelled) {
+      _setTransferActions(id);
+      _updateTransfer(
+        id,
+        status: 'Cancelled',
+        progress: 0.0,
+        detail: finalization.detail,
+        phase: TransferUiPhase.cancelled,
+      );
+      if (!isDownload) {
+        _clearRemoteRecovery([id]);
+      }
+      if (Get.isRegistered<NotificationService>()) {
+        Get.find<NotificationService>().cancelledTransferNotification(
+          transferId: id,
+          fileName: transfer?.fileName ?? 'Transfer',
+          isDownload: isDownload,
+          detail: finalization.detail,
+        );
+      }
+      _scheduleTransferCleanup(id);
+      _telemetry.end(id, 'cancelled', data: {
+        if (finalization.actor != null) 'actor': finalization.actor,
+        if (finalization.reason != null) 'reason': finalization.reason,
+      });
+      if (_currentTransferId == id) _currentTransferId = null;
+      AppToast.info('Transfer cancelled', detail: finalization.detail);
+      return;
+    }
     if (finalization.isCompleted) {
+      _setTransferActions(id);
       _updateTransfer(
         id,
         status: 'Completed',
@@ -185,6 +294,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
           ? TransferUiPhase.completed
           : TransferUiPhase.failed,
     );
+    _setTransferActions(id);
     if (Get.isRegistered<NotificationService>()) {
       if (finalization.isSkipped) {
         Get.find<NotificationService>().skipTransferNotification(
@@ -225,20 +335,6 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
                   : TransferStringUtils.friendlyPath(finalization.path!)));
     } else {
       AppToast.error(status, detail: finalization.detail);
-    }
-  }
-
-  void _handleFileReceived(String transferId, String path) {
-    final id = _activeRemoteTransfers.any((t) => t.id == transferId)
-        ? transferId
-        : (_currentTransferId ?? _firstActiveDownloadId());
-    if (id != null) {
-      _updateTransfer(
-        id,
-        status: 'Finalizing...',
-        progress: 0.99,
-        phase: TransferUiPhase.verifying,
-      );
     }
   }
 

@@ -5,10 +5,10 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'package:unishare_app/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
-import 'package:unishare_app/shared/widgets/dialogs/app_confirm_dialog.dart';
-import 'package:unishare_app/shared/widgets/dialogs/transfer_accept_dialog_models.dart';
-import 'package:unishare_app/shared/widgets/dialogs/transfer_accept_dialog_sections.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
+import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_models.dart';
+import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_sections.dart';
 
 export 'transfer_accept_dialog_models.dart';
 

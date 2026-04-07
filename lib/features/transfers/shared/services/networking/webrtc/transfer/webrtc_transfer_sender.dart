@@ -12,10 +12,30 @@ extension WebRTCTransferSender on WebRTCManager {
     String? sourcePath,
   }) async {
     if (transferSessionId != null) {
-      _resolveSessionForTransfer(transferSessionId, activate: true);
+      bindOutgoingTransferToSession(
+        transferSessionId: transferSessionId,
+        transferId: transferId ?? transferSessionId,
+        fileName: name,
+        fileSize: size,
+        sourcePath: sourcePath,
+        relativePath: relativePath,
+        sha256: sha256,
+      );
+      _throwIfTransferCancelled(
+        transferSessionId,
+        transferId: transferId ?? transferSessionId,
+      );
     }
-    if (_dataChannel == null ||
-        _dataChannel!.state != RTCDataChannelState.RTCDataChannelOpen) {
+    final session = transferSessionId == null
+        ? _session
+        : _sessionStore.sessionFor(transferSessionId);
+    if (session == null) {
+      throw StateError(
+          'Transfer session $transferSessionId is no longer active.');
+    }
+    final channel = session.dataChannel;
+    if (channel == null ||
+        channel.state != RTCDataChannelState.RTCDataChannelOpen) {
       _logTransferState('send_blocked_data_channel_closed',
           transferId: transferId,
           data: {
@@ -38,7 +58,7 @@ extension WebRTCTransferSender on WebRTCManager {
       'compressed': shouldCompress,
     });
 
-    _dataChannel!.send(RTCDataChannelMessage(jsonEncode({
+    channel.send(RTCDataChannelMessage(jsonEncode({
       'type': 'metadata',
       'id': transferId,
       'name': name,
@@ -55,13 +75,19 @@ extension WebRTCTransferSender on WebRTCManager {
       'compressed': shouldCompress,
     });
 
-    _transferAcceptanceCompleter = Completer<int>();
+    session.transferAcceptanceCompleter = Completer<int>();
     int offset = 0;
     try {
-      offset = await _transferAcceptanceCompleter!.future
+      offset = await session.transferAcceptanceCompleter!.future
           .timeout(const Duration(minutes: 5));
+      if (transferSessionId != null) {
+        _throwIfTransferCancelled(
+          transferSessionId,
+          transferId: transferId ?? transferSessionId,
+        );
+      }
     } catch (e) {
-      _transferAcceptanceCompleter = null;
+      session.transferAcceptanceCompleter = null;
       _logTransferState('send_acceptance_failed',
           transferId: transferId,
           data: {
@@ -69,7 +95,7 @@ extension WebRTCTransferSender on WebRTCManager {
           });
       throw Exception('Transfer failed or timed out: $e');
     }
-    _transferAcceptanceCompleter = null;
+    session.transferAcceptanceCompleter = null;
 
     if (offset > 0 && transferId != null) {
       for (final listener in List.of(_senderResumeListeners)) {
@@ -83,7 +109,6 @@ extension WebRTCTransferSender on WebRTCManager {
       'fileSize': size,
     });
 
-    final channel = _dataChannel!;
     int sent = offset;
     int lastLoggedSent = offset;
     var firstChunkLogged = false;
@@ -106,6 +131,12 @@ extension WebRTCTransferSender on WebRTCManager {
     }
 
     await for (final chunk in stream) {
+      if (transferSessionId != null) {
+        _throwIfTransferCancelled(
+          transferSessionId,
+          transferId: transferId ?? transferSessionId,
+        );
+      }
       final processedChunk = Uint8List.fromList(chunk);
 
       int chunkOffset = 0;
@@ -120,6 +151,12 @@ extension WebRTCTransferSender on WebRTCManager {
           highWaterMark: highWaterMark,
           lowWaterMark: lowWaterMark,
         );
+        if (transferSessionId != null) {
+          _throwIfTransferCancelled(
+            transferSessionId,
+            transferId: transferId ?? transferSessionId,
+          );
+        }
 
         await channel.send(
           RTCDataChannelMessage.fromBinary(Uint8List.fromList(subChunk)),
@@ -141,7 +178,7 @@ extension WebRTCTransferSender on WebRTCManager {
           _logTransferState('send_progress', transferId: transferId, data: {
             'sentBytes': sent,
             'fileSize': size,
-            'bufferedAmount': _dataChannel?.bufferedAmount,
+            'bufferedAmount': channel.bufferedAmount,
           });
           lastLoggedSent = sent;
         }
@@ -158,6 +195,12 @@ extension WebRTCTransferSender on WebRTCManager {
     }
 
     while ((channel.bufferedAmount ?? 0) > 0) {
+      if (transferSessionId != null) {
+        _throwIfTransferCancelled(
+          transferSessionId,
+          transferId: transferId ?? transferSessionId,
+        );
+      }
       await _waitForBufferedAmountBelow(
         channel,
         highWaterMark: lowWaterMark,
@@ -198,6 +241,8 @@ extension WebRTCTransferSender on WebRTCManager {
           data: {
             'status': finalization.status,
             if (finalization.detail != null) 'detail': finalization.detail,
+            if (finalization.actor != null) 'actor': finalization.actor,
+            if (finalization.reason != null) 'reason': finalization.reason,
           });
     } finally {
       final pending = _pendingTransferFinalizationAcks[transferId];

@@ -20,7 +20,7 @@ class StorageHealthResult {
 }
 
 class StorageHealthService extends GetxService {
-  static const _channel = MethodChannel('unishare/storage');
+  static const _channel = MethodChannel('zap/storage');
 
   Future<StorageHealthResult> checkIncomingCapacity({
     required String directoryPath,
@@ -68,7 +68,7 @@ class StorageHealthService extends GetxService {
     }
 
     final probe =
-        File('${directory.path}${Platform.pathSeparator}.unishare_probe');
+        File('${directory.path}${Platform.pathSeparator}.zap_probe');
     await probe.writeAsString('ok', flush: true);
     if (await probe.exists()) {
       await probe.delete();

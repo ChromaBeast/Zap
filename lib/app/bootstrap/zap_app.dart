@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/bindings/initial_binding.dart';
-import 'package:unishare_app/app/routes/app_pages.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/app/theme/theme_controller.dart';
+import 'package:zap/app/bindings/initial_binding.dart';
+import 'package:zap/app/routes/app_pages.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/app/theme/theme_controller.dart';
 
-class UniShareApp extends StatelessWidget {
+class ZapApp extends StatelessWidget {
   final Bindings? initialBinding;
 
-  const UniShareApp({super.key, this.initialBinding});
+  const ZapApp({super.key, this.initialBinding});
 
   @override
   Widget build(BuildContext context) {
     return GetBuilder<ThemeController>(
       builder: (theme) => GetMaterialApp(
-        title: 'UniShare',
+        title: 'Zap',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         darkTheme: theme.activeDarkTheme,

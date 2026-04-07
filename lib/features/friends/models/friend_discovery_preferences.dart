@@ -1,4 +1,4 @@
-import 'package:unishare_app/features/friends/models/friend_discovery_visibility.dart';
+import 'package:zap/features/friends/models/friend_discovery_visibility.dart';
 
 class FriendDiscoveryPreferences {
   const FriendDiscoveryPreferences({

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:unishare_app/shared/models/realtime_presence_models.dart';
+import 'package:zap/shared/models/realtime_presence_models.dart';
 
 void main() {
   group('DiscoveryWindowPayload', () {

@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/features/friends/services/friends/friends_service.dart';
-import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
-import 'package:unishare_app/features/friends/models/friend_discovery_models.dart';
-import 'package:unishare_app/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
+import 'package:zap/features/friends/services/friends/friends_service.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/features/friends/models/friend_discovery_models.dart';
+import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
 
 part 'privacy_discovery_sheet_tiles.dart';
 

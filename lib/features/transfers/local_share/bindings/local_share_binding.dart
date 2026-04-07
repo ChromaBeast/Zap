@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:unishare_app/features/transfers/local_share/controllers/local_share_controller.dart';
+import 'package:zap/features/transfers/local_share/controllers/local_share_controller.dart';
 
 class LocalShareBinding extends Bindings {
   @override

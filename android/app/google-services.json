@@ -10,7 +10,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:648089645835:android:960bf9c75131957105e80e",
         "android_client_info": {
-          "package_name": "com.sheersh.unishare"
+          "package_name": "com.sheersh.zap"
         }
       },
       "oauth_client": [
@@ -35,7 +35,7 @@
               "client_id": "648089645835-32cgrp10delklhtgvhdatuuoataonbi5.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.sheersh.unishare"
+                "bundle_id": "com.sheersh.zap"
               }
             }
           ]

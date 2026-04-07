@@ -2,7 +2,7 @@ import 'dart:io' show File;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:unishare_app/shared/models/shareable_file.dart';
+import 'package:zap/shared/models/shareable_file.dart';
 
 enum TransferRecoveryKind {
   friendShare,

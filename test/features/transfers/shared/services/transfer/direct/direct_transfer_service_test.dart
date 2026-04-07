@@ -8,15 +8,15 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/session/transfer_session_reservation_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
-import 'package:unishare_app/shared/services/device/device_service.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_reservation_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
+import 'package:zap/shared/services/device/device_service.dart';
 
 void main() {
   group('DirectTransferService', () {

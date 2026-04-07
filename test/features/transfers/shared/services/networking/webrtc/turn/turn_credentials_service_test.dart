@@ -1,6 +1,6 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/turn/turn_credentials_service.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/turn/turn_credentials_service.dart';
 
 void main() {
   group('TurnCredentialsService', () {

@@ -107,6 +107,8 @@ extension FriendShareSenderSingle on FriendShareController {
         transferId: effectiveId,
         friendName: friendName,
       );
+    } on WebRTCTransferCancelledException catch (e) {
+      _handleTransferFinalized(e.finalization);
     } on TimeoutException {
       await _failSingleSend(
         file: file,

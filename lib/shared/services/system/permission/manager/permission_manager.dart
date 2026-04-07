@@ -1,9 +1,9 @@
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:unishare_app/shared/utils/capability_detector.dart';
-import 'package:unishare_app/shared/utils/platform_detector.dart';
-import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
+import 'package:zap/shared/utils/platform_detector.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
 part 'permission_manager_camera.dart';
 part 'permission_manager_storage.dart';

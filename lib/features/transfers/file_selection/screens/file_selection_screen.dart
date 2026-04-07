@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/features/transfers/file_selection/widgets/add_files_zone.dart';
-import 'package:unishare_app/features/transfers/file_selection/widgets/category_chips_row.dart';
-import 'package:unishare_app/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
-import 'package:unishare_app/features/transfers/file_selection/widgets/selected_files_list.dart';
-import 'package:unishare_app/features/transfers/file_selection/widgets/transfer_action_buttons.dart';
-import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
-import 'package:unishare_app/shared/widgets/dialogs/app_confirm_dialog.dart';
-import 'package:unishare_app/shared/widgets/surfaces/app_screen_background.dart';
-import 'package:unishare_app/shared/widgets/surfaces/custom_app_bar.dart';
+import 'package:zap/features/transfers/file_selection/widgets/add_files_zone.dart';
+import 'package:zap/features/transfers/file_selection/widgets/category_chips_row.dart';
+import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
+import 'package:zap/features/transfers/file_selection/widgets/selected_files_list.dart';
+import 'package:zap/features/transfers/file_selection/widgets/transfer_action_buttons.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
+import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
+import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
 
 class FileSelectionScreen extends GetView<RemoteShareController> {
   const FileSelectionScreen({super.key});

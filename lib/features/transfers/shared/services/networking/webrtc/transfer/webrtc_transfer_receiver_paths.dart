@@ -27,28 +27,30 @@ class _IncomingFinalizeDecision {
 }
 
 Future<_IncomingReceiveResolution> _resolveIncomingReceiveResolution(
-  WebRTCManager manager,
-) async {
+  WebRTCManager manager, {
+  WebRTCTransferSession? session,
+}) async {
+  final targetSession = session ?? manager._session;
   final receivePrefs = Get.find<ReceivePreferencesService>();
   final pendingPlan = receivePrefs.pendingPlan;
   final plannedFile =
-      pendingPlan?.fileForTransfer(manager._incomingTransferId) ??
+      pendingPlan?.fileForTransfer(targetSession.incomingTransferId) ??
           (pendingPlan?.files.length == 1 ? pendingPlan?.files.first : null);
-  final defaultDir = await getUniShareDownloadDirectory();
+  final defaultDir = await getZapDownloadDirectory();
   final destinationDirectory =
       pendingPlan?.destinationDirectory.isNotEmpty == true
           ? pendingPlan!.destinationDirectory
           : defaultDir.path;
   final duplicatePolicy =
       pendingPlan?.duplicatePolicy ?? receivePrefs.duplicatePolicy;
-  final fallbackFileName = manager._incomingFileName ?? 'incoming_file';
+  final fallbackFileName = targetSession.incomingFileName ?? 'incoming_file';
   final relativePath = _sanitizeIncomingRelativePath(
-    plannedFile?.relativePath ?? manager._incomingRelativePath,
+    plannedFile?.relativePath ?? targetSession.incomingRelativePath,
     fallbackFileName: fallbackFileName,
   );
-  final tempDir = Directory(p.join(destinationDirectory, '.unishare-temp'));
+  final tempDir = Directory(p.join(destinationDirectory, '.zap-temp'));
   final tempName = TransferStringUtils.sanitizeFilename(
-    '${manager._incomingTransferId ?? fallbackFileName}.part',
+    '${targetSession.incomingTransferId ?? fallbackFileName}.part',
   );
 
   return _IncomingReceiveResolution(
@@ -56,7 +58,7 @@ Future<_IncomingReceiveResolution> _resolveIncomingReceiveResolution(
     duplicatePolicy: duplicatePolicy,
     relativePath: relativePath,
     tempPath: p.join(tempDir.path, tempName),
-    expectedSha256: plannedFile?.sha256 ?? manager._incomingSha256,
+    expectedSha256: plannedFile?.sha256 ?? targetSession.incomingSha256,
   );
 }
 

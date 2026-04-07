@@ -1,5 +1,5 @@
-import 'package:unishare_app/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 
 enum DirectTransferPreference {
   auto,

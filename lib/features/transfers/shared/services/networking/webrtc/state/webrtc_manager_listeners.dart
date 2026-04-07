@@ -74,10 +74,13 @@ extension WebRTCManagerListeners on WebRTCManager {
   }
 
   void _tryFlushBufferedRequest() {
-    if (_bufferedIncomingRequest == null) return;
-    Get.log('WebRTC: Flushing buffered incoming request');
-    if (_dispatchIncomingRequest(_bufferedIncomingRequest!)) {
-      _bufferedIncomingRequest = null;
+    for (final entry in _sessionStore.entries) {
+      final request = entry.value.bufferedIncomingRequest;
+      if (request == null) continue;
+      Get.log('WebRTC: Flushing buffered incoming request for ${entry.key}');
+      if (_dispatchIncomingRequest(request)) {
+        entry.value.bufferedIncomingRequest = null;
+      }
     }
   }
 }

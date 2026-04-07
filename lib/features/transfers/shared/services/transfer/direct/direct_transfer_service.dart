@@ -1,17 +1,17 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_route_planner.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_connection_support.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/session/transfer_session_reservation_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
-import 'package:unishare_app/shared/services/device/device_service.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_route_planner.dart';
+import 'package:zap/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_connection_support.dart';
+import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_reservation_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
+import 'package:zap/shared/services/device/device_service.dart';
 
 part 'direct_transfer_service_internal.dart';
 
@@ -21,7 +21,6 @@ class DirectTransferService extends GetxService {
 
   final AuthService _authService;
   final DeviceService _deviceService;
-  final TransferSessionService _sessionService;
   final TransferSessionReservationService _sessionReservationService;
   final DirectTransferWebRTCClient _webRTCClient;
   final TransferTransportOverrideService _transportOverrideService;
@@ -39,7 +38,6 @@ class DirectTransferService extends GetxService {
     TransferTransportOverrideService? transportOverrideService,
   })  : _authService = authService ?? Get.find<AuthService>(),
         _deviceService = deviceService ?? Get.find<DeviceService>(),
-        _sessionService = sessionService ?? Get.find<TransferSessionService>(),
         _sessionReservationService = sessionReservationService ??
             Get.find<TransferSessionReservationService>(),
         _webRTCClient = webRTCClient ??

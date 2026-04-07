@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_admission.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_admission_policy.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_admission.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_admission_policy.dart';
 
 void main() {
   group('WebRTCTransferAdmissionPolicy', () {

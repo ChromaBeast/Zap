@@ -2,17 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/theme/theme_controller.dart';
-import 'package:unishare_app/features/app_shell/widgets/home_header.dart';
-import 'package:unishare_app/features/app_shell/screens/home_screen_warmup_placeholders.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer_controller_warmup_service.dart';
-import 'package:unishare_app/features/transfers/shared/widgets/discovery/discovery_mode_banner.dart';
-import 'package:unishare_app/features/transfers/shared/widgets/discovery/discovery_mode_selector.dart';
-import 'package:unishare_app/features/transfers/shared/widgets/sections/action_buttons_section.dart';
-import 'package:unishare_app/features/transfers/shared/widgets/sections/active_transfers_section.dart';
-import 'package:unishare_app/features/transfers/shared/widgets/sections/device_picker_section.dart';
-import 'package:unishare_app/shared/widgets/surfaces/app_screen_background.dart';
-import 'package:unishare_app/shared/widgets/surfaces/responsive_content.dart';
+import 'package:zap/app/theme/theme_controller.dart';
+import 'package:zap/features/app_shell/widgets/home_header.dart';
+import 'package:zap/features/app_shell/screens/home_screen_warmup_placeholders.dart';
+import 'package:zap/features/transfers/shared/services/transfer_controller_warmup_service.dart';
+import 'package:zap/features/transfers/shared/widgets/discovery/discovery_mode_banner.dart';
+import 'package:zap/features/transfers/shared/widgets/discovery/discovery_mode_selector.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/action_buttons_section.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_section.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/device_picker_section.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/past_activity_section.dart';
+import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -108,15 +109,16 @@ class _HomeBodyContent extends StatelessWidget {
       ],
     );
 
-    final rightPane = warmupReady
-        ? const Padding(
-            padding: EdgeInsets.only(top: 22),
-            child: ActiveTransfersSection(),
-          )
-        : const Padding(
-            padding: EdgeInsets.only(top: 22),
-            child: ActiveTransfersSection(isLoading: true),
-          );
+    final rightPane = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        warmupReady
+            ? const ActiveTransfersSection()
+            : const ActiveTransfersSection(isLoading: true),
+        const SizedBox(height: 24),
+        const PastActivitySection(),
+      ],
+    );
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 6, 0, 0),
@@ -126,7 +128,13 @@ class _HomeBodyContent extends StatelessWidget {
               children: [
                 Expanded(flex: 11, child: leftPane),
                 const SizedBox(width: 24),
-                Expanded(flex: 9, child: rightPane),
+                Expanded(
+                  flex: 9,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 22),
+                    child: rightPane,
+                  ),
+                ),
               ],
             )
           : Column(
@@ -134,7 +142,10 @@ class _HomeBodyContent extends StatelessWidget {
               children: [
                 leftPane,
                 const SizedBox(height: 20),
-                rightPane,
+                Padding(
+                  padding: const EdgeInsets.only(top: 22),
+                  child: rightPane,
+                ),
               ],
             ),
     );

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/theme/app_color.dart';
-import 'package:unishare_app/app/theme/theme_controller.dart';
-import 'package:unishare_app/features/profile/widgets/settings/settings_choice_tile.dart';
+import 'package:zap/app/theme/app_color.dart';
+import 'package:zap/app/theme/theme_controller.dart';
+import 'package:zap/features/profile/widgets/settings/settings_choice_tile.dart';
 
 class AppColorTile extends StatelessWidget {
   const AppColorTile({super.key});

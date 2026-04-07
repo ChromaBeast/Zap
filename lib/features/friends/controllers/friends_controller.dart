@@ -6,17 +6,17 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/features/friends/models/friend_discovery_models.dart';
-import 'package:unishare_app/features/friends/models/friend_model.dart';
-import 'package:unishare_app/features/friends/models/friend_request_model.dart';
-import 'package:unishare_app/features/friends/services/friends/friends_service.dart';
-import 'package:unishare_app/features/transfers/friend_share/services/friend_share_runtime_service.dart';
-import 'package:unishare_app/features/transfers/qr_share/services/qr_module_manager.dart';
-import 'package:unishare_app/shared/models/shareable_file.dart';
-import 'package:unishare_app/shared/utils/platform_file_dedupe.dart';
-import 'package:unishare_app/shared/widgets/dialogs/app_confirm_dialog.dart';
-import 'package:unishare_app/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/friends/models/friend_discovery_models.dart';
+import 'package:zap/features/friends/models/friend_model.dart';
+import 'package:zap/features/friends/models/friend_request_model.dart';
+import 'package:zap/features/friends/services/friends/friends_service.dart';
+import 'package:zap/features/transfers/friend_share/services/friend_share_runtime_service.dart';
+import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
+import 'package:zap/shared/models/shareable_file.dart';
+import 'package:zap/shared/utils/platform_file_dedupe.dart';
+import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
 part 'friends_controller_actions.dart';
 part 'friends_controller_requests.dart';
@@ -103,7 +103,7 @@ class FriendsController extends GetxController {
     if (userDisplayName != null && userDisplayName.isNotEmpty) {
       return userDisplayName;
     }
-    return user?.email?.trim() ?? 'My UniShare Contact';
+    return user?.email?.trim() ?? 'My Zap Contact';
   }
 
   @override

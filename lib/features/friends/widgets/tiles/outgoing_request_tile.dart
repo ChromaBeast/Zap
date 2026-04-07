@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/features/friends/models/friend_request_model.dart';
-import 'package:unishare_app/features/friends/widgets/tiles/friend_tile_components.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/features/friends/models/friend_request_model.dart';
+import 'package:zap/features/friends/widgets/tiles/friend_tile_components.dart';
 
 class OutgoingRequestTile extends StatelessWidget {
   final FriendRequest request;

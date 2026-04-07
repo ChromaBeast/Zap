@@ -55,6 +55,9 @@ Future<void> _sendDirectFilesToTargetBatch(
     for (final transferId in entryIds) {
       if (!remainingIds.contains(transferId)) continue;
       controller._updateTransfer(transferId, status: status, detail: detail);
+      if (controller._transferSessionIds.containsKey(transferId)) {
+        controller._setLiveCancelAction(transferId);
+      }
     }
   }
 
@@ -82,27 +85,31 @@ Future<void> _sendDirectFilesToTargetBatch(
         status: status,
         detail: detail,
         telemetryEnd: telemetryEnd);
-    if (toastTitle != null)
+    if (toastTitle != null) {
       AppToast.error(toastTitle, detail: toastDetail ?? detail);
+    }
   }
 
   syncBatchMetadata();
   final expectedSelfTransfer = _shouldSkipDirectTransferChecksum(controller,
       targetUid: targetUid, sameLocalNetwork: sameLocalNetworkHint == true);
-  if (!expectedSelfTransfer && entries.isNotEmpty)
+  if (!expectedSelfTransfer && entries.isNotEmpty) {
     _primeDirectTransferChecksum(entries.first);
+  }
   if (reservationService != null &&
       senderDeviceId != null &&
       senderDeviceId.isNotEmpty) {
-    unawaited(reservationService
-        .reserveSession(
-      recipientUid: targetUid,
-      recipientDeviceId: targetDeviceId,
-      senderDeviceId: senderDeviceId,
-    )
-        .catchError((error) {
-      Get.log('RemoteShare: session reservation failed: $error');
-    }));
+    unawaited(() async {
+      try {
+        await reservationService.reserveSession(
+          recipientUid: targetUid,
+          recipientDeviceId: targetDeviceId,
+          senderDeviceId: senderDeviceId,
+        );
+      } catch (error) {
+        Get.log('RemoteShare: session reservation failed: $error');
+      }
+    }());
   }
   unawaited(controller
       ._sendSocialNudge(targetUid, targetDeviceId, nudgeFileName)
@@ -122,20 +129,49 @@ Future<void> _sendDirectFilesToTargetBatch(
     connection = await controller._directTransferService.connectToTarget(
       target: target,
       onStatus: (status, {detail}) => updateRemaining(status, detail: detail),
-      onEvent: (event, {data}) => trackRemainingEvent(event, data: data),
+      onEvent: (event, {data}) {
+        trackRemainingEvent(event, data: data);
+        final sessionId = data?['sessionId'] as String?;
+        if (event == 'session_created' &&
+            sessionId != null &&
+            sessionId.isNotEmpty) {
+          for (final transferId in entryIds) {
+            controller._transferSessionIds[transferId] = sessionId;
+            controller._setLiveCancelAction(transferId);
+          }
+          final currentEntry = entries.firstWhereOrNull(
+            (entry) => remainingIds.contains(entry.transferId),
+          );
+          if (currentEntry != null) {
+            controller._webRTCManager.bindOutgoingTransferToSession(
+              transferSessionId: sessionId,
+              transferId: currentEntry.transferId,
+              fileName: currentEntry.file.name,
+              fileSize: currentEntry.file.size,
+              sourcePath: currentEntry.file.path,
+              relativePath: currentEntry.file.normalizedRelativePath,
+            );
+          }
+        }
+      },
     );
     for (var i = 0; i < entries.length; i += 1) {
       final entry = entries[i];
       final skipChecksum = _shouldSkipDirectTransferChecksum(controller,
           targetUid: targetUid, sameLocalNetwork: connection.sameLocalNetwork);
-      if (!skipChecksum && i + 1 < entries.length)
+      if (!skipChecksum && i + 1 < entries.length) {
         _primeDirectTransferChecksum(entries[i + 1]);
+      }
       controller._currentTransferId = entry.transferId;
       controller._updateTransfer(entry.transferId, status: 'Sending...');
+      controller._setLiveCancelAction(entry.transferId);
       for (var j = i + 1; j < entries.length; j += 1) {
         controller._updateTransfer(entries[j].transferId,
             status: 'Queued in batch...',
             detail: 'Waiting for the active connection.');
+        if (controller._transferSessionIds.containsKey(entries[j].transferId)) {
+          controller._setLiveCancelAction(entries[j].transferId);
+        }
       }
       try {
         String? checksumSha256;
@@ -155,9 +191,10 @@ Future<void> _sendDirectFilesToTargetBatch(
             final readStream = entry.file.file.readStream;
             if (readStream != null) return readStream;
             final bytes = entry.file.file.bytes;
-            if (bytes == null)
+            if (bytes == null) {
               throw StateError(
                   'Selected web file data is unavailable. Please reselect the file.');
+            }
             return Stream.value(bytes.toList());
           }
           return File(entry.file.path!).openRead(offset);
@@ -245,6 +282,23 @@ Future<void> _sendDirectFilesToTargetBatch(
         if (controller._currentTransferId == entry.transferId) {
           controller._currentTransferId = null;
         }
+      } on WebRTCTransferCancelledException catch (e) {
+        final finalization = e.finalization;
+        for (final cancelled in entries.skip(i)) {
+          remainingIds.remove(cancelled.transferId);
+          controller._handleTransferFinalized(
+            WebRTCTransferFinalization(
+              transferId: cancelled.transferId,
+              status: 'cancelled',
+              detail: cancelled.transferId == entry.transferId
+                  ? finalization.detail
+                  : 'Batch cancelled by the user.',
+              actor: finalization.actor,
+              reason: finalization.reason,
+            ),
+          );
+        }
+        return;
       } catch (e) {
         failRemaining(
           failedEntries: entries.skip(i),
@@ -259,6 +313,19 @@ Future<void> _sendDirectFilesToTargetBatch(
     keepWarm = true;
     await controller._directTransferService
         .retainConnection(target: target, connection: connection);
+  } on WebRTCTransferCancelledException catch (e) {
+    for (final entry in entries.where((item) => remainingIds.contains(item.transferId))) {
+      remainingIds.remove(entry.transferId);
+      controller._handleTransferFinalized(
+        WebRTCTransferFinalization(
+          transferId: entry.transferId,
+          status: 'cancelled',
+          detail: e.finalization.detail,
+          actor: e.finalization.actor,
+          reason: e.finalization.reason,
+        ),
+      );
+    }
   } on TimeoutException {
     failRemaining(
         failedEntries:

@@ -27,7 +27,7 @@ class TransferLogFileService extends GetxService {
     if (kIsWeb) return this;
 
     final appDir = await getApplicationDocumentsDirectory();
-    final logDir = Directory(p.join(appDir.path, 'UniShare', 'logs'));
+    final logDir = Directory(p.join(appDir.path, 'Zap', 'logs'));
     if (!await logDir.exists()) {
       await logDir.create(recursive: true);
     }

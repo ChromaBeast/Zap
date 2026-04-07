@@ -9,7 +9,7 @@ import UIKit
   ) -> Bool {
     if let controller = window?.rootViewController as? FlutterViewController {
       let storageChannel = FlutterMethodChannel(
-        name: "unishare/storage",
+        name: "zap/storage",
         binaryMessenger: controller.binaryMessenger
       )
       storageChannel.setMethodCallHandler { call, result in

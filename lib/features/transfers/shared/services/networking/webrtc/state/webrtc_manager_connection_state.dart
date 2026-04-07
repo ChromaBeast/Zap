@@ -33,18 +33,15 @@ mixin _WebRTCManagerConnectionState {
 
   String? _myDeviceId;
   int _autoAcceptRemaining = 0;
+
   String? get _remoteDeviceId => _session.remoteDeviceId;
-  set _remoteDeviceId(String? value) => _session.remoteDeviceId = value;
 
   RTCPeerConnection? get _peerConnection => _session.peerConnection;
-  set _peerConnection(RTCPeerConnection? value) =>
-      _session.peerConnection = value;
 
   RTCDataChannel? get _dataChannel => _session.dataChannel;
   set _dataChannel(RTCDataChannel? value) => _session.dataChannel = value;
 
   String? get _remoteUserId => _session.remoteUserId;
-  set _remoteUserId(String? value) => _session.remoteUserId = value;
 
   String? get _remoteDisplayName => _session.remoteDisplayName;
   set _remoteDisplayName(String? value) => _session.remoteDisplayName = value;
@@ -52,25 +49,12 @@ mixin _WebRTCManagerConnectionState {
   bool get _isInitiator => _session.isInitiator;
   set _isInitiator(bool value) => _session.isInitiator = value;
 
-  bool get _allowPrivateHostCandidates => _session.allowPrivateHostCandidates;
-  set _allowPrivateHostCandidates(bool value) =>
-      _session.allowPrivateHostCandidates = value;
-
-  bool get _remoteSupportsCandidateBatching =>
-      _session.remoteSupportsCandidateBatching;
-  set _remoteSupportsCandidateBatching(bool value) =>
-      _session.remoteSupportsCandidateBatching = value;
-
   String? get _activeTransferSessionId => _session.activeTransferSessionId;
   set _activeTransferSessionId(String? value) {
     final session = _sessionStore.switchToSession(value);
     session.activeTransferSessionId = value;
     _syncConnectionObservablesFrom(session);
   }
-
-  String? get _lastSelectedIcePairLogKey => _session.lastSelectedIcePairLogKey;
-  set _lastSelectedIcePairLogKey(String? value) =>
-      _session.lastSelectedIcePairLogKey = value;
 
   RTCDataChannelState? get currentDataChannelState => _dataChannel?.state;
   List<WebRTCDebugEvent> get debugEvents => List.unmodifiable(_debugEvents);
@@ -97,14 +81,6 @@ mixin _WebRTCManagerConnectionState {
     dataChannelState.value = session.dataChannelState;
     turnDiagnostics.value = session.turnDiagnostics;
     activeConnectionRoute.value = session.activeConnectionRoute;
-  }
-
-  void _syncConnectionObservablesForSession(String? transferSessionId) {
-    if (transferSessionId != null &&
-        transferSessionId != _sessionStore.currentSessionKey) {
-      return;
-    }
-    _syncConnectionObservablesFrom(_session);
   }
 
   void _updateSessionConnectionSnapshot(

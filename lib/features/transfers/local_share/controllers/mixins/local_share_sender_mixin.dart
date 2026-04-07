@@ -33,12 +33,22 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
       );
       unawaited(_nudgeSelf(device.id, file.name));
       final sessionId = await sessionFuture;
+      _transferSessionIds[transferId] = sessionId;
+      _webRTCManager.bindOutgoingTransferToSession(
+        transferSessionId: sessionId,
+        transferId: transferId,
+        fileName: file.name,
+        fileSize: file.size,
+        sourcePath: file.path,
+      );
+      _setLiveCancelAction(transferId);
 
       _update(
         transferId,
         status: 'Connecting...',
         phase: TransferUiPhase.preparing,
       );
+      _setLiveCancelAction(transferId);
       await _webRTCManager.waitForConnectionSlot(
         transferSessionId: sessionId,
         timeoutSeconds: 90,
@@ -60,6 +70,7 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
         status: 'Waiting for acceptance...',
         phase: TransferUiPhase.waiting,
       );
+      _setLiveCancelAction(transferId);
       if (Get.isRegistered<NotificationService>()) {
         await Get.find<NotificationService>().showTransferStartedNotification(
           transferId: transferId,
@@ -132,6 +143,23 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           }
         }
       }
+    } on WebRTCTransferCancelledException catch (e) {
+      _setActions(transferId);
+      _update(
+        transferId,
+        status: 'Cancelled',
+        detail: e.finalization.detail,
+        phase: TransferUiPhase.cancelled,
+      );
+      if (Get.isRegistered<NotificationService>()) {
+        await Get.find<NotificationService>().cancelledTransferNotification(
+          transferId: transferId,
+          fileName: file.name,
+          isDownload: false,
+          detail: e.finalization.detail,
+        );
+      }
+      _scheduleCleanup(transferId);
     } on TimeoutException {
       _update(transferId,
           status: 'Failed (connect)',

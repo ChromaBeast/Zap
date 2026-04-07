@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:drift/drift.dart';
-import 'package:unishare_app/shared/database/database.dart';
+import 'package:zap/shared/database/database.dart';
+import 'package:zap/shared/utils/transfer_string_utils.dart';
 
 class HistoryService extends GetxService {
   // Fix #4: make nullable so we can detect uninitialized state instead of
@@ -48,6 +49,26 @@ class HistoryService extends GetxService {
           ])
           ..limit(limit))
         .get();
+  }
+
+  Stream<List<TransferHistoryTableData>> watchHistory({int limit = 50}) async* {
+    final db = await _ensureDatabase();
+    yield* (db.select(db.transferHistoryTable)
+          ..orderBy([
+            (t) =>
+                OrderingTerm(expression: t.timestamp, mode: OrderingMode.desc)
+          ])
+          ..limit(limit))
+        .watch();
+  }
+
+  Stream<List<TransferHistoryTableData>> watchTerminalHistory(
+      {int limit = 50}) async* {
+    yield* watchHistory(limit: limit).map(
+      (entries) => entries
+          .where((entry) => TransferStringUtils.isTerminalStatus(entry.status))
+          .toList(growable: false),
+    );
   }
 
   /// Add a new history entry

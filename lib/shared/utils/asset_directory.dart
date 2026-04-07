@@ -1,4 +1,4 @@
 class AssetDirectory {
   static const String logoTransparent =
-      'assets/icons/unishare_logo_transparent.png';
+      'assets/icons/zap_logo_transparent.png';
 }

@@ -1,8 +1,8 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_models.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_service.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_models.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_service.dart';
 
 void main() {
   group('WebRTCSignalingService.sendCandidate', () {

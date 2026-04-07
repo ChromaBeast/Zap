@@ -1,4 +1,4 @@
-# UniShare Feature Compatibility Matrix
+# Zap Feature Compatibility Matrix
 
 Generated: 2026-03-27T16:02:14.171381
 

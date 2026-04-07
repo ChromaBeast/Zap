@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
-import 'package:unishare_app/shared/widgets/dialogs/app_dialog.dart';
-import 'package:unishare_app/shared/widgets/dialogs/transfer_accept_dialog.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/shared/widgets/dialogs/app_dialog.dart';
+import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
 
 void main() {
   Future<void> pumpConstrainedApp(
@@ -75,7 +75,7 @@ void main() {
           summaryName: '12 files',
           sizeLabel: '1.24 GB',
           initialDirectory:
-              '/storage/emulated/0/Download/UniShare/Very/Long/Folder/Path',
+              '/storage/emulated/0/Download/Zap/Very/Long/Folder/Path',
           initialDuplicatePolicy: DuplicateNamePolicy.rename,
           availableBytes: 1024 * 1024 * 1024,
           rememberSenderLabel:

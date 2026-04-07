@@ -11,7 +11,7 @@ extension DeviceServiceRegistration on DeviceService {
       // Fix #18: use a persisted UUID instead of userAgent to avoid
       // collision after sanitisation between similar browsers.
       final prefs = await SharedPreferences.getInstance();
-      const prefKey = 'unishare_web_device_id';
+      const prefKey = 'zap_web_device_id';
       String? storedId = prefs.getString(prefKey);
       if (storedId == null) {
         storedId = const Uuid().v4();

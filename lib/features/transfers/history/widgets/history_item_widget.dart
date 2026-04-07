@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/shared/database/database.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/features/transfers/history/controllers/history_controller.dart';
-import 'package:unishare_app/features/transfers/history/widgets/history_item_widget_parts.dart';
-import 'package:unishare_app/features/transfers/history/widgets/transfer_proof_sheet.dart';
+import 'package:zap/shared/database/database.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/features/transfers/history/controllers/history_controller.dart';
+import 'package:zap/features/transfers/history/widgets/history_item_widget_parts.dart';
+import 'package:zap/features/transfers/history/widgets/transfer_proof_sheet.dart';
+import 'package:zap/shared/services/system/history/history_presentation.dart';
 
 enum _HistoryItemAction {
   details,
@@ -26,8 +27,9 @@ class HistoryItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<HistoryController>();
-    final isSuccess = item.status == 'completed';
-    final isFailed = item.status == 'failed';
+    final metadata = controller.metadataFor(item);
+    final presentation =
+        historyStatusPresentationForEntry(item, metadata: metadata);
     final hasFile = item.filePath?.isNotEmpty == true;
     final cardColor = Theme.of(context).cardColor;
     final borderColor =
@@ -35,11 +37,8 @@ class HistoryItemWidget extends StatelessWidget {
     final subtitleColor =
         Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
     final iconBg = AppTheme.primaryColor.withValues(alpha: 0.12);
-    final statusColor = isSuccess
-        ? Colors.green
-        : (isFailed ? AppTheme.errorColor : AppTheme.primaryColor);
-    final statusText =
-        isSuccess ? 'Completed' : (isFailed ? 'Failed' : 'In progress');
+    final statusColor = presentation.color;
+    final statusText = presentation.label;
 
     return Material(
       color: Colors.transparent,

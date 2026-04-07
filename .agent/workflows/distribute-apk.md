@@ -22,7 +22,7 @@ Uploads the **arm64-v8a** APK (compatible with most modern Android devices) to t
 
 // turbo
 ```bash
-firebase appdistribution:distribute build/app/outputs/flutter-apk/app-arm64-v8a-release.apk --app 1:648089645835:android:960bf9c75131957105e80e --groups "testers" --release-notes "New build distributed via UniShare Agent"
+firebase appdistribution:distribute build/app/outputs/flutter-apk/app-arm64-v8a-release.apk --app 1:648089645835:android:960bf9c75131957105e80e --groups "testers" --release-notes "New build distributed via Zap Agent"
 ```
 
 > [!NOTE]

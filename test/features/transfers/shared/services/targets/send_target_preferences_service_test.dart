@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:unishare_app/features/friends/models/friend_model.dart';
-import 'package:unishare_app/features/transfers/shared/services/targets/send_target_preferences_service.dart';
-import 'package:unishare_app/shared/models/device_model.dart';
+import 'package:zap/features/friends/models/friend_model.dart';
+import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
+import 'package:zap/shared/models/device_model.dart';
 
 import '../../../../../shared/get_storage_test_support.dart';
 

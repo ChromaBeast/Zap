@@ -9,7 +9,7 @@ extension NotificationServiceInit on NotificationService {
       Get.log('Configuring local_notifier for Desktop');
       try {
         await localNotifier.setup(
-          appName: 'UniShare',
+          appName: 'Zap',
           shortcutPolicy: ShortcutPolicy.requireCreate,
         );
       } catch (e) {
@@ -21,7 +21,7 @@ extension NotificationServiceInit on NotificationService {
         (defaultTargetPlatform == TargetPlatform.android ||
             defaultTargetPlatform == TargetPlatform.iOS)) {
       const AndroidInitializationSettings initializationSettingsAndroid =
-          AndroidInitializationSettings('ic_unishare_notification');
+          AndroidInitializationSettings('ic_zap_notification');
 
       final initializationSettingsIOS = DarwinInitializationSettings(
         notificationCategories: <DarwinNotificationCategory>[

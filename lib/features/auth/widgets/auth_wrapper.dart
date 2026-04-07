@@ -2,86 +2,112 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/routes/app_routes.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/shared/services/system/shorebird/shorebird_service.dart';
-import 'package:unishare_app/shared/services/system/onboarding/onboarding_service.dart';
-import 'package:unishare_app/app/theme/app_theme.dart';
-import 'package:unishare_app/shared/widgets/feedback/app_loading.dart';
-import 'package:unishare_app/features/auth/screens/login_screen.dart';
-import 'package:unishare_app/features/auth/screens/verify_email_screen.dart';
-import 'package:unishare_app/features/onboarding/screens/onboarding_screen.dart';
+import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/shared/services/system/app_update/app_update_service.dart';
+import 'package:zap/shared/services/system/shorebird/shorebird_service.dart';
+import 'package:zap/shared/services/system/onboarding/onboarding_service.dart';
+import 'package:zap/shared/widgets/feedback/app_loading.dart';
+import 'package:zap/features/auth/screens/login_screen.dart';
+import 'package:zap/features/auth/screens/verify_email_screen.dart';
+import 'package:zap/features/onboarding/screens/onboarding_screen.dart';
+import 'package:zap/features/auth/widgets/auth_update_gate_screen.dart';
+import 'package:zap/features/auth/widgets/auth_update_gate_state.dart';
 
 bool _shellRouteRedirectInFlight = false;
 
-class AuthWrapper extends GetView<AuthService> {
+class AuthWrapper extends StatefulWidget {
   const AuthWrapper({super.key});
 
   @override
+  State<AuthWrapper> createState() => _AuthWrapperState();
+}
+
+class _AuthWrapperState extends State<AuthWrapper> {
+  @override
   Widget build(BuildContext context) {
     return Obx(() {
+      final controller = Get.find<AuthService>();
+      final appUpdate = Get.isRegistered<AppUpdateService>()
+          ? AppUpdateService.to
+          : null;
       final shorebird =
           Get.isRegistered<ShorebirdService>() ? ShorebirdService.to : null;
 
-      if (shorebird != null) {
-        if (shorebird.showRestartPrompt.value) {
-          final nextPatch = shorebird.nextPatchVersion.value;
-          final detail = nextPatch > 0
-              ? 'Patch $nextPatch has been downloaded. Restart UniShare to finish applying the update.'
-              : 'A new update has been downloaded. Restart UniShare to finish applying it.';
-          return Scaffold(
-            body: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.system_update,
-                        size: 64, color: AppTheme.primaryColor),
-                    const SizedBox(height: 24),
-                    const Text('Update Installed',
-                        style: TextStyle(
-                            fontSize: 24, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 12),
-                    Text(detail,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 16)),
-                    const SizedBox(height: 32),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 50),
-                      ),
-                      onPressed: () async => shorebird.restartApp(),
-                      child: const Text('Restart App'),
-                    ),
-                    const SizedBox(height: 12),
-                    TextButton(
-                      onPressed: shorebird.dismissRestartPrompt,
-                      child: const Text('Later'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }
+      final mandatoryUpdateState = appUpdate == null
+          ? null
+          : resolveAuthUpdateGateState(
+              isVisible: appUpdate.showGate,
+              isChecking:
+                  appUpdate.isChecking || !appUpdate.hasCompletedInitialCheck.value,
+              isBlockingUpdate: appUpdate.isBlockingUpdateRequired,
+              currentVersionLabel: appUpdate.currentVersionLabel,
+              title: appUpdate.title,
+              message: appUpdate.message,
+              primaryActionLabel: appUpdate.primaryActionLabel,
+              canDismiss: false,
+              primaryActionEnabled: appUpdate.primaryActionEnabled,
+              onPrimaryAction: () {
+                unawaited(appUpdate.runPrimaryAction());
+              },
+            );
+      if (mandatoryUpdateState != null) {
+        return AuthUpdateGateScreen(state: mandatoryUpdateState);
+      }
 
-        if (shorebird.isDownloading.value) {
-          return const AppLoading(
-              isFullScreen: true,
-              message:
-                  'Downloading update...\nShorebird does not expose patch size or progress yet.');
-        }
+      final shorebirdRestartState = shorebird == null ||
+              !shorebird.showRestartPrompt.value
+          ? null
+          : resolveAuthUpdateGateState(
+              isVisible: true,
+              isChecking: false,
+              isBlockingUpdate: false,
+              currentVersionLabel: appUpdate?.currentVersionLabel ?? '',
+              title: 'Update installed',
+              message: shorebird.nextPatchVersion.value > 0
+                  ? 'Patch ${shorebird.nextPatchVersion.value} has been downloaded. Restart Zap to finish applying the update.'
+                  : 'A new update has been downloaded. Restart Zap to finish applying it.',
+              primaryActionLabel: 'Restart app',
+              canDismiss: true,
+              primaryActionEnabled: true,
+              onPrimaryAction: () {
+                unawaited(shorebird.restartApp());
+              },
+              secondaryActionLabel: 'Later',
+              onSecondaryAction: shorebird.dismissRestartPrompt,
+            );
+      if (shorebirdRestartState != null) {
+        return AuthUpdateGateScreen(state: shorebirdRestartState);
+      }
 
-        if (shorebird.isChecking.value) {
-          return const AppLoading(
-              isFullScreen: true, message: 'Checking for updates...');
-        }
+      if (shorebird != null &&
+          (shorebird.isDownloading.value || shorebird.isChecking.value)) {
+        return AuthUpdateGateScreen(
+          state: AuthUpdateGateState(
+            isBlockingUpdate: false,
+            isChecking: true,
+            currentVersionLabel: appUpdate?.currentVersionLabel ?? '',
+            title: shorebird.isDownloading.value
+                ? 'Downloading update'
+                : 'Checking for updates',
+            message: shorebird.isDownloading.value
+                ? 'The latest Zap patch is downloading in the background.'
+                : 'Please wait while Zap checks for the latest Shorebird patch.',
+            primaryActionLabel: shorebird.isDownloading.value
+                ? 'Downloading...'
+                : 'Checking...',
+            canDismiss: false,
+            primaryActionEnabled: false,
+            onPrimaryAction: () {},
+          ),
+        );
       }
 
       if (!controller.isReady) {
         return const AppLoading(
-            isFullScreen: true, message: 'Starting UniShare...');
+          isFullScreen: true,
+          message: 'Starting Zap...',
+        );
       }
 
       if (controller.needsEmailVerification) {
@@ -126,7 +152,7 @@ class _ShellRouteRedirect extends StatelessWidget {
 
     return const AppLoading(
       isFullScreen: true,
-      message: 'Opening UniShare...',
+      message: 'Opening Zap...',
     );
   }
 }

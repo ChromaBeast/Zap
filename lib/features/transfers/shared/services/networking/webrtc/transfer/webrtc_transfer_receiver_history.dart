@@ -6,15 +6,17 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
     required String? savedPath,
     required String status,
     required TransferVerificationState checksumState,
+    required WebRTCTransferSession session,
   }) async {
     try {
       final historyService = Get.find<HistoryService>();
-      final historyId = _incomingTransferId ?? const Uuid().v4();
+      final historyId = session.incomingTransferId ?? const Uuid().v4();
       await historyService.addEntry(TransferHistoryTableCompanion.insert(
         id: historyId,
-        fileName: _incomingFileName ?? 'unknown',
-        fileSize: _expectedSize,
-        userOrDeviceName: _remoteDisplayName ?? _remoteDeviceId ?? 'Unknown',
+        fileName: session.incomingFileName ?? 'unknown',
+        fileSize: session.expectedSize,
+        userOrDeviceName:
+            session.remoteDisplayName ?? session.remoteDeviceId ?? 'Unknown',
         isSender: false,
         timestamp: DateTime.now(),
         status: status,
@@ -24,17 +26,20 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
         final metadata = Get.find<TransferHistoryMetadataService>();
         metadata.attachToHistory(
           historyId,
-          transferId: _incomingTransferId,
+          transferId: session.incomingTransferId,
           savedPath: savedPath,
           completedAt: DateTime.now(),
           status: status,
           fallback: TransferHistoryMetadata(
             historyId: historyId,
-            transferId: _incomingTransferId,
-            routeType: metadata.routeTypeForWebRtc(currentConnectionRoute),
+            transferId: session.incomingTransferId,
+            routeType:
+                metadata.routeTypeForWebRtc(session.activeConnectionRoute),
             encrypted: true,
             verificationState: checksumState,
-            senderLabel: _remoteDisplayName ?? _remoteDeviceId ?? 'Unknown',
+            senderLabel: session.remoteDisplayName ??
+                session.remoteDeviceId ??
+                'Unknown',
             receiverLabel: 'This device',
             savedPath: savedPath,
             completedAt: DateTime.now(),
@@ -48,7 +53,7 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
         await HistoryFileActionsService().openPath(savedPath);
       }
       _logTransferState('receive_history_written',
-          transferId: _incomingTransferId,
+          transferId: session.incomingTransferId,
           data: {
             'path': savedPath,
             'status': status,
@@ -56,7 +61,7 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
     } catch (e) {
       Get.log('Error logging history: $e');
       _logTransferState('receive_history_failed',
-          transferId: _incomingTransferId,
+          transferId: session.incomingTransferId,
           data: {
             'error': e.toString(),
           });

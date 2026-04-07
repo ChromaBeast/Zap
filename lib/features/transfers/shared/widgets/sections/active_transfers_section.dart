@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/features/transfers/friend_share/controllers/friend_share_controller.dart';
-import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
-import 'package:unishare_app/features/transfers/shared/widgets/transfer/transfer_progress_item.dart';
-import 'package:unishare_app/shared/models/active_transfer.dart';
-import 'package:unishare_app/shared/widgets/surfaces/section_header.dart';
+import 'package:zap/features/transfers/friend_share/controllers/friend_share_controller.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
+import 'package:zap/features/transfers/shared/widgets/transfer/transfer_progress_item.dart';
+import 'package:zap/shared/models/active_transfer.dart';
+import 'package:zap/shared/widgets/surfaces/section_header.dart';
 
 class ActiveTransfersSection extends StatelessWidget {
   const ActiveTransfersSection({

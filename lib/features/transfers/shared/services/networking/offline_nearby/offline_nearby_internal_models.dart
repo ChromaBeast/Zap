@@ -100,6 +100,57 @@ class _OfflineNearbySecureSession {
   final List<int> authKey;
   bool receiverReady = false;
   bool verified = false;
+  final Map<String, _OfflineNearbyTransferCancellation> cancelledTransfers =
+      {};
+
+  bool markTransferCancelled(
+    String transferId, {
+    required String actor,
+    required String reason,
+  }) {
+    if (cancelledTransfers.containsKey(transferId)) return false;
+    cancelledTransfers[transferId] = _OfflineNearbyTransferCancellation(
+      actor: actor,
+      reason: reason,
+      cancelledAt: DateTime.now(),
+    );
+    return true;
+  }
+
+  bool isTransferCancelled(String transferId) {
+    return cancelledTransfers.containsKey(transferId);
+  }
+
+  bool get hasCancelledTransfers => cancelledTransfers.isNotEmpty;
+}
+
+class _OfflineNearbyTransferCancellation {
+  const _OfflineNearbyTransferCancellation({
+    required this.actor,
+    required this.reason,
+    required this.cancelledAt,
+  });
+
+  final String actor;
+  final String reason;
+  final DateTime cancelledAt;
+}
+
+class _OfflineNearbyTransferCancelledException implements Exception {
+  const _OfflineNearbyTransferCancelledException({
+    required this.transferId,
+    required this.actor,
+    required this.reason,
+  });
+
+  final String transferId;
+  final String actor;
+  final String reason;
+
+  @override
+  String toString() {
+    return 'OfflineNearbyTransferCancelledException($transferId, $actor, $reason)';
+  }
 }
 
 class _OfflineNearbyRequestResponse {

@@ -1,5 +1,5 @@
-import 'package:unishare_app/shared/models/device_model.dart';
-import 'package:unishare_app/shared/models/realtime_presence_models.dart';
+import 'package:zap/shared/models/device_model.dart';
+import 'package:zap/shared/models/realtime_presence_models.dart';
 
 class DeviceRegistrationRecord {
   final Map<String, dynamic> publicData;

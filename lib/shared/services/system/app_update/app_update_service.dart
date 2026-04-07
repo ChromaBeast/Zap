@@ -1,0 +1,176 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:get/get.dart';
+import 'package:zap/shared/services/system/app_update/app_update_coordinator.dart';
+import 'package:zap/shared/services/system/app_update/app_update_models.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
+
+class AppUpdateService extends GetxService with WidgetsBindingObserver {
+  AppUpdateService({
+    required AppUpdateCoordinator coordinator,
+    Duration resumeRefreshDebounce = const Duration(seconds: 2),
+  })  : _coordinator = coordinator,
+        _resumeRefreshDebounce = resumeRefreshDebounce;
+
+  static AppUpdateService get to => Get.find<AppUpdateService>();
+
+  final AppUpdateCoordinator _coordinator;
+  final Duration _resumeRefreshDebounce;
+
+  final hasCompletedInitialCheck = false.obs;
+  final isRunningPrimaryAction = false.obs;
+  final lastActionError = RxnString();
+
+  Timer? _resumeRefreshTimer;
+  String? _autoTriggeredVersionKey;
+
+  bool get isChecking => _coordinator.isChecking.value;
+  bool get isBlockingUpdateRequired =>
+      _coordinator.isBlockingUpdateRequired.value;
+  bool get isPatchAvailable => _coordinator.isPatchAvailable.value;
+  bool get isRestartRequired => _coordinator.isRestartRequired.value;
+  AppUpdateEvaluation? get evaluation => _coordinator.currentEvaluation.value;
+  AppUpdateAppInfo? get currentAppInfo => _coordinator.currentAppInfo.value;
+
+  String get currentVersionLabel {
+    final info = currentAppInfo;
+    if (info == null) return '';
+    return '${info.versionName}+${info.buildNumber}';
+  }
+
+  String get title {
+    if (!hasCompletedInitialCheck.value) {
+      return 'Checking for updates';
+    }
+    if (isBlockingUpdateRequired) {
+      return 'Update required';
+    }
+    if (isRestartRequired) {
+      return 'Restart to update';
+    }
+    if (isPatchAvailable) {
+      return 'Update available';
+    }
+    return 'Checking for updates';
+  }
+
+  String get message {
+    if (!hasCompletedInitialCheck.value) {
+      return 'Please wait while Zap checks whether this version is still supported.';
+    }
+
+    final current = currentVersionLabel;
+    final minVersion = evaluation?.minimumSupportedVersion?.toString();
+    if (isBlockingUpdateRequired) {
+      if (minVersion != null && minVersion.isNotEmpty) {
+        final prefix = current.isEmpty ? 'This version' : 'Version $current';
+        return '$prefix is no longer supported. Update to at least $minVersion to continue using Zap.';
+      }
+      return 'This version of Zap is no longer supported. Update to continue.';
+    }
+
+    return evaluation?.message ?? 'Please wait while Zap checks for updates.';
+  }
+
+  String get primaryActionLabel {
+    if (isRunningPrimaryAction.value) {
+      return 'Starting update...';
+    }
+    if (!hasCompletedInitialCheck.value) {
+      return 'Checking...';
+    }
+
+    return switch (evaluation?.actionIntent?.kind) {
+      AppUpdateActionKind.androidImmediateUpdate => 'Update now',
+      AppUpdateActionKind.openStore => 'Update now',
+      AppUpdateActionKind.restartApp => 'Restart app',
+      AppUpdateActionKind.downloadShorebirdPatch => 'Download update',
+      _ when !hasCompletedInitialCheck.value && isChecking => 'Checking...',
+      _ => 'Retry',
+    };
+  }
+
+  bool get showGate =>
+      isBlockingUpdateRequired || !hasCompletedInitialCheck.value;
+
+  bool get primaryActionEnabled =>
+      !isRunningPrimaryAction.value &&
+      (isBlockingUpdateRequired || hasCompletedInitialCheck.value);
+
+  @override
+  void onInit() {
+    super.onInit();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(refresh());
+  }
+
+  @override
+  void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _resumeRefreshTimer?.cancel();
+    super.onClose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+
+    _resumeRefreshTimer?.cancel();
+    _resumeRefreshTimer = Timer(_resumeRefreshDebounce, () {
+      unawaited(refresh());
+    });
+  }
+
+  Future<void> refresh() async {
+    try {
+      await _coordinator.refresh();
+      hasCompletedInitialCheck.value = true;
+      lastActionError.value = null;
+      if (isBlockingUpdateRequired) {
+        unawaited(_maybeAutoTriggerImmediateUpdate());
+      }
+    } catch (e) {
+      hasCompletedInitialCheck.value = true;
+      lastActionError.value = e.toString();
+      Get.log('AppUpdate: refresh failed: $e');
+    }
+  }
+
+  Future<void> retry() => refresh();
+
+  Future<void> runPrimaryAction() async {
+    final intent = evaluation?.actionIntent;
+    if (intent == null || intent.isNoop || isRunningPrimaryAction.value) {
+      return;
+    }
+
+    isRunningPrimaryAction.value = true;
+    lastActionError.value = null;
+    try {
+      await _coordinator.runAction(intent);
+    } catch (e) {
+      lastActionError.value = e.toString();
+      AppToast.error('Could not start update', detail: e.toString());
+    } finally {
+      isRunningPrimaryAction.value = false;
+      await refresh();
+    }
+  }
+
+  Future<void> _maybeAutoTriggerImmediateUpdate() async {
+    final intent = evaluation?.actionIntent;
+    if (intent == null ||
+        intent.kind != AppUpdateActionKind.androidImmediateUpdate ||
+        isRunningPrimaryAction.value) {
+      return;
+    }
+
+    final currentKey = '$currentVersionLabel:${intent.kind.name}';
+    if (_autoTriggeredVersionKey == currentKey) {
+      return;
+    }
+    _autoTriggeredVersionKey = currentKey;
+    await runPrimaryAction();
+  }
+}

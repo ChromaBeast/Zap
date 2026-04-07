@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:unishare_app/app/theme/app_color.dart';
+import 'package:zap/app/theme/app_color.dart';
 
 part 'app_theme_components.dart';
 part 'app_theme_button_styles.dart';

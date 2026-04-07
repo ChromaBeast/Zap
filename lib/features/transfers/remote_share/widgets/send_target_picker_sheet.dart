@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:unishare_app/app/routes/app_routes.dart';
-import 'package:unishare_app/features/auth/services/auth/auth_service.dart';
-import 'package:unishare_app/features/friends/models/friend_model.dart';
-import 'package:unishare_app/features/friends/services/friends/friends_service.dart';
-import 'package:unishare_app/features/transfers/remote_share/controllers/remote_share_controller.dart';
-import 'package:unishare_app/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
-import 'package:unishare_app/features/transfers/shared/services/targets/send_target_preferences_service.dart';
-import 'package:unishare_app/shared/models/device_model.dart';
+import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/friends/models/friend_model.dart';
+import 'package:zap/features/friends/services/friends/friends_service.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
+import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
+import 'package:zap/shared/models/device_model.dart';
 
 part 'send_target_picker_sheet_tiles.dart';
 part 'send_target_picker_sheet_avatars.dart';

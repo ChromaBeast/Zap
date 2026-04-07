@@ -110,7 +110,7 @@ Future<AndroidNotificationDetails> _buildAndroidTransferNotificationDetails(
       : 0;
 
   return AndroidNotificationDetails(
-    'unishare_transfers_manual',
+    'zap_transfers_manual',
     'Manual Transfers',
     channelDescription: 'Notifications for manual file transfers',
     importance: Importance.max,
