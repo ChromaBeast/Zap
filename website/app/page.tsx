@@ -166,7 +166,7 @@ export default function HomePage() {
           <div className="mode-grid">
             {modes.map((mode) => (
               <article key={mode.title} className="mode-card">
-                <span className="mode-card__icon">{mode.icon}</span>
+                <span className="mode-card__icon" aria-hidden="true">{mode.icon}</span>
                 <h3>{mode.title}</h3>
                 <p>{mode.body}</p>
               </article>
@@ -186,7 +186,7 @@ export default function HomePage() {
                 <h3>Remote, nearby, or friend transfer.</h3>
                 <div className="device-frame__hero-card">
                   <div className="device-frame__hero-card-inner">
-                    <span className="device-frame__bolt">⚡</span>
+                    <span className="device-frame__bolt" aria-hidden="true">⚡</span>
                   </div>
                 </div>
                 <div className="device-frame__chips">

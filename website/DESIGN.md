@@ -61,5 +61,5 @@ The site explains Zap in this sequence:
 - ✅ Use `#f4f4f6` for light sections
 - ✅ Use `#f59e0b` sparingly for labels and captions
 - ❌ Never use `linear-gradient` or `radial-gradient` anywhere
-- ❌ Never use blue (`#2684ff`) as a standalone accent — it was part of a gradient and has been removed
+- ❌ Never use a blue secondary accent — `--zap-blue` (#2684ff) has been removed from the design system entirely as it was only used in gradients
 - ❌ Never fake product copy — every section must reference real Zap features from the README
