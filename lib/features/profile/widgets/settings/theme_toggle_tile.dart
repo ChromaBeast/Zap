@@ -71,7 +71,7 @@ class ThemeModeTile extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Choose Light, Dark, or Super Dark Mode.',
+                            'Choose the Zap atmosphere for demos, focus, or long sessions.',
                             style: TextStyle(
                               color: subtitleColor,
                               fontSize: 12,
@@ -85,8 +85,8 @@ class ThemeModeTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 SettingsChoiceTile(
-                  title: 'Light',
-                  subtitle: 'Bright surfaces and daytime contrast.',
+                  title: AppThemeSelection.light.label,
+                  subtitle: 'Bright glassy surfaces with cyan highlights.',
                   icon: Icons.light_mode_rounded,
                   selected: ctrl.selection == AppThemeSelection.light,
                   accentColor: accent,
@@ -94,8 +94,8 @@ class ThemeModeTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 SettingsChoiceTile(
-                  title: 'Dark',
-                  subtitle: 'Balanced dark surfaces with clear depth.',
+                  title: AppThemeSelection.dark.label,
+                  subtitle: 'Balanced midnight surfaces for the core Zap look.',
                   icon: Icons.nightlight_round,
                   selected: ctrl.selection == AppThemeSelection.dark,
                   accentColor: accent,
@@ -103,8 +103,8 @@ class ThemeModeTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 SettingsChoiceTile(
-                  title: 'Super Dark Mode',
-                  subtitle: 'AMOLED-friendly blacks that cut screen glow.',
+                  title: AppThemeSelection.superDark.label,
+                  subtitle: 'An AMOLED-heavy mode with deeper blacks and sharper glow.',
                   icon: Icons.dark_mode_rounded,
                   selected: ctrl.selection == AppThemeSelection.superDark,
                   accentColor: accent,

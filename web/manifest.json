@@ -1,11 +1,11 @@
 {
-    "name": "zap",
-    "short_name": "zap",
+    "name": "Zap",
+    "short_name": "Zap",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#050814",
+    "theme_color": "#050814",
+    "description": "Zap is a direct file transfer app for your devices, trusted friends, and nearby peers.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

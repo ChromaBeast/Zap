@@ -54,7 +54,7 @@ class AppColorTile extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
-                        Icons.color_lens_outlined,
+                        Icons.bolt_rounded,
                         color: accent,
                       ),
                     ),
@@ -64,7 +64,7 @@ class AppColorTile extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Primary Color',
+                            'Theme Energy',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: textColor,
@@ -72,7 +72,7 @@ class AppColorTile extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Choose the accent color used across buttons, highlights, and links.',
+                            'Choose the Zap palette used across actions, glow states, and highlights.',
                             style: TextStyle(
                               color: subtitleColor,
                               fontSize: 12,

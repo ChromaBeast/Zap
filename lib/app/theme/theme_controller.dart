@@ -12,9 +12,9 @@ enum AppThemeSelection {
 
 extension AppThemeSelectionX on AppThemeSelection {
   String get label => switch (this) {
-        AppThemeSelection.light => 'Light',
-        AppThemeSelection.dark => 'Dark',
-        AppThemeSelection.superDark => 'Super Dark',
+        AppThemeSelection.light => 'Daylight',
+        AppThemeSelection.dark => 'Eclipse',
+        AppThemeSelection.superDark => 'Midnight',
       };
 }
 
@@ -28,7 +28,7 @@ class ThemeController extends GetxController {
   ThemeController({GetStorage? storage}) : _box = storage ?? GetStorage();
 
   final GetStorage _box;
-  final _selection = AppThemeSelection.light.obs;
+  final _selection = AppThemeSelection.dark.obs;
   final _appColor = AppColor.blue.obs;
 
   AppThemeSelection get selection => _selection.value;
