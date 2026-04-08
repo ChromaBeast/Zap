@@ -1,44 +1,27 @@
 {
   "project_info": {
-    "project_number": "648089645835",
-    "firebase_url": "https://unishare-sheersh-default-rtdb.firebaseio.com",
-    "project_id": "unishare-sheersh",
-    "storage_bucket": "unishare-sheersh.firebasestorage.app"
+    "project_number": "906800143103",
+    "firebase_url": "https://zap-by-sheersh-default-rtdb.firebaseio.com",
+    "project_id": "zap-by-sheersh",
+    "storage_bucket": "zap-by-sheersh.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:648089645835:android:960bf9c75131957105e80e",
+        "mobilesdk_app_id": "1:906800143103:android:cc53fcac28bb5f97e68aca",
         "android_client_info": {
           "package_name": "com.sheersh.zap"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "648089645835-u2fgmp2ff8902sch9v49g3k4fkgqebja.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCXfJDnb7Q3nv2t2aKqb43aBB1bSH8luFA"
+          "current_key": "AIzaSyBOHUfqOA65EOlm2xhK6HtEfttNE9UVXg4"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "648089645835-u2fgmp2ff8902sch9v49g3k4fkgqebja.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "648089645835-32cgrp10delklhtgvhdatuuoataonbi5.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.sheersh.zap"
-              }
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }

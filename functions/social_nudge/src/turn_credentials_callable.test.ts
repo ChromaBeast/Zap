@@ -8,7 +8,7 @@ const GetTurnCredentials = (turnCredentialsModule.GetTurnCredentials as any)
 describe("GetTurnCredentials callable", () => {
   beforeEach(() => {
     resetHarness();
-    setSecretValue("UNISHARE_TURN_SHARED_SECRET", "test-turn-secret");
+    setSecretValue("Zap_Turn_secret", "test-turn-secret");
     jest.spyOn(Date, "now").mockReturnValue(1_700_000_000_000);
   });
 

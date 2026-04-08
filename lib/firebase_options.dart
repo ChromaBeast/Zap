@@ -44,43 +44,44 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDYBeY_zHGFDEo6fZMctlUt9THazhRAaAY',
-    appId: '1:648089645835:web:673e61a5b44a1bf905e80e',
-    messagingSenderId: '648089645835',
-    projectId: 'unishare-sheersh',
-    authDomain: 'unishare-sheersh.firebaseapp.com',
-    databaseURL: 'https://unishare-sheersh-default-rtdb.firebaseio.com',
-    storageBucket: 'unishare-sheersh.firebasestorage.app',
+    apiKey: 'AIzaSyDNxrHF8u_AGQ1ClaPvVZ8qRpL-GqbcLzU',
+    appId: '1:906800143103:web:2ce3513736e2168ce68aca',
+    messagingSenderId: '906800143103',
+    projectId: 'zap-by-sheersh',
+    authDomain: 'zap-by-sheersh.firebaseapp.com',
+    databaseURL: 'https://zap-by-sheersh-default-rtdb.firebaseio.com',
+    storageBucket: 'zap-by-sheersh.firebasestorage.app',
+    measurementId: 'G-VHCVZEZX0D',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCXfJDnb7Q3nv2t2aKqb43aBB1bSH8luFA',
-    appId: '1:648089645835:android:960bf9c75131957105e80e',
-    messagingSenderId: '648089645835',
-    projectId: 'unishare-sheersh',
-    databaseURL: 'https://unishare-sheersh-default-rtdb.firebaseio.com',
-    storageBucket: 'unishare-sheersh.firebasestorage.app',
+    apiKey: 'AIzaSyBOHUfqOA65EOlm2xhK6HtEfttNE9UVXg4',
+    appId: '1:906800143103:android:cc53fcac28bb5f97e68aca',
+    messagingSenderId: '906800143103',
+    projectId: 'zap-by-sheersh',
+    databaseURL: 'https://zap-by-sheersh-default-rtdb.firebaseio.com',
+    storageBucket: 'zap-by-sheersh.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyB9qZjW1lKjUvJ_hLM3m7lj6W52RmkCs9k',
-    appId: '1:648089645835:ios:72791364c735a3ad05e80e',
-    messagingSenderId: '648089645835',
-    projectId: 'unishare-sheersh',
-    databaseURL: 'https://unishare-sheersh-default-rtdb.firebaseio.com',
-    storageBucket: 'unishare-sheersh.firebasestorage.app',
-    iosClientId:
-        '648089645835-32cgrp10delklhtgvhdatuuoataonbi5.apps.googleusercontent.com',
+    apiKey: 'AIzaSyAkJZKUM09w7dbDfhBXWVR_JZbDmHdAbuU',
+    appId: '1:906800143103:ios:7a9223648bf416a8e68aca',
+    messagingSenderId: '906800143103',
+    projectId: 'zap-by-sheersh',
+    databaseURL: 'https://zap-by-sheersh-default-rtdb.firebaseio.com',
+    storageBucket: 'zap-by-sheersh.firebasestorage.app',
     iosBundleId: 'com.sheersh.zap',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyDYBeY_zHGFDEo6fZMctlUt9THazhRAaAY',
-    appId: '1:648089645835:web:1493222085f1a94f05e80e',
-    messagingSenderId: '648089645835',
-    projectId: 'unishare-sheersh',
-    authDomain: 'unishare-sheersh.firebaseapp.com',
-    databaseURL: 'https://unishare-sheersh-default-rtdb.firebaseio.com',
-    storageBucket: 'unishare-sheersh.firebasestorage.app',
+    apiKey: 'AIzaSyDNxrHF8u_AGQ1ClaPvVZ8qRpL-GqbcLzU',
+    appId: '1:906800143103:web:ab805be24d6710f6e68aca',
+    messagingSenderId: '906800143103',
+    projectId: 'zap-by-sheersh',
+    authDomain: 'zap-by-sheersh.firebaseapp.com',
+    databaseURL: 'https://zap-by-sheersh-default-rtdb.firebaseio.com',
+    storageBucket: 'zap-by-sheersh.firebasestorage.app',
+    measurementId: 'G-5K6KWMVQ4X',
   );
+
 }
