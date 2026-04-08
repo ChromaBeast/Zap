@@ -7,7 +7,6 @@ type LogoStageProps = {
 export function LogoStage({ tone = "dark" }: LogoStageProps) {
   return (
     <div className={`logo-stage logo-stage--${tone}`}>
-      <div className="logo-stage__halo" />
       <div className="logo-stage__frame">
         <Image
           src="/zap-logo.png"
@@ -20,7 +19,7 @@ export function LogoStage({ tone = "dark" }: LogoStageProps) {
       </div>
       <div className="logo-stage__caption">
         <span>Zap identity</span>
-        <strong>Midnight field, cyan signal, amber strike.</strong>
+        <strong>Ultra-fast. Encrypted. Direct.</strong>
       </div>
     </div>
   );

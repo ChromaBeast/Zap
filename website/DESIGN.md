@@ -2,54 +2,64 @@
 
 ## Source Reference
 
-This site is intentionally shaped by the Apple-inspired `DESIGN.md` from VoltAgent's `awesome-design-md`, adapted for Zap's logo, product story, and direct-transfer positioning.
+Inspired by developer-focused design systems from VoltAgent's `awesome-design-md` collection, adapted for Zap's product story and direct-transfer positioning.
 
 Reference:
 - https://github.com/VoltAgent/awesome-design-md
-- https://github.com/VoltAgent/awesome-design-md/tree/main/design-md/apple
+- https://github.com/VoltAgent/awesome-design-md/tree/main/design-md/vercel
 
 ## 1. Visual Theme & Atmosphere
 
-Zap should feel like a product reveal, not a generic startup homepage. The overall experience should borrow Apple's calm, highly controlled presentation style:
+Zap should feel fast, direct, and trustworthy — like the transfer itself. The overall experience prioritises:
 
-- large cinematic sections
-- very restrained chrome
-- strong black and off-white section rhythm
+- large, high-contrast sections with clear hierarchy
+- flat colour blocks only — no gradients anywhere
 - a single, obvious primary action per section
-- product-like staging for the Zap logo and demo frames
+- product-focused content grounded in real features
 
-Unlike Apple's pure monochrome palette, Zap introduces its own brand energy:
-
-- electric cyan for primary interaction
-- orbit blue for depth and continuity
-- amber as a rare kinetic highlight derived from the lightning bolt
-
-The result should still feel premium and minimal, but not anonymous.
+The design borrows structural discipline from systems like Vercel: near-black backgrounds, off-white light surfaces, and a single vivid accent. Zap's identity comes from Electric Cyan as a flat primary and Bolt Amber as a rare kinetic accent.
 
 ## 2. Color Palette & Roles
 
-- `#000000` Night Black: hero backgrounds, immersive sections
-- `#f5f5f7` Frost Gray: light sections, informational areas
-- `#1d1d1f` Ink: primary text on light surfaces
-- `#ffffff` White: text on dark surfaces
-- `#18c8ff` Zap Cyan: primary CTA, focus, interactive accent
-- `#2684ff` Orbit Blue: secondary accent, gradients, subtle separators
-- `#ff9f0a` Bolt Amber: sparing highlight for chips, metrics, and logo-driven emphasis
-- `rgba(29, 29, 31, 0.56)` Soft Ink: secondary text on light surfaces
-- `rgba(255, 255, 255, 0.68)` Soft White: secondary text on dark surfaces
+- `#050507` Night: hero and dark section backgrounds
+- `#0d0d10` Night Surface: elevated dark surfaces
+- `#14141a` Night Card: dark card backgrounds
+- `#f4f4f6` Frost: light sections and page background
+- `#ffffff` White: cards, text on dark
+- `#09090b` Ink: primary text on light surfaces
+- `#00d4ff` Zap Cyan: primary CTA, accent, interactive element — used flat, never in gradient
+- `#f59e0b` Bolt Amber: rare highlight for labels and captions
+- `rgba(9,9,11,0.52)` Soft Ink: secondary text on light surfaces
+- `rgba(255,255,255,0.62)` Soft White: secondary text on dark surfaces
+
+**Rule: No gradients. Flat colour blocks only.**
 
 ## 3. Typography Rules
 
-Use an Apple-style system stack because that is core to the requested aesthetic:
+System stack for Apple-quality rendering on Apple devices, with fallbacks:
 
 - `"SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif`
 
 ## 4. Layout & Narrative
 
-The site should explain Zap in this sequence:
+The site explains Zap in this sequence:
 
-1. What it is: direct file transfer without public-link theater
-2. Why it matters: trust, speed, and control
-3. How it works: your devices, trusted friends, nearby peers
-4. Why it feels credible: clear demo flow and proof states
-5. Privacy: files move between devices and are not stored as generic uploads
+1. **What it is**: ultra-fast direct file transfer (hero)
+2. **Proof points**: transfer modes, encryption, integrity (numbers section)
+3. **Why it matters**: direct transfer vs. cloud-upload theater (narrative block)
+4. **How it works**: three transfer modes (modes section)
+5. **The app**: cross-platform Flutter app preview (showcase)
+6. **All features**: full feature grid (features section)
+7. **Step-by-step**: three-step how-it-works flow (how it works section)
+8. **Security**: encryption, verification, no server storage (security section)
+9. **Call to action**: contact and privacy (CTA band)
+
+## 5. Do's and Don'ts
+
+- ✅ Use flat `#00d4ff` for primary CTAs
+- ✅ Use `#050507` or `#0d0d10` for dark sections
+- ✅ Use `#f4f4f6` for light sections
+- ✅ Use `#f59e0b` sparingly for labels and captions
+- ❌ Never use `linear-gradient` or `radial-gradient` anywhere
+- ❌ Never use blue (`#2684ff`) as a standalone accent — it was part of a gradient and has been removed
+- ❌ Never fake product copy — every section must reference real Zap features from the README
