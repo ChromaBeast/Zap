@@ -2,8 +2,9 @@ import Link from "next/link";
 
 const navItems = [
   { href: "#modes", label: "Modes" },
-  { href: "#demo", label: "Demo" },
-  { href: "#trust", label: "Trust" },
+  { href: "#features", label: "Features" },
+  { href: "#demo", label: "How it works" },
+  { href: "#trust", label: "Security" },
   { href: "/privacy", label: "Privacy" },
 ];
 
