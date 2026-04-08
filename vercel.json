@@ -1,0 +1,6 @@
+{
+  "buildCommand": "npm run build:website",
+  "outputDirectory": "website/.next",
+  "installCommand": "npm install",
+  "framework": "nextjs"
+}
