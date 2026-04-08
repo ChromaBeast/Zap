@@ -3,87 +3,114 @@ import { LogoStage } from "@/components/logo-stage";
 
 const modes = [
   {
-    title: "Your devices",
+    icon: "⚡",
+    title: "Remote transfer",
     body:
-      "Move files across your own setup without pretending every transfer needs a public upload step.",
+      "Device-to-device file transfer over Firebase-signaled WebRTC. Your files travel a direct peer path — no relay, no cloud storage step.",
   },
   {
-    title: "Trusted friends",
+    icon: "👥",
+    title: "Friend-based sharing",
     body:
-      "Friend-based sessions give the demo a social layer without turning discovery into chaos.",
+      "Add friends once. Send to them directly with a request/accept flow that keeps discovery controlled and personal.",
   },
   {
-    title: "Nearby peers",
+    icon: "📡",
+    title: "Offline nearby",
     body:
-      "Same-network and hotspot scenarios stay useful even when the internet is unreliable.",
+      "Same network or personal hotspot? Zap uses local UDP discovery and an encrypted HTTP session — no internet required.",
   },
 ];
 
 const proofPoints = [
   {
-    label: "Transfer paths",
+    label: "Transfer modes",
     value: "3",
-    detail: "Remote, friend-based, and nearby modes",
+    detail: "Remote · Friends · Nearby",
+  },
+  {
+    label: "Encryption",
+    value: "AES-GCM",
+    detail: "X25519 identity keys, per-session payloads",
   },
   {
     label: "Integrity",
-    value: "Built in",
-    detail: "Checksums, duplicate handling, recovery history",
-  },
-  {
-    label: "Transport",
-    value: "Direct",
-    detail: "WebRTC plus local encrypted sessions",
+    value: "Verified",
+    detail: "Checksum on every file, every transfer",
   },
 ];
 
-const demoSteps = [
+const features = [
+  {
+    title: "Batch transfers & folder support",
+    body: "Send multiple files or entire folder trees with relative-path preservation intact.",
+  },
+  {
+    title: "Duplicate handling",
+    body: "Keep both, replace, or skip — Zap surfaces the choice and respects your decision.",
+  },
+  {
+    title: "Persistent history",
+    body: "Every transfer is logged. Open, reveal, resend, remove, or delete from one view.",
+  },
+  {
+    title: "Durable recovery",
+    body: "Interrupted transfers resume where they left off. Progress is not discarded.",
+  },
+  {
+    title: "QR pairing",
+    body: "Scan to connect. No account sharing, no link forwarding.",
+  },
+  {
+    title: "Storage preflight",
+    body: "Receiver-side space check before the transfer begins — no mid-transfer surprises.",
+  },
+];
+
+const howItWorks = [
   {
     step: "01",
-    title: "Choose the route instantly",
-    body:
-      "The homepage frames the product around the send path first, not account management or dashboard cards.",
+    title: "Pick your route",
+    body: "Choose Remote for cross-network transfers, Friends for trusted contacts, or Nearby for offline local sharing.",
   },
   {
     step: "02",
-    title: "Pair with visible trust signals",
-    body:
-      "QR, friend identity, or nearby discovery tells the audience why this transfer should be believed.",
+    title: "Pair with confidence",
+    body: "QR code, friend identity, or local discovery — each path shows you exactly who you are connecting to before a byte moves.",
   },
   {
     step: "03",
-    title: "Finish with proof",
-    body:
-      "Status, receipt-style history, and deterministic outcomes make the demo end with confidence instead of a toast.",
+    title: "Files land verified",
+    body: "Checksum validation confirms every file arrived intact. History records the session. Recovery handles anything that interrupted.",
   },
 ];
 
 export default function HomePage() {
   return (
     <main>
+      {/* Hero */}
       <section className="section section--dark hero">
         <div className="container hero__grid">
           <div className="hero__copy">
-            <p className="eyebrow">DIRECT FILE TRANSFER, PRESENTED LIKE A PRODUCT REVEAL</p>
-            <h1>Move files with speed, trust, and almost no interface noise.</h1>
+            <p className="eyebrow">ULTRA-FAST FILE SHARING</p>
+            <h1>Transfer files at lightning speed.</h1>
             <p className="hero__lede">
-              Zap is a transfer product for your own devices, trusted friends,
-              and nearby peers. The site uses Apple-style restraint, but the
-              product story stays Zap: direct handoff, visible control, and
-              proof when the session is complete.
+              Zap moves files between your devices, trusted friends, and nearby
+              peers — directly, securely, and without turning every transfer
+              into a public upload.
             </p>
             <div className="button-row">
-              <Link href="#demo" className="button button--primary">
-                Watch the demo story
+              <Link href="#modes" className="button button--primary">
+                See how it works
               </Link>
               <Link href="/privacy" className="button button--ghost button--light">
-                Read privacy policy
+                Privacy policy
               </Link>
             </div>
             <ul className="hero__signals">
               <li>No public-link theater</li>
-              <li>Built for real transfer demos</li>
-              <li>Designed around the Zap mark</li>
+              <li>End-to-end encrypted nearby mode</li>
+              <li>Works without internet</li>
             </ul>
           </div>
 
@@ -93,6 +120,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Proof points */}
       <section className="section section--light">
         <div className="container proof-grid">
           {proofPoints.map((point) => (
@@ -105,55 +133,62 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* What Zap is */}
       <section className="section section--light narrative-block">
         <div className="container narrative-block__grid">
           <div>
-            <p className="eyebrow eyebrow--dark">WHO THIS IS FOR</p>
-            <h2>Not cloud storage with better branding. A direct transfer product with clearer intent.</h2>
+            <p className="eyebrow eyebrow--dark">WHAT ZAP IS</p>
+            <h2>Direct transfer. No upload theater. Real control.</h2>
           </div>
           <div className="narrative-block__body">
             <p>
-              Apple's marketing rhythm works because every section treats the
-              product like the subject, not the interface. That is the exact
-              direction here: big statement, controlled detail, minimal chrome,
-              and one next action that feels obvious.
+              Most "file sharing" apps route your files through a generic cloud
+              bucket, hand you a link, and call it sharing. Zap doesn't.
+              Every transfer goes directly from sender to receiver — over
+              WebRTC, over a verified friend session, or over an encrypted
+              local channel.
             </p>
             <p>
-              Zap uses that presentation style for demos while keeping its own
-              identity through the cyan signal palette and bolt-driven visual
-              moments.
+              You decide the route. You see who you are connected to. Your
+              files don't sit on a server waiting to expire.
             </p>
           </div>
         </div>
       </section>
 
+      {/* Transfer modes */}
       <section className="section section--dark" id="modes">
         <div className="container">
           <div className="section-heading">
             <p className="eyebrow">TRANSFER MODES</p>
-            <h2>Three ways to tell the same core story: direct, controlled, credible.</h2>
+            <h2>Three paths. One direct handoff.</h2>
           </div>
           <div className="mode-grid">
             {modes.map((mode) => (
               <article key={mode.title} className="mode-card">
+                <span className="mode-card__icon" aria-hidden="true">{mode.icon}</span>
                 <h3>{mode.title}</h3>
                 <p>{mode.body}</p>
-                <span>Learn more</span>
               </article>
             ))}
           </div>
         </div>
       </section>
 
+      {/* App preview */}
       <section className="section section--light showcase">
         <div className="container showcase__grid">
           <div className="showcase__device">
             <div className="device-frame">
               <div className="device-frame__header" />
               <div className="device-frame__body">
-                <p className="device-frame__eyebrow">HOME / PICK A ROUTE</p>
+                <p className="device-frame__eyebrow">ZAP / SEND</p>
                 <h3>Remote, nearby, or friend transfer.</h3>
-                <div className="device-frame__hero-card" />
+                <div className="device-frame__hero-card">
+                  <div className="device-frame__hero-card-inner">
+                    <span className="device-frame__bolt" aria-hidden="true">⚡</span>
+                  </div>
+                </div>
                 <div className="device-frame__chips">
                   <span>Remote</span>
                   <span>Nearby</span>
@@ -169,31 +204,50 @@ export default function HomePage() {
             </div>
           </div>
           <div className="showcase__copy">
-            <p className="eyebrow eyebrow--dark">WEBSITE + APP THEMING</p>
-            <h2>One visual language for the website and the product itself.</h2>
+            <p className="eyebrow eyebrow--dark">THE APP</p>
+            <h2>Built for Flutter. Fast on every platform.</h2>
             <p>
-              The website is restrained and Apple-inspired. The product surfaces
-              can carry the same tone: generous spacing, low chrome, clear CTA
-              hierarchy, and a logo-centered sense of identity.
+              Zap runs on Android, iOS, and Windows. The same transfer engine
+              powers all three platforms — WebRTC for remote, local HTTP for
+              nearby, and a friend graph backed by Firebase for social sharing.
             </p>
             <p>
-              The point is not to imitate Apple blindly. The point is to borrow
-              their calm staging discipline and let Zap's own brand colors carry
-              the energy.
+              Shorebird keeps the app updatable over-the-air. GetX manages
+              routing and controller lifecycle. Drift persists your transfer
+              history reliably across restarts.
             </p>
           </div>
         </div>
       </section>
 
-      <section className="section section--dark" id="demo">
+      {/* Features grid */}
+      <section className="section section--dark" id="features">
+        <div className="container">
+          <div className="section-heading">
+            <p className="eyebrow">FEATURES</p>
+            <h2>Everything a real transfer needs.</h2>
+          </div>
+          <div className="features-grid">
+            {features.map((f) => (
+              <article key={f.title} className="feature-card">
+                <h3>{f.title}</h3>
+                <p>{f.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="section section--light" id="demo">
         <div className="container demo-grid">
           <div className="section-heading section-heading--compact">
-            <p className="eyebrow">DEMO FLOW</p>
-            <h2>Present the handoff in three clean beats.</h2>
+            <p className="eyebrow eyebrow--dark">HOW IT WORKS</p>
+            <h2>Three steps to a completed transfer.</h2>
           </div>
 
           <div className="demo-timeline">
-            {demoSteps.map((item) => (
+            {howItWorks.map((item) => (
               <article key={item.step} className="timeline-card">
                 <p className="timeline-card__step">{item.step}</p>
                 <div>
@@ -206,40 +260,42 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section section--light" id="trust">
+      {/* Trust model */}
+      <section className="section section--dark" id="trust">
         <div className="container trust-grid">
           <div>
-            <p className="eyebrow eyebrow--dark">TRUST MODEL</p>
-            <h2>Privacy language that sounds operational, not vague.</h2>
+            <p className="eyebrow">SECURITY MODEL</p>
+            <h2>Encrypted. Verified. Yours.</h2>
           </div>
           <div className="trust-grid__cards">
-            <article className="trust-card">
-              <h3>Direct transfer first</h3>
-              <p>Files move between devices. Zap does not position itself as a public upload destination.</p>
+            <article className="trust-card trust-card--dark">
+              <h3>End-to-end encrypted nearby</h3>
+              <p>X25519 device identity keys and AES-GCM encrypted payloads protect every offline nearby session from discovery to delivery.</p>
             </article>
-            <article className="trust-card">
-              <h3>Explicit control surfaces</h3>
-              <p>Discovery, acceptance, duplicate behavior, and history are visible, not hidden behind magic.</p>
+            <article className="trust-card trust-card--dark">
+              <h3>Verification code pairing</h3>
+              <p>Both devices confirm a shared code before a session opens. You see who you are connecting to — always.</p>
             </article>
-            <article className="trust-card">
-              <h3>Readable privacy story</h3>
-              <p>The marketing site stays polished, while the legal policy remains one click away and easy to scan.</p>
+            <article className="trust-card trust-card--dark">
+              <h3>No server-side file storage</h3>
+              <p>Zap does not hold your files. Firebase handles auth and signaling only. Your data moves between devices, not through ours.</p>
             </article>
           </div>
         </div>
       </section>
 
-      <section className="section section--dark cta-band">
+      {/* CTA */}
+      <section className="section section--light cta-band">
         <div className="container cta-band__inner">
           <div>
-            <p className="eyebrow">READY FOR DEMOS</p>
-            <h2>A launch site for Vercel, and a visual direction the app can keep growing into.</h2>
+            <p className="eyebrow eyebrow--dark">GET ZAP</p>
+            <h2>Fast, direct, and honest file transfer.</h2>
           </div>
           <div className="button-row">
-            <Link href="mailto:hello@sheershjaiswal.in?subject=Zap%20Launch" className="button button--primary">
-              Contact Zap
+            <Link href="mailto:hello@sheershjaiswal.in?subject=Zap%20App" className="button button--primary">
+              Contact us
             </Link>
-            <Link href="/privacy" className="button button--ghost button--light">
+            <Link href="/privacy" className="button button--ghost button--dark">
               Privacy policy
             </Link>
           </div>
