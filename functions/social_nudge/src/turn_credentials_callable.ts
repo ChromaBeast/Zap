@@ -13,7 +13,7 @@ interface TurnCredentialsResponse {
   expiresAt: number;
 }
 
-const TURN_SHARED_SECRET = defineSecret("UNISHARE_TURN_SHARED_SECRET");
+const TURN_SHARED_SECRET = defineSecret("Zap_Turn_secret");
 const DEFAULT_TTL_SECONDS = 60 * 60;
 const MIN_TTL_SECONDS = 60;
 const MAX_TTL_SECONDS = 6 * 60 * 60;

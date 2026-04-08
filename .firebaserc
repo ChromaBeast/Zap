@@ -1,5 +1,7 @@
 {
-  "projects": {},
+  "projects": {
+    "default": "zap-by-sheersh"
+  },
   "targets": {
     "unishare-sheersh": {
       "hosting": {
