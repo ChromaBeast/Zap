@@ -8,26 +8,26 @@ enum AppColor {
 
 extension AppColorX on AppColor {
   String get label => switch (this) {
-        AppColor.blue => 'Blue',
-        AppColor.indigo => 'Indigo',
-        AppColor.violet => 'Violet',
+        AppColor.blue => 'Voltage',
+        AppColor.indigo => 'Circuit',
+        AppColor.violet => 'Afterburn',
       };
 
   String get description => switch (this) {
-        AppColor.blue => 'Keeps the existing Zap blue.',
-        AppColor.indigo => 'A deeper indigo for a sharper brand.',
-        AppColor.violet => 'A richer violet with a premium feel.',
+        AppColor.blue => 'Neon cyan with electric blue depth. This is the core Zap brand.',
+        AppColor.indigo => 'A cooler orbital mix for darker, more technical demos.',
+        AppColor.violet => 'A warmer bolt-forward palette for action-heavy moments.',
       };
 
   Color get primaryColor => switch (this) {
-        AppColor.blue => const Color(0xFF135BEC),
-        AppColor.indigo => const Color(0xFF4F46E5),
-        AppColor.violet => const Color(0xFF7C3AED),
+        AppColor.blue => const Color(0xFF1FE4FF),
+        AppColor.indigo => const Color(0xFF2D7BFF),
+        AppColor.violet => const Color(0xFFFF9F1C),
       };
 
   Color get secondaryColor => switch (this) {
-        AppColor.blue => const Color(0xFF5C87F2),
-        AppColor.indigo => const Color(0xFF818CF8),
-        AppColor.violet => const Color(0xFFA855F7),
+        AppColor.blue => const Color(0xFF2B7FFF),
+        AppColor.indigo => const Color(0xFF6D63FF),
+        AppColor.violet => const Color(0xFFFF6D2D),
       };
 }

@@ -9,6 +9,16 @@
           "unishare-privacy-policy"
         ]
       }
+    },
+    "zap-by-sheersh": {
+      "hosting": {
+        "privacy": [
+          "zap-privacy"
+        ],
+        "app": [
+          "zap-by-sheersh"
+        ]
+      }
     }
   },
   "etags": {}

@@ -11,9 +11,9 @@ class AppTheme {
 
   static Color get primaryColor => _activeAppColor.primaryColor;
   static Color get secondaryColor => _activeAppColor.secondaryColor;
-  static const Color accentTeal = Color(0xFF00B8A9);
-  static const Color warningColor = Color(0xFFF59E0B);
-  static const Color errorColor = Color(0xFFE53935);
+  static const Color accentTeal = Color(0xFFFFA528);
+  static const Color warningColor = Color(0xFFFFB84D);
+  static const Color errorColor = Color(0xFFFF4D67);
 
   static ThemeData get lightTheme => lightThemeFor(_activeAppColor);
   static ThemeData get darkTheme => darkThemeFor(_activeAppColor);
@@ -87,8 +87,10 @@ class AppTheme {
       scaffoldBackgroundColor: bg,
       cardColor: card,
       dividerColor: divider,
+      canvasColor: bg,
+      shadowColor: Colors.black.withValues(alpha: isDark ? 0.28 : 0.08),
       splashFactory: InkSparkle.splashFactory,
-      textTheme: GoogleFonts.manropeTextTheme(
+      textTheme: GoogleFonts.spaceGroteskTextTheme(
         isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme,
       ).apply(bodyColor: body, displayColor: body),
       appBarTheme: AppBarTheme(
@@ -97,10 +99,11 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         foregroundColor: body,
-        titleTextStyle: GoogleFonts.manrope(
+        titleTextStyle: GoogleFonts.sora(
           color: body,
           fontSize: 20,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.3,
         ),
       ),
       elevatedButtonTheme: _buildElevatedButtonTheme(primaryColor),
@@ -111,19 +114,20 @@ class AppTheme {
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: divider.withValues(alpha: isDark ? 0.44 : 0.78)),
         ),
         color: card,
         margin: EdgeInsets.zero,
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: elevatedSurface,
-        indicatorColor: primaryColor.withValues(alpha: isDark ? 0.22 : 0.14),
+        indicatorColor: primaryColor.withValues(alpha: isDark ? 0.24 : 0.16),
         elevation: 0,
         height: 74,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStatePropertyAll(
-          GoogleFonts.manrope(
+          GoogleFonts.sora(
             fontSize: 12,
             fontWeight: FontWeight.w700,
           ),

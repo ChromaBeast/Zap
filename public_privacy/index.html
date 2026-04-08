@@ -1,76 +1,283 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Privacy Policy - Zap</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 2rem;
-            background-color: #f8f9fa;
-        }
-        .container {
-            background-color: #fff;
-            padding: 2rem 3rem;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-        h1, h2 {
-            color: #2c3e50;
-        }
-        h1 {
-            border-bottom: 2px solid #eee;
-            padding-bottom: 0.5rem;
-        }
-        .last-updated {
-            color: #666;
-            font-style: italic;
-            margin-bottom: 2rem;
-        }
-        ul {
-            padding-left: 1.5rem;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>Privacy Policy</h1>
-        <p class="last-updated">Last Updated: March 2026</p>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Zap is a direct file transfer app for your devices, trusted friends, and nearby peers. This site doubles as the public brand launch page and privacy policy."
+    />
+    <title>Zap | Direct, Private File Transfer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="Zap home">
+          <span class="brand-dot"></span>
+          <span class="brand-copy">
+            <strong>Zap</strong>
+            <span>Private transfer, electric pace.</span>
+          </span>
+        </a>
+        <nav class="nav">
+          <a href="#features">Features</a>
+          <a href="#demo">Demo Flow</a>
+          <a href="#wireframes">Wireframes</a>
+          <a href="#privacy">Privacy</a>
+        </nav>
+        <a class="button button-ghost" href="mailto:hello@sheershjaiswal.in?subject=Zap%20Demo">
+          Request Demo
+        </a>
+      </header>
 
-        <p>This Privacy Policy describes how <strong>Zap</strong> ("we", "our", or "us") collects, uses, and shares your information when you use our mobile application (the "App").</p>
+      <main id="top">
+        <section class="hero section">
+          <div class="hero-copy">
+            <p class="eyebrow">DIRECT FILE TRANSFER FOR MODERN DEVICES</p>
+            <h1>Move files with the speed of a lightning strike, not a public link.</h1>
+            <p class="lede">
+              Zap is a Flutter app built for your own devices, trusted friends,
+              and nearby peers on the same network. It keeps the handoff direct,
+              preserves folder structure, and makes recovery explicit when the
+              connection gets messy.
+            </p>
+            <div class="cta-row">
+              <a class="button button-primary" href="#wireframes">See Demo Wireframes</a>
+              <a class="button button-ghost" href="#privacy">Read Privacy Policy</a>
+            </div>
+            <ul class="signal-pills" aria-label="Zap product highlights">
+              <li>3 transfer paths</li>
+              <li>WebRTC + nearby encrypted sessions</li>
+              <li>Restart-safe history</li>
+            </ul>
+          </div>
 
-        <h2>1. Information We Collect</h2>
-        
-        <h3>Camera Permissions</h3>
-        <p>Our App requests access to your device's camera. This permission is <strong>strictly required</strong> for the following core functionality:</p>
-        <ul>
-            <li>Scanning QR codes to quickly pair devices for peer-to-peer (P2P) file sharing.</li>
-        </ul>
-        <p><strong>We do not:</strong></p>
-        <ul>
-            <li>Record videos or take photographs for any purpose other than QR code scanning.</li>
-            <li>Store, transmit, or share any image data captured by the camera. The QR code processing happens entirely locally on your device.</li>
-        </ul>
+          <div class="hero-visual">
+            <article class="orbital-card">
+              <div class="orbital-ring"></div>
+              <img
+                src="assets/zap-neon-logo.png"
+                alt="Zap neon lightning logo"
+                class="hero-logo"
+              />
+            </article>
+            <article class="hero-panel">
+              <p class="panel-label">Brand Theme</p>
+              <h2>Midnight trust. Cyan signal. Amber action.</h2>
+              <p>
+                The visual system turns the logo into a product language:
+                dark atmospheric surfaces, sharp electric edges, and a warm
+                action accent that makes the next step obvious in demos.
+              </p>
+            </article>
+          </div>
+        </section>
 
-        <h3>Local Network & Storage</h3>
-        <p>To facilitate P2P file transfers, the App requires access to your local network and file storage. Files are transferred directly between peers and are never temporarily or permanently stored on our servers.</p>
+        <section class="proof-strip section">
+          <article>
+            <strong>Remote</strong>
+            <span>Firebase-signaled WebRTC for direct device-to-device sends.</span>
+          </article>
+          <article>
+            <strong>Nearby</strong>
+            <span>Offline-friendly local discovery with app-layer encryption.</span>
+          </article>
+          <article>
+            <strong>Recovery</strong>
+            <span>Checksums, duplicate handling, transfer history, and retry clarity.</span>
+          </article>
+        </section>
 
-        <h2>2. Data Security</h2>
-        <p>We are committed to protecting your personal information. As a true P2P application, the files you share are encrypted in transit over WebRTC channels. We do not have access to the contents of the files you transfer.</p>
+        <section class="section" id="features">
+          <div class="section-heading">
+            <p class="eyebrow">PRODUCT PILLARS</p>
+            <h2>Built to demo trust, speed, and control in the same story.</h2>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <span class="feature-index">01</span>
+              <h3>Direct by default</h3>
+              <p>
+                Zap avoids the generic upload-share-download loop. It is built
+                for peer sessions between your own devices, your accepted friends,
+                or people standing nearby.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-index">02</span>
+              <h3>Private with visible boundaries</h3>
+              <p>
+                Exact-email discovery, blocking controls, QR pairing, and
+                explicit session steps keep discovery and acceptance readable
+                for both users and demo audiences.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-index">03</span>
+              <h3>Confident under interruptions</h3>
+              <p>
+                Folder preservation, duplicate policies, integrity checks, and
+                persistent history make the product look deliberate when the
+                network or user attention breaks mid-transfer.
+              </p>
+            </article>
+          </div>
+        </section>
 
-        <h2>3. Third-Party Services</h2>
-        <p>The App uses Firebase (by Google) for authentication, crash reporting, and signaling (to establish the initial P2P connection). Firebase may collect basic usage data and crash reports to help us improve the App. Please refer to the <a href="https://policies.google.com/privacy" target="_blank">Google Privacy Policy</a> for more details.</p>
+        <section class="section" id="demo">
+          <div class="section-heading">
+            <p class="eyebrow">DEMO TALK TRACK</p>
+            <h2>A launch story that moves from discovery to proof.</h2>
+          </div>
+          <div class="timeline">
+            <article class="timeline-step">
+              <span>1</span>
+              <div>
+                <h3>Choose the route</h3>
+                <p>Start with remote, friend, or nearby mode so the audience immediately understands the product model.</p>
+              </div>
+            </article>
+            <article class="timeline-step">
+              <span>2</span>
+              <div>
+                <h3>Confirm intent clearly</h3>
+                <p>Use QR, trusted friends, or local discovery to prove the handoff is controlled instead of accidental.</p>
+              </div>
+            </article>
+            <article class="timeline-step">
+              <span>3</span>
+              <div>
+                <h3>Finish with evidence</h3>
+                <p>Show progress, completion, and history so the demo ends with traceable proof instead of a disappearing toast.</p>
+              </div>
+            </article>
+          </div>
+        </section>
 
-        <h2>4. Changes to This Policy</h2>
-        <p>We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page.</p>
+        <section class="section" id="wireframes">
+          <div class="section-heading">
+            <p class="eyebrow">WEBSITE + APP WIREFRAMES</p>
+            <h2>Phone-first frames designed for one-hand demo clarity.</h2>
+          </div>
+          <div class="wireframe-grid">
+            <article class="phone-card">
+              <header><span></span><span></span><span></span></header>
+              <div class="phone-screen">
+                <p class="wireframe-tag">HOME / DISCOVER</p>
+                <h3>Pick the route fast</h3>
+                <div class="wire-block wire-block-wide"></div>
+                <div class="chip-row"><span>Remote</span><span>Nearby</span><span>Friends</span></div>
+                <div class="wire-list">
+                  <div></div>
+                  <div></div>
+                  <div></div>
+                </div>
+                <button>Start Transfer</button>
+              </div>
+            </article>
+            <article class="phone-card">
+              <header><span></span><span></span><span></span></header>
+              <div class="phone-screen">
+                <p class="wireframe-tag">SEND FLOW</p>
+                <h3>Review files and target</h3>
+                <div class="wire-metric"></div>
+                <div class="wire-panel"></div>
+                <div class="wire-panel short"></div>
+                <button>Send Securely</button>
+              </div>
+            </article>
+            <article class="phone-card">
+              <header><span></span><span></span><span></span></header>
+              <div class="phone-screen">
+                <p class="wireframe-tag">HISTORY / PROOF</p>
+                <h3>End with visible confidence</h3>
+                <div class="wire-progress"></div>
+                <div class="wire-list history">
+                  <div></div>
+                  <div></div>
+                  <div></div>
+                </div>
+                <button>Open Receipt</button>
+              </div>
+            </article>
+          </div>
+        </section>
 
-        <h2>5. Contact Us</h2>
-        <p>If you have any questions about this Privacy Policy, please contact us at hello@sheershjaiswal.in .</p>
+        <section class="section">
+          <div class="section-heading">
+            <p class="eyebrow">THEME SYSTEM</p>
+            <h2>The shared visual language for the website and the app.</h2>
+          </div>
+          <div class="theme-grid">
+            <article class="theme-card">
+              <h3>Palette</h3>
+              <div class="swatch-row">
+                <span style="--swatch:#070b16">Midnight</span>
+                <span style="--swatch:#1fe4ff">Signal Cyan</span>
+                <span style="--swatch:#2b7fff">Orbit Blue</span>
+                <span style="--swatch:#ffa528">Bolt Amber</span>
+              </div>
+            </article>
+            <article class="theme-card">
+              <h3>Typography</h3>
+              <p><strong>Oxanium</strong> for high-voltage headlines. <strong>Space Grotesk</strong> for product copy, labels, and app UI.</p>
+            </article>
+            <article class="theme-card">
+              <h3>Motion and surfaces</h3>
+              <p>Glowing rings, diagonal energy beams, and low chrome keep the experience sharp without hiding primary actions.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section privacy-section" id="privacy">
+          <div class="section-heading">
+            <p class="eyebrow">PRIVACY POLICY</p>
+            <h2>Public launch page up top, policy detail down here.</h2>
+          </div>
+          <article class="privacy-card">
+            <p class="privacy-updated">Last updated: March 2026</p>
+            <p>
+              Zap uses device permissions only for transfer-related features.
+              Shared files move directly between devices and are not stored on
+              our servers.
+            </p>
+            <div class="privacy-grid">
+              <section>
+                <h3>1. Information we collect</h3>
+                <p>Camera access is used only for QR scanning. Local network and storage access are used only to discover devices and transfer files you choose to send or receive.</p>
+              </section>
+              <section>
+                <h3>2. Data security</h3>
+                <p>Files are transferred directly between peers and encrypted in transit. Zap does not inspect or retain the contents of the files you transfer.</p>
+              </section>
+              <section>
+                <h3>3. Third-party services</h3>
+                <p>Firebase is used for authentication, signaling, notifications, and related app services. Those services may process operational data needed to run the app.</p>
+              </section>
+              <section>
+                <h3>4. Policy updates</h3>
+                <p>If this policy changes, the updated version will be published here with a new date so you can review it before continuing to use Zap.</p>
+              </section>
+              <section>
+                <h3>5. Contact</h3>
+                <p>Email <a href="mailto:hello@sheershjaiswal.in">hello@sheershjaiswal.in</a> with privacy questions, product demo requests, or launch inquiries.</p>
+              </section>
+            </div>
+          </article>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Zap is a direct transfer product for remote, friend-based, and nearby sharing.</p>
+        <a href="mailto:hello@sheershjaiswal.in">hello@sheershjaiswal.in</a>
+      </footer>
     </div>
-</body>
+  </body>
 </html>

@@ -1,0 +1,12 @@
+{
+  "name": "zap-monorepo",
+  "private": true,
+  "workspaces": [
+    "website"
+  ],
+  "scripts": {
+    "dev:website": "npm --workspace website run dev",
+    "build:website": "npm --workspace website run build",
+    "start:website": "npm --workspace website run start"
+  }
+}

@@ -12,11 +12,11 @@ ChipThemeData _buildChipTheme({
     disabledColor: divider,
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
     side: BorderSide(color: divider.withValues(alpha: 0.9)),
-    labelStyle: GoogleFonts.manrope(
+    labelStyle: GoogleFonts.sora(
       color: body,
       fontWeight: FontWeight.w700,
     ),
-    secondaryLabelStyle: GoogleFonts.manrope(
+    secondaryLabelStyle: GoogleFonts.sora(
       color: primary,
       fontWeight: FontWeight.w700,
     ),
@@ -52,7 +52,7 @@ InputDecorationTheme _buildInputDecorationTheme({
       borderRadius: BorderRadius.circular(18),
       borderSide: const BorderSide(color: AppTheme.errorColor, width: 1.5),
     ),
-    hintStyle: GoogleFonts.manrope(
+    hintStyle: GoogleFonts.spaceGrotesk(
       color: hint.withValues(alpha: 0.7),
     ),
   );
