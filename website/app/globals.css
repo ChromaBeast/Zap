@@ -1,19 +1,23 @@
 :root {
-  --night: #000000;
-  --ink: #1d1d1f;
-  --frost: #f5f5f7;
+  --night: #050507;
+  --night-surface: #0d0d10;
+  --night-card: #14141a;
+  --ink: #09090b;
+  --frost: #f4f4f6;
+  --frost-card: #ffffff;
   --white: #ffffff;
-  --soft-ink: rgba(29, 29, 31, 0.56);
-  --soft-white: rgba(255, 255, 255, 0.7);
-  --line-dark: rgba(255, 255, 255, 0.14);
-  --line-light: rgba(29, 29, 31, 0.1);
-  --zap-cyan: #18c8ff;
-  --zap-blue: #2684ff;
-  --zap-amber: #ff9f0a;
-  --shadow-light: 0 24px 48px rgba(0, 0, 0, 0.12);
-  --shadow-dark: 0 28px 56px rgba(0, 0, 0, 0.34);
+  --soft-ink: rgba(9, 9, 11, 0.52);
+  --soft-white: rgba(255, 255, 255, 0.62);
+  --line-dark: rgba(255, 255, 255, 0.10);
+  --line-light: rgba(9, 9, 11, 0.08);
+  --zap-cyan: #00d4ff;
+  --zap-amber: #f59e0b;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.10), 0 8px 24px rgba(0, 0, 0, 0.07);
+  --shadow-dark: 0 2px 8px rgba(0, 0, 0, 0.40), 0 12px 32px rgba(0, 0, 0, 0.28);
   --container: 1120px;
   --nav-height: 64px;
+  --radius-card: 20px;
+  --radius-pill: 999px;
   --font-sans:
     "SF Pro Display",
     "SF Pro Text",
@@ -58,9 +62,9 @@ img {
   position: sticky;
   top: 0;
   z-index: 50;
-  backdrop-filter: saturate(180%) blur(20px);
-  background: rgba(0, 0, 0, 0.72);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: saturate(160%) blur(18px);
+  background: rgba(5, 5, 7, 0.88);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .site-header__inner {
@@ -82,9 +86,8 @@ img {
 .brand-lockup__mark {
   width: 14px;
   height: 14px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, var(--zap-cyan), var(--zap-amber));
-  box-shadow: 0 0 18px rgba(24, 200, 255, 0.55);
+  border-radius: 4px;
+  background: var(--zap-cyan);
 }
 
 .brand-lockup__text {
@@ -168,9 +171,8 @@ img {
 }
 
 .button--primary {
-  background: linear-gradient(135deg, var(--zap-cyan), var(--zap-blue));
-  color: #041016;
-  box-shadow: 0 16px 28px rgba(24, 200, 255, 0.22);
+  background: var(--zap-cyan);
+  color: #020e12;
 }
 
 .button--ghost {
@@ -298,30 +300,13 @@ img {
   padding: 40px 32px 0;
 }
 
-.logo-stage__halo {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 50% 42%, rgba(24, 200, 255, 0.18), transparent 42%),
-    radial-gradient(circle at 52% 55%, rgba(255, 159, 10, 0.12), transparent 30%);
-  filter: blur(8px);
-}
-
 .logo-stage__frame {
   position: relative;
   overflow: hidden;
   border-radius: 36px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: var(--shadow-dark);
-  background: linear-gradient(180deg, rgba(16, 16, 18, 0.95), rgba(5, 5, 7, 0.98));
-}
-
-.logo-stage__frame::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 24%);
-  pointer-events: none;
+  background: var(--night-surface);
 }
 
 .logo-stage__image {
@@ -367,8 +352,9 @@ img {
 
 .proof-card {
   padding: 28px;
-  background: var(--white);
-  box-shadow: var(--shadow-light);
+  background: var(--frost-card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--line-light);
 }
 
 .proof-card__label,
@@ -414,7 +400,7 @@ img {
 .mode-card {
   padding: 30px;
   border: 1px solid var(--line-dark);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  background: var(--night-card);
 }
 
 .mode-card h3,
@@ -427,6 +413,12 @@ img {
   line-height: 1.12;
   font-weight: 600;
   letter-spacing: -0.03em;
+}
+
+.mode-card__icon {
+  display: block;
+  font-size: 1.6rem;
+  margin-bottom: 14px;
 }
 
 .mode-card span {
@@ -445,8 +437,8 @@ img {
   width: min(100%, 410px);
   padding: 14px;
   border-radius: 40px;
-  background: #111214;
-  box-shadow: var(--shadow-light);
+  background: #0d0d10;
+  box-shadow: var(--shadow-dark);
 }
 
 .device-frame__header {
@@ -454,7 +446,7 @@ img {
   height: 24px;
   margin: 6px auto 14px;
   border-radius: 999px;
-  background: #1f2024;
+  background: #1c1c22;
 }
 
 .device-frame__body {
@@ -463,9 +455,7 @@ img {
   min-height: 640px;
   padding: 22px;
   border-radius: 30px;
-  background:
-    radial-gradient(circle at top right, rgba(24, 200, 255, 0.12), transparent 28%),
-    linear-gradient(180deg, #060708, #101117);
+  background: #0a0a0e;
   color: var(--white);
 }
 
@@ -488,9 +478,7 @@ img {
 .device-frame__hero-card {
   height: 180px;
   border-radius: 26px;
-  background:
-    radial-gradient(circle at 28% 32%, rgba(24, 200, 255, 0.22), transparent 26%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  background: #161620;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -526,8 +514,8 @@ img {
   min-height: 52px;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--zap-cyan), var(--zap-blue));
-  color: #041016;
+  background: var(--zap-cyan);
+  color: #020e12;
   font-family: var(--font-sans);
   font-size: 1rem;
   font-weight: 600;
@@ -565,7 +553,69 @@ img {
 .privacy-section-card {
   padding: 24px;
   border: 1px solid var(--line-light);
-  box-shadow: var(--shadow-light);
+  box-shadow: var(--shadow-card);
+}
+
+.trust-card--dark {
+  background: var(--night-card);
+  border-color: var(--line-dark);
+  box-shadow: none;
+}
+
+.trust-card--dark h3 {
+  color: var(--white);
+}
+
+.trust-card--dark p {
+  color: var(--soft-white);
+}
+
+/* Features grid */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.feature-card {
+  padding: 28px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--line-dark);
+  background: var(--night-card);
+}
+
+.feature-card h3 {
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--white);
+}
+
+.feature-card p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--soft-white);
+}
+
+/* Dark button variant */
+.button--dark {
+  color: var(--ink);
+  border-color: rgba(9, 9, 11, 0.22);
+}
+
+/* Device frame card inner */
+.device-frame__hero-card-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.device-frame__bolt {
+  font-size: 3rem;
+  opacity: 0.7;
 }
 
 .privacy-hero__inner {
@@ -578,8 +628,9 @@ img {
 
 .privacy-summary {
   padding: 30px;
-  background: var(--white);
-  box-shadow: var(--shadow-light);
+  background: var(--frost-card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--line-light);
 }
 
 .privacy-summary h2 {
@@ -649,7 +700,8 @@ img {
   .trust-grid,
   .privacy-layout,
   .proof-grid,
-  .mode-grid {
+  .mode-grid,
+  .features-grid {
     grid-template-columns: 1fr;
   }
 
