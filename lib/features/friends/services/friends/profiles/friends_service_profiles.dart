@@ -45,9 +45,7 @@ extension FriendsServiceProfiles on FriendsService {
             friendEmail: nextEmail,
           );
           _friends[idx] = updated;
-          await _localDb
-              .into(_localDb.friendsTable)
-              .insertOnConflictUpdate(updated.toDriftCompanion());
+          await _upsertLocalFriend(updated);
           unawaited(_syncFriendDirectoryEntry(updated));
         });
       });

@@ -86,7 +86,9 @@ extension WebRTCTransferReceiver on WebRTCManager {
           });
     }
     Get.log(
-        'Incoming file: ${session.incomingFileName} (compressed: ${session.isCompressed})');
+      'Incoming file metadata received '
+      '(compressed: ${session.isCompressed})',
+    );
     if (session.isInitiator || _autoAcceptRemaining > 0) {
       if (_autoAcceptRemaining > 0) _autoAcceptRemaining -= 1;
       Get.log('Auto-accepting requested file (pre-authorized)');

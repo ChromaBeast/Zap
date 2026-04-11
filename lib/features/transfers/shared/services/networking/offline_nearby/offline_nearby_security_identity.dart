@@ -3,8 +3,9 @@ part of 'offline_nearby_service.dart';
 extension OfflineNearbySecurityIdentity on OfflineNearbyService {
   Future<void> _ensureSecurityIdentity() async {
     if (_identityKeyPair != null && _identityPublicKey != null) return;
-    final storedPrivate =
-        _storage.read<String>(OfflineNearbyService._identityPrivateKeyKey);
+    final storedPrivate = await _secureStorage.read(
+      OfflineNearbyService._identityPrivateKeyKey,
+    );
     final storedPublic =
         _storage.read<String>(OfflineNearbyService._identityPublicKeyKey);
     if (storedPrivate != null &&
@@ -41,6 +42,10 @@ extension OfflineNearbySecurityIdentity on OfflineNearbyService {
     _storage.write(
       OfflineNearbyService._identityPublicKeyKey,
       base64UrlEncode(publicKey.bytes),
+    );
+    await _secureStorage.write(
+      OfflineNearbyService._identityPrivateKeyKey,
+      base64UrlEncode(privateBytes),
     );
   }
 

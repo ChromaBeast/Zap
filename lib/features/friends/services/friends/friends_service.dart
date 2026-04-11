@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'package:drift/drift.dart' as d;
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart' hide Value;
 import 'package:zap/shared/database/database.dart';
+import 'package:zap/shared/services/system/storage/sensitive_data_cipher_service.dart';
 import 'package:zap/shared/models/realtime_presence_models.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/shared/models/device_model.dart';
@@ -20,6 +22,7 @@ part 'presence/friends_service_rtdb_sync.dart';
 part 'profiles/friends_service_profiles.dart';
 part 'discovery/friends_service_discovery.dart';
 part 'safety/friends_service_safety.dart';
+part 'storage/friends_service_storage.dart';
 
 /// Manages friends and friend requests using a subcollection layout.
 class FriendsService extends GetxService {
@@ -28,6 +31,7 @@ class FriendsService extends GetxService {
   final FirebaseAuth _auth;
   final AppDatabase _localDb;
   final FirebaseFunctions _functions;
+  final SensitiveDataCipherService _cipher;
 
   FriendsService({
     FirebaseFirestore? firestore,
@@ -35,10 +39,15 @@ class FriendsService extends GetxService {
     FirebaseAuth? auth,
     AppDatabase? localDb,
     FirebaseFunctions? functions,
+    SensitiveDataCipherService? cipher,
   })  : _firestore = firestore ?? FirebaseFirestore.instance,
         _rtdb = rtdb ?? FirebaseDatabase.instance,
         _auth = auth ?? FirebaseAuth.instance,
         _functions = functions ?? FirebaseFunctions.instance,
+        _cipher = cipher ??
+            (Get.isRegistered<SensitiveDataCipherService>()
+                ? Get.find<SensitiveDataCipherService>()
+                : SensitiveDataCipherService()),
         _localDb = localDb ??
             (Get.isRegistered<AppDatabase>()
                 ? Get.find<AppDatabase>()
@@ -62,6 +71,7 @@ class FriendsService extends GetxService {
   final Map<String, StreamSubscription> _profileSubs = {};
   static const int _stalePresenceMs = DeviceModel.staleTTLSeconds * 1000;
   String? _currentUserId;
+  String? _protectedCacheUserId;
 
   CollectionReference<Map<String, dynamic>> _incomingCol(String uid) =>
       _firestore.collection('users').doc(uid).collection('incomingRequests');
@@ -155,9 +165,7 @@ class FriendsService extends GetxService {
       _updatePresenceListeners(newFriends);
 
       for (final f in _friends) {
-        await _localDb.into(_localDb.friendsTable).insertOnConflictUpdate(
-              f.toDriftCompanion(),
-            );
+        await _upsertLocalFriend(f);
       }
     });
   }

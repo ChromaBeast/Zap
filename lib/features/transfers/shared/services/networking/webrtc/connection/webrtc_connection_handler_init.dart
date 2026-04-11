@@ -23,7 +23,10 @@ extension WebRTCConnectionHandlerInit on WebRTCManager {
     };
 
     if (_signaling != null) await _signaling!.listen(myDeviceId);
-    Get.log('WebRTC: Listening for signals on device $myDeviceId');
+    Get.log(
+      'WebRTC: Listening for signals on device '
+      '${TransferDiagnosticsPolicy.publicId(myDeviceId)}',
+    );
     _logTransferState('signaling_listening', data: {
       'listenDeviceId': myDeviceId,
     });

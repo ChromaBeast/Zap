@@ -26,14 +26,14 @@ extension OfflineNearbyMatching on LocalNearbyService {
     required String deviceId,
     Duration timeout = const Duration(milliseconds: 1500),
   }) async {
-    final deadline = DateTime.now().add(timeout);
-    while (DateTime.now().isBefore(deadline)) {
-      final peer = findPeerForDevice(uid: uid, deviceId: deviceId);
-      if (peer != null) {
-        return peer;
-      }
-      await Future.delayed(const Duration(milliseconds: 100));
-    }
+    final existing = findPeerForDevice(uid: uid, deviceId: deviceId);
+    if (existing != null) return existing;
+    try {
+      await nearbyPeers.stream
+          .firstWhere((peers) =>
+              peers.any((peer) => peer.uid == uid && peer.deviceId == deviceId))
+          .timeout(timeout);
+    } catch (_) {}
     return findPeerForDevice(uid: uid, deviceId: deviceId);
   }
 
@@ -41,14 +41,14 @@ extension OfflineNearbyMatching on LocalNearbyService {
     String uid, {
     Duration timeout = const Duration(milliseconds: 1500),
   }) async {
-    final deadline = DateTime.now().add(timeout);
-    while (DateTime.now().isBefore(deadline)) {
-      final peer = findPeerForUser(uid);
-      if (peer != null) {
-        return peer;
-      }
-      await Future.delayed(const Duration(milliseconds: 100));
-    }
+    final existing = findPeerForUser(uid);
+    if (existing != null) return existing;
+    try {
+      await nearbyPeers.stream
+          .firstWhere(
+              (peers) => peers.where((peer) => peer.uid == uid).length == 1)
+          .timeout(timeout);
+    } catch (_) {}
     return findPeerForUser(uid);
   }
 }

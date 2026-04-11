@@ -1,19 +1,27 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart';
+import 'package:zap/shared/services/system/storage/encrypted_local_storage_service.dart';
 
 class TransferRecoveryService extends GetxService {
-  TransferRecoveryService({GetStorage? storage})
-      : _storage = storage ?? GetStorage();
+  TransferRecoveryService({
+    GetStorage? storage,
+    EncryptedLocalStorageService? encryptedStorage,
+  })  : _storage = storage ?? GetStorage(),
+        _encryptedStorage =
+            encryptedStorage ?? Get.find<EncryptedLocalStorageService>();
 
   static const _storageKey = 'transfer.recovery.jobs';
   final GetStorage _storage;
+  final EncryptedLocalStorageService _encryptedStorage;
   final jobs = <TransferRecoveryJob>[].obs;
 
   @override
   void onInit() {
     super.onInit();
-    jobs.assignAll(_readJobs());
+    _hydrateJobs();
   }
 
   List<TransferRecoveryJob> jobsForKind(TransferRecoveryKind kind) {
@@ -79,6 +87,10 @@ class TransferRecoveryService extends GetxService {
   List<TransferRecoveryJob> _readJobs() {
     final raw = _storage.read(_storageKey);
     if (raw is! List) return const <TransferRecoveryJob>[];
+    return _jobsFromRaw(raw);
+  }
+
+  List<TransferRecoveryJob> _jobsFromRaw(List raw) {
     return raw
         .whereType<Map>()
         .map(TransferRecoveryJob.fromJson)
@@ -87,9 +99,33 @@ class TransferRecoveryService extends GetxService {
   }
 
   void _writeJobs() {
-    _storage.write(
-      _storageKey,
-      jobs.map((job) => job.toJson()).toList(growable: false),
-    );
+    final payload = jobs.map((job) => job.toJson()).toList(growable: false);
+    unawaited(_encryptedStorage.writeJson(_storageKey, payload));
+  }
+
+  Future<void> _hydrateJobs() async {
+    try {
+      final encrypted = await _encryptedStorage.readJson(_storageKey);
+      if (encrypted is List) {
+        jobs.assignAll(_jobsFromRaw(encrypted));
+        if (_storage.hasData(_storageKey)) {
+          await _storage.remove(_storageKey);
+        }
+        return;
+      }
+
+      final legacy = _readJobs();
+      jobs.assignAll(legacy);
+      if (legacy.isNotEmpty) {
+        await _encryptedStorage.writeJson(
+          _storageKey,
+          legacy.map((job) => job.toJson()).toList(growable: false),
+        );
+        await _storage.remove(_storageKey);
+      }
+    } catch (error) {
+      Get.log('TransferRecoveryService: secure hydration failed: $error');
+      jobs.assignAll(_readJobs());
+    }
   }
 }

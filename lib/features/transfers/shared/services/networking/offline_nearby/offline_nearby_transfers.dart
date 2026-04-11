@@ -192,7 +192,10 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
       }));
       await request.close();
     } catch (e) {
-      Get.log('OfflineNearby: cancel request failed for $transferId: $e');
+      Get.log(
+        'OfflineNearby: cancel request failed for '
+        '${TransferDiagnosticsPolicy.publicId(transferId)}: $e',
+      );
     } finally {
       client.close(force: true);
     }

@@ -43,6 +43,10 @@ class WebRTCTransferSession {
   String? outgoingRelativePath;
   String? outgoingSourcePath;
   String? outgoingSha256;
+  DateTime? outgoingStartedAt;
+  DateTime? outgoingFirstByteAt;
+  DateTime? incomingFirstByteAt;
+  DateTime? incomingFinalizeStartedAt;
   bool cancelRequested = false;
   String? cancelActor;
   String? cancelReason;

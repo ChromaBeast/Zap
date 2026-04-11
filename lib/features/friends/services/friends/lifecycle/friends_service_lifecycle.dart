@@ -20,6 +20,7 @@ extension FriendsServiceLifecycle on FriendsService {
       _friends.clear();
       _incomingRequests.clear();
       _outgoingRequests.clear();
+      _protectedCacheUserId = null;
     }
 
     if (_friendsSub == null) {
@@ -30,17 +31,20 @@ extension FriendsServiceLifecycle on FriendsService {
     }
 
     _currentUserId = userId;
+    unawaited(_ensureLocalCacheProtected(userId));
   }
 
   Future<void> loadCachedFriends() async {
     final userId = _auth.currentUser?.uid;
     if (userId == null) return;
+    await _ensureLocalCacheProtected(userId);
 
     final rows = await (_localDb.select(_localDb.friendsTable)
           ..where((tbl) => tbl.userId.equals(userId)))
         .get();
 
-    final newFriends = rows.map((row) {
+    final decryptedRows = await Future.wait(rows.map(_decryptCachedFriendRow));
+    final newFriends = decryptedRows.map((row) {
       final existing =
           _friends.firstWhereOrNull((f) => f.friendUserId == row.friendUserId);
       return Friend.fromDrift(row, isOnline: existing?.isOnline.value ?? false);

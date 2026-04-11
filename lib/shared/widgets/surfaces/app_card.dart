@@ -20,9 +20,10 @@ class AppCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final radius = BorderRadius.circular(borderRadius);
+    final cardColor = color ?? theme.colorScheme.surfaceContainerHigh;
     final card = Container(
       decoration: BoxDecoration(
-        color: color ?? theme.cardColor,
+        color: cardColor,
         borderRadius: radius,
         boxShadow: [
           BoxShadow(

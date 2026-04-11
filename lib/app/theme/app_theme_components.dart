@@ -8,10 +8,10 @@ ChipThemeData _buildChipTheme({
 }) {
   return ChipThemeData(
     backgroundColor: card,
-    selectedColor: primary.withValues(alpha: 0.12),
-    disabledColor: divider,
+    selectedColor: primary.withValues(alpha: 0.14),
+    disabledColor: divider.withValues(alpha: 0.45),
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-    side: BorderSide(color: divider.withValues(alpha: 0.9)),
+    side: BorderSide(color: divider.withValues(alpha: 0.88)),
     labelStyle: GoogleFonts.sora(
       color: body,
       fontWeight: FontWeight.w700,
@@ -42,7 +42,7 @@ InputDecorationTheme _buildInputDecorationTheme({
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(18),
-      borderSide: BorderSide(color: divider),
+      borderSide: BorderSide(color: divider.withValues(alpha: 0.92)),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(18),

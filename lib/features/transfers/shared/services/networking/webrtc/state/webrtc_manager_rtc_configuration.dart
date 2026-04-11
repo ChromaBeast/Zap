@@ -54,11 +54,7 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
     'stun:stun2.l.google.com:19302',
     'stun:stun.cloudflare.com:3478',
   ];
-  static const List<String> _defaultTurnUrls = [
-    'turn:turn.sheershjaiswal.in:3478?transport=udp',
-    'turn:turn.sheershjaiswal.in:3478?transport=tcp',
-    'turns:turn.sheershjaiswal.in:5349?transport=tcp',
-  ];
+  static const List<String> _defaultTurnUrls = [];
   static const String _envTurnUrlsPrimary =
       String.fromEnvironment('UNISHARE_TURN_URLS', defaultValue: '');
   static const String _envTurnUrlsAsia =

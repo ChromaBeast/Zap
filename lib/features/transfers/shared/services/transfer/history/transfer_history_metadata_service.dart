@@ -1,32 +1,35 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/workflow/transfer_workflow_models.dart';
+import 'package:zap/shared/services/system/storage/encrypted_local_storage_service.dart';
 
 export 'package:zap/features/transfers/shared/services/transfer/workflow/transfer_workflow_models.dart';
 
 part 'transfer_history_metadata_models.dart';
 
 class TransferHistoryMetadataService extends GetxService {
-  TransferHistoryMetadataService({GetStorage? storage})
-      : _storage = storage ?? GetStorage();
+  TransferHistoryMetadataService({
+    GetStorage? storage,
+    EncryptedLocalStorageService? encryptedStorage,
+  })  : _storage = storage ?? GetStorage(),
+        _encryptedStorage =
+            encryptedStorage ?? Get.find<EncryptedLocalStorageService>();
 
   static const _entriesKey = 'history.metadata.entries';
   static const _stagedKey = 'history.metadata.staged';
 
   final GetStorage _storage;
+  final EncryptedLocalStorageService _encryptedStorage;
   final Map<String, TransferHistoryMetadata> _entryMetadata = {};
   final Map<String, TransferHistoryMetadata> _stagedMetadata = {};
 
   @override
   void onInit() {
     super.onInit();
-    _entryMetadata
-      ..clear()
-      ..addAll(_readMap(_entriesKey));
-    _stagedMetadata
-      ..clear()
-      ..addAll(_readMap(_stagedKey));
+    _hydrate();
   }
 
   TransferHistoryMetadata? metadataForHistory(String historyId) {
@@ -149,6 +152,8 @@ class TransferHistoryMetadataService extends GetxService {
   void clearAll() {
     _entryMetadata.clear();
     _stagedMetadata.clear();
+    unawaited(_encryptedStorage.remove(_entriesKey));
+    unawaited(_encryptedStorage.remove(_stagedKey));
     _storage.remove(_entriesKey);
     _storage.remove(_stagedKey);
   }
@@ -167,6 +172,10 @@ class TransferHistoryMetadataService extends GetxService {
 
   Map<String, TransferHistoryMetadata> _readMap(String key) {
     final raw = _storage.read<Map<dynamic, dynamic>>(key) ?? const {};
+    return _mapFromRaw(raw);
+  }
+
+  Map<String, TransferHistoryMetadata> _mapFromRaw(Map<dynamic, dynamic> raw) {
     final result = <String, TransferHistoryMetadata>{};
     raw.forEach((entryKey, entryValue) {
       if (entryKey is! String || entryValue is! Map) return;
@@ -179,9 +188,64 @@ class TransferHistoryMetadataService extends GetxService {
     String key,
     Map<String, TransferHistoryMetadata> values,
   ) {
-    _storage.write(
+    unawaited(_encryptedStorage.writeJson(
       key,
       values.map((entryKey, value) => MapEntry(entryKey, value.toJson())),
-    );
+    ));
+  }
+
+  Future<void> _hydrate() async {
+    try {
+      final encryptedEntries = await _encryptedStorage.readJson(_entriesKey);
+      if (encryptedEntries is Map) {
+        _entryMetadata
+          ..clear()
+          ..addAll(_mapFromRaw(encryptedEntries));
+        await _storage.remove(_entriesKey);
+      } else {
+        _entryMetadata
+          ..clear()
+          ..addAll(_readMap(_entriesKey));
+        if (_entryMetadata.isNotEmpty) {
+          await _encryptedStorage.writeJson(
+            _entriesKey,
+            _entryMetadata.map(
+              (entryKey, value) => MapEntry(entryKey, value.toJson()),
+            ),
+          );
+          await _storage.remove(_entriesKey);
+        }
+      }
+
+      final encryptedStaged = await _encryptedStorage.readJson(_stagedKey);
+      if (encryptedStaged is Map) {
+        _stagedMetadata
+          ..clear()
+          ..addAll(_mapFromRaw(encryptedStaged));
+        await _storage.remove(_stagedKey);
+      } else {
+        _stagedMetadata
+          ..clear()
+          ..addAll(_readMap(_stagedKey));
+        if (_stagedMetadata.isNotEmpty) {
+          await _encryptedStorage.writeJson(
+            _stagedKey,
+            _stagedMetadata.map(
+              (entryKey, value) => MapEntry(entryKey, value.toJson()),
+            ),
+          );
+          await _storage.remove(_stagedKey);
+        }
+      }
+    } catch (error) {
+      Get.log(
+          'TransferHistoryMetadataService: secure hydration failed: $error');
+      _entryMetadata
+        ..clear()
+        ..addAll(_readMap(_entriesKey));
+      _stagedMetadata
+        ..clear()
+        ..addAll(_readMap(_stagedKey));
+    }
   }
 }

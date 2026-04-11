@@ -26,7 +26,10 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     if (session.remoteDeviceId == targetDeviceId &&
         hasLiveConnection &&
         hasOpenChannel) {
-      Get.log('WebRTC: Reusing existing open connection to $targetDeviceId');
+      Get.log(
+        'WebRTC: Reusing existing open connection to '
+        '${TransferDiagnosticsPolicy.publicId(targetDeviceId)}',
+      );
       session.remoteDisplayName = displayName ?? session.remoteDisplayName;
       if (_activeTransferSessionId == transferSessionId) {
         _remoteDisplayName = session.remoteDisplayName;
@@ -154,8 +157,6 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
         ),
         'targetDeviceId': targetDeviceId,
         'targetUserId': targetUserId,
-        'displayName': displayName,
-        'turnUrls': turnUrls,
         'turnRefreshElapsedMs': turnRefreshStopwatch.elapsedMilliseconds,
         'configBuildElapsedMs': configBuildStopwatch.elapsedMilliseconds,
       },
