@@ -1,5 +1,12 @@
 part of 'offline_nearby_service.dart';
 
+class _OfflineNearbyUploadRequestException implements Exception {
+  const _OfflineNearbyUploadRequestException(this.statusCode, this.errorCode);
+
+  final int statusCode;
+  final String errorCode;
+}
+
 extension OfflineNearbyReceiveSecure on OfflineNearbyService {
   Future<int> _nextChunkIndexForTemp(
     File tempFile,
@@ -45,9 +52,45 @@ extension OfflineNearbyReceiveSecure on OfflineNearbyService {
   Future<_OfflineNearbyEncryptedPayload> _readEncryptedUpload(
     HttpRequest request,
   ) async {
-    final body = await utf8.decoder.bind(request).join();
-    return _OfflineNearbyEncryptedPayload.fromJson(
-      Map<String, dynamic>.from(jsonDecode(body) as Map),
-    );
+    final contentLength = request.contentLength;
+    if (contentLength <= 0) {
+      throw const _OfflineNearbyUploadRequestException(
+        HttpStatus.badRequest,
+        'missing-content-length',
+      );
+    }
+    if (contentLength > OfflineNearbyService._maxUploadPayloadBytes) {
+      throw const _OfflineNearbyUploadRequestException(
+        HttpStatus.requestEntityTooLarge,
+        'payload-too-large',
+      );
+    }
+    final contentType = request.headers.contentType?.mimeType ?? '';
+    if (contentType != ContentType.json.mimeType) {
+      throw const _OfflineNearbyUploadRequestException(
+        HttpStatus.badRequest,
+        'invalid-content-type',
+      );
+    }
+    try {
+      final body = await utf8.decoder.bind(request).join();
+      final decoded = jsonDecode(body);
+      if (decoded is! Map) {
+        throw const FormatException('Expected JSON object');
+      }
+      return _OfflineNearbyEncryptedPayload.fromJson(
+        Map<String, dynamic>.from(decoded),
+      );
+    } on FormatException {
+      throw const _OfflineNearbyUploadRequestException(
+        HttpStatus.badRequest,
+        'invalid-json',
+      );
+    } on Object {
+      throw const _OfflineNearbyUploadRequestException(
+        HttpStatus.badRequest,
+        'invalid-payload',
+      );
+    }
   }
 }

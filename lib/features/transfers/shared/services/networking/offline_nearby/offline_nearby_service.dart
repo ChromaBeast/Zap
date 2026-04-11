@@ -37,8 +37,10 @@ import 'package:zap/shared/services/system/network/local_network_platform_servic
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
+import 'package:zap/shared/services/system/storage/secure_storage_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_diagnostics_policy.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';
@@ -85,11 +87,13 @@ class LocalNearbyService extends GetxService
   static const _protocolVersion = 2;
   static const _maxTransfers = 10;
   static const _chunkSize = 128 * 1024;
+  static const _maxUploadPayloadBytes = 512 * 1024;
   static const _identityPrivateKeyKey = 'offlineNearby.identity.privateKey';
   static const _identityPublicKeyKey = 'offlineNearby.identity.publicKey';
   final AuthService _auth;
   final DeviceService _deviceService;
   final GetStorage _storage = GetStorage();
+  final SecureStorageService _secureStorage = Get.find<SecureStorageService>();
   StreamSubscription? _authSub;
 
   LocalNearbyService({AuthService? auth, DeviceService? deviceService})

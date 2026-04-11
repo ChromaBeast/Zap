@@ -34,8 +34,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
   }
 
   Future<void> _handleIncomingOfferSignal(WebRTCOfferSignal data) async {
-    Get.log(
-        'WebRTC: Received offer from ${data.senderDeviceId} (User: ${data.senderId})');
+    Get.log('WebRTC: Received offer for transfer signaling');
     final transferId = data.transferId;
     final session = _resolveSessionForTransfer(transferId);
     if (_sessionCancelMatches(session, transferId: transferId)) {
@@ -88,7 +87,8 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     Get.log('WebRTC: Received answer');
     final transferId = data.transferId;
     final session = _sessionStore.sessionFor(transferId);
-    if (session != null && _sessionCancelMatches(session, transferId: transferId)) {
+    if (session != null &&
+        _sessionCancelMatches(session, transferId: transferId)) {
       _logTransferState('answer_ignored_cancelled', transferId: transferId);
       return;
     }
@@ -116,7 +116,8 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     );
 
     final session = _sessionStore.sessionFor(transferId);
-    if (session != null && _sessionCancelMatches(session, transferId: transferId)) {
+    if (session != null &&
+        _sessionCancelMatches(session, transferId: transferId)) {
       _logTransferState('candidate_ignored_cancelled', transferId: transferId);
       return;
     }

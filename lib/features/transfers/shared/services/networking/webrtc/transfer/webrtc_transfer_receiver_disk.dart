@@ -24,6 +24,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
     var status = 'completed';
     String? detail;
     var checksumState = TransferVerificationState.none;
+    session.incomingFinalizeStartedAt = DateTime.now();
     _logTransferState('receive_finalize_started',
         transferId: session.incomingTransferId,
         data: {
@@ -31,6 +32,10 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
           'receivedBytes': session.receivedBytes,
           'expectedBytes': session.expectedSize,
           'compressed': session.isCompressed,
+          if (session.incomingFirstByteAt != null)
+            'elapsedMs': session.incomingFinalizeStartedAt!
+                .difference(session.incomingFirstByteAt!)
+                .inMilliseconds,
         });
 
     if (kIsWeb) {
@@ -125,6 +130,10 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
                   'path': finalFile.path,
                   'decompressed': session.isCompressed,
                   'verified': resolution.expectedSha256 != null,
+                  if (session.incomingFinalizeStartedAt != null)
+                    'finalizeElapsedMs': DateTime.now()
+                        .difference(session.incomingFinalizeStartedAt!)
+                        .inMilliseconds,
                 });
           }
         }
@@ -191,6 +200,10 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
     }
     session.isCompressed = false;
     session.incomingTempPath = null;
+    session.incomingFirstByteAt = null;
+    session.incomingFinalizeStartedAt = null;
+    session.outgoingFirstByteAt = null;
+    session.outgoingStartedAt = null;
     session.bufferedIncomingChunks.clear();
   }
 }

@@ -10,7 +10,8 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
     String? relativePath,
     String? sha256,
   }) {
-    final session = _resolveSessionForTransfer(transferSessionId, activate: true);
+    final session =
+        _resolveSessionForTransfer(transferSessionId, activate: true);
     session.outgoingTransferId = transferId;
     session.outgoingFileName = fileName;
     session.outgoingFileSize = fileSize;
@@ -103,7 +104,8 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
     String? transferId,
   }) {
     final session = _sessionStore.sessionFor(transferSessionId);
-    if (session == null || !_sessionCancelMatches(session, transferId: transferId)) {
+    if (session == null ||
+        !_sessionCancelMatches(session, transferId: transferId)) {
       return;
     }
     throw WebRTCTransferCancelledException(
@@ -284,7 +286,7 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
         : _existingSessionForTransfer(transferSessionId);
     if (session == null || session.incomingFileName == null) return;
 
-    Get.log('Accepting transfer: ${session.incomingFileName}');
+    Get.log('Accepting incoming transfer');
     _logTransferState('receive_accept_sent',
         transferId: session.incomingTransferId,
         data: {

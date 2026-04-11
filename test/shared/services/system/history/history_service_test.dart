@@ -44,8 +44,13 @@ void main() {
       filePath: const Value('C:/tmp/final.txt'),
     ));
 
+    final rawEntries = await (database.select(database.transferHistoryTable)
+          ..where((tbl) => tbl.id.equals(id)))
+        .get();
     final entries = await service.getHistory(limit: 10);
 
+    expect(rawEntries, hasLength(1));
+    expect(rawEntries.single.filePath, isNot('C:/tmp/final.txt'));
     expect(entries, hasLength(1));
     expect(entries.single.id, id);
     expect(entries.single.status, 'completed');
@@ -59,10 +64,12 @@ void main() {
 
     final expectation = expectLater(
       stream,
-      emits(predicate<List<TransferHistoryTableData>>((entries) {
+      emitsThrough(predicate<List<TransferHistoryTableData>>((entries) {
         return entries.length == 1 &&
             entries.single.id == id &&
-            entries.single.status == 'completed';
+            entries.single.status == 'completed' &&
+            entries.single.fileName == 'watch.txt' &&
+            entries.single.filePath == 'C:/tmp/watch.txt';
       })),
     );
 

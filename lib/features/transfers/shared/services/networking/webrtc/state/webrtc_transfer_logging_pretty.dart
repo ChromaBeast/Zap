@@ -6,6 +6,9 @@ extension WebRTCTransferLoggingPretty on WebRTCManager {
     String? transferId,
     Map<String, dynamic> data,
   ) {
+    if (!TransferDiagnosticsPolicy.allowPrettyLogs) {
+      return null;
+    }
     const prettyStages = {
       'transfer_admission_acquired',
       'connect_requested',
@@ -48,8 +51,6 @@ extension WebRTCTransferLoggingPretty on WebRTCManager {
         'state=${_shortValue(data['state'])}',
       if (data['forceRelay'] != null)
         'route=${data['forceRelay'] == true ? 'relay' : 'direct'}',
-      if (data['fileName'] != null) 'file="${data['fileName']}"',
-      if (data['path'] != null) 'path="${data['path']}"',
       if (data['reason'] != null) 'reason=${data['reason']}',
     ];
     return '=== ${summary.join(' | ')} ===';

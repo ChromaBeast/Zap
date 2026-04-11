@@ -35,14 +35,23 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
     final resolution = await _resolveReceiveResolution(accepted, file);
     final tempFile = File(resolution.tempPath);
     await tempFile.parent.create(recursive: true);
-    final nextChunkIndex = await _nextChunkIndexForTemp(tempFile, file.fileSize);
+    final nextChunkIndex =
+        await _nextChunkIndexForTemp(tempFile, file.fileSize);
     final chunkIndex =
-        int.tryParse(request.headers.value('x-zap-chunk-index') ?? '') ??
-            -1;
+        int.tryParse(request.headers.value('x-zap-chunk-index') ?? '') ?? -1;
     final plainSize =
-        int.tryParse(request.headers.value('x-zap-plain-size') ?? '') ??
-            -1;
-    final payload = await _readEncryptedUpload(request);
+        int.tryParse(request.headers.value('x-zap-plain-size') ?? '') ?? -1;
+    _OfflineNearbyEncryptedPayload payload;
+    try {
+      payload = await _readEncryptedUpload(request);
+    } on _OfflineNearbyUploadRequestException catch (error) {
+      await _writeJson(
+        request.response,
+        error.statusCode,
+        {'ok': false, 'error': error.errorCode},
+      );
+      return;
+    }
     if (session.isTransferCancelled(transferId)) {
       await _handleNearbyCancelledReceive(
         requestId: requestId,
@@ -142,7 +151,7 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
       await _writeJson(
         request.response,
         HttpStatus.internalServerError,
-        {'ok': false, 'error': e.toString()},
+        {'ok': false, 'error': 'upload-failed'},
       );
     }
   }

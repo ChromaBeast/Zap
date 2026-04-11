@@ -3,7 +3,7 @@ part of '../webrtc_manager.dart';
 extension WebRTCTransferLogging on WebRTCManager {
   void _logTransferState(String stage,
       {String? transferId, Map<String, dynamic>? data}) {
-    final effectiveTransferId =
+    final rawTransferId =
         transferId ?? _incomingTransferId ?? _activeTransferSessionId;
     final payload = {
       if (_activeTransferSessionId != null)
@@ -20,11 +20,21 @@ extension WebRTCTransferLogging on WebRTCManager {
         'turnDiagnostics': turnDiagnostics.value,
       if (data != null) ...data,
     };
+    final effectiveTransferId =
+        TransferDiagnosticsPolicy.publicId(rawTransferId);
+    final sanitizedPayload = TransferDiagnosticsPolicy.sanitizePayload(
+      payload,
+      transferId: rawTransferId,
+    );
+    final debugPayload =
+        kDebugMode ? Map<String, dynamic>.from(payload) : sanitizedPayload;
     final event = WebRTCDebugEvent(
       stage: stage,
       timestamp: DateTime.now(),
-      transferId: effectiveTransferId,
-      data: payload,
+      transferId: kDebugMode
+          ? rawTransferId
+          : (effectiveTransferId.isEmpty ? null : effectiveTransferId),
+      data: debugPayload,
     );
     _debugEvents.add(event);
     if (_debugEvents.length > 250) {
@@ -35,19 +45,18 @@ extension WebRTCTransferLogging on WebRTCManager {
       final logFile = Get.find<TransferLogFileService>();
       logFile.appendLine('TransferState: ${event.toJson()}');
       final pretty =
-          _buildPrettySessionLine(stage, effectiveTransferId, payload);
+          _buildPrettySessionLine(stage, effectiveTransferId, sanitizedPayload);
       if (pretty != null) {
         logFile.appendLine(pretty);
       }
     }
 
-    if (effectiveTransferId != null &&
-        Get.isRegistered<TransferTelemetryService>()) {
+    if (rawTransferId != null && Get.isRegistered<TransferTelemetryService>()) {
       final telemetry = Get.find<TransferTelemetryService>();
       telemetry.event(
-        effectiveTransferId,
+        rawTransferId,
         'webrtc_$stage',
-        data: payload,
+        data: sanitizedPayload,
       );
     }
   }
@@ -132,10 +141,11 @@ extension WebRTCTransferLogging on WebRTCManager {
   }
 
   String buildDebugReport({String? transferId}) {
+    final publicTransferId = TransferDiagnosticsPolicy.publicId(transferId);
     final filtered = transferId == null
         ? _debugEvents
         : _debugEvents
-            .where((event) => event.transferId == transferId)
+            .where((event) => event.transferId == publicTransferId)
             .toList();
     final events = filtered.isNotEmpty
         ? filtered
@@ -147,16 +157,19 @@ extension WebRTCTransferLogging on WebRTCManager {
       ..writeln('Zap WebRTC Debug Report')
       ..writeln('generatedAt=${DateTime.now().toIso8601String()}');
 
-    if (transferId != null && transferId.isNotEmpty) {
-      buffer.writeln('transferId=$transferId');
+    if (publicTransferId.isNotEmpty) {
+      buffer.writeln('transferId=$publicTransferId');
     }
     if (_activeTransferSessionId != null) {
-      buffer.writeln('sessionId=$_activeTransferSessionId');
+      buffer.writeln(
+        'sessionId=${TransferDiagnosticsPolicy.publicId(_activeTransferSessionId)}',
+      );
     }
     buffer.writeln('route=${currentConnectionRoute.label}');
     buffer.writeln('candidateSummary=${_buildCandidateSummary(events)}');
     buffer.writeln('selectedPair=${_buildSelectedPairSummary(events)}');
-    if (turnDiagnostics.value.isNotEmpty) {
+    if (TransferDiagnosticsPolicy.verboseLogging &&
+        turnDiagnostics.value.isNotEmpty) {
       buffer.writeln('turn=$currentTurnDiagnostics');
     }
     buffer.writeln('connectionState=${connectionState.value}');

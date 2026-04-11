@@ -268,10 +268,16 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
         if (session.incomingTransferId != null &&
             session.expectedSize > 0 &&
             session.receivedBytes == 0) {
+          session.incomingFirstByteAt ??= DateTime.now();
           _logTransferState('data_channel_first_binary_chunk',
               transferId: session.incomingTransferId,
               data: {
                 'chunkBytes': message.binary.length,
+                if (session.outgoingStartedAt != null &&
+                    session.incomingFirstByteAt != null)
+                  'elapsedMs': session.incomingFirstByteAt!
+                      .difference(session.outgoingStartedAt!)
+                      .inMilliseconds,
               });
         }
         _handleIncomingChunk(

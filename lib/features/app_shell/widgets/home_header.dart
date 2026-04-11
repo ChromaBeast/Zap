@@ -50,31 +50,23 @@ class _AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       width: 48,
       height: 48,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppTheme.primaryColor,
-            AppTheme.secondaryColor,
-          ],
-        ),
+        color: theme.cardColor.withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.primaryColor.withValues(alpha: 0.24),
-            blurRadius: 18,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        border: Border.all(
+          color: theme.dividerColor.withValues(alpha: 0.86),
+        ),
       ),
       alignment: Alignment.center,
       child: Image.asset(
         AssetDirectory.logoTransparent,
         width: 22,
         height: 22,
-        color: Colors.white,
+        color: AppTheme.primaryColor,
       ),
     );
   }
@@ -86,6 +78,7 @@ class _ProfileAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return InkResponse(
       onTap: () => Get.toNamed(AppRoutes.profile),
       radius: 28,
@@ -93,22 +86,17 @@ class _ProfileAvatar extends StatelessWidget {
         width: 52,
         height: 52,
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              AppTheme.primaryColor.withValues(alpha: 0.16),
-              AppTheme.accentTeal.withValues(alpha: 0.1),
-            ],
-          ),
+          color: theme.cardColor.withValues(alpha: 0.96),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: Theme.of(context).dividerColor.withValues(alpha: 0.82),
+            color: theme.dividerColor.withValues(alpha: 0.82),
           ),
         ),
         alignment: Alignment.center,
         child: Text(
           initial,
           style: TextStyle(
-            color: AppTheme.primaryColor,
+            color: theme.colorScheme.onSurface,
             fontWeight: FontWeight.w800,
             fontSize: 18,
           ),

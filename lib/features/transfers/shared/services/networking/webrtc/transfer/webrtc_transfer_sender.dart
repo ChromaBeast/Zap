@@ -57,6 +57,8 @@ extension WebRTCTransferSender on WebRTCManager {
       'fileSize': size,
       'compressed': shouldCompress,
     });
+    session.outgoingStartedAt = DateTime.now();
+    session.outgoingFirstByteAt = null;
 
     channel.send(RTCDataChannelMessage(jsonEncode({
       'type': 'metadata',
@@ -165,12 +167,17 @@ extension WebRTCTransferSender on WebRTCManager {
         sent += subChunk.length;
         if (!firstChunkLogged) {
           firstChunkLogged = true;
+          session.outgoingFirstByteAt = DateTime.now();
           _logTransferState('send_first_binary_chunk',
               transferId: transferId,
               data: {
                 'chunkBytes': subChunk.length,
                 'sentBytes': sent,
                 'fileSize': size,
+                if (session.outgoingStartedAt != null)
+                  'elapsedMs': session.outgoingFirstByteAt!
+                      .difference(session.outgoingStartedAt!)
+                      .inMilliseconds,
               });
         }
 

@@ -48,10 +48,10 @@ OutlinedButtonThemeData _buildOutlinedButtonTheme(
   return OutlinedButtonThemeData(
     style: OutlinedButton.styleFrom(
       foregroundColor: primaryColor,
-      backgroundColor: Colors.transparent,
+      backgroundColor: primaryColor.withValues(alpha: 0.05),
       minimumSize: const Size.fromHeight(54),
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
-      side: BorderSide(color: divider),
+      side: BorderSide(color: divider.withValues(alpha: 0.92)),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
       ),
@@ -67,6 +67,7 @@ TextButtonThemeData _buildTextButtonTheme(Color primaryColor) {
   return TextButtonThemeData(
     style: TextButton.styleFrom(
       foregroundColor: primaryColor,
+      backgroundColor: primaryColor.withValues(alpha: 0.04),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       textStyle: GoogleFonts.sora(
         fontSize: 14,

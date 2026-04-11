@@ -38,7 +38,8 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
       'turnGroup=$turnServerGroup',
       'turnRegion=$turnRegion',
       'turnUrlCount=${turnUrls.length}',
-      if (turnUrls.isNotEmpty) 'servers=${turnUrls.join(',')}',
+      if (TransferDiagnosticsPolicy.verboseLogging && turnUrls.isNotEmpty)
+        'servers=${turnUrls.join(',')}',
     ].join(' | ');
     _updateSessionConnectionSnapshot(
       transferSessionId,

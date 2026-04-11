@@ -58,6 +58,18 @@ class AppTheme {
     final divider = isDark ? darkPalette.divider : _dividerColor;
     final elevatedSurface =
         isDark ? darkPalette.surfaceRaised : _surfaceColorRaised;
+    final accentSurface = Color.alphaBlend(
+      primaryColor.withValues(alpha: isDark ? 0.08 : 0.04),
+      elevatedSurface,
+    );
+    final accentSurfaceStrong = Color.alphaBlend(
+      primaryColor.withValues(alpha: isDark ? 0.14 : 0.08),
+      card,
+    );
+    final accentBorder = Color.alphaBlend(
+      primaryColor.withValues(alpha: isDark ? 0.28 : 0.18),
+      divider,
+    );
     final baseScheme = ColorScheme.fromSeed(
       seedColor: primaryColor,
       primary: primaryColor,
@@ -73,12 +85,17 @@ class AppTheme {
             surfaceDim: darkPalette.background,
             surfaceBright: darkPalette.surfaceRaised,
             surfaceContainerLowest: darkPalette.background,
-            surfaceContainerLow: darkPalette.surface,
-            surfaceContainer: darkPalette.surface,
-            surfaceContainerHigh: darkPalette.surfaceRaised,
-            surfaceContainerHighest: darkPalette.card,
+            surfaceContainerLow: accentSurface,
+            surfaceContainer: accentSurface,
+            surfaceContainerHigh: accentSurfaceStrong,
+            surfaceContainerHighest: accentSurfaceStrong,
           )
-        : baseScheme;
+        : baseScheme.copyWith(
+            surfaceContainerLow: accentSurface,
+            surfaceContainer: accentSurface,
+            surfaceContainerHigh: accentSurfaceStrong,
+            surfaceContainerHighest: accentSurfaceStrong,
+          );
 
     return ThemeData(
       useMaterial3: true,
@@ -115,14 +132,16 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
-          side: BorderSide(color: divider.withValues(alpha: isDark ? 0.44 : 0.78)),
+          side: BorderSide(
+            color: accentBorder.withValues(alpha: isDark ? 0.72 : 0.9),
+          ),
         ),
-        color: card,
+        color: accentSurfaceStrong,
         margin: EdgeInsets.zero,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: elevatedSurface,
-        indicatorColor: primaryColor.withValues(alpha: isDark ? 0.24 : 0.16),
+        backgroundColor: accentSurface,
+        indicatorColor: primaryColor.withValues(alpha: isDark ? 0.24 : 0.14),
         elevation: 0,
         height: 74,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
@@ -138,7 +157,7 @@ class AppTheme {
         foregroundColor: Colors.white,
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: elevatedSurface,
+        backgroundColor: accentSurface,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
@@ -147,13 +166,13 @@ class AppTheme {
       chipTheme: _buildChipTheme(
         primary: primaryColor,
         body: body,
-        card: card,
-        divider: divider,
+        card: accentSurface,
+        divider: accentBorder,
       ),
       inputDecorationTheme: _buildInputDecorationTheme(
         primary: primaryColor,
-        divider: divider,
-        elevatedSurface: elevatedSurface,
+        divider: accentBorder,
+        elevatedSurface: accentSurface,
         hint: hint,
       ),
       progressIndicatorTheme: _buildProgressIndicatorTheme(

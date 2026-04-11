@@ -73,34 +73,18 @@ class AuthShell extends StatelessWidget {
                         width: 82,
                         height: 82,
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              AppTheme.primaryColor,
-                              AppTheme.secondaryColor,
-                            ],
-                          ),
+                          color: theme.cardColor.withValues(alpha: 0.98),
                           borderRadius: BorderRadius.circular(28),
                           border: Border.all(
-                            color: AppTheme.accentTeal.withValues(alpha: 0.48),
+                            color: borderColor,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppTheme.primaryColor.withValues(
-                                alpha: 0.22,
-                              ),
-                              blurRadius: 26,
-                              offset: const Offset(0, 16),
-                            ),
-                          ],
                         ),
                         child: Center(
                           child: Image.asset(
                             AssetDirectory.logoTransparent,
                             width: 38,
                             height: 38,
-                            color: Colors.white,
+                            color: theme.colorScheme.onSurface,
                           ),
                         ),
                       ),

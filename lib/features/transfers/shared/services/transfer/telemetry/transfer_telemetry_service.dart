@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
-import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_diagnostics_policy.dart';
 
 class TransferTelemetryService extends GetxService {
   static const _defaultMaxEvents = 256;
@@ -117,10 +117,15 @@ class TransferTelemetryService extends GetxService {
       _events.removeRange(0, _events.length - _maxEvents);
     }
     _lastEventTimes[transferId] = now;
-    Get.log('TransferTelemetry: ${event.toJson()}');
-    if (Get.isRegistered<TransferLogFileService>()) {
-      Get.find<TransferLogFileService>()
-          .appendLine('TransferTelemetry: ${event.toJson()}');
-    }
+    final sanitizedData = TransferDiagnosticsPolicy.sanitizePayload(
+      event.data,
+      transferId: transferId,
+    );
+    Get.log('TransferTelemetry: ${TransferTelemetryEvent(
+      transferId: TransferDiagnosticsPolicy.publicId(transferId),
+      step: step,
+      timestamp: now,
+      data: sanitizedData,
+    ).toJson()}');
   }
 }

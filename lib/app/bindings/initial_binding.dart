@@ -9,11 +9,17 @@ import 'package:zap/shared/services/system/app_update/app_update_service.dart';
 import 'package:zap/shared/services/system/onboarding/onboarding_service.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/services/system/shorebird/shorebird_service.dart';
+import 'package:zap/shared/services/system/storage/encrypted_local_storage_service.dart';
+import 'package:zap/shared/services/system/storage/secure_storage_service.dart';
+import 'package:zap/shared/services/system/storage/sensitive_data_cipher_service.dart';
 
 class InitialBinding extends Bindings {
   @override
   void dependencies() {
     Get.put<FirebaseDatabase>(FirebaseDatabase.instance, permanent: true);
+    Get.put(SecureStorageService(), permanent: true);
+    Get.put(SensitiveDataCipherService(), permanent: true);
+    Get.put(EncryptedLocalStorageService(), permanent: true);
 
     Get.put(AuthService(), permanent: true);
     if (!Get.isRegistered<ThemeController>()) {

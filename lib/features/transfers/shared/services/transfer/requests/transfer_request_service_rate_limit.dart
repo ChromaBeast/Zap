@@ -20,7 +20,6 @@ extension TransferRequestServiceRateLimit on TransferRequestService {
       return null;
     }
 
-    times.sort();
     final earliest = times.first;
     final remainingMs =
         TransferRequestService._clientRateLimitWindow.inMilliseconds -
@@ -35,7 +34,6 @@ extension TransferRequestServiceRateLimit on TransferRequestService {
     _pruneOldEntries(key, now);
     final times = _recentRequestTimes.putIfAbsent(key, () => []);
     times.add(now);
-    times.sort();
     if (times.length > TransferRequestService._clientRateLimitMax) {
       times.removeRange(
           0, times.length - TransferRequestService._clientRateLimitMax);

@@ -1,27 +1,27 @@
 part of 'app_theme.dart';
 
-const _surfaceColor = Color(0xFFF1F7FF);
-const _surfaceColorRaised = Color(0xFFF9FCFF);
+const _surfaceColor = Color(0xFFF6F4EF);
+const _surfaceColorRaised = Color(0xFFFCFBF8);
 const _cardColor = Color(0xFFFFFFFF);
-const _textPrimary = Color(0xFF091224);
-const _textSecondary = Color(0xFF53657E);
-const _dividerColor = Color(0xFFD0DCF2);
+const _textPrimary = Color(0xFF111318);
+const _textSecondary = Color(0xFF5E6573);
+const _dividerColor = Color(0xFFD8D2C5);
 
-const _darkBg = Color(0xFF050914);
-const _darkSurface = Color(0xFF0B1222);
-const _darkSurfaceRaised = Color(0xFF121B31);
-const _darkCard = Color(0xFF10192E);
-const _darkTextPrimary = Color(0xFFF2FBFF);
-const _darkTextSecondary = Color(0xFF8CA3C5);
-const _darkDivider = Color(0xFF22314D);
+const _darkBg = Color(0xFF0A0B0D);
+const _darkSurface = Color(0xFF111317);
+const _darkSurfaceRaised = Color(0xFF171A1F);
+const _darkCard = Color(0xFF15181D);
+const _darkTextPrimary = Color(0xFFF5F6F7);
+const _darkTextSecondary = Color(0xFFA1A7B3);
+const _darkDivider = Color(0xFF2A2E36);
 
-const _superDarkBg = Color(0xFF02040A);
-const _superDarkSurface = Color(0xFF060D18);
-const _superDarkSurfaceRaised = Color(0xFF0D1527);
-const _superDarkCard = Color(0xFF101A31);
-const _superDarkTextPrimary = Color(0xFFF5FCFF);
-const _superDarkTextSecondary = Color(0xFF94AACE);
-const _superDarkDivider = Color(0xFF1E2D48);
+const _superDarkBg = Color(0xFF050607);
+const _superDarkSurface = Color(0xFF0C0E11);
+const _superDarkSurfaceRaised = Color(0xFF121519);
+const _superDarkCard = Color(0xFF101317);
+const _superDarkTextPrimary = Color(0xFFF7F8F8);
+const _superDarkTextSecondary = Color(0xFFA5ABB6);
+const _superDarkDivider = Color(0xFF20242B);
 
 const _darkPalette = _ThemePalette(
   background: _darkBg,

@@ -6,7 +6,6 @@ import 'package:zap/shared/services/system/onboarding/onboarding_service.dart';
 
 const _mainShellNavigationDedupeWindow = Duration(milliseconds: 900);
 const _mainShellControllerWaitWindow = Duration(seconds: 2);
-const _mainShellControllerPollInterval = Duration(milliseconds: 100);
 bool _mainShellNavigationInFlight = false;
 DateTime? _lastMainShellNavigationAt;
 
@@ -85,13 +84,11 @@ Future<bool> focusMainShellTab(
 Future<MainController?> _waitForMainController({
   required Duration timeout,
 }) async {
-  final deadline = DateTime.now().add(timeout);
-  while (DateTime.now().isBefore(deadline)) {
-    if (Get.isRegistered<MainController>()) {
-      return Get.find<MainController>();
-    }
-    await Future.delayed(_mainShellControllerPollInterval);
+  if (Get.isRegistered<MainController>()) {
+    return Get.find<MainController>();
   }
+  final controller = await MainController.waitUntilReady(timeout);
+  if (controller != null) return controller;
   if (Get.isRegistered<MainController>()) {
     return Get.find<MainController>();
   }
