@@ -23,8 +23,7 @@ bool isMainShellVisible() {
     return false;
   }
   final authService = Get.find<AuthService>();
-  final currentUser = authService.currentUser;
-  if (currentUser == null) {
+  if (!authService.hasVerifiedSession) {
     return false;
   }
   if (Get.isRegistered<OnboardingService>()) {

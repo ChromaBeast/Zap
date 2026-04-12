@@ -63,6 +63,51 @@ void main() {
       expect(functions.calls, hasLength(2));
     });
 
+    test('returns null without calling the backend when unauthenticated',
+        () async {
+      final functions = _FakeFirebaseFunctions();
+      final clock = _MutableClock(DateTime(2026, 3, 30, 12));
+      final service = TurnCredentialsService(
+        functions: functions,
+        clock: clock.call,
+        hasAuthenticatedUser: () => false,
+      );
+
+      final credentials = await service.getCredentials();
+
+      expect(credentials, isNull);
+      expect(functions.calls, isEmpty);
+    });
+
+    test(
+        'returns cached credentials without calling the backend when unauthenticated',
+        () async {
+      final functions = _FakeFirebaseFunctions();
+      final clock = _MutableClock(DateTime(2026, 3, 30, 12));
+      var isAuthenticated = true;
+      final service = TurnCredentialsService(
+        functions: functions,
+        clock: clock.call,
+        hasAuthenticatedUser: () => isAuthenticated,
+      );
+
+      functions.enqueueResult({
+        'username': '1711803600:alice',
+        'credential': 'credential-1',
+        'expiresAt': DateTime(2026, 3, 30, 13).millisecondsSinceEpoch,
+      });
+
+      final initial = await service.getCredentials();
+      expect(initial?.credential, 'credential-1');
+
+      isAuthenticated = false;
+
+      final cached = await service.getCredentials(force: true);
+
+      expect(cached?.credential, 'credential-1');
+      expect(functions.calls, hasLength(1));
+    });
+
     test('clears the cache explicitly', () async {
       final functions = _FakeFirebaseFunctions();
       final clock = _MutableClock(DateTime(2026, 3, 30, 12));

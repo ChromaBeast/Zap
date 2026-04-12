@@ -1,6 +1,7 @@
 import * as admin from "firebase-admin";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 
+import { requireVerifiedUser } from "./auth_guard";
 import { assertNotBlockedEitherWay } from "./friend_access";
 
 interface SendFriendRequestRequest {
@@ -11,15 +12,8 @@ interface SendFriendRequestRequest {
 
 export const SendFriendRequest = onCall(
   async (request: CallableRequest<SendFriendRequestRequest>) => {
-    if (!request.auth) {
-      throw new HttpsError(
-        "unauthenticated",
-        "User must be authenticated"
-      );
-    }
-
     const data = request.data;
-    const requesterUid = request.auth.uid;
+    const requesterUid = requireVerifiedUser(request);
     const targetUid = data.targetUid?.trim();
     if (!targetUid) {
       throw new HttpsError(

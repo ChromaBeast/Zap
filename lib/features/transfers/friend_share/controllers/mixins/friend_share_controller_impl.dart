@@ -10,6 +10,7 @@ class FriendShareController extends GetxController {
   final FriendsService _friendsService;
   final TransferTelemetryService _telemetry;
   final DirectTransferService _directTransferService;
+  final TransferOrchestrationService _orchestration;
 
   FriendShareController({
     WebRTCManager? webRTCManager,
@@ -20,6 +21,7 @@ class FriendShareController extends GetxController {
     FriendsService? friendsService,
     TransferTelemetryService? telemetry,
     DirectTransferService? directTransferService,
+    TransferOrchestrationService? orchestration,
   })  : _webRTCManager = webRTCManager ?? WebRTCManager.to,
         _requestService = requestService ?? Get.find<TransferRequestService>(),
         _progressService =
@@ -29,7 +31,13 @@ class FriendShareController extends GetxController {
         _friendsService = friendsService ?? Get.find<FriendsService>(),
         _telemetry = telemetry ?? Get.find<TransferTelemetryService>(),
         _directTransferService =
-            directTransferService ?? Get.find<DirectTransferService>();
+            directTransferService ?? Get.find<DirectTransferService>(),
+        _orchestration = TransferOrchestrationService.resolve(
+          orchestration: orchestration,
+          authService: authService,
+          requestService: requestService,
+          directTransferService: directTransferService,
+        );
 
   // transferId -> transfer row. Sender and receiver maintain their own rows.
   final _transfers = <String, ActiveTransfer>{}.obs;
@@ -46,6 +54,8 @@ class FriendShareController extends GetxController {
   final Map<String, Timer> _cleanupTimers = {};
   final Map<String, String> _transferSessionIds = {};
   final Map<String, DateTime> _transferStartedAt = {};
+  final Map<String, String> _transferRuntimeOwners = {};
+  final Map<String, TransferProgressWatchHandle> _runtimeWatchHandles = {};
 
   int _transferSequence = 0;
   void Function(String transferId, double progress)? _progressListener;
@@ -98,7 +108,10 @@ class FriendShareController extends GetxController {
       _webRTCManager
           .removeTransferFinalizedListener(_transferFinalizedListener!);
     }
-    _progressService.onClose();
+    for (final handle in _runtimeWatchHandles.values) {
+      unawaited(handle.cancel());
+    }
+    _runtimeWatchHandles.clear();
     super.onClose();
   }
 

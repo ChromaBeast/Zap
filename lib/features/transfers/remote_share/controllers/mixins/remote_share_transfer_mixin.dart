@@ -114,9 +114,7 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
       _activeRemoteTransfers[idx] = current.copyWith(clearActions: true);
       return;
     }
-    _activeRemoteTransfers[idx] = current
-        .copyWith(clearActions: true)
-        .copyWith(
+    _activeRemoteTransfers[idx] = current.copyWith(clearActions: true).copyWith(
           actionLabel: primaryLabel,
           action: primaryAction,
           secondaryActionLabel: secondaryLabel,
@@ -128,11 +126,14 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
   void _scheduleTransferCleanup(String transferId) {
     _transferCleanupTimers[transferId]?.cancel();
     _transferCleanupTimers[transferId] = Timer(
-      const Duration(seconds: _completedTransferCleanupSeconds),
+      TransferProgressService.defaultTerminalRetention,
       () {
         _activeRemoteTransfers.removeWhere((t) => t.id == transferId);
         _transferCleanupTimers.remove(transferId);
         _transferSessionIds.remove(transferId);
+        _transferRuntimeOwners.remove(transferId);
+        unawaited(_runtimeWatchHandles.remove(transferId)?.cancel() ??
+            Future<void>.value());
         _remoteTransferStartTimesFor(this).remove(transferId);
         Get.log('Auto-removed transfer: $transferId');
         _telemetry.event(transferId, 'ui_transfer_removed');
@@ -189,5 +190,41 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
     if (seconds <= 0) return 'a moment';
     if (seconds < 60) return '${seconds}s';
     return '${(seconds / 60).ceil()}m';
+  }
+
+  void _watchTransferRuntime({
+    required String transferId,
+    required String senderUid,
+  }) {
+    _transferRuntimeOwners[transferId] = senderUid;
+    unawaited(_runtimeWatchHandles.remove(transferId)?.cancel() ??
+        Future<void>.value());
+    _runtimeWatchHandles[transferId] = _progressService.watchRuntime(
+      senderUid: senderUid,
+      transferId: transferId,
+      onSnapshot: (snapshot) {
+        _updateTransfer(
+          transferId,
+          progress: snapshot.progress,
+          status: transferRuntimeStatusLabel(snapshot),
+          detail: snapshot.failureReason,
+          phase: transferRuntimeUiPhase(snapshot),
+        );
+        _setLiveCancelAction(transferId);
+      },
+      onError: (Object error) {
+        final index =
+            _activeRemoteTransfers.indexWhere((item) => item.id == transferId);
+        if (index == -1 || _activeRemoteTransfers[index].phase.isTerminal) {
+          return;
+        }
+        _updateTransfer(
+          transferId,
+          status: 'Transfer unavailable',
+          detail: error.toString(),
+          phase: TransferUiPhase.failed,
+        );
+      },
+    );
   }
 }

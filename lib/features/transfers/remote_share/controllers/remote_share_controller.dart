@@ -26,10 +26,13 @@ import 'package:zap/features/transfers/shared/services/transfer/receive/receive_
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_reservation_service.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_coordinator.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/orchestration/transfer_orchestration_service.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
@@ -104,28 +107,40 @@ class RemoteShareController extends GetxController
   final AuthService _authServiceImpl;
   final DeviceService _deviceServiceImpl;
   final TransferRequestService _requestServiceImpl;
+  final TransferProgressService _progressServiceImpl;
   final WebRTCManager _webRTCManagerImpl;
   final FriendsService _friendsServiceImpl;
   final TransferTelemetryService _telemetryImpl;
   final DirectTransferService _directTransferServiceImpl;
+  final TransferOrchestrationService _orchestrationImpl;
 
   RemoteShareController({
     AuthService? authService,
     DeviceService? deviceService,
     TransferRequestService? requestService,
+    TransferProgressService? progressService,
     WebRTCManager? webRTCManager,
     FriendsService? friendsService,
     TransferTelemetryService? telemetry,
     DirectTransferService? directTransferService,
+    TransferOrchestrationService? orchestration,
   })  : _authServiceImpl = authService ?? Get.find<AuthService>(),
         _deviceServiceImpl = deviceService ?? Get.find<DeviceService>(),
         _requestServiceImpl =
             requestService ?? Get.find<TransferRequestService>(),
+        _progressServiceImpl =
+            progressService ?? Get.find<TransferProgressService>(),
         _webRTCManagerImpl = webRTCManager ?? WebRTCManager.to,
         _friendsServiceImpl = friendsService ?? Get.find<FriendsService>(),
         _telemetryImpl = telemetry ?? Get.find<TransferTelemetryService>(),
         _directTransferServiceImpl =
-            directTransferService ?? Get.find<DirectTransferService>();
+            directTransferService ?? Get.find<DirectTransferService>(),
+        _orchestrationImpl = TransferOrchestrationService.resolve(
+          orchestration: orchestration,
+          authService: authService,
+          requestService: requestService,
+          directTransferService: directTransferService,
+        );
 
   @override
   AuthService get _authService => _authServiceImpl;
@@ -133,6 +148,8 @@ class RemoteShareController extends GetxController
   DeviceService get _deviceService => _deviceServiceImpl;
   @override
   TransferRequestService get _requestService => _requestServiceImpl;
+  @override
+  TransferProgressService get _progressService => _progressServiceImpl;
   @override
   WebRTCManager get _webRTCManager => _webRTCManagerImpl;
   @override
@@ -142,6 +159,8 @@ class RemoteShareController extends GetxController
   @override
   DirectTransferService get _directTransferService =>
       _directTransferServiceImpl;
+  @override
+  TransferOrchestrationService get _orchestration => _orchestrationImpl;
 
   DeviceService get deviceService => _deviceService;
 
@@ -149,9 +168,6 @@ class RemoteShareController extends GetxController
   void onInit() {
     super.onInit();
     _initWebRTC();
-    unawaited(_webRTCManager.prewarmConnectionResources().catchError((error) {
-      Get.log('RemoteShare: prewarmConnectionResources failed: $error');
-    }));
     _initIncomingRequestListener();
     _restoreRemoteRecoveryTransfers();
   }
@@ -182,6 +198,10 @@ class RemoteShareController extends GetxController
     if (_incomingRequestHandler != null) {
       _webRTCManager.removeIncomingFileRequestHandler(_incomingRequestHandler!);
     }
+    for (final handle in _runtimeWatchHandles.values) {
+      unawaited(handle.cancel());
+    }
+    _runtimeWatchHandles.clear();
     super.onClose();
   }
 }

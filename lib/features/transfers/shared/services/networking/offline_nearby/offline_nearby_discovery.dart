@@ -22,10 +22,6 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
     }
     try {
       isDiscoverable.value = true;
-      if (Get.isRegistered<TransferControllerWarmupService>()) {
-        unawaited(
-            Get.find<TransferControllerWarmupService>().warmConnectivity());
-      }
       final ready = await ensureLocalNetworkReady(requestPermission: true);
       if (!ready) {
         isDiscoverable.value = false;

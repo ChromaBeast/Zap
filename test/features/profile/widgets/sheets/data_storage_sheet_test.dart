@@ -1,0 +1,97 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/profile/controllers/profile_controller.dart';
+import 'package:zap/features/profile/widgets/sheets/data_storage_sheet.dart';
+import 'package:zap/shared/database/database.dart';
+import 'package:zap/shared/services/system/history/history_service.dart';
+
+void main() {
+  tearDown(() {
+    Get.reset();
+  });
+
+  testWidgets(
+    'DataStorageSheet renders in a constrained viewport without GetX or overflow exceptions',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(360, 480));
+      addTearDown(() async {
+        await tester.binding.setSurfaceSize(null);
+      });
+
+      final history = _FakeHistoryService(
+        entries: [
+          _historyEntry(),
+        ],
+      );
+
+      Get.put<AuthService>(
+        AuthService(
+          auth: _MockFirebaseAuth(),
+          firestore: _MockFirebaseFirestore(),
+        ),
+        permanent: true,
+      );
+      Get.put<HistoryService>(history, permanent: true);
+      Get.put(ProfileController(), permanent: true);
+
+      await tester.pumpWidget(
+        const GetMaterialApp(
+          home: Scaffold(
+            body: DataStorageSheet(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Data & Storage'), findsOneWidget);
+      expect(find.text('Clear Transfer History'), findsOneWidget);
+      expect(find.byType(SingleChildScrollView), findsOneWidget);
+    },
+  );
+}
+
+TransferHistoryTableData _historyEntry() {
+  return TransferHistoryTableData(
+    id: '1',
+    fileName: 'report.pdf',
+    fileSize: 1024,
+    userOrDeviceName: 'Alice',
+    isSender: true,
+    timestamp: DateTime(2026, 4, 11, 12),
+    status: 'completed',
+    filePath: null,
+  );
+}
+
+class _FakeHistoryService extends HistoryService {
+  _FakeHistoryService({required List<TransferHistoryTableData> entries})
+      : _entries = entries,
+        super();
+
+  List<TransferHistoryTableData> _entries;
+
+  @override
+  Future<List<TransferHistoryTableData>> getHistory({int limit = 50}) async {
+    return _entries.take(limit).toList(growable: false);
+  }
+
+  @override
+  Future<void> clearHistory() async {
+    _entries = const [];
+  }
+}
+
+class _MockFirebaseAuth extends Fake implements FirebaseAuth {
+  @override
+  User? get currentUser => null;
+
+  @override
+  Stream<User?> authStateChanges() => Stream<User?>.value(null);
+}
+
+class _MockFirebaseFirestore extends Fake implements FirebaseFirestore {}

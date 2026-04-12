@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:zap/app/bindings/authenticated_session_binding.dart';
 import 'package:zap/features/app_shell/controllers/main_controller.dart';
@@ -52,7 +51,6 @@ class AppShellBinding extends Bindings {
       Get.put(TransferControllerWarmupService(), permanent: true);
     }
     unawaited(Get.find<TransferControllerWarmupService>().warmControllers());
-    unawaited(Get.find<TransferControllerWarmupService>().warmConnectivity());
 
     _scheduleDeferredTasks();
   }
@@ -75,14 +73,6 @@ class AppShellBinding extends Bindings {
   void _scheduleDeferredTasks() {
     if (_deferredTasksScheduled) return;
     _deferredTasksScheduled = true;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (Get.isRegistered<FriendsService>()) {
-        final friendsService = Get.find<FriendsService>();
-        unawaited(friendsService.loadCachedFriends());
-        friendsService.ensureListening();
-      }
-    });
   }
 
   static Future<void> _deleteIfRegistered<T>() async {

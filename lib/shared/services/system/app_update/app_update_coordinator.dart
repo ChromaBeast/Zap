@@ -58,14 +58,16 @@ class AppUpdateCoordinator extends GetxService {
     return appInfo;
   }
 
-  Future<AppUpdateConfigSnapshot> loadConfig() async {
+  Future<AppUpdateConfigSnapshot> loadConfig({
+    bool refreshRemote = true,
+  }) async {
     final source = _configSource;
     if (source == null) {
       final empty = const AppUpdateConfigSnapshot();
       currentConfig.value = empty;
       return empty;
     }
-    final config = await source.loadConfig();
+    final config = await source.loadConfig(refreshRemote: refreshRemote);
     currentConfig.value = config;
     return config;
   }
@@ -84,6 +86,7 @@ class AppUpdateCoordinator extends GetxService {
 
   Future<AppUpdateEvaluation> refresh({
     bool refreshShorebird = true,
+    bool refreshRemoteConfig = true,
   }) async {
     if (isChecking.value) {
       return currentEvaluation.value ?? _fallbackEvaluation();
@@ -92,7 +95,7 @@ class AppUpdateCoordinator extends GetxService {
     isChecking.value = true;
     try {
       final appInfo = await loadAppInfo();
-      final config = await loadConfig();
+      final config = await loadConfig(refreshRemote: refreshRemoteConfig);
       final shorebird = refreshShorebird
           ? await refreshShorebirdStatus(showLoadingState: false)
           : lastShorebirdResult.value;

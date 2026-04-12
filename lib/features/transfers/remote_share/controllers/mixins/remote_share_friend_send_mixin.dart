@@ -1,4 +1,5 @@
 part of '../remote_share_controller.dart';
+
 mixin _RemoteShareFriendSendMixin
     on
         _RemoteShareStateMixin,
@@ -66,13 +67,32 @@ mixin _RemoteShareFriendSendMixin
         batchCount: 1,
         phase: TransferUiPhase.waiting,
       );
-      unawaited(_sendFriendNudge(targetUid, file.name));
-      final requestId = await _requestService.sendRequest(
+      await _progressService.createProgressNode(
+        transferId: effectiveTransferId,
         recipientUid: targetUid,
         fileName: file.name,
         fileSize: file.size,
       );
-      _requestService.recordRequestSent(targetUid);
+      _watchTransferRuntime(
+        transferId: effectiveTransferId,
+        senderUid: _authService.currentUser?.uid ?? '',
+      );
+      final dispatch = await _orchestration.ensureFriendRequest(
+        recipientUid: targetUid,
+        fileName: file.name,
+        fileSize: file.size,
+        senderTransferId: effectiveTransferId,
+        files: [
+          TransferRequestFile(
+            fileName: file.name,
+            fileSize: file.size,
+            senderTransferId: effectiveTransferId,
+            relativePath: file.normalizedRelativePath,
+          ),
+        ],
+        sendNudge: () => _sendFriendNudge(targetUid, file.name),
+      );
+      final requestId = dispatch.requestId;
       Get.dialog(const Center(child: CircularProgressIndicator()),
           barrierDismissible: false);
       StreamSubscription<TransferRequest?>? streamSub;
@@ -82,13 +102,16 @@ mixin _RemoteShareFriendSendMixin
         fallbackTimer?.cancel();
         if (Get.isDialogOpen ?? false) Get.back();
       }
+
       streamSub = _requestService.watchRequest(targetUid, requestId).listen(
         (event) {
           if (event == null) return;
           if (event.status == TransferRequestStatus.accepted &&
               event.acceptedDeviceId != null) {
             closeWaiters();
-            _requestService.deleteRequest(requestId, recipientUid: targetUid);
+            _orchestration.markRequestResolved(requestId);
+            unawaited(_progressService.markAccepted(effectiveTransferId));
+            unawaited(_progressService.markConnecting(effectiveTransferId));
             _clearRemoteRecovery([effectiveTransferId]);
             _startTransferToUserDevice(
               file,
@@ -100,7 +123,10 @@ mixin _RemoteShareFriendSendMixin
           }
           if (event.status == TransferRequestStatus.rejected) {
             closeWaiters();
-            _requestService.deleteRequest(requestId, recipientUid: targetUid);
+            _orchestration.markRequestResolved(requestId);
+            unawaited(
+              _progressService.markCancelled(effectiveTransferId),
+            );
             _failRemoteFriendTransfer(
               file: file,
               targetUid: targetUid,
@@ -116,7 +142,7 @@ mixin _RemoteShareFriendSendMixin
           }
           if (event.status == TransferRequestStatus.accepted) {
             closeWaiters();
-            _requestService.deleteRequest(requestId, recipientUid: targetUid);
+            _orchestration.markRequestResolved(requestId);
             _failRemoteFriendTransfer(
               file: file,
               targetUid: targetUid,
@@ -153,6 +179,7 @@ mixin _RemoteShareFriendSendMixin
       );
       fallbackTimer = Timer(const Duration(seconds: 60), () {
         closeWaiters();
+        _orchestration.markRequestResolved(requestId);
         _failRemoteFriendTransfer(
           file: file,
           targetUid: targetUid,

@@ -7,7 +7,7 @@ import 'package:zap/features/transfers/shared/widgets/transfer/transfer_progress
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/widgets/surfaces/section_header.dart';
 
-class ActiveTransfersSection extends StatelessWidget {
+class ActiveTransfersSection extends StatefulWidget {
   const ActiveTransfersSection({
     super.key,
     this.isLoading = false,
@@ -16,9 +16,30 @@ class ActiveTransfersSection extends StatelessWidget {
   final bool isLoading;
 
   @override
+  State<ActiveTransfersSection> createState() => _ActiveTransfersSectionState();
+}
+
+class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
+  bool _isActivated = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() {
+        _isActivated = true;
+      });
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (isLoading) {
+    if (widget.isLoading) {
       return _LoadingSection();
+    }
+    if (!_isActivated) {
+      return const SizedBox.shrink();
     }
 
     final remoteController = Get.find<RemoteShareController>();

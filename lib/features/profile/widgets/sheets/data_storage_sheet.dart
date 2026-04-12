@@ -5,6 +5,7 @@ import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/features/profile/controllers/profile_controller.dart';
+import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
 
 /// Bottom sheet showing data & storage statistics with a clear-history option.
 class DataStorageSheet extends StatelessWidget {
@@ -21,41 +22,25 @@ class DataStorageSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<ProfileController>();
-    final cardColor = Theme.of(context).cardColor;
-    final dividerColor = Theme.of(context).dividerColor;
-    final textColor = Theme.of(context).colorScheme.onSurface;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
+    return ProfileSheetScaffold(
+      title: 'Data & Storage',
       child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: dividerColor,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            'Data & Storage',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: textColor,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Obx(() => _StatsGrid(controller: controller)),
+          Obx(() {
+            final totalFiles = controller.totalFiles.value;
+            final totalBytesSent = controller.totalBytesSent.value;
+            final totalBytesReceived = controller.totalBytesReceived.value;
+            final totalBytes = totalBytesSent + totalBytesReceived;
+
+            return _StatsGrid(
+              totalFiles: totalFiles,
+              totalBytesSent: totalBytesSent,
+              totalBytesReceived: totalBytesReceived,
+              totalBytes: totalBytes,
+            );
+          }),
           const SizedBox(height: 28),
           _ClearHistoryButton(controller: controller),
         ],
@@ -65,8 +50,17 @@ class DataStorageSheet extends StatelessWidget {
 }
 
 class _StatsGrid extends StatelessWidget {
-  final ProfileController controller;
-  const _StatsGrid({required this.controller});
+  const _StatsGrid({
+    required this.totalFiles,
+    required this.totalBytesSent,
+    required this.totalBytesReceived,
+    required this.totalBytes,
+  });
+
+  final int totalFiles;
+  final int totalBytesSent;
+  final int totalBytesReceived;
+  final int totalBytes;
 
   @override
   Widget build(BuildContext context) {
@@ -75,25 +69,25 @@ class _StatsGrid extends StatelessWidget {
         _StatRow(
           icon: Icons.swap_horiz,
           label: 'Total Transfers',
-          value: '${controller.totalFiles.value} files',
+          value: '$totalFiles files',
         ),
         const SizedBox(height: 12),
         _StatRow(
           icon: Icons.upload_outlined,
           label: 'Data Sent',
-          value: FileSizeFormatter.format(controller.totalBytesSent.value),
+          value: FileSizeFormatter.format(totalBytesSent),
         ),
         const SizedBox(height: 12),
         _StatRow(
           icon: Icons.download_outlined,
           label: 'Data Received',
-          value: FileSizeFormatter.format(controller.totalBytesReceived.value),
+          value: FileSizeFormatter.format(totalBytesReceived),
         ),
         const SizedBox(height: 12),
         _StatRow(
           icon: Icons.storage_outlined,
           label: 'Total Data Moved',
-          value: FileSizeFormatter.format(controller.totalBytes),
+          value: FileSizeFormatter.format(totalBytes),
         ),
       ],
     );

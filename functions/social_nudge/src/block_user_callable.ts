@@ -1,5 +1,6 @@
 import * as admin from "firebase-admin";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
+import { requireVerifiedUser } from "./auth_guard";
 
 interface BlockUserRequest {
   targetUid?: string;
@@ -9,15 +10,8 @@ interface BlockUserRequest {
 
 export const BlockUser = onCall(
   async (request: CallableRequest<BlockUserRequest>) => {
-    if (!request.auth) {
-      throw new HttpsError(
-        "unauthenticated",
-        "User must be authenticated"
-      );
-    }
-
     const data = request.data;
-    const requesterUid = request.auth.uid;
+    const requesterUid = requireVerifiedUser(request);
     const targetUid = data.targetUid?.trim();
     if (!targetUid) {
       throw new HttpsError(

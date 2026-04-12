@@ -1,8 +1,7 @@
 part of '../notification_service.dart';
 
 class _NotificationIconFactory {
-  static const String _appIconAssetPath =
-      'assets/icons/zap_logo_transparent.png';
+  static const String _appIconAssetPath = AssetDirectory.logoTransparent;
   static const int _iconSize = 128;
   static const int _progressBuckets = 12;
 

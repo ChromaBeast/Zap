@@ -36,7 +36,8 @@ extension FriendShareHelpers on FriendShareController {
       batchIndex: batchIndex,
       batchCount: batchCount,
       etaRemaining: etaRemaining,
-      phase: phase ?? (isDownload ? TransferUiPhase.waiting : TransferUiPhase.preparing),
+      phase: phase ??
+          (isDownload ? TransferUiPhase.waiting : TransferUiPhase.preparing),
     );
   }
 
@@ -67,7 +68,10 @@ extension FriendShareHelpers on FriendShareController {
 
   void _scheduleCleanup(String id) {
     _cleanupTimers[id]?.cancel();
-    _cleanupTimers[id] = Timer(const Duration(seconds: 30), () async {
+    _transferRuntimeOwners.remove(id);
+    unawaited(_runtimeWatchHandles.remove(id)?.cancel() ?? Future.value());
+    _cleanupTimers[id] =
+        Timer(TransferProgressService.defaultTerminalRetention, () async {
       _cleanupTimers.remove(id);
       _transferSessionIds.remove(id);
       _transferStartedAt.remove(id);
@@ -86,6 +90,8 @@ extension FriendShareHelpers on FriendShareController {
     _cancelScheduledCleanup(id);
     _transferSessionIds.remove(id);
     _transferStartedAt.remove(id);
+    _transferRuntimeOwners.remove(id);
+    unawaited(_runtimeWatchHandles.remove(id)?.cancel() ?? Future.value());
     _transfers.remove(id);
     if (Get.isRegistered<NotificationService>()) {
       unawaited(Get.find<NotificationService>().cancelTransferNotification(id));
@@ -104,9 +110,7 @@ extension FriendShareHelpers on FriendShareController {
     if (!hasPrimary && !hasSecondary) {
       _transfers[id] = t.copyWith(clearActions: true);
     } else {
-      _transfers[id] = t
-          .copyWith(clearActions: true)
-          .copyWith(
+      _transfers[id] = t.copyWith(clearActions: true).copyWith(
             actionLabel: primaryLabel,
             action: primaryAction,
             secondaryActionLabel: secondaryLabel,
@@ -181,5 +185,45 @@ extension FriendShareHelpers on FriendShareController {
     return descriptors
         .where((descriptor) => acceptedIds.contains(descriptor.transferId))
         .toList(growable: false);
+  }
+
+  void _watchTransferRuntime({
+    required String transferId,
+    required String senderUid,
+  }) {
+    _transferRuntimeOwners[transferId] = senderUid;
+    unawaited(
+        _runtimeWatchHandles.remove(transferId)?.cancel() ?? Future.value());
+    _runtimeWatchHandles[transferId] = _progressService.watchRuntime(
+      senderUid: senderUid,
+      transferId: transferId,
+      onSnapshot: (snapshot) {
+        final transfer = _transfers[transferId];
+        if (transfer == null) return;
+        _update(
+          transferId,
+          progress: snapshot.progress,
+          status: transferRuntimeStatusLabel(snapshot),
+          detail: snapshot.failureReason,
+          etaRemaining: snapshot.progress >= 1.0
+              ? Duration.zero
+              : _etaRemainingForProgress(transferId, snapshot.progress),
+          phase: transferRuntimeUiPhase(snapshot),
+        );
+        _setLiveCancelAction(transferId);
+      },
+      onError: (Object error) {
+        final transfer = _transfers[transferId];
+        if (transfer == null || transfer.phase.isTerminal) {
+          return;
+        }
+        _update(
+          transferId,
+          status: 'Transfer unavailable',
+          detail: error.toString(),
+          phase: TransferUiPhase.failed,
+        );
+      },
+    );
   }
 }

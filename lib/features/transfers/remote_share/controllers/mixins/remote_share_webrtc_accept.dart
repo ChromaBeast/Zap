@@ -56,6 +56,17 @@ Future<void> _handleRemoteShareAcceptDialog(
       batchCount: 1,
       phase: TransferUiPhase.transferring,
     ));
+    if (remoteUserId != null) {
+      controller._transferRuntimeOwners[effectiveId] = remoteUserId;
+      controller._watchTransferRuntime(
+        transferId: effectiveId,
+        senderUid: remoteUserId,
+      );
+      unawaited(controller._progressService.markReceiverAccepted(
+        senderUid: remoteUserId,
+        transferId: effectiveId,
+      ));
+    }
     controller._setLiveCancelAction(effectiveId);
     return;
   }
@@ -136,6 +147,17 @@ Future<void> _handleRemoteShareAcceptDialog(
     batchCount: 1,
     phase: TransferUiPhase.transferring,
   ));
+  if (remoteUserId != null) {
+    controller._transferRuntimeOwners[effectiveId] = remoteUserId;
+    controller._watchTransferRuntime(
+      transferId: effectiveId,
+      senderUid: remoteUserId,
+    );
+    unawaited(controller._progressService.markReceiverAccepted(
+      senderUid: remoteUserId,
+      transferId: effectiveId,
+    ));
+  }
   controller._setLiveCancelAction(effectiveId);
   if (Get.isRegistered<NotificationService>()) {
     Get.find<NotificationService>().showTransferStartedNotification(

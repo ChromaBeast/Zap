@@ -6,8 +6,14 @@ void _handleFriendShareProgressStatus(
   required String remoteTransferId,
   required String fileName,
   required String status,
+  required String stage,
 }) {
-  if (status == 'done') {
+  if (stage == TransferRuntimeStage.completed ||
+      stage == TransferRuntimeStage.failed) {
+    return;
+  }
+
+  if (status == TransferProgressStatus.done) {
     controller._update(
       localTransferId,
       status: 'Finalizing...',
@@ -15,11 +21,10 @@ void _handleFriendShareProgressStatus(
       etaRemaining: null,
       phase: TransferUiPhase.verifying,
     );
-    controller._progressService.cancelWatch(remoteTransferId);
     return;
   }
 
-  if (status == 'cancelled') {
+  if (status == TransferProgressStatus.cancelled) {
     controller._update(
       localTransferId,
       status: 'Cancelled',
@@ -34,7 +39,6 @@ void _handleFriendShareProgressStatus(
         detail: 'The sender stopped the transfer.',
       );
     }
-    controller._progressService.cancelWatch(remoteTransferId);
     controller._scheduleCleanup(localTransferId);
     controller._telemetry.end(localTransferId, 'cancelled');
     controller._releaseTransferSlotIfIdle(reason: 'friend_receive_cancelled');

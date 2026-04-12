@@ -14,6 +14,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:zap/app/routes/app_shell_navigation.dart';
 import 'package:zap/features/app_shell/controllers/main_controller.dart';
 import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/shared/utils/asset_directory.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_payload.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';

@@ -19,6 +19,10 @@ extension FriendShareSenderBatchSupport on FriendShareController {
         fileName: desc.file.name,
         fileSize: desc.file.size,
       );
+      _watchTransferRuntime(
+        transferId: desc.transferId,
+        senderUid: _authService.currentUser?.uid ?? '',
+      );
       _primeChecksum(desc);
       _telemetry.event(desc.transferId, 'progress_node_created');
     }
@@ -37,26 +41,7 @@ extension FriendShareSenderBatchSupport on FriendShareController {
     final summaryName = '${descriptors.length} files';
 
     _updateBatchStatus(descriptors, 'Creating request...');
-    unawaited(
-      _nudgeFriend(friendUid, summaryName).then((_) {
-        for (final desc in descriptors) {
-          _telemetry.event(desc.transferId, 'friend_nudged', data: {
-            'friendUid': friendUid,
-            'batchSize': descriptors.length,
-          });
-        }
-      }).catchError((Object error, StackTrace stackTrace) {
-        for (final desc in descriptors) {
-          _telemetry.event(desc.transferId, 'friend_nudge_failed', data: {
-            'friendUid': friendUid,
-            'batchSize': descriptors.length,
-            'error': error.toString(),
-          });
-        }
-      }),
-    );
-
-    final requestId = await _requestService.sendRequest(
+    final dispatch = await _orchestration.ensureFriendRequest(
       recipientUid: friendUid,
       fileName: summaryName,
       fileSize: totalSize,
@@ -69,9 +54,17 @@ extension FriendShareSenderBatchSupport on FriendShareController {
                 sha256: d.checksumSha256,
               ))
           .toList(),
+      sendNudge: () async {
+        await _nudgeFriend(friendUid, summaryName);
+        for (final desc in descriptors) {
+          _telemetry.event(desc.transferId, 'friend_nudged', data: {
+            'friendUid': friendUid,
+            'batchSize': descriptors.length,
+          });
+        }
+      },
     );
-    _requestService.recordRequestSent(friendUid);
-    return requestId;
+    return dispatch.requestId;
   }
 
   Future<void> _connectAcceptedBatch(
@@ -81,6 +74,10 @@ extension FriendShareSenderBatchSupport on FriendShareController {
     String? friendName,
   }) async {
     _updateBatchStatus(acceptedDescriptors, 'Connecting...');
+    for (final descriptor in acceptedDescriptors) {
+      await _progressService.markAccepted(descriptor.transferId);
+      await _progressService.markConnecting(descriptor.transferId);
+    }
     if (_deviceService.currentDeviceId == null) {
       await _failBatchDescriptors(
         acceptedDescriptors,

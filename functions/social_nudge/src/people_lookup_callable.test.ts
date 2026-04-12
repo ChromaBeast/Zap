@@ -27,6 +27,26 @@ describe("people lookup callable", () => {
     });
   });
 
+  test("rejects anonymous users", async () => {
+    await expect(
+      FindPeopleByEmail(
+        { email: "bob@example.com" },
+        {
+          auth: {
+            uid: "alice",
+            token: {
+              email_verified: false,
+              firebase: { sign_in_provider: "anonymous" },
+            },
+          },
+        }
+      )
+    ).rejects.toMatchObject({
+      code: "failed-precondition",
+      message: "Please sign in with a verified email address to continue.",
+    });
+  });
+
   test("rejects invalid email input", async () => {
     await expect(
       FindPeopleByEmail(

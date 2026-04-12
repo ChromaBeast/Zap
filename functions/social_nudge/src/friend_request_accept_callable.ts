@@ -1,6 +1,7 @@
 import * as admin from "firebase-admin";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 
+import { requireVerifiedUser } from "./auth_guard";
 import { assertNotBlockedEitherWay } from "./friend_access";
 
 interface AcceptFriendRequestRequest {
@@ -14,15 +15,8 @@ function readTrimmedString(source: Record<string, unknown>, key: string): string
 
 export const AcceptFriendRequest = onCall(
   async (request: CallableRequest<AcceptFriendRequestRequest>) => {
-    if (!request.auth) {
-      throw new HttpsError(
-        "unauthenticated",
-        "User must be authenticated"
-      );
-    }
-
     const data = request.data;
-    const recipientUid = request.auth.uid;
+    const recipientUid = requireVerifiedUser(request);
     const requesterUid = data.requesterUid?.trim();
     if (!requesterUid) {
       throw new HttpsError(

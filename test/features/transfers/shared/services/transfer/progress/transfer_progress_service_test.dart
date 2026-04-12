@@ -1,11 +1,17 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_async/fake_async.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mockito/mockito.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
 
 void main() {
   group('TransferProgressThrottleGate', () {
@@ -196,6 +202,48 @@ void main() {
       });
     });
   });
+
+  group('TransferProgressService keepalive integration', () {
+    test('uses progress writes as session keepalive heartbeats', () async {
+      final db = _WriteTrackingFirebaseDatabase();
+      final sessionService = _FakeTransferSessionService();
+      final service = TransferProgressService(
+        db: db,
+        sessionService: sessionService,
+        authService: _FakeAuthService(),
+      );
+
+      await service.createProgressNode(
+        transferId: 'transfer-1',
+        recipientUid: 'recipient-1',
+        fileName: 'sample.txt',
+        fileSize: 42,
+      );
+      await service.updateProgress('transfer-1', 0.25);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(sessionService.keepAliveCalls, ['transfer-1', 'transfer-1']);
+      expect(
+        db.writes['transfers/sender-1/transfer-1'],
+        containsPair('progress', 0.25),
+      );
+    });
+
+    test('clears the session keepalive state on terminal updates', () async {
+      final db = _WriteTrackingFirebaseDatabase();
+      final sessionService = _FakeTransferSessionService();
+      final service = TransferProgressService(
+        db: db,
+        sessionService: sessionService,
+        authService: _FakeAuthService(),
+      );
+
+      await service.markDone('transfer-1');
+      await service.markCancelled('transfer-2');
+
+      expect(sessionService.clearedTransferIds, ['transfer-1', 'transfer-2']);
+    });
+  });
 }
 
 TransferProgressNode _progressNode({
@@ -225,9 +273,10 @@ class _TransferProgressWatchHarness {
   final progressValues = <double>[];
   final statusValues = <String>[];
   final reportedErrors = <Object>[];
+  TransferProgressWatchHandle? handle;
 
   void watch({required Duration timeout}) {
-    service.watchProgress(
+    handle = service.watchProgress(
       senderUid: 'sender-1',
       transferId: 'transfer-1',
       onProgress: progressValues.add,
@@ -239,7 +288,28 @@ class _TransferProgressWatchHarness {
 
   void emit(TransferProgressNode? node) {
     _events.add(_FakeDatabaseEvent(
-      snapshot: _FakeDatabaseSnapshot(value: node?.toJson()),
+      snapshot: _FakeDatabaseSnapshot(
+        value: node == null
+            ? null
+            : TransferRuntimeSnapshot(
+                fileName: node.fileName,
+                fileSize: node.fileSize,
+                recipientUid: node.recipientUid,
+                progress: node.progress,
+                status: node.status,
+                stage: node.status == TransferProgressStatus.done
+                    ? TransferRuntimeStage.finalizing
+                    : node.status == TransferProgressStatus.cancelled
+                        ? TransferRuntimeStage.cancelled
+                        : TransferRuntimeStage.transferring,
+                startedAt: node.startedAt,
+                updatedAt: null,
+                bytesTransferred: 0,
+                totalBytes: node.fileSize,
+                senderState: TransferRuntimeEndpointState.transferring,
+                receiverState: TransferRuntimeEndpointState.pending,
+              ).toJson(),
+      ),
     ));
   }
 
@@ -248,7 +318,7 @@ class _TransferProgressWatchHarness {
   }
 
   void dispose() {
-    service.cancelWatch('transfer-1');
+    unawaited(handle?.cancel() ?? Future<void>.value());
     _events.close();
   }
 }
@@ -294,3 +364,91 @@ class _FakeDatabaseSnapshot implements DataSnapshot {
   @override
   Object noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
+class _WriteTrackingFirebaseDatabase implements FirebaseDatabase {
+  final writes = <String, Map<String, Object?>>{};
+
+  @override
+  DatabaseReference ref([String? path]) {
+    return _WriteTrackingDatabaseReference(
+      path: path ?? '',
+      writes: writes,
+    );
+  }
+
+  @override
+  Object noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _WriteTrackingDatabaseReference implements DatabaseReference {
+  _WriteTrackingDatabaseReference({
+    required this.path,
+    required this.writes,
+  });
+
+  final String path;
+  final Map<String, Map<String, Object?>> writes;
+
+  @override
+  Future<void> set(Object? value) async {
+    writes[path] = Map<String, Object?>.from(value as Map);
+  }
+
+  @override
+  Future<void> update(Map<Object?, Object?> value) async {
+    writes[path] = {
+      ...(writes[path] ?? const <String, Object?>{}),
+      ...Map<String, Object?>.from(value),
+    };
+  }
+
+  @override
+  Object noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeTransferSessionService extends TransferSessionService {
+  _FakeTransferSessionService()
+      : super(
+          authService: _ProgressAuthService(),
+          functions: _MockFirebaseFunctions(),
+        );
+
+  final keepAliveCalls = <String>[];
+  final clearedTransferIds = <String>[];
+
+  @override
+  Future<void> keepAliveActiveSession(String transferId) async {
+    keepAliveCalls.add(transferId);
+  }
+
+  @override
+  void clearKeepAliveState(String transferId) {
+    clearedTransferIds.add(transferId);
+  }
+}
+
+class _FakeAuthService extends AuthService {
+  _FakeAuthService()
+      : super(
+          auth: _MockFirebaseAuth(),
+          firestore: _MockFirebaseFirestore(),
+        );
+
+  @override
+  User? get currentUser => _FakeProgressUser();
+}
+
+class _ProgressAuthService extends _FakeAuthService {}
+
+class _FakeProgressUser extends Fake implements User {
+  @override
+  final String uid;
+
+  _FakeProgressUser({this.uid = 'sender-1'});
+}
+
+class _MockFirebaseFunctions extends Mock implements FirebaseFunctions {}
+
+class _MockFirebaseAuth extends Mock implements FirebaseAuth {}
+
+class _MockFirebaseFirestore extends Mock implements FirebaseFirestore {}

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
@@ -10,6 +12,8 @@ import 'package:zap/features/transfers/shared/services/notification/notification
 class AuthService extends GetxService implements SmartTransferAuthGateway {
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
+  StreamSubscription<User?>? _authSyncSub;
+  String? _lastSyncedDirectoryKey;
 
   AuthService({FirebaseAuth? auth, FirebaseFirestore? firestore})
       : _auth = auth ?? FirebaseAuth.instance,
@@ -20,14 +24,21 @@ class AuthService extends GetxService implements SmartTransferAuthGateway {
 
   User? get user => _user.value;
   bool get isReady => _isReady.value;
+  bool get hasVerifiedSession {
+    final current = currentUser;
+    return current != null && !current.isAnonymous && current.emailVerified;
+  }
+
+  Stream<User?> get _sessionChanges => _auth.idTokenChanges();
 
   @override
   void onInit() {
     super.onInit();
-    _user.bindStream(_auth.authStateChanges());
+    _user.bindStream(_sessionChanges);
+    _authSyncSub = _sessionChanges.listen(_syncUserDirectoryIfNeeded);
 
     // Set isReady once we get the first value from the stream
-    _auth.authStateChanges().first.then((_) {
+    _sessionChanges.first.then((_) {
       _isReady.value = true;
     });
     // Fix #9: removed ever(_user, ...) â€” it was syncing Firestore on every
@@ -35,7 +46,13 @@ class AuthService extends GetxService implements SmartTransferAuthGateway {
     // signIn/signup/updateDisplayName handle the sync instead.
   }
 
-  Stream<User?> get userChanges => _auth.authStateChanges();
+  @override
+  void onClose() {
+    _authSyncSub?.cancel();
+    super.onClose();
+  }
+
+  Stream<User?> get userChanges => _sessionChanges;
   User? get currentUser => _auth.currentUser;
   @override
   String? get currentUserId => currentUser?.uid;
@@ -155,6 +172,31 @@ class AuthService extends GetxService implements SmartTransferAuthGateway {
     batch.set(ref, data, SetOptions(merge: true));
     batch.set(publicRef, publicData, SetOptions(merge: true));
     await batch.commit();
+  }
+
+  Future<void> _syncUserDirectoryIfNeeded(User? user) async {
+    if (user == null) {
+      _lastSyncedDirectoryKey = null;
+      return;
+    }
+
+    final key = [
+      user.uid,
+      user.email ?? '',
+      user.displayName ?? '',
+      user.photoURL ?? '',
+    ].join('|');
+    if (_lastSyncedDirectoryKey == key) {
+      return;
+    }
+
+    _lastSyncedDirectoryKey = key;
+    try {
+      await _createOrUpdateUserDocument(user);
+    } catch (e) {
+      _lastSyncedDirectoryKey = null;
+      Get.log('Error syncing user directory profile: $e');
+    }
   }
 
   Future<void> sendPasswordResetEmail(String email) async {

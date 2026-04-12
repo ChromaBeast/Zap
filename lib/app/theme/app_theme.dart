@@ -15,6 +15,41 @@ class AppTheme {
   static const Color warningColor = Color(0xFFFFB84D);
   static const Color errorColor = Color(0xFFFF4D67);
 
+  static TextTheme bodyTextTheme(TextTheme baseTheme) =>
+      GoogleFonts.latoTextTheme(baseTheme);
+
+  static TextStyle displayTextStyle({
+    required Color color,
+    double? fontSize,
+    FontWeight? fontWeight,
+    double? letterSpacing,
+    double? height,
+  }) {
+    return GoogleFonts.playfairDisplay(
+      color: color,
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      letterSpacing: letterSpacing,
+      height: height,
+    );
+  }
+
+  static TextStyle uiTextStyle({
+    required Color color,
+    double? fontSize,
+    FontWeight? fontWeight,
+    double? letterSpacing,
+    double? height,
+  }) {
+    return GoogleFonts.lato(
+      color: color,
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      letterSpacing: letterSpacing,
+      height: height,
+    );
+  }
+
   static ThemeData get lightTheme => lightThemeFor(_activeAppColor);
   static ThemeData get darkTheme => darkThemeFor(_activeAppColor);
   static ThemeData get superDarkTheme => superDarkThemeFor(_activeAppColor);
@@ -107,7 +142,7 @@ class AppTheme {
       canvasColor: bg,
       shadowColor: Colors.black.withValues(alpha: isDark ? 0.28 : 0.08),
       splashFactory: InkSparkle.splashFactory,
-      textTheme: GoogleFonts.spaceGroteskTextTheme(
+      textTheme: bodyTextTheme(
         isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme,
       ).apply(bodyColor: body, displayColor: body),
       appBarTheme: AppBarTheme(
@@ -116,7 +151,7 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         foregroundColor: body,
-        titleTextStyle: GoogleFonts.sora(
+        titleTextStyle: displayTextStyle(
           color: body,
           fontSize: 20,
           fontWeight: FontWeight.w700,
@@ -146,7 +181,8 @@ class AppTheme {
         height: 74,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStatePropertyAll(
-          GoogleFonts.sora(
+          uiTextStyle(
+            color: body,
             fontSize: 12,
             fontWeight: FontWeight.w700,
           ),

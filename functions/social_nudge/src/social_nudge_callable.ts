@@ -1,6 +1,7 @@
 import * as admin from "firebase-admin";
 import { logger } from "firebase-functions/v2";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
+import { requireVerifiedUser } from "./auth_guard";
 import {
   enforceNearbyDeviceRateLimit,
   writeNearbyAudit,
@@ -29,14 +30,8 @@ const MAX_NEARBY_NUDGES_PER_MINUTE = 4;
 
 export const SocialNudge = onCall(
   async (request: CallableRequest<SocialNudgeRequest>) => {
-    if (!request.auth) {
-      throw new HttpsError(
-        "unauthenticated",
-        "User must be authenticated"
-      );
-    }
-
     const data = request.data;
+    const authenticatedUid = requireVerifiedUser(request);
     const { senderId, senderDeviceId, recipientUid, filename, recipientDeviceId } =
       data;
     if (!senderId || !recipientUid || !filename) {
@@ -46,7 +41,7 @@ export const SocialNudge = onCall(
       );
     }
 
-    if (senderId !== request.auth.uid) {
+    if (senderId !== authenticatedUid) {
       throw new HttpsError(
         "permission-denied",
         "senderId must match the authenticated user"

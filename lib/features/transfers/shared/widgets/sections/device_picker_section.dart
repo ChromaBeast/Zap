@@ -26,7 +26,6 @@ class DevicePickerSection extends StatelessWidget {
     final friendsService = Get.find<FriendsService>();
     final deviceService = Get.find<DeviceService>();
     final discovery = Get.find<OfflineNearbyService>();
-    final remoteCtrl = Get.find<RemoteShareController>();
     final targetPrefs = Get.find<SendTargetPreferencesService>();
 
     return Obx(() {
@@ -77,7 +76,8 @@ class DevicePickerSection extends StatelessWidget {
                 childCount: devices.length,
                 itemBuilder: (context, index) => _DeviceGridItem(
                   device: devices[index],
-                  onTap: () => remoteCtrl.pickAndSendToDevice(devices[index]),
+                  onTap: () => Get.find<RemoteShareController>()
+                      .pickAndSendToDevice(devices[index]),
                 ),
               ),
             if (friends.isNotEmpty)
@@ -86,7 +86,10 @@ class DevicePickerSection extends StatelessWidget {
                 childCount: friends.length,
                 itemBuilder: (context, index) => _FriendGridItem(
                   friend: friends[index],
-                  onTap: () => _pickAndSendToFriend(remoteCtrl, friends[index]),
+                  onTap: () => _pickAndSendToFriend(
+                    Get.find<RemoteShareController>(),
+                    friends[index],
+                  ),
                 ),
               ),
             if (peers.isNotEmpty)
@@ -95,8 +98,8 @@ class DevicePickerSection extends StatelessWidget {
                 childCount: peers.length,
                 itemBuilder: (context, index) => _NearbyGridItem(
                   peer: peers[index],
-                  onTap: () =>
-                      remoteCtrl.sendSelectedFilesToNearbyPeer(peers[index]),
+                  onTap: () => Get.find<RemoteShareController>()
+                      .sendSelectedFilesToNearbyPeer(peers[index]),
                 ),
               ),
           ],

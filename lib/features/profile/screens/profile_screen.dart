@@ -32,7 +32,6 @@ class ProfileScreen extends StatelessWidget {
         final user = Get.find<AuthService>().currentUser;
         final userName = user?.displayName ?? 'Zap User';
         final userEmail = user?.email ?? 'user@example.com';
-        final userPhotoUrl = user?.photoURL;
         final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
 
         return Scaffold(
@@ -57,9 +56,9 @@ class ProfileScreen extends StatelessWidget {
                           child: Column(
                             children: [
                               ProfileHeader(
+                                uid: user?.uid,
                                 name: userName,
                                 email: userEmail,
-                                photoUrl: userPhotoUrl,
                                 onEdit: () => showDialog(
                                   context: context,
                                   builder: (_) =>
@@ -87,10 +86,10 @@ class ProfileScreen extends StatelessWidget {
                               ),
                               SettingsTile(
                                 leading: Image.asset(
-                                  AssetDirectory.logoTransparent,
+                                  AssetDirectory.logo,
                                   width: 20,
                                   height: 20,
-                                  color: AppTheme.primaryColor,
+                                  fit: BoxFit.contain,
                                 ),
                                 title: 'Notifications',
                                 subtitle: 'Transfer alerts and permissions',

@@ -12,6 +12,7 @@ import {
 const { hashNetworkHint } = require("./transfer_access");
 const indexModule = require("./index");
 const CreateTransferSession = indexModule.CreateTransferSession.handler;
+const KeepTransferSessionAlive = indexModule.KeepTransferSessionAlive.handler;
 const CreateTransferRequest = indexModule.CreateTransferRequest.handler;
 const SocialNudge = indexModule.SocialNudge.handler;
 
@@ -44,19 +45,19 @@ describe("transfer access contract", () => {
           uid: "alice",
           token: {},
         },
-      }
+      },
     );
 
     expect(result.authorizationMode).toBe("self");
     expect(result.transferId).toBeTruthy();
-    expect(getRtdbValue(`transfer_sessions/alice/${result.transferId}`)).toMatchObject(
-      {
-        recipientUid: "alice",
-        recipientDeviceId: "desktop",
-        senderDeviceId: "phone",
-        authorizationMode: "self",
-      }
-    );
+    expect(
+      getRtdbValue(`transfer_sessions/alice/${result.transferId}`),
+    ).toMatchObject({
+      recipientUid: "alice",
+      recipientDeviceId: "desktop",
+      senderDeviceId: "phone",
+      authorizationMode: "self",
+    });
   });
 
   test("CreateTransferSession returns friends authorization for a mutual friend target", async () => {
@@ -75,7 +76,7 @@ describe("transfer access contract", () => {
           uid: "alice",
           token: {},
         },
-      }
+      },
     );
 
     expect(result.authorizationMode).toBe("friends");
@@ -100,8 +101,8 @@ describe("transfer access contract", () => {
             uid: "alice",
             token: {},
           },
-        }
-      )
+        },
+      ),
     ).rejects.toMatchObject({
       code: "permission-denied",
     });
@@ -131,7 +132,7 @@ describe("transfer access contract", () => {
           uid: "alice",
           token: {},
         },
-      }
+      },
     );
 
     expect(result.authorizationMode).toBe("nearby");
@@ -163,8 +164,8 @@ describe("transfer access contract", () => {
             uid: "alice",
             token: {},
           },
-        }
-      )
+        },
+      ),
     ).rejects.toMatchObject({
       code: "permission-denied",
     });
@@ -186,8 +187,8 @@ describe("transfer access contract", () => {
             uid: "alice",
             token: {},
           },
-        }
-      )
+        },
+      ),
     ).rejects.toMatchObject({
       code: "not-found",
     });
@@ -219,11 +220,141 @@ describe("transfer access contract", () => {
     };
 
     for (let i = 0; i < 6; i += 1) {
-      await expect(CreateTransferSession(request, context)).resolves.toBeTruthy();
+      await expect(
+        CreateTransferSession(request, context),
+      ).resolves.toBeTruthy();
     }
 
-    await expect(CreateTransferSession(request, context)).rejects.toMatchObject({
-      code: "resource-exhausted",
+    await expect(CreateTransferSession(request, context)).rejects.toMatchObject(
+      {
+        code: "resource-exhausted",
+      },
+    );
+  });
+
+  test("KeepTransferSessionAlive extends sessions that are nearing expiry", async () => {
+    addFriendEdge("alice", "bob");
+    addFriendEdge("bob", "alice");
+    addDevice("bob", "laptop");
+
+    const created = await CreateTransferSession(
+      {
+        recipientUid: "bob",
+        recipientDeviceId: "laptop",
+        senderDeviceId: "phone",
+      },
+      {
+        auth: {
+          uid: "alice",
+          token: {},
+        },
+      },
+    );
+
+    const path = `transfer_sessions/alice/${created.transferId}`;
+    const session = getRtdbValue(path);
+    session.expiresAt = Date.now() + 5 * 60 * 1000;
+
+    const result = await KeepTransferSessionAlive(
+      {
+        transferId: created.transferId,
+      },
+      {
+        auth: {
+          uid: "alice",
+          token: {},
+        },
+      },
+    );
+
+    expect(result.transferId).toBe(created.transferId);
+    expect(result.expiresAt).toBeGreaterThan(Date.now() + 60 * 60 * 1000);
+    expect(getRtdbValue(path)).toMatchObject({
+      expiresAt: result.expiresAt,
+      lastActivityAt: { ".sv": "timestamp" },
+    });
+  });
+
+  test("KeepTransferSessionAlive only updates activity when a session is still healthy", async () => {
+    addFriendEdge("alice", "bob");
+    addFriendEdge("bob", "alice");
+    addDevice("bob", "laptop");
+
+    const created = await CreateTransferSession(
+      {
+        recipientUid: "bob",
+        recipientDeviceId: "laptop",
+        senderDeviceId: "phone",
+      },
+      {
+        auth: {
+          uid: "alice",
+          token: {},
+        },
+      },
+    );
+
+    const path = `transfer_sessions/alice/${created.transferId}`;
+    const session = getRtdbValue(path);
+    const originalExpiresAt = Date.now() + 90 * 60 * 1000;
+    session.expiresAt = originalExpiresAt;
+
+    const result = await KeepTransferSessionAlive(
+      {
+        transferId: created.transferId,
+      },
+      {
+        auth: {
+          uid: "alice",
+          token: {},
+        },
+      },
+    );
+
+    expect(result.expiresAt).toBe(originalExpiresAt);
+    expect(getRtdbValue(path)).toMatchObject({
+      expiresAt: originalExpiresAt,
+      lastActivityAt: { ".sv": "timestamp" },
+    });
+  });
+
+  test("KeepTransferSessionAlive rejects expired sessions", async () => {
+    addFriendEdge("alice", "bob");
+    addFriendEdge("bob", "alice");
+    addDevice("bob", "laptop");
+
+    const created = await CreateTransferSession(
+      {
+        recipientUid: "bob",
+        recipientDeviceId: "laptop",
+        senderDeviceId: "phone",
+      },
+      {
+        auth: {
+          uid: "alice",
+          token: {},
+        },
+      },
+    );
+
+    const path = `transfer_sessions/alice/${created.transferId}`;
+    const session = getRtdbValue(path);
+    session.expiresAt = Date.now() - 1_000;
+
+    await expect(
+      KeepTransferSessionAlive(
+        {
+          transferId: created.transferId,
+        },
+        {
+          auth: {
+            uid: "alice",
+            token: {},
+          },
+        },
+      ),
+    ).rejects.toMatchObject({
+      code: "failed-precondition",
     });
   });
 
@@ -240,8 +371,8 @@ describe("transfer access contract", () => {
             uid: "alice",
             token: {},
           },
-        }
-      )
+        },
+      ),
     ).rejects.toMatchObject({
       code: "permission-denied",
     });
@@ -262,19 +393,19 @@ describe("transfer access contract", () => {
           uid: "alice",
           token: { name: "Alice" },
         },
-      }
+      },
     );
 
     expect(result.requestId).toBeTruthy();
-    expect(getRtdbValue(`users/bob/transfer_requests/${result.requestId}`)).toMatchObject(
-      {
-        senderId: "alice",
-        senderName: "Alice",
-        fileName: "hello.txt",
-        fileSize: 123,
-        status: "pending",
-      }
-    );
+    expect(
+      getRtdbValue(`users/bob/transfer_requests/${result.requestId}`),
+    ).toMatchObject({
+      senderId: "alice",
+      senderName: "Alice",
+      fileName: "hello.txt",
+      fileSize: 123,
+      status: "pending",
+    });
   });
 
   test("SocialNudge multicasts to all friend devices", async () => {
@@ -302,7 +433,7 @@ describe("transfer access contract", () => {
           uid: "alice",
           token: {},
         },
-      }
+      },
     );
 
     expect(result.authorizationMode).toBe("friends");
@@ -339,7 +470,7 @@ describe("transfer access contract", () => {
           uid: "alice",
           token: {},
         },
-      }
+      },
     );
 
     expect(result.authorizationMode).toBe("nearby");

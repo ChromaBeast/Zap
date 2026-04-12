@@ -34,7 +34,8 @@ Future<void> _showRemoteShareSavedDialog(String path) async {
 mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
   @override
   void _setLiveCancelAction(String transferId) {
-    final index = _activeRemoteTransfers.indexWhere((item) => item.id == transferId);
+    final index =
+        _activeRemoteTransfers.indexWhere((item) => item.id == transferId);
     if (index == -1) return;
     final transfer = _activeRemoteTransfers[index];
     if (transfer.phase.isTerminal ||
@@ -53,8 +54,8 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
   }
 
   Future<void> _showCancelTransferDialog(String transferId) async {
-    final transfer =
-        _activeRemoteTransfers.firstWhereOrNull((item) => item.id == transferId);
+    final transfer = _activeRemoteTransfers
+        .firstWhereOrNull((item) => item.id == transferId);
     if (transfer == null ||
         transfer.phase.isTerminal ||
         TransferStringUtils.isTerminalStatus(transfer.status)) {
@@ -78,8 +79,8 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
   }
 
   Future<void> _cancelTransferFromUi(String transferId) async {
-    final transfer =
-        _activeRemoteTransfers.firstWhereOrNull((item) => item.id == transferId);
+    final transfer = _activeRemoteTransfers
+        .firstWhereOrNull((item) => item.id == transferId);
     if (transfer == null) return;
     _setTransferActions(transferId);
     _updateTransfer(
@@ -115,28 +116,29 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
       final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
       if (idx == -1) return;
       final transfer = _activeRemoteTransfers[idx];
-      final isTerminalProgress = progress >= 1.0;
-      final displayProgress = isTerminalProgress ? 0.99 : progress;
-      final status = isTerminalProgress
-          ? (transfer.isDownload ? 'Finalizing...' : 'Waiting for receiver...')
-          : 'Transferring...';
-      _updateTransfer(
-        id,
-        progress: displayProgress,
-        status: status,
-        phase: isTerminalProgress
-            ? TransferUiPhase.verifying
-            : TransferUiPhase.transferring,
-      );
-      _setLiveCancelAction(id);
+      final runtimeOwner = _transferRuntimeOwners[id];
+      if (!transfer.isDownload) {
+        unawaited(_progressService.updateProgress(id, progress));
+      } else if (runtimeOwner != null) {
+        unawaited(_progressService.markReceiverReceiving(
+          senderUid: runtimeOwner,
+          transferId: id,
+        ));
+        if (progress >= 1.0) {
+          unawaited(_progressService.markReceiverFinalizing(
+            senderUid: runtimeOwner,
+            transferId: id,
+          ));
+        }
+      }
       if (Get.isRegistered<NotificationService>()) {
         Get.find<NotificationService>().updateTransferProgressNotification(
           transferId: id,
           fileName: transfer.fileName,
           isDownload: transfer.isDownload,
-          progress: displayProgress,
-          status: status,
-          stage: isTerminalProgress
+          progress: progress >= 1.0 ? 0.99 : progress,
+          status: progress >= 1.0 ? 'Finalizing...' : 'Transferring...',
+          stage: progress >= 1.0
               ? TransferNotificationStage.finalizing
               : TransferNotificationStage.transferring,
         );
@@ -224,6 +226,14 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
     final transfer = idx == -1 ? null : _activeRemoteTransfers[idx];
     final isDownload = transfer?.isDownload ?? true;
     if (finalization.isCancelled) {
+      final runtimeOwner = _transferRuntimeOwners[id];
+      if (runtimeOwner != null) {
+        unawaited(_progressService.markReceiverCancelled(
+          senderUid: runtimeOwner,
+          transferId: id,
+          actor: finalization.actor ?? (isDownload ? 'receiver' : 'sender'),
+        ));
+      }
       _setTransferActions(id);
       _updateTransfer(
         id,
@@ -253,6 +263,13 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
       return;
     }
     if (finalization.isCompleted) {
+      final runtimeOwner = _transferRuntimeOwners[id];
+      if (runtimeOwner != null) {
+        unawaited(_progressService.markReceiverCompleted(
+          senderUid: runtimeOwner,
+          transferId: id,
+        ));
+      }
       _setTransferActions(id);
       _updateTransfer(
         id,
@@ -285,6 +302,22 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
     final status = finalization.isSkipped
         ? 'Skipped existing file'
         : 'Failed to save file';
+    final runtimeOwner = _transferRuntimeOwners[id];
+    if (runtimeOwner != null) {
+      if (finalization.isSkipped) {
+        unawaited(_progressService.markReceiverSkipped(
+          senderUid: runtimeOwner,
+          transferId: id,
+          detail: finalization.detail,
+        ));
+      } else {
+        unawaited(_progressService.markReceiverFailed(
+          senderUid: runtimeOwner,
+          transferId: id,
+          reason: finalization.detail ?? status,
+        ));
+      }
+    }
     _updateTransfer(
       id,
       status: status,

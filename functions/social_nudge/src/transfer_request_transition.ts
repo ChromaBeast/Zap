@@ -10,6 +10,7 @@ interface TransferRequestRecord {
   acceptedTimestamp?: number;
   rejectedTimestamp?: number;
   cancelledTimestamp?: number;
+  expiresAt?: number | null;
   [key: string]: unknown;
 }
 
@@ -24,69 +25,80 @@ interface TransitionResult {
   finalStatus: string | null;
 }
 
+const TERMINAL_REQUEST_RETENTION_MS = 2 * 60 * 1000;
+
 export async function transitionTransferRequest(
-  params: TransitionParams
+  params: TransitionParams,
 ): Promise<TransitionResult> {
-  const { requestRef, action, acceptedDeviceId, acceptedSenderTransferIds } = params;
+  const { requestRef, action, acceptedDeviceId, acceptedSenderTransferIds } =
+    params;
   const now = Date.now();
 
-  const result = await requestRef.transaction((current: TransferRequestRecord | null) => {
-    if (current === null) {
+  const result = await requestRef.transaction(
+    (current: TransferRequestRecord | null) => {
+      if (current === null) {
+        return current;
+      }
+
+      const status = current.status ?? "pending";
+
+      if (action === "delete") {
+        return null;
+      }
+
+      if (action === "accepted") {
+        if (
+          status === "accepted" &&
+          current.acceptedDeviceId === acceptedDeviceId
+        ) {
+          return current;
+        }
+        if (status !== "pending") {
+          return;
+        }
+        return {
+          ...current,
+          status: "accepted",
+          acceptedDeviceId: acceptedDeviceId ?? null,
+          acceptedSenderTransferIds: acceptedSenderTransferIds ?? null,
+          acceptedTimestamp: now,
+          expiresAt: now + TERMINAL_REQUEST_RETENTION_MS,
+        };
+      }
+
+      if (action === "rejected") {
+        if (status === "rejected") {
+          return current;
+        }
+        if (status !== "pending") {
+          return;
+        }
+        return {
+          ...current,
+          status: "rejected",
+          rejectedTimestamp: now,
+          expiresAt: now + TERMINAL_REQUEST_RETENTION_MS,
+        };
+      }
+
+      if (action === "cancelled") {
+        if (status === "cancelled") {
+          return current;
+        }
+        if (status !== "pending") {
+          return;
+        }
+        return {
+          ...current,
+          status: "cancelled",
+          cancelledTimestamp: now,
+          expiresAt: now + TERMINAL_REQUEST_RETENTION_MS,
+        };
+      }
+
       return current;
-    }
-
-    const status = current.status ?? "pending";
-
-    if (action === "delete") {
-      return null;
-    }
-
-    if (action === "accepted") {
-      if (status === "accepted" && current.acceptedDeviceId === acceptedDeviceId) {
-        return current;
-      }
-      if (status !== "pending") {
-        return;
-      }
-      return {
-        ...current,
-        status: "accepted",
-        acceptedDeviceId: acceptedDeviceId ?? null,
-        acceptedSenderTransferIds: acceptedSenderTransferIds ?? null,
-        acceptedTimestamp: now,
-      };
-    }
-
-    if (action === "rejected") {
-      if (status === "rejected") {
-        return current;
-      }
-      if (status !== "pending") {
-        return;
-      }
-      return {
-        ...current,
-        status: "rejected",
-        rejectedTimestamp: now,
-      };
-    }
-
-    if (action === "cancelled") {
-      if (status === "cancelled") {
-        return current;
-      }
-      if (status !== "pending") {
-        return;
-      }
-      return {
-        ...current,
-        status: "cancelled",
-        cancelledTimestamp: now,
-      };
-    }
-
-    return current;
-  });
+    },
+  );
 
   if (!result.snapshot.exists() && action !== "delete") {
     throw new HttpsError("not-found", "Request not found");
@@ -96,7 +108,7 @@ export async function transitionTransferRequest(
     const finalStatus = result.snapshot.child("status").val() as string | null;
     throw new HttpsError(
       "failed-precondition",
-      `Request is no longer pending (current status: ${finalStatus ?? "unknown"})`
+      `Request is no longer pending (current status: ${finalStatus ?? "unknown"})`,
     );
   }
 

@@ -24,6 +24,7 @@ class AppUpdateService extends GetxService with WidgetsBindingObserver {
 
   Timer? _resumeRefreshTimer;
   String? _autoTriggeredVersionKey;
+  bool _hasScheduledBackgroundRefresh = false;
 
   bool get isChecking => _coordinator.isChecking.value;
   bool get isBlockingUpdateRequired =>
@@ -102,7 +103,7 @@ class AppUpdateService extends GetxService with WidgetsBindingObserver {
   void onInit() {
     super.onInit();
     WidgetsBinding.instance.addObserver(this);
-    unawaited(refresh());
+    unawaited(_runInitialCheck());
   }
 
   @override
@@ -135,6 +136,34 @@ class AppUpdateService extends GetxService with WidgetsBindingObserver {
       lastActionError.value = e.toString();
       Get.log('AppUpdate: refresh failed: $e');
     }
+  }
+
+  Future<void> _runInitialCheck() async {
+    try {
+      await _coordinator.refresh(refreshRemoteConfig: false);
+      hasCompletedInitialCheck.value = true;
+      lastActionError.value = null;
+      if (isBlockingUpdateRequired) {
+        unawaited(_maybeAutoTriggerImmediateUpdate());
+      } else {
+        _scheduleBackgroundRefresh();
+      }
+    } catch (e) {
+      hasCompletedInitialCheck.value = true;
+      lastActionError.value = e.toString();
+      Get.log('AppUpdate: initial check failed: $e');
+      _scheduleBackgroundRefresh();
+    }
+  }
+
+  void _scheduleBackgroundRefresh() {
+    if (_hasScheduledBackgroundRefresh) return;
+    _hasScheduledBackgroundRefresh = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future<void>.delayed(const Duration(milliseconds: 500), () {
+        unawaited(refresh());
+      });
+    });
   }
 
   Future<void> retry() => refresh();
