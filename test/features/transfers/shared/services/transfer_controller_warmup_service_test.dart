@@ -9,6 +9,27 @@ import 'package:zap/shared/services/device/device_service.dart';
 
 void main() {
   group('TransferControllerWarmupService', () {
+    test('warming controllers does not trigger connectivity prewarm', () async {
+      var prewarmCalls = 0;
+      final refreshCalls = <bool>[];
+
+      final service = TransferControllerWarmupService(
+        deviceService: _FakeDeviceService(
+          onRefresh: ({required bool syncToDatabase}) async {
+            refreshCalls.add(syncToDatabase);
+          },
+        ),
+        prewarmConnectionResources: () async {
+          prewarmCalls += 1;
+        },
+      );
+
+      await service.warmControllers();
+
+      expect(prewarmCalls, 0);
+      expect(refreshCalls, isEmpty);
+    });
+
     test('dedupes in-flight connectivity warmup and reruns after completion',
         () async {
       final refreshCalls = <bool>[];

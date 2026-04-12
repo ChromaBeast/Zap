@@ -98,7 +98,7 @@ extension FriendShareSenderSingle on FriendShareController {
         return;
       }
       _update(effectiveId, detail: '');
-      _requestService.deleteRequest(requestId, recipientUid: friendUid);
+      _orchestration.markRequestResolved(requestId);
       await _connectAcceptedSingle(
         file: file,
         descriptor: descriptor,

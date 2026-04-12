@@ -13,6 +13,7 @@ import 'package:zap/features/transfers/shared/services/transfer/automation/trans
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/orchestration/transfer_orchestration_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';
@@ -45,6 +46,7 @@ class AuthenticatedSessionBinding extends Bindings {
     _lazyPutIfMissing(() => StorageHealthService());
     _lazyPutIfMissing(() => TransferLogFileService());
     _lazyPutIfMissing(() => TransferTelemetryService());
+    _lazyPutIfMissing(() => TransferOrchestrationService());
 
     if (!Get.isRegistered<DirectTransferService>()) {
       Get.lazyPut<DirectTransferService>(
@@ -108,6 +110,7 @@ class AuthenticatedSessionBinding extends Bindings {
     await _deleteIfRegistered<TransferRequestService>();
     await _deleteIfRegistered<DirectTransferService>();
     await _deleteIfRegistered<TransferTelemetryService>();
+    await _deleteIfRegistered<TransferOrchestrationService>();
     await _deleteIfRegistered<TransferLogFileService>();
     await _deleteIfRegistered<RemoteSendWorkflowService>();
     await _deleteIfRegistered<IncomingTransferWorkflowService>();
@@ -128,24 +131,26 @@ class AuthenticatedSessionBinding extends Bindings {
     if (_deferredTasksScheduled) return;
     _deferredTasksScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (Get.isRegistered<TransferLogFileService>()) {
-        unawaited(Get.find<TransferLogFileService>().init().catchError((e) {
-          Get.log('TransferLogFileService init error: $e');
-          return Get.find<TransferLogFileService>();
-        }));
-      }
+      Future<void>.delayed(const Duration(milliseconds: 800), () {
+        if (Get.isRegistered<TransferLogFileService>()) {
+          unawaited(Get.find<TransferLogFileService>().init().catchError((e) {
+            Get.log('TransferLogFileService init error: $e');
+            return Get.find<TransferLogFileService>();
+          }));
+        }
 
-      if (Get.isRegistered<NotificationService>()) {
-        final notificationService = Get.find<NotificationService>();
-        unawaited(notificationService.init().catchError((e) {
-          Get.log('NotificationService init error: $e');
-          return notificationService;
-        }));
-      }
+        if (Get.isRegistered<NotificationService>()) {
+          final notificationService = Get.find<NotificationService>();
+          unawaited(notificationService.init().catchError((e) {
+            Get.log('NotificationService init error: $e');
+            return notificationService;
+          }));
+        }
 
-      if (Get.isRegistered<ShareService>()) {
-        Get.find<ShareService>();
-      }
+        if (Get.isRegistered<ShareService>()) {
+          Get.find<ShareService>();
+        }
+      });
     });
   }
 

@@ -1,5 +1,10 @@
 import * as admin from "firebase-admin";
-import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
+import {
+  onCall,
+  HttpsError,
+  type CallableRequest,
+} from "firebase-functions/v2/https";
+import { requireVerifiedUser } from "./auth_guard";
 import {
   enforceNearbyDeviceRateLimit,
   writeNearbyAudit,
@@ -13,26 +18,25 @@ interface TransferSessionRequest {
   transferId?: string;
 }
 
+interface KeepTransferSessionAliveRequest {
+  transferId: string;
+}
+
 const SESSION_TTL_MS = 2 * 60 * 60 * 1000;
+const SESSION_EXTENSION_THRESHOLD_MS = 30 * 60 * 1000;
 const NEARBY_SESSION_WINDOW_MS = 60 * 1000;
 const MAX_NEARBY_SESSIONS_PER_MINUTE = 6;
 
 export const CreateTransferSession = onCall(
   async (request: CallableRequest<TransferSessionRequest>) => {
-    if (!request.auth) {
-      throw new HttpsError(
-        "unauthenticated",
-        "User must be authenticated"
-      );
-    }
-
     const data = request.data;
-    const senderId = request.auth.uid;
-    const { recipientUid, recipientDeviceId, senderDeviceId, transferId } = data;
+    const senderId = requireVerifiedUser(request);
+    const { recipientUid, recipientDeviceId, senderDeviceId, transferId } =
+      data;
     if (!recipientUid || !recipientDeviceId || !senderDeviceId) {
       throw new HttpsError(
         "invalid-argument",
-        "Missing required fields: recipientUid, recipientDeviceId, senderDeviceId"
+        "Missing required fields: recipientUid, recipientDeviceId, senderDeviceId",
       );
     }
 
@@ -53,18 +57,18 @@ export const CreateTransferSession = onCall(
         recipientDeviceId,
         maxEvents: MAX_NEARBY_SESSIONS_PER_MINUTE,
         windowMs: NEARBY_SESSION_WINDOW_MS,
-        errorMessage: "Too many nearby transfer attempts. Please wait and try again.",
+        errorMessage:
+          "Too many nearby transfer attempts. Please wait and try again.",
       });
     }
 
     const senderRef = db.ref(`transfer_sessions/${senderId}`);
-    const transferRef = transferId ? senderRef.child(transferId) : senderRef.push();
+    const transferRef = transferId
+      ? senderRef.child(transferId)
+      : senderRef.push();
     const sessionId = transferId ?? transferRef.key;
     if (!sessionId) {
-      throw new HttpsError(
-        "internal",
-        "Failed to create transfer session"
-      );
+      throw new HttpsError("internal", "Failed to create transfer session");
     }
 
     const expiresAt = Date.now() + SESSION_TTL_MS;
@@ -73,6 +77,7 @@ export const CreateTransferSession = onCall(
       recipientDeviceId: recipientDeviceId ?? null,
       senderDeviceId: senderDeviceId ?? null,
       createdAt: admin.database.ServerValue.TIMESTAMP,
+      lastActivityAt: admin.database.ServerValue.TIMESTAMP,
       expiresAt,
       status: "pending",
       authorizationMode: authorization.authorizationMode,
@@ -99,5 +104,56 @@ export const CreateTransferSession = onCall(
       authorizationMode: authorization.authorizationMode,
       networkHintHash: authorization.networkHintHash ?? null,
     };
-  }
+  },
+);
+
+export const KeepTransferSessionAlive = onCall(
+  async (request: CallableRequest<KeepTransferSessionAliveRequest>) => {
+    const senderId = requireVerifiedUser(request);
+    const transferId = request.data?.transferId?.trim();
+    if (!transferId) {
+      throw new HttpsError(
+        "invalid-argument",
+        "Missing required field: transferId",
+      );
+    }
+
+    const transferRef = admin
+      .database()
+      .ref(`transfer_sessions/${senderId}/${transferId}`);
+    const snapshot = await transferRef.get();
+    if (!snapshot.exists() || snapshot.val() == null) {
+      throw new HttpsError("not-found", "Transfer session not found");
+    }
+
+    const session = snapshot.val() as {
+      expiresAt?: number;
+    };
+    const now = Date.now();
+    const currentExpiresAt =
+      typeof session.expiresAt === "number" ? session.expiresAt : 0;
+    if (currentExpiresAt > 0 && now > currentExpiresAt) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Transfer session has expired",
+      );
+    }
+
+    const shouldExtend =
+      currentExpiresAt <= 0 ||
+      currentExpiresAt - now <= SESSION_EXTENSION_THRESHOLD_MS;
+    const nextExpiresAt = shouldExtend
+      ? now + SESSION_TTL_MS
+      : currentExpiresAt;
+
+    await transferRef.update({
+      lastActivityAt: admin.database.ServerValue.TIMESTAMP,
+      ...(shouldExtend ? { expiresAt: nextExpiresAt } : {}),
+    });
+
+    return {
+      transferId,
+      expiresAt: nextExpiresAt,
+    };
+  },
 );

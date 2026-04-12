@@ -30,6 +30,26 @@ describe("send friend request callable", () => {
     });
   });
 
+  test("rejects unverified users", async () => {
+    await expect(
+      SendFriendRequest(
+        { targetUid: "bob" },
+        {
+          auth: {
+            uid: "alice",
+            token: {
+              email_verified: false,
+              firebase: { sign_in_provider: "password" },
+            },
+          },
+        }
+      )
+    ).rejects.toMatchObject({
+      code: "failed-precondition",
+      message: "Please verify your email address to continue.",
+    });
+  });
+
   test("creates matching incoming and outgoing request docs", async () => {
     addUserProfile("bob", {
       email: "bob@example.com",

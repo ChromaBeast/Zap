@@ -114,7 +114,7 @@ class AppUpdateConfigSnapshot {
 }
 
 abstract interface class AppUpdateConfigSource {
-  Future<AppUpdateConfigSnapshot> loadConfig();
+  Future<AppUpdateConfigSnapshot> loadConfig({bool refreshRemote = true});
 }
 
 class MapAppUpdateConfigSource implements AppUpdateConfigSource {
@@ -123,7 +123,7 @@ class MapAppUpdateConfigSource implements AppUpdateConfigSource {
   final Map<String, Object?> values;
 
   @override
-  Future<AppUpdateConfigSnapshot> loadConfig() async {
+  Future<AppUpdateConfigSnapshot> loadConfig({bool refreshRemote = true}) async {
     return AppUpdateConfigSnapshot.fromMap(values);
   }
 }

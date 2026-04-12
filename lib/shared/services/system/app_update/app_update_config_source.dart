@@ -13,12 +13,14 @@ class FirebaseRemoteConfigAppUpdateConfigSource
   bool _configured = false;
 
   @override
-  Future<AppUpdateConfigSnapshot> loadConfig() async {
+  Future<AppUpdateConfigSnapshot> loadConfig({bool refreshRemote = true}) async {
     await _configureIfNeeded();
-    try {
-      await _remoteConfig.fetchAndActivate();
-    } catch (e) {
-      Get.log('AppUpdate: remote config fetch failed: $e');
+    if (refreshRemote) {
+      try {
+        await _remoteConfig.fetchAndActivate();
+      } catch (e) {
+        Get.log('AppUpdate: remote config fetch failed: $e');
+      }
     }
 
     return AppUpdateConfigSnapshot.fromMap({

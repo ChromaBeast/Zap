@@ -58,12 +58,13 @@ extension FriendShareSenderLogic on FriendShareController {
     String requestId,
     Iterable<String> transferIds,
   ) async {
-    try {
-      await _requestService.deleteRequest(requestId, recipientUid: friendUid);
-    } catch (_) {}
+    _orchestration.markRequestResolved(requestId);
 
     for (final id in transferIds) {
-      await _progressService.markCancelled(id);
+      await _progressService.markFailed(
+        id,
+        'Request unavailable',
+      );
       if (Get.isRegistered<NotificationService>()) {
         final fileName = _transfers[id]?.fileName ?? 'Transfer';
         await Get.find<NotificationService>().failTransferNotification(
@@ -92,7 +93,7 @@ extension FriendShareSenderLogic on FriendShareController {
 
   Future<void> _handleRejectionOrTimeout(String friendUid, String requestId,
       Iterable<String> transferIds, String telemetryEndReason) async {
-    _requestService.deleteRequest(requestId, recipientUid: friendUid);
+    _orchestration.markRequestResolved(requestId);
     for (final id in transferIds) {
       await _progressService.markCancelled(id);
       if (Get.isRegistered<NotificationService>()) {
@@ -125,7 +126,7 @@ extension FriendShareSenderLogic on FriendShareController {
     }
     try {
       await _requestService.cancelRequest(requestId, recipientUid: friendUid);
-      await _requestService.deleteRequest(requestId, recipientUid: friendUid);
+      _orchestration.markRequestResolved(requestId);
     } catch (e) {
       for (final id in transferIds) {
         _update(id, status: 'Cancel failed', detail: e.toString());

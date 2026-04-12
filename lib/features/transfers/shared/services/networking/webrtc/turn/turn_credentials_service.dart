@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:get/get.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
 
 class TurnCredentials {
   TurnCredentials({
@@ -58,8 +59,11 @@ class TurnCredentialsService {
   TurnCredentialsService({
     FirebaseFunctions? functions,
     DateTime Function()? clock,
+    bool Function()? hasAuthenticatedUser,
   })  : _functions = functions ?? FirebaseFunctions.instance,
-        _clock = clock ?? DateTime.now;
+        _clock = clock ?? DateTime.now,
+        _hasAuthenticatedUser =
+            hasAuthenticatedUser ?? _defaultHasAuthenticatedUser;
 
   static const Duration defaultTtl = Duration(hours: 1);
   static const Duration minTtl = Duration(minutes: 1);
@@ -67,6 +71,7 @@ class TurnCredentialsService {
 
   final FirebaseFunctions _functions;
   final DateTime Function() _clock;
+  final bool Function() _hasAuthenticatedUser;
 
   TurnCredentials? _cachedCredentials;
   Future<TurnCredentials?>? _refresh;
@@ -90,6 +95,10 @@ class TurnCredentialsService {
       if (inFlightRefresh != null) {
         return inFlightRefresh;
       }
+    }
+
+    if (!_hasAuthenticatedUser()) {
+      return _fallbackCachedCredentials();
     }
 
     final refresh = () async {
@@ -143,5 +152,12 @@ class TurnCredentialsService {
     if (ttl < minTtl) return minTtl;
     if (ttl > maxTtl) return maxTtl;
     return ttl;
+  }
+
+  static bool _defaultHasAuthenticatedUser() {
+    if (!Get.isRegistered<AuthService>()) {
+      return true;
+    }
+    return Get.find<AuthService>().hasVerifiedSession;
   }
 }

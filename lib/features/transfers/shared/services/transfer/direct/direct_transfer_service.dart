@@ -209,4 +209,13 @@ class DirectTransferService extends GetxService {
       onEvent: onEvent,
     );
   }
+
+  bool hasReusableWarmConnection(DirectTransferTarget target) {
+    final warmConnection = _warmConnection;
+    if (warmConnection == null || warmConnection.isExpired) {
+      return false;
+    }
+    return warmConnection.target.recipientUid == target.recipientUid &&
+        warmConnection.target.recipientDeviceId == target.recipientDeviceId;
+  }
 }

@@ -131,8 +131,8 @@ extension FriendShareSenderConnection on FriendShareController {
             return File(desc.file.path!).openRead(offset);
           },
         );
-        await _progressService.markDone(desc.transferId);
         if (finalization.isCompleted) {
+          await _progressService.markDone(desc.transferId);
           _update(
             desc.transferId,
             status: 'Completed',
@@ -161,6 +161,17 @@ extension FriendShareSenderConnection on FriendShareController {
             'targetDeviceId': acceptedDeviceId,
           });
         } else {
+          if (finalization.isSkipped) {
+            await _progressService.markSkipped(
+              desc.transferId,
+              detail: finalization.detail,
+            );
+          } else {
+            await _progressService.markFailed(
+              desc.transferId,
+              finalization.detail ?? 'Recipient could not save the file.',
+            );
+          }
           _update(
             desc.transferId,
             status: finalization.isSkipped
@@ -211,7 +222,8 @@ extension FriendShareSenderConnection on FriendShareController {
           );
         }
       } on WebRTCTransferCancelledException catch (e) {
-        for (final cancelled in files.skipWhile((item) => item.transferId != desc.transferId)) {
+        for (final cancelled
+            in files.skipWhile((item) => item.transferId != desc.transferId)) {
           await _progressService.markCancelled(cancelled.transferId);
           _clearFriendRecovery([cancelled.transferId]);
           _handleTransferFinalized(
@@ -243,7 +255,7 @@ extension FriendShareSenderConnection on FriendShareController {
           status: 'Failed (send)',
           detail: e.toString(),
         );
-        await _progressService.markCancelled(desc.transferId);
+        await _progressService.markFailed(desc.transferId, e.toString());
         if (Get.isRegistered<NotificationService>()) {
           await Get.find<NotificationService>().failTransferNotification(
             transferId: desc.transferId,

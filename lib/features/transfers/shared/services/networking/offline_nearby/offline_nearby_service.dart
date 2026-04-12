@@ -31,7 +31,6 @@ import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
-import 'package:zap/features/transfers/shared/services/transfer_controller_warmup_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/network/local_network_platform_service.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
@@ -132,17 +131,11 @@ class LocalNearbyService extends GetxService
 
   @override
   void startWatchingNearby() {
-    if (Get.isRegistered<TransferControllerWarmupService>()) {
-      unawaited(Get.find<TransferControllerWarmupService>().warmConnectivity());
-    }
     OfflineNearbyDiscovery(this).startWatchingNearby();
   }
 
   @override
   Future<void> startOwnDevicePresence() {
-    if (Get.isRegistered<TransferControllerWarmupService>()) {
-      unawaited(Get.find<TransferControllerWarmupService>().warmConnectivity());
-    }
     return OfflineNearbyReadiness(this).startOwnDevicePresence();
   }
 
@@ -191,11 +184,6 @@ class LocalNearbyService extends GetxService
     _restoreNearbyRecoveryTransfers();
     _authSub = _auth.userChanges.listen((user) async {
       if (user != null && (_shouldWatchNearby || _shouldAdvertiseOwnDevices)) {
-        if (Get.isRegistered<TransferControllerWarmupService>()) {
-          unawaited(
-            Get.find<TransferControllerWarmupService>().warmConnectivity(),
-          );
-        }
         await _offlineNearbyStartWatchingNearbySafely(this);
         if (_shouldAdvertiseOwnDevices) {
           await _ensureServer();

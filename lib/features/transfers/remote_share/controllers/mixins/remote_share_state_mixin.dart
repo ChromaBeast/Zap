@@ -4,10 +4,12 @@ mixin _RemoteShareStateMixin on GetxController {
   AuthService get _authService;
   DeviceService get _deviceService;
   TransferRequestService get _requestService;
+  TransferProgressService get _progressService;
   WebRTCManager get _webRTCManager;
   FriendsService get _friendsService;
   TransferTelemetryService get _telemetry;
   DirectTransferService get _directTransferService;
+  TransferOrchestrationService get _orchestration;
 
   final _activeRemoteTransfers = <ActiveTransfer>[].obs;
   List<ActiveTransfer> get activeRemoteTransfers => _activeRemoteTransfers;
@@ -18,6 +20,8 @@ mixin _RemoteShareStateMixin on GetxController {
   String? _currentTransferId;
   final Set<String> _requestActionsInFlight = {};
   final Map<String, DateTime> _lastNudgeTimes = {};
+  final Map<String, String> _transferRuntimeOwners = {};
+  final Map<String, TransferProgressWatchHandle> _runtimeWatchHandles = {};
   Worker? _incomingRequestsWorker;
   void Function(String, double)? _progressListener;
   void Function(String, int, int)? _resumeListener;
@@ -103,4 +107,8 @@ mixin _RemoteShareStateMixin on GetxController {
   });
   Future<void> sendSelectedFilesToDevice(DeviceModel device);
   Future<void> sendSelectedFilesToFriend(String uid, String name);
+  void _watchTransferRuntime({
+    required String transferId,
+    required String senderUid,
+  });
 }

@@ -4,8 +4,11 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
 
 class TransferSessionService extends GetxService {
+  static const int _keepAliveThrottleMs = 5 * 60 * 1000;
+
   final FirebaseFunctions _functions;
   final AuthService _authService;
+  final Map<String, int> _lastKeepAliveAt = <String, int>{};
 
   TransferSessionService({
     FirebaseFunctions? functions,
@@ -51,18 +54,18 @@ class TransferSessionService extends GetxService {
             TransferAuthorizationMode.unknown;
     final networkHintHash =
         (result.data as Map?)?['networkHintHash'] as String?;
+    final expiresAt = ((result.data as Map?)?['expiresAt'] as num?)?.toInt();
 
     final senderUid = _authService.currentUser?.uid;
     TransferSessionRecord? sessionRecord;
     if (senderUid != null) {
       final now = DateTime.now().millisecondsSinceEpoch;
-      final expiresAt = now + 15 * 60 * 1000;
       sessionRecord = TransferSessionRecord(
         recipientUid: recipientUid,
         recipientDeviceId: recipientDeviceId,
         senderDeviceId: senderDeviceId,
         createdAt: now,
-        expiresAt: expiresAt,
+        expiresAt: expiresAt ?? now,
         status: TransferProgressStatus.pending,
         authorizationMode: authorizationMode,
         networkHintHash: networkHintHash,
@@ -73,5 +76,33 @@ class TransferSessionService extends GetxService {
       transferId: sessionId,
       sessionRecord: sessionRecord,
     );
+  }
+
+  Future<void> keepAliveActiveSession(String transferId) async {
+    if (!_authService.hasVerifiedSession || transferId.isEmpty) {
+      return;
+    }
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final lastKeepAliveAt = _lastKeepAliveAt[transferId];
+    if (lastKeepAliveAt != null &&
+        now - lastKeepAliveAt < _keepAliveThrottleMs) {
+      return;
+    }
+
+    _lastKeepAliveAt[transferId] = now;
+    try {
+      final callable = _functions.httpsCallable('KeepTransferSessionAlive');
+      await callable.call({'transferId': transferId});
+    } catch (error) {
+      _lastKeepAliveAt.remove(transferId);
+      Get.log(
+        'TransferSessionService keepalive failed for $transferId: $error',
+      );
+    }
+  }
+
+  void clearKeepAliveState(String transferId) {
+    _lastKeepAliveAt.remove(transferId);
   }
 }

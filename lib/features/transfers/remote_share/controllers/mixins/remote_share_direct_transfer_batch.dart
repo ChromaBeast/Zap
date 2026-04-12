@@ -91,6 +91,18 @@ Future<void> _sendDirectFilesToTargetBatch(
   }
 
   syncBatchMetadata();
+  for (final entry in entries) {
+    await controller._progressService.createProgressNode(
+      transferId: entry.transferId,
+      recipientUid: targetUid,
+      fileName: entry.file.name,
+      fileSize: entry.file.size,
+    );
+    controller._watchTransferRuntime(
+      transferId: entry.transferId,
+      senderUid: controller._authService.currentUser?.uid ?? '',
+    );
+  }
   final expectedSelfTransfer = _shouldSkipDirectTransferChecksum(controller,
       targetUid: targetUid, sameLocalNetwork: sameLocalNetworkHint == true);
   if (!expectedSelfTransfer && entries.isNotEmpty) {
@@ -111,9 +123,19 @@ Future<void> _sendDirectFilesToTargetBatch(
       }
     }());
   }
-  unawaited(controller
-      ._sendSocialNudge(targetUid, targetDeviceId, nudgeFileName)
-      .then((_) {
+  unawaited(controller._orchestration
+      .sendDeviceNudgeIfNeeded(
+    recipientUid: targetUid,
+    recipientDeviceId: targetDeviceId,
+    fileName: nudgeFileName,
+    send: () => controller._sendSocialNudge(
+      targetUid,
+      targetDeviceId,
+      nudgeFileName,
+    ),
+  )
+      .then((sent) {
+    if (!sent) return;
     for (final transferId in entryIds) {
       controller._telemetry.event(transferId, 'device_nudged', data: {
         'targetUid': targetUid,
@@ -138,6 +160,7 @@ Future<void> _sendDirectFilesToTargetBatch(
           for (final transferId in entryIds) {
             controller._transferSessionIds[transferId] = sessionId;
             controller._setLiveCancelAction(transferId);
+            unawaited(controller._progressService.markConnecting(transferId));
           }
           final currentEntry = entries.firstWhereOrNull(
             (entry) => remainingIds.contains(entry.transferId),
@@ -223,6 +246,7 @@ Future<void> _sendDirectFilesToTargetBatch(
         );
         remainingIds.remove(entry.transferId);
         if (finalization.isCompleted) {
+          await controller._progressService.markDone(entry.transferId);
           controller._updateTransfer(
             entry.transferId,
             status: 'Completed',
@@ -241,6 +265,17 @@ Future<void> _sendDirectFilesToTargetBatch(
           controller._scheduleTransferCleanup(entry.transferId);
           controller._telemetry.end(entry.transferId, 'completed');
         } else {
+          if (finalization.isSkipped) {
+            await controller._progressService.markSkipped(
+              entry.transferId,
+              detail: finalization.detail,
+            );
+          } else {
+            await controller._progressService.markFailed(
+              entry.transferId,
+              finalization.detail ?? 'Recipient could not save the file.',
+            );
+          }
           controller._updateTransfer(
             entry.transferId,
             status: finalization.isSkipped
@@ -286,6 +321,10 @@ Future<void> _sendDirectFilesToTargetBatch(
         final finalization = e.finalization;
         for (final cancelled in entries.skip(i)) {
           remainingIds.remove(cancelled.transferId);
+          await controller._progressService.markCancelled(
+            cancelled.transferId,
+            actor: finalization.actor ?? 'sender',
+          );
           controller._handleTransferFinalized(
             WebRTCTransferFinalization(
               transferId: cancelled.transferId,
@@ -300,6 +339,12 @@ Future<void> _sendDirectFilesToTargetBatch(
         }
         return;
       } catch (e) {
+        for (final failed in entries.skip(i)) {
+          await controller._progressService.markFailed(
+            failed.transferId,
+            e.toString(),
+          );
+        }
         failRemaining(
           failedEntries: entries.skip(i),
           status: 'Failed (send)',
@@ -314,8 +359,13 @@ Future<void> _sendDirectFilesToTargetBatch(
     await controller._directTransferService
         .retainConnection(target: target, connection: connection);
   } on WebRTCTransferCancelledException catch (e) {
-    for (final entry in entries.where((item) => remainingIds.contains(item.transferId))) {
+    for (final entry
+        in entries.where((item) => remainingIds.contains(item.transferId))) {
       remainingIds.remove(entry.transferId);
+      await controller._progressService.markCancelled(
+        entry.transferId,
+        actor: e.finalization.actor ?? 'sender',
+      );
       controller._handleTransferFinalized(
         WebRTCTransferFinalization(
           transferId: entry.transferId,
@@ -327,6 +377,13 @@ Future<void> _sendDirectFilesToTargetBatch(
       );
     }
   } on TimeoutException {
+    for (final entry
+        in entries.where((item) => remainingIds.contains(item.transferId))) {
+      await controller._progressService.markFailed(
+        entry.transferId,
+        'Connection timed out. Please retry.',
+      );
+    }
     failRemaining(
         failedEntries:
             entries.where((item) => remainingIds.contains(item.transferId)),
@@ -336,6 +393,13 @@ Future<void> _sendDirectFilesToTargetBatch(
         toastTitle: 'Connection timed out',
         toastDetail: 'Check your network and try again.');
   } on StateError catch (e) {
+    for (final entry
+        in entries.where((item) => remainingIds.contains(item.transferId))) {
+      await controller._progressService.markFailed(
+        entry.transferId,
+        e.message,
+      );
+    }
     failRemaining(
         failedEntries:
             entries.where((item) => remainingIds.contains(item.transferId)),
@@ -343,6 +407,13 @@ Future<void> _sendDirectFilesToTargetBatch(
         detail: e.message,
         telemetryEnd: 'failed');
   } catch (e) {
+    for (final entry
+        in entries.where((item) => remainingIds.contains(item.transferId))) {
+      await controller._progressService.markFailed(
+        entry.transferId,
+        e.toString(),
+      );
+    }
     failRemaining(
         failedEntries:
             entries.where((item) => remainingIds.contains(item.transferId)),

@@ -1,5 +1,6 @@
 import * as admin from "firebase-admin";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
+import { requireVerifiedUser } from "./auth_guard";
 import { transitionTransferRequest } from "./transfer_request_transition";
 
 interface TransferRequestRespond {
@@ -12,15 +13,8 @@ interface TransferRequestRespond {
 
 export const RespondTransferRequest = onCall(
   async (request: CallableRequest<TransferRequestRespond>) => {
-    if (!request.auth) {
-      throw new HttpsError(
-        "unauthenticated",
-        "User must be authenticated"
-      );
-    }
-
     const data = request.data;
-    const actorUid = request.auth.uid;
+    const actorUid = requireVerifiedUser(request);
     const {
       requestId,
       action,

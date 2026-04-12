@@ -102,41 +102,32 @@ extension FriendShareWebRtc on FriendShareController {
     _progressListener = (transferId, progress) {
       final t = _transfers[transferId];
       if (t == null) return;
-      final isTerminalProgress = progress >= 1.0;
-      final displayProgress = isTerminalProgress ? 0.99 : progress;
-      _update(
-        transferId,
-        progress: displayProgress,
-        etaRemaining: isTerminalProgress
-            ? null
-            : _etaRemainingForProgress(transferId, displayProgress),
-        status: isTerminalProgress
-            ? (t.isDownload ? 'Finalizing...' : 'Waiting for receiver...')
-            : null,
-        phase: isTerminalProgress
-            ? TransferUiPhase.verifying
-            : TransferUiPhase.transferring,
-      );
-      _setLiveCancelAction(transferId);
+      final runtimeOwner = _transferRuntimeOwners[transferId];
+      if (runtimeOwner != null && t.isDownload) {
+        unawaited(_progressService.markReceiverReceiving(
+          senderUid: runtimeOwner,
+          transferId: transferId,
+        ));
+        if (progress >= 1.0) {
+          unawaited(_progressService.markReceiverFinalizing(
+            senderUid: runtimeOwner,
+            transferId: transferId,
+          ));
+        }
+      } else if (!t.isDownload) {
+        unawaited(_progressService.updateProgress(transferId, progress));
+      }
       if (Get.isRegistered<NotificationService>()) {
         Get.find<NotificationService>().updateTransferProgressNotification(
           transferId: transferId,
           fileName: t.fileName,
           isDownload: t.isDownload,
-          progress: displayProgress,
-          status: isTerminalProgress
-              ? (t.isDownload ? 'Finalizing...' : 'Waiting for receiver...')
-              : (t.isDownload
-                  ? 'Receiving on this device...'
-                  : 'Sending to recipient...'),
-          stage: isTerminalProgress
+          progress: progress >= 1.0 ? 0.99 : progress,
+          status: progress >= 1.0 ? 'Finalizing...' : 'Transferring...',
+          stage: progress >= 1.0
               ? TransferNotificationStage.finalizing
               : TransferNotificationStage.transferring,
         );
-      }
-      if (!t.isDownload) {
-        // Push to RTDB so recipient sees it.
-        _progressService.updateProgress(transferId, progress);
       }
     };
     _webRTCManager.addProgressListener(_progressListener!);
@@ -201,7 +192,7 @@ extension FriendShareWebRtc on FriendShareController {
   }
 
   void _handleTransferFinalized(WebRTCTransferFinalization finalization) {
-    _progressService.cancelWatch(finalization.transferId);
+    final runtimeOwner = _transferRuntimeOwners[finalization.transferId];
     final activeId = _transfers.containsKey(finalization.transferId)
         ? finalization.transferId
         : _firstDownloadInProgress();
@@ -214,6 +205,13 @@ extension FriendShareWebRtc on FriendShareController {
     _transferSessionIds.remove(activeId);
     final transfer = _transfers[activeId];
     if (finalization.isCancelled) {
+      if (runtimeOwner != null) {
+        unawaited(_progressService.markReceiverCancelled(
+          senderUid: runtimeOwner,
+          transferId: activeId,
+          actor: finalization.actor ?? 'receiver',
+        ));
+      }
       _setActions(activeId);
       _update(
         activeId,
@@ -241,6 +239,12 @@ extension FriendShareWebRtc on FriendShareController {
       return;
     }
     if (finalization.isCompleted) {
+      if (runtimeOwner != null) {
+        unawaited(_progressService.markReceiverCompleted(
+          senderUid: runtimeOwner,
+          transferId: activeId,
+        ));
+      }
       _setActions(activeId);
       _update(
         activeId,
@@ -282,6 +286,21 @@ extension FriendShareWebRtc on FriendShareController {
           : TransferUiPhase.failed,
     );
     _setActions(activeId);
+    if (runtimeOwner != null) {
+      if (finalization.isSkipped) {
+        unawaited(_progressService.markReceiverSkipped(
+          senderUid: runtimeOwner,
+          transferId: activeId,
+          detail: finalization.detail,
+        ));
+      } else {
+        unawaited(_progressService.markReceiverFailed(
+          senderUid: runtimeOwner,
+          transferId: activeId,
+          reason: finalization.detail ?? status,
+        ));
+      }
+    }
     if (Get.isRegistered<NotificationService>()) {
       if (finalization.isSkipped) {
         Get.find<NotificationService>().skipTransferNotification(

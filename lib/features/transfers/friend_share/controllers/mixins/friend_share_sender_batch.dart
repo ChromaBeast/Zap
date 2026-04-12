@@ -96,7 +96,7 @@ extension FriendShareSenderBatch on FriendShareController {
       for (final desc in descriptors) {
         _update(desc.transferId, detail: '');
       }
-      _requestService.deleteRequest(requestId, recipientUid: friendUid);
+      _orchestration.markRequestResolved(requestId);
       await _connectAcceptedBatch(
         acceptedDescriptors,
         friendUid,

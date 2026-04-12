@@ -1,6 +1,9 @@
 import * as admin from "firebase-admin";
 import { SocialNudge } from "./social_nudge_callable";
-import { CreateTransferSession } from "./transfer_session_callable";
+import {
+  CreateTransferSession,
+  KeepTransferSessionAlive,
+} from "./transfer_session_callable";
 import { GetTurnCredentials } from "./turn_credentials_callable";
 import { CreateTransferRequest } from "./transfer_request_create";
 import { RespondTransferRequest } from "./transfer_request_respond";
@@ -15,6 +18,7 @@ admin.initializeApp();
 export {
   SocialNudge,
   CreateTransferSession,
+  KeepTransferSessionAlive,
   GetTurnCredentials,
   CreateTransferRequest,
   RespondTransferRequest,

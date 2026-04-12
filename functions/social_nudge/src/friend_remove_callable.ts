@@ -1,5 +1,6 @@
 import * as admin from "firebase-admin";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
+import { requireVerifiedUser } from "./auth_guard";
 
 interface RemoveFriendRequest {
   friendUid?: string;
@@ -7,15 +8,8 @@ interface RemoveFriendRequest {
 
 export const RemoveFriend = onCall(
   async (request: CallableRequest<RemoveFriendRequest>) => {
-    if (!request.auth) {
-      throw new HttpsError(
-        "unauthenticated",
-        "User must be authenticated"
-      );
-    }
-
     const data = request.data;
-    const requesterUid = request.auth.uid;
+    const requesterUid = requireVerifiedUser(request);
     const friendUid = data.friendUid?.trim();
     if (!friendUid) {
       throw new HttpsError(

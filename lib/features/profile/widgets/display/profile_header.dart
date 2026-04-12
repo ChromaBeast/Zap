@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/shared/widgets/identity/deterministic_avatar.dart';
 
 class ProfileHeader extends StatelessWidget {
+  final String? uid;
   final String name;
   final String email;
-  final String? photoUrl;
   final VoidCallback onEdit;
   final VoidCallback onShowQr;
 
   const ProfileHeader({
     super.key,
+    required this.uid,
     required this.name,
     required this.email,
     required this.onEdit,
     required this.onShowQr,
-    this.photoUrl,
   });
 
   @override
@@ -52,8 +52,9 @@ class ProfileHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               _Avatar(
+                uid: uid,
                 name: name,
-                photoUrl: photoUrl,
+                email: email,
                 onEdit: onEdit,
               ),
               const SizedBox(width: 16),
@@ -74,8 +75,8 @@ class ProfileHeader extends StatelessWidget {
                     Text(
                       email,
                       style: theme.textTheme.bodyLarge?.copyWith(
-                        color: theme.colorScheme.onSurface
-                            .withValues(alpha: 0.58),
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.58),
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -105,13 +106,15 @@ class ProfileHeader extends StatelessWidget {
 
 class _Avatar extends StatelessWidget {
   const _Avatar({
+    required this.uid,
     required this.name,
-    required this.photoUrl,
+    required this.email,
     required this.onEdit,
   });
 
+  final String? uid;
   final String name;
-  final String? photoUrl;
+  final String email;
   final VoidCallback onEdit;
 
   @override
@@ -120,35 +123,12 @@ class _Avatar extends StatelessWidget {
 
     return Stack(
       children: [
-        Container(
-          padding: const EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: LinearGradient(
-              colors: [
-                AppTheme.primaryColor,
-                AppTheme.accentTeal,
-              ],
-            ),
-          ),
-          child: photoUrl != null
-              ? CircleAvatar(
-                  radius: 44,
-                  backgroundImage: NetworkImage(photoUrl!),
-                  backgroundColor: Colors.grey,
-                )
-              : CircleAvatar(
-                  radius: 44,
-                  backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.12),
-                  child: Text(
-                    name.isNotEmpty ? name[0].toUpperCase() : 'U',
-                    style: TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryColor,
-                    ),
-                  ),
-                ),
+        DeterministicAvatar(
+          uid: uid,
+          email: email,
+          displayName: name,
+          radius: 44,
+          iconSize: 34,
         ),
         Positioned(
           bottom: 2,
@@ -161,7 +141,7 @@ class _Avatar extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppTheme.primaryColor,
+                  color: theme.colorScheme.onSurface,
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: theme.scaffoldBackgroundColor,

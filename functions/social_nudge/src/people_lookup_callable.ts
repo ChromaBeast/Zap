@@ -1,6 +1,7 @@
 import * as admin from "firebase-admin";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 
+import { requireVerifiedUser } from "./auth_guard";
 import { isBlockedEitherWay } from "./friend_access";
 
 interface FindPeopleRequest {
@@ -9,15 +10,8 @@ interface FindPeopleRequest {
 
 export const FindPeopleByEmail = onCall(
   async (request: CallableRequest<FindPeopleRequest>) => {
-    if (!request.auth) {
-      throw new HttpsError(
-        "unauthenticated",
-        "User must be authenticated"
-      );
-    }
-
     const data = request.data;
-    const requesterUid = request.auth.uid;
+    const requesterUid = requireVerifiedUser(request);
     const email = data.email?.trim().toLowerCase();
     if (!email || !email.includes("@")) {
       throw new HttpsError(

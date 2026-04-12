@@ -28,9 +28,8 @@ class _AuthWrapperState extends State<AuthWrapper> {
   Widget build(BuildContext context) {
     return Obx(() {
       final controller = Get.find<AuthService>();
-      final appUpdate = Get.isRegistered<AppUpdateService>()
-          ? AppUpdateService.to
-          : null;
+      final appUpdate =
+          Get.isRegistered<AppUpdateService>() ? AppUpdateService.to : null;
       final shorebird =
           Get.isRegistered<ShorebirdService>() ? ShorebirdService.to : null;
 
@@ -38,8 +37,8 @@ class _AuthWrapperState extends State<AuthWrapper> {
           ? null
           : resolveAuthUpdateGateState(
               isVisible: appUpdate.showGate,
-              isChecking:
-                  appUpdate.isChecking || !appUpdate.hasCompletedInitialCheck.value,
+              isChecking: appUpdate.isChecking ||
+                  !appUpdate.hasCompletedInitialCheck.value,
               isBlockingUpdate: appUpdate.isBlockingUpdateRequired,
               currentVersionLabel: appUpdate.currentVersionLabel,
               title: appUpdate.title,
@@ -55,27 +54,27 @@ class _AuthWrapperState extends State<AuthWrapper> {
         return AuthUpdateGateScreen(state: mandatoryUpdateState);
       }
 
-      final shorebirdRestartState = shorebird == null ||
-              !shorebird.showRestartPrompt.value
-          ? null
-          : resolveAuthUpdateGateState(
-              isVisible: true,
-              isChecking: false,
-              isBlockingUpdate: false,
-              currentVersionLabel: appUpdate?.currentVersionLabel ?? '',
-              title: 'Update installed',
-              message: shorebird.nextPatchVersion.value > 0
-                  ? 'Patch ${shorebird.nextPatchVersion.value} has been downloaded. Restart Zap to finish applying the update.'
-                  : 'A new update has been downloaded. Restart Zap to finish applying it.',
-              primaryActionLabel: 'Restart app',
-              canDismiss: true,
-              primaryActionEnabled: true,
-              onPrimaryAction: () {
-                unawaited(shorebird.restartApp());
-              },
-              secondaryActionLabel: 'Later',
-              onSecondaryAction: shorebird.dismissRestartPrompt,
-            );
+      final shorebirdRestartState =
+          shorebird == null || !shorebird.showRestartPrompt.value
+              ? null
+              : resolveAuthUpdateGateState(
+                  isVisible: true,
+                  isChecking: false,
+                  isBlockingUpdate: false,
+                  currentVersionLabel: appUpdate?.currentVersionLabel ?? '',
+                  title: 'Update installed',
+                  message: shorebird.nextPatchVersion.value > 0
+                      ? 'Patch ${shorebird.nextPatchVersion.value} has been downloaded. Restart Zap to finish applying the update.'
+                      : 'A new update has been downloaded. Restart Zap to finish applying it.',
+                  primaryActionLabel: 'Restart app',
+                  canDismiss: true,
+                  primaryActionEnabled: true,
+                  onPrimaryAction: () {
+                    unawaited(shorebird.restartApp());
+                  },
+                  secondaryActionLabel: 'Later',
+                  onSecondaryAction: shorebird.dismissRestartPrompt,
+                );
       if (shorebirdRestartState != null) {
         return AuthUpdateGateScreen(state: shorebirdRestartState);
       }
@@ -119,7 +118,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
         return const OnboardingScreen();
       }
 
-      if (controller.user != null) {
+      if (controller.hasVerifiedSession) {
         return const _ShellRouteRedirect();
       }
       return const LoginScreen();

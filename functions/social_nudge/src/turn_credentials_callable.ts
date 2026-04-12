@@ -1,6 +1,7 @@
 import { createHmac } from "crypto";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
+import { requireVerifiedUser } from "./auth_guard";
 
 interface TurnCredentialsRequest {
   ttlSeconds?: number;
@@ -21,9 +22,7 @@ const MAX_TTL_SECONDS = 6 * 60 * 60;
 export const GetTurnCredentials = onCall(
   { secrets: [TURN_SHARED_SECRET] },
   async (request: CallableRequest<TurnCredentialsRequest>) => {
-    if (!request.auth) {
-      throw new HttpsError("unauthenticated", "User must be authenticated");
-    }
+    const uid = requireVerifiedUser(request);
 
     const sharedSecret = TURN_SHARED_SECRET.value();
     if (!sharedSecret) {
@@ -35,7 +34,7 @@ export const GetTurnCredentials = onCall(
 
     const ttlSeconds = normalizeTtlSeconds(request.data?.ttlSeconds);
     const expiresAt = Math.floor(Date.now() / 1000) + ttlSeconds;
-    const username = `${expiresAt}:${request.auth.uid}`;
+    const username = `${expiresAt}:${uid}`;
     const credential = createTurnCredential(username, sharedSecret);
 
     const response: TurnCredentialsResponse = {

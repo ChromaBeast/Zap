@@ -11,7 +11,7 @@ ElevatedButtonThemeData _buildElevatedButtonTheme(Color primaryColor) {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
       ),
-      textStyle: GoogleFonts.sora(
+      textStyle: GoogleFonts.lato(
         fontSize: 15,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.2,
@@ -33,7 +33,7 @@ FilledButtonThemeData _buildFilledButtonTheme(Color primaryColor) {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
       ),
-      textStyle: GoogleFonts.sora(
+      textStyle: GoogleFonts.lato(
         fontSize: 15,
         fontWeight: FontWeight.w700,
       ),
@@ -55,7 +55,7 @@ OutlinedButtonThemeData _buildOutlinedButtonTheme(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
       ),
-      textStyle: GoogleFonts.sora(
+      textStyle: GoogleFonts.lato(
         fontSize: 15,
         fontWeight: FontWeight.w700,
       ),
@@ -69,7 +69,7 @@ TextButtonThemeData _buildTextButtonTheme(Color primaryColor) {
       foregroundColor: primaryColor,
       backgroundColor: primaryColor.withValues(alpha: 0.04),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      textStyle: GoogleFonts.sora(
+      textStyle: GoogleFonts.lato(
         fontSize: 14,
         fontWeight: FontWeight.w700,
       ),

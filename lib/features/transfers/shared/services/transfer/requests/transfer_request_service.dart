@@ -30,6 +30,7 @@ class TransferRequestService extends GetxService {
         _functions = functions ?? FirebaseFunctions.instance;
 
   StreamSubscription? _requestsSub;
+  StreamSubscription? _authSub;
   final _incomingRequests = <TransferRequest>[].obs;
   RxList<TransferRequest> get incomingRequests => _incomingRequests;
 
@@ -60,7 +61,7 @@ class TransferRequestService extends GetxService {
   @override
   void onInit() {
     super.onInit();
-    _authService.userChanges.listen((user) {
+    _authSub = _authService.userChanges.listen((user) {
       if (user?.uid != _rateLimitOwnerUid) {
         _rateLimitOwnerUid = user?.uid;
         _recentRequestTimes.clear();
@@ -77,6 +78,7 @@ class TransferRequestService extends GetxService {
 
   @override
   void onClose() {
+    _authSub?.cancel();
     _requestsSub?.cancel();
     super.onClose();
   }

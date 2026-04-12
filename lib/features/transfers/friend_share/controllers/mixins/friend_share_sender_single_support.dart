@@ -64,23 +64,15 @@ extension FriendShareSenderSingleSupport on FriendShareController {
       batchCount: 1,
       phase: TransferUiPhase.waiting,
     );
-    unawaited(
-      _nudgeFriend(friendUid, file.name).then((_) {
-        _telemetry.event(transferId, 'friend_nudged', data: {
-          'friendUid': friendUid,
-        });
-      }).catchError((Object error, StackTrace stackTrace) {
-        _telemetry.event(transferId, 'friend_nudge_failed', data: {
-          'friendUid': friendUid,
-          'error': error.toString(),
-        });
-      }),
+    _watchTransferRuntime(
+      transferId: transferId,
+      senderUid: _authService.currentUser?.uid ?? '',
     );
-
-    final requestId = await _requestService.sendRequest(
+    final dispatch = await _orchestration.ensureFriendRequest(
       recipientUid: friendUid,
       fileName: file.name,
       fileSize: file.size,
+      senderTransferId: transferId,
       files: [
         TransferRequestFile(
           fileName: file.name,
@@ -90,10 +82,18 @@ extension FriendShareSenderSingleSupport on FriendShareController {
           sha256: descriptor.checksumSha256,
         ),
       ],
+      sendNudge: () async {
+        await _nudgeFriend(friendUid, file.name);
+        _telemetry.event(transferId, 'friend_nudged', data: {
+          'friendUid': friendUid,
+        });
+      },
     );
-    _requestService.recordRequestSent(friendUid);
-    _telemetry
-        .event(transferId, 'request_sent', data: {'requestId': requestId});
+    final requestId = dispatch.requestId;
+    _telemetry.event(transferId, 'request_sent', data: {
+      'requestId': requestId,
+      'reusedExisting': dispatch.reusedExisting,
+    });
     return requestId;
   }
 
@@ -113,6 +113,8 @@ extension FriendShareSenderSingleSupport on FriendShareController {
       batchCount: 1,
       phase: TransferUiPhase.transferring,
     );
+    await _progressService.markAccepted(transferId);
+    await _progressService.markConnecting(transferId);
     if (_deviceService.currentDeviceId == null) {
       await _failSingleSend(
         file: file,

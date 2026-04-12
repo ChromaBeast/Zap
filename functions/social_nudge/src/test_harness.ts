@@ -374,11 +374,25 @@ jest.mock("firebase-functions/v2/https", () => ({
       typeof optsOrHandler === "function" ? optsOrHandler : maybeHandler;
     return {
       handler: (data: any, context: any = {}) =>
-        handler({
-          data,
-          rawRequest: {},
-          ...context,
-        }),
+        {
+          const auth =
+            context.auth == null
+              ? undefined
+              : {
+                  ...context.auth,
+                  token: {
+                    email_verified: true,
+                    firebase: { sign_in_provider: "password" },
+                    ...(context.auth.token ?? {}),
+                  },
+                };
+          return handler({
+            data,
+            rawRequest: {},
+            ...context,
+            ...(auth ? { auth } : {}),
+          });
+        },
     };
   },
   HttpsError: MockHttpsError,

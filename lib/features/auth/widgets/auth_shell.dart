@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/shared/utils/asset_directory.dart';
@@ -58,7 +57,7 @@ class AuthShell extends StatelessWidget {
                         child: Text(
                           'DIRECT TRANSFER. NO PUBLIC LINK.',
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.sora(
+                          style: AppTheme.uiTextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.1,
@@ -69,31 +68,18 @@ class AuthShell extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
                     Center(
-                      child: Container(
-                        width: 82,
-                        height: 82,
-                        decoration: BoxDecoration(
-                          color: theme.cardColor.withValues(alpha: 0.98),
-                          borderRadius: BorderRadius.circular(28),
-                          border: Border.all(
-                            color: borderColor,
-                          ),
-                        ),
-                        child: Center(
-                          child: Image.asset(
-                            AssetDirectory.logoTransparent,
-                            width: 38,
-                            height: 38,
-                            color: theme.colorScheme.onSurface,
-                          ),
-                        ),
+                      child: Image.asset(
+                        AssetDirectory.logo,
+                        width: 62,
+                        height: 62,
+                        fit: BoxFit.contain,
                       ),
                     ),
                     const SizedBox(height: 16),
                     Text(
                       title,
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.sora(
+                      style: AppTheme.displayTextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.6,
@@ -104,7 +90,7 @@ class AuthShell extends StatelessWidget {
                     Text(
                       subtitle,
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.spaceGrotesk(
+                      style: AppTheme.uiTextStyle(
                         fontSize: 14.5,
                         height: 1.4,
                         color: Theme.of(context)
@@ -144,7 +130,7 @@ class AuthShell extends StatelessWidget {
                         children: [
                           Text(
                             'By continuing, you acknowledge our ',
-                            style: GoogleFonts.spaceGrotesk(
+                            style: AppTheme.uiTextStyle(
                               fontSize: 12.5,
                               color: Theme.of(context)
                                   .colorScheme
@@ -158,7 +144,7 @@ class AuthShell extends StatelessWidget {
                           ),
                           Text(
                             '.',
-                            style: GoogleFonts.spaceGrotesk(
+                            style: AppTheme.uiTextStyle(
                               fontSize: 12.5,
                               color: Theme.of(context)
                                   .colorScheme

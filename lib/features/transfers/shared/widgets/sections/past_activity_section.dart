@@ -11,11 +11,33 @@ import 'package:zap/shared/services/system/history/history_presentation.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/surfaces/section_header.dart';
 
-class PastActivitySection extends StatelessWidget {
+class PastActivitySection extends StatefulWidget {
   const PastActivitySection({super.key});
 
   @override
+  State<PastActivitySection> createState() => _PastActivitySectionState();
+}
+
+class _PastActivitySectionState extends State<PastActivitySection> {
+  bool _isActivated = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() {
+        _isActivated = true;
+      });
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (!_isActivated) {
+      return const SizedBox.shrink();
+    }
+
     final historyController = Get.find<HistoryController>();
     final mainController = Get.find<MainController>();
 

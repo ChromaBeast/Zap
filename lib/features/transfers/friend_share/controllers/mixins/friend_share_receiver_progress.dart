@@ -108,29 +108,37 @@ void _watchFriendShareProgress(
   required String remoteTransferId,
   required String fileName,
 }) {
-  controller._progressService.watchProgress(
+  controller._transferRuntimeOwners[localTransferId] = senderUid;
+  unawaited(controller._runtimeWatchHandles.remove(localTransferId)?.cancel() ??
+      Future<void>.value());
+  controller._runtimeWatchHandles[localTransferId] =
+      controller._progressService.watchRuntime(
     senderUid: senderUid,
     transferId: remoteTransferId,
-    onProgress: (p) {
+    onSnapshot: (snapshot) {
       controller._update(
         localTransferId,
-        progress: p >= 1.0 ? 0.99 : p,
-        etaRemaining: p >= 1.0
-            ? null
-            : controller._etaRemainingForProgress(localTransferId, p),
-        status: p >= 1.0 ? 'Finalizing...' : null,
-        phase:
-            p >= 1.0 ? TransferUiPhase.verifying : TransferUiPhase.transferring,
+        progress: snapshot.progress,
+        status: transferRuntimeStatusLabel(snapshot),
+        detail: snapshot.failureReason,
+        etaRemaining: snapshot.progress >= 1.0
+            ? Duration.zero
+            : controller._etaRemainingForProgress(
+                localTransferId,
+                snapshot.progress,
+              ),
+        phase: transferRuntimeUiPhase(snapshot),
       );
       controller._setLiveCancelAction(localTransferId);
+      _handleFriendShareProgressStatus(
+        controller,
+        localTransferId: localTransferId,
+        remoteTransferId: remoteTransferId,
+        fileName: fileName,
+        status: snapshot.status,
+        stage: snapshot.stage,
+      );
     },
-    onStatus: (status) => _handleFriendShareProgressStatus(
-      controller,
-      localTransferId: localTransferId,
-      remoteTransferId: remoteTransferId,
-      fileName: fileName,
-      status: status,
-    ),
     onError: (Object error) => _handleFriendShareProgressWatchError(
       controller,
       localTransferId: localTransferId,

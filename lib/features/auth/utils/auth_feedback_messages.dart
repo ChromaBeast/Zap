@@ -18,13 +18,14 @@ AuthFeedbackMessage authFeedbackMessage(
   if (error is FirebaseAuthException) {
     final message = switch (error.code) {
       'invalid-email' => 'Enter a valid email address.',
-      'user-not-found' => 'No account was found for that email.',
-      'wrong-password' => 'The password is incorrect.',
+      'user-not-found' => 'The email or password is incorrect.',
+      'wrong-password' => 'The email or password is incorrect.',
       'invalid-credential' => 'Check your email and password, then try again.',
       'invalid-login-credentials' =>
         'Check your email and password, then try again.',
       'user-disabled' => 'This account has been disabled.',
-      'email-already-in-use' => 'An account already exists for that email.',
+      'email-already-in-use' =>
+        'Could not create the account. Try signing in or use a different email.',
       'weak-password' => 'Choose a stronger password.',
       'too-many-requests' =>
         'Too many attempts. Please wait a moment and try again.',

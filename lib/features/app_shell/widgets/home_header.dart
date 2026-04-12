@@ -4,6 +4,7 @@ import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/shared/utils/asset_directory.dart';
+import 'package:zap/shared/widgets/identity/deterministic_avatar.dart';
 import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
 
 class HomeHeader extends StatelessWidget {
@@ -26,7 +27,6 @@ class HomeHeader extends StatelessWidget {
       final name = user?.displayName?.split(' ').first ??
           user?.email?.split('@').first ??
           'there';
-      final initial = name.isNotEmpty ? name[0].toUpperCase() : 'U';
 
       return CustomAppBar(
         title: '${_greeting()}, $name',
@@ -38,7 +38,11 @@ class HomeHeader extends StatelessWidget {
           letterSpacing: 0.8,
         ),
         actions: [
-          _ProfileAvatar(initial: initial),
+          _ProfileAvatar(
+            uid: user?.uid,
+            email: user?.email,
+            displayName: user?.displayName,
+          ),
         ],
       );
     });
@@ -50,58 +54,37 @@ class _AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      width: 48,
-      height: 48,
-      decoration: BoxDecoration(
-        color: theme.cardColor.withValues(alpha: 0.96),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: theme.dividerColor.withValues(alpha: 0.86),
-        ),
-      ),
-      alignment: Alignment.center,
+    return SizedBox(
+      width: 32,
+      height: 32,
       child: Image.asset(
-        AssetDirectory.logoTransparent,
-        width: 22,
-        height: 22,
-        color: AppTheme.primaryColor,
+        AssetDirectory.logo,
+        fit: BoxFit.contain,
       ),
     );
   }
 }
 
 class _ProfileAvatar extends StatelessWidget {
-  final String initial;
-  const _ProfileAvatar({required this.initial});
+  final String? uid;
+  final String? email;
+  final String? displayName;
+
+  const _ProfileAvatar({
+    required this.uid,
+    required this.email,
+    required this.displayName,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return InkResponse(
+    return DeterministicAvatar(
+      uid: uid,
+      email: email,
+      displayName: displayName,
+      radius: 26,
+      iconSize: 24,
       onTap: () => Get.toNamed(AppRoutes.profile),
-      radius: 28,
-      child: Container(
-        width: 52,
-        height: 52,
-        decoration: BoxDecoration(
-          color: theme.cardColor.withValues(alpha: 0.96),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: theme.dividerColor.withValues(alpha: 0.82),
-          ),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          initial,
-          style: TextStyle(
-            color: theme.colorScheme.onSurface,
-            fontWeight: FontWeight.w800,
-            fontSize: 18,
-          ),
-        ),
-      ),
     );
   }
 }

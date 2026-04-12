@@ -1,5 +1,10 @@
 import * as admin from "firebase-admin";
-import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
+import {
+  onCall,
+  HttpsError,
+  type CallableRequest,
+} from "firebase-functions/v2/https";
+import { requireVerifiedUser } from "./auth_guard";
 import { assertMutualFriends } from "./friend_access";
 
 interface TransferRequestCreate {
@@ -23,35 +28,42 @@ const MAX_TOTAL_BYTES = 2 * 1024 * 1024 * 1024;
 
 export const CreateTransferRequest = onCall(
   async (request: CallableRequest<TransferRequestCreate>) => {
-    if (!request.auth) {
-      throw new HttpsError(
-        "unauthenticated",
-        "User must be authenticated"
-      );
-    }
-
     const data = request.data;
-    const senderId = request.auth.uid;
+    const senderId = requireVerifiedUser(request);
     const { recipientUid, fileName, fileSize, senderTransferId, files } = data;
     const fileList = Array.isArray(files) ? files : [];
     const hasFiles = fileList.length > 0;
 
-    validateRequestPayload(recipientUid, fileName, fileSize, fileList, hasFiles);
+    validateRequestPayload(
+      recipientUid,
+      fileName,
+      fileSize,
+      fileList,
+      hasFiles,
+    );
     const summary = summarizeFiles(fileName, fileSize ?? 0, fileList, hasFiles);
     await assertMutualFriends(senderId, recipientUid);
 
     const db = admin.database();
     await enforceRateLimit(db, senderId, recipientUid);
 
-    const senderName = request.auth.token.name || "Unknown User";
+    const senderName =
+      (typeof request.auth?.token.name === "string" &&
+        request.auth.token.name) ||
+      "Unknown User";
     const requestRef = db.ref(`users/${recipientUid}/transfer_requests`).push();
     await requestRef.set({
       senderId,
       senderName,
+      recipientUid,
       fileName: summary.name,
       fileSize: summary.size,
       ...(hasFiles
-        ? { files: fileList, fileCount: fileList.length, totalSize: summary.total }
+        ? {
+            files: fileList,
+            fileCount: fileList.length,
+            totalSize: summary.total,
+          }
         : {}),
       timestamp: admin.database.ServerValue.TIMESTAMP,
       status: "pending",
@@ -63,14 +75,17 @@ export const CreateTransferRequest = onCall(
       throw new HttpsError("internal", "Failed to create request");
     }
 
-    await db.ref(`transfer_request_audit/${recipientUid}/${requestId}`).push().set({
-      event: "created",
-      actorUid: senderId,
-      timestamp: admin.database.ServerValue.TIMESTAMP,
-    });
+    await db
+      .ref(`transfer_request_audit/${recipientUid}/${requestId}`)
+      .push()
+      .set({
+        event: "created",
+        actorUid: senderId,
+        timestamp: admin.database.ServerValue.TIMESTAMP,
+      });
 
     return { requestId };
-  }
+  },
 );
 
 function validateRequestPayload(
@@ -84,12 +99,12 @@ function validateRequestPayload(
     relativePath?: string;
     sha256?: string;
   }>,
-  hasFiles: boolean
+  hasFiles: boolean,
 ): void {
   if (!recipientUid || (!hasFiles && (!fileName || !fileSize))) {
     throw new HttpsError(
       "invalid-argument",
-      "Missing required fields: recipientUid, fileName, fileSize"
+      "Missing required fields: recipientUid, fileName, fileSize",
     );
   }
 }
@@ -104,7 +119,7 @@ function summarizeFiles(
     relativePath?: string;
     sha256?: string;
   }>,
-  hasFiles: boolean
+  hasFiles: boolean,
 ): { name: string; size: number; total: number } {
   if (!hasFiles) {
     if (!fileSize || fileSize <= 0 || fileSize > MAX_TOTAL_BYTES) {
@@ -116,7 +131,7 @@ function summarizeFiles(
   if (fileList.length > MAX_FILES_PER_REQUEST) {
     throw new HttpsError(
       "invalid-argument",
-      `Too many files. Max ${MAX_FILES_PER_REQUEST} per request.`
+      `Too many files. Max ${MAX_FILES_PER_REQUEST} per request.`,
     );
   }
 
@@ -124,7 +139,10 @@ function summarizeFiles(
     if (!file.fileName || !file.fileSize || file.fileSize > MAX_TOTAL_BYTES) {
       throw new HttpsError("invalid-argument", "Invalid files payload");
     }
-    if (file.relativePath !== undefined && typeof file.relativePath !== "string") {
+    if (
+      file.relativePath !== undefined &&
+      typeof file.relativePath !== "string"
+    ) {
       throw new HttpsError("invalid-argument", "Invalid relativePath");
     }
     if (file.sha256 !== undefined && typeof file.sha256 !== "string") {
@@ -134,10 +152,7 @@ function summarizeFiles(
   }, 0);
 
   if (total <= 0 || total > MAX_TOTAL_BYTES) {
-    throw new HttpsError(
-      "invalid-argument",
-      "Invalid total file size"
-    );
+    throw new HttpsError("invalid-argument", "Invalid total file size");
   }
 
   return {
@@ -150,45 +165,49 @@ function summarizeFiles(
 async function enforceRateLimit(
   db: admin.database.Database,
   senderId: string,
-  recipientUid: string
+  recipientUid: string,
 ): Promise<void> {
   const rateRef = db.ref(`transfer_request_rate/${senderId}/${recipientUid}`);
   const now = Date.now();
   let blocked = false;
 
-  const result = await rateRef.transaction((current: {
-    windowStart?: number;
-    count?: number;
-    lastSentAt?: number;
-  } | null) => {
-    const windowStart =
-      typeof current?.windowStart === "number" ? current.windowStart : 0;
-    const count = typeof current?.count === "number" ? current.count : 0;
+  const result = await rateRef.transaction(
+    (
+      current: {
+        windowStart?: number;
+        count?: number;
+        lastSentAt?: number;
+      } | null,
+    ) => {
+      const windowStart =
+        typeof current?.windowStart === "number" ? current.windowStart : 0;
+      const count = typeof current?.count === "number" ? current.count : 0;
 
-    if (!windowStart || now - windowStart > RATE_WINDOW_MS) {
+      if (!windowStart || now - windowStart > RATE_WINDOW_MS) {
+        return {
+          windowStart: now,
+          count: 1,
+          lastSentAt: now,
+        };
+      }
+
+      if (count >= MAX_REQUESTS_PER_MINUTE) {
+        blocked = true;
+        return;
+      }
+
       return {
-        windowStart: now,
-        count: 1,
+        windowStart,
+        count: count + 1,
         lastSentAt: now,
       };
-    }
-
-    if (count >= MAX_REQUESTS_PER_MINUTE) {
-      blocked = true;
-      return;
-    }
-
-    return {
-      windowStart,
-      count: count + 1,
-      lastSentAt: now,
-    };
-  });
+    },
+  );
 
   if (blocked || !result.committed) {
     throw new HttpsError(
       "resource-exhausted",
-      "Too many requests. Please wait and try again."
+      "Too many requests. Please wait and try again.",
     );
   }
 }

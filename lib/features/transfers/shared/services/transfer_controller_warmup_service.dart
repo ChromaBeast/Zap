@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
-import 'package:zap/features/transfers/friend_share/controllers/friend_share_controller.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 
@@ -19,10 +17,7 @@ class TransferControllerWarmupService {
   Future<void>? _controllerWarmupFuture;
   Future<void>? _connectivityWarmupFuture;
 
-  bool get hasWarmControllers =>
-      _hasResolved<FriendsService>() &&
-      _hasResolved<FriendShareController>() &&
-      _hasResolved<RemoteShareController>();
+  bool get hasWarmControllers => _hasResolved<FriendsService>();
 
   bool _hasResolved<T>() => Get.isRegistered<T>() && !Get.isPrepared<T>();
 
@@ -54,10 +49,6 @@ class TransferControllerWarmupService {
       friendsService.ensureListening();
     }
 
-    _resolveRegistered<FriendShareController>();
-    _resolveRegistered<RemoteShareController>();
-
-    unawaited(warmConnectivity());
   }
 
   Future<void> _warmConnectivity() async {

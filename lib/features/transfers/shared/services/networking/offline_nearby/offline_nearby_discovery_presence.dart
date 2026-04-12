@@ -64,7 +64,7 @@ extension OfflineNearbyDiscoveryPresence on OfflineNearbyService {
   }
 
   void _refreshNearbyPeers() {
-    final peers = _peerCache.values.toList(growable: false)
+    final peers = _peerCache.values.toList()
       ..retainWhere(
           (peer) => peer.isNearbyVisible && peer.uid != _auth.currentUser?.uid)
       ..sort((a, b) {
