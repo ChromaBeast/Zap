@@ -77,7 +77,6 @@ part 'mixins/remote_share_friend_dialog_helper.dart';
 part 'mixins/remote_share_external_share_mixin.dart';
 
 const _maxTransfers = 10;
-const _completedTransferCleanupSeconds = 30;
 const _nudgeDebounceSeconds = 30;
 const _maxFileSizeBytes = 2 * 1024 * 1024 * 1024;
 

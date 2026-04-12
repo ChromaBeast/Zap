@@ -125,15 +125,15 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
   @override
   void _scheduleTransferCleanup(String transferId) {
     _transferCleanupTimers[transferId]?.cancel();
+    _transferRuntimeOwners.remove(transferId);
+    unawaited(_runtimeWatchHandles.remove(transferId)?.cancel() ??
+        Future<void>.value());
     _transferCleanupTimers[transferId] = Timer(
       TransferProgressService.defaultTerminalRetention,
       () {
         _activeRemoteTransfers.removeWhere((t) => t.id == transferId);
         _transferCleanupTimers.remove(transferId);
         _transferSessionIds.remove(transferId);
-        _transferRuntimeOwners.remove(transferId);
-        unawaited(_runtimeWatchHandles.remove(transferId)?.cancel() ??
-            Future<void>.value());
         _remoteTransferStartTimesFor(this).remove(transferId);
         Get.log('Auto-removed transfer: $transferId');
         _telemetry.event(transferId, 'ui_transfer_removed');
@@ -192,6 +192,7 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
     return '${(seconds / 60).ceil()}m';
   }
 
+  @override
   void _watchTransferRuntime({
     required String transferId,
     required String senderUid,
