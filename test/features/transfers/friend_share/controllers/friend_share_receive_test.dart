@@ -128,7 +128,7 @@ void main() {
         releases.single.data['previousContext'],
         'friend_receive:${request.id}',
       );
-      await tester.pump(const Duration(seconds: 30));
+      await tester.pump(TransferProgressService.defaultTerminalRetention);
     },
   );
 
@@ -199,7 +199,7 @@ void main() {
         'Finalizing...',
       );
       expect(_eventsFor(webRTCManager, 'transfer_admission_released'), isEmpty);
-      await tester.pump(const Duration(seconds: 30));
+      await tester.pump(TransferProgressService.defaultTerminalRetention);
     },
   );
 
@@ -263,7 +263,7 @@ void main() {
         Get.back();
         await tester.pump();
       }
-      await tester.pump(const Duration(seconds: 30));
+      await tester.pump(TransferProgressService.defaultTerminalRetention);
     },
   );
 
@@ -619,6 +619,9 @@ class _FakeDatabaseReference implements DatabaseReference {
   void dispose() {
     _events.close();
   }
+
+  @override
+  Future<void> update(Map<String, Object?> value) async {}
 
   @override
   Object noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

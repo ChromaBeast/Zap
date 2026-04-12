@@ -175,20 +175,4 @@ extension TransferRequestServiceRequests on TransferRequestService {
       controller.onCancel = () => subscription.cancel();
     });
   }
-
-  /// Deletes a finished request node from RTDB to prevent unbounded growth
-  /// and avoid stale re-triggers on the next app start.
-  Future<void> deleteRequest(String requestId, {String? recipientUid}) async {
-    final uid = _authService.currentUser?.uid;
-    if (uid == null) return;
-    final callable = _functions.httpsCallable('RespondTransferRequest');
-    final payload = RespondTransferRequestPayload(
-      requestId: requestId,
-      action: 'delete',
-      recipientUid: recipientUid,
-    );
-    await _callWithRetry(() {
-      return callable.call(payload.toJson());
-    });
-  }
 }

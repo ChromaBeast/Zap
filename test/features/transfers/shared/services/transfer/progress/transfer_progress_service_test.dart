@@ -386,6 +386,7 @@ class _WriteTrackingDatabaseReference implements DatabaseReference {
     required this.writes,
   });
 
+  @override
   final String path;
   final Map<String, Map<String, Object?>> writes;
 
@@ -442,9 +443,7 @@ class _ProgressAuthService extends _FakeAuthService {}
 
 class _FakeProgressUser extends Fake implements User {
   @override
-  final String uid;
-
-  _FakeProgressUser({this.uid = 'sender-1'});
+  String get uid => 'sender-1';
 }
 
 class _MockFirebaseFunctions extends Mock implements FirebaseFunctions {}

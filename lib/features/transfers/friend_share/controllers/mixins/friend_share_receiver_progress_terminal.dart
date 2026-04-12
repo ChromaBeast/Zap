@@ -14,6 +14,9 @@ void _handleFriendShareProgressStatus(
   }
 
   if (status == TransferProgressStatus.done) {
+    unawaited(
+        controller._runtimeWatchHandles.remove(localTransferId)?.cancel() ??
+            Future<void>.value());
     controller._update(
       localTransferId,
       status: 'Finalizing...',
