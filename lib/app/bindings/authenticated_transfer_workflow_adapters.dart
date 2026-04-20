@@ -65,7 +65,8 @@ class AuthenticatedIncomingTransferRequestStoreAdapter
   final TransferRequestService _requestService;
 
   @override
-  List<TransferRequest> get incomingRequests => _requestService.incomingRequests;
+  List<TransferRequest> get incomingRequests =>
+      _requestService.incomingRequests;
 
   @override
   Future<void> refreshPendingRequests() {
@@ -104,12 +105,17 @@ class AuthenticatedIncomingTransferRuntimeAdapter
   Future<void> handleIncomingRequestAction(
     TransferRequest request, {
     required bool accept,
+    required bool allowUiFeedback,
   }) {
     final controller = _friendController();
     if (controller == null) {
       throw StateError('FriendShareController is not available.');
     }
-    return controller.handleIncomingRequestAction(request, accept: accept);
+    return controller.handleIncomingRequestAction(
+      request,
+      accept: accept,
+      allowUiFeedback: allowUiFeedback,
+    );
   }
 }
 

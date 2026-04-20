@@ -10,9 +10,11 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private var multicastLock: WifiManager.MulticastLock? = null
+    private lateinit var liveUpdateNotificationManager: LiveUpdateNotificationManager
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        liveUpdateNotificationManager = LiveUpdateNotificationManager(applicationContext)
 
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
@@ -66,6 +68,13 @@ class MainActivity : FlutterActivity() {
                 }
                 else -> result.notImplemented()
             }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "zap/live_updates"
+        ).setMethodCallHandler { call, result ->
+            liveUpdateNotificationManager.handle(call, result)
         }
     }
 

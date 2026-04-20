@@ -52,111 +52,119 @@ extension OfflineNearbyServer on OfflineNearbyService {
   }
 
   Future<void> _handleIncomingRequest(HttpRequest request) async {
-    Map<String, dynamic> data;
     try {
-      final body = await utf8.decoder.bind(request).join();
-      final decoded = jsonDecode(body);
-      if (decoded is! Map) {
-        throw const FormatException('Expected JSON object');
+      final data = await _readJsonRequest(
+        request,
+        maxContentLength: OfflineNearbyService._maxRequestPayloadBytes,
+      );
+      final requestId = data['requestId'] as String? ?? '';
+      final senderPublicKey = data['senderPublicKey'] as String? ?? '';
+      final session = await _createSecureSession(requestId, senderPublicKey);
+      final payload = _OfflineNearbyEncryptedPayload.fromJson(
+        Map<String, dynamic>.from((data['payload'] as Map?) ?? const {}),
+      );
+      final decrypted = await _decryptJson(
+        session,
+        payload,
+        context: 'request:$requestId',
+      );
+      final senderName = decrypted['senderName'] as String? ?? 'Nearby device';
+      final senderUid = decrypted['senderUid'] as String?;
+      final files = ((decrypted['files'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((item) => _OfflineNearbyRequestFile.fromJson(
+                Map<String, dynamic>.from(item),
+              ))
+          .toList(growable: false);
+      final accepted = await _promptIncomingRequest(
+        requestId,
+        senderName,
+        files,
+        senderUid: senderUid,
+        secureSession: session,
+      );
+      if (accepted == null ||
+          accepted.files.isEmpty ||
+          accepted.files.values.every(
+            (file) => session.isTransferCancelled(file.transferId),
+          )) {
+        await _writeJson(
+          request.response,
+          HttpStatus.conflict,
+          {'accepted': false, 'acceptedFileIds': const <String>[]},
+        );
+        return;
       }
-      data = Map<String, dynamic>.from(decoded);
-    } catch (_) {
+      _acceptedRequests[requestId] = accepted;
+      _secureSessions[requestId] = session;
+      await _writeJson(
+        request.response,
+        HttpStatus.ok,
+        {
+          'accepted': true,
+          'acceptedFileIds': accepted.files.keys.toList(growable: false),
+        },
+      );
+      unawaited(_showReceiverVerification(senderName, session));
+    } on _OfflineNearbyJsonRequestException catch (error) {
+      await _writeJson(
+        request.response,
+        error.statusCode,
+        {'accepted': false, 'error': error.errorCode},
+      );
+    } on _OfflineNearbySecurityException catch (error) {
       await _writeJson(
         request.response,
         HttpStatus.badRequest,
-        {'accepted': false, 'error': 'invalid-json'},
+        {'accepted': false, 'error': error.errorCode},
       );
-      return;
-    }
-    final requestId = data['requestId'] as String? ?? '';
-    final senderPublicKey = data['senderPublicKey'] as String? ?? '';
-    final session = await _createSecureSession(requestId, senderPublicKey);
-    final payload = _OfflineNearbyEncryptedPayload.fromJson(
-      Map<String, dynamic>.from((data['payload'] as Map?) ?? const {}),
-    );
-    final decrypted = await _decryptJson(
-      session,
-      payload,
-      context: 'request:$requestId',
-    );
-    final senderName = decrypted['senderName'] as String? ?? 'Nearby device';
-    final senderUid = decrypted['senderUid'] as String?;
-    final files = ((decrypted['files'] as List?) ?? const [])
-        .whereType<Map>()
-        .map((item) => _OfflineNearbyRequestFile.fromJson(
-              Map<String, dynamic>.from(item),
-            ))
-        .toList(growable: false);
-    final accepted = await _promptIncomingRequest(
-      requestId,
-      senderName,
-      files,
-      senderUid: senderUid,
-      secureSession: session,
-    );
-    if (accepted == null ||
-        accepted.files.isEmpty ||
-        accepted.files.values.every(
-          (file) => session.isTransferCancelled(file.transferId),
-        )) {
+    } on Object {
       await _writeJson(
         request.response,
-        HttpStatus.conflict,
-        {'accepted': false, 'acceptedFileIds': const <String>[]},
+        HttpStatus.badRequest,
+        {'accepted': false, 'error': 'invalid-request'},
       );
-      return;
     }
-    _acceptedRequests[requestId] = accepted;
-    _secureSessions[requestId] = session;
-    await _writeJson(
-      request.response,
-      HttpStatus.ok,
-      {
-        'accepted': true,
-        'acceptedFileIds': accepted.files.keys.toList(growable: false),
-      },
-    );
-    unawaited(_showReceiverVerification(senderName, session));
   }
 
   Future<void> _handleConfirmRequest(HttpRequest request) async {
-    Map<String, dynamic> data;
     try {
-      final body = await utf8.decoder.bind(request).join();
-      final decoded = jsonDecode(body);
-      if (decoded is! Map) {
-        throw const FormatException('Expected JSON object');
+      final data = await _readJsonRequest(
+        request,
+        maxContentLength: OfflineNearbyService._maxConfirmPayloadBytes,
+      );
+      final requestId = data['requestId'] as String? ?? '';
+      final proof = data['proof'] as String? ?? '';
+      final session = _secureSessions[requestId];
+      if (session == null) {
+        request.response.statusCode = HttpStatus.notFound;
+        await request.response.close();
+        return;
       }
-      data = Map<String, dynamic>.from(decoded);
-    } catch (_) {
+      if (!session.receiverReady) {
+        request.response.statusCode = HttpStatus.conflict;
+        request.response.write('receiver-not-ready');
+        await request.response.close();
+        return;
+      }
+      if (proof != _confirmProof(session)) {
+        request.response.statusCode = HttpStatus.forbidden;
+        request.response.write('verification-failed');
+        await request.response.close();
+        return;
+      }
+      session.verified = true;
+      request.response.statusCode = HttpStatus.ok;
+      await request.response.close();
+    } on _OfflineNearbyJsonRequestException catch (error) {
+      request.response.statusCode = error.statusCode;
+      request.response.write(error.errorCode);
+      await request.response.close();
+    } on Object {
       request.response.statusCode = HttpStatus.badRequest;
-      request.response.write('invalid-json');
+      request.response.write('invalid-request');
       await request.response.close();
-      return;
     }
-    final requestId = data['requestId'] as String? ?? '';
-    final proof = data['proof'] as String? ?? '';
-    final session = _secureSessions[requestId];
-    if (session == null) {
-      request.response.statusCode = HttpStatus.notFound;
-      await request.response.close();
-      return;
-    }
-    if (!session.receiverReady) {
-      request.response.statusCode = HttpStatus.conflict;
-      request.response.write('receiver-not-ready');
-      await request.response.close();
-      return;
-    }
-    if (proof != _confirmProof(session)) {
-      request.response.statusCode = HttpStatus.forbidden;
-      request.response.write('verification-failed');
-      await request.response.close();
-      return;
-    }
-    session.verified = true;
-    request.response.statusCode = HttpStatus.ok;
-    await request.response.close();
   }
 
   Future<void> _handleResumeRequest(HttpRequest request) async {
@@ -193,59 +201,68 @@ extension OfflineNearbyServer on OfflineNearbyService {
   }
 
   Future<void> _handleCancelRequest(HttpRequest request) async {
-    Map<String, dynamic> data;
     try {
-      final body = await utf8.decoder.bind(request).join();
-      final decoded = jsonDecode(body);
-      if (decoded is! Map) {
-        throw const FormatException('Expected JSON object');
-      }
-      data = Map<String, dynamic>.from(decoded);
-    } catch (_) {
-      await _writeJson(
-        request.response,
-        HttpStatus.badRequest,
-        {'ok': false, 'error': 'invalid-json'},
+      final data = await _readJsonRequest(
+        request,
+        maxContentLength: OfflineNearbyService._maxCancelPayloadBytes,
       );
-      return;
-    }
+      final requestId = data['requestId'] as String? ?? '';
+      final transferId = data['transferId'] as String? ?? '';
+      final actor = data['actor'] as String? ?? 'unknown';
+      final reason = data['reason'] as String? ?? 'user_cancelled';
+      final session = _secureSessions[requestId];
+      if (session == null || transferId.isEmpty) {
+        await _writeJson(
+          request.response,
+          HttpStatus.ok,
+          {'ok': true, 'cancelled': false},
+        );
+        return;
+      }
+      if (!_isAuthorizedRequest(request, session)) {
+        await _writeJson(
+          request.response,
+          HttpStatus.forbidden,
+          {'ok': false, 'error': 'verification-required'},
+        );
+        return;
+      }
 
-    final requestId = data['requestId'] as String? ?? '';
-    final transferId = data['transferId'] as String? ?? '';
-    final actor = data['actor'] as String? ?? 'unknown';
-    final reason = data['reason'] as String? ?? 'user_cancelled';
-    final session = _secureSessions[requestId];
-    if (session == null || transferId.isEmpty) {
+      session.markTransferCancelled(
+        transferId,
+        actor: actor,
+        reason: reason,
+      );
+      final accepted = _acceptedRequests[requestId];
+      final file = accepted?.fileForTransfer(transferId);
+      if (accepted != null && file != null) {
+        final resolution = await _resolveReceiveResolution(accepted, file);
+        await _handleNearbyCancelledReceive(
+          requestId: requestId,
+          transferId: transferId,
+          accepted: accepted,
+          file: file,
+          resolution: resolution,
+        );
+      }
       await _writeJson(
         request.response,
         HttpStatus.ok,
-        {'ok': true, 'cancelled': false},
+        {'ok': true, 'cancelled': true},
       );
-      return;
-    }
-
-    session.markTransferCancelled(
-      transferId,
-      actor: actor,
-      reason: reason,
-    );
-    final accepted = _acceptedRequests[requestId];
-    final file = accepted?.fileForTransfer(transferId);
-    if (accepted != null && file != null) {
-      final resolution = await _resolveReceiveResolution(accepted, file);
-      await _handleNearbyCancelledReceive(
-        requestId: requestId,
-        transferId: transferId,
-        accepted: accepted,
-        file: file,
-        resolution: resolution,
+    } on _OfflineNearbyJsonRequestException catch (error) {
+      await _writeJson(
+        request.response,
+        error.statusCode,
+        {'ok': false, 'error': error.errorCode},
+      );
+    } on Object {
+      await _writeJson(
+        request.response,
+        HttpStatus.badRequest,
+        {'ok': false, 'error': 'invalid-request'},
       );
     }
-    await _writeJson(
-      request.response,
-      HttpStatus.ok,
-      {'ok': true, 'cancelled': true},
-    );
   }
 
   Future<void> _writeJson(

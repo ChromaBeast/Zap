@@ -92,6 +92,9 @@ class _MockFirebaseAuth extends Fake implements FirebaseAuth {
 
   @override
   Stream<User?> authStateChanges() => Stream<User?>.value(null);
+
+  @override
+  Stream<User?> idTokenChanges() => Stream<User?>.value(null);
 }
 
 class _MockFirebaseFirestore extends Fake implements FirebaseFirestore {}

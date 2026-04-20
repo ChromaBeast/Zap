@@ -1,8 +1,55 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
+import 'package:zap/shared/services/system/storage/sensitive_data_cipher_service.dart';
+import 'package:zap/shared/services/system/storage/secure_storage_service.dart';
+
+class _InMemoryFlutterSecureStorage extends FlutterSecureStorage {
+  final Map<String, String> _values = <String, String>{};
+
+  @override
+  Future<String?> read(
+          {required String key,
+          AppleOptions? iOptions,
+          AndroidOptions? aOptions,
+          LinuxOptions? lOptions,
+          WebOptions? webOptions,
+          AppleOptions? mOptions,
+          WindowsOptions? wOptions}) async =>
+      _values[key];
+
+  @override
+  Future<void> write(
+      {required String key,
+      required String? value,
+      AppleOptions? iOptions,
+      AndroidOptions? aOptions,
+      LinuxOptions? lOptions,
+      WebOptions? webOptions,
+      AppleOptions? mOptions,
+      WindowsOptions? wOptions}) async {
+    if (value == null) {
+      _values.remove(key);
+      return;
+    }
+    _values[key] = value;
+  }
+
+  @override
+  Future<void> delete(
+      {required String key,
+      AppleOptions? iOptions,
+      AndroidOptions? aOptions,
+      LinuxOptions? lOptions,
+      WebOptions? webOptions,
+      AppleOptions? mOptions,
+      WindowsOptions? wOptions}) async {
+    _values.remove(key);
+  }
+}
 
 void main() {
   late AppDatabase database;
@@ -10,7 +57,14 @@ void main() {
 
   setUp(() {
     database = AppDatabase(NativeDatabase.memory());
-    service = HistoryService(db: database);
+    service = HistoryService(
+      db: database,
+      cipher: SensitiveDataCipherService(
+        secureStorage: SecureStorageService(
+          storage: _InMemoryFlutterSecureStorage(),
+        ),
+      ),
+    );
   });
 
   tearDown(() async {

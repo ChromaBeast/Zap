@@ -56,7 +56,8 @@ class EncryptedLocalStorageService extends GetxService {
         utf8.decode(base64Url.decode(encodedPayload)),
       );
       if (decodedPayload is! Map) return value;
-      final plainText = await _decryptPayload(Map<String, dynamic>.from(decodedPayload));
+      final plainText =
+          await _decryptPayload(Map<String, dynamic>.from(decodedPayload));
       return plainText ?? value;
     } catch (_) {
       return value;
@@ -80,7 +81,9 @@ class EncryptedLocalStorageService extends GetxService {
   }
 
   Future<String?> _decryptPayload(Map<dynamic, dynamic> raw) async {
-    final version = (raw['v'] as num?)?.toInt() ?? int.tryParse('${raw['v']}');
+    final rawVersion = raw['v'];
+    final version =
+        rawVersion is num ? rawVersion.toInt() : int.tryParse('$rawVersion');
     final nonce = raw['n'] as String?;
     final cipherText = raw['c'] as String?;
     final mac = raw['m'] as String?;

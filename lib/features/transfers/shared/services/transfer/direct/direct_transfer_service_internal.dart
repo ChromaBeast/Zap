@@ -208,6 +208,7 @@ extension DirectTransferServiceInternal on DirectTransferService {
     required DirectTransferEventCallback? onEvent,
   }) async {
     Object? lastError;
+    var attemptIndex = 0;
     for (final attempt in attempts) {
       try {
         onStatus(attempt.status);
@@ -216,6 +217,12 @@ extension DirectTransferServiceInternal on DirectTransferService {
           sessionResult: sessionResult,
           routePlan: routePlan,
           attempt: attempt,
+          fallbackUsed: attemptIndex > 0,
+          fallbackChain: attempts.map((item) {
+            return item.forceRelay
+                ? TransferConnectionSubtype.webrtcRelay
+                : TransferConnectionSubtype.webrtcDirect;
+          }).toList(growable: false),
           onEvent: onEvent,
         );
         _storeRouteCache(
@@ -250,6 +257,7 @@ extension DirectTransferServiceInternal on DirectTransferService {
           preserveTransferSlot: true,
         );
       }
+      attemptIndex += 1;
     }
 
     throw lastError ?? TimeoutException('Connection timed out. Please retry.');
@@ -321,6 +329,8 @@ extension DirectTransferServiceInternal on DirectTransferService {
     required TransferSessionCreateResult sessionResult,
     required DirectTransferRoutePlan routePlan,
     required DirectTransferAttemptPlan attempt,
+    required bool fallbackUsed,
+    required List<String> fallbackChain,
     DirectTransferEventCallback? onEvent,
   }) async {
     final slotStopwatch = Stopwatch()..start();
@@ -347,11 +357,14 @@ extension DirectTransferServiceInternal on DirectTransferService {
       transferSessionId: sessionResult.transferId,
     );
     connectStopwatch.stop();
+    final setupLatencyMs =
+        slotStopwatch.elapsedMilliseconds + connectStopwatch.elapsedMilliseconds;
     onEvent?.call('webrtc_connected', data: {
       'sessionId': sessionResult.transferId,
       'forceRelay': attempt.forceRelay,
       'connectionProfile': attempt.connectionProfile.name,
       'elapsedMs': connectStopwatch.elapsedMilliseconds,
+      'setupLatencyMs': setupLatencyMs,
     });
     return DirectTransferConnection(
       sessionId: sessionResult.transferId,
@@ -360,6 +373,15 @@ extension DirectTransferServiceInternal on DirectTransferService {
       effectivePreference: routePlan.effectivePreference,
       connectionProfile: attempt.connectionProfile,
       sessionResult: sessionResult,
+      routeKind: routePlan.sameLocalNetwork
+          ? TransferRouteKind.lan
+          : TransferRouteKind.remote,
+      connectionSubtype: attempt.forceRelay
+          ? TransferConnectionSubtype.webrtcRelay
+          : TransferConnectionSubtype.webrtcDirect,
+      fallbackUsed: fallbackUsed,
+      fallbackChain: fallbackChain,
+      setupLatencyMs: setupLatencyMs,
     );
   }
 }

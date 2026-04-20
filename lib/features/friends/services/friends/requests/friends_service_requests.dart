@@ -38,6 +38,7 @@ extension FriendsServiceRequests on FriendsService {
       targetUserId: userId,
       email: result.email,
       displayName: result.displayName,
+      lookupToken: result.lookupToken,
     );
   }
 

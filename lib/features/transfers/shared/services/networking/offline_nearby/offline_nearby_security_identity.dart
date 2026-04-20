@@ -3,6 +3,7 @@ part of 'offline_nearby_service.dart';
 extension OfflineNearbySecurityIdentity on OfflineNearbyService {
   Future<void> _ensureSecurityIdentity() async {
     if (_identityKeyPair != null && _identityPublicKey != null) return;
+    await _migrateLegacyPlaintextPrivateKey();
     final storedPrivate = await _secureStorage.read(
       OfflineNearbyService._identityPrivateKeyKey,
     );
@@ -36,10 +37,6 @@ extension OfflineNearbySecurityIdentity on OfflineNearbyService {
       type: KeyPairType.x25519,
     );
     _storage.write(
-      OfflineNearbyService._identityPrivateKeyKey,
-      base64UrlEncode(privateBytes),
-    );
-    _storage.write(
       OfflineNearbyService._identityPublicKeyKey,
       base64UrlEncode(publicKey.bytes),
     );
@@ -47,6 +44,23 @@ extension OfflineNearbySecurityIdentity on OfflineNearbyService {
       OfflineNearbyService._identityPrivateKeyKey,
       base64UrlEncode(privateBytes),
     );
+  }
+
+  Future<void> _migrateLegacyPlaintextPrivateKey() async {
+    final legacyPrivate =
+        _storage.read<String>(OfflineNearbyService._identityPrivateKeyKey);
+    if (legacyPrivate == null || legacyPrivate.isEmpty) return;
+
+    final securePrivate = await _secureStorage.read(
+      OfflineNearbyService._identityPrivateKeyKey,
+    );
+    if (securePrivate == null || securePrivate.isEmpty) {
+      await _secureStorage.write(
+        OfflineNearbyService._identityPrivateKeyKey,
+        legacyPrivate,
+      );
+    }
+    await _storage.remove(OfflineNearbyService._identityPrivateKeyKey);
   }
 
   Future<String> _identityPublicKeyB64() async {

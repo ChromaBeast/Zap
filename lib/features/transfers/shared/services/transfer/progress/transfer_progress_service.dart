@@ -53,6 +53,16 @@ class TransferProgressService extends GetxService {
     required String recipientUid,
     required String fileName,
     required int fileSize,
+    String routeKind = TransferRouteKind.unknown,
+    String connectionSubtype = TransferConnectionSubtype.unknown,
+    bool fallbackUsed = false,
+    List<String> fallbackChain = const <String>[],
+    int? setupLatencyMs,
+    String authorizationMode = TransferAuthorizationMode.unknown,
+    String verificationState = TransferIdentityVerificationState.unknown,
+    String? verificationDetail,
+    String encryptionMode = TransferEncryptionMode.unknown,
+    String? tuningProfile,
   }) async {
     final uid = _resolvedAuthService.currentUser?.uid;
     if (uid == null) return;
@@ -72,6 +82,16 @@ class TransferProgressService extends GetxService {
       totalBytes: fileSize,
       senderState: TransferRuntimeEndpointState.pending,
       receiverState: TransferRuntimeEndpointState.pending,
+      routeKind: routeKind,
+      connectionSubtype: connectionSubtype,
+      fallbackUsed: fallbackUsed,
+      fallbackChain: fallbackChain,
+      setupLatencyMs: setupLatencyMs,
+      authorizationMode: authorizationMode,
+      identityVerificationState: verificationState,
+      verificationDetail: verificationDetail,
+      encryptionMode: encryptionMode,
+      tuningProfile: tuningProfile ?? TransferTuningProfile.unknown,
     );
 
     await _db.ref('transfers/$uid/$transferId').set({
@@ -91,11 +111,34 @@ class TransferProgressService extends GetxService {
     });
   }
 
-  Future<void> markConnecting(String transferId) {
+  Future<void> markConnecting(
+    String transferId, {
+    String? routeKind,
+    String? connectionSubtype,
+    bool? fallbackUsed,
+    List<String>? fallbackChain,
+    int? setupLatencyMs,
+    String? authorizationMode,
+    String? verificationState,
+    String? verificationDetail,
+    String? encryptionMode,
+    String? tuningProfile,
+  }) {
     return _updateOwnRuntime(transferId, {
       'stage': TransferRuntimeStage.connecting,
       'status': TransferProgressStatus.pending,
       'senderState': TransferRuntimeEndpointState.connecting,
+      if (routeKind != null) 'routeKind': routeKind,
+      if (connectionSubtype != null) 'connectionSubtype': connectionSubtype,
+      if (fallbackUsed != null) 'fallbackUsed': fallbackUsed,
+      if (fallbackChain != null) 'fallbackChain': fallbackChain,
+      if (setupLatencyMs != null) 'setupLatencyMs': setupLatencyMs,
+      if (authorizationMode != null) 'authorizationMode': authorizationMode,
+      if (verificationState != null)
+        'identityVerificationState': verificationState,
+      if (verificationDetail != null) 'verificationDetail': verificationDetail,
+      if (encryptionMode != null) 'encryptionMode': encryptionMode,
+      if (tuningProfile != null) 'tuningProfile': tuningProfile,
       'updatedAt': ServerValue.timestamp,
     });
   }
@@ -105,6 +148,17 @@ class TransferProgressService extends GetxService {
     double progress, {
     int? bytesTransferred,
     int? totalBytes,
+    String? routeKind,
+    String? connectionSubtype,
+    bool? fallbackUsed,
+    List<String>? fallbackChain,
+    int? setupLatencyMs,
+    double? averageThroughputKbps,
+    String? authorizationMode,
+    String? verificationState,
+    String? verificationDetail,
+    String? encryptionMode,
+    String? tuningProfile,
   }) async {
     final uid = _resolvedAuthService.currentUser?.uid;
     if (uid == null) return;
@@ -139,6 +193,19 @@ class TransferProgressService extends GetxService {
           : TransferRuntimeStage.transferring,
       'bytesTransferred': resolvedTransferred,
       'totalBytes': resolvedTotalBytes,
+      if (routeKind != null) 'routeKind': routeKind,
+      if (connectionSubtype != null) 'connectionSubtype': connectionSubtype,
+      if (fallbackUsed != null) 'fallbackUsed': fallbackUsed,
+      if (fallbackChain != null) 'fallbackChain': fallbackChain,
+      if (setupLatencyMs != null) 'setupLatencyMs': setupLatencyMs,
+      if (averageThroughputKbps != null)
+        'averageThroughputKbps': averageThroughputKbps,
+      if (authorizationMode != null) 'authorizationMode': authorizationMode,
+      if (verificationState != null)
+        'identityVerificationState': verificationState,
+      if (verificationDetail != null) 'verificationDetail': verificationDetail,
+      if (encryptionMode != null) 'encryptionMode': encryptionMode,
+      if (tuningProfile != null) 'tuningProfile': tuningProfile,
       'senderState': progress >= 1.0
           ? TransferRuntimeEndpointState.finalizing
           : TransferRuntimeEndpointState.transferring,

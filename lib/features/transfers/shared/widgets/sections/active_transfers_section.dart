@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zap/features/transfers/friend_share/controllers/friend_share_controller.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
+import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/widgets/transfer/transfer_progress_item.dart';
 import 'package:zap/shared/models/active_transfer.dart';
@@ -45,11 +47,15 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
     final remoteController = Get.find<RemoteShareController>();
     final friendController = Get.find<FriendShareController>();
     final offlineNearby = Get.find<OfflineNearbyService>();
+    final lanDirect = Get.find<LanDirectTransportService>();
+    final nearbyNative = Get.find<NearbyNativeTransportService>();
 
     return Obx(() {
       final combined = <ActiveTransfer>[
         ...remoteController.activeRemoteTransfers,
         ...friendController.transfers,
+        ...lanDirect.activeTransfers,
+        ...nearbyNative.activeTransfers,
         ...offlineNearby.activeTransfers,
       ];
 

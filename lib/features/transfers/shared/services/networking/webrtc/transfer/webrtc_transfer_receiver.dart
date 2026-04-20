@@ -20,6 +20,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
     session.incomingTransferId = metadata.transferId;
     session.isCompressed = metadata.compressed;
     session.receivedBytes = 0;
+    session.incomingChunkIndex = 0;
     session.endSignalPending = false;
     _logTransferState('receive_metadata',
         transferId: session.incomingTransferId,

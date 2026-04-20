@@ -123,6 +123,12 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     targetSession.incomingTransferId = null;
     targetSession.bufferedIncomingRequest = null;
     targetSession.transferAcceptanceCompleter = null;
+    targetSession.cryptoHandshakeCompleter = null;
+    targetSession.pendingCryptoKeyPair = null;
+    targetSession.cryptoState = null;
+    targetSession.cryptoTransferId = null;
+    targetSession.outgoingChunkIndex = 0;
+    targetSession.incomingChunkIndex = 0;
     targetSession.fileSink = null;
     targetSession.receivedBytes = 0;
     targetSession.expectedSize = 0;

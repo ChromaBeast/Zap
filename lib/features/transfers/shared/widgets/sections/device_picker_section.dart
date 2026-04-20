@@ -4,6 +4,7 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/action_buttons_sheet.dart';
@@ -26,6 +27,7 @@ class DevicePickerSection extends StatelessWidget {
     final friendsService = Get.find<FriendsService>();
     final deviceService = Get.find<DeviceService>();
     final discovery = Get.find<OfflineNearbyService>();
+    final nativeDiscovery = Get.find<NearbyNativeTransportService>();
     final targetPrefs = Get.find<SendTargetPreferencesService>();
 
     return Obx(() {
@@ -34,8 +36,28 @@ class DevicePickerSection extends StatelessWidget {
         ownerUid: authService.currentUser?.uid,
         targetPrefs: targetPrefs,
       );
-      final friends = targetPrefs.sortFriends(friendsService.friends);
-      final peers = discovery.nearbyPeers.toList(growable: false);
+      final sortedFriends = targetPrefs.sortFriends(friendsService.friends);
+      final deviceIds = devices.map((device) => device.id).toSet();
+      final mergedPeers = <String, LocalNearbyPeer>{};
+      for (final peer in discovery.nearbyPeers) {
+        mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
+      }
+      for (final peer in nativeDiscovery.nearbyPeers) {
+        mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
+      }
+      final peers = mergedPeers.values
+          .where((peer) =>
+              !(peer.uid == authService.currentUser?.uid &&
+                  deviceIds.contains(peer.deviceId)))
+          .toList(growable: false);
+      final nearbyFriendIds = peers
+          .map((peer) => peer.uid)
+          .whereType<String>()
+          .where((uid) => uid.isNotEmpty)
+          .toSet();
+      final friends = sortedFriends
+          .where((friend) => !nearbyFriendIds.contains(friend.friendUserId))
+          .toList(growable: false);
       final isEmpty = devices.isEmpty && friends.isEmpty && peers.isEmpty;
       final availability = discovery.availability.value;
 
@@ -70,6 +92,16 @@ class DevicePickerSection extends StatelessWidget {
                   'No devices, friends, or nearby receivers are ready yet.',
             )
           else ...[
+            if (peers.isNotEmpty)
+              _TargetGridSection(
+                title: 'Nearby',
+                childCount: peers.length,
+                itemBuilder: (context, index) => _NearbyGridItem(
+                  peer: peers[index],
+                  onTap: () => Get.find<RemoteShareController>()
+                      .sendSelectedFilesToNearbyPeer(peers[index]),
+                ),
+              ),
             if (devices.isNotEmpty)
               _TargetGridSection(
                 title: 'My Devices',
@@ -82,7 +114,7 @@ class DevicePickerSection extends StatelessWidget {
               ),
             if (friends.isNotEmpty)
               _TargetGridSection(
-                title: 'Friends',
+                title: 'Contacts',
                 childCount: friends.length,
                 itemBuilder: (context, index) => _FriendGridItem(
                   friend: friends[index],
@@ -90,16 +122,6 @@ class DevicePickerSection extends StatelessWidget {
                     Get.find<RemoteShareController>(),
                     friends[index],
                   ),
-                ),
-              ),
-            if (peers.isNotEmpty)
-              _TargetGridSection(
-                title: 'Nearby',
-                childCount: peers.length,
-                itemBuilder: (context, index) => _NearbyGridItem(
-                  peer: peers[index],
-                  onTap: () => Get.find<RemoteShareController>()
-                      .sendSelectedFilesToNearbyPeer(peers[index]),
                 ),
               ),
           ],

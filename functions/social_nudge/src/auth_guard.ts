@@ -7,6 +7,12 @@ interface AuthTokenClaims {
   };
 }
 
+interface AppCheckContext {
+  app?: {
+    appId?: string;
+  };
+}
+
 export function requireVerifiedUser<T>(request: CallableRequest<T>): string {
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "User must be authenticated");
@@ -28,4 +34,23 @@ export function requireVerifiedUser<T>(request: CallableRequest<T>): string {
   }
 
   return request.auth.uid;
+}
+
+export function requireAppCheckWhenEnforced<T>(
+  request: CallableRequest<T> & AppCheckContext
+): void {
+  const enforceAppCheck =
+    process.env.ENFORCE_APP_CHECK === "true" ||
+    process.env.FUNCTIONS_ENFORCE_APP_CHECK === "true";
+  if (!enforceAppCheck) {
+    return;
+  }
+
+  const appId = request.app?.appId?.trim();
+  if (!appId) {
+    throw new HttpsError(
+      "failed-precondition",
+      "App attestation required. Please update the app and try again."
+    );
+  }
 }

@@ -2,8 +2,9 @@ import 'package:get/get.dart';
 
 class MainController extends GetxController {
   static const homeIndex = 0;
-  static const friendsIndex = 1;
-  static const historyIndex = 2;
+  static const radarIndex = 1;
+  static const friendsIndex = 2;
+  static const historyIndex = 3;
   static final Rxn<MainController> _readyController = Rxn<MainController>();
 
   final _selectedIndex = 0.obs;
@@ -46,6 +47,8 @@ class MainController extends GetxController {
   }
 
   void showHome() => changeIndex(homeIndex);
+
+  void showRadar() => changeIndex(radarIndex);
 
   void showFriends() => changeIndex(friendsIndex);
 

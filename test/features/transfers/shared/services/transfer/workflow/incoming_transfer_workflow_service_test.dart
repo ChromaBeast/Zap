@@ -18,7 +18,8 @@ void main() {
       );
     });
 
-    test('refreshPendingRequests ensures runtime and refreshes store', () async {
+    test('refreshPendingRequests ensures runtime and refreshes store',
+        () async {
       await service.refreshPendingRequests();
 
       expect(runtime.ensureReadyCalls, 1);
@@ -140,11 +141,13 @@ void main() {
       expect(runtime.ensureReadyCalls, 1);
       expect(runtime.handledRequests.single, request);
       expect(runtime.handledAccepts.single, isTrue);
+      expect(runtime.handledAllowUiFeedback.single, isTrue);
     });
   });
 }
 
-class _FakeIncomingTransferRequestStore implements IncomingTransferRequestStore {
+class _FakeIncomingTransferRequestStore
+    implements IncomingTransferRequestStore {
   int refreshCalls = 0;
   bool failRefresh = false;
   List<TransferRequest> requests = <TransferRequest>[];
@@ -171,6 +174,7 @@ class _FakeIncomingTransferRuntime implements IncomingTransferRuntime {
   List<bool> remotePromptResults = <bool>[];
   final handledRequests = <TransferRequest>[];
   final handledAccepts = <bool>[];
+  final handledAllowUiFeedback = <bool>[];
 
   @override
   void ensureReady() {
@@ -181,9 +185,11 @@ class _FakeIncomingTransferRuntime implements IncomingTransferRuntime {
   Future<void> handleIncomingRequestAction(
     TransferRequest request, {
     required bool accept,
+    required bool allowUiFeedback,
   }) async {
     handledRequests.add(request);
     handledAccepts.add(accept);
+    handledAllowUiFeedback.add(allowUiFeedback);
   }
 
   @override

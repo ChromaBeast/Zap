@@ -76,14 +76,24 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
       return;
     }
 
-    final plainBytes = await _decryptChunk(
-      session,
-      transferId,
-      chunkIndex,
-      file.fileSize,
-      plainSize,
-      payload,
-    );
+    List<int> plainBytes;
+    try {
+      plainBytes = await _decryptChunk(
+        session,
+        transferId,
+        chunkIndex,
+        file.fileSize,
+        plainSize,
+        payload,
+      );
+    } on _OfflineNearbySecurityException catch (error) {
+      await _writeJson(
+        request.response,
+        HttpStatus.forbidden,
+        {'ok': false, 'error': error.errorCode},
+      );
+      return;
+    }
     if (plainBytes.length != plainSize) {
       await _writeJson(
         request.response,

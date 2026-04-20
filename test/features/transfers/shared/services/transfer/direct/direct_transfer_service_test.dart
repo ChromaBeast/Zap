@@ -323,6 +323,13 @@ DirectTransferConnection _connection({
     effectivePreference: effectivePreference,
     connectionProfile: connectionProfile,
     sessionResult: TransferSessionCreateResult(transferId: sessionId),
+    routeKind: sameLocalNetwork ? TransferRouteKind.lan : TransferRouteKind.remote,
+    connectionSubtype: sameLocalNetwork
+        ? TransferConnectionSubtype.webrtcDirect
+        : TransferConnectionSubtype.webrtcRelay,
+    fallbackUsed: false,
+    fallbackChain: const <String>[],
+    setupLatencyMs: 0,
   );
 }
 

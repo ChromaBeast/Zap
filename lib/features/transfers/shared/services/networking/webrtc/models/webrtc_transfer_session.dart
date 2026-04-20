@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:cryptography/cryptography.dart';
 
 import '../models/webrtc_transfer_models.dart';
 
@@ -59,5 +60,23 @@ class WebRTCTransferSession {
   IncomingTransferRequest? bufferedIncomingRequest;
   String? incomingTransferId;
   Completer<int>? transferAcceptanceCompleter;
+  Completer<void>? cryptoHandshakeCompleter;
+  KeyPair? pendingCryptoKeyPair;
+  WebRTCAppLayerCryptoState? cryptoState;
+  String? cryptoTransferId;
+  int outgoingChunkIndex = 0;
+  int incomingChunkIndex = 0;
   PlatformFile? hostedFile;
+}
+
+class WebRTCAppLayerCryptoState {
+  const WebRTCAppLayerCryptoState({
+    required this.transferId,
+    required this.encryptionKey,
+    required this.authKey,
+  });
+
+  final String transferId;
+  final SecretKey encryptionKey;
+  final List<int> authKey;
 }

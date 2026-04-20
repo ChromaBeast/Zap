@@ -59,16 +59,22 @@ extension WebRTCTransferSender on WebRTCManager {
     });
     session.outgoingStartedAt = DateTime.now();
     session.outgoingFirstByteAt = null;
+    final effectiveTransferId = transferId ?? transferSessionId ?? name;
+    await _ensureOutgoingAppLayerCrypto(
+      session,
+      transferId: effectiveTransferId,
+    );
 
-    channel.send(RTCDataChannelMessage(jsonEncode({
-      'type': 'metadata',
-      'id': transferId,
-      'name': name,
-      'size': size,
-      'compressed': shouldCompress,
-      if (relativePath != null) 'relativePath': relativePath,
-      if (sha256 != null) 'sha256': sha256,
-    })));
+    final metadataMessage = await _buildOutgoingMetadataMessage(
+      session,
+      transferId: effectiveTransferId,
+      name: name,
+      size: size,
+      shouldCompress: shouldCompress,
+      relativePath: relativePath,
+      sha256: sha256,
+    );
+    channel.send(RTCDataChannelMessage(jsonEncode(metadataMessage)));
 
     Get.log('Metadata sent, waiting for acceptance...');
     _logTransferState('metadata_sent', transferId: transferId, data: {
@@ -114,9 +120,10 @@ extension WebRTCTransferSender on WebRTCManager {
     int sent = offset;
     int lastLoggedSent = offset;
     var firstChunkLogged = false;
-    const chunkSize = 64 * 1024;
-    const highWaterMark = 512 * 1024;
-    const lowWaterMark = 256 * 1024;
+    final sendTuning = _sendTuningForProfile(session.connectionProfile);
+    final chunkSize = sendTuning.chunkSize;
+    final highWaterMark = sendTuning.highWaterMark;
+    final lowWaterMark = sendTuning.lowWaterMark;
 
     final stream = createStream(offset);
 
@@ -160,8 +167,14 @@ extension WebRTCTransferSender on WebRTCManager {
           );
         }
 
+        final outgoingBinaryChunk = await _buildOutgoingBinaryChunk(
+          session,
+          plainChunk: Uint8List.fromList(subChunk),
+          transferId: effectiveTransferId,
+          fileSize: size,
+        );
         await channel.send(
-          RTCDataChannelMessage.fromBinary(Uint8List.fromList(subChunk)),
+          RTCDataChannelMessage.fromBinary(outgoingBinaryChunk),
         );
         chunkOffset = end;
         sent += subChunk.length;
@@ -233,6 +246,7 @@ extension WebRTCTransferSender on WebRTCManager {
         sha256: sha256,
         finalization: finalization,
       );
+      _resetAppLayerCrypto(session, transferId: effectiveTransferId);
       return finalization;
     }
     late final WebRTCTransferFinalization finalization;
@@ -265,6 +279,44 @@ extension WebRTCTransferSender on WebRTCManager {
       sha256: sha256,
       finalization: finalization,
     );
+    _resetAppLayerCrypto(session, transferId: effectiveTransferId);
     return finalization;
+  }
+}
+
+class _WebRTCSendTuning {
+  const _WebRTCSendTuning({
+    required this.chunkSize,
+    required this.highWaterMark,
+    required this.lowWaterMark,
+  });
+
+  final int chunkSize;
+  final int highWaterMark;
+  final int lowWaterMark;
+}
+
+_WebRTCSendTuning _sendTuningForProfile(
+  WebRTCConnectionProfile connectionProfile,
+) {
+  switch (connectionProfile) {
+    case WebRTCConnectionProfile.lanOptimized:
+      return const _WebRTCSendTuning(
+        chunkSize: 128 * 1024,
+        highWaterMark: 1024 * 1024,
+        lowWaterMark: 512 * 1024,
+      );
+    case WebRTCConnectionProfile.relayOptimized:
+      return const _WebRTCSendTuning(
+        chunkSize: 32 * 1024,
+        highWaterMark: 256 * 1024,
+        lowWaterMark: 128 * 1024,
+      );
+    case WebRTCConnectionProfile.balanced:
+      return const _WebRTCSendTuning(
+        chunkSize: 64 * 1024,
+        highWaterMark: 512 * 1024,
+        lowWaterMark: 256 * 1024,
+      );
   }
 }

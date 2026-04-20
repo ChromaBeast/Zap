@@ -21,17 +21,21 @@ extension FriendsServiceDiscovery on FriendsService {
     required String targetUserId,
     required String email,
     required String displayName,
+    String? lookupToken,
   }) async {
     if (_auth.currentUser == null) throw Exception('Not authenticated');
 
     _isLoading.value = true;
     try {
       final callable = _functions.httpsCallable('SendFriendRequest');
-      await callable.call({
+      final payload = <String, dynamic>{
+        if (lookupToken != null && lookupToken.isNotEmpty)
+          'lookupToken': lookupToken,
         'targetUid': targetUserId,
         'email': email,
         'displayName': displayName,
-      });
+      };
+      await callable.call(payload);
       AppToast.success('Friend request sent');
     } finally {
       _isLoading.value = false;

@@ -4,6 +4,7 @@ extension FriendShareReceiverLogic on FriendShareController {
   Future<void> _acceptRequest(
     TransferRequest request, {
     List<TransferRequestFile>? acceptedFiles,
+    bool allowUiFeedback = true,
   }) async {
     if (!_requestActionsInFlight.add(request.id)) {
       return;
@@ -11,10 +12,12 @@ extension FriendShareReceiverLogic on FriendShareController {
 
     final deviceId = _deviceService.currentDeviceId;
     if (deviceId == null) {
-      AppToast.error(
-        'Device not ready',
-        detail: 'Please try again in a moment.',
-      );
+      if (allowUiFeedback) {
+        AppToast.error(
+          'Device not ready',
+          detail: 'Please try again in a moment.',
+        );
+      }
       _requestActionsInFlight.remove(request.id);
       return;
     }
@@ -40,6 +43,7 @@ extension FriendShareReceiverLogic on FriendShareController {
       requestId: requestId,
       deviceId: deviceId,
       files: files,
+      allowUiFeedback: allowUiFeedback,
     );
     if (!accepted) {
       return;
@@ -61,7 +65,9 @@ extension FriendShareReceiverLogic on FriendShareController {
       );
     }
 
-    AppToast.info('Waiting for connection...', detail: 'Transfer accepted');
+    if (allowUiFeedback) {
+      AppToast.info('Waiting for connection...', detail: 'Transfer accepted');
+    }
     _requestActionsInFlight.remove(request.id);
   }
 
@@ -70,6 +76,7 @@ extension FriendShareReceiverLogic on FriendShareController {
     required String requestId,
     required String deviceId,
     required List<TransferRequestFile> files,
+    required bool allowUiFeedback,
   }) async {
     try {
       _telemetry.event(request.id, 'accepting');
@@ -90,12 +97,16 @@ extension FriendShareReceiverLogic on FriendShareController {
       if (e.code == 'failed-precondition' ||
           e.code == 'not-found' ||
           e.code == 'permission-denied') {
-        AppToast.info(
-          'Request already handled',
-          detail: 'Another device accepted or rejected it.',
-        );
+        if (allowUiFeedback) {
+          AppToast.info(
+            'Request already handled',
+            detail: 'Another device accepted or rejected it.',
+          );
+        }
       } else {
-        AppToast.error('Accept failed', detail: e.message ?? e.code);
+        if (allowUiFeedback) {
+          AppToast.error('Accept failed', detail: e.message ?? e.code);
+        }
         Get.log('FriendShare: acceptRequest failed: ${e.code} ${e.message}');
       }
     } catch (e) {
@@ -103,7 +114,9 @@ extension FriendShareReceiverLogic on FriendShareController {
         requestId,
         reason: 'friend_receive_accept_failed',
       );
-      AppToast.error('Accept failed', detail: e.toString());
+      if (allowUiFeedback) {
+        AppToast.error('Accept failed', detail: e.toString());
+      }
       Get.log('FriendShare: acceptRequest failed: $e');
     }
 

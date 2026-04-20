@@ -5,15 +5,21 @@ import {
   addOutgoingRequestEdge,
   addUserProfile,
   resetHarness,
+  setSecretValue,
 } from "./test_harness";
 
 import * as peopleLookupModule from "./people_lookup_callable";
 
 const FindPeopleByEmail = (peopleLookupModule.FindPeopleByEmail as any).handler as any;
 
+function seedLookupSecret(): void {
+  setSecretValue("Zap_lookup_token_secret", "test-lookup-secret");
+}
+
 describe("people lookup callable", () => {
   beforeEach(() => {
     resetHarness();
+    seedLookupSecret();
   });
 
   test("rejects unauthenticated calls", async () => {
@@ -66,11 +72,12 @@ describe("people lookup callable", () => {
 
     expect(result).toEqual({
       status: "invite",
-      email: "new.person@example.com",
+      canInvite: true,
+      canRequest: false,
     });
   });
 
-  test("returns a found user with profile metadata and relationship", async () => {
+  test("returns a found user with tokenized metadata for non-self", async () => {
     addUserProfile("bob", {
       searchableEmail: "bob@example.com",
       email: "Bob@Example.com",
@@ -86,13 +93,14 @@ describe("people lookup callable", () => {
 
     expect(result).toMatchObject({
       status: "found",
-      uid: "bob",
-      email: "Bob@Example.com",
-      displayName: "Bob",
-      visibility: "discoverable_by_exact_email",
-      acceptsInvites: false,
+      email: "bob@example.com",
+      canInvite: true,
+      canRequest: false,
       relationship: "eligible",
     });
+    expect(typeof result.lookupToken).toBe("string");
+    expect(result.uid).toBeUndefined();
+    expect(result.displayName).toBeUndefined();
   });
 
   test("classifies self lookups separately", async () => {
@@ -113,6 +121,8 @@ describe("people lookup callable", () => {
       uid: "alice",
       relationship: "self",
       visibility: "hidden",
+      canInvite: true,
+      canRequest: false,
     });
   });
 
@@ -133,6 +143,7 @@ describe("people lookup callable", () => {
     expect(friendResult.relationship).toBe("friend");
 
     resetHarness();
+    seedLookupSecret();
     addUserProfile("bob", {
       searchableEmail: "bob@example.com",
       email: "bob@example.com",
@@ -147,6 +158,7 @@ describe("people lookup callable", () => {
     expect(outgoingResult.relationship).toBe("outgoing");
 
     resetHarness();
+    seedLookupSecret();
     addUserProfile("bob", {
       searchableEmail: "bob@example.com",
       email: "bob@example.com",
@@ -175,10 +187,12 @@ describe("people lookup callable", () => {
     );
     expect(hiddenResult).toEqual({
       status: "invite",
-      email: "bob@example.com",
+      canInvite: true,
+      canRequest: false,
     });
 
     resetHarness();
+    seedLookupSecret();
     addUserProfile("bob", {
       searchableEmail: "bob@example.com",
       email: "bob@example.com",
@@ -192,7 +206,32 @@ describe("people lookup callable", () => {
     );
     expect(blockedResult).toEqual({
       status: "invite",
+      canInvite: true,
+      canRequest: false,
+    });
+  });
+
+  test("rate limits repeated lookups", async () => {
+    addUserProfile("bob", {
+      searchableEmail: "bob@example.com",
       email: "bob@example.com",
+      displayName: "Bob",
+    });
+
+    for (let i = 0; i < 30; i += 1) {
+      await FindPeopleByEmail(
+        { email: "bob@example.com" },
+        { auth: { uid: "alice" } }
+      );
+    }
+
+    await expect(
+      FindPeopleByEmail(
+        { email: "bob@example.com" },
+        { auth: { uid: "alice" } }
+      )
+    ).rejects.toMatchObject({
+      code: "resource-exhausted",
     });
   });
 });

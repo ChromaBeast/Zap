@@ -60,6 +60,16 @@ extension FriendShareSenderConnection on FriendShareController {
         }
       },
     );
+    for (final desc in files) {
+      await _progressService.markConnecting(
+        desc.transferId,
+        routeKind: connection.routeKind,
+        connectionSubtype: connection.connectionSubtype,
+        fallbackUsed: connection.fallbackUsed,
+        fallbackChain: connection.fallbackChain,
+        setupLatencyMs: connection.setupLatencyMs,
+      );
+    }
     var keepWarm = false;
     try {
       final allSucceeded = await _streamFilesOverConnection(
