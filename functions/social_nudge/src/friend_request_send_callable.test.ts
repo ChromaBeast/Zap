@@ -7,7 +7,9 @@ import {
   getFirestoreValue,
   mockGetUser,
   resetHarness,
+  setSecretValue,
 } from "./test_harness";
+import { createPeopleLookupToken } from "./people_lookup_token";
 import * as friendRequestSendModule from "./friend_request_send_callable";
 
 const SendFriendRequest = (friendRequestSendModule.SendFriendRequest as any)
@@ -16,6 +18,7 @@ const SendFriendRequest = (friendRequestSendModule.SendFriendRequest as any)
 describe("send friend request callable", () => {
   beforeEach(() => {
     resetHarness();
+    setSecretValue("Zap_lookup_token_secret", "test-lookup-secret");
     mockGetUser.mockResolvedValue({
       email: "alice@example.com",
       displayName: "Alice",
@@ -84,6 +87,32 @@ describe("send friend request callable", () => {
       fromDisplayName: "Alice",
       toUserId: "bob",
       toEmail: "bob@example.com",
+    });
+  });
+
+  test("accepts lookupToken as the preferred target identity input", async () => {
+    addUserProfile("bob", {
+      email: "bob@example.com",
+      displayName: "Bob",
+      acceptsInvites: true,
+    });
+    const lookupToken = createPeopleLookupToken({
+      requesterUid: "alice",
+      targetUid: "bob",
+      email: "bob@example.com",
+      now: Date.now(),
+    });
+
+    const result = await SendFriendRequest(
+      {
+        lookupToken,
+      },
+      { auth: { uid: "alice" } }
+    );
+
+    expect(result).toMatchObject({
+      targetUid: "bob",
+      email: "bob@example.com",
     });
   });
 

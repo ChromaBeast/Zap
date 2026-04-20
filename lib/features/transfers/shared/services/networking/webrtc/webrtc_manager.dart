@@ -4,6 +4,8 @@ import 'dart:io'
     show File, Directory, IOSink, Platform, FileMode, FileSystemException;
 import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'dart:typed_data';
+import 'package:cryptography/cryptography.dart';
+import 'package:crypto/crypto.dart' as legacy_crypto;
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -69,6 +71,7 @@ part 'connection/webrtc_connection_diagnostics.dart';
 part 'connection/webrtc_connection_diagnostics_helpers.dart';
 part 'connection/webrtc_connection_cleanup.dart';
 part 'transfer/webrtc_transfer_sender.dart';
+part 'transfer/webrtc_transfer_crypto.dart';
 part 'transfer/webrtc_transfer_sender_flow_control.dart';
 part 'transfer/webrtc_transfer_sender_history.dart';
 part 'transfer/webrtc_transfer_receiver.dart';

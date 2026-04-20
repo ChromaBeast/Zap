@@ -8,6 +8,9 @@ class DeviceModel {
   final String? localNetworkPrefix;
   final int? sharingPort;
   final String? sharedFileName;
+  final bool lanDirectEnabled;
+  final int? lanDirectPort;
+  final int? lanDirectVersion;
 
   /// Devices are considered stale after 60 seconds without updates
   static const staleTTLSeconds = 60;
@@ -22,6 +25,9 @@ class DeviceModel {
     this.localNetworkPrefix,
     this.sharingPort,
     this.sharedFileName,
+    this.lanDirectEnabled = false,
+    this.lanDirectPort,
+    this.lanDirectVersion,
   });
 
   /// Returns true if device is online AND was seen within the TTL window.
@@ -43,6 +49,9 @@ class DeviceModel {
       'localNetworkPrefix': localNetworkPrefix,
       'sharingPort': sharingPort,
       'sharedFileName': sharedFileName,
+      'lanDirectEnabled': lanDirectEnabled,
+      'lanDirectPort': lanDirectPort,
+      'lanDirectVersion': lanDirectVersion,
     };
   }
 
@@ -63,6 +72,13 @@ class DeviceModel {
       sharingPort: priv?['sharingPort'] as int? ?? json['sharingPort'] as int?,
       sharedFileName: priv?['sharedFileName'] as String? ??
           json['sharedFileName'] as String?,
+      lanDirectEnabled: priv?['lanDirectEnabled'] as bool? ??
+          json['lanDirectEnabled'] as bool? ??
+          false,
+      lanDirectPort:
+          priv?['lanDirectPort'] as int? ?? json['lanDirectPort'] as int?,
+      lanDirectVersion: priv?['lanDirectVersion'] as int? ??
+          json['lanDirectVersion'] as int?,
     );
   }
 

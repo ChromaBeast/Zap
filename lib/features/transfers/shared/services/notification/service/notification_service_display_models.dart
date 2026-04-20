@@ -51,13 +51,13 @@ const List<AndroidNotificationAction> _transferRequestActions =
   AndroidNotificationAction(
     NotificationService.acceptTransferActionId,
     'Accept',
-    showsUserInterface: true,
-    cancelNotification: true,
+    showsUserInterface: false,
+    cancelNotification: false,
   ),
   AndroidNotificationAction(
     NotificationService.declineTransferActionId,
     'Decline',
-    showsUserInterface: true,
+    showsUserInterface: false,
     cancelNotification: true,
   ),
 ];

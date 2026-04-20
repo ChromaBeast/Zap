@@ -29,6 +29,30 @@ class TransferRuntimeStage {
   static const String failed = 'failed';
 }
 
+class TransferIdentityVerificationState {
+  static const String unknown = 'unknown';
+  static const String notApplicable = 'not_applicable';
+  static const String pending = 'pending';
+  static const String verified = 'verified';
+  static const String unverified = 'unverified';
+  static const String mismatch = 'mismatch';
+}
+
+class TransferEncryptionMode {
+  static const String unknown = 'unknown';
+  static const String transportOnly = 'transport_only';
+  static const String appLayer = 'app_layer';
+}
+
+class TransferTuningProfile {
+  static const String unknown = 'unknown';
+  static const String lanSocket = 'lan_socket';
+  static const String nearbyNative = 'nearby_native';
+  static const String nearbyCompat = 'nearby_compat';
+  static const String webrtcDirect = 'webrtc_direct';
+  static const String webrtcRelay = 'webrtc_relay';
+}
+
 class TransferRuntimeEndpointState {
   static const String pending = 'pending';
   static const String accepted = 'accepted';
@@ -40,6 +64,22 @@ class TransferRuntimeEndpointState {
   static const String failed = 'failed';
 }
 
+class TransferRouteKind {
+  static const String unknown = 'unknown';
+  static const String lan = 'lan';
+  static const String nearby = 'nearby';
+  static const String remote = 'remote';
+}
+
+class TransferConnectionSubtype {
+  static const String unknown = 'unknown';
+  static const String lanSocket = 'lan_socket';
+  static const String nearbyNative = 'nearby_native';
+  static const String nearbyCompat = 'nearby_compat';
+  static const String webrtcDirect = 'webrtc_direct';
+  static const String webrtcRelay = 'webrtc_relay';
+}
+
 class TransferProgressNode {
   final String fileName;
   final int fileSize;
@@ -47,6 +87,23 @@ class TransferProgressNode {
   final double progress;
   final String status;
   final int? startedAt;
+  final String routeKind;
+  final String connectionSubtype;
+  final bool fallbackUsed;
+  final int? setupLatencyMs;
+  final int? routePlanLatencyMs;
+  final int? handshakeLatencyMs;
+  final int? transferStartLatencyMs;
+  final double? averageThroughputKbps;
+  final double? peakThroughputKbps;
+  final int? retryCount;
+  final int? chunkSizeBytes;
+  final int? pacingDelayMs;
+  final String authorizationMode;
+  final String identityVerificationState;
+  final String encryptionMode;
+  final String tuningProfile;
+  final String? verificationDetail;
 
   const TransferProgressNode({
     required this.fileName,
@@ -55,6 +112,23 @@ class TransferProgressNode {
     required this.progress,
     required this.status,
     this.startedAt,
+    this.routeKind = TransferRouteKind.unknown,
+    this.connectionSubtype = TransferConnectionSubtype.unknown,
+    this.fallbackUsed = false,
+    this.setupLatencyMs,
+    this.routePlanLatencyMs,
+    this.handshakeLatencyMs,
+    this.transferStartLatencyMs,
+    this.averageThroughputKbps,
+    this.peakThroughputKbps,
+    this.retryCount,
+    this.chunkSizeBytes,
+    this.pacingDelayMs,
+    this.authorizationMode = TransferAuthorizationMode.unknown,
+    this.identityVerificationState = TransferIdentityVerificationState.unknown,
+    this.encryptionMode = TransferEncryptionMode.unknown,
+    this.tuningProfile = TransferTuningProfile.unknown,
+    this.verificationDetail,
   });
 
   factory TransferProgressNode.fromMap(Map<dynamic, dynamic> raw) {
@@ -66,6 +140,29 @@ class TransferProgressNode {
       progress: (data['progress'] as num?)?.toDouble() ?? 0.0,
       status: data['status'] as String? ?? TransferProgressStatus.transferring,
       startedAt: (data['startedAt'] as num?)?.toInt(),
+      routeKind: data['routeKind'] as String? ?? TransferRouteKind.unknown,
+      connectionSubtype: data['connectionSubtype'] as String? ??
+          TransferConnectionSubtype.unknown,
+      fallbackUsed: data['fallbackUsed'] == true,
+      setupLatencyMs: (data['setupLatencyMs'] as num?)?.toInt(),
+      routePlanLatencyMs: (data['routePlanLatencyMs'] as num?)?.toInt(),
+      handshakeLatencyMs: (data['handshakeLatencyMs'] as num?)?.toInt(),
+      transferStartLatencyMs: (data['transferStartLatencyMs'] as num?)?.toInt(),
+      averageThroughputKbps:
+          (data['averageThroughputKbps'] as num?)?.toDouble(),
+      peakThroughputKbps: (data['peakThroughputKbps'] as num?)?.toDouble(),
+      retryCount: (data['retryCount'] as num?)?.toInt(),
+      chunkSizeBytes: (data['chunkSizeBytes'] as num?)?.toInt(),
+      pacingDelayMs: (data['pacingDelayMs'] as num?)?.toInt(),
+      authorizationMode: data['authorizationMode'] as String? ??
+          TransferAuthorizationMode.unknown,
+      identityVerificationState: data['identityVerificationState'] as String? ??
+          TransferIdentityVerificationState.unknown,
+      encryptionMode:
+          data['encryptionMode'] as String? ?? TransferEncryptionMode.unknown,
+      tuningProfile:
+          data['tuningProfile'] as String? ?? TransferTuningProfile.unknown,
+      verificationDetail: data['verificationDetail'] as String?,
     );
   }
 
@@ -77,6 +174,25 @@ class TransferProgressNode {
       'progress': progress,
       'status': status,
       if (startedAt != null) 'startedAt': startedAt,
+      'routeKind': routeKind,
+      'connectionSubtype': connectionSubtype,
+      'fallbackUsed': fallbackUsed,
+      if (setupLatencyMs != null) 'setupLatencyMs': setupLatencyMs,
+      if (routePlanLatencyMs != null) 'routePlanLatencyMs': routePlanLatencyMs,
+      if (handshakeLatencyMs != null) 'handshakeLatencyMs': handshakeLatencyMs,
+      if (transferStartLatencyMs != null)
+        'transferStartLatencyMs': transferStartLatencyMs,
+      if (averageThroughputKbps != null)
+        'averageThroughputKbps': averageThroughputKbps,
+      if (peakThroughputKbps != null) 'peakThroughputKbps': peakThroughputKbps,
+      if (retryCount != null) 'retryCount': retryCount,
+      if (chunkSizeBytes != null) 'chunkSizeBytes': chunkSizeBytes,
+      if (pacingDelayMs != null) 'pacingDelayMs': pacingDelayMs,
+      'authorizationMode': authorizationMode,
+      'identityVerificationState': identityVerificationState,
+      'encryptionMode': encryptionMode,
+      'tuningProfile': tuningProfile,
+      if (verificationDetail != null) 'verificationDetail': verificationDetail,
     };
   }
 
@@ -102,6 +218,24 @@ class TransferRuntimeSnapshot {
   final String? failureReason;
   final String? completionReason;
   final String? terminalDetail;
+  final String routeKind;
+  final String connectionSubtype;
+  final bool fallbackUsed;
+  final List<String> fallbackChain;
+  final int? setupLatencyMs;
+  final int? routePlanLatencyMs;
+  final int? handshakeLatencyMs;
+  final int? transferStartLatencyMs;
+  final double? averageThroughputKbps;
+  final double? peakThroughputKbps;
+  final int? retryCount;
+  final int? chunkSizeBytes;
+  final int? pacingDelayMs;
+  final String authorizationMode;
+  final String identityVerificationState;
+  final String encryptionMode;
+  final String tuningProfile;
+  final String? verificationDetail;
 
   const TransferRuntimeSnapshot({
     required this.fileName,
@@ -121,6 +255,24 @@ class TransferRuntimeSnapshot {
     this.failureReason,
     this.completionReason,
     this.terminalDetail,
+    this.routeKind = TransferRouteKind.unknown,
+    this.connectionSubtype = TransferConnectionSubtype.unknown,
+    this.fallbackUsed = false,
+    this.fallbackChain = const <String>[],
+    this.setupLatencyMs,
+    this.routePlanLatencyMs,
+    this.handshakeLatencyMs,
+    this.transferStartLatencyMs,
+    this.averageThroughputKbps,
+    this.peakThroughputKbps,
+    this.retryCount,
+    this.chunkSizeBytes,
+    this.pacingDelayMs,
+    this.authorizationMode = TransferAuthorizationMode.unknown,
+    this.identityVerificationState = TransferIdentityVerificationState.unknown,
+    this.encryptionMode = TransferEncryptionMode.unknown,
+    this.tuningProfile = TransferTuningProfile.unknown,
+    this.verificationDetail,
   });
 
   factory TransferRuntimeSnapshot.fromMap(Map<dynamic, dynamic> raw) {
@@ -147,6 +299,32 @@ class TransferRuntimeSnapshot {
       failureReason: data['failureReason'] as String?,
       completionReason: data['completionReason'] as String?,
       terminalDetail: data['terminalDetail'] as String?,
+      routeKind: data['routeKind'] as String? ?? TransferRouteKind.unknown,
+      connectionSubtype: data['connectionSubtype'] as String? ??
+          TransferConnectionSubtype.unknown,
+      fallbackUsed: data['fallbackUsed'] == true,
+      fallbackChain: ((data['fallbackChain'] as List?) ?? const <dynamic>[])
+          .whereType<String>()
+          .toList(growable: false),
+      setupLatencyMs: (data['setupLatencyMs'] as num?)?.toInt(),
+      routePlanLatencyMs: (data['routePlanLatencyMs'] as num?)?.toInt(),
+      handshakeLatencyMs: (data['handshakeLatencyMs'] as num?)?.toInt(),
+      transferStartLatencyMs: (data['transferStartLatencyMs'] as num?)?.toInt(),
+      averageThroughputKbps:
+          (data['averageThroughputKbps'] as num?)?.toDouble(),
+      peakThroughputKbps: (data['peakThroughputKbps'] as num?)?.toDouble(),
+      retryCount: (data['retryCount'] as num?)?.toInt(),
+      chunkSizeBytes: (data['chunkSizeBytes'] as num?)?.toInt(),
+      pacingDelayMs: (data['pacingDelayMs'] as num?)?.toInt(),
+      authorizationMode: data['authorizationMode'] as String? ??
+          TransferAuthorizationMode.unknown,
+      identityVerificationState: data['identityVerificationState'] as String? ??
+          TransferIdentityVerificationState.unknown,
+      encryptionMode:
+          data['encryptionMode'] as String? ?? TransferEncryptionMode.unknown,
+      tuningProfile:
+          data['tuningProfile'] as String? ?? TransferTuningProfile.unknown,
+      verificationDetail: data['verificationDetail'] as String?,
     );
   }
 
@@ -169,6 +347,26 @@ class TransferRuntimeSnapshot {
       if (failureReason != null) 'failureReason': failureReason,
       if (completionReason != null) 'completionReason': completionReason,
       if (terminalDetail != null) 'terminalDetail': terminalDetail,
+      'routeKind': routeKind,
+      'connectionSubtype': connectionSubtype,
+      'fallbackUsed': fallbackUsed,
+      if (fallbackChain.isNotEmpty) 'fallbackChain': fallbackChain,
+      if (setupLatencyMs != null) 'setupLatencyMs': setupLatencyMs,
+      if (routePlanLatencyMs != null) 'routePlanLatencyMs': routePlanLatencyMs,
+      if (handshakeLatencyMs != null) 'handshakeLatencyMs': handshakeLatencyMs,
+      if (transferStartLatencyMs != null)
+        'transferStartLatencyMs': transferStartLatencyMs,
+      if (averageThroughputKbps != null)
+        'averageThroughputKbps': averageThroughputKbps,
+      if (peakThroughputKbps != null) 'peakThroughputKbps': peakThroughputKbps,
+      if (retryCount != null) 'retryCount': retryCount,
+      if (chunkSizeBytes != null) 'chunkSizeBytes': chunkSizeBytes,
+      if (pacingDelayMs != null) 'pacingDelayMs': pacingDelayMs,
+      'authorizationMode': authorizationMode,
+      'identityVerificationState': identityVerificationState,
+      'encryptionMode': encryptionMode,
+      'tuningProfile': tuningProfile,
+      if (verificationDetail != null) 'verificationDetail': verificationDetail,
     };
   }
 
@@ -190,6 +388,24 @@ class TransferRuntimeSnapshot {
     String? failureReason,
     String? completionReason,
     String? terminalDetail,
+    String? routeKind,
+    String? connectionSubtype,
+    bool? fallbackUsed,
+    List<String>? fallbackChain,
+    int? setupLatencyMs,
+    int? routePlanLatencyMs,
+    int? handshakeLatencyMs,
+    int? transferStartLatencyMs,
+    double? averageThroughputKbps,
+    double? peakThroughputKbps,
+    int? retryCount,
+    int? chunkSizeBytes,
+    int? pacingDelayMs,
+    String? authorizationMode,
+    String? identityVerificationState,
+    String? encryptionMode,
+    String? tuningProfile,
+    String? verificationDetail,
   }) {
     return TransferRuntimeSnapshot(
       fileName: fileName ?? this.fileName,
@@ -209,6 +425,27 @@ class TransferRuntimeSnapshot {
       failureReason: failureReason ?? this.failureReason,
       completionReason: completionReason ?? this.completionReason,
       terminalDetail: terminalDetail ?? this.terminalDetail,
+      routeKind: routeKind ?? this.routeKind,
+      connectionSubtype: connectionSubtype ?? this.connectionSubtype,
+      fallbackUsed: fallbackUsed ?? this.fallbackUsed,
+      fallbackChain: fallbackChain ?? this.fallbackChain,
+      setupLatencyMs: setupLatencyMs ?? this.setupLatencyMs,
+      routePlanLatencyMs: routePlanLatencyMs ?? this.routePlanLatencyMs,
+      handshakeLatencyMs: handshakeLatencyMs ?? this.handshakeLatencyMs,
+      transferStartLatencyMs:
+          transferStartLatencyMs ?? this.transferStartLatencyMs,
+      averageThroughputKbps:
+          averageThroughputKbps ?? this.averageThroughputKbps,
+      peakThroughputKbps: peakThroughputKbps ?? this.peakThroughputKbps,
+      retryCount: retryCount ?? this.retryCount,
+      chunkSizeBytes: chunkSizeBytes ?? this.chunkSizeBytes,
+      pacingDelayMs: pacingDelayMs ?? this.pacingDelayMs,
+      authorizationMode: authorizationMode ?? this.authorizationMode,
+      identityVerificationState:
+          identityVerificationState ?? this.identityVerificationState,
+      encryptionMode: encryptionMode ?? this.encryptionMode,
+      tuningProfile: tuningProfile ?? this.tuningProfile,
+      verificationDetail: verificationDetail ?? this.verificationDetail,
     );
   }
 
@@ -220,20 +457,42 @@ class TransferRuntimeSnapshot {
       progress: progress,
       status: status,
       startedAt: startedAt,
+      routeKind: routeKind,
+      connectionSubtype: connectionSubtype,
+      fallbackUsed: fallbackUsed,
+      setupLatencyMs: setupLatencyMs,
+      routePlanLatencyMs: routePlanLatencyMs,
+      handshakeLatencyMs: handshakeLatencyMs,
+      transferStartLatencyMs: transferStartLatencyMs,
+      averageThroughputKbps: averageThroughputKbps,
+      peakThroughputKbps: peakThroughputKbps,
+      retryCount: retryCount,
+      chunkSizeBytes: chunkSizeBytes,
+      pacingDelayMs: pacingDelayMs,
+      authorizationMode: authorizationMode,
+      identityVerificationState: identityVerificationState,
+      encryptionMode: encryptionMode,
+      tuningProfile: tuningProfile,
+      verificationDetail: verificationDetail,
     );
   }
 }
 
 String transferRuntimeStatusLabel(TransferRuntimeSnapshot snapshot) {
+  final routeLabel = transferConnectionSubtypeLabel(snapshot.connectionSubtype);
   switch (snapshot.stage) {
     case TransferRuntimeStage.pending:
       return 'Waiting for acceptance...';
     case TransferRuntimeStage.accepted:
       return 'Accepted';
     case TransferRuntimeStage.connecting:
-      return 'Connecting...';
+      return routeLabel == null
+          ? 'Connecting...'
+          : 'Connecting via $routeLabel...';
     case TransferRuntimeStage.transferring:
-      return 'Transferring...';
+      return routeLabel == null
+          ? 'Transferring...'
+          : 'Transferring via $routeLabel...';
     case TransferRuntimeStage.finalizing:
       return 'Finalizing...';
     case TransferRuntimeStage.completed:
@@ -249,6 +508,23 @@ String transferRuntimeStatusLabel(TransferRuntimeSnapshot snapshot) {
           : 'Failed';
   }
   return 'Preparing...';
+}
+
+String? transferConnectionSubtypeLabel(String subtype) {
+  switch (subtype) {
+    case TransferConnectionSubtype.lanSocket:
+      return 'LAN';
+    case TransferConnectionSubtype.nearbyNative:
+      return 'Nearby';
+    case TransferConnectionSubtype.nearbyCompat:
+      return 'Nearby';
+    case TransferConnectionSubtype.webrtcDirect:
+      return 'Direct';
+    case TransferConnectionSubtype.webrtcRelay:
+      return 'Relay';
+    default:
+      return null;
+  }
 }
 
 TransferUiPhase transferRuntimeUiPhase(TransferRuntimeSnapshot snapshot) {

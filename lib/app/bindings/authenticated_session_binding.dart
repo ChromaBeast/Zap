@@ -5,12 +5,17 @@ import 'package:get/get.dart';
 import 'package:zap/app/bindings/authenticated_transfer_workflow_adapters.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:zap/features/transfers/shared/services/lan_discovery_service.dart';
+import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
+import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
 import 'package:zap/features/transfers/shared/services/share/share_service.dart';
+import 'package:zap/features/transfers/shared/services/smart_transfer_route_planner.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/automation/transfer_automation_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transfer_feature_flags_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/orchestration/transfer_orchestration_service.dart';
@@ -38,6 +43,7 @@ class AuthenticatedSessionBinding extends Bindings {
     _lazyPutIfMissing(() => TransferSessionService());
     _lazyPutIfMissing(() => TransferSessionReservationService());
     _lazyPutIfMissing(() => TransferTransportOverrideService());
+    _lazyPutIfMissing(() => TransferFeatureFlagsService());
     _lazyPutIfMissing(() => ReceivePreferencesService());
     _lazyPutIfMissing(() => SendTargetPreferencesService());
     _lazyPutIfMissing(() => TransferAutomationService());
@@ -51,6 +57,20 @@ class AuthenticatedSessionBinding extends Bindings {
     if (!Get.isRegistered<DirectTransferService>()) {
       Get.lazyPut<DirectTransferService>(
         () => DirectTransferService(),
+        fenix: true,
+      );
+    }
+    if (!Get.isRegistered<LanDirectTransportService>()) {
+      Get.lazyPut<LanDirectTransportService>(
+        () => LanDirectTransportService(),
+        fenix: true,
+      );
+    }
+    _putIfMissing(LanDiscoveryService(), permanent: true);
+    _putIfMissing(NearbyNativeTransportService(), permanent: true);
+    if (!Get.isRegistered<SmartTransferRoutePlanner>()) {
+      Get.lazyPut<SmartTransferRoutePlanner>(
+        () => SmartTransferRoutePlanner(),
         fenix: true,
       );
     }
@@ -108,6 +128,10 @@ class AuthenticatedSessionBinding extends Bindings {
     await _deleteIfRegistered<QRModuleManager>();
     await _deleteIfRegistered<TransferProgressService>();
     await _deleteIfRegistered<TransferRequestService>();
+    await _deleteIfRegistered<SmartTransferRoutePlanner>();
+    await _deleteIfRegistered<NearbyNativeTransportService>();
+    await _deleteIfRegistered<LanDiscoveryService>();
+    await _deleteIfRegistered<LanDirectTransportService>();
     await _deleteIfRegistered<DirectTransferService>();
     await _deleteIfRegistered<TransferTelemetryService>();
     await _deleteIfRegistered<TransferOrchestrationService>();
@@ -121,6 +145,7 @@ class AuthenticatedSessionBinding extends Bindings {
     await _deleteIfRegistered<SendTargetPreferencesService>();
     await _deleteIfRegistered<ReceivePreferencesService>();
     await _deleteIfRegistered<TransferTransportOverrideService>();
+    await _deleteIfRegistered<TransferFeatureFlagsService>();
     await _deleteIfRegistered<TransferSessionReservationService>();
     await _deleteIfRegistered<TransferSessionService>();
     await _deleteIfRegistered<DeviceService>();

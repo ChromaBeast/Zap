@@ -13,7 +13,7 @@ plugins {
 
 android {
     namespace = "com.sheersh.zap"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36
     ndkVersion = "28.2.13676358"
 
     compileOptions {
@@ -32,7 +32,7 @@ android {
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 28
-        targetSdk = 35
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         multiDexEnabled = true
@@ -85,6 +85,7 @@ val firebaseSdkVersion = firebaseCoreProject.properties["FirebaseSDKVersion"] as
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    implementation("androidx.core:core-ktx:1.17.0")
     implementation(platform("com.google.firebase:firebase-bom:$firebaseSdkVersion"))
     implementation("com.google.firebase:firebase-database")
 }

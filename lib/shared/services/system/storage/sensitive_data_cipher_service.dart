@@ -16,40 +16,44 @@ class SensitiveDataCipherService extends GetxService {
   static const _masterKeyStorageKey = 'zap.storage.sensitive_data_key.v1';
   static const _payloadVersion = 1;
   static const _ciphertextPrefix = 'enc:v1:';
-  static const _fallbackCiphertextPrefix = 'enc:mem:';
 
   final SecureStorageService? _secureStorage;
   final Cipher _cipher = AesGcm.with256bits();
   final Random _random = Random.secure();
 
   List<int>? _cachedMasterKey;
+  bool _loggedSecureStorageUnavailable = false;
 
-  bool isEncryptedString(String value) =>
-      value.startsWith(_ciphertextPrefix) ||
-      value.startsWith(_fallbackCiphertextPrefix);
+  bool isEncryptedString(String value) => value.startsWith(_ciphertextPrefix);
 
-  Future<String> encryptString(String value) async {
-    if (value.isEmpty ||
-        isEncryptedString(value) ||
-        value.startsWith(_fallbackCiphertextPrefix)) {
-      return value;
+  Future<SensitiveDataCipherResult> encryptString(String value) async {
+    if (value.isEmpty || isEncryptedString(value)) {
+      return SensitiveDataCipherResult.success(value);
     }
     if (_secureStorage == null) {
-      return '$_fallbackCiphertextPrefix${base64UrlEncode(utf8.encode(value))}';
+      if (!_loggedSecureStorageUnavailable) {
+        _loggedSecureStorageUnavailable = true;
+        Get.log(
+          'SensitiveDataCipherService: secure storage unavailable; skipping sensitive persistence.',
+        );
+      }
+      return const SensitiveDataCipherResult.failure(
+        errorCode: 'secure-storage-unavailable',
+      );
     }
-    final payload = await _encryptPayload(value);
-    return '$_ciphertextPrefix${base64UrlEncode(utf8.encode(jsonEncode(payload)))}';
+    try {
+      final payload = await _encryptPayload(value);
+      return SensitiveDataCipherResult.success(
+        '$_ciphertextPrefix${base64UrlEncode(utf8.encode(jsonEncode(payload)))}',
+      );
+    } on Object {
+      return const SensitiveDataCipherResult.failure(
+        errorCode: 'encryption-failed',
+      );
+    }
   }
 
   Future<String> decryptString(String value) async {
-    if (value.startsWith(_fallbackCiphertextPrefix)) {
-      try {
-        final encodedPayload = value.substring(_fallbackCiphertextPrefix.length);
-        return utf8.decode(base64Url.decode(encodedPayload));
-      } catch (_) {
-        return value;
-      }
-    }
     if (!isEncryptedString(value)) return value;
     try {
       final encodedPayload = value.substring(_ciphertextPrefix.length);
@@ -57,9 +61,11 @@ class SensitiveDataCipherService extends GetxService {
         utf8.decode(base64Url.decode(encodedPayload)),
       );
       if (decodedPayload is! Map) return value;
-      final plainText = await _decryptPayload(Map<String, dynamic>.from(decodedPayload));
+      final plainText =
+          await _decryptPayload(Map<String, dynamic>.from(decodedPayload));
       return plainText ?? value;
-    } catch (_) {
+    } catch (error) {
+      Get.log('SensitiveDataCipherService: decrypt failed ($error)');
       return value;
     }
   }
@@ -81,7 +87,9 @@ class SensitiveDataCipherService extends GetxService {
   }
 
   Future<String?> _decryptPayload(Map<dynamic, dynamic> raw) async {
-    final version = (raw['v'] as num?)?.toInt() ?? int.tryParse('${raw['v']}');
+    final rawVersion = raw['v'];
+    final version =
+        rawVersion is num ? rawVersion.toInt() : int.tryParse('$rawVersion');
     final nonce = raw['n'] as String?;
     final cipherText = raw['c'] as String?;
     final mac = raw['m'] as String?;
@@ -125,4 +133,22 @@ class SensitiveDataCipherService extends GetxService {
     _cachedMasterKey = generated;
     return generated;
   }
+}
+
+class SensitiveDataCipherResult {
+  const SensitiveDataCipherResult._({
+    required this.ok,
+    this.value,
+    this.errorCode,
+  });
+
+  const SensitiveDataCipherResult.success(String value)
+      : this._(ok: true, value: value);
+
+  const SensitiveDataCipherResult.failure({required String errorCode})
+      : this._(ok: false, errorCode: errorCode);
+
+  final bool ok;
+  final String? value;
+  final String? errorCode;
 }

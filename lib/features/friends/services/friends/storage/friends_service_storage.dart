@@ -1,6 +1,16 @@
 part of '../friends_service.dart';
 
 extension FriendsServiceStorage on FriendsService {
+  Future<String> _encryptForPersistenceOrThrow(String value) async {
+    final encrypted = await _cipher.encryptString(value);
+    if (!encrypted.ok || encrypted.value == null) {
+      throw StateError(
+        'Sensitive cache persistence unavailable: ${encrypted.errorCode ?? 'unknown'}',
+      );
+    }
+    return encrypted.value!;
+  }
+
   Future<void> _ensureLocalCacheProtected(String userId) async {
     if (_protectedCacheUserId == userId) return;
     _protectedCacheUserId = userId;
@@ -29,22 +39,23 @@ extension FriendsServiceStorage on FriendsService {
   Future<FriendsTableData> _decryptCachedFriendRow(FriendsTableData row) async {
     return row.copyWith(
       friendEmail: await _cipher.decryptString(row.friendEmail),
-      friendDisplayName:
-          await _cipher.decryptString(row.friendDisplayName),
+      friendDisplayName: await _cipher.decryptString(row.friendDisplayName),
     );
   }
 
   Future<FriendsTableData> _protectCachedFriendRowIfNeeded(
     FriendsTableData row,
   ) async {
-    final nextFriendEmail = row.friendEmail.isEmpty ||
-            _cipher.isEncryptedString(row.friendEmail)
-        ? row.friendEmail
-        : await _cipher.encryptString(row.friendEmail);
+    final nextFriendEmail =
+        row.friendEmail.isEmpty || _cipher.isEncryptedString(row.friendEmail)
+            ? row.friendEmail
+            : (await _cipher.encryptString(row.friendEmail)).value ??
+                row.friendEmail;
     final nextFriendDisplayName = row.friendDisplayName.isEmpty ||
             _cipher.isEncryptedString(row.friendDisplayName)
         ? row.friendDisplayName
-        : await _cipher.encryptString(row.friendDisplayName);
+        : (await _cipher.encryptString(row.friendDisplayName)).value ??
+            row.friendDisplayName;
     if (nextFriendEmail == row.friendEmail &&
         nextFriendDisplayName == row.friendDisplayName) {
       return row;
@@ -59,14 +70,13 @@ extension FriendsServiceStorage on FriendsService {
     FriendsTableCompanion entry,
   ) async {
     final friendEmail = entry.friendEmail.present
-        ? await _cipher.encryptString(entry.friendEmail.value)
+        ? await _encryptForPersistenceOrThrow(entry.friendEmail.value)
         : null;
     final friendDisplayName = entry.friendDisplayName.present
-        ? await _cipher.encryptString(entry.friendDisplayName.value)
+        ? await _encryptForPersistenceOrThrow(entry.friendDisplayName.value)
         : null;
-    final d.Value<String> protectedFriendEmail = friendEmail == null
-        ? entry.friendEmail
-        : d.Value<String>(friendEmail);
+    final d.Value<String> protectedFriendEmail =
+        friendEmail == null ? entry.friendEmail : d.Value<String>(friendEmail);
     final d.Value<String> protectedFriendDisplayName = friendDisplayName == null
         ? entry.friendDisplayName
         : d.Value<String>(friendDisplayName);

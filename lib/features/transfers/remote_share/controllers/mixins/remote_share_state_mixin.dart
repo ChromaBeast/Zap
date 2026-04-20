@@ -21,6 +21,8 @@ mixin _RemoteShareStateMixin on GetxController {
   final Set<String> _requestActionsInFlight = {};
   final Map<String, DateTime> _lastNudgeTimes = {};
   final Map<String, String> _transferRuntimeOwners = {};
+  String? runtimeOwnerForTransfer(String transferId) =>
+      _transferRuntimeOwners[transferId];
   final Map<String, TransferProgressWatchHandle> _runtimeWatchHandles = {};
   Worker? _incomingRequestsWorker;
   void Function(String, double)? _progressListener;

@@ -97,6 +97,12 @@ Future<void> _sendDirectFilesToTargetBatch(
       recipientUid: targetUid,
       fileName: entry.file.name,
       fileSize: entry.file.size,
+      routeKind: sameLocalNetworkHint == true
+          ? TransferRouteKind.lan
+          : TransferRouteKind.remote,
+      connectionSubtype: sameLocalNetworkHint == true
+          ? TransferConnectionSubtype.webrtcDirect
+          : TransferConnectionSubtype.unknown,
     );
     controller._watchTransferRuntime(
       transferId: entry.transferId,
@@ -178,6 +184,16 @@ Future<void> _sendDirectFilesToTargetBatch(
         }
       },
     );
+    for (final entry in entries) {
+      await controller._progressService.markConnecting(
+        entry.transferId,
+        routeKind: connection.routeKind,
+        connectionSubtype: connection.connectionSubtype,
+        fallbackUsed: connection.fallbackUsed,
+        fallbackChain: connection.fallbackChain,
+        setupLatencyMs: connection.setupLatencyMs,
+      );
+    }
     for (var i = 0; i < entries.length; i += 1) {
       final entry = entries[i];
       final skipChecksum = _shouldSkipDirectTransferChecksum(controller,

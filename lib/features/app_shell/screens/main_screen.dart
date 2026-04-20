@@ -7,6 +7,7 @@ import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/app_shell/controllers/main_controller.dart';
 import 'package:zap/features/app_shell/screens/home_screen.dart';
+import 'package:zap/features/app_shell/screens/radar_screen.dart';
 import 'package:zap/features/friends/screens/friends_screen.dart';
 import 'package:zap/features/transfers/history/screens/history_screen.dart';
 
@@ -73,6 +74,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     final MainController controller = Get.find<MainController>();
     final List<Widget> pages = [
       const HomeScreen(),
+      const RadarScreen(),
       const FriendsScreen(),
       const HistoryScreen(),
     ];
@@ -116,6 +118,14 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                           color: AppTheme.primaryColor,
                         ),
                         label: 'Home',
+                      ),
+                      NavigationDestination(
+                        icon: const Icon(Icons.radar_outlined),
+                        selectedIcon: Icon(
+                          Icons.radar_rounded,
+                          color: AppTheme.primaryColor,
+                        ),
+                        label: 'Radar',
                       ),
                       NavigationDestination(
                         icon: const Icon(Icons.people_outline_rounded),

@@ -55,6 +55,8 @@ class FriendShareController extends GetxController {
   final Map<String, String> _transferSessionIds = {};
   final Map<String, DateTime> _transferStartedAt = {};
   final Map<String, String> _transferRuntimeOwners = {};
+  String? runtimeOwnerForTransfer(String transferId) =>
+      _transferRuntimeOwners[transferId];
   final Map<String, TransferProgressWatchHandle> _runtimeWatchHandles = {};
 
   int _transferSequence = 0;
@@ -127,18 +129,19 @@ class FriendShareController extends GetxController {
   Future<bool> handleIncomingRequestAction(
     TransferRequest request, {
     required bool accept,
+    bool allowUiFeedback = true,
   }) async {
     _handledRequestIds.add(request.id);
 
     // Notification actions can race with an already-visible incoming-request
     // modal. Close it first so follow-up toasts do not render behind the dialog.
-    if (Get.isDialogOpen ?? false) {
+    if (allowUiFeedback && (Get.isDialogOpen ?? false)) {
       Get.back();
       await Future<void>.delayed(const Duration(milliseconds: 16));
     }
 
     if (accept) {
-      await _acceptRequest(request);
+      await _acceptRequest(request, allowUiFeedback: allowUiFeedback);
     } else {
       await _requestService.rejectRequest(request.id);
     }

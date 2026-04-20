@@ -137,6 +137,19 @@ extension NotificationServiceTransferNotifications on NotificationService {
       }
     }
 
+    final canUseLiveUpdates = effectiveState != null &&
+        effectivePayload is TransferActivityNotificationPayload &&
+        await _upsertAndroidLiveTransferNotification(
+          state: effectiveState,
+          appearance: appearance,
+        );
+    if (canUseLiveUpdates) {
+      if (transferId != null) {
+        _stopTransferNotificationAnimation(this, transferId, clearState: false);
+      }
+      return;
+    }
+
     final androidDetails = await _buildAndroidTransferNotificationDetails(
       effectiveState,
       progress: safeProgress,
@@ -281,6 +294,7 @@ extension NotificationServiceTransferNotifications on NotificationService {
 
   Future<void> cancelTransferNotification(String transferId) async {
     _stopTransferNotificationAnimation(this, transferId);
+    await _cancelAndroidLiveTransferNotification(transferId);
     await _cancelNotificationKey(this, _transferNotificationKey(transferId));
   }
 }

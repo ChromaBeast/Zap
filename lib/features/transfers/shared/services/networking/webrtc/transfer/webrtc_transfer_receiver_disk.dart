@@ -205,5 +205,6 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
     session.outgoingFirstByteAt = null;
     session.outgoingStartedAt = null;
     session.bufferedIncomingChunks.clear();
+    _resetAppLayerCrypto(session, transferId: transferId);
   }
 }

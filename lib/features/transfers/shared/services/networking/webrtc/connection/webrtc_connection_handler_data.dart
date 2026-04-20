@@ -179,8 +179,24 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
                 });
             return;
           }
-          if (messageType == 'metadata') {
+          if (messageType == 'crypto_init') {
+            await _handleIncomingCryptoInit(
+              session,
+              data,
+              transferSessionId: transferSessionId,
+            );
+          } else if (messageType == 'crypto_ready') {
+            await _handleIncomingCryptoReady(session, data);
+          } else if (messageType == 'metadata') {
             final metadata = IncomingTransferMetadata.fromMap(data);
+            await _handleIncomingMetadata(
+              metadata,
+              transferSessionId: transferSessionId,
+            );
+          } else if (messageType == 'metadata_encrypted') {
+            final metadata = IncomingTransferMetadata.fromMap(
+              await _decryptIncomingMetadata(session, data),
+            );
             await _handleIncomingMetadata(
               metadata,
               transferSessionId: transferSessionId,
@@ -281,7 +297,7 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
               });
         }
         _handleIncomingChunk(
-          message.binary,
+          await _decodeIncomingBinaryChunk(session, message.binary),
           transferSessionId: transferSessionId,
         );
       }

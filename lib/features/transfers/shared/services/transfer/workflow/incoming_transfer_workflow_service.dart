@@ -14,6 +14,7 @@ abstract class IncomingTransferRuntime {
   Future<void> handleIncomingRequestAction(
     TransferRequest request, {
     required bool accept,
+    required bool allowUiFeedback,
   });
 }
 
@@ -64,7 +65,8 @@ class IncomingTransferWorkflowService extends GetxService {
 
     for (var attempt = 0; attempt < attempts; attempt += 1) {
       await _requestStore.refreshPendingRequests();
-      final request = _matchPendingRequest(payload, _requestStore.incomingRequests);
+      final request =
+          _matchPendingRequest(payload, _requestStore.incomingRequests);
       if (request != null) {
         return request;
       }
@@ -79,9 +81,14 @@ class IncomingTransferWorkflowService extends GetxService {
   Future<void> handleIncomingRequestAction(
     TransferRequest request, {
     required bool accept,
+    bool allowUiFeedback = true,
   }) async {
     ensureRuntimeReady();
-    await _runtime.handleIncomingRequestAction(request, accept: accept);
+    await _runtime.handleIncomingRequestAction(
+      request,
+      accept: accept,
+      allowUiFeedback: allowUiFeedback,
+    );
   }
 }
 

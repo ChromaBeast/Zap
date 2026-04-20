@@ -9,6 +9,10 @@ abstract interface class SmartTransferAuthGateway {
 
 abstract interface class SmartTransferDeviceGateway {
   Future<void> refreshNetworkContext({bool syncToDatabase = true});
+  bool isLikelySameLocalNetwork(DeviceModel? device);
+  Future<DeviceModel?> fetchDeviceForUser(String uid, String deviceId);
+  String? get currentDeviceId;
+  String? get currentLocalNetworkPrefix;
 }
 
 abstract interface class SmartTransferLocalGateway {

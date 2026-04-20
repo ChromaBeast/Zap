@@ -1,24 +1,36 @@
 import * as admin from "firebase-admin";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 
-import { requireVerifiedUser } from "./auth_guard";
+import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
 import { assertNotBlockedEitherWay } from "./friend_access";
+import {
+  PEOPLE_LOOKUP_TOKEN_SECRET,
+  verifyPeopleLookupToken,
+} from "./people_lookup_token";
 
 interface SendFriendRequestRequest {
   targetUid?: string;
+  lookupToken?: string;
   email?: string;
   displayName?: string;
 }
 
 export const SendFriendRequest = onCall(
+  { secrets: [PEOPLE_LOOKUP_TOKEN_SECRET] },
   async (request: CallableRequest<SendFriendRequestRequest>) => {
     const data = request.data;
+    requireAppCheckWhenEnforced(request);
     const requesterUid = requireVerifiedUser(request);
-    const targetUid = data.targetUid?.trim();
+    const lookupToken = data.lookupToken?.trim();
+    const tokenPayload =
+      lookupToken != null && lookupToken.length > 0
+        ? verifyPeopleLookupToken({ token: lookupToken, requesterUid })
+        : null;
+    const targetUid = tokenPayload?.targetUid ?? data.targetUid?.trim();
     if (!targetUid) {
       throw new HttpsError(
         "invalid-argument",
-        "Missing required field: targetUid"
+        "Missing required field: lookupToken or targetUid"
       );
     }
     if (targetUid === requesterUid) {
@@ -102,6 +114,7 @@ export const SendFriendRequest = onCall(
 
     const targetEmail =
       (typeof targetData.email === "string" && targetData.email.trim()) ||
+      tokenPayload?.email?.trim() ||
       data.email?.trim() ||
       "";
     if (!targetEmail) {

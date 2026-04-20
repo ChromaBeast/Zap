@@ -92,4 +92,25 @@ extension DeviceServicePresence on DeviceService {
         .ref('users/${user.uid}/devices/$_currentDeviceId/private')
         .update({'sharingPort': null, 'sharedFileName': null});
   }
+
+  Future<void> updateLanDirectStatus({
+    required bool enabled,
+    int? port,
+    int version = 1,
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null || _currentDeviceId == null) return;
+
+    await _db
+        .ref('users/${user.uid}/devices/$_currentDeviceId/private')
+        .update({
+      'lanDirectEnabled': enabled,
+      'lanDirectPort': enabled ? port : null,
+      'lanDirectVersion': enabled ? version : null,
+    });
+  }
+
+  Future<void> clearLanDirectStatus() async {
+    await updateLanDirectStatus(enabled: false);
+  }
 }

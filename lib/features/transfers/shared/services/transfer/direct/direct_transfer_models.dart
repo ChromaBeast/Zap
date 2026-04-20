@@ -30,6 +30,11 @@ class DirectTransferConnection {
   final WebRTCTransportPreference effectivePreference;
   final WebRTCConnectionProfile connectionProfile;
   final TransferSessionCreateResult sessionResult;
+  final String routeKind;
+  final String connectionSubtype;
+  final bool fallbackUsed;
+  final List<String> fallbackChain;
+  final int setupLatencyMs;
 
   const DirectTransferConnection({
     required this.sessionId,
@@ -38,6 +43,11 @@ class DirectTransferConnection {
     required this.effectivePreference,
     required this.connectionProfile,
     required this.sessionResult,
+    required this.routeKind,
+    required this.connectionSubtype,
+    required this.fallbackUsed,
+    required this.fallbackChain,
+    required this.setupLatencyMs,
   });
 }
 

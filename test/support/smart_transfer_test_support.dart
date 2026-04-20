@@ -12,11 +12,29 @@ class FakeAuthGateway implements SmartTransferAuthGateway {
 
 class FakeDeviceGateway implements SmartTransferDeviceGateway {
   int refreshCalls = 0;
+  String? deviceId = 'device-1';
+  String? localNetworkPrefix = '192.168.1';
+  DeviceModel? fetchedDevice;
+  bool sameLocalNetwork = false;
 
   @override
   Future<void> refreshNetworkContext({bool syncToDatabase = true}) async {
     refreshCalls += 1;
   }
+
+  @override
+  bool isLikelySameLocalNetwork(DeviceModel? device) => sameLocalNetwork;
+
+  @override
+  Future<DeviceModel?> fetchDeviceForUser(String uid, String deviceId) async {
+    return fetchedDevice;
+  }
+
+  @override
+  String? get currentDeviceId => deviceId;
+
+  @override
+  String? get currentLocalNetworkPrefix => localNetworkPrefix;
 }
 
 class FakeLocalGateway implements SmartTransferLocalGateway {

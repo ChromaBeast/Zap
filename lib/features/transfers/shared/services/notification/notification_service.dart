@@ -19,7 +19,6 @@ import 'package:zap/features/transfers/shared/services/notification/notification
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:local_notifier/local_notifier.dart';
-import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/workflow/incoming_transfer_workflow_service.dart';
 import 'package:zap/firebase_options.dart';
 
@@ -29,7 +28,9 @@ part 'service/notification_service_display.dart';
 part 'service/notification_service_display_models.dart';
 part 'service/notification_service_transfer_notifications.dart';
 part 'service/notification_service_transfer_animation.dart';
+part 'service/notification_service_live_updates.dart';
 part 'service/notification_service_transfer_request_actions.dart';
+part 'service/notification_service_transfer_action_service.dart';
 part 'service/notification_service_message_data.dart';
 part 'service/notification_service_icon_factory.dart';
 part 'service/notification_service_permissions.dart';
@@ -91,6 +92,18 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   );
 }
 
+@pragma('vm:entry-point')
+Future<void> _notificationBackgroundTapHandler(
+  NotificationResponse details,
+) async {
+  if (kIsWeb) return;
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  await _handleNotificationBackgroundAction(details);
+}
+
 class NotificationService extends GetxService {
   static const String acceptTransferActionId = 'accept_transfer_request';
   static const String declineTransferActionId = 'decline_transfer_request';
@@ -112,6 +125,7 @@ class NotificationService extends GetxService {
       <String, _TransferNotificationState>{};
   final Map<String, Timer> _transferNotificationAnimationTimers =
       <String, Timer>{};
+  _LiveUpdateCapability _liveUpdateCapability = _LiveUpdateCapability.unknown;
 
   static NotificationService get to => Get.find<NotificationService>();
 
@@ -136,6 +150,7 @@ class NotificationService extends GetxService {
     _recentTransferRequestPayloads.clear();
     _disposeTransferNotificationAnimations();
     _transferNotificationsById.clear();
+    _liveUpdateCapability = _LiveUpdateCapability.unknown;
     Get.log('NotificationService: Cleaned up');
   }
 

@@ -173,6 +173,7 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
 
   Future<void> _cancelNearbyTransferResponse({
     required OfflineNearbyPeer peer,
+    required _OfflineNearbySecureSession session,
     required String requestId,
     required String transferId,
     required String actor,
@@ -184,6 +185,7 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
         Uri.http('${peer.address}:${peer.port}', '/nearby/cancel'),
       );
       request.headers.set(HttpHeaders.contentTypeHeader, 'application/json');
+      request.headers.set('x-zap-auth', _sessionToken(session));
       request.write(jsonEncode({
         'requestId': requestId,
         'transferId': transferId,
@@ -286,6 +288,7 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
     unawaited(
       _cancelNearbyTransferResponse(
         peer: peer,
+        session: session,
         requestId: requestId,
         transferId: desc.transferId,
         actor: 'sender',

@@ -4,6 +4,7 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   cloud_firestore
+  firebase_app_check
   firebase_auth
   firebase_core
   firebase_database
@@ -11,6 +12,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   flutter_secure_storage_windows
   flutter_webrtc
   local_notifier
+  nsd_windows
   permission_handler_windows
   share_plus
   url_launcher_windows

@@ -42,10 +42,34 @@ class DeviceService extends GetxService
 
   RxList<DeviceModel> get myDevices => _myDevices;
   bool get isLoading => _isLoading.value;
+  @override
   String? get currentDeviceId => _currentDeviceId;
+  @override
   String? get currentLocalNetworkPrefix => _currentLocalNetworkPrefix;
   String? get currentNetworkHintHash =>
       _hashLocalNetworkPrefix(_currentLocalNetworkPrefix);
+
+  @override
+  bool isLikelySameLocalNetwork(DeviceModel? device) {
+    if (device == null) return false;
+    final prefix = _currentLocalNetworkPrefix;
+    if (prefix == null || prefix.isEmpty) return false;
+    return device.isLikelySameLocalNetworkAs(prefix);
+  }
+
+  @override
+  Future<DeviceModel?> fetchDeviceForUser(String uid, String deviceId) async {
+    try {
+      final snapshot = await _db.ref('users/$uid/devices/$deviceId').get();
+      final raw = snapshot.value;
+      if (raw is! Map) return null;
+      return DeviceModel.fromJson(deviceId, raw);
+    } catch (e) {
+      Get.log(
+          'DeviceService: fetchDeviceForUser failed for users/$uid/devices/$deviceId: $e');
+      return null;
+    }
+  }
 
   StreamSubscription? _devicesSub;
 

@@ -1,16 +1,23 @@
 import * as admin from "firebase-admin";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 
-import { requireVerifiedUser } from "./auth_guard";
+import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
 import { isBlockedEitherWay } from "./friend_access";
+import { enforcePeopleLookupRateLimit } from "./people_lookup_rate_limit";
+import {
+  createPeopleLookupToken,
+  PEOPLE_LOOKUP_TOKEN_SECRET,
+} from "./people_lookup_token";
 
 interface FindPeopleRequest {
   email?: string;
 }
 
 export const FindPeopleByEmail = onCall(
+  { secrets: [PEOPLE_LOOKUP_TOKEN_SECRET] },
   async (request: CallableRequest<FindPeopleRequest>) => {
     const data = request.data;
+    requireAppCheckWhenEnforced(request);
     const requesterUid = requireVerifiedUser(request);
     const email = data.email?.trim().toLowerCase();
     if (!email || !email.includes("@")) {
@@ -19,6 +26,12 @@ export const FindPeopleByEmail = onCall(
         "A valid email is required"
       );
     }
+    const appId = request.app?.appId?.trim() ?? "unknown";
+    await enforcePeopleLookupRateLimit({
+      requesterUid,
+      appId,
+      email,
+    });
 
     const firestore = admin.firestore();
     const userQuery = await firestore
@@ -30,7 +43,8 @@ export const FindPeopleByEmail = onCall(
     if (userQuery.empty) {
       return {
         status: "invite",
-        email,
+        canInvite: true,
+        canRequest: false,
       };
     }
 
@@ -48,7 +62,8 @@ export const FindPeopleByEmail = onCall(
       if (blocked || visibility === "hidden") {
         return {
           status: "invite",
-          email,
+          canInvite: true,
+          canRequest: false,
         };
       }
     }
@@ -85,14 +100,27 @@ export const FindPeopleByEmail = onCall(
       relationship = "incoming";
     }
 
-    return {
+    const canRequest =
+      relationship === "eligible" && acceptsInvites && targetUid !== requesterUid;
+    const lookupToken = createPeopleLookupToken({
+      requesterUid,
+      targetUid,
+      email,
+    });
+    const response: Record<string, unknown> = {
       status: "found",
-      uid: targetUid,
-      email: (targetData.email as string | undefined) ?? email,
-      displayName: (targetData.displayName as string | undefined) ?? "",
-      visibility,
-      acceptsInvites,
+      canInvite: true,
+      canRequest,
       relationship,
+      lookupToken,
+      email,
     };
+    if (targetUid === requesterUid) {
+      response.uid = targetUid;
+      response.displayName = (targetData.displayName as string | undefined) ?? "";
+      response.acceptsInvites = acceptsInvites;
+      response.visibility = visibility;
+    }
+    return response;
   }
 );

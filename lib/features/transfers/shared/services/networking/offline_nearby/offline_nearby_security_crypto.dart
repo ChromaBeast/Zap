@@ -1,35 +1,52 @@
 part of 'offline_nearby_service.dart';
 
+class _OfflineNearbySecurityException implements Exception {
+  const _OfflineNearbySecurityException(this.errorCode);
+
+  final String errorCode;
+}
+
 extension OfflineNearbySecurityCrypto on OfflineNearbyService {
   Future<_OfflineNearbySecureSession> _createSecureSession(
     String requestId,
     String remotePublicKeyB64,
   ) async {
+    if (requestId.isEmpty || remotePublicKeyB64.isEmpty) {
+      throw const _OfflineNearbySecurityException('invalid-handshake-input');
+    }
     await _ensureSecurityIdentity();
-    final remotePublicKey = SimplePublicKey(
-      base64Url.decode(remotePublicKeyB64),
-      type: KeyPairType.x25519,
-    );
-    final sharedSecret = await X25519().sharedSecretKey(
-      keyPair: _identityKeyPair!,
-      remotePublicKey: remotePublicKey,
-    );
-    final derived = await Hkdf(
-      hmac: Hmac.sha256(),
-      outputLength: 64,
-    ).deriveKey(
-      secretKey: sharedSecret,
-      nonce: utf8.encode(requestId),
-      info: utf8.encode('offline-nearby-secure-v2'),
-    );
-    final keyBytes = await derived.extractBytes();
-    final authKey = keyBytes.sublist(32, 64);
-    return _OfflineNearbySecureSession(
-      requestId: requestId,
-      verificationCode: _verificationCode(authKey, requestId),
-      encryptionKey: SecretKey(keyBytes.sublist(0, 32)),
-      authKey: authKey,
-    );
+    try {
+      final remotePublicKey = SimplePublicKey(
+        base64Url.decode(remotePublicKeyB64),
+        type: KeyPairType.x25519,
+      );
+      final sharedSecret = await X25519().sharedSecretKey(
+        keyPair: _identityKeyPair!,
+        remotePublicKey: remotePublicKey,
+      );
+      final derived = await Hkdf(
+        hmac: Hmac.sha256(),
+        outputLength: 64,
+      ).deriveKey(
+        secretKey: sharedSecret,
+        nonce: utf8.encode(requestId),
+        info: utf8.encode('offline-nearby-secure-v2'),
+      );
+      final keyBytes = await derived.extractBytes();
+      final authKey = keyBytes.sublist(32, 64);
+      return _OfflineNearbySecureSession(
+        requestId: requestId,
+        verificationCode: _verificationCode(authKey, requestId),
+        encryptionKey: SecretKey(keyBytes.sublist(0, 32)),
+        authKey: authKey,
+      );
+    } on FormatException {
+      throw const _OfflineNearbySecurityException('invalid-public-key');
+    } on ArgumentError {
+      throw const _OfflineNearbySecurityException('invalid-public-key');
+    } on Object {
+      throw const _OfflineNearbySecurityException('handshake-failed');
+    }
   }
 
   String _verificationCode(List<int> authKey, String requestId) {
@@ -72,12 +89,22 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
     _OfflineNearbyEncryptedPayload payload, {
     required String context,
   }) async {
-    final bytes = await _decryptBytes(
-      session,
-      payload,
-      aad: context,
-    );
-    return Map<String, dynamic>.from(jsonDecode(utf8.decode(bytes)) as Map);
+    try {
+      final bytes = await _decryptBytes(
+        session,
+        payload,
+        aad: context,
+      );
+      return Map<String, dynamic>.from(jsonDecode(utf8.decode(bytes)) as Map);
+    } on SecretBoxAuthenticationError {
+      throw const _OfflineNearbySecurityException('decrypt-failed');
+    } on FormatException {
+      throw const _OfflineNearbySecurityException('invalid-encrypted-json');
+    } on TypeError {
+      throw const _OfflineNearbySecurityException('invalid-encrypted-json');
+    } on Object {
+      throw const _OfflineNearbySecurityException('decrypt-failed');
+    }
   }
 
   Future<_OfflineNearbyEncryptedPayload> _encryptChunk(
@@ -101,7 +128,13 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
     _OfflineNearbyEncryptedPayload payload,
   ) async {
     final aad = '$transferId|$chunkIndex|$plainSize|$fileSize';
-    return _decryptBytes(session, payload, aad: aad);
+    try {
+      return await _decryptBytes(session, payload, aad: aad);
+    } on SecretBoxAuthenticationError {
+      throw const _OfflineNearbySecurityException('chunk-auth-failed');
+    } on Object {
+      throw const _OfflineNearbySecurityException('chunk-decrypt-failed');
+    }
   }
 
   Future<_OfflineNearbyEncryptedPayload> _encryptBytes(

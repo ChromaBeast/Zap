@@ -138,8 +138,7 @@ class HistoryService extends GetxService {
   ) async {
     return row.copyWith(
       fileName: await _cipher.decryptString(row.fileName),
-      userOrDeviceName:
-          await _cipher.decryptString(row.userOrDeviceName),
+      userOrDeviceName: await _cipher.decryptString(row.userOrDeviceName),
       filePath: Value<String?>(
         row.filePath == null
             ? null
@@ -151,19 +150,28 @@ class HistoryService extends GetxService {
   Future<TransferHistoryTableData> _protectRowIfNeeded(
     TransferHistoryTableData row,
   ) async {
-    final nextFileName = row.fileName.isEmpty ||
-            _cipher.isEncryptedString(row.fileName)
-        ? row.fileName
-        : await _cipher.encryptString(row.fileName);
-    final nextUserOrDeviceName = row.userOrDeviceName.isEmpty ||
-            _cipher.isEncryptedString(row.userOrDeviceName)
-        ? row.userOrDeviceName
-        : await _cipher.encryptString(row.userOrDeviceName);
-    final nextFilePath = row.filePath == null ||
-            row.filePath!.isEmpty ||
-            _cipher.isEncryptedString(row.filePath!)
-        ? row.filePath
-        : await _cipher.encryptString(row.filePath!);
+    var nextFileName = row.fileName;
+    if (row.fileName.isNotEmpty && !_cipher.isEncryptedString(row.fileName)) {
+      final encryptedFileName = await _cipher.encryptString(row.fileName);
+      nextFileName = encryptedFileName.value ?? row.fileName;
+    }
+
+    var nextUserOrDeviceName = row.userOrDeviceName;
+    if (row.userOrDeviceName.isNotEmpty &&
+        !_cipher.isEncryptedString(row.userOrDeviceName)) {
+      final encryptedUserOrDeviceName =
+          await _cipher.encryptString(row.userOrDeviceName);
+      nextUserOrDeviceName =
+          encryptedUserOrDeviceName.value ?? row.userOrDeviceName;
+    }
+
+    var nextFilePath = row.filePath;
+    if (row.filePath != null &&
+        row.filePath!.isNotEmpty &&
+        !_cipher.isEncryptedString(row.filePath!)) {
+      final encryptedFilePath = await _cipher.encryptString(row.filePath!);
+      nextFilePath = encryptedFilePath.value ?? row.filePath;
+    }
     if (nextFileName == row.fileName &&
         nextUserOrDeviceName == row.userOrDeviceName &&
         nextFilePath == row.filePath) {
@@ -179,14 +187,24 @@ class HistoryService extends GetxService {
   Future<TransferHistoryTableCompanion> _protectCompanion(
     TransferHistoryTableCompanion entry,
   ) async {
+    Future<String> encryptForPersistence(String value) async {
+      final encrypted = await _cipher.encryptString(value);
+      if (!encrypted.ok || encrypted.value == null) {
+        throw StateError(
+          'Sensitive history persistence unavailable: ${encrypted.errorCode ?? 'unknown'}',
+        );
+      }
+      return encrypted.value!;
+    }
+
     final fileName = entry.fileName.present
-        ? await _cipher.encryptString(entry.fileName.value)
+        ? await encryptForPersistence(entry.fileName.value)
         : null;
     final userOrDeviceName = entry.userOrDeviceName.present
-        ? await _cipher.encryptString(entry.userOrDeviceName.value)
+        ? await encryptForPersistence(entry.userOrDeviceName.value)
         : null;
     final filePath = entry.filePath.present && entry.filePath.value != null
-        ? await _cipher.encryptString(entry.filePath.value!)
+        ? await encryptForPersistence(entry.filePath.value!)
         : null;
     return TransferHistoryTableCompanion(
       id: entry.id,
@@ -198,9 +216,8 @@ class HistoryService extends GetxService {
       isSender: entry.isSender,
       timestamp: entry.timestamp,
       status: entry.status,
-      filePath: entry.filePath.present
-          ? Value<String?>(filePath)
-          : entry.filePath,
+      filePath:
+          entry.filePath.present ? Value<String?>(filePath) : entry.filePath,
     );
   }
 }

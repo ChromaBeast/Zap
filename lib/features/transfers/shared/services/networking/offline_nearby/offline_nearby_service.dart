@@ -68,6 +68,7 @@ part 'offline_nearby_receive_upload.dart';
 part 'offline_nearby_receive_secure.dart';
 part 'offline_nearby_receive_finalize.dart';
 part 'offline_nearby_receive_paths.dart';
+part 'offline_nearby_http_request.dart';
 part 'offline_nearby_send.dart';
 part 'offline_nearby_send_support.dart';
 part 'offline_nearby_secure_upload.dart';
@@ -87,6 +88,9 @@ class LocalNearbyService extends GetxService
   static const _maxTransfers = 10;
   static const _chunkSize = 128 * 1024;
   static const _maxUploadPayloadBytes = 512 * 1024;
+  static const _maxRequestPayloadBytes = 64 * 1024;
+  static const _maxConfirmPayloadBytes = 16 * 1024;
+  static const _maxCancelPayloadBytes = 16 * 1024;
   static const _identityPrivateKeyKey = 'offlineNearby.identity.privateKey';
   static const _identityPublicKeyKey = 'offlineNearby.identity.publicKey';
   final AuthService _auth;

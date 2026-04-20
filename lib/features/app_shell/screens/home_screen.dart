@@ -12,6 +12,7 @@ import 'package:zap/features/transfers/shared/widgets/sections/action_buttons_se
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_section.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/device_picker_section.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/past_activity_section.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/transfer_diagnostics_section.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
@@ -115,6 +116,7 @@ class _HomeBodyContent extends StatelessWidget {
         warmupReady
             ? const ActiveTransfersSection()
             : const ActiveTransfersSection(isLoading: true),
+        const TransferDiagnosticsSection(),
         const SizedBox(height: 24),
         const PastActivitySection(),
       ],

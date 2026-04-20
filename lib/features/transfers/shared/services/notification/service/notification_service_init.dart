@@ -58,6 +58,8 @@ extension NotificationServiceInit on NotificationService {
         onDidReceiveNotificationResponse: (details) async {
           await _handleNotificationResponse(details);
         },
+        onDidReceiveBackgroundNotificationResponse:
+            _notificationBackgroundTapHandler,
       );
 
       final launchDetails =
