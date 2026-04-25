@@ -132,7 +132,11 @@ extension FriendShareSenderLogic on FriendShareController {
         _update(id, status: 'Cancel failed', detail: e.toString());
         _setAction(id);
       }
-      AppToast.error('Failed to cancel transfer', detail: e.toString());
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: 'Failed to cancel transfer',
+        fallbackDetail: 'Please try cancelling again.',
+      );
       return;
     }
 

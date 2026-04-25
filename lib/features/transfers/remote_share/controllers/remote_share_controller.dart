@@ -34,6 +34,7 @@ import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.d
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/orchestration/transfer_orchestration_service.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/shared/utils/transfer_checksum.dart';

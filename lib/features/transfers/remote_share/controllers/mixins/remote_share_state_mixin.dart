@@ -113,4 +113,23 @@ mixin _RemoteShareStateMixin on GetxController {
     required String transferId,
     required String senderUid,
   });
+
+  bool _ensureAuthenticatedForSend() {
+    final user = _authService.currentUser;
+    if (user == null || user.isAnonymous) {
+      AppToast.error(
+        'Sign in required',
+        detail: 'Please sign in before sending files.',
+      );
+      return false;
+    }
+    if (!_authService.hasVerifiedSession) {
+      AppToast.error(
+        'Verify your email first',
+        detail: 'Check your inbox, verify your account, then retry.',
+      );
+      return false;
+    }
+    return true;
+  }
 }

@@ -1,12 +1,18 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/utils/transfer_string_utils.dart';
 import 'package:zap/shared/widgets/surfaces/app_card.dart';
 
 part 'transfer_progress_item_content.dart';
 part 'transfer_progress_item_footer.dart';
+part 'transfer_progress_item_recovery.dart';
 
 class TransferProgressItem extends StatelessWidget {
   final ActiveTransfer transfer;

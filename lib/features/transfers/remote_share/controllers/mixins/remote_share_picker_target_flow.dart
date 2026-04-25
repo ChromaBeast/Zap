@@ -119,6 +119,7 @@ mixin _RemoteSharePickerTargetFlowMixin
     List<ShareableFile> files,
     Friend friend,
   ) async {
+    if (!_ensureAuthenticatedForSend()) return;
     final displayName = friend.friendDisplayName.isNotEmpty
         ? friend.friendDisplayName
         : friend.friendEmail;
@@ -151,6 +152,7 @@ mixin _RemoteSharePickerTargetFlowMixin
     bool? sameLocalNetworkHint,
     bool pickIfEmpty = false,
   }) async {
+    if (!_ensureAuthenticatedForSend()) return false;
     if (pickIfEmpty && selectedFiles.isEmpty) {
       await pickFilesForSend(
         replaceSelection: true,
@@ -182,7 +184,11 @@ mixin _RemoteSharePickerTargetFlowMixin
       );
       return true;
     } catch (e) {
-      AppToast.error('Transfer failed', detail: e.toString());
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: 'Transfer failed',
+        fallbackDetail: 'Could not reach target device. Retry in a moment.',
+      );
       return false;
     }
   }

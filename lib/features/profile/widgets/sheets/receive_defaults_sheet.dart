@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
 
 part 'receive_defaults_sheet_cards.dart';
@@ -63,7 +63,11 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
       setState(() => _directory = path);
       _save();
     } catch (error) {
-      AppToast.error('Could not choose folder', detail: error.toString());
+      ErrorFeedbackMapper.showToast(
+        error,
+        fallbackTitle: 'Could not choose folder',
+        fallbackDetail: 'Check folder access and try again.',
+      );
     } finally {
       if (mounted) setState(() => _isPicking = false);
     }

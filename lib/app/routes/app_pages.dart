@@ -15,6 +15,7 @@ import 'package:zap/features/transfers/qr_share/screens/show_qr_screen.dart';
 import 'package:zap/features/transfers/file_selection/screens/file_selection_screen.dart';
 import 'package:zap/features/profile/screens/profile_screen.dart';
 import 'package:zap/features/profile/screens/settings_screen.dart';
+import 'package:zap/features/profile/screens/setup_checklist_screen.dart';
 import 'package:zap/features/friends/screens/friends_screen.dart';
 import 'package:zap/features/friends/screens/add_friend_screen.dart';
 import 'package:zap/features/friends/bindings/friends_binding.dart';
@@ -78,6 +79,12 @@ class AppPages {
     GetPage(
       name: AppRoutes.settings,
       page: () => const SettingsScreen(),
+      binding: SettingsBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: AppRoutes.setupChecklist,
+      page: () => const SetupChecklistScreen(),
       binding: SettingsBinding(),
       middlewares: [AuthMiddleware()],
     ),

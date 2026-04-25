@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/profile/widgets/settings/app_color_tile.dart';
 import 'package:zap/features/profile/widgets/settings/settings_choice_tile.dart';
 import 'package:zap/features/profile/widgets/settings/settings_tile.dart';
@@ -67,6 +68,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             subtitle:
                                 'Manage save folder, auto-open, trusted receives, and device auto-accept.',
                             onTap: ReceiveDefaultsSheet.show,
+                          ),
+                          SettingsTile(
+                            icon: Icons.checklist_rtl_rounded,
+                            title: 'Transfer Setup Checklist',
+                            subtitle:
+                                'Verify permissions and readiness before sharing.',
+                            onTap: () => Get.toNamed(AppRoutes.setupChecklist),
                           ),
                           _DuplicateBehaviorCard(
                             selectedPolicy: _duplicatePolicy,

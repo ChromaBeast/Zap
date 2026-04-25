@@ -13,6 +13,7 @@ import 'package:zap/shared/services/system/history/history_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/features/transfers/history/models/history_activity_preview_entry.dart';
 import 'package:zap/shared/database/database.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
 
@@ -72,7 +73,11 @@ class HistoryController extends GetxController {
       recentTerminalHistory.clear();
     } catch (e) {
       Get.log('HistoryController: clearHistory failed: $e');
-      AppToast.error('Failed to clear history', detail: e.toString());
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: 'Failed to clear history',
+        fallbackDetail: 'Please try again.',
+      );
     }
   }
 
@@ -176,7 +181,11 @@ class HistoryController extends GetxController {
         deleteFile ? 'Deleted file and history' : 'Removed from history',
       );
     } catch (e) {
-      AppToast.error('Could not remove item', detail: e.toString());
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: 'Could not remove item',
+        fallbackDetail: 'Please try again.',
+      );
     }
   }
 

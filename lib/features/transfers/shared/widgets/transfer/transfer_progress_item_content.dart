@@ -37,6 +37,9 @@ Widget _buildTransferProgressContent({
           ? 'Live'
           : '$progressPercent%';
   final statusLabel = _buildTransferStatusLabel(transfer);
+  final trustLabel = _buildTransferTrustLabel(transfer);
+  final etaConfidenceLabel = _buildEtaConfidenceLabel(transfer);
+  final recovery = _deriveFallbackRecoveryAction(transfer);
   final footer = _buildTransferProgressFooter(
     theme: theme,
     detail: transfer.detail,
@@ -48,6 +51,10 @@ Widget _buildTransferProgressContent({
     secondaryAction: transfer.secondaryAction,
     secondaryActionLabel: transfer.secondaryActionLabel,
     accent: barColor,
+    fallbackActionLabel: recovery.primaryLabel,
+    fallbackAction: recovery.primaryAction,
+    fallbackSecondaryActionLabel: recovery.secondaryLabel,
+    fallbackSecondaryAction: recovery.secondaryAction,
   );
 
   return AppCard(
@@ -66,7 +73,7 @@ Widget _buildTransferProgressContent({
             const Spacer(),
             _buildTransferPill(
               theme: theme,
-              label: 'Encrypted',
+              label: trustLabel,
               color: tertiaryText,
               backgroundColor: scheme.surfaceContainerHighest,
             ),
@@ -115,7 +122,9 @@ Widget _buildTransferProgressContent({
             const SizedBox(width: 8),
             _buildTransferPill(
               theme: theme,
-              label: progressLabel,
+              label: etaConfidenceLabel == null
+                  ? progressLabel
+                  : '$progressLabel | ETA $etaConfidenceLabel',
               color: barColor,
               backgroundColor: barColor.withValues(alpha: 0.1),
               textStyle: theme.textTheme.labelMedium,
@@ -139,7 +148,12 @@ Widget _buildTransferProgressContent({
 }
 
 String _buildTransferStatusLabel(ActiveTransfer transfer) {
+  final baseStatus = '${transfer.phase.label} - ${transfer.phase.nextStepHint}';
   final supplementalStatus = <String>[
+    if (transfer.status.trim().isNotEmpty &&
+        transfer.status.trim().toLowerCase() !=
+            transfer.phase.label.toLowerCase())
+      transfer.status.trim(),
     if ((transfer.targetLabel ?? '').isNotEmpty) transfer.targetLabel!,
     if (transfer.batchCount != null && transfer.batchCount! > 1)
       'Item ${transfer.batchIndex ?? 1} of ${transfer.batchCount}',
@@ -148,20 +162,9 @@ String _buildTransferStatusLabel(ActiveTransfer transfer) {
   ].join('  |  ');
 
   if (supplementalStatus.isEmpty) {
-    return transfer.status;
+    return baseStatus;
   }
-  return '${transfer.status}  |  $supplementalStatus';
-}
-
-String _formatTransferEta(Duration etaRemaining) {
-  final totalSeconds = etaRemaining.inSeconds;
-  if (totalSeconds <= 0) return 'Almost done';
-  final minutes = etaRemaining.inMinutes;
-  final seconds = etaRemaining.inSeconds % 60;
-  if (minutes > 0) {
-    return 'ETA ${minutes}m ${seconds}s';
-  }
-  return 'ETA ${seconds}s';
+  return '$baseStatus  |  $supplementalStatus';
 }
 
 Widget _buildTransferPill({
