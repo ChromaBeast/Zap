@@ -274,6 +274,17 @@ void _showPresetsSheet({
                     ? 'Friend preset'
                     : 'Device preset'),
                 onTap: () async {
+                  final devices = controller.deviceService.myDevices;
+                  if (preset.targetDeviceId != null) {
+                    final device = devices.firstWhereOrNull(
+                      (item) => item.id == preset.targetDeviceId,
+                    );
+                    if (device != null) {
+                      await controller.sendFilesToDeviceAndRemember(device);
+                      Get.back();
+                      return;
+                    }
+                  }
                   final friend = friendsService.friends.firstWhereOrNull(
                     (item) => item.friendUserId == preset.targetUserId,
                   );
@@ -288,9 +299,12 @@ void _showPresetsSheet({
                   AppToast.info('Preset target is currently unavailable');
                 },
                 trailing: IconButton(
-                  tooltip: 'Remove preset',
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  onPressed: () => presets.removePreset(preset.id),
+                  tooltip: 'Preset actions',
+                  icon: const Icon(Icons.more_vert_rounded),
+                  onPressed: () => _showPresetActions(
+                    preset: preset,
+                    presets: presets,
+                  ),
                 ),
               );
             },
@@ -299,5 +313,72 @@ void _showPresetsSheet({
       ),
     ),
     isScrollControlled: true,
+  );
+}
+
+void _showPresetActions({
+  required SendTargetPreset preset,
+  required SendSchedulePresetService presets,
+}) {
+  Get.bottomSheet(
+    SafeArea(
+      top: false,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Get.theme.cardColor,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.edit_rounded),
+              title: const Text('Rename preset'),
+              onTap: () async {
+                Get.back();
+                final name = await _promptPresetName(preset.label);
+                if (name == null) return;
+                presets.renamePreset(preset.id, name);
+                AppToast.success('Preset renamed');
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline_rounded),
+              title: const Text('Delete preset'),
+              onTap: () {
+                presets.removePreset(preset.id);
+                Get.back();
+              },
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+Future<String?> _promptPresetName(String initial) async {
+  final controller = TextEditingController(text: initial);
+  return showDialog<String>(
+    context: Get.context!,
+    builder: (context) => AlertDialog(
+      title: const Text('Rename Preset'),
+      content: TextField(
+        controller: controller,
+        autofocus: true,
+        decoration: const InputDecoration(
+          hintText: 'Preset name',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(controller.text.trim()),
+          child: const Text('Save'),
+        ),
+      ],
+    ),
   );
 }

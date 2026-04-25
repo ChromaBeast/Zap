@@ -55,7 +55,14 @@ class RequestsTab extends StatelessWidget {
                           child: OutlinedButton.icon(
                             onPressed: controller.isProcessing.value
                                 ? null
-                                : controller.acceptAllIncomingRequests,
+                                : () => _confirmBulkAction(
+                                      context,
+                                      title: 'Accept all requests?',
+                                      message:
+                                          'This will accept ${incoming.length} incoming requests.',
+                                      action:
+                                          controller.acceptAllIncomingRequests,
+                                    ),
                             icon: const Icon(Icons.done_all_rounded),
                             label: const Text('Accept All'),
                           ),
@@ -65,7 +72,14 @@ class RequestsTab extends StatelessWidget {
                           child: OutlinedButton.icon(
                             onPressed: controller.isProcessing.value
                                 ? null
-                                : controller.declineAllIncomingRequests,
+                                : () => _confirmBulkAction(
+                                      context,
+                                      title: 'Decline all requests?',
+                                      message:
+                                          'This will decline ${incoming.length} incoming requests.',
+                                      action:
+                                          controller.declineAllIncomingRequests,
+                                    ),
                             icon: const Icon(Icons.clear_all_rounded),
                             label: const Text('Decline All'),
                           ),
@@ -103,6 +117,34 @@ class RequestsTab extends StatelessWidget {
         },
       );
     });
+  }
+}
+
+Future<void> _confirmBulkAction(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required Future<void> Function() action,
+}) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (_) => AlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Confirm'),
+        ),
+      ],
+    ),
+  );
+  if (confirmed == true) {
+    await action();
   }
 }
 

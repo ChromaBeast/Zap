@@ -74,6 +74,8 @@ class HistoryAnalyticsSnapshot {
     required this.totalBytes,
     required this.successCount,
     required this.failureCount,
+    required this.trendDeltaCount,
+    required this.trendPercent,
   });
 
   final int total;
@@ -82,6 +84,8 @@ class HistoryAnalyticsSnapshot {
   final int totalBytes;
   final int successCount;
   final int failureCount;
+  final int trendDeltaCount;
+  final double trendPercent;
 
   factory HistoryAnalyticsSnapshot.fromEntries(
     List<TransferHistoryTableData> entries,
@@ -91,6 +95,11 @@ class HistoryAnalyticsSnapshot {
     var success = 0;
     var failed = 0;
     var bytes = 0;
+    var currentWindowCount = 0;
+    var previousWindowCount = 0;
+    final now = DateTime.now();
+    final currentWindowStart = now.subtract(const Duration(days: 7));
+    final previousWindowStart = now.subtract(const Duration(days: 14));
     for (final entry in entries) {
       if (entry.isSender) {
         sent += 1;
@@ -107,7 +116,16 @@ class HistoryAnalyticsSnapshot {
           status == 'timeout') {
         failed += 1;
       }
+      if (entry.timestamp.isAfter(currentWindowStart)) {
+        currentWindowCount += 1;
+      } else if (entry.timestamp.isAfter(previousWindowStart)) {
+        previousWindowCount += 1;
+      }
     }
+    final trendDelta = currentWindowCount - previousWindowCount;
+    final trendPercent = previousWindowCount == 0
+        ? (currentWindowCount > 0 ? 100.0 : 0.0)
+        : (trendDelta / previousWindowCount) * 100.0;
     return HistoryAnalyticsSnapshot(
       total: entries.length,
       sentCount: sent,
@@ -115,6 +133,8 @@ class HistoryAnalyticsSnapshot {
       totalBytes: bytes,
       successCount: success,
       failureCount: failed,
+      trendDeltaCount: trendDelta,
+      trendPercent: trendPercent,
     );
   }
 }

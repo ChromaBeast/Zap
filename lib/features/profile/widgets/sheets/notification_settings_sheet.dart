@@ -1,7 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:zap/features/friends/models/friend_model.dart';
+import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
+import 'package:zap/shared/models/device_model.dart';
+import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
@@ -186,6 +190,21 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                                 friendOverridesEnabled: value,
                               ),
                     ),
+                    if (preferences.friendOverridesEnabled) ...[
+                      const Divider(height: 1),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.people_outline_rounded),
+                        title: const Text('Manage friend rules'),
+                        subtitle: Text(
+                          '${preferences.friendOverrides.length} configured',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: _isBusy
+                            ? null
+                            : () => _showFriendOverridesSheet(context),
+                      ),
+                    ],
                     const Divider(height: 1),
                     _NotificationPreferenceTile(
                       title: 'Per-device overrides',
@@ -198,6 +217,21 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                                 deviceOverridesEnabled: value,
                               ),
                     ),
+                    if (preferences.deviceOverridesEnabled) ...[
+                      const Divider(height: 1),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.devices_outlined),
+                        title: const Text('Manage device rules'),
+                        subtitle: Text(
+                          '${preferences.deviceOverrides.length} configured',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: _isBusy
+                            ? null
+                            : () => _showDeviceOverridesSheet(context),
+                      ),
+                    ],
                   ],
                 ),
                 if (permissionState == NotificationPermissionState.denied ||
@@ -320,6 +354,108 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
         NotificationPermissionState.denied => 'Turn On Notifications',
         NotificationPermissionState.permanentlyDenied => 'Open System Settings',
       };
+
+  void _showFriendOverridesSheet(BuildContext context) {
+    final service =
+        Get.isRegistered<FriendsService>() ? Get.find<FriendsService>() : null;
+    final friends =
+        service?.friends.toList(growable: false) ?? const <Friend>[];
+
+    Get.bottomSheet(
+      SafeArea(
+        top: false,
+        child: Container(
+          constraints: BoxConstraints(maxHeight: Get.height * 0.75),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+          ),
+          child: Column(
+            children: [
+              const Text(
+                'Friend Notification Rules',
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: friends.isEmpty
+                    ? const Center(child: Text('No friends found'))
+                    : ListView.separated(
+                        itemCount: friends.length,
+                        separatorBuilder: (_, __) => const Divider(height: 1),
+                        itemBuilder: (context, index) {
+                          final friend = friends[index];
+                          return _OverrideEditorTile(
+                            title: friend.friendDisplayName.isNotEmpty
+                                ? friend.friendDisplayName
+                                : friend.friendEmail,
+                            subtitle: friend.friendEmail,
+                            initial: _notifications
+                                .friendOverride(friend.friendUserId),
+                            onChanged: (next) =>
+                                _notifications.upsertFriendOverride(
+                                    friend.friendUserId, next),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      isScrollControlled: true,
+    );
+  }
+
+  void _showDeviceOverridesSheet(BuildContext context) {
+    final service =
+        Get.isRegistered<DeviceService>() ? Get.find<DeviceService>() : null;
+    final devices =
+        service?.myDevices.toList(growable: false) ?? const <DeviceModel>[];
+
+    Get.bottomSheet(
+      SafeArea(
+        top: false,
+        child: Container(
+          constraints: BoxConstraints(maxHeight: Get.height * 0.75),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+          ),
+          child: Column(
+            children: [
+              const Text(
+                'Device Notification Rules',
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: devices.isEmpty
+                    ? const Center(child: Text('No devices found'))
+                    : ListView.separated(
+                        itemCount: devices.length,
+                        separatorBuilder: (_, __) => const Divider(height: 1),
+                        itemBuilder: (context, index) {
+                          final device = devices[index];
+                          return _OverrideEditorTile(
+                            title: device.name,
+                            subtitle: device.os,
+                            initial: _notifications.deviceOverride(device.id),
+                            onChanged: (next) => _notifications
+                                .upsertDeviceOverride(device.id, next),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      isScrollControlled: true,
+    );
+  }
 }
 
 class _NotificationPreferenceCard extends StatelessWidget {
@@ -397,6 +533,87 @@ class _NotificationPreferenceTile extends StatelessWidget {
       subtitle: Text(subtitle),
       value: value,
       onChanged: onChanged,
+    );
+  }
+}
+
+class _OverrideEditorTile extends StatefulWidget {
+  const _OverrideEditorTile({
+    required this.title,
+    required this.subtitle,
+    required this.initial,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String subtitle;
+  final NotificationPreferenceOverride? initial;
+  final ValueChanged<NotificationPreferenceOverride> onChanged;
+
+  @override
+  State<_OverrideEditorTile> createState() => _OverrideEditorTileState();
+}
+
+class _OverrideEditorTileState extends State<_OverrideEditorTile> {
+  bool _request = true;
+  bool _progress = true;
+  bool _completion = true;
+  bool _expanded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _request = widget.initial?.requestAlertsEnabled ?? true;
+    _progress = widget.initial?.progressAlertsEnabled ?? true;
+    _completion = widget.initial?.completionAlertsEnabled ?? true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ExpansionTile(
+      initiallyExpanded: _expanded,
+      onExpansionChanged: (value) => setState(() => _expanded = value),
+      title: Text(widget.title),
+      subtitle: Text(widget.subtitle),
+      children: [
+        SwitchListTile.adaptive(
+          contentPadding: const EdgeInsets.only(left: 12, right: 8),
+          title: const Text('Requests'),
+          value: _request,
+          onChanged: (value) {
+            setState(() => _request = value);
+            _emit();
+          },
+        ),
+        SwitchListTile.adaptive(
+          contentPadding: const EdgeInsets.only(left: 12, right: 8),
+          title: const Text('Progress'),
+          value: _progress,
+          onChanged: (value) {
+            setState(() => _progress = value);
+            _emit();
+          },
+        ),
+        SwitchListTile.adaptive(
+          contentPadding: const EdgeInsets.only(left: 12, right: 8),
+          title: const Text('Completion'),
+          value: _completion,
+          onChanged: (value) {
+            setState(() => _completion = value);
+            _emit();
+          },
+        ),
+      ],
+    );
+  }
+
+  void _emit() {
+    widget.onChanged(
+      NotificationPreferenceOverride(
+        requestAlertsEnabled: _request,
+        progressAlertsEnabled: _progress,
+        completionAlertsEnabled: _completion,
+      ),
     );
   }
 }

@@ -24,8 +24,8 @@ extension FriendsControllerRequests on FriendsController {
     }
   }
 
-  Future<void> sendSearchResultRequest() async {
-    final result = searchResult.value;
+  Future<void> sendSearchResultRequest([FriendSearchResult? candidate]) async {
+    final result = candidate ?? searchResult.value;
     if (result == null || !result.canSendRequest) {
       AppToast.info('Search for someone you can add first');
       return;

@@ -28,119 +28,61 @@ class SelectedFilesList extends StatelessWidget {
           );
         }
 
-        final sortedFiles = _sortFiles(
-          files.toList(growable: false),
+        final dateAddedOrder = <String, int>{
+          for (var i = 0; i < files.length; i++)
+            shareableFileSelectionKey(files[i]): i,
+        };
+        final sortedFiles = sortSelectionFiles(
+          files,
           mode: controller.selectionSortMode.value,
+          dateAddedOrder: dateAddedOrder,
+        );
+        final groupedFiles = groupSelectionFiles(
+          sortedFiles,
+          mode: controller.selectionGroupMode.value,
         );
 
-        return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-          itemCount: sortedFiles.length + 1,
-          separatorBuilder: (_, __) => const SizedBox(height: 12),
-          itemBuilder: (context, index) {
-            if (index == 0) {
-              return _SelectionControls(controller: controller);
-            }
+        final children = <Widget>[
+          _SelectionControls(controller: controller),
+        ];
 
-            final file = sortedFiles[index - 1];
-            final isInvalid = isInvalidSelectionFile(file);
-            final sizeLabel = FileSizeFormatter.format(file.size);
-            return AppCard(
-              borderRadius: 20,
-              color: isInvalid
-                  ? Theme.of(context)
-                      .colorScheme
-                      .errorContainer
-                      .withValues(alpha: 0.28)
-                  : null,
-              child: ListTile(
-                leading: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: isInvalid
-                        ? Theme.of(context)
-                            .colorScheme
-                            .error
-                            .withValues(alpha: 0.1)
-                        : AppTheme.primaryColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    isInvalid
-                        ? Icons.warning_rounded
-                        : Icons.insert_drive_file_rounded,
-                    color: isInvalid
-                        ? Theme.of(context).colorScheme.error
-                        : AppTheme.primaryColor,
-                  ),
-                ),
-                title: Text(
-                  file.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color:
-                        isInvalid ? Theme.of(context).colorScheme.error : null,
-                  ),
-                ),
-                subtitle: Text(
-                  isInvalid
-                      ? '${file.cameFromDirectory ? file.displayPath : file.name}\nInvalid file. Remove it or replace it.'
-                      : file.cameFromDirectory
-                          ? '${file.displayPath}\n$sizeLabel'
-                          : sizeLabel,
-                  maxLines: isInvalid || file.cameFromDirectory ? 2 : 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color:
-                        isInvalid ? Theme.of(context).colorScheme.error : null,
-                  ),
-                ),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      tooltip: 'Preview',
-                      icon: const Icon(Icons.preview_rounded),
-                      onPressed: () => _openPreview(context, file),
-                    ),
-                    IconButton(
-                      tooltip: 'Remove from batch',
-                      icon: Icon(
-                        Icons.close_rounded,
+        final showGroupHeader =
+            controller.selectionGroupMode.value != SelectionGroupMode.none;
+        for (final group in groupedFiles) {
+          if (showGroupHeader) {
+            children.add(
+              Padding(
+                padding: const EdgeInsets.only(top: 4, bottom: 2),
+                child: Text(
+                  '${group.label} (${group.files.length})',
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
                         color: Theme.of(context)
                             .colorScheme
                             .onSurface
-                            .withValues(alpha: 0.48),
+                            .withValues(alpha: 0.78),
                       ),
-                      onPressed: () => controller.removeSelectedFile(file),
-                    ),
-                  ],
                 ),
               ),
             );
-          },
+          }
+          for (final file in group.files) {
+            children.add(_FileRow(
+              file: file,
+              onPreview: () => _openPreview(context, file),
+              onRemove: () => controller.removeSelectedFile(file),
+            ));
+          }
+        }
+
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+          itemCount: children.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          itemBuilder: (_, index) => children[index],
         );
       }),
     );
-  }
-
-  List<ShareableFile> _sortFiles(
-    List<ShareableFile> files, {
-    required SelectionSortMode mode,
-  }) {
-    files.sort((left, right) {
-      switch (mode) {
-        case SelectionSortMode.name:
-          return left.name.toLowerCase().compareTo(right.name.toLowerCase());
-        case SelectionSortMode.size:
-          return right.size.compareTo(left.size);
-      }
-    });
-    return files;
   }
 
   Future<void> _openPreview(BuildContext context, ShareableFile file) async {
@@ -177,6 +119,20 @@ class _SelectionControls extends StatelessWidget {
               controller.selectionSortMode.value = SelectionSortMode.size,
         ),
         ChoiceChip(
+          label: const Text('Sort: Type'),
+          selected:
+              controller.selectionSortMode.value == SelectionSortMode.type,
+          onSelected: (_) =>
+              controller.selectionSortMode.value = SelectionSortMode.type,
+        ),
+        ChoiceChip(
+          label: const Text('Sort: Date Added'),
+          selected:
+              controller.selectionSortMode.value == SelectionSortMode.dateAdded,
+          onSelected: (_) =>
+              controller.selectionSortMode.value = SelectionSortMode.dateAdded,
+        ),
+        ChoiceChip(
           label: const Text('Group: None'),
           selected:
               controller.selectionGroupMode.value == SelectionGroupMode.none,
@@ -190,7 +146,100 @@ class _SelectionControls extends StatelessWidget {
           onSelected: (_) =>
               controller.selectionGroupMode.value = SelectionGroupMode.type,
         ),
+        ChoiceChip(
+          label: const Text('Group: Path'),
+          selected:
+              controller.selectionGroupMode.value == SelectionGroupMode.path,
+          onSelected: (_) =>
+              controller.selectionGroupMode.value = SelectionGroupMode.path,
+        ),
       ],
+    );
+  }
+}
+
+class _FileRow extends StatelessWidget {
+  const _FileRow({
+    required this.file,
+    required this.onPreview,
+    required this.onRemove,
+  });
+
+  final ShareableFile file;
+  final VoidCallback onPreview;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final isInvalid = isInvalidSelectionFile(file);
+    final sizeLabel = FileSizeFormatter.format(file.size);
+
+    return AppCard(
+      borderRadius: 20,
+      color: isInvalid
+          ? Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.28)
+          : null,
+      child: ListTile(
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: isInvalid
+                ? Theme.of(context).colorScheme.error.withValues(alpha: 0.1)
+                : AppTheme.primaryColor.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          alignment: Alignment.center,
+          child: Icon(
+            isInvalid ? Icons.warning_rounded : Icons.insert_drive_file_rounded,
+            color: isInvalid
+                ? Theme.of(context).colorScheme.error
+                : AppTheme.primaryColor,
+          ),
+        ),
+        title: Text(
+          file.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: isInvalid ? Theme.of(context).colorScheme.error : null,
+          ),
+        ),
+        subtitle: Text(
+          isInvalid
+              ? '${file.cameFromDirectory ? file.displayPath : file.name}\nInvalid file. Remove it or replace it.'
+              : file.cameFromDirectory
+                  ? '${file.displayPath}\n$sizeLabel'
+                  : sizeLabel,
+          maxLines: isInvalid || file.cameFromDirectory ? 2 : 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: isInvalid ? Theme.of(context).colorScheme.error : null,
+          ),
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: 'Preview',
+              icon: const Icon(Icons.preview_rounded),
+              onPressed: onPreview,
+            ),
+            IconButton(
+              tooltip: 'Remove from batch',
+              icon: Icon(
+                Icons.close_rounded,
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withValues(alpha: 0.48),
+              ),
+              onPressed: onRemove,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

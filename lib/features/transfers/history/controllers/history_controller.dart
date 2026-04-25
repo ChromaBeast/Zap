@@ -165,6 +165,43 @@ class HistoryController extends GetxController {
     toggleBulkSelectionMode(false);
   }
 
+  Future<void> resendSelectedEntries() async {
+    final selectedIds = bulkState.value.ids.toList(growable: false);
+    if (selectedIds.isEmpty) return;
+
+    final selectedEntries = history
+        .where((entry) => selectedIds.contains(entry.id))
+        .toList(growable: false);
+    if (selectedEntries.isEmpty) return;
+
+    final platformFiles = <PlatformFile>[];
+    for (final entry in selectedEntries) {
+      final path = entry.filePath;
+      if (path == null || path.isEmpty) continue;
+      if (!await _fileActions.exists(path)) continue;
+      final file = File(path);
+      platformFiles.add(
+        PlatformFile(
+          name: p.basename(path),
+          path: path,
+          size: await file.length(),
+        ),
+      );
+    }
+
+    if (platformFiles.isEmpty) {
+      AppToast.info('Selected files are no longer available');
+      return;
+    }
+
+    await _remoteShareController().prepareFilesForPicker(platformFiles);
+    toggleBulkSelectionMode(false);
+    if (Get.currentRoute != AppRoutes.fileSelection) {
+      Get.toNamed(AppRoutes.fileSelection);
+    }
+    AppToast.success('Prepared ${platformFiles.length} files for resend');
+  }
+
   void refreshHistory() {
     unawaited(loadHistory());
   }
