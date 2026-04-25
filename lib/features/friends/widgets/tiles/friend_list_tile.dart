@@ -8,12 +8,14 @@ class FriendListTile extends StatelessWidget {
   final Friend friend;
   final VoidCallback? onTap;
   final VoidCallback? onRemove;
+  final VoidCallback? onToggleFavorite;
 
   const FriendListTile({
     super.key,
     required this.friend,
     this.onTap,
     this.onRemove,
+    this.onToggleFavorite,
   });
 
   @override
@@ -71,12 +73,20 @@ class FriendListTile extends StatelessWidget {
                 PopupMenuButton<String>(
                   tooltip: 'More actions',
                   onSelected: (value) {
+                    if (value == 'favorite') {
+                      onToggleFavorite?.call();
+                    }
                     if (value == 'remove') {
                       onRemove?.call();
                     }
                   },
-                  itemBuilder: (_) => const [
+                  itemBuilder: (_) => [
                     PopupMenuItem<String>(
+                      value: 'favorite',
+                      child:
+                          Text(friend.isFavorite ? 'Unfavorite' : 'Favorite'),
+                    ),
+                    const PopupMenuItem<String>(
                       value: 'remove',
                       child: Text('Remove'),
                     ),

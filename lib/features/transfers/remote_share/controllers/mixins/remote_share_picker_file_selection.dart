@@ -93,13 +93,30 @@ mixin _RemoteSharePickerFileSelectionMixin
     Iterable<ShareableFile> files, {
     required bool replaceSelection,
   }) {
+    final incoming = files.toList(growable: false);
     if (replaceSelection) {
       selectedFiles.clear();
     }
     final uniqueFiles = uniqueShareableFiles(
-      files,
+      incoming,
       existing: replaceSelection ? const [] : selectedFiles,
     );
+    final skippedCount = incoming.length - uniqueFiles.length;
+    if (skippedCount > 0) {
+      selectionDedupeSummary.value = SelectionDedupeSummary(
+        skippedCount: skippedCount,
+        skippedNames: incoming
+            .map((file) => file.name)
+            .toSet()
+            .difference(uniqueFiles.map((file) => file.name).toSet())
+            .toList(growable: false),
+      );
+      AppToast.info(
+        '$skippedCount duplicate file(s) skipped',
+      );
+    } else {
+      selectionDedupeSummary.value = const SelectionDedupeSummary();
+    }
     selectedFiles.addAll(uniqueFiles);
   }
 

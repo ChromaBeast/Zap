@@ -45,19 +45,53 @@ class AddFriendScreen extends GetView<FriendsController> {
                           Text(
                             'Search by exact email. Hidden profiles will not appear here.',
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color:
-                                  theme.colorScheme.onSurface.withValues(alpha: 0.62),
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.62),
                               height: 1.4,
                             ),
                           ),
                           const SizedBox(height: 16),
+                          Obx(
+                            () => Wrap(
+                              spacing: 8,
+                              children: [
+                                ChoiceChip(
+                                  label: const Text('Email'),
+                                  selected:
+                                      controller.discoveryMode.value == 'email',
+                                  onSelected: (_) =>
+                                      controller.discoveryMode.value = 'email',
+                                ),
+                                ChoiceChip(
+                                  label: const Text('Username'),
+                                  selected: controller.discoveryMode.value ==
+                                      'username',
+                                  onSelected: (_) => controller
+                                      .discoveryMode.value = 'username',
+                                ),
+                                ChoiceChip(
+                                  label: const Text('Invite Link'),
+                                  selected:
+                                      controller.discoveryMode.value == 'link',
+                                  onSelected: (_) =>
+                                      controller.discoveryMode.value = 'link',
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 10),
                           TextField(
                             controller: controller.emailController,
                             keyboardType: TextInputType.emailAddress,
                             textInputAction: TextInputAction.search,
                             onSubmitted: (_) => controller.searchForPerson(),
                             decoration: InputDecoration(
-                              hintText: 'friend@example.com',
+                              hintText: controller.discoveryMode.value ==
+                                      'email'
+                                  ? 'friend@example.com'
+                                  : controller.discoveryMode.value == 'username'
+                                      ? 'username'
+                                      : 'zap://add?email=friend@example.com',
                               prefixIcon: const Icon(Icons.email_outlined),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(16),
@@ -96,21 +130,32 @@ class AddFriendScreen extends GetView<FriendsController> {
                     ),
                     const SizedBox(height: 18),
                     Obx(() {
-                      final result = controller.searchResult.value;
-                      if (result == null) {
+                      final results = controller.searchResults;
+                      if (results.isEmpty) {
                         return const SizedBox.shrink();
                       }
-                      return _SearchResultCard(
-                        result: result,
-                        onSendRequest: controller.sendSearchResultRequest,
-                        onInvite: controller.sendInvite,
-                        onBlock: result.kind == FriendSearchKind.found &&
-                                !result.isSelf &&
-                                (result.userId?.isNotEmpty ?? false)
-                            ? controller.blockSearchResult
-                            : null,
-                        isProcessing: controller.isProcessing.value ||
-                            controller.isInviting.value,
+                      return Column(
+                        children: results
+                            .map(
+                              (result) => Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: _SearchResultCard(
+                                  result: result,
+                                  onSendRequest:
+                                      controller.sendSearchResultRequest,
+                                  onInvite: controller.sendInvite,
+                                  onBlock: result.kind ==
+                                              FriendSearchKind.found &&
+                                          !result.isSelf &&
+                                          (result.userId?.isNotEmpty ?? false)
+                                      ? controller.blockSearchResult
+                                      : null,
+                                  isProcessing: controller.isProcessing.value ||
+                                      controller.isInviting.value,
+                                ),
+                              ),
+                            )
+                            .toList(growable: false),
                       );
                     }),
                     const SizedBox(height: 18),
@@ -128,8 +173,8 @@ class AddFriendScreen extends GetView<FriendsController> {
                           Text(
                             'Scan a contact QR for a direct add flow, or let someone scan yours.',
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color:
-                                  theme.colorScheme.onSurface.withValues(alpha: 0.62),
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.62),
                               height: 1.4,
                             ),
                           ),

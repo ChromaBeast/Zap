@@ -67,38 +67,76 @@ class _ProofActions extends StatelessWidget {
     required this.entries,
     required this.batchMode,
     required this.batchId,
+    required this.metadata,
   });
 
   final HistoryController controller;
   final List<TransferHistoryTableData> entries;
   final bool batchMode;
   final String? batchId;
+  final TransferHistoryMetadata? metadata;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
       children: [
-        if (!batchMode)
-          Expanded(
-            child: OutlinedButton(
-              onPressed: () => controller.revealEntry(entries.first),
-              child: const Text('Reveal'),
+        Row(
+          children: [
+            if (!batchMode)
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => controller.revealEntry(entries.first),
+                  child: const Text('Reveal'),
+                ),
+              ),
+            if (!batchMode) const SizedBox(width: 10),
+            Expanded(
+              child: FilledButton(
+                onPressed: () async {
+                  if (batchMode) {
+                    await controller.resendBatch(batchId);
+                  } else {
+                    await controller.resendEntry(entries.first);
+                  }
+                },
+                child: Text(batchMode ? 'Resend batch' : 'Resend'),
+              ),
             ),
-          ),
-        if (!batchMode) const SizedBox(width: 10),
-        Expanded(
-          child: FilledButton(
-            onPressed: () async {
-              if (batchMode) {
-                await controller.resendBatch(batchId);
-              } else {
-                await controller.resendEntry(entries.first);
-              }
-            },
-            child: Text(batchMode ? 'Resend batch' : 'Resend'),
+          ],
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: _shareProof,
+            icon: const Icon(Icons.ios_share_rounded),
+            label: const Text('Export / Share Proof'),
           ),
         ),
       ],
     );
+  }
+
+  Future<void> _shareProof() async {
+    try {
+      final payload = TransferProofExportV1(
+        generatedAt: DateTime.now(),
+        entries: entries,
+        metadata: metadata,
+      );
+      final content = payload.toJsonString();
+      await SharePlus.instance.share(
+        ShareParams(
+          text:
+              'Zap Transfer Proof\\n${const JsonEncoder.withIndent('  ').convert(payload.toJson())}',
+        ),
+      );
+      AppToast.success('Transfer proof exported');
+      if (content.isEmpty) {
+        AppToast.info('Proof payload was empty');
+      }
+    } catch (e) {
+      AppToast.error('Could not export proof', detail: e.toString());
+    }
   }
 }

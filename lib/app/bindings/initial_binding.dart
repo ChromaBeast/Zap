@@ -8,6 +8,7 @@ import 'package:zap/shared/services/system/app_update/app_update_coordinator.dar
 import 'package:zap/shared/services/system/app_update/app_update_service.dart';
 import 'package:zap/shared/services/system/onboarding/onboarding_service.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
+import 'package:zap/shared/services/system/locale/locale_service.dart';
 import 'package:zap/shared/services/system/shorebird/shorebird_service.dart';
 import 'package:zap/shared/services/system/storage/encrypted_local_storage_service.dart';
 import 'package:zap/shared/services/system/storage/secure_storage_service.dart';
@@ -28,6 +29,7 @@ class InitialBinding extends Bindings {
 
     Get.put(OnboardingService(), permanent: true);
     Get.put(PermissionService(), permanent: true);
+    Get.put(LocaleService(), permanent: true);
     final shorebird = Get.put(ShorebirdService(), permanent: true);
     Get.put(
       AppUpdateService(

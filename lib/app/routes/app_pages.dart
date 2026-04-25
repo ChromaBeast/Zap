@@ -21,6 +21,8 @@ import 'package:zap/features/friends/screens/add_friend_screen.dart';
 import 'package:zap/features/friends/bindings/friends_binding.dart';
 import 'package:zap/features/profile/bindings/profile_binding.dart';
 import 'package:zap/features/profile/bindings/settings_binding.dart';
+import 'package:zap/features/app_shell/screens/global_search_screen.dart';
+import 'package:zap/features/profile/screens/account_data_screen.dart';
 
 class AppPages {
   static const initial = AppRoutes.root;
@@ -98,6 +100,18 @@ class AppPages {
       name: AppRoutes.addFriend,
       page: () => const AddFriendScreen(),
       binding: FriendsBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: AppRoutes.globalSearch,
+      page: () => const GlobalSearchScreen(),
+      binding: AppShellBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage(
+      name: AppRoutes.accountData,
+      page: () => const AccountDataScreen(),
+      binding: ProfileBinding(),
       middlewares: [AuthMiddleware()],
     ),
   ];

@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/app_shell/models/radar_filter_state.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
@@ -14,8 +16,22 @@ import 'package:zap/shared/widgets/feedback/empty_state_widget.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
-class RadarScreen extends StatelessWidget {
+class RadarScreen extends StatefulWidget {
   const RadarScreen({super.key});
+
+  @override
+  State<RadarScreen> createState() => _RadarScreenState();
+}
+
+class _RadarScreenState extends State<RadarScreen> {
+  RadarFilterState _filterState = RadarFilterState.initial();
+
+  void _refreshRadar(LocalNearbyService discovery) {
+    discovery.startWatchingNearby();
+    setState(() {
+      _filterState = _filterState.copyWith(refreshedAt: DateTime.now());
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,8 +71,7 @@ class RadarScreen extends StatelessWidget {
               for (final peer in mergedPeers.values) {
                 final matchedDevice =
                     peer.uid == myUid ? deviceById[peer.deviceId] : null;
-                final matchedFriend =
-                    peer.uid == null ? null : friendByUid[peer.uid!];
+                final matchedFriend = friendByUid[peer.uid];
                 if (matchedDevice != null) {
                   nearbyDevices.add(
                     _RadarTarget.device(
@@ -87,6 +102,10 @@ class RadarScreen extends StatelessWidget {
                   ),
                 );
               }
+
+              final filteredDevices = _applyFilters(nearbyDevices);
+              final filteredContacts = _applyFilters(nearbyContacts);
+              final filteredGuests = _applyFilters(nearbyGuests);
 
               if (nearbyDevices.isEmpty &&
                   nearbyContacts.isEmpty &&
@@ -132,30 +151,124 @@ class RadarScreen extends StatelessWidget {
                                       .withValues(alpha: 0.72),
                                 ),
                           ),
+                          const SizedBox(height: 14),
+                          TextField(
+                            onChanged: (value) {
+                              setState(() {
+                                _filterState =
+                                    _filterState.copyWith(query: value);
+                              });
+                            },
+                            decoration: InputDecoration(
+                              hintText: 'Filter by name or device',
+                              prefixIcon: const Icon(Icons.search_rounded),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              _FilterChip(
+                                label: 'All',
+                                selected: _filterState.segment ==
+                                    RadarFilterSegment.all,
+                                onTap: () => setState(() {
+                                  _filterState = _filterState.copyWith(
+                                    segment: RadarFilterSegment.all,
+                                  );
+                                }),
+                              ),
+                              _FilterChip(
+                                label: 'My Devices',
+                                selected: _filterState.segment ==
+                                    RadarFilterSegment.myDevices,
+                                onTap: () => setState(() {
+                                  _filterState = _filterState.copyWith(
+                                    segment: RadarFilterSegment.myDevices,
+                                  );
+                                }),
+                              ),
+                              _FilterChip(
+                                label: 'People',
+                                selected: _filterState.segment ==
+                                    RadarFilterSegment.people,
+                                onTap: () => setState(() {
+                                  _filterState = _filterState.copyWith(
+                                    segment: RadarFilterSegment.people,
+                                  );
+                                }),
+                              ),
+                              _FilterChip(
+                                label: 'Guests',
+                                selected: _filterState.segment ==
+                                    RadarFilterSegment.guests,
+                                onTap: () => setState(() {
+                                  _filterState = _filterState.copyWith(
+                                    segment: RadarFilterSegment.guests,
+                                  );
+                                }),
+                              ),
+                              FilterChip(
+                                label: const Text('Online only'),
+                                selected: _filterState.onlyOnline,
+                                onSelected: (selected) => setState(() {
+                                  _filterState = _filterState.copyWith(
+                                      onlyOnline: selected);
+                                }),
+                              ),
+                              ActionChip(
+                                avatar:
+                                    const Icon(Icons.refresh_rounded, size: 18),
+                                label: const Text('Refresh'),
+                                onPressed: () => _refreshRadar(discovery),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Last refresh: ${DateFormat('MMM d, h:mm a').format(_filterState.refreshedAt)}',
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface
+                                          .withValues(alpha: 0.62),
+                                    ),
+                          ),
                         ],
                       ),
                     ),
                   ),
-                  if (nearbyDevices.isNotEmpty)
+                  if (filteredDevices.isNotEmpty &&
+                      (_filterState.segment == RadarFilterSegment.all ||
+                          _filterState.segment == RadarFilterSegment.myDevices))
                     _RadarSection(
                       title: 'My Devices Nearby',
-                      targets: nearbyDevices,
+                      targets: filteredDevices,
                       onTap: (target) =>
                           remoteShare.pickAndSendToDevice(target.device!),
                     ),
-                  if (nearbyContacts.isNotEmpty)
+                  if (filteredContacts.isNotEmpty &&
+                      (_filterState.segment == RadarFilterSegment.all ||
+                          _filterState.segment == RadarFilterSegment.people))
                     _RadarSection(
                       title: 'People Nearby',
-                      targets: nearbyContacts,
-                      onTap: (target) =>
-                          remoteShare.sendSelectedFilesToNearbyPeer(target.peer),
+                      targets: filteredContacts,
+                      onTap: (target) => remoteShare
+                          .sendSelectedFilesToNearbyPeer(target.peer),
                     ),
-                  if (nearbyGuests.isNotEmpty)
+                  if (filteredGuests.isNotEmpty &&
+                      (_filterState.segment == RadarFilterSegment.all ||
+                          _filterState.segment == RadarFilterSegment.guests))
                     _RadarSection(
                       title: 'Other Nearby',
-                      targets: nearbyGuests,
-                      onTap: (target) =>
-                          remoteShare.sendSelectedFilesToNearbyPeer(target.peer),
+                      targets: filteredGuests,
+                      onTap: (target) => remoteShare
+                          .sendSelectedFilesToNearbyPeer(target.peer),
                     ),
                   const SliverToBoxAdapter(
                     child: SizedBox(height: 112),
@@ -166,6 +279,45 @@ class RadarScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  List<_RadarTarget> _applyFilters(List<_RadarTarget> targets) {
+    final query = _filterState.query.trim().toLowerCase();
+    final filtered = targets.where((target) {
+      if (_filterState.onlyOnline && target.peer.isExpired) {
+        return false;
+      }
+      if (query.isEmpty) return true;
+      final searchable = '${target.label} ${target.subtitle}'.toLowerCase();
+      return searchable.contains(query);
+    }).toList(growable: false);
+
+    if (_filterState.sortMode == RadarSortMode.name) {
+      filtered.sort(
+          (a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
+    }
+    return filtered;
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onTap(),
     );
   }
 }

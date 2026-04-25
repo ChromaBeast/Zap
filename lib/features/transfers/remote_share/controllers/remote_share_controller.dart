@@ -45,6 +45,7 @@ import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/features/transfers/friend_share/services/friend_share_runtime_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/transfers/remote_share/widgets/send_target_picker_sheet.dart';
+import 'package:zap/features/transfers/file_selection/models/selection_models.dart';
 
 part 'mixins/remote_share_transfer_mixin.dart';
 part 'mixins/remote_share_state_mixin.dart';

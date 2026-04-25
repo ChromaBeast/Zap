@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:get/get.dart';
 import 'package:zap/app/bindings/authenticated_session_binding.dart';
 import 'package:zap/features/app_shell/controllers/main_controller.dart';
+import 'package:zap/features/app_shell/services/global_search_service.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/bindings/friends_binding.dart';
 import 'package:zap/features/friends/controllers/friends_controller.dart';
@@ -30,6 +31,9 @@ class AppShellBinding extends Bindings {
 
     if (!Get.isRegistered<MainController>()) {
       Get.put(MainController(), permanent: true);
+    }
+    if (!Get.isRegistered<GlobalSearchService>()) {
+      Get.put(GlobalSearchService(), permanent: true);
     }
 
     FriendsBinding().dependencies();
@@ -68,6 +72,7 @@ class AppShellBinding extends Bindings {
     await _deleteIfRegistered<FriendsController>();
     await _deleteIfRegistered<FriendsService>();
     await _deleteIfRegistered<MainController>();
+    await _deleteIfRegistered<GlobalSearchService>();
   }
 
   void _scheduleDeferredTasks() {

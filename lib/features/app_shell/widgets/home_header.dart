@@ -38,6 +38,11 @@ class HomeHeader extends StatelessWidget {
           letterSpacing: 0.8,
         ),
         actions: [
+          IconButton(
+            tooltip: 'Search',
+            onPressed: () => Get.toNamed(AppRoutes.globalSearch),
+            icon: const Icon(Icons.search_rounded),
+          ),
           _ProfileAvatar(
             uid: user?.uid,
             email: user?.email,

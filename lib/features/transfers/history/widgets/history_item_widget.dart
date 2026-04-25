@@ -39,12 +39,20 @@ class HistoryItemWidget extends StatelessWidget {
     final iconBg = AppTheme.primaryColor.withValues(alpha: 0.12);
     final statusColor = presentation.color;
     final statusText = presentation.label;
+    final bulk = controller.bulkState.value;
+    final selected = bulk.ids.contains(item.id);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: () => TransferProofSheet.showForEntry(item, controller),
+        onTap: () {
+          if (bulk.enabled) {
+            controller.toggleBulkEntry(item.id);
+            return;
+          }
+          TransferProofSheet.showForEntry(item, controller);
+        },
         child: Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
@@ -71,52 +79,58 @@ class HistoryItemWidget extends StatelessWidget {
                   subtitleColor: subtitleColor,
                 ),
               ),
+              if (bulk.enabled)
+                Checkbox(
+                  value: selected,
+                  onChanged: (_) => controller.toggleBulkEntry(item.id),
+                ),
               HistoryItemMeta(
                 item: item,
                 statusColor: statusColor,
                 statusText: statusText,
               ),
               const SizedBox(width: 2),
-              PopupMenuButton<_HistoryItemAction>(
-                icon: Icon(
-                  Icons.more_horiz_rounded,
-                  color: subtitleColor,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                onSelected: (action) => _handleAction(controller, action),
-                itemBuilder: (context) => [
-                  const PopupMenuItem(
-                    value: _HistoryItemAction.details,
-                    child: Text('Details'),
+              if (!bulk.enabled)
+                PopupMenuButton<_HistoryItemAction>(
+                  icon: Icon(
+                    Icons.more_horiz_rounded,
+                    color: subtitleColor,
                   ),
-                  if (hasFile)
-                    const PopupMenuItem(
-                      value: _HistoryItemAction.open,
-                      child: Text('Open'),
-                    ),
-                  if (hasFile)
-                    const PopupMenuItem(
-                      value: _HistoryItemAction.reveal,
-                      child: Text('Reveal'),
-                    ),
-                  if (hasFile)
-                    const PopupMenuItem(
-                      value: _HistoryItemAction.resend,
-                      child: Text('Resend'),
-                    ),
-                  const PopupMenuItem(
-                    value: _HistoryItemAction.remove,
-                    child: Text('Remove from history'),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
                   ),
-                  if (hasFile)
+                  onSelected: (action) => _handleAction(controller, action),
+                  itemBuilder: (context) => [
                     const PopupMenuItem(
-                      value: _HistoryItemAction.deleteFile,
-                      child: Text('Delete file and history'),
+                      value: _HistoryItemAction.details,
+                      child: Text('Details'),
                     ),
-                ],
-              ),
+                    if (hasFile)
+                      const PopupMenuItem(
+                        value: _HistoryItemAction.open,
+                        child: Text('Open'),
+                      ),
+                    if (hasFile)
+                      const PopupMenuItem(
+                        value: _HistoryItemAction.reveal,
+                        child: Text('Reveal'),
+                      ),
+                    if (hasFile)
+                      const PopupMenuItem(
+                        value: _HistoryItemAction.resend,
+                        child: Text('Resend'),
+                      ),
+                    const PopupMenuItem(
+                      value: _HistoryItemAction.remove,
+                      child: Text('Remove from history'),
+                    ),
+                    if (hasFile)
+                      const PopupMenuItem(
+                        value: _HistoryItemAction.deleteFile,
+                        child: Text('Delete file and history'),
+                      ),
+                  ],
+                ),
             ],
           ),
         ),

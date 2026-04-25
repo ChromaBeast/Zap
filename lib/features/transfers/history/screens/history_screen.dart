@@ -5,6 +5,7 @@ import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/features/transfers/history/controllers/history_controller.dart';
 import 'package:zap/features/transfers/history/widgets/history_header.dart';
 import 'package:zap/features/transfers/history/widgets/history_timeline_list.dart';
+import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class HistoryScreen extends GetView<HistoryController> {
@@ -12,6 +13,14 @@ class HistoryScreen extends GetView<HistoryController> {
 
   @override
   Widget build(BuildContext context) {
+    final args = Get.arguments;
+    if (args is Map && args['historySearch'] is String) {
+      final incoming = (args['historySearch'] as String).trim();
+      if (incoming.isNotEmpty && controller.searchQuery.value != incoming) {
+        controller.searchQuery.value = incoming;
+      }
+    }
+
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: AppScreenBackground(
@@ -24,6 +33,7 @@ class HistoryScreen extends GetView<HistoryController> {
               ),
               Expanded(
                 child: Obx(() {
+                  final analytics = controller.analytics;
                   if (controller.filteredHistory.isEmpty) {
                     return const ResponsiveContent(
                       child: EmptyStateWidget(
@@ -36,16 +46,121 @@ class HistoryScreen extends GetView<HistoryController> {
                   }
                   return ResponsiveContent(
                     padding: EdgeInsets.zero,
-                    child: HistoryTimelineList(
-                      history: controller.filteredHistory,
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+                          child: _AnalyticsCard(
+                            total: analytics.total,
+                            sent: analytics.sentCount,
+                            received: analytics.receivedCount,
+                            success: analytics.successCount,
+                            failed: analytics.failureCount,
+                            totalBytes: analytics.totalBytes,
+                          ),
+                        ),
+                        Expanded(
+                          child: HistoryTimelineList(
+                            history: controller.filteredHistory,
+                          ),
+                        ),
+                      ],
                     ),
                   );
                 }),
               ),
+              Obx(() {
+                final bulk = controller.bulkState.value;
+                if (!bulk.enabled || bulk.ids.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+                return SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: controller.removeSelectedEntries,
+                            icon: const Icon(Icons.delete_outline_rounded),
+                            label: Text('Remove (${bulk.ids.length})'),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => controller.removeSelectedEntries(
+                              deleteFile: true,
+                            ),
+                            icon: const Icon(Icons.delete_forever_rounded),
+                            label: const Text('Delete Files'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _AnalyticsCard extends StatelessWidget {
+  const _AnalyticsCard({
+    required this.total,
+    required this.sent,
+    required this.received,
+    required this.success,
+    required this.failed,
+    required this.totalBytes,
+  });
+
+  final int total;
+  final int sent;
+  final int received;
+  final int success;
+  final int failed;
+  final int totalBytes;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: theme.cardColor.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: theme.dividerColor.withValues(alpha: 0.75)),
+      ),
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        children: [
+          _badge(context, 'Total', '$total'),
+          _badge(context, 'Sent', '$sent'),
+          _badge(context, 'Received', '$received'),
+          _badge(context, 'Success', '$success'),
+          _badge(context, 'Failed', '$failed'),
+          _badge(context, 'Volume', FileSizeFormatter.format(totalBytes)),
+        ],
+      ),
+    );
+  }
+
+  Widget _badge(BuildContext context, String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+      ),
+      child: Text('$label: $value'),
     );
   }
 }

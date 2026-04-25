@@ -32,6 +32,8 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
   NotificationPermissionState? _state;
   NotificationPreferencesSnapshot? _preferences;
   bool _isBusy = false;
+  final _quietStartController = TextEditingController();
+  final _quietEndController = TextEditingController();
 
   @override
   void initState() {
@@ -42,6 +44,8 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
 
   @override
   void dispose() {
+    _quietStartController.dispose();
+    _quietEndController.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -116,6 +120,86 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                     ),
                   ],
                 ),
+                const SizedBox(height: 16),
+                _NotificationPreferenceCard(
+                  title: 'Quiet hours',
+                  subtitle:
+                      'Suppress all notifications during this local time window.',
+                  children: [
+                    TextField(
+                      controller: _quietStartController,
+                      decoration: const InputDecoration(
+                        labelText: 'Start (HH:mm)',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _quietEndController,
+                      decoration: const InputDecoration(
+                        labelText: 'End (HH:mm)',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: _isBusy
+                                ? null
+                                : () =>
+                                    _updatePreferences(clearQuietHours: true),
+                            child: const Text('Clear quiet hours'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: _isBusy
+                                ? null
+                                : () => _updatePreferences(
+                                      quietHoursStart:
+                                          _quietStartController.text.trim(),
+                                      quietHoursEnd:
+                                          _quietEndController.text.trim(),
+                                    ),
+                            child: const Text('Save window'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _NotificationPreferenceCard(
+                  title: 'Advanced overrides',
+                  subtitle:
+                      'Enable per-friend or per-device preference overrides.',
+                  children: [
+                    _NotificationPreferenceTile(
+                      title: 'Per-friend overrides',
+                      subtitle:
+                          'Allow contact-level notification override rules.',
+                      value: preferences.friendOverridesEnabled,
+                      onChanged: _isBusy
+                          ? null
+                          : (value) => _updatePreferences(
+                                friendOverridesEnabled: value,
+                              ),
+                    ),
+                    const Divider(height: 1),
+                    _NotificationPreferenceTile(
+                      title: 'Per-device overrides',
+                      subtitle:
+                          'Allow target-device specific notification rules.',
+                      value: preferences.deviceOverridesEnabled,
+                      onChanged: _isBusy
+                          ? null
+                          : (value) => _updatePreferences(
+                                deviceOverridesEnabled: value,
+                              ),
+                    ),
+                  ],
+                ),
                 if (permissionState == NotificationPermissionState.denied ||
                     permissionState ==
                         NotificationPermissionState.permanentlyDenied) ...[
@@ -185,6 +269,8 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
     setState(() {
       _state = permissionState;
       _preferences = _notifications.notificationPreferences;
+      _quietStartController.text = _preferences?.quietHoursStart ?? '';
+      _quietEndController.text = _preferences?.quietHoursEnd ?? '';
     });
   }
 
@@ -192,6 +278,11 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
     bool? requestAlertsEnabled,
     bool? progressAlertsEnabled,
     bool? completionAlertsEnabled,
+    String? quietHoursStart,
+    String? quietHoursEnd,
+    bool? friendOverridesEnabled,
+    bool? deviceOverridesEnabled,
+    bool clearQuietHours = false,
   }) async {
     final preferences = _preferences;
     if (preferences == null || _isBusy) return;
@@ -202,6 +293,11 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
         requestAlertsEnabled: requestAlertsEnabled,
         progressAlertsEnabled: progressAlertsEnabled,
         completionAlertsEnabled: completionAlertsEnabled,
+        quietHoursStart: quietHoursStart,
+        quietHoursEnd: quietHoursEnd,
+        friendOverridesEnabled: friendOverridesEnabled,
+        deviceOverridesEnabled: deviceOverridesEnabled,
+        clearQuietHours: clearQuietHours,
       );
       if (!mounted) return;
       setState(() => _preferences = _notifications.notificationPreferences);

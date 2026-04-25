@@ -12,6 +12,9 @@ import { AcceptFriendRequest } from "./friend_request_accept_callable";
 import { SendFriendRequest } from "./friend_request_send_callable";
 import { FindPeopleByEmail } from "./people_lookup_callable";
 import { BlockUser } from "./block_user_callable";
+import { account_delete_v1 } from "./account_delete_callable";
+import { user_data_export_v1 } from "./user_data_export_callable";
+import { notification_prefs_upsert_v1 } from "./notification_prefs_upsert_callable";
 
 admin.initializeApp();
 
@@ -27,4 +30,7 @@ export {
   SendFriendRequest,
   FindPeopleByEmail,
   BlockUser,
+  account_delete_v1,
+  user_data_export_v1,
+  notification_prefs_upsert_v1,
 };

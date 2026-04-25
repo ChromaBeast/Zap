@@ -1,10 +1,15 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zap/features/transfers/history/controllers/history_controller.dart';
+import 'package:zap/features/transfers/history/models/transfer_proof_export.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/services/system/history/history_presentation.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
 part 'transfer_proof_sheet_components.dart';
 
@@ -175,6 +180,7 @@ class TransferProofSheet extends StatelessWidget {
               entries: entries,
               batchMode: batchMode,
               batchId: effectiveMetadata?.batchId,
+              metadata: effectiveMetadata,
             ),
           ],
         ),
