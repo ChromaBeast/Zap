@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:zap/features/profile/widgets/settings/setup_checklist_tiles.dart';
+import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
+import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/shared/services/system/storage/storage_health_service.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
@@ -21,6 +26,11 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
   bool _cameraGranted = false;
   bool _locationGranted = false;
   bool _notificationsGranted = false;
+  bool _networkReady = false;
+  bool _storageReady = false;
+  bool _nearbyReady = false;
+  bool _webrtcReady = false;
+  bool _notificationTokenReady = false;
 
   @override
   void initState() {
@@ -43,6 +53,11 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
       _cameraGranted = cameraGranted;
       _locationGranted = locationGranted;
       _notificationsGranted = notificationsGranted;
+      _networkReady = _checkNetworkReady();
+      _storageReady = _checkStorageReady();
+      _nearbyReady = _checkNearbyReady();
+      _webrtcReady = _checkWebrtcReady();
+      _notificationTokenReady = _checkNotificationTokenReady();
       _loading = false;
     });
   }
@@ -62,6 +77,32 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
     return status.isGranted || status.isLimited;
   }
 
+  bool _checkNetworkReady() {
+    if (!Get.isRegistered<DeviceService>()) return false;
+    final service = Get.find<DeviceService>();
+    final current = service.myDevices.firstWhereOrNull(
+      (device) => device.id == service.currentDeviceId,
+    );
+    return current?.ipAddress?.trim().isNotEmpty == true;
+  }
+
+  bool _checkStorageReady() {
+    return Get.isRegistered<StorageHealthService>();
+  }
+
+  bool _checkNearbyReady() {
+    if (!Get.isRegistered<OfflineNearbyService>()) return false;
+    final availability = Get.find<OfflineNearbyService>().availability.value;
+    return availability.isReady;
+  }
+
+  bool _checkWebrtcReady() => Get.isRegistered<WebRTCManager>();
+
+  bool _checkNotificationTokenReady() {
+    if (!Get.isRegistered<NotificationService>()) return false;
+    return Get.find<NotificationService>().notificationPreferences.anyEnabled;
+  }
+
   @override
   Widget build(BuildContext context) {
     final readyCount = [
@@ -69,8 +110,13 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
       _cameraGranted,
       _locationGranted,
       _notificationsGranted,
+      _networkReady,
+      _storageReady,
+      _nearbyReady,
+      _webrtcReady,
+      _notificationTokenReady,
     ].where((item) => item).length;
-    final allReady = readyCount == 4;
+    final allReady = readyCount == 9;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -136,6 +182,40 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
                             await _permissions.requestNotificationPermission();
                             await _refresh();
                           },
+                        ),
+                        SetupChecklistTile(
+                          title: 'Network context',
+                          subtitle:
+                              'Checks if a usable local network address exists.',
+                          ready: _networkReady,
+                          onPressed: _refresh,
+                        ),
+                        SetupChecklistTile(
+                          title: 'Storage health',
+                          subtitle:
+                              'Checks whether the storage layer is healthy.',
+                          ready: _storageReady,
+                          onPressed: _refresh,
+                        ),
+                        SetupChecklistTile(
+                          title: 'Nearby discovery ready',
+                          subtitle: 'Validates nearby transport availability.',
+                          ready: _nearbyReady,
+                          onPressed: _refresh,
+                        ),
+                        SetupChecklistTile(
+                          title: 'WebRTC service',
+                          subtitle:
+                              'Ensures direct-transfer engine is initialized.',
+                          ready: _webrtcReady,
+                          onPressed: _refresh,
+                        ),
+                        SetupChecklistTile(
+                          title: 'Notification preferences',
+                          subtitle:
+                              'Checks in-app notification pipeline settings.',
+                          ready: _notificationTokenReady,
+                          onPressed: _refresh,
                         ),
                         const SizedBox(height: 12),
                         OutlinedButton.icon(

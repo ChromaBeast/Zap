@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/profile/widgets/settings/app_color_tile.dart';
 import 'package:zap/features/profile/widgets/settings/settings_choice_tile.dart';
@@ -8,6 +9,7 @@ import 'package:zap/features/profile/widgets/settings/theme_toggle_tile.dart';
 import 'package:zap/features/profile/widgets/sheets/receive_defaults_sheet.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/shared/services/system/locale/locale_service.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
@@ -82,6 +84,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                           const AppColorTile(),
                           const ThemeModeTile(),
+                          _LanguageCard(
+                            localeService: Get.find<LocaleService>(),
+                            l10n: AppLocalizations.of(context),
+                          ),
                         ],
                       ),
                     ),
@@ -90,6 +96,64 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LanguageCard extends StatelessWidget {
+  const _LanguageCard({
+    required this.localeService,
+    required this.l10n,
+  });
+
+  final LocaleService localeService;
+  final AppLocalizations? l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n?.settingsLanguage ?? 'Language',
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 10),
+            Obx(() {
+              final current = localeService.locale.value.languageCode;
+              return Row(
+                children: [
+                  Expanded(
+                    child: ChoiceChip(
+                      label: Text(l10n?.languageEnglish ?? 'English'),
+                      selected: current == 'en',
+                      onSelected: (_) =>
+                          localeService.setLocale(const Locale('en')),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ChoiceChip(
+                      label: Text(l10n?.languageHindi ?? 'Hindi'),
+                      selected: current == 'hi',
+                      onSelected: (_) =>
+                          localeService.setLocale(const Locale('hi')),
+                    ),
+                  ),
+                ],
+              );
+            }),
+          ],
         ),
       ),
     );

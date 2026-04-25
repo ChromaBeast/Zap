@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/features/transfers/history/models/history_filter_models.dart';
 import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
 import 'package:zap/features/transfers/history/controllers/history_controller.dart';
 
@@ -17,6 +18,32 @@ class HistoryHeader extends GetView<HistoryController> {
     return CustomAppBar(
       title: 'History',
       actions: [
+        Obx(() {
+          final bulk = controller.bulkState.value;
+          return TextButton.icon(
+            onPressed: () => controller.toggleBulkSelectionMode(),
+            icon: Icon(
+              bulk.enabled
+                  ? Icons.check_box_rounded
+                  : Icons.check_box_outline_blank_rounded,
+            ),
+            label: Text(bulk.enabled ? 'Done' : 'Select'),
+          );
+        }),
+        Obx(() {
+          final filters = controller.filterState.value;
+          final isFiltered = filters.direction != HistoryDirectionFilter.all ||
+              filters.status != HistoryStatusFilter.all ||
+              filters.route.trim().isNotEmpty ||
+              filters.from != null ||
+              filters.to != null;
+          return TextButton.icon(
+            onPressed: () => _showFilterSheet(context),
+            icon:
+                Icon(isFiltered ? Icons.filter_alt : Icons.filter_alt_outlined),
+            label: const Text('Filter'),
+          );
+        }),
         TextButton.icon(
           onPressed: () => _confirmClearHistory(context),
           style: TextButton.styleFrom(
@@ -64,6 +91,95 @@ class HistoryHeader extends GetView<HistoryController> {
           ),
         ),
       ),
+    );
+  }
+
+  void _showFilterSheet(BuildContext context) {
+    final current = controller.filterState.value;
+    HistoryDirectionFilter direction = current.direction;
+    HistoryStatusFilter status = current.status;
+    final routeController = TextEditingController(text: current.route);
+
+    Get.bottomSheet(
+      SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+          ),
+          child: StatefulBuilder(
+            builder: (context, setState) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Direction'),
+                Wrap(
+                  spacing: 8,
+                  children: HistoryDirectionFilter.values.map((item) {
+                    return ChoiceChip(
+                      label: Text(item.name),
+                      selected: direction == item,
+                      onSelected: (_) => setState(() => direction = item),
+                    );
+                  }).toList(growable: false),
+                ),
+                const SizedBox(height: 12),
+                const Text('Status'),
+                Wrap(
+                  spacing: 8,
+                  children: HistoryStatusFilter.values.map((item) {
+                    return ChoiceChip(
+                      label: Text(item.name),
+                      selected: status == item,
+                      onSelected: (_) => setState(() => status = item),
+                    );
+                  }).toList(growable: false),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: routeController,
+                  decoration: const InputDecoration(
+                    labelText: 'Route contains',
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () {
+                          controller.clearFilters();
+                          Get.back();
+                        },
+                        child: const Text('Clear'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () {
+                          controller.updateFilters(
+                            current.copyWith(
+                              direction: direction,
+                              status: status,
+                              route: routeController.text.trim(),
+                            ),
+                          );
+                          Get.back();
+                        },
+                        child: const Text('Apply'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      isScrollControlled: true,
     );
   }
 

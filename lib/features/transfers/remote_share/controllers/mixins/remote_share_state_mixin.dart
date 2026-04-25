@@ -14,6 +14,10 @@ mixin _RemoteShareStateMixin on GetxController {
   final _activeRemoteTransfers = <ActiveTransfer>[].obs;
   List<ActiveTransfer> get activeRemoteTransfers => _activeRemoteTransfers;
   final selectedFiles = <ShareableFile>[].obs;
+  final selectionSortMode = SelectionSortMode.name.obs;
+  final selectionGroupMode = SelectionGroupMode.none.obs;
+  final selectionDedupeSummary = const SelectionDedupeSummary().obs;
+  final selectionPreviewState = const SelectionPreviewState().obs;
   bool _suppressRecentSendSuggestions = false;
   final Map<String, Timer> _transferCleanupTimers = {};
   final Map<String, String> _transferSessionIds = {};

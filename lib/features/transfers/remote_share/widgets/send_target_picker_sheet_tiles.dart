@@ -165,11 +165,13 @@ class _TargetAvatarButton extends StatelessWidget {
     required this.avatar,
     required this.label,
     required this.onTap,
+    this.onLongPress,
   });
 
   final Widget avatar;
   final String label;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -181,6 +183,7 @@ class _TargetAvatarButton extends StatelessWidget {
           label: 'Send to $label',
           child: InkResponse(
             onTap: onTap,
+            onLongPress: onLongPress,
             radius: 36,
             containedInkWell: true,
             customBorder: const CircleBorder(),

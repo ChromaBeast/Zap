@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/features/transfers/file_selection/models/selection_models.dart';
+import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/feedback/empty_state_widget.dart';
 import 'package:zap/shared/widgets/surfaces/app_card.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
-import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
 
 class SelectedFilesList extends StatelessWidget {
   final RemoteShareController controller;
@@ -25,12 +27,22 @@ class SelectedFilesList extends StatelessWidget {
             icon: Icons.file_present_outlined,
           );
         }
+
+        final sortedFiles = _sortFiles(
+          files.toList(growable: false),
+          mode: controller.selectionSortMode.value,
+        );
+
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-          itemCount: files.length,
+          itemCount: sortedFiles.length + 1,
           separatorBuilder: (_, __) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
-            final file = files[index];
+            if (index == 0) {
+              return _SelectionControls(controller: controller);
+            }
+
+            final file = sortedFiles[index - 1];
             final isInvalid = isInvalidSelectionFile(file);
             final sizeLabel = FileSizeFormatter.format(file.size);
             return AppCard(
@@ -87,22 +99,159 @@ class SelectedFilesList extends StatelessWidget {
                         isInvalid ? Theme.of(context).colorScheme.error : null,
                   ),
                 ),
-                trailing: IconButton(
-                  tooltip: 'Remove from batch',
-                  icon: Icon(
-                    Icons.close_rounded,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.48),
-                  ),
-                  onPressed: () => controller.removeSelectedFile(file),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: 'Preview',
+                      icon: const Icon(Icons.preview_rounded),
+                      onPressed: () => _openPreview(context, file),
+                    ),
+                    IconButton(
+                      tooltip: 'Remove from batch',
+                      icon: Icon(
+                        Icons.close_rounded,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withValues(alpha: 0.48),
+                      ),
+                      onPressed: () => controller.removeSelectedFile(file),
+                    ),
+                  ],
                 ),
               ),
             );
           },
         );
       }),
+    );
+  }
+
+  List<ShareableFile> _sortFiles(
+    List<ShareableFile> files, {
+    required SelectionSortMode mode,
+  }) {
+    files.sort((left, right) {
+      switch (mode) {
+        case SelectionSortMode.name:
+          return left.name.toLowerCase().compareTo(right.name.toLowerCase());
+        case SelectionSortMode.size:
+          return right.size.compareTo(left.size);
+      }
+    });
+    return files;
+  }
+
+  Future<void> _openPreview(BuildContext context, ShareableFile file) async {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => _FilePreviewDialog(file: file),
+    );
+  }
+}
+
+class _SelectionControls extends StatelessWidget {
+  const _SelectionControls({required this.controller});
+
+  final RemoteShareController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        ChoiceChip(
+          label: const Text('Sort: Name'),
+          selected:
+              controller.selectionSortMode.value == SelectionSortMode.name,
+          onSelected: (_) =>
+              controller.selectionSortMode.value = SelectionSortMode.name,
+        ),
+        ChoiceChip(
+          label: const Text('Sort: Size'),
+          selected:
+              controller.selectionSortMode.value == SelectionSortMode.size,
+          onSelected: (_) =>
+              controller.selectionSortMode.value = SelectionSortMode.size,
+        ),
+        ChoiceChip(
+          label: const Text('Group: None'),
+          selected:
+              controller.selectionGroupMode.value == SelectionGroupMode.none,
+          onSelected: (_) =>
+              controller.selectionGroupMode.value = SelectionGroupMode.none,
+        ),
+        ChoiceChip(
+          label: const Text('Group: Type'),
+          selected:
+              controller.selectionGroupMode.value == SelectionGroupMode.type,
+          onSelected: (_) =>
+              controller.selectionGroupMode.value = SelectionGroupMode.type,
+        ),
+      ],
+    );
+  }
+}
+
+class _FilePreviewDialog extends StatelessWidget {
+  const _FilePreviewDialog({required this.file});
+
+  final ShareableFile file;
+
+  @override
+  Widget build(BuildContext context) {
+    final ext =
+        file.name.contains('.') ? file.name.split('.').last.toLowerCase() : '';
+    final isImage = ['png', 'jpg', 'jpeg', 'gif', 'webp'].contains(ext);
+
+    return AlertDialog(
+      title: Text(file.name),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (isImage && file.file.bytes != null)
+            SizedBox(
+              height: 220,
+              child: Image.memory(
+                file.file.bytes!,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const _PreviewFallback(),
+              ),
+            )
+          else
+            const _PreviewFallback(),
+          const SizedBox(height: 12),
+          Text('Path: ${file.path ?? 'Unavailable'}'),
+          const SizedBox(height: 6),
+          Text('Size: ${FileSizeFormatter.format(file.size)}'),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Close'),
+        ),
+      ],
+    );
+  }
+}
+
+class _PreviewFallback extends StatelessWidget {
+  const _PreviewFallback();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: Theme.of(context).cardColor,
+      ),
+      child: const Text('Preview unavailable. Metadata view only.'),
     );
   }
 }

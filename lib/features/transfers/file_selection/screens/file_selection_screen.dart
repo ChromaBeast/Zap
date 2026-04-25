@@ -75,6 +75,31 @@ class FileSelectionScreen extends GetView<RemoteShareController> {
                             controller: controller,
                           ),
                         ),
+                        Obx(() {
+                          final summary =
+                              controller.selectionDedupeSummary.value;
+                          if (summary.skippedCount <= 0) {
+                            return const SizedBox.shrink();
+                          }
+                          return Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .surfaceContainerHighest
+                                    .withValues(alpha: 0.55),
+                              ),
+                              child: Text(
+                                '${summary.skippedCount} duplicate file(s) were skipped.',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ),
+                          );
+                        }),
                         SelectedFilesList(controller: controller),
                       ],
                     ),

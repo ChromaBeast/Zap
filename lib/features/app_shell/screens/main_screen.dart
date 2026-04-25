@@ -105,52 +105,82 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(30),
                 child: Obx(
-                  () => NavigationBar(
-                    height: 74,
-                    backgroundColor: Colors.transparent,
-                    selectedIndex: controller.selectedIndex,
-                    onDestinationSelected: controller.changeIndex,
-                    destinations: [
-                      NavigationDestination(
-                        icon: const Icon(Icons.home_outlined),
-                        selectedIcon: Icon(
-                          Icons.home_rounded,
-                          color: AppTheme.primaryColor,
+                  () {
+                    final badges = controller.navBadges.value;
+                    return NavigationBar(
+                      height: 74,
+                      backgroundColor: Colors.transparent,
+                      selectedIndex: controller.selectedIndex,
+                      onDestinationSelected: controller.changeIndex,
+                      destinations: [
+                        NavigationDestination(
+                          icon: _badgeIcon(
+                            icon: Icons.home_outlined,
+                            count: badges.attentionTransfers,
+                          ),
+                          selectedIcon: _badgeIcon(
+                            icon: Icons.home_rounded,
+                            color: AppTheme.primaryColor,
+                            count: badges.attentionTransfers,
+                          ),
+                          label: 'Home',
                         ),
-                        label: 'Home',
-                      ),
-                      NavigationDestination(
-                        icon: const Icon(Icons.radar_outlined),
-                        selectedIcon: Icon(
-                          Icons.radar_rounded,
-                          color: AppTheme.primaryColor,
+                        NavigationDestination(
+                          icon: const Icon(Icons.radar_outlined),
+                          selectedIcon: Icon(
+                            Icons.radar_rounded,
+                            color: AppTheme.primaryColor,
+                          ),
+                          label: 'Radar',
                         ),
-                        label: 'Radar',
-                      ),
-                      NavigationDestination(
-                        icon: const Icon(Icons.people_outline_rounded),
-                        selectedIcon: Icon(
-                          Icons.people_alt_rounded,
-                          color: AppTheme.primaryColor,
+                        NavigationDestination(
+                          icon: _badgeIcon(
+                            icon: Icons.people_outline_rounded,
+                            count: badges.friendsTabBadge,
+                          ),
+                          selectedIcon: _badgeIcon(
+                            icon: Icons.people_alt_rounded,
+                            color: AppTheme.primaryColor,
+                            count: badges.friendsTabBadge,
+                          ),
+                          label: 'Friends',
                         ),
-                        label: 'Friends',
-                      ),
-                      NavigationDestination(
-                        icon: const Icon(Icons.history_outlined),
-                        selectedIcon: Icon(
-                          Icons.history_rounded,
-                          color: AppTheme.primaryColor,
+                        NavigationDestination(
+                          icon: _badgeIcon(
+                            icon: Icons.history_outlined,
+                            count: badges.historyTabBadge,
+                          ),
+                          selectedIcon: _badgeIcon(
+                            icon: Icons.history_rounded,
+                            color: AppTheme.primaryColor,
+                            count: badges.historyTabBadge,
+                          ),
+                          label: 'History',
                         ),
-                        label: 'History',
-                      ),
-                    ],
-                  ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
           ),
         );
       },
+    );
+  }
+
+  Widget _badgeIcon({
+    required IconData icon,
+    required int count,
+    Color? color,
+  }) {
+    final iconWidget = Icon(icon, color: color);
+    if (count <= 0) return iconWidget;
+    final label = count > 99 ? '99+' : '$count';
+    return Badge(
+      label: Text(label),
+      alignment: Alignment.topRight,
+      child: iconWidget,
     );
   }
 }

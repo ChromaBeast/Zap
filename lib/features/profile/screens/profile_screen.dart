@@ -102,6 +102,13 @@ class ProfileScreen extends StatelessWidget {
                                 onTap: DataStorageSheet.show,
                               ),
                               SettingsTile(
+                                icon: Icons.manage_accounts_rounded,
+                                title: 'Account & Data',
+                                subtitle:
+                                    'Export your data or permanently delete your account',
+                                onTap: () => Get.toNamed(AppRoutes.accountData),
+                              ),
+                              SettingsTile(
                                 icon: Icons.settings_outlined,
                                 title: 'Settings',
                                 subtitle:

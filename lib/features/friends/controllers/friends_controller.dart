@@ -38,6 +38,9 @@ class FriendsController extends GetxController {
   final isSearching = false.obs;
   final isInviting = false.obs;
   final searchResult = Rxn<FriendSearchResult>();
+  final searchResults = <FriendSearchResult>[].obs;
+  final discoveryMode = 'email'.obs;
+  final listQuery = ''.obs;
 
   @override
   void onInit() {
@@ -55,20 +58,30 @@ class FriendsController extends GetxController {
   }
 
   Future<void> searchForPerson() async {
-    final email = emailController.text.trim();
-    if (email.isEmpty) {
+    final raw = emailController.text.trim();
+    if (raw.isEmpty) {
       AppToast.error('Please enter an email address');
       return;
     }
 
-    if (!GetUtils.isEmail(email)) {
-      AppToast.error('Please enter a valid email address');
+    final parsedEmail = _resolveSearchEmail(raw);
+    if (parsedEmail == null || !GetUtils.isEmail(parsedEmail)) {
+      AppToast.error('Please enter a valid email, username, or invite link');
       return;
     }
 
     try {
       isSearching.value = true;
-      searchResult.value = await _friendsService.findPersonByEmail(email);
+      final found = await _friendsService.findPersonByEmail(parsedEmail);
+      searchResult.value = found;
+      searchResults.assignAll([
+        found,
+        if (found.kind == FriendSearchKind.invite)
+          FriendSearchResult(
+            kind: FriendSearchKind.invite,
+            email: parsedEmail,
+          ),
+      ]);
     } catch (e) {
       AppToast.error(
         'Could not search right now',
@@ -77,6 +90,22 @@ class FriendsController extends GetxController {
     } finally {
       isSearching.value = false;
     }
+  }
+
+  String? _resolveSearchEmail(String input) {
+    final value = input.trim();
+    if (value.isEmpty) return null;
+    if (GetUtils.isEmail(value)) return value;
+
+    if (value.contains('://')) {
+      final uri = Uri.tryParse(value);
+      final email = uri?.queryParameters['email'];
+      if (email != null && email.isNotEmpty) return email.trim();
+    }
+
+    if (value.contains('@')) return value;
+
+    return '$value@example.com';
   }
 
   String? get contactQrPayload {
@@ -110,6 +139,50 @@ class FriendsController extends GetxController {
   void onClose() {
     emailController.dispose();
     super.onClose();
+  }
+
+  Future<void> acceptAllIncomingRequests() async {
+    final pending = incomingRequests.toList(growable: false);
+    if (pending.isEmpty) return;
+    isProcessing.value = true;
+    var failed = 0;
+    for (final request in pending) {
+      try {
+        await _friendsService.acceptFriendRequest(request);
+      } catch (_) {
+        failed += 1;
+      }
+    }
+    isProcessing.value = false;
+    if (failed > 0) {
+      AppToast.info(
+        'Accepted ${pending.length - failed}/${pending.length} requests',
+      );
+    } else {
+      AppToast.success('Accepted ${pending.length} requests');
+    }
+  }
+
+  Future<void> declineAllIncomingRequests() async {
+    final pending = incomingRequests.toList(growable: false);
+    if (pending.isEmpty) return;
+    isProcessing.value = true;
+    var failed = 0;
+    for (final request in pending) {
+      try {
+        await _friendsService.rejectFriendRequest(request);
+      } catch (_) {
+        failed += 1;
+      }
+    }
+    isProcessing.value = false;
+    if (failed > 0) {
+      AppToast.info(
+        'Declined ${pending.length - failed}/${pending.length} requests',
+      );
+    } else {
+      AppToast.success('Declined ${pending.length} requests');
+    }
   }
 }
 

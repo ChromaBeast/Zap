@@ -12,6 +12,7 @@ import 'package:zap/shared/services/system/history/history_file_actions_service.
 import 'package:zap/shared/services/system/history/history_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/features/transfers/history/models/history_activity_preview_entry.dart';
+import 'package:zap/features/transfers/history/models/history_filter_models.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
@@ -36,16 +37,63 @@ class HistoryController extends GetxController {
   final recentTerminalHistory = <TransferHistoryTableData>[].obs;
   // Fix #13: search query reactive string
   final searchQuery = ''.obs;
+  final filterState = const HistoryFilterState().obs;
+  final bulkState = const HistoryBulkSelectionState().obs;
 
   List<TransferHistoryTableData> get filteredHistory {
     final q = searchQuery.value.trim().toLowerCase();
-    if (q.isEmpty) return history;
-    return history
-        .where((e) =>
-            e.fileName.toLowerCase().contains(q) ||
-            e.userOrDeviceName.toLowerCase().contains(q))
-        .toList();
+    final filters = filterState.value;
+    return history.where((entry) {
+      if (q.isNotEmpty &&
+          !entry.fileName.toLowerCase().contains(q) &&
+          !entry.userOrDeviceName.toLowerCase().contains(q)) {
+        return false;
+      }
+      if (filters.direction == HistoryDirectionFilter.sent && !entry.isSender) {
+        return false;
+      }
+      if (filters.direction == HistoryDirectionFilter.received &&
+          entry.isSender) {
+        return false;
+      }
+      final status = entry.status.toLowerCase();
+      if (filters.status == HistoryStatusFilter.success &&
+          status != 'completed' &&
+          status != 'accepted') {
+        return false;
+      }
+      if (filters.status == HistoryStatusFilter.failed &&
+          status != 'failed' &&
+          status != 'cancelled' &&
+          status != 'timedout' &&
+          status != 'timeout') {
+        return false;
+      }
+      if (filters.status == HistoryStatusFilter.pending &&
+          status != 'pending' &&
+          status != 'inprogress' &&
+          status != 'transferring') {
+        return false;
+      }
+      if (filters.from != null && entry.timestamp.isBefore(filters.from!)) {
+        return false;
+      }
+      if (filters.to != null && entry.timestamp.isAfter(filters.to!)) {
+        return false;
+      }
+      if (filters.route.trim().isNotEmpty) {
+        final metadata = metadataFor(entry);
+        final routeLabel = metadata?.routeLabel.toLowerCase() ?? '';
+        if (!routeLabel.contains(filters.route.trim().toLowerCase())) {
+          return false;
+        }
+      }
+      return true;
+    }).toList(growable: false);
   }
+
+  HistoryAnalyticsSnapshot get analytics =>
+      HistoryAnalyticsSnapshot.fromEntries(filteredHistory);
 
   @override
   void onInit() {
@@ -79,6 +127,42 @@ class HistoryController extends GetxController {
         fallbackDetail: 'Please try again.',
       );
     }
+  }
+
+  void updateFilters(HistoryFilterState next) {
+    filterState.value = next;
+  }
+
+  void clearFilters() {
+    filterState.value = const HistoryFilterState();
+  }
+
+  void toggleBulkSelectionMode([bool? enabled]) {
+    final nextEnabled = enabled ?? !bulkState.value.enabled;
+    bulkState.value = HistoryBulkSelectionState(enabled: nextEnabled, ids: {});
+  }
+
+  void toggleBulkEntry(String id) {
+    final ids = bulkState.value.ids.toSet();
+    if (ids.contains(id)) {
+      ids.remove(id);
+    } else {
+      ids.add(id);
+    }
+    bulkState.value = bulkState.value.copyWith(ids: ids);
+  }
+
+  Future<void> removeSelectedEntries({bool deleteFile = false}) async {
+    final selectedIds = bulkState.value.ids.toList(growable: false);
+    if (selectedIds.isEmpty) return;
+
+    for (final id in selectedIds) {
+      final entry = history.firstWhereOrNull((item) => item.id == id);
+      if (entry != null) {
+        await removeEntry(entry, deleteFile: deleteFile);
+      }
+    }
+    toggleBulkSelectionMode(false);
   }
 
   void refreshHistory() {

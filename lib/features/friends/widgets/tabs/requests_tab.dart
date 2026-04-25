@@ -48,6 +48,30 @@ class RequestsTab extends StatelessWidget {
                       title: 'Received',
                       count: incoming.length,
                     ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: controller.isProcessing.value
+                                ? null
+                                : controller.acceptAllIncomingRequests,
+                            icon: const Icon(Icons.done_all_rounded),
+                            label: const Text('Accept All'),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: controller.isProcessing.value
+                                ? null
+                                : controller.declineAllIncomingRequests,
+                            icon: const Icon(Icons.clear_all_rounded),
+                            label: const Text('Decline All'),
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 10),
                     ...incoming.map(
                       (req) => FriendRequestTile(

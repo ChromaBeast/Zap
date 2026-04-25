@@ -34,7 +34,10 @@ class FriendsTab extends StatelessWidget {
         );
       }
 
-      final friends = _sortFriends(list);
+      final friends = _sortFriends(
+        list,
+        query: controller.listQuery.value,
+      );
 
       return LayoutBuilder(
         builder: (context, constraints) {
@@ -44,16 +47,37 @@ class FriendsTab extends StatelessWidget {
               constraints: BoxConstraints(
                 maxWidth: appContentMaxWidth(constraints.maxWidth),
               ),
-              child: ListView.builder(
-                padding: EdgeInsets.fromLTRB(20, 4, 20, bottomPadding),
-                itemCount: friends.length,
-                itemBuilder: (context, index) {
-                  final friend = friends[index];
-                  return FriendListTile(
-                    friend: friend,
-                    onRemove: () => controller.removeFriend(friend),
-                  );
-                },
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 6),
+                    child: TextField(
+                      onChanged: (value) => controller.listQuery.value = value,
+                      decoration: InputDecoration(
+                        hintText: 'Search friends',
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: ListView.builder(
+                      padding: EdgeInsets.fromLTRB(20, 4, 20, bottomPadding),
+                      itemCount: friends.length,
+                      itemBuilder: (context, index) {
+                        final friend = friends[index];
+                        return FriendListTile(
+                          friend: friend,
+                          onRemove: () => controller.removeFriend(friend),
+                          onToggleFavorite: () =>
+                              controller.toggleFavorite(friend),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
           );
@@ -62,9 +86,26 @@ class FriendsTab extends StatelessWidget {
     });
   }
 
-  List<Friend> _sortFriends(Iterable<Friend> friends) {
+  List<Friend> _sortFriends(
+    Iterable<Friend> friends, {
+    required String query,
+  }) {
     final sorted = friends.toList();
+    final q = query.trim().toLowerCase();
+    if (q.isNotEmpty) {
+      sorted.removeWhere((friend) {
+        final label = friend.friendDisplayName.trim().isNotEmpty
+            ? friend.friendDisplayName
+            : friend.friendEmail;
+        return !('$label ${friend.friendEmail}'.toLowerCase().contains(q));
+      });
+    }
+
     sorted.sort((a, b) {
+      final favoriteCompare =
+          (b.isFavorite ? 1 : 0).compareTo(a.isFavorite ? 1 : 0);
+      if (favoriteCompare != 0) return favoriteCompare;
+
       final onlineCompare =
           (b.isOnline.value ? 1 : 0).compareTo(a.isOnline.value ? 1 : 0);
       if (onlineCompare != 0) return onlineCompare;

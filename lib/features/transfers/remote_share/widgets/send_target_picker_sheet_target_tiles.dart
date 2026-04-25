@@ -18,6 +18,18 @@ class _DeviceTargetGridItem extends StatelessWidget {
         Get.back();
         await controller.sendFilesToDeviceAndRemember(device);
       },
+      onLongPress: () {
+        if (!Get.isRegistered<SendSchedulePresetService>()) return;
+        final auth = Get.find<AuthService>();
+        final uid = auth.currentUser?.uid;
+        if (uid == null || uid.isEmpty) return;
+        Get.find<SendSchedulePresetService>().addPreset(
+          label: device.name,
+          targetUserId: uid,
+          targetDeviceId: device.id,
+        );
+        AppToast.success('Preset saved for ${device.name}');
+      },
     );
   }
 }
@@ -39,6 +51,14 @@ class _FriendTargetGridItem extends StatelessWidget {
       onTap: () async {
         Get.back();
         await controller.sendFilesToFriendAndRemember(friend);
+      },
+      onLongPress: () {
+        if (!Get.isRegistered<SendSchedulePresetService>()) return;
+        Get.find<SendSchedulePresetService>().addPreset(
+          label: _friendLabel(friend),
+          targetUserId: friend.friendUserId,
+        );
+        AppToast.success('Preset saved for ${_friendLabel(friend)}');
       },
     );
   }

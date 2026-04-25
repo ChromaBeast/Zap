@@ -3,17 +3,29 @@ part of '../notification_service.dart';
 const _notificationRequestAlertsKey = 'notification.requestAlertsEnabled';
 const _notificationProgressAlertsKey = 'notification.progressAlertsEnabled';
 const _notificationCompletionAlertsKey = 'notification.completionAlertsEnabled';
+const _notificationQuietStartKey = 'notification.quietHoursStart';
+const _notificationQuietEndKey = 'notification.quietHoursEnd';
+const _notificationFriendOverridesKey = 'notification.friendOverridesEnabled';
+const _notificationDeviceOverridesKey = 'notification.deviceOverridesEnabled';
 
 class NotificationPreferencesSnapshot {
   const NotificationPreferencesSnapshot({
     required this.requestAlertsEnabled,
     required this.progressAlertsEnabled,
     required this.completionAlertsEnabled,
+    this.quietHoursStart,
+    this.quietHoursEnd,
+    this.friendOverridesEnabled = false,
+    this.deviceOverridesEnabled = false,
   });
 
   final bool requestAlertsEnabled;
   final bool progressAlertsEnabled;
   final bool completionAlertsEnabled;
+  final String? quietHoursStart;
+  final String? quietHoursEnd;
+  final bool friendOverridesEnabled;
+  final bool deviceOverridesEnabled;
 
   bool get anyEnabled =>
       requestAlertsEnabled || progressAlertsEnabled || completionAlertsEnabled;
@@ -22,14 +34,26 @@ class NotificationPreferencesSnapshot {
     bool? requestAlertsEnabled,
     bool? progressAlertsEnabled,
     bool? completionAlertsEnabled,
+    String? quietHoursStart,
+    String? quietHoursEnd,
+    bool? friendOverridesEnabled,
+    bool? deviceOverridesEnabled,
+    bool clearQuietHours = false,
   }) {
     return NotificationPreferencesSnapshot(
-      requestAlertsEnabled:
-          requestAlertsEnabled ?? this.requestAlertsEnabled,
+      requestAlertsEnabled: requestAlertsEnabled ?? this.requestAlertsEnabled,
       progressAlertsEnabled:
           progressAlertsEnabled ?? this.progressAlertsEnabled,
       completionAlertsEnabled:
           completionAlertsEnabled ?? this.completionAlertsEnabled,
+      quietHoursStart:
+          clearQuietHours ? null : (quietHoursStart ?? this.quietHoursStart),
+      quietHoursEnd:
+          clearQuietHours ? null : (quietHoursEnd ?? this.quietHoursEnd),
+      friendOverridesEnabled:
+          friendOverridesEnabled ?? this.friendOverridesEnabled,
+      deviceOverridesEnabled:
+          deviceOverridesEnabled ?? this.deviceOverridesEnabled,
     );
   }
 }
@@ -48,6 +72,12 @@ class NotificationPreferencesStore {
           _storage.read<bool>(_notificationProgressAlertsKey) ?? true,
       completionAlertsEnabled:
           _storage.read<bool>(_notificationCompletionAlertsKey) ?? true,
+      quietHoursStart: _storage.read<String>(_notificationQuietStartKey),
+      quietHoursEnd: _storage.read<String>(_notificationQuietEndKey),
+      friendOverridesEnabled:
+          _storage.read<bool>(_notificationFriendOverridesKey) ?? false,
+      deviceOverridesEnabled:
+          _storage.read<bool>(_notificationDeviceOverridesKey) ?? false,
     );
   }
 
@@ -64,6 +94,16 @@ class NotificationPreferencesStore {
       _notificationCompletionAlertsKey,
       snapshot.completionAlertsEnabled,
     );
+    await _storage.write(_notificationQuietStartKey, snapshot.quietHoursStart);
+    await _storage.write(_notificationQuietEndKey, snapshot.quietHoursEnd);
+    await _storage.write(
+      _notificationFriendOverridesKey,
+      snapshot.friendOverridesEnabled,
+    );
+    await _storage.write(
+      _notificationDeviceOverridesKey,
+      snapshot.deviceOverridesEnabled,
+    );
   }
 }
 
@@ -77,6 +117,10 @@ NotificationPreferencesSnapshot _readNotificationPreferencesSafely({
       requestAlertsEnabled: true,
       progressAlertsEnabled: true,
       completionAlertsEnabled: true,
+      quietHoursStart: null,
+      quietHoursEnd: null,
+      friendOverridesEnabled: false,
+      deviceOverridesEnabled: false,
     );
   }
 }
@@ -98,6 +142,11 @@ extension NotificationServicePreferences on NotificationService {
     bool? requestAlertsEnabled,
     bool? progressAlertsEnabled,
     bool? completionAlertsEnabled,
+    String? quietHoursStart,
+    String? quietHoursEnd,
+    bool? friendOverridesEnabled,
+    bool? deviceOverridesEnabled,
+    bool clearQuietHours = false,
   }) async {
     final store = NotificationPreferencesStore(storage: _storage);
     final previous = _readNotificationPreferencesSafely(storage: _storage);
@@ -105,6 +154,11 @@ extension NotificationServicePreferences on NotificationService {
       requestAlertsEnabled: requestAlertsEnabled,
       progressAlertsEnabled: progressAlertsEnabled,
       completionAlertsEnabled: completionAlertsEnabled,
+      quietHoursStart: quietHoursStart,
+      quietHoursEnd: quietHoursEnd,
+      friendOverridesEnabled: friendOverridesEnabled,
+      deviceOverridesEnabled: deviceOverridesEnabled,
+      clearQuietHours: clearQuietHours,
     );
     await store.write(next);
 
@@ -136,6 +190,9 @@ bool _shouldDisplayNotificationPayload(
   NotificationPayload? payload,
   NotificationPreferencesSnapshot preferences,
 ) {
+  if (_isWithinQuietHours(preferences)) {
+    return false;
+  }
   if (payload is TransferRequestNotificationPayload) {
     return preferences.requestAlertsEnabled;
   }
@@ -145,6 +202,34 @@ bool _shouldDisplayNotificationPayload(
         : preferences.progressAlertsEnabled;
   }
   return true;
+}
+
+bool _isWithinQuietHours(NotificationPreferencesSnapshot preferences) {
+  final start = _parseQuietHour(preferences.quietHoursStart);
+  final end = _parseQuietHour(preferences.quietHoursEnd);
+  if (start == null || end == null) return false;
+
+  final now = DateTime.now();
+  final minutesNow = now.hour * 60 + now.minute;
+  final startMinutes = start.$1 * 60 + start.$2;
+  final endMinutes = end.$1 * 60 + end.$2;
+  if (startMinutes == endMinutes) return false;
+
+  if (startMinutes < endMinutes) {
+    return minutesNow >= startMinutes && minutesNow <= endMinutes;
+  }
+  return minutesNow >= startMinutes || minutesNow <= endMinutes;
+}
+
+(int, int)? _parseQuietHour(String? value) {
+  if (value == null || value.trim().isEmpty) return null;
+  final parts = value.split(':');
+  if (parts.length != 2) return null;
+  final hour = int.tryParse(parts.first);
+  final minute = int.tryParse(parts.last);
+  if (hour == null || minute == null) return null;
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+  return (hour, minute);
 }
 
 TransferActivityNotificationPayload? _buildTransferActivityPayload({
@@ -164,11 +249,12 @@ TransferActivityNotificationPayload? _buildTransferActivityPayload({
     return null;
   }
 
-  final kind = showCompleteIcon || (progress != null && progress >= 1.0 && !ongoing)
-      ? TransferActivityNotificationKind.complete
-      : progress != null
-          ? TransferActivityNotificationKind.progress
-          : TransferActivityNotificationKind.started;
+  final kind =
+      showCompleteIcon || (progress != null && progress >= 1.0 && !ongoing)
+          ? TransferActivityNotificationKind.complete
+          : progress != null
+              ? TransferActivityNotificationKind.progress
+              : TransferActivityNotificationKind.started;
 
   return TransferActivityNotificationPayload.fromTransfer(
     transferId: normalizedTransferId,
