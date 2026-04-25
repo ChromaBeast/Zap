@@ -226,7 +226,7 @@ class TransferActionButtons extends StatelessWidget {
                 return ListTile(
                   title: Text(item.label),
                   subtitle: Text(
-                    '${item.fileCount} files • ${item.runAt.toLocal()}',
+                    '${item.fileCount} files - ${item.runAt.toLocal()}',
                   ),
                   trailing: IconButton(
                     icon: const Icon(Icons.close_rounded),

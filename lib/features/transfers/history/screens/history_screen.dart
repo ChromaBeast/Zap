@@ -57,6 +57,8 @@ class HistoryScreen extends GetView<HistoryController> {
                             success: analytics.successCount,
                             failed: analytics.failureCount,
                             totalBytes: analytics.totalBytes,
+                            trendDelta: analytics.trendDeltaCount,
+                            trendPercent: analytics.trendPercent,
                           ),
                         ),
                         Expanded(
@@ -81,8 +83,21 @@ class HistoryScreen extends GetView<HistoryController> {
                     child: Row(
                       children: [
                         Expanded(
+                          child: FilledButton.icon(
+                            onPressed: controller.resendSelectedEntries,
+                            icon: const Icon(Icons.redo_rounded),
+                            label: Text('Resend (${bulk.ids.length})'),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
                           child: OutlinedButton.icon(
-                            onPressed: controller.removeSelectedEntries,
+                            onPressed: () => _confirmBulkRemove(
+                              context,
+                              count: bulk.ids.length,
+                              deleteFile: false,
+                              onConfirm: controller.removeSelectedEntries,
+                            ),
                             icon: const Icon(Icons.delete_outline_rounded),
                             label: Text('Remove (${bulk.ids.length})'),
                           ),
@@ -90,8 +105,13 @@ class HistoryScreen extends GetView<HistoryController> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: OutlinedButton.icon(
-                            onPressed: () => controller.removeSelectedEntries(
+                            onPressed: () => _confirmBulkRemove(
+                              context,
+                              count: bulk.ids.length,
                               deleteFile: true,
+                              onConfirm: () => controller.removeSelectedEntries(
+                                deleteFile: true,
+                              ),
                             ),
                             icon: const Icon(Icons.delete_forever_rounded),
                             label: const Text('Delete Files'),
@@ -118,6 +138,8 @@ class _AnalyticsCard extends StatelessWidget {
     required this.success,
     required this.failed,
     required this.totalBytes,
+    required this.trendDelta,
+    required this.trendPercent,
   });
 
   final int total;
@@ -126,6 +148,8 @@ class _AnalyticsCard extends StatelessWidget {
   final int success;
   final int failed;
   final int totalBytes;
+  final int trendDelta;
+  final double trendPercent;
 
   @override
   Widget build(BuildContext context) {
@@ -148,6 +172,11 @@ class _AnalyticsCard extends StatelessWidget {
           _badge(context, 'Success', '$success'),
           _badge(context, 'Failed', '$failed'),
           _badge(context, 'Volume', FileSizeFormatter.format(totalBytes)),
+          _badge(
+            context,
+            'Trend (7d)',
+            '${trendDelta >= 0 ? '+' : ''}$trendDelta (${trendPercent.toStringAsFixed(0)}%)',
+          ),
         ],
       ),
     );
@@ -162,5 +191,37 @@ class _AnalyticsCard extends StatelessWidget {
       ),
       child: Text('$label: $value'),
     );
+  }
+}
+
+Future<void> _confirmBulkRemove(
+  BuildContext context, {
+  required int count,
+  required bool deleteFile,
+  required Future<void> Function() onConfirm,
+}) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (_) => AlertDialog(
+      title: Text(deleteFile ? 'Delete Files' : 'Remove History Entries'),
+      content: Text(
+        deleteFile
+            ? 'Delete $count selected file entries and their files from disk? This cannot be undone.'
+            : 'Remove $count selected entries from history?',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Confirm'),
+        ),
+      ],
+    ),
+  );
+  if (confirmed == true) {
+    await onConfirm();
   }
 }

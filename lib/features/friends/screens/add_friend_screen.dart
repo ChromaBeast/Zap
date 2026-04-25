@@ -36,14 +36,14 @@ class AddFriendScreen extends GetView<FriendsController> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Find by Email',
+                            'Find People',
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Search by exact email. Hidden profiles will not appear here.',
+                            'Use exact email, username-format handle, or a Zap invite link.',
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.colorScheme.onSurface
                                   .withValues(alpha: 0.62),
@@ -80,21 +80,25 @@ class AddFriendScreen extends GetView<FriendsController> {
                             ),
                           ),
                           const SizedBox(height: 10),
-                          TextField(
-                            controller: controller.emailController,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.search,
-                            onSubmitted: (_) => controller.searchForPerson(),
-                            decoration: InputDecoration(
-                              hintText: controller.discoveryMode.value ==
-                                      'email'
-                                  ? 'friend@example.com'
-                                  : controller.discoveryMode.value == 'username'
-                                      ? 'username'
-                                      : 'zap://add?email=friend@example.com',
-                              prefixIcon: const Icon(Icons.email_outlined),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
+                          Obx(
+                            () => TextField(
+                              controller: controller.emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.search,
+                              onSubmitted: (_) => controller.searchForPerson(),
+                              decoration: InputDecoration(
+                                hintText:
+                                    controller.discoveryMode.value == 'email'
+                                        ? 'friend@example.com'
+                                        : controller.discoveryMode.value ==
+                                                'username'
+                                            ? '@username or username@domain.com'
+                                            : 'zap://person?uid=...&email=...',
+                                prefixIcon:
+                                    const Icon(Icons.alternate_email_rounded),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
                               ),
                             ),
                           ),
@@ -141,8 +145,8 @@ class AddFriendScreen extends GetView<FriendsController> {
                                 padding: const EdgeInsets.only(bottom: 10),
                                 child: _SearchResultCard(
                                   result: result,
-                                  onSendRequest:
-                                      controller.sendSearchResultRequest,
+                                  onSendRequest: () => controller
+                                      .sendSearchResultRequest(result),
                                   onInvite: controller.sendInvite,
                                   onBlock: result.kind ==
                                               FriendSearchKind.found &&

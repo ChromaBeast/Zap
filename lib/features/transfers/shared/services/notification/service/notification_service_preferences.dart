@@ -7,6 +7,58 @@ const _notificationQuietStartKey = 'notification.quietHoursStart';
 const _notificationQuietEndKey = 'notification.quietHoursEnd';
 const _notificationFriendOverridesKey = 'notification.friendOverridesEnabled';
 const _notificationDeviceOverridesKey = 'notification.deviceOverridesEnabled';
+const _notificationFriendRulesKey = 'notification.friendRulesV2';
+const _notificationDeviceRulesKey = 'notification.deviceRulesV2';
+
+class NotificationPreferenceOverride {
+  const NotificationPreferenceOverride({
+    this.requestAlertsEnabled,
+    this.progressAlertsEnabled,
+    this.completionAlertsEnabled,
+  });
+
+  final bool? requestAlertsEnabled;
+  final bool? progressAlertsEnabled;
+  final bool? completionAlertsEnabled;
+
+  bool get isEmpty =>
+      requestAlertsEnabled == null &&
+      progressAlertsEnabled == null &&
+      completionAlertsEnabled == null;
+
+  NotificationPreferenceOverride copyWith({
+    bool? requestAlertsEnabled,
+    bool? progressAlertsEnabled,
+    bool? completionAlertsEnabled,
+  }) {
+    return NotificationPreferenceOverride(
+      requestAlertsEnabled: requestAlertsEnabled ?? this.requestAlertsEnabled,
+      progressAlertsEnabled:
+          progressAlertsEnabled ?? this.progressAlertsEnabled,
+      completionAlertsEnabled:
+          completionAlertsEnabled ?? this.completionAlertsEnabled,
+    );
+  }
+
+  factory NotificationPreferenceOverride.fromJson(Map<dynamic, dynamic> json) {
+    return NotificationPreferenceOverride(
+      requestAlertsEnabled: json['requestAlertsEnabled'] as bool?,
+      progressAlertsEnabled: json['progressAlertsEnabled'] as bool?,
+      completionAlertsEnabled: json['completionAlertsEnabled'] as bool?,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      if (requestAlertsEnabled != null)
+        'requestAlertsEnabled': requestAlertsEnabled,
+      if (progressAlertsEnabled != null)
+        'progressAlertsEnabled': progressAlertsEnabled,
+      if (completionAlertsEnabled != null)
+        'completionAlertsEnabled': completionAlertsEnabled,
+    };
+  }
+}
 
 class NotificationPreferencesSnapshot {
   const NotificationPreferencesSnapshot({
@@ -17,6 +69,8 @@ class NotificationPreferencesSnapshot {
     this.quietHoursEnd,
     this.friendOverridesEnabled = false,
     this.deviceOverridesEnabled = false,
+    this.friendOverrides = const {},
+    this.deviceOverrides = const {},
   });
 
   final bool requestAlertsEnabled;
@@ -26,6 +80,8 @@ class NotificationPreferencesSnapshot {
   final String? quietHoursEnd;
   final bool friendOverridesEnabled;
   final bool deviceOverridesEnabled;
+  final Map<String, NotificationPreferenceOverride> friendOverrides;
+  final Map<String, NotificationPreferenceOverride> deviceOverrides;
 
   bool get anyEnabled =>
       requestAlertsEnabled || progressAlertsEnabled || completionAlertsEnabled;
@@ -38,6 +94,8 @@ class NotificationPreferencesSnapshot {
     String? quietHoursEnd,
     bool? friendOverridesEnabled,
     bool? deviceOverridesEnabled,
+    Map<String, NotificationPreferenceOverride>? friendOverrides,
+    Map<String, NotificationPreferenceOverride>? deviceOverrides,
     bool clearQuietHours = false,
   }) {
     return NotificationPreferencesSnapshot(
@@ -54,6 +112,8 @@ class NotificationPreferencesSnapshot {
           friendOverridesEnabled ?? this.friendOverridesEnabled,
       deviceOverridesEnabled:
           deviceOverridesEnabled ?? this.deviceOverridesEnabled,
+      friendOverrides: friendOverrides ?? this.friendOverrides,
+      deviceOverrides: deviceOverrides ?? this.deviceOverrides,
     );
   }
 }
@@ -78,6 +138,12 @@ class NotificationPreferencesStore {
           _storage.read<bool>(_notificationFriendOverridesKey) ?? false,
       deviceOverridesEnabled:
           _storage.read<bool>(_notificationDeviceOverridesKey) ?? false,
+      friendOverrides: _readOverridesMap(_storage.read<Map<dynamic, dynamic>>(
+        _notificationFriendRulesKey,
+      )),
+      deviceOverrides: _readOverridesMap(_storage.read<Map<dynamic, dynamic>>(
+        _notificationDeviceRulesKey,
+      )),
     );
   }
 
@@ -104,7 +170,43 @@ class NotificationPreferencesStore {
       _notificationDeviceOverridesKey,
       snapshot.deviceOverridesEnabled,
     );
+    await _storage.write(
+      _notificationFriendRulesKey,
+      _encodeOverridesMap(snapshot.friendOverrides),
+    );
+    await _storage.write(
+      _notificationDeviceRulesKey,
+      _encodeOverridesMap(snapshot.deviceOverrides),
+    );
   }
+}
+
+Map<String, NotificationPreferenceOverride> _readOverridesMap(
+  Map<dynamic, dynamic>? raw,
+) {
+  if (raw == null) return const {};
+  final parsed = <String, NotificationPreferenceOverride>{};
+  for (final entry in raw.entries) {
+    final key = entry.key?.toString().trim();
+    if (key == null || key.isEmpty) continue;
+    final value = entry.value;
+    if (value is Map) {
+      final override = NotificationPreferenceOverride.fromJson(value);
+      if (!override.isEmpty) {
+        parsed[key] = override;
+      }
+    }
+  }
+  return parsed;
+}
+
+Map<String, dynamic> _encodeOverridesMap(
+  Map<String, NotificationPreferenceOverride> source,
+) {
+  return {
+    for (final entry in source.entries)
+      if (!entry.value.isEmpty) entry.key: entry.value.toJson(),
+  };
 }
 
 NotificationPreferencesSnapshot _readNotificationPreferencesSafely({
@@ -121,6 +223,8 @@ NotificationPreferencesSnapshot _readNotificationPreferencesSafely({
       quietHoursEnd: null,
       friendOverridesEnabled: false,
       deviceOverridesEnabled: false,
+      friendOverrides: {},
+      deviceOverrides: {},
     );
   }
 }
@@ -146,6 +250,8 @@ extension NotificationServicePreferences on NotificationService {
     String? quietHoursEnd,
     bool? friendOverridesEnabled,
     bool? deviceOverridesEnabled,
+    Map<String, NotificationPreferenceOverride>? friendOverrides,
+    Map<String, NotificationPreferenceOverride>? deviceOverrides,
     bool clearQuietHours = false,
   }) async {
     final store = NotificationPreferencesStore(storage: _storage);
@@ -158,6 +264,8 @@ extension NotificationServicePreferences on NotificationService {
       quietHoursEnd: quietHoursEnd,
       friendOverridesEnabled: friendOverridesEnabled,
       deviceOverridesEnabled: deviceOverridesEnabled,
+      friendOverrides: friendOverrides,
+      deviceOverrides: deviceOverrides,
       clearQuietHours: clearQuietHours,
     );
     await store.write(next);
@@ -184,6 +292,76 @@ extension NotificationServicePreferences on NotificationService {
       await cancelTransferNotification(transferId);
     }
   }
+
+  NotificationPreferenceOverride? friendOverride(String friendUserId) {
+    final key = friendUserId.trim();
+    if (key.isEmpty) return null;
+    return notificationPreferences.friendOverrides[key];
+  }
+
+  NotificationPreferenceOverride? deviceOverride(String deviceId) {
+    final key = deviceId.trim();
+    if (key.isEmpty) return null;
+    return notificationPreferences.deviceOverrides[key];
+  }
+
+  Future<void> upsertFriendOverride(
+    String friendUserId,
+    NotificationPreferenceOverride override,
+  ) async {
+    final key = friendUserId.trim();
+    if (key.isEmpty) return;
+    final current = notificationPreferences;
+    final next = Map<String, NotificationPreferenceOverride>.from(
+      current.friendOverrides,
+    );
+    if (override.isEmpty) {
+      next.remove(key);
+    } else {
+      next[key] = override;
+    }
+    await updateNotificationPreferences(friendOverrides: next);
+  }
+
+  Future<void> removeFriendOverride(String friendUserId) async {
+    final key = friendUserId.trim();
+    if (key.isEmpty) return;
+    final current = notificationPreferences;
+    if (!current.friendOverrides.containsKey(key)) return;
+    final next = Map<String, NotificationPreferenceOverride>.from(
+      current.friendOverrides,
+    )..remove(key);
+    await updateNotificationPreferences(friendOverrides: next);
+  }
+
+  Future<void> upsertDeviceOverride(
+    String deviceId,
+    NotificationPreferenceOverride override,
+  ) async {
+    final key = deviceId.trim();
+    if (key.isEmpty) return;
+    final current = notificationPreferences;
+    final next = Map<String, NotificationPreferenceOverride>.from(
+      current.deviceOverrides,
+    );
+    if (override.isEmpty) {
+      next.remove(key);
+    } else {
+      next[key] = override;
+    }
+    await updateNotificationPreferences(deviceOverrides: next);
+  }
+
+  Future<void> removeDeviceOverride(String deviceId) async {
+    final key = deviceId.trim();
+    if (key.isEmpty) return;
+    final current = notificationPreferences;
+    if (!current.deviceOverrides.containsKey(key)) return;
+    final next = Map<String, NotificationPreferenceOverride>.from(
+      current.deviceOverrides,
+    )..remove(key);
+    await updateNotificationPreferences(deviceOverrides: next);
+  }
 }
 
 bool _shouldDisplayNotificationPayload(
@@ -193,15 +371,66 @@ bool _shouldDisplayNotificationPayload(
   if (_isWithinQuietHours(preferences)) {
     return false;
   }
+  final friendOverride = switch (payload) {
+    TransferRequestNotificationPayload(:final senderId)
+        when preferences.friendOverridesEnabled &&
+            senderId != null &&
+            senderId.trim().isNotEmpty =>
+      preferences.friendOverrides[senderId.trim()],
+    TransferActivityNotificationPayload(:final peerUserId)
+        when preferences.friendOverridesEnabled &&
+            peerUserId != null &&
+            peerUserId.trim().isNotEmpty =>
+      preferences.friendOverrides[peerUserId.trim()],
+    _ => null,
+  };
+  final deviceOverride = switch (payload) {
+    TransferRequestNotificationPayload(:final senderDeviceId)
+        when preferences.deviceOverridesEnabled &&
+            senderDeviceId != null &&
+            senderDeviceId.trim().isNotEmpty =>
+      preferences.deviceOverrides[senderDeviceId.trim()],
+    TransferActivityNotificationPayload(:final peerDeviceId)
+        when preferences.deviceOverridesEnabled &&
+            peerDeviceId != null &&
+            peerDeviceId.trim().isNotEmpty =>
+      preferences.deviceOverrides[peerDeviceId.trim()],
+    _ => null,
+  };
   if (payload is TransferRequestNotificationPayload) {
-    return preferences.requestAlertsEnabled;
+    return _resolveOverrideForCategory(
+      baseValue: preferences.requestAlertsEnabled,
+      friendOverride: friendOverride?.requestAlertsEnabled,
+      deviceOverride: deviceOverride?.requestAlertsEnabled,
+    );
   }
   if (payload is TransferActivityNotificationPayload) {
-    return payload.isComplete
+    final base = payload.isComplete
         ? preferences.completionAlertsEnabled
         : preferences.progressAlertsEnabled;
+    final friend = payload.isComplete
+        ? friendOverride?.completionAlertsEnabled
+        : friendOverride?.progressAlertsEnabled;
+    final device = payload.isComplete
+        ? deviceOverride?.completionAlertsEnabled
+        : deviceOverride?.progressAlertsEnabled;
+    return _resolveOverrideForCategory(
+      baseValue: base,
+      friendOverride: friend,
+      deviceOverride: device,
+    );
   }
   return true;
+}
+
+bool _resolveOverrideForCategory({
+  required bool baseValue,
+  bool? friendOverride,
+  bool? deviceOverride,
+}) {
+  if (deviceOverride != null) return deviceOverride;
+  if (friendOverride != null) return friendOverride;
+  return baseValue;
 }
 
 bool _isWithinQuietHours(NotificationPreferencesSnapshot preferences) {

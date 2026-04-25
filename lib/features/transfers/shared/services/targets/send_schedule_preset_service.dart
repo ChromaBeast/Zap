@@ -124,6 +124,22 @@ class SendSchedulePresetService extends GetxService {
     _persistPresets();
   }
 
+  void renamePreset(String id, String label) {
+    final normalized = label.trim();
+    if (normalized.isEmpty) return;
+    final index = presets.indexWhere((preset) => preset.id == id);
+    if (index == -1) return;
+    final existing = presets[index];
+    presets[index] = SendTargetPreset(
+      id: existing.id,
+      label: normalized,
+      targetUserId: existing.targetUserId,
+      targetDeviceId: existing.targetDeviceId,
+      createdAt: existing.createdAt,
+    );
+    _persistPresets();
+  }
+
   void addScheduled({
     required String label,
     required DateTime runAt,

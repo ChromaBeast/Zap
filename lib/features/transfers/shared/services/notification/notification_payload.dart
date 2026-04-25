@@ -61,7 +61,8 @@ enum TransferActivityNotificationKind {
   complete,
 }
 
-extension TransferActivityNotificationKindX on TransferActivityNotificationKind {
+extension TransferActivityNotificationKindX
+    on TransferActivityNotificationKind {
   String get wireValue => name;
 
   bool get opensHistory => this == TransferActivityNotificationKind.complete;
@@ -81,6 +82,7 @@ class TransferRequestNotificationPayload extends NotificationPayload {
 
   final String? requestId;
   final String? senderId;
+  final String? senderDeviceId;
   final String senderName;
   final String filename;
   final String? recipientUid;
@@ -88,6 +90,7 @@ class TransferRequestNotificationPayload extends NotificationPayload {
   const TransferRequestNotificationPayload({
     this.requestId,
     this.senderId,
+    this.senderDeviceId,
     required this.senderName,
     required this.filename,
     this.recipientUid,
@@ -98,6 +101,7 @@ class TransferRequestNotificationPayload extends NotificationPayload {
     return TransferRequestNotificationPayload(
       requestId: data['requestId'] as String?,
       senderId: data['senderId'] as String?,
+      senderDeviceId: data['senderDeviceId'] as String?,
       senderName: data['senderName'] as String? ?? 'Someone',
       filename: data['filename'] as String? ?? 'a file',
       recipientUid: data['recipientUid'] as String?,
@@ -110,6 +114,7 @@ class TransferRequestNotificationPayload extends NotificationPayload {
       'type': type,
       if (requestId != null) 'requestId': requestId,
       if (senderId != null) 'senderId': senderId,
+      if (senderDeviceId != null) 'senderDeviceId': senderDeviceId,
       'senderName': senderName,
       'filename': filename,
       if (recipientUid != null) 'recipientUid': recipientUid,
@@ -125,6 +130,8 @@ class TransferActivityNotificationPayload extends NotificationPayload {
   final bool isDownload;
   final TransferActivityNotificationKind kind;
   final int? preferredTabIndex;
+  final String? peerUserId;
+  final String? peerDeviceId;
 
   const TransferActivityNotificationPayload({
     required this.transferId,
@@ -132,6 +139,8 @@ class TransferActivityNotificationPayload extends NotificationPayload {
     required this.isDownload,
     required this.kind,
     this.preferredTabIndex,
+    this.peerUserId,
+    this.peerDeviceId,
   }) : super(typeValue);
 
   factory TransferActivityNotificationPayload.fromTransfer({
@@ -140,14 +149,17 @@ class TransferActivityNotificationPayload extends NotificationPayload {
     required bool isDownload,
     required TransferActivityNotificationKind kind,
     int? preferredTabIndex,
+    String? peerUserId,
+    String? peerDeviceId,
   }) {
     return TransferActivityNotificationPayload(
       transferId: transferId,
       fileName: fileName,
       isDownload: isDownload,
       kind: kind,
-      preferredTabIndex:
-          preferredTabIndex ?? (kind.opensHistory ? 2 : 0),
+      preferredTabIndex: preferredTabIndex ?? (kind.opensHistory ? 2 : 0),
+      peerUserId: peerUserId,
+      peerDeviceId: peerDeviceId,
     );
   }
 
@@ -160,7 +172,10 @@ class TransferActivityNotificationPayload extends NotificationPayload {
       fileName: data['fileName'] as String? ?? 'a file',
       isDownload: data['isDownload'] as bool? ?? false,
       kind: kind,
-      preferredTabIndex: _readInt(data['preferredTabIndex'] ?? data['tabIndex']),
+      preferredTabIndex:
+          _readInt(data['preferredTabIndex'] ?? data['tabIndex']),
+      peerUserId: data['peerUserId'] as String?,
+      peerDeviceId: data['peerDeviceId'] as String?,
     );
   }
 
@@ -177,6 +192,8 @@ class TransferActivityNotificationPayload extends NotificationPayload {
       'isDownload': isDownload,
       'kind': kind.wireValue,
       if (preferredTabIndex != null) 'preferredTabIndex': preferredTabIndex,
+      if (peerUserId != null) 'peerUserId': peerUserId,
+      if (peerDeviceId != null) 'peerDeviceId': peerDeviceId,
     };
   }
 }

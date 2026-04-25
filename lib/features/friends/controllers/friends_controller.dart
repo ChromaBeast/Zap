@@ -60,28 +60,19 @@ class FriendsController extends GetxController {
   Future<void> searchForPerson() async {
     final raw = emailController.text.trim();
     if (raw.isEmpty) {
-      AppToast.error('Please enter an email address');
-      return;
-    }
-
-    final parsedEmail = _resolveSearchEmail(raw);
-    if (parsedEmail == null || !GetUtils.isEmail(parsedEmail)) {
-      AppToast.error('Please enter a valid email, username, or invite link');
+      AppToast.error('Enter an email, username, or invite link');
       return;
     }
 
     try {
       isSearching.value = true;
-      final found = await _friendsService.findPersonByEmail(parsedEmail);
-      searchResult.value = found;
-      searchResults.assignAll([
-        found,
-        if (found.kind == FriendSearchKind.invite)
-          FriendSearchResult(
-            kind: FriendSearchKind.invite,
-            email: parsedEmail,
-          ),
-      ]);
+      final results = await _resolveDiscoveryResults(raw);
+      if (results.isEmpty) {
+        AppToast.info('No results found for this query');
+      }
+      final ranked = _rankSearchResults(results);
+      searchResults.assignAll(ranked);
+      searchResult.value = ranked.firstOrNull;
     } catch (e) {
       AppToast.error(
         'Could not search right now',
@@ -92,10 +83,54 @@ class FriendsController extends GetxController {
     }
   }
 
-  String? _resolveSearchEmail(String input) {
+  Future<List<FriendSearchResult>> _resolveDiscoveryResults(String raw) async {
+    final mode = discoveryMode.value;
+    if (mode == 'link') {
+      final parsed = QRModuleManager.to.parsePersonTarget(raw);
+      if (parsed == null) {
+        throw Exception('Enter a valid Zap invite link');
+      }
+      return [
+        FriendSearchResult(
+          kind: FriendSearchKind.found,
+          email: parsed.email,
+          userId: parsed.uid,
+          displayName: parsed.displayName,
+          canRequest: true,
+          canInvite: true,
+          acceptsInvites: true,
+          relationship: FriendRelationshipState.eligible,
+        ),
+      ];
+    }
+
+    final parsedEmail = _resolveSearchEmail(raw, mode: mode);
+    if (parsedEmail == null || !GetUtils.isEmail(parsedEmail)) {
+      throw Exception('Enter a valid email address or invite link');
+    }
+    final found = await _friendsService.findPersonByEmail(parsedEmail);
+    return [
+      found,
+      if (found.kind == FriendSearchKind.invite)
+        FriendSearchResult(
+          kind: FriendSearchKind.invite,
+          email: parsedEmail,
+        ),
+    ];
+  }
+
+  String? _resolveSearchEmail(String input, {required String mode}) {
     final value = input.trim();
     if (value.isEmpty) return null;
     if (GetUtils.isEmail(value)) return value;
+
+    if (mode == 'username') {
+      final normalized =
+          value.startsWith('@') ? value.substring(1).trim() : value;
+      if (normalized.isEmpty) return null;
+      if (normalized.contains('@')) return normalized;
+      return null;
+    }
 
     if (value.contains('://')) {
       final uri = Uri.tryParse(value);
@@ -106,6 +141,30 @@ class FriendsController extends GetxController {
     if (value.contains('@')) return value;
 
     return '$value@example.com';
+  }
+
+  List<FriendSearchResult> _rankSearchResults(
+    Iterable<FriendSearchResult> source,
+  ) {
+    final list = source.toList(growable: false);
+    list.sort((left, right) {
+      final leftScore = _scoreSearchResult(left);
+      final rightScore = _scoreSearchResult(right);
+      if (leftScore != rightScore) return rightScore.compareTo(leftScore);
+      return left.primaryLabel
+          .trim()
+          .toLowerCase()
+          .compareTo(right.primaryLabel.trim().toLowerCase());
+    });
+    return list;
+  }
+
+  int _scoreSearchResult(FriendSearchResult item) {
+    if (item.canSendRequest) return 4;
+    if (item.hasIncomingRequest) return 3;
+    if (item.isFriend) return 2;
+    if (item.kind == FriendSearchKind.invite) return 1;
+    return 0;
   }
 
   String? get contactQrPayload {
