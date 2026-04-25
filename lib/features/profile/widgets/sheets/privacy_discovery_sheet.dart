@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/features/friends/models/friend_discovery_models.dart';
 import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
@@ -152,7 +153,11 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
       setState(() => _preferences = next);
       AppToast.success(successMessage);
     } catch (e) {
-      AppToast.error('Could not update settings', detail: e.toString());
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: 'Could not update settings',
+        fallbackDetail: 'Please try again.',
+      );
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
@@ -171,7 +176,11 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
             .toList(growable: false);
       });
     } catch (e) {
-      AppToast.error('Could not unblock user', detail: e.toString());
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: 'Could not unblock user',
+        fallbackDetail: 'Please try again.',
+      );
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);

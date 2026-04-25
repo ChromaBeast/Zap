@@ -41,6 +41,25 @@ extension TransferUiPhasePresentation on TransferUiPhase {
         return false;
     }
   }
+
+  String get nextStepHint {
+    switch (this) {
+      case TransferUiPhase.preparing:
+        return 'Preparing secure channel';
+      case TransferUiPhase.waiting:
+        return 'Waiting for peer confirmation';
+      case TransferUiPhase.transferring:
+        return 'Moving files now';
+      case TransferUiPhase.verifying:
+        return 'Running integrity checks';
+      case TransferUiPhase.completed:
+        return 'Receipt available in History';
+      case TransferUiPhase.failed:
+        return 'Retry from action buttons';
+      case TransferUiPhase.cancelled:
+        return 'Resume or resend from History';
+    }
+  }
 }
 
 TransferUiPhase inferTransferUiPhase(String status) {

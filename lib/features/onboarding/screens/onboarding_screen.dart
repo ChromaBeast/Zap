@@ -19,9 +19,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   static const _pages = [
     (
       icon: Icons.send_to_mobile_rounded,
-      title: 'Send Fast',
+      title: 'Send In Seconds',
       description:
-          'Share directly between your devices, trusted friends, or nearby devices without uploading to a public link.',
+          'Pick files, choose a target, and send in one flow without uploading to a public link first.',
     ),
     (
       icon: Icons.privacy_tip_outlined,
@@ -31,9 +31,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     ),
     (
       icon: Icons.notifications_active_outlined,
-      title: 'Receive With Confidence',
+      title: 'Track Every Transfer',
       description:
-          'Notifications can be enabled later from Settings if you want incoming requests and progress updates.',
+          'Use setup checks to enable permissions and keep transfer progress visible from start to finish.',
     ),
   ];
 
@@ -160,6 +160,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   child: Text(isLastPage ? 'Finish' : 'Continue'),
                 ),
+                if (isLastPage) ...[
+                  const SizedBox(height: 10),
+                  TextButton.icon(
+                    onPressed: () => Get.toNamed(AppRoutes.setupChecklist),
+                    icon: const Icon(Icons.checklist_rtl_rounded),
+                    label: const Text('Run Setup Checklist'),
+                  ),
+                ],
               ],
             ),
           ),

@@ -68,6 +68,7 @@ class SmartTransferCoordinator extends GetxService {
     DeviceModel device,
     List<ShareableFile> files,
   ) async {
+    _ensureAuthenticated();
     unawaited(_deviceService.refreshNetworkContext(syncToDatabase: false));
     if (_routePlanner == null) {
       final myUid = _authService.currentUserId;
@@ -101,20 +102,23 @@ class SmartTransferCoordinator extends GetxService {
           ? null
           : _lanDiscoveryService?.resolvedEndpointForDevice(myUid, device.id);
       final sent = await _lanDirectTransportService?.sendFilesToDevice(
-        device,
-        files,
-        endpoint: endpoint,
-        silentFailure: true,
-      ) ?? false;
+            device,
+            files,
+            endpoint: endpoint,
+            silentFailure: true,
+          ) ??
+          false;
       if (sent) {
         return SmartTransferLane.local;
       }
     }
 
-    if (route.connectionSubtype == SmartTransferConnectionSubtype.nearbyNative) {
+    if (route.connectionSubtype ==
+        SmartTransferConnectionSubtype.nearbyNative) {
       final myUid = _authService.currentUserId;
       if (myUid != null && _nearbyNativeTransportService != null) {
-        final nativePeer = await _nearbyNativeTransportService!.waitForDevicePeer(
+        final nativePeer =
+            await _nearbyNativeTransportService!.waitForDevicePeer(
           uid: myUid,
           deviceId: device.id,
         );
@@ -232,5 +236,11 @@ class SmartTransferCoordinator extends GetxService {
     }
     await _localNearbyService.sendFilesToPeer(peer, files);
     return SmartTransferLane.local;
+  }
+
+  void _ensureAuthenticated() {
+    if (_authService.currentUserId == null) {
+      throw StateError('Sign in required to send files.');
+    }
   }
 }

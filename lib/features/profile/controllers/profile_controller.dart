@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
@@ -78,7 +79,11 @@ class ProfileController extends GetxController {
       await _auth.updateDisplayName(trimmed);
       update();
     } catch (e) {
-      AppToast.error('Could not update name', detail: e.toString());
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: 'Could not update name',
+        fallbackDetail: 'Please try again.',
+      );
     } finally {
       isUpdatingName.value = false;
     }
@@ -134,7 +139,11 @@ class ProfileController extends GetxController {
         ),
       );
     } catch (e) {
-      AppToast.error('Could not send logs', detail: e.toString());
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: 'Could not send logs',
+        fallbackDetail: 'Check storage access and retry.',
+      );
     }
   }
 
@@ -152,7 +161,11 @@ class ProfileController extends GetxController {
       await Get.find<TransferLogFileService>().clearLogs();
       AppToast.success('Logs cleared');
     } catch (e) {
-      AppToast.error('Could not clear logs', detail: e.toString());
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: 'Could not clear logs',
+        fallbackDetail: 'Please try again.',
+      );
     }
   }
 }

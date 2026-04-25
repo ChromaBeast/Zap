@@ -13,6 +13,7 @@ mixin _RemoteShareFriendSendMixin
     String targetUid, {
     String? transferId,
   }) async {
+    if (!_ensureAuthenticatedForSend()) return;
     if (!await _preflightFriendTransfer(file, targetUid)) return;
     final friend = _friendsService.friends
         .firstWhereOrNull((item) => item.friendUserId == targetUid);

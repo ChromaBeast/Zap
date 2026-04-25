@@ -94,7 +94,11 @@ extension FriendShareWebRtc on FriendShareController {
         phase: transfer.phase,
       );
       _setLiveCancelAction(transferId);
-      AppToast.error('Failed to cancel transfer', detail: e.toString());
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: 'Failed to cancel transfer',
+        fallbackDetail: 'Please try again.',
+      );
     }
   }
 

@@ -18,7 +18,11 @@ mixin _RemoteShareFriendSendLookupMixin
       await initiateUserTransfer(file, user['uid']!);
     } catch (e) {
       if (Get.isDialogOpen ?? false) Get.back();
-      AppToast.error('Failed to resolve user', detail: e.toString());
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: 'Failed to resolve user',
+        fallbackDetail: 'Check email and connection, then retry.',
+      );
     }
   }
 }

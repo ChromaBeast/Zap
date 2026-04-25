@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zap/app/theme/theme_controller.dart';
 import 'package:zap/features/app_shell/widgets/home_header.dart';
+import 'package:zap/features/app_shell/widgets/first_transfer_card.dart';
 import 'package:zap/features/app_shell/screens/home_screen_warmup_placeholders.dart';
 import 'package:zap/features/transfers/shared/services/transfer_controller_warmup_service.dart';
 import 'package:zap/features/transfers/shared/widgets/discovery/discovery_mode_banner.dart';
@@ -96,6 +97,8 @@ class _HomeBodyContent extends StatelessWidget {
     final leftPane = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const FirstTransferCard(),
+        const SizedBox(height: 14),
         const ActionButtonsSection(),
         const SizedBox(height: 18),
         const DiscoveryModeSelector(),

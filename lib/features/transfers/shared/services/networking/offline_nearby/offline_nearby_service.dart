@@ -36,6 +36,7 @@ import 'package:zap/shared/services/system/network/local_network_platform_servic
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/shared/services/system/storage/secure_storage_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';

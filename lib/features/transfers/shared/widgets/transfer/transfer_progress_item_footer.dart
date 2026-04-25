@@ -11,9 +11,23 @@ Widget? _buildTransferProgressFooter({
   required VoidCallback? secondaryAction,
   required String? secondaryActionLabel,
   required Color accent,
+  String? fallbackActionLabel,
+  VoidCallback? fallbackAction,
+  String? fallbackSecondaryActionLabel,
+  VoidCallback? fallbackSecondaryAction,
 }) {
   final hasDetail = detail != null && detail.trim().isNotEmpty;
-  if (!hasDetail && !hasAction && !hasSecondaryAction) return null;
+  final hasFallbackAction =
+      fallbackActionLabel != null && fallbackAction != null;
+  final hasFallbackSecondaryAction =
+      fallbackSecondaryActionLabel != null && fallbackSecondaryAction != null;
+  if (!hasDetail &&
+      !hasAction &&
+      !hasSecondaryAction &&
+      !hasFallbackAction &&
+      !hasFallbackSecondaryAction) {
+    return null;
+  }
 
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,10 +55,23 @@ Widget? _buildTransferProgressFooter({
                 label: secondaryActionLabel,
                 isPrimary: false,
               ),
+            if (!hasSecondaryAction && hasFallbackSecondaryAction)
+              _transferProgressActionButton(
+                onPressed: fallbackSecondaryAction,
+                label: fallbackSecondaryActionLabel,
+                isPrimary: false,
+              ),
             if (hasAction)
               _transferProgressActionButton(
                 onPressed: action,
                 label: actionLabel,
+                isPrimary: true,
+                accent: accent,
+              ),
+            if (!hasAction && hasFallbackAction)
+              _transferProgressActionButton(
+                onPressed: fallbackAction,
+                label: fallbackActionLabel,
                 isPrimary: true,
                 accent: accent,
               ),

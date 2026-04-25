@@ -115,7 +115,11 @@ extension FriendShareReceiverLogic on FriendShareController {
         reason: 'friend_receive_accept_failed',
       );
       if (allowUiFeedback) {
-        AppToast.error('Accept failed', detail: e.toString());
+        ErrorFeedbackMapper.showToast(
+          e,
+          fallbackTitle: 'Accept failed',
+          fallbackDetail: 'Could not accept the transfer request.',
+        );
       }
       Get.log('FriendShare: acceptRequest failed: $e');
     }

@@ -4,6 +4,7 @@ import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/automation/transfer_automation_service.dart';
 import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
@@ -133,7 +134,11 @@ class MyDeviceTile extends StatelessWidget {
         await Get.find<DeviceService>().removeDeviceById(device.id);
         AppToast.success('Device removed');
       } catch (e) {
-        AppToast.error('Failed to remove device', detail: e.toString());
+        ErrorFeedbackMapper.showToast(
+          e,
+          fallbackTitle: 'Failed to remove device',
+          fallbackDetail: 'Please try again.',
+        );
       }
     }
   }

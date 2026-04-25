@@ -1,0 +1,56 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/shared/widgets/surfaces/app_card.dart';
+
+class FirstTransferCard extends StatelessWidget {
+  const FirstTransferCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AppCard(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'First transfer',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Complete setup checks, then send your first file in under 30 seconds.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                height: 1.3,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  onPressed: () =>
+                      Get.find<RemoteShareController>().beginUnifiedSendFlow(),
+                  icon: const Icon(Icons.rocket_launch_rounded, size: 18),
+                  label: const Text('Start Transfer'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => Get.toNamed(AppRoutes.setupChecklist),
+                  icon: const Icon(Icons.checklist_rtl_rounded, size: 18),
+                  label: const Text('Setup Checklist'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

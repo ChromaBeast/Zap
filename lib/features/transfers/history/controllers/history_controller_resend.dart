@@ -22,7 +22,11 @@ extension HistoryControllerResend on HistoryController {
         Get.toNamed(AppRoutes.fileSelection);
       }
     } catch (e) {
-      AppToast.error('Could not prepare resend', detail: e.toString());
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: 'Could not prepare resend',
+        fallbackDetail: 'Please check file availability and retry.',
+      );
     }
   }
 
@@ -53,7 +57,8 @@ extension HistoryControllerResend on HistoryController {
     }
 
     final remoteShare = _remoteShareController();
-    final firstMetadata = _metadataService.metadataForBatch(batchId).firstOrNull;
+    final firstMetadata =
+        _metadataService.metadataForBatch(batchId).firstOrNull;
     final shareableFiles = platformFiles
         .map(ShareableFile.fromPlatformFile)
         .toList(growable: false);

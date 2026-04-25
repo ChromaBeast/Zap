@@ -10,6 +10,7 @@ abstract class AppRoutes {
   static const fileSelection = '/file-selection';
   static const profile = '/profile';
   static const settings = '/settings';
+  static const setupChecklist = '/setup-checklist';
   static const friends = '/friends';
   static const addFriend = '/add-friend';
 }

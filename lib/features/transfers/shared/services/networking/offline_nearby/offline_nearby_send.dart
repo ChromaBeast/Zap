@@ -128,8 +128,9 @@ extension OfflineNearbySend on OfflineNearbyService {
               await _queryResumeChunkIndex(peer, session, desc.transferId);
           await _uploadToPeer(peer, session, desc, nextChunkIndex);
         } on _OfflineNearbyTransferCancelledException catch (e) {
-          final cancelDetail =
-              e.actor == 'receiver' ? 'Cancelled by receiver.' : 'Cancelled by you.';
+          final cancelDetail = e.actor == 'receiver'
+              ? 'Cancelled by receiver.'
+              : 'Cancelled by you.';
           _markNearbyTransferCancelled(desc.transferId);
           _markNearbyTransferUiCancelled(
             desc.transferId,
@@ -160,7 +161,12 @@ extension OfflineNearbySend on OfflineNearbyService {
         detail: 'Tap Retry to continue on the same local network.',
       );
       if (!silentFailure) {
-        AppToast.error('Nearby transfer failed', detail: e.toString());
+        ErrorFeedbackMapper.showToast(
+          e,
+          fallbackTitle: 'Nearby transfer failed',
+          fallbackDetail:
+              'Ensure both devices are on the same network and retry.',
+        );
       }
       return false;
     }

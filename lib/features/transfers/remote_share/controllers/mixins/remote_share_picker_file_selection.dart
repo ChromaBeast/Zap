@@ -33,7 +33,11 @@ mixin _RemoteSharePickerFileSelectionMixin
         );
       }
     } catch (e) {
-      AppToast.error('Failed to pick files', detail: e.toString());
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: 'Failed to pick files',
+        fallbackDetail: 'Check storage access and try again.',
+      );
     }
   }
 
@@ -69,7 +73,11 @@ mixin _RemoteSharePickerFileSelectionMixin
             '${folderFiles.length} file(s) added from ${directoryPath.split(Platform.pathSeparator).last}.',
       );
     } catch (e) {
-      AppToast.error('Failed to pick folder', detail: e.toString());
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: 'Failed to pick folder',
+        fallbackDetail: 'Check folder access permissions and retry.',
+      );
     }
   }
 
@@ -100,6 +108,7 @@ mixin _RemoteSharePickerFileSelectionMixin
 
   @override
   Future<void> sendSelectedFilesToDevice(DeviceModel device) async {
+    if (!_ensureAuthenticatedForSend()) return;
     final files = List<ShareableFile>.from(selectedFiles);
     if (files.isEmpty) return;
 
@@ -114,7 +123,11 @@ mixin _RemoteSharePickerFileSelectionMixin
         detail: '${files.length} file(s) queued for ${device.name}.',
       );
     } catch (e) {
-      AppToast.error('Transfer failed', detail: e.toString());
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: 'Transfer failed',
+        fallbackDetail: 'Check connection and try sending again.',
+      );
     }
   }
 
@@ -123,6 +136,7 @@ mixin _RemoteSharePickerFileSelectionMixin
     String targetUid,
     String friendName,
   ) async {
+    if (!_ensureAuthenticatedForSend()) return;
     final files = List<ShareableFile>.from(selectedFiles);
     if (files.isEmpty) return;
 
@@ -150,11 +164,16 @@ mixin _RemoteSharePickerFileSelectionMixin
         detail: '${files.length} file(s) queued for $friendName.',
       );
     } catch (e) {
-      AppToast.error('Transfer failed', detail: e.toString());
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: 'Transfer failed',
+        fallbackDetail: 'Check recipient availability and retry.',
+      );
     }
   }
 
   Future<bool> sendSelectedFilesToNearbyPeer(OfflineNearbyPeer peer) async {
+    if (!_ensureAuthenticatedForSend()) return false;
     if (selectedFiles.isEmpty) {
       await pickFilesForSend(
         replaceSelection: true,
@@ -176,7 +195,11 @@ mixin _RemoteSharePickerFileSelectionMixin
       );
       return true;
     } catch (e) {
-      AppToast.error('Transfer failed', detail: e.toString());
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: 'Transfer failed',
+        fallbackDetail: 'Nearby transfer could not start. Try again.',
+      );
       return false;
     }
   }

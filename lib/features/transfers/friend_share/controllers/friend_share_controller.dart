@@ -32,6 +32,7 @@ import 'package:zap/shared/widgets/dialogs/app_dialog.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/shared/utils/transfer_checksum.dart';
 
 part 'mixins/friend_share_controller_impl.dart';
