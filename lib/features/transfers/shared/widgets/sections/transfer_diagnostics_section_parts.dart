@@ -275,3 +275,97 @@ class _FeatureFlagsDiagnosticBlock extends StatelessWidget {
     });
   }
 }
+
+class _RouteQualityDiagnosticBlock extends StatelessWidget {
+  const _RouteQualityDiagnosticBlock({
+    required this.routeQualityEntries,
+    required this.lastRouteDecision,
+  });
+
+  final List<TransferRouteQualityEntry> routeQualityEntries;
+  final AutoTransferDecisionDiagnostics? lastRouteDecision;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final detailStyle = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
+      height: 1.3,
+    );
+    final headlineStyle = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurface.withValues(alpha: 0.9),
+      fontWeight: FontWeight.w700,
+    );
+
+    final visibleEntries = routeQualityEntries.take(4).toList(growable: false);
+    final decision = lastRouteDecision;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (decision != null) ...[
+          Text(
+            'Last decision ${_timeAgo(decision.recordedAt)} | '
+            'Target ${decision.targetToken}',
+            style: headlineStyle,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            _decisionSummary(decision),
+            style: detailStyle,
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (visibleEntries.isEmpty)
+          Text(
+            'No persisted route history yet. Start a few transfers to train scoring.',
+            style: detailStyle,
+          )
+        else
+          for (final entry in visibleEntries) ...[
+            Text(
+              _entrySummary(entry),
+              style: detailStyle,
+            ),
+            const SizedBox(height: 2),
+          ],
+      ],
+    );
+  }
+}
+
+String _entrySummary(TransferRouteQualityEntry entry) {
+  final total = entry.successCount + entry.failureCount;
+  final successRate =
+      total == 0 ? 0 : (entry.successCount * 100 / total).round();
+  final score = (entry.successCount * 12) - (entry.failureCount * 18);
+  return '${entry.transportId}: '
+      '${entry.successCount}/${total} success '
+      '(${successRate}%), score +$score, '
+      '${_timeAgo(entry.recordedAt)}';
+}
+
+String _decisionSummary(AutoTransferDecisionDiagnostics decision) {
+  final sortedCandidates = List<AutoTransferCandidateDiagnostics>.from(
+    decision.candidates,
+  )..sort((a, b) => b.finalScore.compareTo(a.finalScore));
+  if (sortedCandidates.isEmpty) {
+    return 'No candidates were evaluated.';
+  }
+  final chosen = decision.selectedTransportId;
+  final top = sortedCandidates.first;
+  final choiceLabel = chosen == null ? 'No route started' : 'Selected $chosen';
+  return '$choiceLabel | Top ${top.transportId} '
+      '(base ${top.baseScore.toStringAsFixed(0)}, '
+      'quality ${top.qualityAdjustment.toStringAsFixed(0)}, '
+      'final ${top.finalScore.toStringAsFixed(0)})';
+}
+
+String _timeAgo(DateTime when) {
+  final now = DateTime.now();
+  final delta = now.difference(when);
+  if (delta.inMinutes < 1) return 'just now';
+  if (delta.inHours < 1) return '${delta.inMinutes}m ago';
+  if (delta.inDays < 1) return '${delta.inHours}h ago';
+  return '${delta.inDays}d ago';
+}

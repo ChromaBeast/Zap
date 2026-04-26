@@ -10,6 +10,9 @@ import 'package:zap/features/transfers/shared/services/nearby_native_transport_s
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';
+import 'package:zap/features/transfers/shared/services/smart_transfer_coordinator.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_route_quality_cache.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transfer_feature_flags_service.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/widgets/surfaces/section_header.dart';
@@ -30,6 +33,9 @@ class TransferDiagnosticsSection extends StatelessWidget {
     final nearbyNative = Get.find<NearbyNativeTransportService>();
     final progressService = Get.find<TransferProgressService>();
     final featureFlags = Get.find<TransferFeatureFlagsService>();
+    final smartCoordinator = Get.isRegistered<SmartTransferCoordinator>()
+        ? Get.find<SmartTransferCoordinator>()
+        : null;
     final theme = Theme.of(context);
 
     return Obx(() {
@@ -46,10 +52,17 @@ class TransferDiagnosticsSection extends StatelessWidget {
       final resolvedEndpoints = lanDiscovery.resolvedEndpoints.values.toList(
         growable: false,
       );
+      final routeDiagnosticsRevision =
+          smartCoordinator?.routeDiagnosticsRevision;
+      final routeQualityEntries = smartCoordinator?.routeQualityEntries ??
+          const <TransferRouteQualityEntry>[];
+      final lastRouteDecision = smartCoordinator?.lastRouteDecision;
+      final showRouteDiagnostics = routeDiagnosticsRevision != null &&
+          (routeQualityEntries.isNotEmpty || lastRouteDecision != null);
       final showLanDiagnostics =
           lanDirect.hostingPort != null || resolvedEndpoints.isNotEmpty;
 
-      if (transfers.isEmpty && !showLanDiagnostics) {
+      if (transfers.isEmpty && !showLanDiagnostics && !showRouteDiagnostics) {
         return const SizedBox.shrink();
       }
 
@@ -117,6 +130,23 @@ class TransferDiagnosticsSection extends StatelessWidget {
                 _FeatureFlagsDiagnosticBlock(
                   featureFlags: featureFlags,
                 ),
+                if (showRouteDiagnostics) ...[
+                  Divider(
+                    height: 20,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.08),
+                  ),
+                  Text(
+                    'Route quality',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  _RouteQualityDiagnosticBlock(
+                    routeQualityEntries: routeQualityEntries,
+                    lastRouteDecision: lastRouteDecision,
+                  ),
+                ],
                 if (showLanDiagnostics) ...[
                   if (transfers.isNotEmpty)
                     Divider(

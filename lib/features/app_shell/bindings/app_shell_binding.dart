@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:zap/app/bindings/authenticated_session_binding.dart';
 import 'package:zap/features/app_shell/controllers/main_controller.dart';
 import 'package:zap/features/app_shell/services/global_search_service.dart';
@@ -47,6 +48,7 @@ class AppShellBinding extends Bindings {
           deviceService: Get.find<DeviceService>(),
           localNearbyService: Get.find<LocalNearbyService>(),
           remoteSendWorkflow: Get.find<RemoteSendWorkflowService>(),
+          storage: GetStorage(),
         ),
       );
     }
