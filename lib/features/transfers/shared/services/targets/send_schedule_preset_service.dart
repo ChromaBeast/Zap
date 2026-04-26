@@ -1,86 +1,9 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:uuid/uuid.dart';
+import 'package:zap/features/transfers/shared/services/targets/send_schedule_models.dart';
 
-class SendTargetPreset {
-  const SendTargetPreset({
-    required this.id,
-    required this.label,
-    required this.targetUserId,
-    this.targetDeviceId,
-    required this.createdAt,
-  });
-
-  final String id;
-  final String label;
-  final String targetUserId;
-  final String? targetDeviceId;
-  final DateTime createdAt;
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'label': label,
-      'targetUserId': targetUserId,
-      'targetDeviceId': targetDeviceId,
-      'createdAt': createdAt.millisecondsSinceEpoch,
-    };
-  }
-
-  factory SendTargetPreset.fromJson(Map<dynamic, dynamic> json) {
-    return SendTargetPreset(
-      id: json['id'] as String? ?? const Uuid().v4(),
-      label: json['label'] as String? ?? 'Preset',
-      targetUserId: json['targetUserId'] as String? ?? '',
-      targetDeviceId: json['targetDeviceId'] as String?,
-      createdAt: DateTime.fromMillisecondsSinceEpoch(
-        (json['createdAt'] as num?)?.toInt() ?? 0,
-      ),
-    );
-  }
-}
-
-class ScheduledSendItem {
-  const ScheduledSendItem({
-    required this.id,
-    required this.label,
-    required this.runAt,
-    required this.targetUserId,
-    this.targetDeviceId,
-    required this.fileCount,
-  });
-
-  final String id;
-  final String label;
-  final DateTime runAt;
-  final String targetUserId;
-  final String? targetDeviceId;
-  final int fileCount;
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'label': label,
-      'runAt': runAt.millisecondsSinceEpoch,
-      'targetUserId': targetUserId,
-      'targetDeviceId': targetDeviceId,
-      'fileCount': fileCount,
-    };
-  }
-
-  factory ScheduledSendItem.fromJson(Map<dynamic, dynamic> json) {
-    return ScheduledSendItem(
-      id: json['id'] as String? ?? const Uuid().v4(),
-      label: json['label'] as String? ?? 'Scheduled send',
-      runAt: DateTime.fromMillisecondsSinceEpoch(
-        (json['runAt'] as num?)?.toInt() ?? 0,
-      ),
-      targetUserId: json['targetUserId'] as String? ?? '',
-      targetDeviceId: json['targetDeviceId'] as String?,
-      fileCount: (json['fileCount'] as num?)?.toInt() ?? 0,
-    );
-  }
-}
+export 'package:zap/features/transfers/shared/services/targets/send_schedule_models.dart';
 
 class SendSchedulePresetService extends GetxService {
   SendSchedulePresetService({GetStorage? storage})
@@ -140,29 +63,94 @@ class SendSchedulePresetService extends GetxService {
     _persistPresets();
   }
 
-  void addScheduled({
+  ScheduledSendItem addScheduled({
     required String label,
     required DateTime runAt,
     required String targetUserId,
     String? targetDeviceId,
     required int fileCount,
   }) {
-    scheduled.insert(
-      0,
-      ScheduledSendItem(
-        id: _uuid.v4(),
-        label: label,
-        runAt: runAt,
-        targetUserId: targetUserId,
-        targetDeviceId: targetDeviceId,
-        fileCount: fileCount,
+    final item = ScheduledSendItem(
+      id: _uuid.v4(),
+      label: label.trim().isEmpty ? 'Scheduled send' : label.trim(),
+      runAt: runAt,
+      targetUserId: targetUserId,
+      targetDeviceId: targetDeviceId,
+      fileCount: fileCount,
+      createdAt: DateTime.now(),
+    );
+    scheduled.insert(0, item);
+    _persistScheduled();
+    return item;
+  }
+
+  void markRunning(String id) {
+    _updateScheduled(
+      id,
+      (item) => item.copyWith(
+        status: ScheduledSendStatus.running,
+        startedAt: DateTime.now(),
+        clearFailure: true,
       ),
     );
-    _persistScheduled();
+  }
+
+  void markCompleted(String id) {
+    _updateScheduled(
+      id,
+      (item) => item.copyWith(
+        status: ScheduledSendStatus.completed,
+        completedAt: DateTime.now(),
+        clearFailure: true,
+      ),
+    );
+  }
+
+  void markFailed(String id, String reason) {
+    _updateScheduled(
+      id,
+      (item) => item.copyWith(
+        status: ScheduledSendStatus.failed,
+        completedAt: DateTime.now(),
+        failureReason: reason,
+      ),
+    );
+  }
+
+  void retryScheduled(String id, {DateTime? runAt}) {
+    _updateScheduled(
+      id,
+      (item) => item.copyWith(
+        status: ScheduledSendStatus.pending,
+        runAt: runAt ?? DateTime.now(),
+        clearFailure: true,
+        clearStartedAt: true,
+        clearCompletedAt: true,
+      ),
+    );
   }
 
   void cancelScheduled(String id) {
+    _updateScheduled(
+      id,
+      (item) => item.copyWith(
+        status: ScheduledSendStatus.cancelled,
+        completedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  void deleteScheduled(String id) {
     scheduled.removeWhere((item) => item.id == id);
+    _persistScheduled();
+  }
+
+  void clearTerminalScheduled() {
+    scheduled.removeWhere(
+      (item) =>
+          item.status == ScheduledSendStatus.completed ||
+          item.status == ScheduledSendStatus.cancelled,
+    );
     _persistScheduled();
   }
 
@@ -172,6 +160,16 @@ class SendSchedulePresetService extends GetxService {
   ) {
     final raw = _storage.read<List<dynamic>>(key) ?? const [];
     return raw.whereType<Map>().map(decoder).toList(growable: false);
+  }
+
+  void _updateScheduled(
+    String id,
+    ScheduledSendItem Function(ScheduledSendItem item) update,
+  ) {
+    final index = scheduled.indexWhere((item) => item.id == id);
+    if (index == -1) return;
+    scheduled[index] = update(scheduled[index]);
+    _persistScheduled();
   }
 
   void _persistPresets() {

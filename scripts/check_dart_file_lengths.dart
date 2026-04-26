@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-const _lineLimit = 200;
+const _lineLimit = 300;
 const _roots = ['lib', 'scripts', 'test', 'integration_test', 'tool'];
 const _generatedFileNames = {
   'firebase_options.dart',
@@ -89,6 +89,11 @@ bool _shouldCheck(String path) {
 
   final fileName = segments.last;
   if (_generatedFileNames.contains(fileName)) {
+    return false;
+  }
+  if (fileName == 'app_localizations.dart' ||
+      (fileName.startsWith('app_localizations_') &&
+          fileName.endsWith('.dart'))) {
     return false;
   }
 

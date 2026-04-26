@@ -1,0 +1,100 @@
+part of '../remote_share_controller.dart';
+
+class _DirectTransferBatchRuntime {
+  _DirectTransferBatchRuntime({
+    required this.controller,
+    required this.entries,
+    required this.targetUid,
+    required this.targetDeviceId,
+    required this.displayName,
+    required this.telemetryType,
+    required this.preference,
+    required this.sameLocalNetworkHint,
+  })  : entryIds = entries.map((entry) => entry.transferId).toList(growable: false),
+        target = DirectTransferTarget(
+          recipientUid: targetUid,
+          recipientDeviceId: targetDeviceId,
+          displayName: displayName,
+          preference: preference,
+          sameLocalNetworkHint: sameLocalNetworkHint,
+        );
+
+  final _RemoteShareStateMixin controller;
+  final List<_DirectTransferBatchEntry> entries;
+  final String targetUid;
+  final String targetDeviceId;
+  final String displayName;
+  final String telemetryType;
+  final DirectTransferPreference preference;
+  final bool? sameLocalNetworkHint;
+  final List<String> entryIds;
+  final DirectTransferTarget target;
+
+  late final Set<String> remainingIds = entryIds.toSet();
+
+  String get nudgeFileName =>
+      entries.length == 1 ? entries.first.file.name : '${entries.length} files';
+
+  List<_DirectTransferBatchEntry> remainingEntries() {
+    return entries
+        .where((entry) => remainingIds.contains(entry.transferId))
+        .toList(growable: false);
+  }
+
+  void syncBatchMetadata() {
+    for (var i = 0; i < entries.length; i += 1) {
+      final index = controller._activeRemoteTransfers
+          .indexWhere((item) => item.id == entries[i].transferId);
+      if (index == -1) continue;
+      controller._activeRemoteTransfers[index] =
+          controller._activeRemoteTransfers[index].copyWith(
+                targetLabel: displayName,
+                batchIndex: i + 1,
+                batchCount: entries.length,
+              );
+    }
+  }
+
+  void updateRemaining(String status, {String? detail}) {
+    for (final transferId in entryIds) {
+      if (!remainingIds.contains(transferId)) continue;
+      controller._updateTransfer(transferId, status: status, detail: detail);
+      if (controller._transferSessionIds.containsKey(transferId)) {
+        controller._setLiveCancelAction(transferId);
+      }
+    }
+  }
+
+  void trackRemainingEvent(String event, {Map<String, dynamic>? data}) {
+    for (final transferId in entryIds) {
+      if (!remainingIds.contains(transferId)) continue;
+      controller._telemetry.event(transferId, event, data: data ?? const {});
+    }
+  }
+
+  void failRemaining({
+    required Iterable<_DirectTransferBatchEntry> failedEntries,
+    required String status,
+    required String detail,
+    required String telemetryEnd,
+    String? toastTitle,
+    String? toastDetail,
+  }) {
+    _failDirectTransferEntries(
+      controller,
+      failedEntries,
+      targetUid: targetUid,
+      targetDeviceId: targetDeviceId,
+      displayName: displayName,
+      telemetryType: telemetryType,
+      preference: preference,
+      sameLocalNetworkHint: sameLocalNetworkHint,
+      status: status,
+      detail: detail,
+      telemetryEnd: telemetryEnd,
+    );
+    if (toastTitle != null) {
+      AppToast.error(toastTitle, detail: toastDetail ?? detail);
+    }
+  }
+}

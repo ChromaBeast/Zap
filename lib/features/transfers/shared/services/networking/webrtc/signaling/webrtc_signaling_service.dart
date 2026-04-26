@@ -1,14 +1,11 @@
 import 'dart:async';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:get/get.dart';
-
 import 'webrtc_signaling_models.dart';
-
 typedef OfferSignalingCallback = void Function(WebRTCOfferSignal data);
 typedef AnswerSignalingCallback = void Function(WebRTCAnswerSignal data);
 typedef IceCandidateSignalingCallback = void Function(
     WebRTCIceCandidateSignal data);
-
 class _QueuedCandidateBatch {
   _QueuedCandidateBatch({
     required this.targetUserId,
@@ -18,7 +15,6 @@ class _QueuedCandidateBatch {
     required this.allowBatching,
     required this.candidates,
   });
-
   final String targetUserId;
   final String targetDeviceId;
   final String senderDeviceId;
@@ -26,7 +22,6 @@ class _QueuedCandidateBatch {
   final bool allowBatching;
   final List<WebRTCIceCandidateSignal> candidates;
 }
-
 class WebRTCSignalingService {
   final FirebaseDatabase _db;
   final String _userId;
@@ -36,29 +31,23 @@ class WebRTCSignalingService {
       {};
   final Map<String, bool> _pendingCandidateBatchingSupport = {};
   final Map<String, Timer> _candidateBatchTimers = {};
-
   String get userId => _userId;
-
   OfferSignalingCallback? onOffer;
   AnswerSignalingCallback? onAnswer;
   IceCandidateSignalingCallback? onIceCandidate;
-
   WebRTCSignalingService(
     this._userId, {
     FirebaseDatabase? db,
     Duration candidateBatchWindow = const Duration(milliseconds: 40),
   })  : _db = db ?? Get.find<FirebaseDatabase>(),
         _candidateBatchWindow = candidateBatchWindow;
-
   /// Purges all stale signals for this device, then starts listening for
   /// new signals written after [listen] is called.
   Future<void> listen(String deviceId) async {
     _subscription?.cancel();
-
     final ref = _db.ref('signaling/$_userId/$deviceId');
     Get.log(
         'WebRTC Signaling: Listening on signaling/$_userId/$deviceId for inbound messages');
-
     // Eagerly delete any leftover messages from previous sessions so they are
     // never processed. This is safe because each signal is only relevant for
     // one session and is deleted after processing anyway.
@@ -67,12 +56,10 @@ class WebRTCSignalingService {
     } catch (e) {
       Get.log('WebRTC Signaling: Could not purge stale signals: $e');
     }
-
     // Record a startup timestamp — any message written before this point
     // (in the rare race where a write sneaks in before our remove completes)
     // will be silently discarded and cleaned up.
     final startTime = DateTime.now().millisecondsSinceEpoch;
-
     _subscription = ref.onChildAdded.listen((event) {
       try {
         final signal = WebRTCSignalMessage.fromMap(event.snapshot.value as Map);
@@ -80,13 +67,11 @@ class WebRTCSignalingService {
             ' transfer=${signal.transferId}'
             ' fromUser=${signal.senderId}'
             ' fromDevice=${signal.senderDeviceId}');
-
         // Ignore messages that pre-date this listening session.
         if (signal.timestamp < startTime) {
           event.snapshot.ref.remove().catchError((_) {});
           return;
         }
-
         // Security: drop messages with a missing or empty senderId —
         // the RTDB rule already enforces this at write time, but we add a
         // client-side guard for defence-in-depth.
@@ -94,7 +79,6 @@ class WebRTCSignalingService {
           Get.log('WebRTC Signaling: Dropping message with missing senderId');
           return;
         }
-
         switch (signal) {
           case final WebRTCOfferSignal offer:
             onOffer?.call(offer);
@@ -126,7 +110,6 @@ class WebRTCSignalingService {
           'WebRTC Signaling: listen failed for signaling/$_userId/$deviceId: $e');
     });
   }
-
   Future<void> sendOffer(
       String targetUserId,
       String targetDeviceId,
@@ -147,7 +130,6 @@ class WebRTCSignalingService {
       'ts': DateTime.now().millisecondsSinceEpoch,
     });
   }
-
   Future<void> sendAnswer(
       String targetUserId,
       String targetDeviceId,
@@ -167,7 +149,6 @@ class WebRTCSignalingService {
       'ts': DateTime.now().millisecondsSinceEpoch,
     });
   }
-
   Future<void> sendCandidate(
       String targetUserId,
       String targetDeviceId,
@@ -207,7 +188,6 @@ class WebRTCSignalingService {
       ));
     });
   }
-
   void dispose() {
     for (final timer in _candidateBatchTimers.values) {
       timer.cancel();
@@ -217,7 +197,6 @@ class WebRTCSignalingService {
     _pendingCandidateBatchingSupport.clear();
     _subscription?.cancel();
   }
-
   String _candidateBatchKey({
     required String targetUserId,
     required String targetDeviceId,
@@ -231,7 +210,6 @@ class WebRTCSignalingService {
       transferId,
     ].join('|');
   }
-
   Future<void> _flushCandidateBatch({
     required String targetUserId,
     required String targetDeviceId,
@@ -251,7 +229,6 @@ class WebRTCSignalingService {
     if (signals == null || signals.isEmpty) {
       return;
     }
-
     final batch = _QueuedCandidateBatch(
       targetUserId: targetUserId,
       targetDeviceId: targetDeviceId,
@@ -262,7 +239,6 @@ class WebRTCSignalingService {
     );
     await _sendCandidateBatch(batch);
   }
-
   Future<void> _sendCandidateBatch(_QueuedCandidateBatch batch) async {
     Get.log('WebRTC Signaling: Sending candidate batch'
         ' transfer=${batch.transferId}'
@@ -292,7 +268,6 @@ class WebRTCSignalingService {
       }
       return;
     }
-
     final message = WebRTCIceCandidateBatchSignal(
             senderId: _userId,
             senderDeviceId: batch.senderDeviceId,

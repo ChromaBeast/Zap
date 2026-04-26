@@ -26,6 +26,9 @@ void main() {
       expect(service.snapshot.authenticatedLanHandshakeEnabled, isFalse);
       expect(service.snapshot.strictRemoteE2eeEnabled, isFalse);
       expect(service.snapshot.anomalyDetectionEnabled, isFalse);
+      expect(service.snapshot.advancedHistoryEnabled, isFalse);
+      expect(service.snapshot.scheduledSendV2Enabled, isFalse);
+      expect(service.snapshot.friendInsightsEnabled, isFalse);
     });
 
     test('persists updated flags and restores them in a new service instance',
@@ -39,6 +42,9 @@ void main() {
         authenticatedLanHandshakeEnabled: true,
         strictRemoteE2eeEnabled: true,
         anomalyDetectionEnabled: true,
+        advancedHistoryEnabled: true,
+        scheduledSendV2Enabled: true,
+        friendInsightsEnabled: true,
       );
 
       final restored = TransferFeatureFlagsService(storage: storage);
@@ -52,6 +58,9 @@ void main() {
       expect(restored.snapshot.authenticatedLanHandshakeEnabled, isTrue);
       expect(restored.snapshot.strictRemoteE2eeEnabled, isTrue);
       expect(restored.snapshot.anomalyDetectionEnabled, isTrue);
+      expect(restored.snapshot.advancedHistoryEnabled, isTrue);
+      expect(restored.snapshot.scheduledSendV2Enabled, isTrue);
+      expect(restored.snapshot.friendInsightsEnabled, isTrue);
     });
 
     test('updates only provided fields and preserves the rest', () async {
@@ -68,6 +77,9 @@ void main() {
       expect(service.snapshot.deviceIdentityKeysEnabled, isFalse);
       expect(service.snapshot.authenticatedLanHandshakeEnabled, isFalse);
       expect(service.snapshot.anomalyDetectionEnabled, isFalse);
+      expect(service.snapshot.advancedHistoryEnabled, isFalse);
+      expect(service.snapshot.scheduledSendV2Enabled, isFalse);
+      expect(service.snapshot.friendInsightsEnabled, isFalse);
 
       await service.update(
         transportPacingEnabled: true,
@@ -82,6 +94,9 @@ void main() {
       expect(service.snapshot.deviceIdentityKeysEnabled, isFalse);
       expect(service.snapshot.authenticatedLanHandshakeEnabled, isFalse);
       expect(service.snapshot.anomalyDetectionEnabled, isFalse);
+      expect(service.snapshot.advancedHistoryEnabled, isFalse);
+      expect(service.snapshot.scheduledSendV2Enabled, isFalse);
+      expect(service.snapshot.friendInsightsEnabled, isFalse);
     });
 
     test('can reset all flags back to defaults', () async {
@@ -94,6 +109,9 @@ void main() {
         authenticatedLanHandshakeEnabled: true,
         strictRemoteE2eeEnabled: true,
         anomalyDetectionEnabled: true,
+        advancedHistoryEnabled: true,
+        scheduledSendV2Enabled: true,
+        friendInsightsEnabled: true,
       );
 
       await service.resetToDefaults();
@@ -106,6 +124,9 @@ void main() {
       expect(service.snapshot.authenticatedLanHandshakeEnabled, isFalse);
       expect(service.snapshot.strictRemoteE2eeEnabled, isFalse);
       expect(service.snapshot.anomalyDetectionEnabled, isFalse);
+      expect(service.snapshot.advancedHistoryEnabled, isFalse);
+      expect(service.snapshot.scheduledSendV2Enabled, isFalse);
+      expect(service.snapshot.friendInsightsEnabled, isFalse);
 
       final restored = TransferFeatureFlagsService(storage: storage);
       restored.onInit();
@@ -118,6 +139,9 @@ void main() {
       expect(restored.snapshot.authenticatedLanHandshakeEnabled, isFalse);
       expect(restored.snapshot.strictRemoteE2eeEnabled, isFalse);
       expect(restored.snapshot.anomalyDetectionEnabled, isFalse);
+      expect(restored.snapshot.advancedHistoryEnabled, isFalse);
+      expect(restored.snapshot.scheduledSendV2Enabled, isFalse);
+      expect(restored.snapshot.friendInsightsEnabled, isFalse);
     });
 
     test('exposes a stable json snapshot of the active flags', () async {
@@ -136,7 +160,28 @@ void main() {
         'authenticatedLanHandshakeEnabled': false,
         'strictRemoteE2eeEnabled': true,
         'anomalyDetectionEnabled': false,
+        'advancedHistoryEnabled': false,
+        'scheduledSendV2Enabled': false,
+        'friendInsightsEnabled': false,
       });
+    });
+
+    test('recognizes roadmap feature flag keys', () async {
+      await service.update(
+        advancedHistoryEnabled: true,
+        scheduledSendV2Enabled: true,
+        friendInsightsEnabled: true,
+      );
+
+      expect(service.isEnabled(TransferFeatureFlagsService.advancedHistoryKey),
+          isTrue);
+      expect(service.isEnabled(TransferFeatureFlagsService.scheduledSendV2Key),
+          isTrue);
+      expect(service.isEnabled(TransferFeatureFlagsService.friendInsightsKey),
+          isTrue);
+      expect(service.enabledKeys, contains('advancedHistoryEnabled'));
+      expect(service.enabledKeys, contains('scheduledSendV2Enabled'));
+      expect(service.enabledKeys, contains('friendInsightsEnabled'));
     });
   });
 }

@@ -105,5 +105,6 @@ String _preferencesSummary(NotificationPreferencesSnapshot preferences) {
     'Progress ${preferences.progressAlertsEnabled ? 'on' : 'off'}',
     'Completion ${preferences.completionAlertsEnabled ? 'on' : 'off'}',
   ];
-  return chips.join(' · ');
+  return chips.join(' | ');
 }
+

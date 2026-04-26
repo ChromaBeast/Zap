@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/shared/services/system/onboarding/onboarding_service.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
@@ -16,27 +17,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _pageIndex = 0;
 
-  static const _pages = [
-    (
-      icon: Icons.send_to_mobile_rounded,
-      title: 'Send In Seconds',
-      description:
-          'Pick files, choose a target, and send in one flow without uploading to a public link first.',
-    ),
-    (
-      icon: Icons.privacy_tip_outlined,
-      title: 'Stay Discoverable on Your Terms',
-      description:
-          'People can find you by exact email only, and you can hide discovery or block anyone you do not trust.',
-    ),
-    (
-      icon: Icons.notifications_active_outlined,
-      title: 'Track Every Transfer',
-      description:
-          'Use setup checks to enable permissions and keep transfer progress visible from start to finish.',
-    ),
-  ];
-
   @override
   void dispose() {
     _pageController.dispose();
@@ -45,7 +25,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isLastPage = _pageIndex == _pages.length - 1;
+    final l10n = AppLocalizations.of(context);
+    final pages = [
+      (
+        icon: Icons.send_to_mobile_rounded,
+        title: l10n?.onboardingSendTitle ?? 'Send In Seconds',
+        description: l10n?.onboardingSendDescription ??
+            'Pick files, choose a target, and send in one flow without uploading to a public link first.',
+      ),
+      (
+        icon: Icons.privacy_tip_outlined,
+        title:
+            l10n?.onboardingPrivacyTitle ?? 'Stay Discoverable on Your Terms',
+        description: l10n?.onboardingPrivacyDescription ??
+            'People can find you by exact email only, and you can hide discovery or block anyone you do not trust.',
+      ),
+      (
+        icon: Icons.notifications_active_outlined,
+        title: l10n?.onboardingTrackTitle ?? 'Track Every Transfer',
+        description: l10n?.onboardingTrackDescription ??
+            'Use setup checks to enable permissions and keep transfer progress visible from start to finish.',
+      ),
+    ];
+    final isLastPage = _pageIndex == pages.length - 1;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -59,20 +61,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: _finish,
-                    child: const Text('Skip'),
+                    child: Text(l10n?.onboardingSkip ?? 'Skip'),
                   ),
                 ),
                 Expanded(
                   child: PageView.builder(
                     controller: _pageController,
-                    itemCount: _pages.length,
+                    itemCount: pages.length,
                     onPageChanged: (index) {
                       setState(() {
                         _pageIndex = index;
                       });
                     },
                     itemBuilder: (_, index) {
-                      final item = _pages[index];
+                      final item = pages[index];
                       return Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -133,7 +135,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: List.generate(
-                    _pages.length,
+                    pages.length,
                     (index) => AnimatedContainer(
                       duration: const Duration(milliseconds: 220),
                       margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -158,14 +160,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       borderRadius: BorderRadius.circular(18),
                     ),
                   ),
-                  child: Text(isLastPage ? 'Finish' : 'Continue'),
+                  child: Text(
+                    isLastPage
+                        ? l10n?.onboardingFinish ?? 'Finish'
+                        : l10n?.onboardingContinue ?? 'Continue',
+                  ),
                 ),
                 if (isLastPage) ...[
                   const SizedBox(height: 10),
                   TextButton.icon(
                     onPressed: () => Get.toNamed(AppRoutes.setupChecklist),
                     icon: const Icon(Icons.checklist_rtl_rounded),
-                    label: const Text('Run Setup Checklist'),
+                    label: Text(
+                      l10n?.onboardingSetupChecklist ?? 'Run Setup Checklist',
+                    ),
                   ),
                 ],
               ],

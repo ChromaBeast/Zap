@@ -52,6 +52,7 @@ part 'mixins/friend_share_receiver_progress.dart';
 part 'mixins/friend_share_receiver_progress_terminal.dart';
 part 'mixins/friend_share_receiver_logic.dart';
 part 'mixins/friend_share_webrtc.dart';
+part 'mixins/friend_share_webrtc_terminal.dart';
 part 'mixins/friend_share_sender_batch_setup.dart';
 part 'mixins/friend_share_sender_single_failure_support.dart';
 part '../utils/friend_share_helpers.dart';

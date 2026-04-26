@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/profile/services/account_deletion_service.dart';
 import 'package:zap/features/profile/services/user_data_export_service.dart';
+import 'package:zap/features/profile/widgets/dialogs/account_deletion_confirm_dialog.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
@@ -87,6 +88,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                         onPressed: _isBusy
                             ? null
                             : () => _deleteAccount(
+                                  context: context,
                                   email: auth.currentUser?.email ?? '',
                                 ),
                         child: const Text('Delete Account'),
@@ -114,7 +116,10 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
     }
   }
 
-  Future<void> _deleteAccount({required String email}) async {
+  Future<void> _deleteAccount({
+    required BuildContext context,
+    required String email,
+  }) async {
     if (email.trim().isEmpty) {
       AppToast.error('Email unavailable');
       return;
@@ -124,25 +129,8 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
       AppToast.info('Enter your password to continue');
       return;
     }
-    final confirmed = await Get.dialog<bool>(
-      AlertDialog(
-        title: const Text('Delete account?'),
-        content: const Text(
-          'This action is permanent and removes your account data.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(result: false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Get.back(result: true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
+    final confirmed = await showAccountDeletionConfirmationDialog(context);
+    if (!confirmed) return;
 
     setState(() => _isBusy = true);
     try {

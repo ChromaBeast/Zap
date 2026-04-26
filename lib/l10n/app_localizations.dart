@@ -121,6 +121,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hindi'**
   String get languageHindi;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get onboardingContinue;
+
+  /// No description provided for @onboardingFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get onboardingFinish;
+
+  /// No description provided for @onboardingSetupChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Run Setup Checklist'**
+  String get onboardingSetupChecklist;
+
+  /// No description provided for @onboardingSendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send In Seconds'**
+  String get onboardingSendTitle;
+
+  /// No description provided for @onboardingSendDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick files, choose a target, and send in one flow without uploading to a public link first.'**
+  String get onboardingSendDescription;
+
+  /// No description provided for @onboardingPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay Discoverable on Your Terms'**
+  String get onboardingPrivacyTitle;
+
+  /// No description provided for @onboardingPrivacyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'People can find you by exact email only, and you can hide discovery or block anyone you do not trust.'**
+  String get onboardingPrivacyDescription;
+
+  /// No description provided for @onboardingTrackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Every Transfer'**
+  String get onboardingTrackTitle;
+
+  /// No description provided for @onboardingTrackDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Use setup checks to enable permissions and keep transfer progress visible from start to finish.'**
+  String get onboardingTrackDescription;
+
+  /// No description provided for @qrMyCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My QR Code'**
+  String get qrMyCodeTitle;
+
+  /// No description provided for @qrSetupNotReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'QR setup is not ready yet'**
+  String get qrSetupNotReadyTitle;
+
+  /// No description provided for @qrSetupNotReadyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait for device registration to finish, then open this screen again.'**
+  String get qrSetupNotReadyMessage;
+
+  /// No description provided for @qrScanToConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to Connect'**
+  String get qrScanToConnect;
+
+  /// No description provided for @qrConnectionCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection code'**
+  String get qrConnectionCode;
+
+  /// No description provided for @qrCopyConnectionCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get qrCopyConnectionCode;
+
+  /// No description provided for @qrConnectionCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection code copied'**
+  String get qrConnectionCodeCopied;
+
+  /// No description provided for @qrShowConnectionDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Show connection details'**
+  String get qrShowConnectionDetails;
+
+  /// No description provided for @qrHideConnectionDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide connection details'**
+  String get qrHideConnectionDetails;
+
+  /// No description provided for @qrConnectionDetailsWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Only share this code with someone you want to connect with.'**
+  String get qrConnectionDetailsWarning;
 }
 
 class _AppLocalizationsDelegate

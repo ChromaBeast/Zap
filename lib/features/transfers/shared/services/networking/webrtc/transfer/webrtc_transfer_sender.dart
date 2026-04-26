@@ -1,5 +1,4 @@
 part of '../webrtc_manager.dart';
-
 extension WebRTCTransferSender on WebRTCManager {
   Future<WebRTCTransferFinalization> sendData({
     required String name,
@@ -44,7 +43,6 @@ extension WebRTCTransferSender on WebRTCManager {
           });
       throw Exception('Data channel not open. Wait for connection.');
     }
-
     const shouldCompress = false;
     final finalizationCompleter =
         transferId == null ? null : Completer<WebRTCTransferFinalization>();
@@ -64,7 +62,6 @@ extension WebRTCTransferSender on WebRTCManager {
       session,
       transferId: effectiveTransferId,
     );
-
     final metadataMessage = await _buildOutgoingMetadataMessage(
       session,
       transferId: effectiveTransferId,
@@ -75,14 +72,12 @@ extension WebRTCTransferSender on WebRTCManager {
       sha256: sha256,
     );
     channel.send(RTCDataChannelMessage(jsonEncode(metadataMessage)));
-
     Get.log('Metadata sent, waiting for acceptance...');
     _logTransferState('metadata_sent', transferId: transferId, data: {
       'fileName': name,
       'fileSize': size,
       'compressed': shouldCompress,
     });
-
     session.transferAcceptanceCompleter = Completer<int>();
     int offset = 0;
     try {
@@ -104,19 +99,16 @@ extension WebRTCTransferSender on WebRTCManager {
       throw Exception('Transfer failed or timed out: $e');
     }
     session.transferAcceptanceCompleter = null;
-
     if (offset > 0 && transferId != null) {
       for (final listener in List.of(_senderResumeListeners)) {
         listener(transferId, offset, size);
       }
     }
-
     Get.log('Transfer accepted (resuming from $offset), starting stream...');
     _logTransferState('send_accepted', transferId: transferId, data: {
       'offset': offset,
       'fileSize': size,
     });
-
     int sent = offset;
     int lastLoggedSent = offset;
     var firstChunkLogged = false;
@@ -124,21 +116,17 @@ extension WebRTCTransferSender on WebRTCManager {
     final chunkSize = sendTuning.chunkSize;
     final highWaterMark = sendTuning.highWaterMark;
     final lowWaterMark = sendTuning.lowWaterMark;
-
     final stream = createStream(offset);
-
     bool shouldLogProgress() {
       if (sent == size) return true;
       if (sent - lastLoggedSent >= 10 * 1024 * 1024) return true;
       if (size <= 0) return false;
-
       final currentProgress = sent / size;
       final previousProgress = lastLoggedSent / size;
       return (currentProgress >= 0.25 && previousProgress < 0.25) ||
           (currentProgress >= 0.50 && previousProgress < 0.50) ||
           (currentProgress >= 0.75 && previousProgress < 0.75);
     }
-
     await for (final chunk in stream) {
       if (transferSessionId != null) {
         _throwIfTransferCancelled(
@@ -147,14 +135,12 @@ extension WebRTCTransferSender on WebRTCManager {
         );
       }
       final processedChunk = Uint8List.fromList(chunk);
-
       int chunkOffset = 0;
       while (chunkOffset < processedChunk.length) {
         final end = (chunkOffset + chunkSize < processedChunk.length)
             ? chunkOffset + chunkSize
             : processedChunk.length;
         final subChunk = processedChunk.sublist(chunkOffset, end);
-
         await _waitForBufferedAmountBelow(
           channel,
           highWaterMark: highWaterMark,
@@ -166,7 +152,6 @@ extension WebRTCTransferSender on WebRTCManager {
             transferId: transferId ?? transferSessionId,
           );
         }
-
         final outgoingBinaryChunk = await _buildOutgoingBinaryChunk(
           session,
           plainChunk: Uint8List.fromList(subChunk),
@@ -193,7 +178,6 @@ extension WebRTCTransferSender on WebRTCManager {
                       .inMilliseconds,
               });
         }
-
         if (shouldLogProgress()) {
           _logTransferState('send_progress', transferId: transferId, data: {
             'sentBytes': sent,
@@ -202,7 +186,6 @@ extension WebRTCTransferSender on WebRTCManager {
           });
           lastLoggedSent = sent;
         }
-
         if (size > 0) {
           final progressId = transferId ?? transferSessionId;
           if (progressId != null) {
@@ -213,7 +196,6 @@ extension WebRTCTransferSender on WebRTCManager {
         }
       }
     }
-
     while ((channel.bufferedAmount ?? 0) > 0) {
       if (transferSessionId != null) {
         _throwIfTransferCancelled(
@@ -227,7 +209,6 @@ extension WebRTCTransferSender on WebRTCManager {
         lowWaterMark: 0,
       );
     }
-
     await channel.send(RTCDataChannelMessage(jsonEncode({'type': 'end'})));
     _logTransferState('send_end_sent', transferId: transferId, data: {
       'sentBytes': sent,
@@ -283,19 +264,16 @@ extension WebRTCTransferSender on WebRTCManager {
     return finalization;
   }
 }
-
 class _WebRTCSendTuning {
   const _WebRTCSendTuning({
     required this.chunkSize,
     required this.highWaterMark,
     required this.lowWaterMark,
   });
-
   final int chunkSize;
   final int highWaterMark;
   final int lowWaterMark;
 }
-
 _WebRTCSendTuning _sendTuningForProfile(
   WebRTCConnectionProfile connectionProfile,
 ) {

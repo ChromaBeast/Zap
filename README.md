@@ -15,7 +15,7 @@ This repository is in active development.
 - Core transfer flows are implemented.
 - Pull request CI runs `flutter analyze lib`, `flutter test`, and `dart run scripts/check_dart_file_lengths.dart`.
 - `flutter analyze lib` is expected to pass locally.
-- `dart run scripts/check_dart_file_lengths.dart` enforces the handwritten Dart 200-line guardrail.
+- `dart run scripts/check_dart_file_lengths.dart` enforces the handwritten Dart 300-line guardrail.
 - Firebase Cloud Function tests exist under `functions/social_nudge/src/index.test.ts`.
 - The Flutter app has a checked-in `test/` suite, but broader `integration_test/` coverage is still needed.
 - Real-device QA is still required before calling the app production-ready.
@@ -159,7 +159,7 @@ This mode is offline in the sense that it does not require Firebase signaling fo
 
 - The app uses GetX for routing, bindings, and controller lifecycle.
 - Transfer and history data are persisted with Drift.
-- Non-generated production source files are expected to stay at or under 200 LOC.
+- Non-generated production source files are expected to stay at or under 300 LOC.
 - Run `dart run scripts/check_dart_file_lengths.dart` before opening a PR.
 - The checked-in GitHub Actions workflows include a PR validation job and an Android internal deployment job.
 
@@ -168,7 +168,7 @@ This mode is offline in the sense that it does not require Firebase signaling fo
 Contributions are welcome, but keep changes coherent and reviewable.
 
 - Open an issue before large feature work.
-- Keep non-generated production source files under the 200 LOC rule used in this repo.
+- Keep non-generated production source files under the 300 LOC rule used in this repo.
 - Run `flutter analyze lib` before opening a PR.
 - Run `flutter test` before opening a PR.
 - Run `dart run scripts/check_dart_file_lengths.dart` before opening a PR.

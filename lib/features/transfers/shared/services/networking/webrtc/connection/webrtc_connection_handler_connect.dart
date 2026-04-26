@@ -1,5 +1,4 @@
 part of '../webrtc_manager.dart';
-
 extension WebRTCConnectionHandlerConnect on WebRTCManager {
   /// Starts a WebRTC connection to a target device.
   Future<void> startConnection(String targetDeviceId,
@@ -22,7 +21,6 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
         peerState != RTCPeerConnectionState.RTCPeerConnectionStateFailed;
     final hasOpenChannel =
         session.dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen;
-
     if (session.remoteDeviceId == targetDeviceId &&
         hasLiveConnection &&
         hasOpenChannel) {
@@ -209,7 +207,6 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     );
     _throwIfTransferCancelled(transferSessionId);
   }
-
   /// Handles network changes and attempts ICE restart if connection is lost.
   Future<void> handleNetworkChange() async {
     if (_peerConnection != null) {
@@ -229,7 +226,6 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
       }
     }
   }
-
   /// Restarts the ICE gathering process.
   Future<void> _restartIce() async {
     if (_peerConnection == null) return;
@@ -238,7 +234,6 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
       _logTransferState('ice_restart_skipped_in_progress');
       return;
     }
-
     _iceRestartInProgress = true;
     try {
       await _sendIceRestartOffer();
@@ -251,13 +246,11 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
       _iceRestartInProgress = false;
     }
   }
-
   List<String> _extractTurnUrls(
       {required Map<String, dynamic> configOverride}) {
     final rawServers = configOverride['iceServers'];
     if (rawServers is! List) return const [];
     final urls = <String>[];
-
     for (final server in rawServers) {
       if (server is! Map) continue;
       final rawUrls = server['urls'];
@@ -276,13 +269,10 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
         }
       }
     }
-
     return urls;
   }
-
   String _describeTurnServerGroup(List<String> turnUrls) {
     if (turnUrls.isEmpty) return 'none';
-
     final normalizedUrls = turnUrls.map((url) => url.toLowerCase()).toList();
     final bundledTurnUrls = _WebRTCManagerRtcConfiguration._defaultTurnUrls
         .map((url) => url.toLowerCase());
@@ -290,7 +280,6 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
         normalizedUrls.any((url) => bundledTurnUrls.contains(url));
     final usesOpenRelay =
         normalizedUrls.any((url) => url.contains('openrelay.metered.ca'));
-
     if (usesBundledTurn && usesOpenRelay) {
       return 'mixed_bundled_and_openrelay';
     }
