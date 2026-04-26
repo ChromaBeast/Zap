@@ -3,6 +3,7 @@ abstract class AppRoutes {
   static const login = '/login';
   static const signup = '/signup';
   static const forgotPassword = '/forgot-password';
+  static const onboarding = '/onboarding';
   static const navigation = '/navigation';
   static const history = '/history';
   static const scanQr = '/scan-qr';

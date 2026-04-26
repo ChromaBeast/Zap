@@ -4,8 +4,8 @@ import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
 import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
-import 'package:zap/features/transfers/shared/services/targets/send_schedule_preset_service.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/features/transfers/file_selection/widgets/scheduled_queue_sheet.dart';
+import 'package:zap/features/transfers/file_selection/widgets/scheduled_send_sheet.dart';
 
 class TransferActionButtons extends StatelessWidget {
   final RemoteShareController controller;
@@ -149,7 +149,7 @@ class TransferActionButtons extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: canSend
-                          ? () => _scheduleSend(context, controller)
+                          ? () => showScheduledSendSheet(context, controller)
                           : null,
                       icon: const Icon(Icons.schedule_send_rounded),
                       label: const Text('Send Later'),
@@ -158,7 +158,7 @@ class TransferActionButtons extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () => _showScheduledQueue(context),
+                      onPressed: () => showScheduledQueueSheet(context),
                       icon: const Icon(Icons.list_alt_rounded),
                       label: const Text('Queue'),
                     ),
@@ -177,68 +177,6 @@ class TransferActionButtons extends StatelessWidget {
           );
         }),
       ),
-    );
-  }
-
-  void _scheduleSend(BuildContext context, RemoteShareController controller) {
-    if (!Get.isRegistered<SendSchedulePresetService>()) {
-      AppToast.error('Scheduling unavailable');
-      return;
-    }
-    final service = Get.find<SendSchedulePresetService>();
-    final now = DateTime.now();
-    final runAt = now.add(const Duration(minutes: 10));
-    service.addScheduled(
-      label: 'Scheduled send',
-      runAt: runAt,
-      targetUserId: '',
-      fileCount: controller.selectedFiles.length,
-    );
-    AppToast.success(
-        'Queued for ${runAt.hour}:${runAt.minute.toString().padLeft(2, '0')}');
-  }
-
-  void _showScheduledQueue(BuildContext context) {
-    if (!Get.isRegistered<SendSchedulePresetService>()) return;
-    final service = Get.find<SendSchedulePresetService>();
-    Get.bottomSheet(
-      SafeArea(
-        top: false,
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          padding: const EdgeInsets.all(16),
-          child: Obx(() {
-            if (service.scheduled.isEmpty) {
-              return const SizedBox(
-                height: 140,
-                child: Center(child: Text('No scheduled sends')),
-              );
-            }
-            return ListView.separated(
-              shrinkWrap: true,
-              itemCount: service.scheduled.length,
-              separatorBuilder: (_, __) => const Divider(height: 1),
-              itemBuilder: (context, index) {
-                final item = service.scheduled[index];
-                return ListTile(
-                  title: Text(item.label),
-                  subtitle: Text(
-                    '${item.fileCount} files - ${item.runAt.toLocal()}',
-                  ),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.close_rounded),
-                    onPressed: () => service.cancelScheduled(item.id),
-                  ),
-                );
-              },
-            );
-          }),
-        ),
-      ),
-      isScrollControlled: true,
     );
   }
 }

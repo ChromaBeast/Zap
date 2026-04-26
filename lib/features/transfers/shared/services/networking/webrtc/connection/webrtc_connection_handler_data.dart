@@ -1,5 +1,4 @@
 part of '../webrtc_manager.dart';
-
 extension WebRTCConnectionHandlerData on WebRTCManager {
   /// Configures data channel listeners for messages and state changes.
   void _setupDataChannel(
@@ -17,7 +16,6 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
       }
       return session;
     }
-
     final initialSession = existingSession();
     if (initialSession == null) {
       unawaited(channel.close());
@@ -37,7 +35,6 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
       'label': channel.label,
       'state': channel.state.toString(),
     });
-
     void maybeSendData() async {
       final session = existingSession();
       if (session == null) {
@@ -54,7 +51,6 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
               'fileSize': session.hostedFile?.size,
             });
         final fileToUpload = session.hostedFile!;
-
         try {
           if (kIsWeb &&
               fileToUpload.readStream == null &&
@@ -121,7 +117,6 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
         }
       }
     }
-
     channel.onDataChannelState = (state) {
       final session = existingSession();
       if (session == null) {
@@ -144,9 +139,7 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
           });
       maybeSendData();
     };
-
     maybeSendData();
-
     channel.onMessage = (RTCDataChannelMessage message) async {
       final session = existingSession();
       if (session == null) {
@@ -280,7 +273,6 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
               });
           return;
         }
-
         if (session.incomingTransferId != null &&
             session.expectedSize > 0 &&
             session.receivedBytes == 0) {

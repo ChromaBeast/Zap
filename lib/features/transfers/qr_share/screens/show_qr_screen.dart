@@ -1,92 +1,60 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
+import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/shared/widgets/accessibility/accessible_icon_button.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
 
-class ShowQrScreen extends StatelessWidget {
+part 'show_qr_screen_content.dart';
+
+class ShowQrScreen extends StatefulWidget {
   const ShowQrScreen({super.key});
 
   @override
+  State<ShowQrScreen> createState() => _ShowQrScreenState();
+}
+
+class _ShowQrScreenState extends State<ShowQrScreen> {
+  bool _showDetails = false;
+
+  @override
   Widget build(BuildContext context) {
-    final devService = Get.find<DeviceService>();
-    final authService = Get.find<AuthService>();
-    final myId = devService.currentDeviceId ?? 'unknown';
-    final myUid = authService.currentUser?.uid;
-    final name = authService.currentUser?.displayName?.trim().isNotEmpty == true
-        ? authService.currentUser!.displayName!.trim()
-        : authService.currentUser?.email?.split('@').first ?? 'My Device';
-    final data = myUid == null || myId == 'unknown'
-        ? null
-        : 'zap://connect?id=$myId&name=${Uri.encodeComponent(name)}&uid=$myUid';
-
-    final qrManager = QRModuleManager.to;
-
+    final l10n = AppLocalizations.of(context);
+    final qrData = _connectionData();
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
-            const CustomAppBar(
-              title: 'My QR Code',
+            CustomAppBar(
+              title: l10n?.qrMyCodeTitle ?? 'My QR Code',
               implyLeading: true,
+              actions: [
+                if (qrData.data != null)
+                  AccessibleIconButton(
+                    label: l10n?.qrCopyConnectionCode ?? 'Copy code',
+                    icon: Icons.copy_rounded,
+                    onPressed: () => _copy(qrData.data!, l10n),
+                  ),
+              ],
             ),
             Expanded(
               child: Center(
-                child: data == null
-                    ? Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 32),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: const [
-                            Icon(
-                              Icons.qr_code_rounded,
-                              size: 72,
-                              color: Colors.grey,
-                            ),
-                            SizedBox(height: 20),
-                            Text(
-                              'QR setup is not ready yet',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            SizedBox(height: 8),
-                            Text(
-                              'Please wait for device registration to finish, then open this screen again.',
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      )
-                    : Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          qrManager.generateQRCode(data, size: 250.0),
-                          const SizedBox(height: 20),
-                          const Text(
-                            'Scan to Connect',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text('ID: $myId'),
-                          const SizedBox(height: 20),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 32),
-                            child: Text(
-                              'Ask the sender to scan this code from their device.\n\n$data',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ],
+                child: qrData.data == null
+                    ? _NotReadyState(l10n: l10n)
+                    : _QrReadyState(
+                        data: qrData.data!,
+                        deviceId: qrData.deviceId,
+                        displayName: qrData.displayName,
+                        showDetails: _showDetails,
+                        onCopy: () => _copy(qrData.data!, l10n),
+                        onToggleDetails: () {
+                          setState(() => _showDetails = !_showDetails);
+                        },
+                        l10n: l10n,
                       ),
               ),
             ),
@@ -94,5 +62,29 @@ class ShowQrScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  _ConnectionQrData _connectionData() {
+    final devService = Get.find<DeviceService>();
+    final authService = Get.find<AuthService>();
+    final deviceId = devService.currentDeviceId ?? 'unknown';
+    final uid = authService.currentUser?.uid;
+    final user = authService.currentUser;
+    final displayName = user?.displayName?.trim().isNotEmpty == true
+        ? user!.displayName!.trim()
+        : user?.email?.split('@').first ?? 'My Device';
+    final data = uid == null || deviceId == 'unknown'
+        ? null
+        : 'zap://connect?id=$deviceId&name=${Uri.encodeComponent(displayName)}&uid=$uid';
+    return _ConnectionQrData(
+      data: data,
+      deviceId: deviceId,
+      displayName: displayName,
+    );
+  }
+
+  Future<void> _copy(String data, AppLocalizations? l10n) async {
+    await Clipboard.setData(ClipboardData(text: data));
+    AppToast.success(l10n?.qrConnectionCodeCopied ?? 'Connection code copied');
   }
 }

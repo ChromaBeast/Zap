@@ -76,9 +76,11 @@ part 'transfer/webrtc_transfer_sender_flow_control.dart';
 part 'transfer/webrtc_transfer_sender_history.dart';
 part 'transfer/webrtc_transfer_receiver.dart';
 part 'transfer/webrtc_transfer_receiver_control.dart';
+part 'transfer/webrtc_transfer_receiver_cancel.dart';
 part 'transfer/webrtc_transfer_receiver_disk.dart';
 part 'transfer/webrtc_transfer_receiver_history.dart';
 part 'transfer/webrtc_transfer_receiver_paths.dart';
+part 'transfer/webrtc_transfer_crypto_helpers.dart';
 part 'signaling/webrtc_session_validation.dart';
 
 class WebRTCManager extends GetxService

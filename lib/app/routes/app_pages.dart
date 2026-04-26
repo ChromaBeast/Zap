@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:zap/features/auth/screens/login_screen.dart';
 import 'package:zap/features/auth/screens/signup_screen.dart';
 import 'package:zap/features/auth/screens/forgot_password_screen.dart';
+import 'package:zap/features/onboarding/screens/onboarding_screen.dart';
 
 import 'package:zap/features/app_shell/screens/main_screen.dart';
 import 'package:zap/features/app_shell/bindings/app_shell_binding.dart';
@@ -43,6 +44,10 @@ class AppPages {
     GetPage(
       name: AppRoutes.forgotPassword,
       page: () => const ForgotPasswordScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.onboarding,
+      page: () => const OnboardingScreen(),
     ),
     GetPage(
       name: AppRoutes.navigation,

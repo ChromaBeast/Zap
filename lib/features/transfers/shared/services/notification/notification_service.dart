@@ -25,6 +25,7 @@ import 'package:zap/firebase_options.dart';
 part 'service/notification_service_init.dart';
 part 'service/notification_service_token.dart';
 part 'service/notification_service_display.dart';
+part 'service/notification_service_display_models_base.dart';
 part 'service/notification_service_display_models.dart';
 part 'service/notification_service_transfer_notifications.dart';
 part 'service/notification_service_transfer_animation.dart';
@@ -34,6 +35,7 @@ part 'service/notification_service_transfer_action_service.dart';
 part 'service/notification_service_message_data.dart';
 part 'service/notification_service_icon_factory.dart';
 part 'service/notification_service_permissions.dart';
+part 'service/notification_service_preferences_models.dart';
 part 'service/notification_service_preferences.dart';
 
 @pragma('vm:entry-point')

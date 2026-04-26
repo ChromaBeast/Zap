@@ -14,6 +14,7 @@ import 'package:zap/features/transfers/shared/services/transfer/session/transfer
 import 'package:zap/shared/services/device/device_service.dart';
 
 part 'direct_transfer_service_internal.dart';
+part 'direct_transfer_service_internal_connect.dart';
 
 class DirectTransferService extends GetxService {
   static const Duration _defaultWarmIdleWindow = Duration(seconds: 60);
