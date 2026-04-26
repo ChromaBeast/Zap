@@ -1,0 +1,87 @@
+part of 'nearby_native_transport_service.dart';
+
+extension NearbyNativeTransportServicePersistence on NearbyNativeTransportService {
+  Future<void> _sendResult(
+    String endpointId,
+    int payloadId, {
+    required String status,
+    required String detail,
+  }) async {
+    await _nearby.sendBytesPayload(
+      endpointId,
+      utf8.encode(jsonEncode({
+        'type': 'file_result',
+        'payloadId': payloadId,
+        'status': status,
+        'detail': detail,
+      })),
+    );
+  }
+
+  Future<void> _discardIncomingUri(String uri) async {
+    try {
+      final file = File(uri);
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {}
+  }
+
+  Future<_ResolvedIncomingPath> _resolveIncomingPath({
+    required String destinationDirectory,
+    required DuplicateNamePolicy duplicatePolicy,
+    required String fileName,
+    required String? relativePath,
+  }) async {
+    final safeRelative = TransportTransferSupport.buildSafeRelativePath(
+      fileName: fileName,
+      relativePath: relativePath,
+    );
+    final basePath =
+        p.join(destinationDirectory, p.joinAll(p.posix.split(safeRelative)));
+    final baseFile = File(basePath);
+    if (!await baseFile.exists()) {
+      return _ResolvedIncomingPath(finalPath: basePath);
+    }
+    if (duplicatePolicy == DuplicateNamePolicy.skip) {
+      return _ResolvedIncomingPath(finalPath: basePath, skipped: true);
+    }
+    if (duplicatePolicy == DuplicateNamePolicy.replace) {
+      if (await baseFile.exists()) {
+        await baseFile.delete();
+      }
+      return _ResolvedIncomingPath(finalPath: basePath);
+    }
+    final candidate = await TransportTransferSupport.resolveAvailablePath(
+      basePath,
+    );
+    return _ResolvedIncomingPath(finalPath: candidate);
+  }
+
+  Future<void> _writeHistory({
+    required String transferId,
+    required String fileName,
+    required int fileSize,
+    required String userOrDeviceName,
+    required bool isSender,
+    required String status,
+    String? filePath,
+  }) async {
+    await TransportTransferSupport.writeHistory(
+      transferId: transferId,
+      fileName: fileName,
+      fileSize: fileSize,
+      userOrDeviceName: userOrDeviceName,
+      isSender: isSender,
+      status: status,
+      filePath: filePath,
+    );
+  }
+
+  ActiveTransfer? _findTransfer(String id) =>
+      TransportTransferSupport.findTransfer(activeTransfers, id);
+
+  void _putTransfer(ActiveTransfer transfer) {
+    TransportTransferSupport.upsertTransfer(activeTransfers, transfer);
+  }
+}
