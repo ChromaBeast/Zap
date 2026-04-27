@@ -64,11 +64,13 @@ class AppPages {
     GetPage(
       name: AppRoutes.scanQr,
       page: () => const ScanScreen(),
+      binding: AppShellBinding(),
       middlewares: [AuthMiddleware()],
     ),
     GetPage(
       name: AppRoutes.showQr,
       page: () => const ShowQrScreen(),
+      binding: AppShellBinding(),
       middlewares: [AuthMiddleware()],
     ),
     GetPage(

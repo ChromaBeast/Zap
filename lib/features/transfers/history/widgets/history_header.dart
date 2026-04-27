@@ -95,7 +95,7 @@ class HistoryHeader extends GetView<HistoryController> {
     );
   }
 
-  void _showFilterSheet(BuildContext context) {
+  Future<void> _showFilterSheet(BuildContext context) async {
     final current = controller.filterState.value;
     HistoryDirectionFilter direction = current.direction;
     HistoryStatusFilter status = current.status;
@@ -103,160 +103,165 @@ class HistoryHeader extends GetView<HistoryController> {
     DateTime? from = current.from;
     DateTime? to = current.to;
 
-    Get.bottomSheet(
-      SafeArea(
-        top: false,
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-          ),
-          child: StatefulBuilder(
-            builder: (context, setState) => Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Direction'),
-                Wrap(
-                  spacing: 8,
-                  children: HistoryDirectionFilter.values.map((item) {
-                    return ChoiceChip(
-                      label: Text(item.name),
-                      selected: direction == item,
-                      onSelected: (_) => setState(() => direction = item),
-                    );
-                  }).toList(growable: false),
-                ),
-                const SizedBox(height: 12),
-                const Text('Status'),
-                Wrap(
-                  spacing: 8,
-                  children: HistoryStatusFilter.values.map((item) {
-                    return ChoiceChip(
-                      label: Text(item.name),
-                      selected: status == item,
-                      onSelected: (_) => setState(() => status = item),
-                    );
-                  }).toList(growable: false),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: routeController,
-                  decoration: const InputDecoration(
-                    labelText: 'Route contains',
+    try {
+      await Get.bottomSheet(
+        SafeArea(
+          top: false,
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardColor,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(22)),
+            ),
+            child: StatefulBuilder(
+              builder: (context, setState) => Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Direction'),
+                  Wrap(
+                    spacing: 8,
+                    children: HistoryDirectionFilter.values.map((item) {
+                      return ChoiceChip(
+                        label: Text(item.name),
+                        selected: direction == item,
+                        onSelected: (_) => setState(() => direction = item),
+                      );
+                    }).toList(growable: false),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () async {
-                          final selected = await showDatePicker(
-                            context: context,
-                            firstDate: DateTime(2020),
-                            lastDate: DateTime.now().add(
-                              const Duration(days: 365),
-                            ),
-                            initialDate: from ?? DateTime.now(),
-                          );
-                          if (selected == null) return;
-                          setState(() => from = selected);
-                        },
-                        child: Text(
-                          from == null
-                              ? 'From Date'
-                              : 'From ${DateFormat.yMMMd().format(from!)}',
+                  const SizedBox(height: 12),
+                  const Text('Status'),
+                  Wrap(
+                    spacing: 8,
+                    children: HistoryStatusFilter.values.map((item) {
+                      return ChoiceChip(
+                        label: Text(item.name),
+                        selected: status == item,
+                        onSelected: (_) => setState(() => status = item),
+                      );
+                    }).toList(growable: false),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: routeController,
+                    decoration: const InputDecoration(
+                      labelText: 'Route contains',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () async {
+                            final selected = await showDatePicker(
+                              context: context,
+                              firstDate: DateTime(2020),
+                              lastDate: DateTime.now().add(
+                                const Duration(days: 365),
+                              ),
+                              initialDate: from ?? DateTime.now(),
+                            );
+                            if (selected == null) return;
+                            setState(() => from = selected);
+                          },
+                          child: Text(
+                            from == null
+                                ? 'From Date'
+                                : 'From ${DateFormat.yMMMd().format(from!)}',
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () async {
-                          final selected = await showDatePicker(
-                            context: context,
-                            firstDate: DateTime(2020),
-                            lastDate: DateTime.now().add(
-                              const Duration(days: 365),
-                            ),
-                            initialDate: to ?? DateTime.now(),
-                          );
-                          if (selected == null) return;
-                          setState(() => to = selected);
-                        },
-                        child: Text(
-                          to == null
-                              ? 'To Date'
-                              : 'To ${DateFormat.yMMMd().format(to!)}',
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () async {
+                            final selected = await showDatePicker(
+                              context: context,
+                              firstDate: DateTime(2020),
+                              lastDate: DateTime.now().add(
+                                const Duration(days: 365),
+                              ),
+                              initialDate: to ?? DateTime.now(),
+                            );
+                            if (selected == null) return;
+                            setState(() => to = selected);
+                          },
+                          child: Text(
+                            to == null
+                                ? 'To Date'
+                                : 'To ${DateFormat.yMMMd().format(to!)}',
+                          ),
                         ),
+                      ),
+                    ],
+                  ),
+                  if (from != null || to != null) ...[
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () => setState(() {
+                          from = null;
+                          to = null;
+                        }),
+                        icon: const Icon(Icons.clear_rounded),
+                        label: const Text('Clear dates'),
                       ),
                     ),
                   ],
-                ),
-                if (from != null || to != null) ...[
-                  const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: () => setState(() {
-                        from = null;
-                        to = null;
-                      }),
-                      icon: const Icon(Icons.clear_rounded),
-                      label: const Text('Clear dates'),
-                    ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () {
+                            controller.clearFilters();
+                            Get.back();
+                          },
+                          child: const Text('Clear'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () {
+                            controller.updateFilters(
+                              current.copyWith(
+                                direction: direction,
+                                status: status,
+                                route: routeController.text.trim(),
+                                from: from,
+                                to: to == null
+                                    ? null
+                                    : DateTime(
+                                        to!.year,
+                                        to!.month,
+                                        to!.day,
+                                        23,
+                                        59,
+                                        59,
+                                      ),
+                              ),
+                            );
+                            Get.back();
+                          },
+                          child: const Text('Apply'),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () {
-                          controller.clearFilters();
-                          Get.back();
-                        },
-                        child: const Text('Clear'),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: () {
-                          controller.updateFilters(
-                            current.copyWith(
-                              direction: direction,
-                              status: status,
-                              route: routeController.text.trim(),
-                              from: from,
-                              to: to == null
-                                  ? null
-                                  : DateTime(
-                                      to!.year,
-                                      to!.month,
-                                      to!.day,
-                                      23,
-                                      59,
-                                      59,
-                                    ),
-                            ),
-                          );
-                          Get.back();
-                        },
-                        child: const Text('Apply'),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
           ),
         ),
-      ),
-      isScrollControlled: true,
-    );
+        isScrollControlled: true,
+      );
+    } finally {
+      routeController.dispose();
+    }
   }
 
   void _confirmClearHistory(BuildContext context) {

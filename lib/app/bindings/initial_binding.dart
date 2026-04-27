@@ -29,7 +29,9 @@ class InitialBinding extends Bindings {
 
     Get.put(OnboardingService(), permanent: true);
     Get.put(PermissionService(), permanent: true);
-    Get.put(LocaleService(), permanent: true);
+    if (!Get.isRegistered<LocaleService>()) {
+      Get.put(LocaleService(), permanent: true);
+    }
     final shorebird = Get.put(ShorebirdService(), permanent: true);
     Get.put(
       AppUpdateService(

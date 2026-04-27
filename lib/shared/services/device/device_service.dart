@@ -32,6 +32,7 @@ class DeviceService extends GetxService
   String? _pendingRegistrationUid;
   String? _currentIpAddress;
   String? _currentLocalNetworkPrefix;
+  StreamSubscription<User?>? _authSub;
 
   DeviceService({FirebaseDatabase? db, FirebaseAuth? auth})
       : _db = db ?? FirebaseDatabase.instance,
@@ -83,7 +84,7 @@ class DeviceService extends GetxService
   void onInit() {
     super.onInit();
     WidgetsBinding.instance.addObserver(this);
-    _auth.authStateChanges().listen((user) {
+    _authSub = _auth.authStateChanges().listen((user) {
       if (user != null) {
         // Prevent redundant registration if UID hasn't changed
         if (_lastRegisteredUid == user.uid && _currentDeviceId != null) {
@@ -126,6 +127,7 @@ class DeviceService extends GetxService
   @override
   void onClose() {
     WidgetsBinding.instance.removeObserver(this);
+    _authSub?.cancel();
     _devicesSub?.cancel();
     super.onClose();
   }

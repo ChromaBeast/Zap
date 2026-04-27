@@ -11,21 +11,24 @@ class FirebaseRemoteConfigAppUpdateConfigSource
 
   final FirebaseRemoteConfig _remoteConfig;
   bool _configured = false;
+  bool _loggedExperimentSupportNote = false;
 
   @override
-  Future<AppUpdateConfigSnapshot> loadConfig({bool refreshRemote = true}) async {
+  Future<AppUpdateConfigSnapshot> loadConfig(
+      {bool refreshRemote = true}) async {
     await _configureIfNeeded();
     if (refreshRemote) {
       try {
-        await _remoteConfig.fetchAndActivate();
+        await _remoteConfig.fetch();
+        await _remoteConfig.activate();
       } catch (e) {
         Get.log('AppUpdate: remote config fetch failed: $e');
       }
     }
 
     return AppUpdateConfigSnapshot.fromMap({
-      AppUpdateRemoteConfigKeys.androidMinimumVersion:
-          _remoteConfig.getString(AppUpdateRemoteConfigKeys.androidMinimumVersion),
+      AppUpdateRemoteConfigKeys.androidMinimumVersion: _remoteConfig
+          .getString(AppUpdateRemoteConfigKeys.androidMinimumVersion),
       AppUpdateRemoteConfigKeys.iosMinimumVersion:
           _remoteConfig.getString(AppUpdateRemoteConfigKeys.iosMinimumVersion),
       AppUpdateRemoteConfigKeys.androidStoreUrl:
@@ -52,6 +55,18 @@ class FirebaseRemoteConfigAppUpdateConfigSource
       AppUpdateRemoteConfigKeys.androidStoreUrl: '',
       AppUpdateRemoteConfigKeys.iosStoreUrl: '',
     });
+    _logExperimentSupportNoteOnce();
     _configured = true;
+  }
+
+  void _logExperimentSupportNoteOnce() {
+    if (_loggedExperimentSupportNote) return;
+
+    _loggedExperimentSupportNote = true;
+    Get.log(
+      'AppUpdate: Firebase Analytics is not bundled; Remote Config '
+      'A/B experiments are intentionally unsupported. Plain app-update '
+      'parameters still load normally.',
+    );
   }
 }

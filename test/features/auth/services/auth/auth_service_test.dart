@@ -97,6 +97,7 @@ class _SetCall {
   final Map<String, Object?> data;
 }
 
+// ignore: subtype_of_sealed_class
 class _FakeUsersCollection extends Fake
     implements CollectionReference<Map<String, dynamic>> {
   _FakeUsersCollection(this.userDoc);
@@ -107,6 +108,7 @@ class _FakeUsersCollection extends Fake
   DocumentReference<Map<String, dynamic>> doc([String? path]) => userDoc;
 }
 
+// ignore: subtype_of_sealed_class
 class _FakePublicCollection extends Fake
     implements CollectionReference<Map<String, dynamic>> {
   _FakePublicCollection(this.publicDoc);
@@ -117,6 +119,7 @@ class _FakePublicCollection extends Fake
   DocumentReference<Map<String, dynamic>> doc([String? path]) => publicDoc;
 }
 
+// ignore: subtype_of_sealed_class
 class _FakeUserDocument extends Fake
     implements DocumentReference<Map<String, dynamic>> {
   _FakeUserDocument(this.publicCollection, this.snapshot);
@@ -139,9 +142,11 @@ class _FakeUserDocument extends Fake
   }
 }
 
+// ignore: subtype_of_sealed_class
 class _FakeDocumentReference extends Fake
     implements DocumentReference<Map<String, dynamic>> {}
 
+// ignore: subtype_of_sealed_class
 class _FakeDocumentSnapshot extends Fake
     implements DocumentSnapshot<Map<String, dynamic>> {
   @override
@@ -173,7 +178,6 @@ class _FakeUser extends Fake implements User {
     required this.uid,
     required this.email,
     required this.displayName,
-    this.photoURL,
   });
 
   @override
@@ -186,5 +190,5 @@ class _FakeUser extends Fake implements User {
   final String? displayName;
 
   @override
-  final String? photoURL;
+  String? get photoURL => null;
 }

@@ -2,7 +2,26 @@ part of '../notification_service.dart';
 
 extension NotificationServiceInit on NotificationService {
   Future<NotificationService> init() async {
-    if (!kIsWeb &&
+    if (_isInitialized) return this;
+
+    final initializing = _initializing;
+    if (initializing != null) {
+      return initializing;
+    }
+
+    final initFuture = _initOnce();
+    _initializing = initFuture;
+
+    try {
+      return await initFuture;
+    } finally {
+      _initializing = null;
+    }
+  }
+
+  Future<NotificationService> _initOnce() async {
+    if (!_skipPlatformInitializationForTesting &&
+        !kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.windows ||
             defaultTargetPlatform == TargetPlatform.linux ||
             defaultTargetPlatform == TargetPlatform.macOS)) {
@@ -17,7 +36,8 @@ extension NotificationServiceInit on NotificationService {
       }
     }
 
-    if (!kIsWeb &&
+    if (!_skipPlatformInitializationForTesting &&
+        !kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.android ||
             defaultTargetPlatform == TargetPlatform.iOS)) {
       const AndroidInitializationSettings initializationSettingsAndroid =
@@ -77,7 +97,8 @@ extension NotificationServiceInit on NotificationService {
         (defaultTargetPlatform == TargetPlatform.android ||
             defaultTargetPlatform == TargetPlatform.iOS ||
             defaultTargetPlatform == TargetPlatform.macOS)) {
-      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      _foregroundMessageSubscription =
+          _foregroundMessages.listen((RemoteMessage message) {
         Get.log('Got a message whilst in the foreground!');
         Get.log('Message data: ${message.data}');
 
@@ -93,16 +114,19 @@ extension NotificationServiceInit on NotificationService {
       });
 
       // 4. Background Handler
-      try {
-        FirebaseMessaging.onBackgroundMessage(
-            _firebaseMessagingBackgroundHandler);
-      } catch (e) {
-        Get.log(
-            'Background message handler not supported on this platform: $e');
+      if (!NotificationService._backgroundHandlerRegistered) {
+        try {
+          _backgroundMessageRegistrar(_firebaseMessagingBackgroundHandler);
+          NotificationService._backgroundHandlerRegistered = true;
+        } catch (e) {
+          Get.log(
+              'Background message handler not supported on this platform: $e');
+        }
       }
 
       // 5. Handle App Opened from Notification
-      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      _openedAppMessageSubscription =
+          _openedAppMessages.listen((RemoteMessage message) {
         Get.log('App opened from notification!');
         final payload = NotificationPayload.tryParse(message.data);
         if (payload != null) {
@@ -112,7 +136,16 @@ extension NotificationServiceInit on NotificationService {
 
       // 6. Handle Initial Message (if app was terminated)
       try {
-        final initialMessage = await _fcm.getInitialMessage();
+        final initialMessageProvider = _initialMessageProvider;
+        RemoteMessage? initialMessage;
+        if (initialMessageProvider != null) {
+          initialMessage = await initialMessageProvider();
+        } else {
+          final fcm = _fcm;
+          if (fcm != null) {
+            initialMessage = await fcm.getInitialMessage();
+          }
+        }
         if (initialMessage != null) {
           final payload = NotificationPayload.tryParse(initialMessage.data);
           if (payload != null) {
@@ -127,19 +160,20 @@ extension NotificationServiceInit on NotificationService {
         Get.log('getInitialMessage error: $e');
       }
 
-      _fcm.onTokenRefresh.listen((newToken) {
+      _tokenRefreshSubscription = _tokenRefreshes.listen((newToken) {
         Get.log('FCM: Token refreshed');
-        _syncTokenToDatabase(newToken);
+        _syncToken(newToken);
       });
 
-      final currentToken = await getToken();
+      final currentToken = await (_tokenProvider?.call() ?? getToken());
       if (currentToken != null) {
-        _syncTokenToDatabase(currentToken);
+        _syncToken(currentToken);
       }
     } else {
       Get.log('Skipping FCM listeners on Desktop (Windows/Linux)');
     }
 
+    _isInitialized = true;
     return this;
   }
 }

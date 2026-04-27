@@ -30,6 +30,11 @@ class AppShellBinding extends Bindings {
   void dependencies() {
     AuthenticatedSessionBinding().dependencies();
 
+    FriendsBinding().dependencies();
+    HistoryBinding().dependencies();
+    FriendShareBinding().dependencies();
+    RemoteShareBinding().dependencies();
+
     if (!Get.isRegistered<MainController>()) {
       Get.put(MainController(), permanent: true);
     }
@@ -37,10 +42,6 @@ class AppShellBinding extends Bindings {
       Get.put(GlobalSearchService(), permanent: true);
     }
 
-    FriendsBinding().dependencies();
-    HistoryBinding().dependencies();
-    FriendShareBinding().dependencies();
-    RemoteShareBinding().dependencies();
     if (!Get.isRegistered<SmartTransferCoordinator>()) {
       Get.lazyPut<SmartTransferCoordinator>(
         () => SmartTransferCoordinator(

@@ -23,8 +23,10 @@ extension NotificationServiceToken on NotificationService {
       // IMPORTANT: Need VAPID key for Web Push
       // Format: _fcm.getToken(vapidKey: "YOUR_VAPID_KEY");
       // Using a placeholder - user should update this in Firebase Console
+      final fcm = _fcm;
+      if (fcm == null) return null;
       try {
-        return await _fcm.getToken(
+        return await fcm.getToken(
           vapidKey:
               "BPwQP0XC4jtvW-PZtjUk8fMiSU5M1dk-y30ddtgWi0Sg6FQ7J1kN36_HL6oVYugsOS7t2dt1oxo0tJKkbWCRMMY", // Placeholder
         );
@@ -40,7 +42,9 @@ extension NotificationServiceToken on NotificationService {
       Get.log('Skipping getToken on Desktop');
       return null;
     }
-    return await _fcm.getToken();
+    final fcm = _fcm;
+    if (fcm == null) return null;
+    return await fcm.getToken();
   }
 
   Future<void> refreshToken() async {
