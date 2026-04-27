@@ -47,6 +47,8 @@ class _FakeAuthService extends AuthService {
   bool get hasVerifiedSession => hasVerifiedSessionValue;
 
   @override
+  // Intentionally avoids AuthService stream setup for this route-only fake.
+  // ignore: must_call_super
   void onInit() {}
 }
 

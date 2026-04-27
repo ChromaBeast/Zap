@@ -92,15 +92,13 @@ Future<void> showSendTargetPickerSheet(
               ],
             ),
             const SizedBox(height: 18),
-            Obx(
-              () => TextField(
-                onChanged: (value) => query.value = value,
-                decoration: InputDecoration(
-                  hintText: 'Search recipients',
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
+            TextField(
+              onChanged: (value) => query.value = value,
+              decoration: InputDecoration(
+                hintText: 'Search recipients',
+                prefixIcon: const Icon(Icons.search_rounded),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
             ),

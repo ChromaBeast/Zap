@@ -340,8 +340,8 @@ String _entrySummary(TransferRouteQualityEntry entry) {
       total == 0 ? 0 : (entry.successCount * 100 / total).round();
   final score = (entry.successCount * 12) - (entry.failureCount * 18);
   return '${entry.transportId}: '
-      '${entry.successCount}/${total} success '
-      '(${successRate}%), score +$score, '
+      '${entry.successCount}/$total success '
+      '($successRate%), score +$score, '
       '${_timeAgo(entry.recordedAt)}';
 }
 

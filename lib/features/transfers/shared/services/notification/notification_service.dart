@@ -7,7 +7,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart'
-    show kIsWeb, defaultTargetPlatform, TargetPlatform;
+    show kIsWeb, defaultTargetPlatform, TargetPlatform, visibleForTesting;
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -111,12 +111,27 @@ class NotificationService extends GetxService {
   static const String declineTransferActionId = 'decline_transfer_request';
   static const String transferRequestCategoryId = 'transfer_request_actions';
 
-  final FirebaseMessaging _fcm = FirebaseMessaging.instance;
-  final FlutterLocalNotificationsPlugin _localNotifications =
-      FlutterLocalNotificationsPlugin();
+  static bool _backgroundHandlerRegistered = false;
+
+  final FirebaseMessaging? _fcm;
+  final FlutterLocalNotificationsPlugin _localNotifications;
+  final Stream<RemoteMessage> _foregroundMessages;
+  final Stream<RemoteMessage> _openedAppMessages;
+  final Stream<String> _tokenRefreshes;
+  final Future<RemoteMessage?> Function()? _initialMessageProvider;
+  final Future<String?> Function()? _tokenProvider;
+  final void Function(Future<void> Function(RemoteMessage))
+      _backgroundMessageRegistrar;
+  final void Function(String token)? _tokenSyncOverride;
+  final bool _skipPlatformInitializationForTesting;
 
   /// Cached token to prevent redundant database writes
   String? _cachedToken;
+  bool _isInitialized = false;
+  Future<NotificationService>? _initializing;
+  StreamSubscription<RemoteMessage>? _foregroundMessageSubscription;
+  StreamSubscription<RemoteMessage>? _openedAppMessageSubscription;
+  StreamSubscription<String>? _tokenRefreshSubscription;
   final Map<String, int> _notificationIdsByKey = {};
   final Set<String> _pendingTransferRequestKeys = <String>{};
   final Map<String, DateTime> _suppressedTransferRequestUi =
@@ -131,8 +146,38 @@ class NotificationService extends GetxService {
 
   static NotificationService get to => Get.find<NotificationService>();
 
-  NotificationService({GetStorage? storage})
-      : _storage = storage ?? GetStorage();
+  NotificationService({
+    GetStorage? storage,
+    FirebaseMessaging? messaging,
+    FlutterLocalNotificationsPlugin? localNotifications,
+    Stream<RemoteMessage>? foregroundMessages,
+    Stream<RemoteMessage>? openedAppMessages,
+    Stream<String>? tokenRefreshes,
+    Future<RemoteMessage?> Function()? initialMessageProvider,
+    Future<String?> Function()? tokenProvider,
+    void Function(Future<void> Function(RemoteMessage))?
+        backgroundMessageRegistrar,
+    void Function(String token)? tokenSyncOverride,
+    bool skipPlatformInitializationForTesting = false,
+  })  : _storage = storage ?? GetStorage(),
+        _fcm = messaging ??
+            (skipPlatformInitializationForTesting
+                ? null
+                : FirebaseMessaging.instance),
+        _localNotifications =
+            localNotifications ?? FlutterLocalNotificationsPlugin(),
+        _foregroundMessages = foregroundMessages ?? FirebaseMessaging.onMessage,
+        _openedAppMessages =
+            openedAppMessages ?? FirebaseMessaging.onMessageOpenedApp,
+        _tokenRefreshes = tokenRefreshes ??
+            (messaging ?? FirebaseMessaging.instance).onTokenRefresh,
+        _initialMessageProvider = initialMessageProvider,
+        _tokenProvider = tokenProvider,
+        _backgroundMessageRegistrar =
+            backgroundMessageRegistrar ?? FirebaseMessaging.onBackgroundMessage,
+        _tokenSyncOverride = tokenSyncOverride,
+        _skipPlatformInitializationForTesting =
+            skipPlatformInitializationForTesting;
 
   final GetStorage _storage;
 
@@ -143,8 +188,34 @@ class NotificationService extends GetxService {
     _transferNotificationAnimationTimers.clear();
   }
 
+  void _cancelMessageSubscriptions() {
+    unawaited(_foregroundMessageSubscription?.cancel());
+    unawaited(_openedAppMessageSubscription?.cancel());
+    unawaited(_tokenRefreshSubscription?.cancel());
+    _foregroundMessageSubscription = null;
+    _openedAppMessageSubscription = null;
+    _tokenRefreshSubscription = null;
+  }
+
+  void _syncToken(String token) {
+    final tokenSyncOverride = _tokenSyncOverride;
+    if (tokenSyncOverride != null) {
+      tokenSyncOverride(token);
+      return;
+    }
+    _syncTokenToDatabase(token);
+  }
+
+  @visibleForTesting
+  static void resetLifecycleForTesting() {
+    _backgroundHandlerRegistered = false;
+  }
+
   /// Cleanup method to be called on logout
   void cleanup() {
+    _cancelMessageSubscriptions();
+    _isInitialized = false;
+    _initializing = null;
     _cachedToken = null;
     _notificationIdsByKey.clear();
     _pendingTransferRequestKeys.clear();
@@ -158,6 +229,9 @@ class NotificationService extends GetxService {
 
   @override
   void onClose() {
+    _cancelMessageSubscriptions();
+    _isInitialized = false;
+    _initializing = null;
     _disposeTransferNotificationAnimations();
     _transferNotificationsById.clear();
     super.onClose();

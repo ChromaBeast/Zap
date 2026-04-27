@@ -156,27 +156,31 @@ void _showPresetActions({
 
 Future<String?> _promptPresetName(String initial) async {
   final controller = TextEditingController(text: initial);
-  return showDialog<String>(
-    context: Get.context!,
-    builder: (context) => AlertDialog(
-      title: const Text('Rename Preset'),
-      content: TextField(
-        controller: controller,
-        autofocus: true,
-        decoration: const InputDecoration(
-          hintText: 'Preset name',
+  try {
+    return await showDialog<String>(
+      context: Get.context!,
+      builder: (context) => AlertDialog(
+        title: const Text('Rename Preset'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(
+            hintText: 'Preset name',
+          ),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(controller.text.trim()),
+            child: const Text('Save'),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-          child: const Text('Save'),
-        ),
-      ],
-    ),
-  );
+    );
+  } finally {
+    controller.dispose();
+  }
 }
