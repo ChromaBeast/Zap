@@ -1,4 +1,4 @@
-import 'package:zap/features/friends/models/friend_discovery_visibility.dart';
+import 'friend_discovery_visibility.dart';
 
 class FriendDiscoveryPreferences {
   const FriendDiscoveryPreferences({
@@ -12,7 +12,7 @@ class FriendDiscoveryPreferences {
   factory FriendDiscoveryPreferences.fromFirestore(Map<String, dynamic>? data) {
     return FriendDiscoveryPreferences(
       visibility: friendDiscoveryVisibilityFromFirestore(
-        data?['visibility'] as String?,
+        data?['visibility']?.toString(),
       ),
       acceptsInvites: data?['acceptsInvites'] as bool? ?? true,
     );

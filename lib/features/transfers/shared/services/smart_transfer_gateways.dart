@@ -11,6 +11,7 @@ abstract interface class SmartTransferDeviceGateway {
   Future<void> refreshNetworkContext({bool syncToDatabase = true});
   bool isLikelySameLocalNetwork(DeviceModel? device);
   Future<DeviceModel?> fetchDeviceForUser(String uid, String deviceId);
+  List<DeviceModel> get myDevices;
   String? get currentDeviceId;
   String? get currentLocalNetworkPrefix;
 }

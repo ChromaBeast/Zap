@@ -8,6 +8,7 @@ import 'package:zap/shared/state/app_runtime.dart';
 import 'package:nsd/nsd.dart' as nsd;
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
+import 'package:get_storage/get_storage.dart';
 
 class LanDiscoveredEndpoint {
   const LanDiscoveredEndpoint({
@@ -31,6 +32,33 @@ class LanDiscoveredEndpoint {
   final DateTime discoveredAt;
 
   String get cacheKey => '$ownerUid::$deviceId';
+
+  Map<String, dynamic> toJson() {
+    return {
+      'serviceName': serviceName,
+      'host': host,
+      'port': port,
+      'deviceId': deviceId,
+      'ownerUid': ownerUid,
+      'version': version,
+      'displayName': displayName,
+      'discoveredAt': discoveredAt.millisecondsSinceEpoch,
+    };
+  }
+
+  factory LanDiscoveredEndpoint.fromJson(Map<dynamic, dynamic> json) {
+    return LanDiscoveredEndpoint(
+      serviceName: json['serviceName'] as String? ?? 'AppResources LAN',
+      host: json['host'] as String? ?? '',
+      port: json['port'] as int? ?? 0,
+      deviceId: json['deviceId'] as String? ?? '',
+      ownerUid: json['ownerUid'] as String? ?? '',
+      version: json['version'] as int? ?? 1,
+      displayName: json['displayName'] as String? ?? 'AppResources LAN',
+      discoveredAt: DateTime.fromMillisecondsSinceEpoch(
+          json['discoveredAt'] as int? ?? 0),
+    );
+  }
 }
 
 class LanDiscoveryService extends AppResource {
@@ -44,6 +72,8 @@ class LanDiscoveryService extends AppResource {
 
   final AuthService _authService;
   final DeviceService _deviceService;
+  final GetStorage _storage = GetStorage();
+  static const String _cacheKey = 'lan_discovery_cache_v1';
 
   final AppSignalMap<String, LanDiscoveredEndpoint> resolvedEndpoints =
       <String, LanDiscoveredEndpoint>{}.signal;
@@ -64,6 +94,7 @@ class LanDiscoveryService extends AppResource {
   @override
   void onInit() {
     super.onInit();
+    _loadCachedEndpoints();
     _authSub = _authService.userChanges.listen((user) async {
       if (user == null) {
         await stopAdvertising();
@@ -179,8 +210,82 @@ class LanDiscoveryService extends AppResource {
       final endpoint = _endpointFromService(service);
       if (endpoint == null) continue;
       next[endpoint.cacheKey] = endpoint;
+      unawaited(_saveEndpointToCache(endpoint));
     }
     resolvedEndpoints.assignAll(next);
+  }
+
+  Future<void> _saveEndpointToCache(LanDiscoveredEndpoint endpoint) async {
+    try {
+      final raw = _storage.read(_cacheKey) as Map<dynamic, dynamic>?;
+      final map =
+          raw != null ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
+      map[endpoint.cacheKey] = endpoint.toJson();
+      await _storage.write(_cacheKey, map);
+    } catch (error) {
+      AppResources.log('LanDiscovery: cache save failed: $error');
+    }
+  }
+
+  void _loadCachedEndpoints() {
+    try {
+      final raw = _storage.read(_cacheKey) as Map<dynamic, dynamic>?;
+      if (raw == null || raw.isEmpty) return;
+      final now = DateTime.now();
+      final loaded = <String, LanDiscoveredEndpoint>{};
+      raw.forEach((key, value) {
+        try {
+          final endpoint =
+              LanDiscoveredEndpoint.fromJson(Map<dynamic, dynamic>.from(value));
+          // Only seed cache entries seen in last 24h
+          if (now.difference(endpoint.discoveredAt).inHours < 24) {
+            loaded[key as String] = endpoint;
+          }
+        } catch (_) {}
+      });
+      if (loaded.isNotEmpty) {
+        resolvedEndpoints.assignAll(loaded);
+      }
+    } catch (error) {
+      AppResources.log('LanDiscovery: load cache failed: $error');
+    }
+  }
+
+  LanDiscoveredEndpoint? cachedEndpointForDevice(
+    String ownerUid,
+    String deviceId, {
+    Duration maxAge = const Duration(hours: 24),
+  }) {
+    // Prefer live resolved endpoints
+    final live = resolvedEndpoints['$ownerUid::$deviceId'];
+    if (live != null) return live;
+    try {
+      final raw = _storage.read(_cacheKey) as Map<dynamic, dynamic>?;
+      if (raw == null) return null;
+      final entry = raw['$ownerUid::$deviceId'];
+      if (entry == null) return null;
+      final endpoint =
+          LanDiscoveredEndpoint.fromJson(Map<dynamic, dynamic>.from(entry));
+      if (DateTime.now().difference(endpoint.discoveredAt) > maxAge) {
+        return null;
+      }
+      return endpoint;
+    } catch (error) {
+      AppResources.log('LanDiscovery: cachedEndpoint lookup failed: $error');
+      return null;
+    }
+  }
+
+  Future<bool> pingEndpoint(LanDiscoveredEndpoint endpoint,
+      {Duration timeout = const Duration(seconds: 2)}) async {
+    try {
+      final socket =
+          await Socket.connect(endpoint.host, endpoint.port, timeout: timeout);
+      socket.destroy();
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   LanDiscoveredEndpoint? _endpointFromService(nsd.Service service) {
@@ -229,8 +334,7 @@ class LanDiscoveryService extends AppResource {
 
   String _serviceNameFor(String deviceId) {
     final suffix = deviceId.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
-    final shortSuffix =
-        suffix.length <= 8 ? suffix : suffix.substring(0, 8);
+    final shortSuffix = suffix.length <= 8 ? suffix : suffix.substring(0, 8);
     return 'AppResources-$shortSuffix';
   }
 }

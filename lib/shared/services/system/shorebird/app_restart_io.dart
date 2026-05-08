@@ -1,15 +1,13 @@
-import 'dart:io';
+// ignore_for_file: avoid_print
+
+import 'package:flutter/services.dart';
 
 Future<bool> relaunchCurrentApplication() async {
-  if (!(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
+  try {
+    const platform = MethodChannel('com.example.zap/app_restart');
+    final result = await platform.invokeMethod<bool>('relaunchApp') ?? false;
+    return result;
+  } on PlatformException {
     return false;
   }
-
-  await Process.start(
-    Platform.resolvedExecutable,
-    List<String>.from(Platform.executableArguments),
-    mode: ProcessStartMode.detached,
-  );
-
-  exit(0);
 }

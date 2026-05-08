@@ -65,11 +65,13 @@ class _TargetAvatarButton extends StatelessWidget {
     required this.avatar,
     required this.label,
     required this.onTap,
+    this.onLongPress,
   });
 
   final Widget avatar;
   final String label;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +82,7 @@ class _TargetAvatarButton extends StatelessWidget {
           label: 'Send to $label',
           child: InkResponse(
             onTap: onTap,
+            onLongPress: onLongPress,
             radius: 36,
             containedInkWell: true,
             customBorder: const CircleBorder(),
@@ -110,10 +113,12 @@ class _DeviceGridItem extends StatelessWidget {
   const _DeviceGridItem({
     required this.device,
     required this.onTap,
+    this.onLongPress,
   });
 
   final DeviceModel device;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -121,6 +126,7 @@ class _DeviceGridItem extends StatelessWidget {
       avatar: _DeviceAvatar(device: device),
       label: device.name,
       onTap: onTap,
+      onLongPress: onLongPress,
     );
   }
 }
@@ -176,7 +182,8 @@ class _EmptyTargetState extends StatelessWidget {
         message,
         textAlign: TextAlign.center,
         style: AppResources.textTheme.bodyMedium?.copyWith(
-          color: AppResources.theme.colorScheme.onSurface.withValues(alpha: 0.62),
+          color:
+              AppResources.theme.colorScheme.onSurface.withValues(alpha: 0.62),
         ),
       ),
     );

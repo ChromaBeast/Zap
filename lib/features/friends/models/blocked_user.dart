@@ -11,25 +11,30 @@ class BlockedUser {
   final String userId;
   final String email;
   final String displayName;
-  final DateTime blockedAt;
+  final DateTime? blockedAt;
 
   String get primaryLabel {
-    final trimmedName = displayName.trim();
-    if (trimmedName.isNotEmpty) {
-      return trimmedName;
-    }
-    return email;
+    final trimmedDisplay = displayName.trim();
+    if (trimmedDisplay.isNotEmpty) return trimmedDisplay;
+    final trimmedEmail = email.trim();
+    if (trimmedEmail.isNotEmpty) return trimmedEmail;
+    return userId;
   }
 
   factory BlockedUser.fromFirestore(
-    QueryDocumentSnapshot<Map<String, dynamic>> doc,
-  ) {
+      QueryDocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data();
+    final timestamp = data['blockedAt'];
+    DateTime? blockedAt;
+    if (timestamp is Timestamp) {
+      blockedAt = timestamp.toDate();
+    }
+
     return BlockedUser(
-      userId: doc.id,
-      email: (data['email'] as String?)?.trim() ?? '',
-      displayName: (data['displayName'] as String?)?.trim() ?? '',
-      blockedAt: (data['blockedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      userId: (data['targetUid'] ?? doc.id).toString(),
+      email: (data['email'] ?? '').toString(),
+      displayName: (data['displayName'] ?? '').toString(),
+      blockedAt: blockedAt,
     );
   }
 }

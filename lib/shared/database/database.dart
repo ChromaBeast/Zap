@@ -23,7 +23,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? impl.openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -38,6 +38,23 @@ class AppDatabase extends _$AppDatabase {
           if (from < 3) {
             // Drop the old unused local friend-request cache table.
             await customStatement('DROP TABLE IF EXISTS friend_requests_table');
+          }
+          if (from < 4) {
+            // Create LAN discovery cache table for persisted endpoints.
+            await customStatement('''
+              CREATE TABLE IF NOT EXISTS lan_discovery_cache_table (
+                cache_key TEXT PRIMARY KEY,
+                service_name TEXT NOT NULL,
+                host TEXT NOT NULL,
+                port INTEGER NOT NULL,
+                device_id TEXT NOT NULL,
+                owner_uid TEXT NOT NULL,
+                version INTEGER NOT NULL DEFAULT 1,
+                display_name TEXT,
+                discovered_at INTEGER NOT NULL,
+                last_seen_at INTEGER
+              )
+            ''');
           }
         },
       );

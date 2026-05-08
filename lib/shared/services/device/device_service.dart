@@ -41,6 +41,7 @@ class DeviceService extends AppResource
   final _myDevices = <DeviceModel>[].signal;
   final _isLoading = false.signal;
 
+  @override
   AppSignalList<DeviceModel> get myDevices => _myDevices;
   bool get isLoading => _isLoading.value;
   @override

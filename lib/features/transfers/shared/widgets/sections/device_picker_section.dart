@@ -6,6 +6,7 @@ import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
+import 'package:zap/features/transfers/shared/services/lan_discovery_service.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/action_buttons_sheet.dart';
 import 'package:zap/shared/models/device_model.dart';
@@ -36,6 +37,24 @@ class DevicePickerSection extends StatelessWidget {
         ownerUid: authService.currentUser?.uid,
         targetPrefs: targetPrefs,
       );
+      final lanDiscovery = AppResources.find<LanDiscoveryService>();
+      final ownerUid = authService.currentUser?.uid;
+      final trustedDevices = <DeviceModel>[];
+      final otherDevices = <DeviceModel>[];
+      for (final d in devices) {
+        try {
+          final cached = ownerUid != null
+              ? lanDiscovery.cachedEndpointForDevice(ownerUid, d.id)
+              : null;
+          if (cached != null) {
+            trustedDevices.add(d);
+          } else {
+            otherDevices.add(d);
+          }
+        } catch (_) {
+          otherDevices.add(d);
+        }
+      }
       final sortedFriends = targetPrefs.sortFriends(friendsService.friends);
       final deviceIds = devices.map((device) => device.id).toSet();
       final mergedPeers = <String, LocalNearbyPeer>{};
@@ -46,9 +65,8 @@ class DevicePickerSection extends StatelessWidget {
         mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
       }
       final peers = mergedPeers.values
-          .where((peer) =>
-              !(peer.uid == authService.currentUser?.uid &&
-                  deviceIds.contains(peer.deviceId)))
+          .where((peer) => !(peer.uid == authService.currentUser?.uid &&
+              deviceIds.contains(peer.deviceId)))
           .toList(growable: false);
       final nearbyFriendIds = peers
           .map((peer) => peer.uid)
@@ -102,15 +120,51 @@ class DevicePickerSection extends StatelessWidget {
                       .sendSelectedFilesToNearbyPeer(peers[index]),
                 ),
               ),
-            if (devices.isNotEmpty)
+            if (trustedDevices.isNotEmpty)
+              _TargetGridSection(
+                title: 'Trusted Devices',
+                childCount: trustedDevices.length,
+                itemBuilder: (context, index) {
+                  final dev = trustedDevices[index];
+                  return _DeviceGridItem(
+                    device: dev,
+                    onTap: () => AppResources.find<RemoteShareWorkflow>()
+                        .pickAndSendToDevice(dev),
+                    onLongPress: () async {
+                      final remote = AppResources.find<RemoteShareWorkflow>();
+                      final picked = await remote.pickFilesForSend(
+                        replaceSelection: true,
+                        allowRecentSuggestions: true,
+                      );
+                      if (picked) {
+                        await remote.sendFilesToDeviceAndRemember(dev);
+                      }
+                    },
+                  );
+                },
+              ),
+            if (otherDevices.isNotEmpty)
               _TargetGridSection(
                 title: 'My Devices',
-                childCount: devices.length,
-                itemBuilder: (context, index) => _DeviceGridItem(
-                  device: devices[index],
-                  onTap: () => AppResources.find<RemoteShareWorkflow>()
-                      .pickAndSendToDevice(devices[index]),
-                ),
+                childCount: otherDevices.length,
+                itemBuilder: (context, index) {
+                  final dev = otherDevices[index];
+                  return _DeviceGridItem(
+                    device: dev,
+                    onTap: () => AppResources.find<RemoteShareWorkflow>()
+                        .pickAndSendToDevice(dev),
+                    onLongPress: () async {
+                      final remote = AppResources.find<RemoteShareWorkflow>();
+                      final picked = await remote.pickFilesForSend(
+                        replaceSelection: true,
+                        allowRecentSuggestions: true,
+                      );
+                      if (picked) {
+                        await remote.sendFilesToDeviceAndRemember(dev);
+                      }
+                    },
+                  );
+                },
               ),
             if (friends.isNotEmpty)
               _TargetGridSection(
