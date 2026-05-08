@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
-QueryExecutor openConnection() {
-  throw UnsupportedError('Platform not supported');
+DatabaseConnection openConnection() {
+  throw UnsupportedError(
+      'Drift database connection is unsupported on this platform');
 }

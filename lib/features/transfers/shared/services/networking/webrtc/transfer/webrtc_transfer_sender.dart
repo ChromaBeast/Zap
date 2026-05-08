@@ -1,4 +1,5 @@
 part of '../webrtc_manager.dart';
+
 extension WebRTCTransferSender on WebRTCManager {
   Future<WebRTCTransferFinalization> sendData({
     required String name,
@@ -104,7 +105,8 @@ extension WebRTCTransferSender on WebRTCManager {
         listener(transferId, offset, size);
       }
     }
-    AppResources.log('Transfer accepted (resuming from $offset), starting stream...');
+    AppResources.log(
+        'Transfer accepted (resuming from $offset), starting stream...');
     _logTransferState('send_accepted', transferId: transferId, data: {
       'offset': offset,
       'fileSize': size,
@@ -127,6 +129,7 @@ extension WebRTCTransferSender on WebRTCManager {
           (currentProgress >= 0.50 && previousProgress < 0.50) ||
           (currentProgress >= 0.75 && previousProgress < 0.75);
     }
+
     await for (final chunk in stream) {
       if (transferSessionId != null) {
         _throwIfTransferCancelled(
@@ -264,6 +267,7 @@ extension WebRTCTransferSender on WebRTCManager {
     return finalization;
   }
 }
+
 class _WebRTCSendTuning {
   const _WebRTCSendTuning({
     required this.chunkSize,
@@ -274,27 +278,28 @@ class _WebRTCSendTuning {
   final int highWaterMark;
   final int lowWaterMark;
 }
+
 _WebRTCSendTuning _sendTuningForProfile(
   WebRTCConnectionProfile connectionProfile,
 ) {
   switch (connectionProfile) {
     case WebRTCConnectionProfile.lanOptimized:
       return const _WebRTCSendTuning(
-        chunkSize: 128 * 1024,
-        highWaterMark: 1024 * 1024,
-        lowWaterMark: 512 * 1024,
+        chunkSize: 256 * 1024,
+        highWaterMark: 2 * 1024 * 1024,
+        lowWaterMark: 1 * 1024 * 1024,
       );
     case WebRTCConnectionProfile.relayOptimized:
-      return const _WebRTCSendTuning(
-        chunkSize: 32 * 1024,
-        highWaterMark: 256 * 1024,
-        lowWaterMark: 128 * 1024,
-      );
-    case WebRTCConnectionProfile.balanced:
       return const _WebRTCSendTuning(
         chunkSize: 64 * 1024,
         highWaterMark: 512 * 1024,
         lowWaterMark: 256 * 1024,
+      );
+    case WebRTCConnectionProfile.balanced:
+      return const _WebRTCSendTuning(
+        chunkSize: 128 * 1024,
+        highWaterMark: 1024 * 1024,
+        lowWaterMark: 512 * 1024,
       );
   }
 }

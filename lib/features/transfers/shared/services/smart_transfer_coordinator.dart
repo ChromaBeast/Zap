@@ -77,6 +77,29 @@ class SmartTransferCoordinator extends AppResource {
     super.onInit();
     _localNearbyService.startWatchingNearby();
     unawaited(_localNearbyService.startOwnDevicePresence());
+    // Ping cached trusted devices to warm connections and reduce first-click latency.
+    unawaited(_warmTrustedDevices());
+  }
+
+  Future<void> _warmTrustedDevices() async {
+    try {
+      final ownerUid = _authService.currentUserId;
+      if (ownerUid == null || _lanDiscoveryService == null) return;
+      final devices = _deviceService.myDevices;
+      for (final d in devices) {
+        try {
+          final cached = _lanDiscoveryService!.cachedEndpointForDevice(
+              ownerUid, d.id,
+              maxAge: const Duration(hours: 6));
+          if (cached != null) {
+            unawaited(_lanDiscoveryService!.pingEndpoint(cached));
+          }
+        } catch (_) {}
+      }
+    } catch (e) {
+      AppResources.log(
+          'SmartTransferCoordinator: warmTrustedDevices failed: $e');
+    }
   }
 
   Future<SmartTransferLane> sendToDevice(
@@ -85,6 +108,28 @@ class SmartTransferCoordinator extends AppResource {
   ) async {
     _ensureAuthenticated();
     unawaited(_deviceService.refreshNetworkContext(syncToDatabase: false));
+    // Prefer cached LAN endpoint when available to avoid discovery delay.
+    try {
+      final ownerUid = _authService.currentUserId;
+      if (ownerUid != null &&
+          _lanDiscoveryService != null &&
+          _lanDirectTransportService != null) {
+        final cached =
+            _lanDiscoveryService!.cachedEndpointForDevice(ownerUid, device.id);
+        if (cached != null) {
+          final reachable = await _lanDiscoveryService!.pingEndpoint(cached);
+          if (reachable) {
+            final sent = await _lanDirectTransportService!
+                .sendFilesToDevice(device, files, endpoint: cached);
+            if (sent) return SmartTransferLane.local;
+          }
+        }
+      }
+    } catch (e) {
+      AppResources.log(
+          'SmartTransferCoordinator: cached LAN fast-path failed: $e');
+    }
+
     final result = await _autoRoute().send(
       AutoTransferJob(
         target: AutoTransferTarget.device(

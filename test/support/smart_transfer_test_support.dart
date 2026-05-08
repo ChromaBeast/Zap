@@ -16,6 +16,7 @@ class FakeDeviceGateway implements SmartTransferDeviceGateway {
   String? localNetworkPrefix = '192.168.1';
   DeviceModel? fetchedDevice;
   bool sameLocalNetwork = false;
+  List<DeviceModel> myDevicesList = [];
 
   @override
   Future<void> refreshNetworkContext({bool syncToDatabase = true}) async {
@@ -35,6 +36,9 @@ class FakeDeviceGateway implements SmartTransferDeviceGateway {
 
   @override
   String? get currentLocalNetworkPrefix => localNetworkPrefix;
+
+  @override
+  List<DeviceModel> get myDevices => myDevicesList;
 }
 
 class FakeLocalGateway implements SmartTransferLocalGateway {
@@ -56,13 +60,15 @@ class FakeLocalGateway implements SmartTransferLocalGateway {
     required String uid,
     required String deviceId,
     Duration timeout = const Duration(milliseconds: 1500),
-  }) async => devicePeer;
+  }) async =>
+      devicePeer;
 
   @override
   Future<LocalNearbyPeer?> waitForUserPeer(
     String uid, {
     Duration timeout = const Duration(milliseconds: 1500),
-  }) async => userPeer;
+  }) async =>
+      userPeer;
 
   @override
   Future<bool> sendFilesToPeer(
@@ -85,13 +91,15 @@ class FakeRemoteGateway implements SmartTransferRemoteGateway {
   Future<void> sendFilesToDeviceBatch(
     List<ShareableFile> files,
     DeviceModel device,
-  ) async => deviceBatchCalls += 1;
+  ) async =>
+      deviceBatchCalls += 1;
 
   @override
   Future<void> sendFilesToFriendBatch(
     List<ShareableFile> files,
     Friend friend,
-  ) async => friendBatchCalls += 1;
+  ) async =>
+      friendBatchCalls += 1;
 }
 
 DeviceModel sampleDevice() => DeviceModel(
