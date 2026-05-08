@@ -1,6 +1,6 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
-extension FriendShareWebRtcTerminal on FriendShareController {
+extension FriendShareWebRtcTerminal on FriendShareWorkflow {
   String? _firstDownloadInProgress() {
     for (final entry in _transfers.entries) {
       final t = entry.value;
@@ -43,8 +43,8 @@ extension FriendShareWebRtcTerminal on FriendShareController {
         etaRemaining: Duration.zero,
         phase: TransferUiPhase.cancelled,
       );
-      if (transfer != null && Get.isRegistered<NotificationService>()) {
-        Get.find<NotificationService>().cancelledTransferNotification(
+      if (transfer != null && AppResources.isRegistered<NotificationService>()) {
+        AppResources.find<NotificationService>().cancelledTransferNotification(
           transferId: activeId,
           fileName: transfer.fileName,
           isDownload: transfer.isDownload,
@@ -75,8 +75,8 @@ extension FriendShareWebRtcTerminal on FriendShareController {
         etaRemaining: Duration.zero,
         phase: TransferUiPhase.completed,
       );
-      if (transfer != null && Get.isRegistered<NotificationService>()) {
-        Get.find<NotificationService>().completeTransferNotification(
+      if (transfer != null && AppResources.isRegistered<NotificationService>()) {
+        AppResources.find<NotificationService>().completeTransferNotification(
           transferId: activeId,
           fileName: transfer.fileName,
           isDownload: true,
@@ -123,9 +123,9 @@ extension FriendShareWebRtcTerminal on FriendShareController {
         ));
       }
     }
-    if (Get.isRegistered<NotificationService>()) {
+    if (AppResources.isRegistered<NotificationService>()) {
       if (finalization.isSkipped) {
-        Get.find<NotificationService>().skipTransferNotification(
+        AppResources.find<NotificationService>().skipTransferNotification(
           transferId: activeId,
           fileName: transfer?.fileName ?? 'Transfer',
           isDownload: true,
@@ -135,7 +135,7 @@ extension FriendShareWebRtcTerminal on FriendShareController {
                   : TransferStringUtils.friendlyPath(finalization.path!)),
         );
       } else {
-        Get.find<NotificationService>().failTransferNotification(
+        AppResources.find<NotificationService>().failTransferNotification(
           transferId: activeId,
           fileName: transfer?.fileName ?? 'Transfer',
           isDownload: true,

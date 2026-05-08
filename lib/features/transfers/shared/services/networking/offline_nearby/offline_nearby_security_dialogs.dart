@@ -10,7 +10,7 @@ extension OfflineNearbySecurityDialogs on OfflineNearbyService {
     OfflineNearbyPeer peer,
     _OfflineNearbySecureSession session,
   ) async {
-    final result = await Get.dialog<bool>(
+    final result = await AppResources.dialog<bool>(
       AppConfirmDialog(
         titleText: 'Verify Nearby Device',
         content: Column(
@@ -29,9 +29,9 @@ extension OfflineNearbySecurityDialogs on OfflineNearbyService {
           ],
         ),
         primaryLabel: 'Code Matches',
-        onPrimary: () => Get.back(result: true),
+        onPrimary: () => AppResources.back(result: true),
         secondaryLabel: 'Cancel',
-        onSecondary: () => Get.back(result: false),
+        onSecondary: () => AppResources.back(result: false),
       ),
       barrierDismissible: false,
     );
@@ -43,8 +43,8 @@ extension OfflineNearbySecurityDialogs on OfflineNearbyService {
     _OfflineNearbySecureSession session,
   ) async {
     await Future<void>.delayed(const Duration(milliseconds: 16));
-    if (Get.isDialogOpen ?? false) return;
-    await Get.dialog<void>(
+    if (AppResources.isDialogOpen ?? false) return;
+    await AppResources.dialog<void>(
       AppConfirmDialog(
         titleText: 'Verify Nearby Device',
         content: Column(
@@ -66,7 +66,7 @@ extension OfflineNearbySecurityDialogs on OfflineNearbyService {
         primaryLabel: 'Code Matches',
         onPrimary: () {
           session.receiverReady = true;
-          Get.back<void>();
+          AppResources.back<void>();
         },
       ),
       barrierDismissible: false,

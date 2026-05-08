@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
@@ -14,7 +14,7 @@ class PrivacyDiscoverySheet extends StatefulWidget {
   const PrivacyDiscoverySheet({super.key});
 
   static void show() {
-    Get.bottomSheet(
+    AppResources.bottomSheet(
       const PrivacyDiscoverySheet(),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -26,7 +26,7 @@ class PrivacyDiscoverySheet extends StatefulWidget {
 }
 
 class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
-  final FriendsService _friendsService = Get.find<FriendsService>();
+  final FriendsService _friendsService = AppResources.find<FriendsService>();
 
   FriendDiscoveryPreferences? _preferences;
   List<BlockedUser> _blockedUsers = const [];

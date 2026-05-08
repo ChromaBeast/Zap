@@ -1,9 +1,9 @@
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
 
-class TransferSessionService extends GetxService {
+class TransferSessionService extends AppResource {
   static const int _keepAliveThrottleMs = 5 * 60 * 1000;
 
   final FirebaseFunctions _functions;
@@ -14,7 +14,7 @@ class TransferSessionService extends GetxService {
     FirebaseFunctions? functions,
     AuthService? authService,
   })  : _functions = functions ?? FirebaseFunctions.instance,
-        _authService = authService ?? Get.find<AuthService>();
+        _authService = authService ?? AppResources.find<AuthService>();
 
   Future<String> createSession({
     required String recipientUid,
@@ -96,7 +96,7 @@ class TransferSessionService extends GetxService {
       await callable.call({'transferId': transferId});
     } catch (error) {
       _lastKeepAliveAt.remove(transferId);
-      Get.log(
+      AppResources.log(
         'TransferSessionService keepalive failed for $transferId: $error',
       );
     }

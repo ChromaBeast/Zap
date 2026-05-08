@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/profile/widgets/sheets/my_device_tile.dart';
 
@@ -8,7 +8,7 @@ class MyDevicesSheet extends StatelessWidget {
   const MyDevicesSheet({super.key});
 
   static void show() {
-    Get.bottomSheet(
+    AppResources.bottomSheet(
       const MyDevicesSheet(),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -57,11 +57,11 @@ class MyDevicesSheet extends StatelessWidget {
             style: TextStyle(fontSize: 13, color: subtitleColor),
           ),
           const SizedBox(height: 20),
-          Obx(() {
-            if (!Get.isRegistered<DeviceService>()) {
+          AppSignalBuilder(() {
+            if (!AppResources.isRegistered<DeviceService>()) {
               return const _EmptyDevices();
             }
-            final devices = Get.find<DeviceService>().myDevices;
+            final devices = AppResources.find<DeviceService>().myDevices;
             if (devices.isEmpty) return const _EmptyDevices();
             return ListView.separated(
               shrinkWrap: true,

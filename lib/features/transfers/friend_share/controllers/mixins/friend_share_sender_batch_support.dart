@@ -1,6 +1,6 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
-extension FriendShareSenderBatchSupport on FriendShareController {
+extension FriendShareSenderBatchSupport on FriendShareWorkflow {
   Future<void> _prepareBatchDescriptorsForSend(
     List<_BatchFileDescriptor> descriptors,
     String friendUid, {
@@ -93,11 +93,27 @@ extension FriendShareSenderBatchSupport on FriendShareController {
       return;
     }
 
-    await _establishConnectionAndSend(
-      friendUid,
-      deviceId,
-      acceptedDescriptors,
-      friendName: friendName,
-    );
+    try {
+      await _establishConnectionAndSend(
+        friendUid,
+        deviceId,
+        acceptedDescriptors,
+        friendName: friendName,
+      );
+    } catch (e) {
+      await _failBatchDescriptors(
+        acceptedDescriptors,
+        status: 'Failed (connection)',
+        detail: e.toString(),
+        telemetryEnd: 'connection_failed',
+        telemetryData: {'error': e.toString()},
+      );
+      _retryBatch(
+        acceptedDescriptors,
+        friendUid,
+        friendName: friendName,
+        label: 'Retry connection',
+      );
+    }
   }
 }

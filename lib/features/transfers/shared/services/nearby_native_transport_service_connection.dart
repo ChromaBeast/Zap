@@ -63,7 +63,7 @@ extension NearbyNativeTransportServiceConnection on NearbyNativeTransportService
             deviceId: _deviceService.currentDeviceId ?? 'unknown',
             displayName: _authService.currentUser!.displayName ??
                 _authService.currentUser!.email?.split('@').first ??
-                'Zap',
+                'AppResources',
           ),
           peer.address,
           onConnectionInitiated: _onConnectionInitiated,
@@ -72,7 +72,7 @@ extension NearbyNativeTransportServiceConnection on NearbyNativeTransportService
         );
       } catch (error) {
         _connectionWaiters.remove(peer.address);
-        Get.log('NearbyNativeTransport: requestConnection failed: $error');
+        AppResources.log('NearbyNativeTransport: requestConnection failed: $error');
         return false;
       }
     }

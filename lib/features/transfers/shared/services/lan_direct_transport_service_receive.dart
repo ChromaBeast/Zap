@@ -10,7 +10,7 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       final sameAccount =
           hello['senderUid'] == _authService.currentUser?.uid &&
               hello['targetDeviceId'] == _deviceService.currentDeviceId;
-      final prefs = Get.find<ReceivePreferencesService>();
+      final prefs = AppResources.find<ReceivePreferencesService>();
       if (!sameAccount) {
         await _writeFrame(socket, {
           'accepted': false,
@@ -34,7 +34,7 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         await _receiveFile(socket, reader, frame);
       }
     } catch (error) {
-      Get.log('LanDirectTransport: incoming socket failed: $error');
+      AppResources.log('LanDirectTransport: incoming socket failed: $error');
     } finally {
       await socket.flush();
       await socket.close();
@@ -51,9 +51,9 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
     final relativePath = frame['relativePath'] as String?;
     final size = (frame['size'] as num?)?.toInt() ?? 0;
     final expectedSha256 = frame['sha256'] as String?;
-    final prefs = Get.find<ReceivePreferencesService>();
+    final prefs = AppResources.find<ReceivePreferencesService>();
     final destination = await prefs.initialDirectory();
-    final storage = await Get.find<StorageHealthService>().checkIncomingCapacity(
+    final storage = await AppResources.find<StorageHealthService>().checkIncomingCapacity(
       directoryPath: destination,
       bytesNeeded: size,
     );

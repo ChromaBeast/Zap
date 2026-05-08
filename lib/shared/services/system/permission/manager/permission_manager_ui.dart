@@ -29,7 +29,7 @@ extension PermissionManagerUI on PermissionManager {
       '$permissionName permission error',
       detail: error.toString(),
     );
-    Get.log(
+    AppResources.log(
       'PermissionManager: Error requesting $permissionName permission: $error',
     );
   }

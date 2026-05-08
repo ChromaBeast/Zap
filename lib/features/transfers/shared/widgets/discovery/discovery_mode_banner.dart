@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/action_buttons_sheet.dart';
 import 'package:zap/app/theme/app_theme.dart';
@@ -11,9 +11,9 @@ class DiscoveryModeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final discovery = Get.find<OfflineNearbyService>();
+    final discovery = AppResources.find<OfflineNearbyService>();
 
-    return Obx(() {
+    return AppSignalBuilder(() {
       final availability = discovery.availability.value;
       if (discovery.isDiscoverable.value) {
         return _DiscoveryBannerContent(discovery: discovery);
@@ -89,7 +89,7 @@ class _DiscoveryBannerContent extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Obx(
+                  AppSignalBuilder(
                     () => Text(
                       nearbyAvailabilitySubtitle(
                         discovery.availability.value,

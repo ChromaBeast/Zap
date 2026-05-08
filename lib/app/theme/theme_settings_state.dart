@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/app/theme/app_color.dart';
 import 'package:zap/app/theme/app_theme.dart';
@@ -19,17 +19,17 @@ extension AppThemeSelectionX on AppThemeSelection {
 }
 
 /// Owns the app-wide theme selection and persists the user's choice via
-/// GetStorage. [GetMaterialApp] reads the resolved theme data via
-/// [GetBuilder] so it rebuilds whenever the user changes the mode.
-class ThemeController extends GetxController {
+/// GetStorage. [AppTestMaterialApp] reads the resolved theme data via
+/// [AppSignalBuilder] so it rebuilds whenever the user changes the mode.
+class ThemeSettingsState extends AppFeatureState {
   static const _prefKey = 'zap_theme_mode';
   static const _colorPrefKey = 'zap_color';
 
-  ThemeController({GetStorage? storage}) : _box = storage ?? GetStorage();
+  ThemeSettingsState({GetStorage? storage}) : _box = storage ?? GetStorage();
 
   final GetStorage _box;
-  final _selection = AppThemeSelection.dark.obs;
-  final _appColor = AppColor.blue.obs;
+  final _selection = AppThemeSelection.dark.signal;
+  final _appColor = AppColor.blue.signal;
 
   AppThemeSelection get selection => _selection.value;
   AppColor get appColor => _appColor.value;

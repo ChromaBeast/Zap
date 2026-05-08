@@ -17,7 +17,7 @@ extension FriendsServiceRealtimeSync on FriendsService {
       };
       await ref.set(next);
     } catch (e) {
-      Get.log('FriendsService: RTDB friend mirror sync failed: $e');
+      AppResources.log('FriendsService: RTDB friend mirror sync failed: $e');
     }
   }
 }

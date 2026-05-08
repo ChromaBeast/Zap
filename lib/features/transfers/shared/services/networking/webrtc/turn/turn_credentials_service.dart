@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 
 class TurnCredentials {
@@ -115,10 +115,10 @@ class TurnCredentialsService {
         _cachedCredentials = credentials;
         return credentials;
       } on FirebaseFunctionsException catch (error) {
-        Get.log('WebRTC: Failed to fetch TURN credentials: $error');
+        AppResources.log('WebRTC: Failed to fetch TURN credentials: $error');
         return _fallbackCachedCredentials();
       } catch (error) {
-        Get.log('WebRTC: Failed to parse TURN credentials: $error');
+        AppResources.log('WebRTC: Failed to parse TURN credentials: $error');
         return _fallbackCachedCredentials();
       } finally {
         _refresh = null;
@@ -155,9 +155,9 @@ class TurnCredentialsService {
   }
 
   static bool _defaultHasAuthenticatedUser() {
-    if (!Get.isRegistered<AuthService>()) {
+    if (!AppResources.isRegistered<AuthService>()) {
       return true;
     }
-    return Get.find<AuthService>().hasVerifiedSession;
+    return AppResources.find<AuthService>().hasVerifiedSession;
   }
 }

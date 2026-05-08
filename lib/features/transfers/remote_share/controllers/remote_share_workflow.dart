@@ -5,7 +5,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/models/shareable_file.dart';
@@ -85,7 +85,7 @@ const _maxTransfers = 10;
 const _nudgeDebounceSeconds = 30;
 const _maxFileSizeBytes = 2 * 1024 * 1024 * 1024;
 
-class RemoteShareController extends GetxController
+class RemoteShareWorkflow extends AppFeatureState
     with
         _RemoteShareStateMixin,
         _RemoteShareTransferMixin,
@@ -118,7 +118,7 @@ class RemoteShareController extends GetxController
   final DirectTransferService _directTransferServiceImpl;
   final TransferOrchestrationService _orchestrationImpl;
 
-  RemoteShareController({
+  RemoteShareWorkflow({
     AuthService? authService,
     DeviceService? deviceService,
     TransferRequestService? requestService,
@@ -128,17 +128,17 @@ class RemoteShareController extends GetxController
     TransferTelemetryService? telemetry,
     DirectTransferService? directTransferService,
     TransferOrchestrationService? orchestration,
-  })  : _authServiceImpl = authService ?? Get.find<AuthService>(),
-        _deviceServiceImpl = deviceService ?? Get.find<DeviceService>(),
+  })  : _authServiceImpl = authService ?? AppResources.find<AuthService>(),
+        _deviceServiceImpl = deviceService ?? AppResources.find<DeviceService>(),
         _requestServiceImpl =
-            requestService ?? Get.find<TransferRequestService>(),
+            requestService ?? AppResources.find<TransferRequestService>(),
         _progressServiceImpl =
-            progressService ?? Get.find<TransferProgressService>(),
+            progressService ?? AppResources.find<TransferProgressService>(),
         _webRTCManagerImpl = webRTCManager ?? WebRTCManager.to,
-        _friendsServiceImpl = friendsService ?? Get.find<FriendsService>(),
-        _telemetryImpl = telemetry ?? Get.find<TransferTelemetryService>(),
+        _friendsServiceImpl = friendsService ?? AppResources.find<FriendsService>(),
+        _telemetryImpl = telemetry ?? AppResources.find<TransferTelemetryService>(),
         _directTransferServiceImpl =
-            directTransferService ?? Get.find<DirectTransferService>(),
+            directTransferService ?? AppResources.find<DirectTransferService>(),
         _orchestrationImpl = TransferOrchestrationService.resolve(
           orchestration: orchestration,
           authService: authService,
@@ -178,7 +178,7 @@ class RemoteShareController extends GetxController
 
   @override
   void onClose() {
-    _incomingRequestsWorker?.dispose();
+    _incomingRequestsAppSubscription?.dispose();
     for (final t in _transferCleanupTimers.values) {
       t.cancel();
     }

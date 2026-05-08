@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 extension _RemoteShareRecoveryRetry on _RemoteShareRecoveryMixin {
   Future<void> _retryRecoveredRemoteJob(String jobId) async {

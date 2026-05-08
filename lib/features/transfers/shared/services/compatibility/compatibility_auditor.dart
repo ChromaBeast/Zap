@@ -1,4 +1,4 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/models/compatibility_models.dart';
 export 'package:zap/shared/models/compatibility_models.dart';
 
@@ -9,10 +9,10 @@ part 'compatibility_auditor_local.dart';
 ///
 /// This service audits all application features and generates a comprehensive
 /// feature matrix documenting compatibility status for Android, iOS, and Windows.
-class CompatibilityAuditor extends GetxService {
+class CompatibilityAuditor extends AppResource {
   /// Audits all features and generates a complete feature matrix
   Future<FeatureMatrix> auditAllFeatures() async {
-    Get.log('CompatibilityAuditor: Starting comprehensive audit');
+    AppResources.log('CompatibilityAuditor: Starting comprehensive audit');
 
     final features = <String, PlatformCompatibility>{};
 
@@ -26,7 +26,7 @@ class CompatibilityAuditor extends GetxService {
     features.addAll(await auditDatabase());
     features.addAll(await auditDeviceAndNetworkInfo());
 
-    Get.log(
+    AppResources.log(
         'CompatibilityAuditor: Audit complete - ${features.length} features analyzed');
 
     return FeatureMatrix(features: features);

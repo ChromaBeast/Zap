@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 mixin _RemoteShareNudgeMixin on _RemoteShareStateMixin {
   @override
@@ -8,7 +8,7 @@ mixin _RemoteShareNudgeMixin on _RemoteShareStateMixin {
     if (lastNudge != null) {
       final elapsed = DateTime.now().difference(lastNudge).inSeconds;
       if (elapsed < _nudgeDebounceSeconds) {
-        Get.log('Social nudge debounced for $recipientDeviceId '
+        AppResources.log('Social nudge debounced for $recipientDeviceId '
             '(${_nudgeDebounceSeconds - elapsed}s remaining)');
         return;
       }
@@ -24,9 +24,9 @@ mixin _RemoteShareNudgeMixin on _RemoteShareStateMixin {
         'filename': filename,
       });
       _lastNudgeTimes[recipientDeviceId] = DateTime.now();
-      Get.log('Social nudge sent to $recipientUid/$recipientDeviceId');
+      AppResources.log('Social nudge sent to $recipientUid/$recipientDeviceId');
     } catch (e) {
-      Get.log('Social nudge failed: $e');
+      AppResources.log('Social nudge failed: $e');
     }
   }
 
@@ -36,7 +36,7 @@ mixin _RemoteShareNudgeMixin on _RemoteShareStateMixin {
     if (lastNudge != null) {
       final elapsed = DateTime.now().difference(lastNudge).inSeconds;
       if (elapsed < _nudgeDebounceSeconds) {
-        Get.log('Friend nudge debounced for $friendUid '
+        AppResources.log('Friend nudge debounced for $friendUid '
             '(${_nudgeDebounceSeconds - elapsed}s remaining)');
         return;
       }
@@ -51,9 +51,9 @@ mixin _RemoteShareNudgeMixin on _RemoteShareStateMixin {
         'filename': filename,
       });
       _lastNudgeTimes[friendUid] = DateTime.now();
-      Get.log('Friend nudge sent to $friendUid');
+      AppResources.log('Friend nudge sent to $friendUid');
     } catch (e) {
-      Get.log('Friend nudge failed (non-fatal): $e');
+      AppResources.log('Friend nudge failed (non-fatal): $e');
     }
   }
 }

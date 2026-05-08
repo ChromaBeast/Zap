@@ -169,7 +169,7 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
       );
     }
     if (status == 'completed' &&
-        Get.find<ReceivePreferencesService>().autoOpenOnReceive) {
+        AppResources.find<ReceivePreferencesService>().autoOpenOnReceive) {
       await HistoryFileActionsService().openPath(savedPath);
     }
   }

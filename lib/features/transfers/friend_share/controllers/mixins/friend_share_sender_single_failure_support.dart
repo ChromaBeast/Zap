@@ -1,6 +1,6 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
-extension FriendShareSenderSingleFailureSupport on FriendShareController {
+extension FriendShareSenderSingleFailureSupport on FriendShareWorkflow {
   void _retrySingleSend(
     ShareableFile file,
     String friendUid,

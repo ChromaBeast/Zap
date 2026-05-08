@@ -3,7 +3,7 @@ part of 'selected_files_list.dart';
 class _SelectionControls extends StatelessWidget {
   const _SelectionControls({required this.controller});
 
-  final RemoteShareController controller;
+  final RemoteShareWorkflow controller;
 
   @override
   Widget build(BuildContext context) {

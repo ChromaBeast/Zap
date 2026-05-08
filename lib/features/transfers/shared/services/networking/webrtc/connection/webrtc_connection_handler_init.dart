@@ -1,9 +1,53 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCConnectionHandlerInit on WebRTCManager {
+  bool isSignalingReadyForDevice(String deviceId) {
+    return _myDeviceId == deviceId &&
+        _signaling != null &&
+        _signaling!.isListening &&
+        _signaling!.listeningDeviceId == deviceId;
+  }
+
+  Future<bool> waitForSignalingReady({
+    required String deviceId,
+    Duration timeout = const Duration(seconds: 2),
+  }) async {
+    if (_myDeviceId != deviceId || !isSignalingReadyForDevice(deviceId)) {
+      await init(deviceId);
+    }
+
+    if (isSignalingReadyForDevice(deviceId)) {
+      return true;
+    }
+
+    final maxAttempts = (timeout.inMilliseconds / 50).ceil().clamp(1, 1000);
+    for (var attempt = 0; attempt < maxAttempts; attempt += 1) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      if (isSignalingReadyForDevice(deviceId)) {
+        return true;
+      }
+    }
+
+    _logTransferState('signaling_readiness_timed_out', data: {
+      'listenDeviceId': deviceId,
+      'hasSignaling': _signaling != null,
+    });
+    return false;
+  }
+
   /// Initializes the WebRTC connection handler with the local device ID.
   /// Sets up signaling listeners for offers, answers, and ICE candidates.
   Future<void> init(String myDeviceId) async {
+    if (_signaling == null) {
+      final user = (_auth ??
+              (AppResources.isRegistered<AuthService>()
+                  ? AppResources.find<AuthService>()
+                  : null))
+          ?.currentUser;
+      if (user != null) {
+        _signaling = WebRTCSignalingService(user.uid, db: _db);
+      }
+    }
     _myDeviceId = myDeviceId;
     _isInitiator = false;
     _logTransferState('signaling_init', data: {
@@ -23,7 +67,7 @@ extension WebRTCConnectionHandlerInit on WebRTCManager {
     };
 
     if (_signaling != null) await _signaling!.listen(myDeviceId);
-    Get.log(
+    AppResources.log(
       'WebRTC: Listening for signals on device '
       '${TransferDiagnosticsPolicy.publicId(myDeviceId)}',
     );

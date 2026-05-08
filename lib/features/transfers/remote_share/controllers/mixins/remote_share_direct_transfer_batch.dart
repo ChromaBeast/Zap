@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 Future<void> _sendDirectFilesToTargetBatch(
   _RemoteShareStateMixin controller, {
@@ -66,8 +66,8 @@ Future<void> _sendDirectFilesToTargetBatch(
 
   final senderDeviceId = controller._deviceService.currentDeviceId;
   final reservationService =
-      Get.isRegistered<TransferSessionReservationService>()
-          ? Get.find<TransferSessionReservationService>()
+      AppResources.isRegistered<TransferSessionReservationService>()
+          ? AppResources.find<TransferSessionReservationService>()
           : null;
   if (reservationService != null &&
       senderDeviceId != null &&
@@ -80,7 +80,7 @@ Future<void> _sendDirectFilesToTargetBatch(
           senderDeviceId: senderDeviceId,
         );
       } catch (error) {
-        Get.log('RemoteShare: session reservation failed: $error');
+        AppResources.log('RemoteShare: session reservation failed: $error');
       }
     }());
   }

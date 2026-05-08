@@ -1,11 +1,11 @@
-import 'package:get/get.dart';
-import 'package:zap/features/transfers/local_share/controllers/local_share_controller.dart';
+import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/features/transfers/local_share/controllers/local_share_workflow.dart';
 
-class LocalShareBinding extends Bindings {
+class LocalShareBinding extends AppModule {
   @override
   void dependencies() {
-    if (!Get.isRegistered<LocalShareController>()) {
-      Get.put(LocalShareController(), permanent: true);
+    if (!AppResources.isRegistered<LocalShareWorkflow>()) {
+      AppResources.put(LocalShareWorkflow(), permanent: true);
     }
   }
 }

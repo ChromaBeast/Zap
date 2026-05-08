@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/profile/utils/support_actions.dart';
-import 'package:zap/features/profile/controllers/profile_controller.dart';
+import 'package:zap/features/profile/controllers/profile_feature_state.dart';
 import 'package:zap/features/profile/widgets/sheets/profile_sheet_action_tile.dart';
 import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
 
@@ -9,7 +9,7 @@ class HelpSupportSheet extends StatelessWidget {
   const HelpSupportSheet({super.key});
 
   static void show() {
-    Get.bottomSheet(
+    AppResources.bottomSheet(
       const HelpSupportSheet(),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -18,7 +18,7 @@ class HelpSupportSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<ProfileController>();
+    final controller = AppResources.find<ProfileFeatureState>();
     return ProfileSheetScaffold(
       title: 'Help & Support',
       subtitle: 'Quick answers, privacy, and contact options',
@@ -35,9 +35,9 @@ class HelpSupportSheet extends StatelessWidget {
           ProfileSheetActionTile(
             icon: Icons.privacy_tip_outlined,
             title: 'Privacy Policy',
-            subtitle: 'See how Zap handles permissions and transfer data',
+            subtitle: 'See how AppResources handles permissions and transfer data',
             onTap: () {
-              Get.back<void>();
+              AppResources.back<void>();
               SupportActions.openPrivacyPolicy();
             },
           ),
@@ -51,14 +51,14 @@ class HelpSupportSheet extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           const _FaqTile(
-            question: 'How does Zap transfer files?',
+            question: 'How does AppResources transfer files?',
             answer:
                 'Files are sent directly between devices. Firebase helps with account and connection setup, but your file contents are not uploaded as part of the transfer flow.',
           ),
           const _FaqTile(
             question: 'Why might I need notification access?',
             answer:
-                'Notifications let Zap alert you about incoming transfer requests and progress updates while you are using other apps.',
+                'Notifications let AppResources alert you about incoming transfer requests and progress updates while you are using other apps.',
           ),
           const _FaqTile(
             question: 'Where do my received files go?',
@@ -66,7 +66,7 @@ class HelpSupportSheet extends StatelessWidget {
                 'Received files are stored on your device using the destination chosen during the transfer flow or the platform-default download location.',
           ),
           const SizedBox(height: 8),
-          Obx(() {
+          AppSignalBuilder(() {
             final version = controller.appVersion.value.trim();
             if (version.isEmpty) {
               return const SizedBox.shrink();
@@ -74,7 +74,7 @@ class HelpSupportSheet extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                'Zap v$version',
+                'AppResources v$version',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             );

@@ -24,7 +24,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     if (session.remoteDeviceId == targetDeviceId &&
         hasLiveConnection &&
         hasOpenChannel) {
-      Get.log(
+      AppResources.log(
         'WebRTC: Reusing existing open connection to '
         '${TransferDiagnosticsPolicy.publicId(targetDeviceId)}',
       );
@@ -216,11 +216,11 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
           connectionState ==
               RTCIceConnectionState.RTCIceConnectionStateFailed) {
         if (_iceRestartInProgress) {
-          Get.log('WebRTC: ICE restart already in progress, skipping retry');
+          AppResources.log('WebRTC: ICE restart already in progress, skipping retry');
           _logTransferState('ice_restart_skipped_in_progress');
           return;
         }
-        Get.log('WebRTC: Network may be restored, attempting ICE restart');
+        AppResources.log('WebRTC: Network may be restored, attempting ICE restart');
         _logTransferState('ice_restart_requested');
         await _restartIce();
       }
@@ -230,7 +230,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
   Future<void> _restartIce() async {
     if (_peerConnection == null) return;
     if (_iceRestartInProgress) {
-      Get.log('WebRTC: ICE restart already in progress');
+      AppResources.log('WebRTC: ICE restart already in progress');
       _logTransferState('ice_restart_skipped_in_progress');
       return;
     }
@@ -238,7 +238,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     try {
       await _sendIceRestartOffer();
     } catch (e) {
-      Get.log('WebRTC: Error restarting ICE: $e');
+      AppResources.log('WebRTC: Error restarting ICE: $e');
       _logTransferState('ice_restart_failed', data: {
         'error': e.toString(),
       });

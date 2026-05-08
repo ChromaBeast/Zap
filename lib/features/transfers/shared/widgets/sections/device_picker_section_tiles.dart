@@ -52,9 +52,9 @@ class _GridSectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       title,
-      style: Get.textTheme.labelLarge?.copyWith(
+      style: AppResources.textTheme.labelLarge?.copyWith(
         fontWeight: FontWeight.w800,
-        color: Get.theme.colorScheme.onSurface.withValues(alpha: 0.78),
+        color: AppResources.theme.colorScheme.onSurface.withValues(alpha: 0.78),
       ),
     );
   }
@@ -96,7 +96,7 @@ class _TargetAvatarButton extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
-          style: Get.textTheme.bodySmall?.copyWith(
+          style: AppResources.textTheme.bodySmall?.copyWith(
             fontWeight: FontWeight.w700,
             height: 1.2,
           ),
@@ -175,8 +175,8 @@ class _EmptyTargetState extends StatelessWidget {
       child: Text(
         message,
         textAlign: TextAlign.center,
-        style: Get.textTheme.bodyMedium?.copyWith(
-          color: Get.theme.colorScheme.onSurface.withValues(alpha: 0.62),
+        style: AppResources.textTheme.bodyMedium?.copyWith(
+          color: AppResources.theme.colorScheme.onSurface.withValues(alpha: 0.62),
         ),
       ),
     );

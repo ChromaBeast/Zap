@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 mixin _RemoteShareFriendSendFailureMixin
     on _RemoteShareStateMixin, _RemoteShareFriendSendActionsMixin {

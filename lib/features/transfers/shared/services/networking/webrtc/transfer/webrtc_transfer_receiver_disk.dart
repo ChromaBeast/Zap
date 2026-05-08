@@ -19,7 +19,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
         ? _session
         : _existingSessionForTransfer(transferSessionId);
     if (session == null) return;
-    final receivePrefs = Get.find<ReceivePreferencesService>();
+    final receivePrefs = AppResources.find<ReceivePreferencesService>();
     String? savedPath;
     var status = 'completed';
     String? detail;
@@ -138,7 +138,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
           }
         }
       } catch (e) {
-        Get.log('Error moving file to destination: $e');
+        AppResources.log('Error moving file to destination: $e');
         savedPath = tempFile.path;
         status = 'failed';
         detail = 'Recipient could not save the file.';

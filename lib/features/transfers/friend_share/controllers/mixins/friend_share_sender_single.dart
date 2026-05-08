@@ -1,6 +1,6 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
-extension FriendShareSenderSingle on FriendShareController {
+extension FriendShareSenderSingle on FriendShareWorkflow {
   Future<void> sendToFriend(ShareableFile file, String friendUid,
       {String? friendName, String? transferId}) async {
     final preflightOk =

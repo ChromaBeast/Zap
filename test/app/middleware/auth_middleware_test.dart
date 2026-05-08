@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:mockito/mockito.dart';
 import 'package:zap/app/middleware/auth_middleware.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -9,10 +9,10 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 
 void main() {
   group('AuthMiddleware', () {
-    tearDown(Get.reset);
+    tearDown(AppResources.reset);
 
     test('redirects to root while auth state is still loading', () {
-      Get.put<AuthService>(_FakeAuthService(isReadyValue: false));
+      AppResources.put<AuthService>(_FakeAuthService(isReadyValue: false));
 
       final redirect = AuthMiddleware().redirect(AppRoutes.navigation);
 
@@ -20,7 +20,7 @@ void main() {
     });
 
     test('redirects unverified users back to the auth gate', () {
-      Get.put<AuthService>(
+      AppResources.put<AuthService>(
         _FakeAuthService(
           isReadyValue: true,
           hasVerifiedSessionValue: false,
@@ -33,7 +33,7 @@ void main() {
     });
 
     test('allows verified users through', () {
-      Get.put<AuthService>(
+      AppResources.put<AuthService>(
         _FakeAuthService(
           isReadyValue: true,
           hasVerifiedSessionValue: true,

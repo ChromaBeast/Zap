@@ -1,4 +1,4 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zap/shared/services/system/app_update/app_update_models.dart';
@@ -32,7 +32,7 @@ class PlatformAppUpdateActionExecutor implements AppUpdateActionExecutor {
   }
 
   Future<void> _runAndroidImmediateUpdate(AppUpdateActionIntent intent) async {
-    if (!GetPlatform.isAndroid) {
+    if (!AppPlatform.isAndroid) {
       await _launchStoreUri(intent.uri);
       return;
     }
@@ -53,7 +53,7 @@ class PlatformAppUpdateActionExecutor implements AppUpdateActionExecutor {
         }
       }
     } catch (e) {
-      Get.log('AppUpdate: Android immediate update failed: $e');
+      AppResources.log('AppUpdate: Android immediate update failed: $e');
     }
 
     await _launchStoreUri(intent.uri);

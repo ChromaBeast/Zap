@@ -78,7 +78,7 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     final sessionId = targetTransferSessionId;
     final targetSession = _sessionStore.sessionFor(sessionId);
     if (targetSession == null) {
-      Get.log(
+      AppResources.log(
           'WebRTC: cleanup requested for missing transfer session $sessionId');
       if (!preserveTransferSlot) {
         _admissionRegistry.removeByTransferId(sessionId);
@@ -164,7 +164,7 @@ extension WebRTCConnectionCleanup on WebRTCManager {
           _admissionRegistry.admissionForTransferId(sessionId) != null;
       _admissionRegistry.removeByTransferId(sessionId);
       if (!hadAdmission) {
-        Get.log('WebRTC: cleanup could not find transfer slot for $sessionId');
+        AppResources.log('WebRTC: cleanup could not find transfer slot for $sessionId');
         _logTransferState('connection_cleanup_missing_transfer_slot', data: {
           'targetTransferSessionId': sessionId,
           'reason': reason,

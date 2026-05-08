@@ -1,6 +1,6 @@
-part of '../controllers/friend_share_controller.dart';
+part of '../controllers/friend_share_workflow.dart';
 
-extension FriendShareHelpers on FriendShareController {
+extension FriendShareHelpers on FriendShareWorkflow {
   Duration? _etaRemainingForProgress(String transferId, double progress) {
     final startedAt = _transferStartedAt[transferId];
     if (startedAt == null || progress <= 0 || progress >= 1) return null;
@@ -76,8 +76,8 @@ extension FriendShareHelpers on FriendShareController {
       _transferSessionIds.remove(id);
       _transferStartedAt.remove(id);
       _transfers.remove(id);
-      if (Get.isRegistered<NotificationService>()) {
-        await Get.find<NotificationService>().cancelTransferNotification(id);
+      if (AppResources.isRegistered<NotificationService>()) {
+        await AppResources.find<NotificationService>().cancelTransferNotification(id);
       }
     });
   }
@@ -93,8 +93,8 @@ extension FriendShareHelpers on FriendShareController {
     _transferRuntimeOwners.remove(id);
     unawaited(_runtimeWatchHandles.remove(id)?.cancel() ?? Future.value());
     _transfers.remove(id);
-    if (Get.isRegistered<NotificationService>()) {
-      unawaited(Get.find<NotificationService>().cancelTransferNotification(id));
+    if (AppResources.isRegistered<NotificationService>()) {
+      unawaited(AppResources.find<NotificationService>().cancelTransferNotification(id));
     }
   }
 

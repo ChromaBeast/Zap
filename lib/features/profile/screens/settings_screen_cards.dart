@@ -27,7 +27,7 @@ class _LanguageCard extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 10),
-            Obx(() {
+            AppSignalBuilder(() {
               final current = localeService.locale.value.languageCode;
               return Row(
                 children: [
@@ -58,18 +58,19 @@ class _LanguageCard extends StatelessWidget {
   }
 }
 
-class _TransportOverrideCard extends StatelessWidget {
+class _TransportOverrideCard extends ConsumerWidget {
   const _TransportOverrideCard();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final accent = theme.colorScheme.primary;
     final titleColor = theme.colorScheme.onSurface;
     final subtitleColor = titleColor.withValues(alpha: 0.62);
-    final transportOverride = Get.find<TransferTransportOverrideService>();
+    final transportOverride =
+        ref.watch(transferTransportOverrideServiceProvider);
 
-    return Obx(() {
+    return AppSignalBuilder(() {
       final selected = transportOverride.overrideMode;
       return Container(
         margin: const EdgeInsets.only(bottom: 16),

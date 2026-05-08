@@ -1,7 +1,7 @@
 import 'dart:io' show Directory, Platform;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:path_provider/path_provider.dart';
 
 Future<Directory> getZapDownloadDirectory() async {
@@ -18,7 +18,7 @@ Future<Directory> getZapDownloadDirectory() async {
       downloadDir = Directory('${downloadDir.path}/Zap');
     }
   } catch (e) {
-    Get.log('Error getting downloads directory: $e');
+    AppResources.log('Error getting downloads directory: $e');
     downloadDir = await getApplicationDocumentsDirectory();
   }
 

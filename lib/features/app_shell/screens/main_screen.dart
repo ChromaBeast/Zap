@@ -1,24 +1,28 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zap/app/providers/core_providers.dart';
+import 'package:zap/app/providers/feature_providers.dart';
+import 'package:zap/app/providers/session_providers.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/app/theme/theme_controller.dart';
-import 'package:zap/shared/services/device/device_service.dart';
-import 'package:zap/features/friends/services/friends/friends_service.dart';
-import 'package:zap/features/app_shell/controllers/main_controller.dart';
+import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/app_shell/screens/home_screen.dart';
 import 'package:zap/features/app_shell/screens/radar_screen.dart';
+import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/friends/screens/friends_screen.dart';
 import 'package:zap/features/transfers/history/screens/history_screen.dart';
+import 'package:zap/shared/services/device/device_service.dart';
 
-class MainScreen extends StatefulWidget {
+class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});
 
   @override
-  State<MainScreen> createState() => _MainScreenState();
+  ConsumerState<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
+class _MainScreenState extends ConsumerState<MainScreen>
+    with WidgetsBindingObserver {
   Timer? _lifecycleDebounce;
   AppLifecycleState? _pendingState;
 
@@ -43,23 +47,15 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       if (latest == null) return;
 
       if (latest == AppLifecycleState.resumed) {
-        if (Get.isRegistered<DeviceService>()) {
-          Get.find<DeviceService>().goOnline();
-        }
-        if (Get.isRegistered<FriendsService>()) {
-          final friends = Get.find<FriendsService>();
-          friends.ensureListening();
-          friends.refreshPresence();
-        }
+        ref.read(deviceServiceProvider).goOnline();
+        final friends = ref.read(friendsServiceProvider);
+        friends.ensureListening();
+        friends.refreshPresence();
       } else if (latest == AppLifecycleState.paused ||
           latest == AppLifecycleState.inactive ||
           latest == AppLifecycleState.detached) {
-        if (Get.isRegistered<DeviceService>()) {
-          Get.find<DeviceService>().goOffline();
-        }
-        if (Get.isRegistered<FriendsService>()) {
-          Get.find<FriendsService>().stopListening();
-        }
+        ref.read(deviceServiceProvider).goOffline();
+        ref.read(friendsServiceProvider).stopListening();
       }
     });
   }
@@ -71,7 +67,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final MainController controller = Get.find<MainController>();
+    ref.watch(appShellServicesProvider);
+    final MainShellState controller = ref.watch(mainShellStateProvider);
+    final themeState = ref.watch(themeSettingsProvider);
     final List<Widget> pages = [
       const HomeScreen(),
       const RadarScreen(),
@@ -79,12 +77,13 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       const HistoryScreen(),
     ];
 
-    return GetBuilder<ThemeController>(
-      builder: (_) {
+    return ListenableBuilder(
+      listenable: themeState,
+      builder: (context, _) {
         final theme = Theme.of(context);
         return Scaffold(
           extendBody: true,
-          body: Obx(() => pages[controller.selectedIndex]),
+          body: AppSignalBuilder(() => pages[controller.selectedIndex]),
           bottomNavigationBar: SafeArea(
             minimum: const EdgeInsets.fromLTRB(14, 0, 14, 14),
             child: DecoratedBox(
@@ -104,7 +103,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(30),
-                child: Obx(
+                child: AppSignalBuilder(
                   () {
                     final badges = controller.navBadges.value;
                     return NavigationBar(

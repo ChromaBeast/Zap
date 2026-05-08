@@ -1,4 +1,4 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
@@ -6,7 +6,7 @@ import 'package:zap/features/friends/models/friend_model.dart';
 part 'send_target_preferences_models.dart';
 part 'send_target_preferences_sorting.dart';
 
-class SendTargetPreferencesService extends GetxService {
+class SendTargetPreferencesService extends AppResource {
   SendTargetPreferencesService({GetStorage? storage})
       : _storage = storage ?? GetStorage();
 
@@ -15,7 +15,7 @@ class SendTargetPreferencesService extends GetxService {
   static const _maxRecentTargets = 6;
 
   final GetStorage _storage;
-  final RxList<StoredSendTarget> _targets = <StoredSendTarget>[].obs;
+  final AppSignalList<StoredSendTarget> _targets = <StoredSendTarget>[].signal;
 
   List<StoredSendTarget> get targets => _targets.toList(growable: false);
 

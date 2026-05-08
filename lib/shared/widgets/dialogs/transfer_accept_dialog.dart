@@ -3,7 +3,7 @@ import 'dart:io' show Platform;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
@@ -50,7 +50,7 @@ class TransferAcceptDialog extends StatefulWidget {
     String? rememberSenderLabel,
     bool initialRememberSender = false,
   }) {
-    return Get.dialog<TransferAcceptDecision>(
+    return AppResources.dialog<TransferAcceptDecision>(
       TransferAcceptDialog(
         titleText: titleText,
         senderLabel: senderLabel,
@@ -129,7 +129,7 @@ class _TransferAcceptDialogState extends State<TransferAcceptDialog> {
 
   void _submit() {
     if (_selectedFileIds.isEmpty) return;
-    Get.back(
+    AppResources.back(
       result: TransferAcceptDecision(
         acceptedFileIds: _selectedFileIds.toList(growable: false),
         destinationDirectory: _destinationDirectory,
@@ -165,7 +165,7 @@ class _TransferAcceptDialogState extends State<TransferAcceptDialog> {
             setState(() => _rememberSender = value),
       ),
       secondaryLabel: 'Reject',
-      onSecondary: () => Get.back(),
+      onSecondary: () => AppResources.back(),
       primaryLabel:
           _selectedFileIds.isEmpty ? 'Select files' : 'Accept selected',
       onPrimary: _submit,

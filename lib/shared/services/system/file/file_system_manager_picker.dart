@@ -19,14 +19,14 @@ extension FileSystemPicker on FileSystemManager {
       );
 
       if (result == null || result.files.isEmpty) {
-        Get.log('FileSystemManager: File picking cancelled');
+        AppResources.log('FileSystemManager: File picking cancelled');
         return [];
       }
 
-      Get.log('FileSystemManager: Picked ${result.files.length} file(s)');
+      AppResources.log('FileSystemManager: Picked ${result.files.length} file(s)');
       return result.files;
     } catch (e) {
-      Get.log('FileSystemManager: Error picking files: $e');
+      AppResources.log('FileSystemManager: Error picking files: $e');
       return [];
     }
   }
@@ -39,7 +39,7 @@ extension FileSystemPicker on FileSystemManager {
   /// Returns a list of selected files
   Future<List<File>> selectFilesForWindows() async {
     if (!PlatformDetector.isWindows) {
-      Get.log(
+      AppResources.log(
           'FileSystemManager: selectFilesForWindows called on non-Windows platform');
       return [];
     }
@@ -60,7 +60,7 @@ extension FileSystemPicker on FileSystemManager {
       }
     }
 
-    Get.log('FileSystemManager: Selected ${files.length} files on Windows');
+    AppResources.log('FileSystemManager: Selected ${files.length} files on Windows');
     return files;
   }
 }

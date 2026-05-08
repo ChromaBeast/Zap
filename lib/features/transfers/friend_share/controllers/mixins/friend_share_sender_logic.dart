@@ -1,6 +1,6 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
-extension FriendShareSenderLogic on FriendShareController {
+extension FriendShareSenderLogic on FriendShareWorkflow {
   Future<_AcceptanceResult> _waitForAcceptance(
       String friendUid, String requestId, String effectiveId) async {
     final completer = Completer<_AcceptanceResult>();
@@ -65,9 +65,9 @@ extension FriendShareSenderLogic on FriendShareController {
         id,
         'Request unavailable',
       );
-      if (Get.isRegistered<NotificationService>()) {
+      if (AppResources.isRegistered<NotificationService>()) {
         final fileName = _transfers[id]?.fileName ?? 'Transfer';
-        await Get.find<NotificationService>().failTransferNotification(
+        await AppResources.find<NotificationService>().failTransferNotification(
           transferId: id,
           fileName: fileName,
           isDownload: false,
@@ -96,9 +96,9 @@ extension FriendShareSenderLogic on FriendShareController {
     _orchestration.markRequestResolved(requestId);
     for (final id in transferIds) {
       await _progressService.markCancelled(id);
-      if (Get.isRegistered<NotificationService>()) {
+      if (AppResources.isRegistered<NotificationService>()) {
         final fileName = _transfers[id]?.fileName ?? 'Transfer';
-        await Get.find<NotificationService>().cancelledTransferNotification(
+        await AppResources.find<NotificationService>().cancelledTransferNotification(
           transferId: id,
           fileName: fileName,
           isDownload: false,
@@ -142,9 +142,9 @@ extension FriendShareSenderLogic on FriendShareController {
 
     for (final id in transferIds) {
       await _progressService.markCancelled(id);
-      if (Get.isRegistered<NotificationService>()) {
+      if (AppResources.isRegistered<NotificationService>()) {
         final fileName = _transfers[id]?.fileName ?? 'Transfer';
-        await Get.find<NotificationService>().cancelledTransferNotification(
+        await AppResources.find<NotificationService>().cancelledTransferNotification(
           transferId: id,
           fileName: fileName,
           isDownload: false,

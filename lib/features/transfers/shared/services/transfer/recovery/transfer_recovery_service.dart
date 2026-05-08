@@ -1,22 +1,22 @@
 import 'dart:async';
 
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart';
 import 'package:zap/shared/services/system/storage/encrypted_local_storage_service.dart';
 
-class TransferRecoveryService extends GetxService {
+class TransferRecoveryService extends AppResource {
   TransferRecoveryService({
     GetStorage? storage,
     EncryptedLocalStorageService? encryptedStorage,
   })  : _storage = storage ?? GetStorage(),
         _encryptedStorage =
-            encryptedStorage ?? Get.find<EncryptedLocalStorageService>();
+            encryptedStorage ?? AppResources.find<EncryptedLocalStorageService>();
 
   static const _storageKey = 'transfer.recovery.jobs';
   final GetStorage _storage;
   final EncryptedLocalStorageService _encryptedStorage;
-  final jobs = <TransferRecoveryJob>[].obs;
+  final jobs = <TransferRecoveryJob>[].signal;
 
   @override
   void onInit() {
@@ -124,7 +124,7 @@ class TransferRecoveryService extends GetxService {
         await _storage.remove(_storageKey);
       }
     } catch (error) {
-      Get.log('TransferRecoveryService: secure hydration failed: $error');
+      AppResources.log('TransferRecoveryService: secure hydration failed: $error');
       jobs.assignAll(_readJobs());
     }
   }

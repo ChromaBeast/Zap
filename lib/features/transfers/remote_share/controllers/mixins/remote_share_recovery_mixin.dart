@@ -1,6 +1,6 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 mixin _RemoteShareRecoveryMixin on _RemoteShareStateMixin {
-  TransferRecoveryService get _recovery => Get.find<TransferRecoveryService>();
+  TransferRecoveryService get _recovery => AppResources.find<TransferRecoveryService>();
   @override
   void _rememberRemoteFriendRecovery(
     ShareableFile file,

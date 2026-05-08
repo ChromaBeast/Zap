@@ -7,7 +7,7 @@ class TransferStringUtils {
     if (path.startsWith(androidPrefix)) {
       return path.substring(androidPrefix.length);
     }
-    // Desktop / iOS: show last 2 path segments (e.g. Zap/file.jpg)
+    // Desktop / iOS: show last 2 path segments (e.g. AppResources/file.jpg)
     final parts = path.replaceAll('\\', '/').split('/');
     if (parts.length >= 2) {
       return '${parts[parts.length - 2]}/${parts.last}';

@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:zap/features/transfers/friend_share/controllers/friend_share_controller.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/features/transfers/friend_share/controllers/friend_share_workflow.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/lan_discovery_service.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
@@ -25,20 +25,20 @@ class TransferDiagnosticsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final remoteController = Get.find<RemoteShareController>();
-    final friendController = Get.find<FriendShareController>();
-    final offlineNearby = Get.find<OfflineNearbyService>();
-    final lanDirect = Get.find<LanDirectTransportService>();
-    final lanDiscovery = Get.find<LanDiscoveryService>();
-    final nearbyNative = Get.find<NearbyNativeTransportService>();
-    final progressService = Get.find<TransferProgressService>();
-    final featureFlags = Get.find<TransferFeatureFlagsService>();
-    final smartCoordinator = Get.isRegistered<SmartTransferCoordinator>()
-        ? Get.find<SmartTransferCoordinator>()
+    final remoteController = AppResources.find<RemoteShareWorkflow>();
+    final friendController = AppResources.find<FriendShareWorkflow>();
+    final offlineNearby = AppResources.find<OfflineNearbyService>();
+    final lanDirect = AppResources.find<LanDirectTransportService>();
+    final lanDiscovery = AppResources.find<LanDiscoveryService>();
+    final nearbyNative = AppResources.find<NearbyNativeTransportService>();
+    final progressService = AppResources.find<TransferProgressService>();
+    final featureFlags = AppResources.find<TransferFeatureFlagsService>();
+    final smartCoordinator = AppResources.isRegistered<SmartTransferCoordinator>()
+        ? AppResources.find<SmartTransferCoordinator>()
         : null;
     final theme = Theme.of(context);
 
-    return Obx(() {
+    return AppSignalBuilder(() {
       final transfers = <ActiveTransfer>[
         ...remoteController.activeRemoteTransfers,
         ...friendController.transfers,

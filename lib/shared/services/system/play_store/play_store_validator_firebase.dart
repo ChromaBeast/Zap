@@ -3,7 +3,7 @@ part of 'play_store_validator.dart';
 extension PlayStoreValidatorFirebase on PlayStoreValidator {
   /// Validates Firebase configuration files
   Future<ValidationResult> validateFirebaseConfig() async {
-    Get.log('PlayStoreValidator: Validating Firebase configuration');
+    AppResources.log('PlayStoreValidator: Validating Firebase configuration');
 
     try {
       // Check google-services.json

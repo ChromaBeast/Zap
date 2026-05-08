@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_route_quality_cache.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport_models.dart';
@@ -106,7 +106,7 @@ class AutoTransferOrchestrator {
           failureReason: TransportFailureReason.failed,
           detail: error.toString(),
         ));
-        Get.log('AutoTransfer: ${probe.transportId} failed: $error');
+        AppResources.log('AutoTransfer: ${probe.transportId} failed: $error');
       }
     }
 

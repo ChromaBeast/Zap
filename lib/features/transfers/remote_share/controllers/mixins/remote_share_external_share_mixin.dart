@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 mixin _RemoteShareExternalShareMixin on _RemoteShareStateMixin {
   void onFilesShared(List<dynamic> files) {
@@ -20,7 +20,7 @@ mixin _RemoteShareExternalShareMixin on _RemoteShareStateMixin {
     }
     if (platformFiles.isEmpty) return;
 
-    final controller = this as RemoteShareController;
+    final controller = this as RemoteShareWorkflow;
     controller.replaceSelectedPlatformFiles(platformFiles);
     unawaited(controller.showSendTargetPicker(
       pickIfEmpty: false,

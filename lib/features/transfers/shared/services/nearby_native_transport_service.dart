@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:nearby_connections/nearby_connections.dart';
 import 'package:path/path.dart' as p;
 import 'package:permission_handler/permission_handler.dart';
@@ -32,12 +32,12 @@ part 'nearby_native_transport_service_completion.dart';
 part 'nearby_native_transport_service_persistence.dart';
 part 'nearby_native_transport_service_models.dart';
 
-class NearbyNativeTransportService extends GetxService {
+class NearbyNativeTransportService extends AppResource {
   NearbyNativeTransportService({
     AuthService? authService,
     DeviceService? deviceService,
-  })  : _authService = authService ?? Get.find<AuthService>(),
-        _deviceService = deviceService ?? Get.find<DeviceService>();
+  })  : _authService = authService ?? AppResources.find<AuthService>(),
+        _deviceService = deviceService ?? AppResources.find<DeviceService>();
 
   static const _serviceId = 'com.sheersh.zap.nearby';
   static const Strategy _strategy = Strategy.P2P_CLUSTER;
@@ -46,8 +46,8 @@ class NearbyNativeTransportService extends GetxService {
   final DeviceService _deviceService;
   final Nearby _nearby = Nearby();
 
-  final activeTransfers = <ActiveTransfer>[].obs;
-  final nearbyPeers = <LocalNearbyPeer>[].obs;
+  final activeTransfers = <ActiveTransfer>[].signal;
+  final nearbyPeers = <LocalNearbyPeer>[].signal;
 
   final Map<String, LocalNearbyPeer> _peerCache = {};
   final Set<String> _connectedEndpoints = <String>{};
@@ -94,7 +94,7 @@ class NearbyNativeTransportService extends GetxService {
     final endpointName = _endpointNameFor(
       uid: user.uid,
       deviceId: deviceId,
-      displayName: user.displayName ?? user.email?.split('@').first ?? 'Zap',
+      displayName: user.displayName ?? user.email?.split('@').first ?? 'AppResources',
     );
     try {
       await _nearby.stopAdvertising();
@@ -117,7 +117,7 @@ class NearbyNativeTransportService extends GetxService {
       _started = true;
     } catch (error) {
       _started = false;
-      Get.log('NearbyNativeTransport: start failed: $error');
+      AppResources.log('NearbyNativeTransport: start failed: $error');
     }
   }
 
@@ -232,7 +232,7 @@ class NearbyNativeTransportService extends GetxService {
       );
     }
     if (!started && !silentFailure) {
-      Get.log('NearbyNativeTransport: no readable files to send');
+      AppResources.log('NearbyNativeTransport: no readable files to send');
     }
     return started;
   }

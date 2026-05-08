@@ -1,6 +1,6 @@
-part of 'history_controller.dart';
+part of 'history_feature_state.dart';
 
-extension HistoryControllerResend on HistoryController {
+extension HistoryFeatureStateResend on HistoryFeatureState {
   Future<void> resendEntry(TransferHistoryTableData item) async {
     if (!await _hasFile(item)) {
       AppToast.info('File is no longer available');
@@ -18,8 +18,8 @@ extension HistoryControllerResend on HistoryController {
           path: path,
         ),
       ]);
-      if (Get.currentRoute != AppRoutes.fileSelection) {
-        Get.toNamed(AppRoutes.fileSelection);
+      if (AppResources.currentRoute != AppRoutes.fileSelection) {
+        AppResources.toNamed(AppRoutes.fileSelection);
       }
     } catch (e) {
       ErrorFeedbackMapper.showToast(
@@ -64,7 +64,7 @@ extension HistoryControllerResend on HistoryController {
         .toList(growable: false);
 
     if (firstMetadata?.targetKind == TransferTargetKind.device) {
-      final device = Get.find<DeviceService>().myDevices.firstWhereOrNull(
+      final device = AppResources.find<DeviceService>().myDevices.firstWhereOrNull(
             (candidate) => candidate.id == firstMetadata?.targetDeviceId,
           );
       if (device != null) {
@@ -74,7 +74,7 @@ extension HistoryControllerResend on HistoryController {
     }
 
     if (firstMetadata?.targetKind == TransferTargetKind.friend) {
-      final friend = Get.find<FriendsService>().friends.firstWhereOrNull(
+      final friend = AppResources.find<FriendsService>().friends.firstWhereOrNull(
             (candidate) => candidate.friendUserId == firstMetadata?.targetUid,
           );
       if (friend != null) {
@@ -86,9 +86,9 @@ extension HistoryControllerResend on HistoryController {
     await remoteShare.prepareFilesForPicker(platformFiles);
   }
 
-  RemoteShareController _remoteShareController() {
-    return Get.isRegistered<RemoteShareController>()
-        ? Get.find<RemoteShareController>()
-        : Get.put(RemoteShareController(), permanent: true);
+  RemoteShareWorkflow _remoteShareController() {
+    return AppResources.isRegistered<RemoteShareWorkflow>()
+        ? AppResources.find<RemoteShareWorkflow>()
+        : AppResources.put(RemoteShareWorkflow(), permanent: true);
   }
 }

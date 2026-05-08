@@ -1,4 +1,4 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_payload.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
 
@@ -11,14 +11,14 @@ abstract class IncomingTransferRuntime {
   void ensureReady();
   bool promptFriendIncomingRequestDialog();
   bool promptRemoteIncomingRequestDialog();
-  Future<void> handleIncomingRequestAction(
+  Future<bool> handleIncomingRequestAction(
     TransferRequest request, {
     required bool accept,
     required bool allowUiFeedback,
   });
 }
 
-class IncomingTransferWorkflowService extends GetxService {
+class IncomingTransferWorkflowService extends AppResource {
   final IncomingTransferRequestStore _requestStore;
   final IncomingTransferRuntime _runtime;
 
@@ -78,13 +78,13 @@ class IncomingTransferWorkflowService extends GetxService {
     return null;
   }
 
-  Future<void> handleIncomingRequestAction(
+  Future<bool> handleIncomingRequestAction(
     TransferRequest request, {
     required bool accept,
     bool allowUiFeedback = true,
   }) async {
     ensureRuntimeReady();
-    await _runtime.handleIncomingRequestAction(
+    return _runtime.handleIncomingRequestAction(
       request,
       accept: accept,
       allowUiFeedback: allowUiFeedback,

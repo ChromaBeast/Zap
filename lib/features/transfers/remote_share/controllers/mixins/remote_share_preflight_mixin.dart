@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 mixin _RemoteSharePreflightMixin on _RemoteShareStateMixin {
   Future<bool> _preflightFriendTransfer(
@@ -30,7 +30,7 @@ mixin _RemoteSharePreflightMixin on _RemoteShareStateMixin {
       return false;
     }
     unawaited(_webRTCManager.prewarmConnectionResources().catchError((error) {
-      Get.log('RemoteShare: prewarmConnectionResources failed: $error');
+      AppResources.log('RemoteShare: prewarmConnectionResources failed: $error');
     }));
     if (!friend.isOnline.value) {
       final label = friend.friendDisplayName.isNotEmpty
@@ -42,14 +42,14 @@ mixin _RemoteSharePreflightMixin on _RemoteShareStateMixin {
   }
 
   Future<bool> _confirmOfflineSend(String friendLabel) async {
-    final result = await Get.dialog<bool>(
+    final result = await AppResources.dialog<bool>(
       AppConfirmDialog(
         titleText: 'Friend appears offline',
         contentText: '$friendLabel appears offline. Send the request anyway?',
         secondaryLabel: 'Cancel',
-        onSecondary: () => Get.back(result: false),
+        onSecondary: () => AppResources.back(result: false),
         primaryLabel: 'Send Anyway',
-        onPrimary: () => Get.back(result: true),
+        onPrimary: () => AppResources.back(result: true),
       ),
     );
     return result ?? false;

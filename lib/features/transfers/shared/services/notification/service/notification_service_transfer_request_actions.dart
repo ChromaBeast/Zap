@@ -26,7 +26,7 @@ extension NotificationServiceTransferRequestActions on NotificationService {
         restoreContext: true,
       );
     } catch (e) {
-      Get.log('NotificationService: Failed to parse payload: $e');
+      AppResources.log('NotificationService: Failed to parse payload: $e');
     }
   }
 }

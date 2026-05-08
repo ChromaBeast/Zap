@@ -3,7 +3,7 @@ part of 'compatibility_auditor.dart';
 extension CompatibilityAuditorCloud on CompatibilityAuditor {
   /// Audits Firebase services for platform-specific limitations
   Future<Map<String, PlatformCompatibility>> auditFirebaseServices() async {
-    Get.log('CompatibilityAuditor: Auditing Firebase services');
+    AppResources.log('CompatibilityAuditor: Auditing Firebase services');
 
     return {
       'Firebase Auth': PlatformCompatibility(
@@ -73,7 +73,7 @@ extension CompatibilityAuditorCloud on CompatibilityAuditor {
 
   /// Audits WebRTC compatibility across platforms
   Future<Map<String, PlatformCompatibility>> auditWebRTC() async {
-    Get.log('CompatibilityAuditor: Auditing WebRTC');
+    AppResources.log('CompatibilityAuditor: Auditing WebRTC');
 
     return {
       'WebRTC P2P Connections': PlatformCompatibility(
@@ -100,7 +100,7 @@ extension CompatibilityAuditorCloud on CompatibilityAuditor {
 
   /// Audits QR module compatibility across platforms
   Future<Map<String, PlatformCompatibility>> auditQRModule() async {
-    Get.log('CompatibilityAuditor: Auditing QR module');
+    AppResources.log('CompatibilityAuditor: Auditing QR module');
 
     return {
       'QR Code Scanning': PlatformCompatibility(

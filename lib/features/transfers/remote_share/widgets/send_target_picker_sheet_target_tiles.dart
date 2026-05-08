@@ -7,7 +7,7 @@ class _DeviceTargetGridItem extends StatelessWidget {
   });
 
   final DeviceModel device;
-  final RemoteShareController controller;
+  final RemoteShareWorkflow controller;
 
   @override
   Widget build(BuildContext context) {
@@ -15,15 +15,15 @@ class _DeviceTargetGridItem extends StatelessWidget {
       avatar: _DeviceAvatar(device: device),
       label: device.name,
       onTap: () async {
-        Get.back();
+        AppResources.back();
         await controller.sendFilesToDeviceAndRemember(device);
       },
       onLongPress: () {
-        if (!Get.isRegistered<SendSchedulePresetService>()) return;
-        final auth = Get.find<AuthService>();
+        if (!AppResources.isRegistered<SendSchedulePresetService>()) return;
+        final auth = AppResources.find<AuthService>();
         final uid = auth.currentUser?.uid;
         if (uid == null || uid.isEmpty) return;
-        Get.find<SendSchedulePresetService>().addPreset(
+        AppResources.find<SendSchedulePresetService>().addPreset(
           label: device.name,
           targetUserId: uid,
           targetDeviceId: device.id,
@@ -41,7 +41,7 @@ class _FriendTargetGridItem extends StatelessWidget {
   });
 
   final Friend friend;
-  final RemoteShareController controller;
+  final RemoteShareWorkflow controller;
 
   @override
   Widget build(BuildContext context) {
@@ -49,12 +49,12 @@ class _FriendTargetGridItem extends StatelessWidget {
       avatar: _FriendAvatar(friend: friend),
       label: _friendLabel(friend),
       onTap: () async {
-        Get.back();
+        AppResources.back();
         await controller.sendFilesToFriendAndRemember(friend);
       },
       onLongPress: () {
-        if (!Get.isRegistered<SendSchedulePresetService>()) return;
-        Get.find<SendSchedulePresetService>().addPreset(
+        if (!AppResources.isRegistered<SendSchedulePresetService>()) return;
+        AppResources.find<SendSchedulePresetService>().addPreset(
           label: _friendLabel(friend),
           targetUserId: friend.friendUserId,
         );
@@ -71,7 +71,7 @@ class _NearbyTargetGridItem extends StatelessWidget {
   });
 
   final OfflineNearbyPeer peer;
-  final RemoteShareController controller;
+  final RemoteShareWorkflow controller;
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +79,7 @@ class _NearbyTargetGridItem extends StatelessWidget {
       avatar: const _NearbyAvatar(),
       label: peer.displayName,
       onTap: () async {
-        Get.back();
+        AppResources.back();
         await controller.sendSelectedFilesToNearbyPeer(peer);
       },
     );

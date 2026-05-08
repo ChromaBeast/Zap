@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
@@ -34,11 +34,11 @@ class _LoginScreenState extends State<LoginScreen> {
     if (_formKey.currentState?.validate() ?? false) {
       setState(() => _isLoading = true);
       try {
-        await Get.find<AuthService>().signInWithEmailAndPassword(
+        await AppResources.find<AuthService>().signInWithEmailAndPassword(
           _emailController.text.trim(),
           _passwordController.text.trim(),
         );
-        await Get.offAllNamed(AppRoutes.root);
+        await AppResources.offAllNamed(AppRoutes.root);
       } catch (error) {
         final feedback = authFeedbackMessage(
           error,
@@ -123,7 +123,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: () => Get.toNamed(AppRoutes.forgotPassword),
+                  onPressed: () => AppResources.toNamed(AppRoutes.forgotPassword),
                   child: const Text('Forgot Password?'),
                 ),
               ),
@@ -151,7 +151,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
           ),
           TextButton(
-            onPressed: () => Get.toNamed(AppRoutes.signup),
+            onPressed: () => AppResources.toNamed(AppRoutes.signup),
             child: const Text('Sign Up'),
           ),
         ],

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -24,10 +24,10 @@ part 'ui/qr_module_manager_ui.dart';
 /// - Full QR scanning and generation on mobile platforms (Android, iOS)
 /// - QR generation only on desktop platforms (Windows, macOS, Linux)
 /// - Alternative connection methods when scanning is unavailable
-class QRModuleManager extends GetxService {
-  static QRModuleManager get to => Get.find<QRModuleManager>();
+class QRModuleManager extends AppResource {
+  static QRModuleManager get to => AppResources.find<QRModuleManager>();
 
-  final PermissionService _permissionService = Get.find<PermissionService>();
+  final PermissionService _permissionService = AppResources.find<PermissionService>();
 
   /// Returns true if the platform supports QR code scanning
   bool get canScan => CapabilityDetector.hasCameraSupport();
@@ -66,14 +66,14 @@ class QRModuleManager extends GetxService {
 
   /// Processes a connection URI from a scanned QR code or manual entry.
   ///
-  /// Expected format: zap://connect?id=DEVICE_ID&name=DeviceName&uid=USER_ID
+  /// Expected format: AppResources://connect?id=DEVICE_ID&name=DeviceName&uid=USER_ID
   ///
   /// [uriString] The connection URI to process
   ///
   QRConnectionTarget? parseConnectionTarget(String uriString) {
-    if (!uriString.startsWith('zap://connect')) {
+    if (!uriString.startsWith('AppResources://connect')) {
       AppToast.error(
-          'The connection code must start with "zap://connect"');
+          'The connection code must start with "AppResources://connect"');
       return null;
     }
 
@@ -103,12 +103,12 @@ class QRModuleManager extends GetxService {
     required String email,
     required String displayName,
   }) {
-    return 'zap://person?uid=$uid&email=${Uri.encodeComponent(email)}'
+    return 'AppResources://person?uid=$uid&email=${Uri.encodeComponent(email)}'
         '&name=${Uri.encodeComponent(displayName)}';
   }
 
   QRPersonTarget? parsePersonTarget(String uriString) {
-    if (!uriString.startsWith('zap://person')) {
+    if (!uriString.startsWith('AppResources://person')) {
       return null;
     }
 
@@ -134,9 +134,9 @@ class QRModuleManager extends GetxService {
   /// Returns true if the connection was initiated successfully, false otherwise.
   Future<bool> processConnectionUri(String uriString) async {
     try {
-      if (!uriString.startsWith('zap://connect')) {
+      if (!uriString.startsWith('AppResources://connect')) {
         AppToast.error(
-            'The connection code must start with "zap://connect"');
+            'The connection code must start with "AppResources://connect"');
         return false;
       }
 
@@ -156,9 +156,9 @@ class QRModuleManager extends GetxService {
 
       AppToast.info('Connecting to ${name ?? "Unknown Device"}â€¦');
 
-      final deviceService = Get.find<DeviceService>();
-      final authService = Get.find<AuthService>();
-      final sessionService = Get.find<TransferSessionService>();
+      final deviceService = AppResources.find<DeviceService>();
+      final authService = AppResources.find<AuthService>();
+      final sessionService = AppResources.find<TransferSessionService>();
       final myDeviceId = deviceService.currentDeviceId;
       if (myDeviceId == null) {
         AppToast.error('Device not registered yet. Try again in a moment.');

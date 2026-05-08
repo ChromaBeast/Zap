@@ -1,5 +1,6 @@
 part of 'friend_share_receive_test.dart';
-FriendShareController _buildController({
+
+FriendShareWorkflow _buildController({
   required WebRTCManager webRTCManager,
   required TransferRequestService requestService,
   required TransferProgressService progressService,
@@ -9,7 +10,7 @@ FriendShareController _buildController({
   required TransferTelemetryService telemetryService,
   required DirectTransferService directTransferService,
 }) {
-  return FriendShareController(
+  return FriendShareWorkflow(
     webRTCManager: webRTCManager,
     requestService: requestService,
     progressService: progressService,
@@ -20,9 +21,10 @@ FriendShareController _buildController({
     directTransferService: directTransferService,
   );
 }
+
 Future<void> _pumpShell(WidgetTester tester) async {
   await tester.pumpWidget(
-    const GetMaterialApp(
+    const AppTestMaterialApp(
       home: Scaffold(
         body: SizedBox.shrink(),
       ),
@@ -30,6 +32,7 @@ Future<void> _pumpShell(WidgetTester tester) async {
   );
   await tester.pump();
 }
+
 TransferRequest _singleRequest({String id = 'request-single'}) {
   return TransferRequest(
     id: id,
@@ -48,6 +51,7 @@ TransferRequest _singleRequest({String id = 'request-single'}) {
     raw: const <String, dynamic>{},
   );
 }
+
 TransferRequest _batchRequest() {
   return TransferRequest(
     id: 'request-batch',
@@ -77,35 +81,47 @@ TransferRequest _batchRequest() {
     raw: const <String, dynamic>{},
   );
 }
+
 List<WebRTCDebugEvent> _eventsFor(WebRTCManager manager, String stage) {
   return manager.debugEvents
       .where((event) => event.stage == stage)
       .toList(growable: false);
 }
+
 class _FakeDeviceService extends Fake implements DeviceService {
   _FakeDeviceService(this._deviceId);
   final String _deviceId;
   @override
   String? get currentDeviceId => _deviceId;
 }
+
 class _FakeAuthService extends Fake implements AuthService {
   _FakeAuthService({required String uid}) : _currentUser = _FakeUser(uid);
   final User _currentUser;
   @override
   User? get currentUser => _currentUser;
 }
+
+class _FakeSignedOutAuthService extends Fake implements AuthService {
+  @override
+  User? get currentUser => null;
+}
+
 class _FakeFriendsService extends Fake implements FriendsService {}
+
 class _FakeDirectTransferService extends Fake
     implements DirectTransferService {}
-class _FakeTransferRecoveryService extends GetxService
+
+class _FakeTransferRecoveryService extends AppResource
     implements TransferRecoveryService {
-  final RxList<TransferRecoveryJob> _jobs = <TransferRecoveryJob>[].obs;
+  final AppSignalList<TransferRecoveryJob> _jobs = <TransferRecoveryJob>[].signal;
   @override
-  RxList<TransferRecoveryJob> get jobs => _jobs;
+  AppSignalList<TransferRecoveryJob> get jobs => _jobs;
   @override
   List<TransferRecoveryJob> jobsForKind(TransferRecoveryKind kind) {
     return _jobs.where((job) => job.kind == kind).toList(growable: false);
   }
+
   @override
   TransferRecoveryJob? jobForTransferId(String transferId) {
     for (final job in _jobs) {
@@ -117,6 +133,7 @@ class _FakeTransferRecoveryService extends GetxService
     }
     return null;
   }
+
   @override
   void upsertJob(TransferRecoveryJob job) {
     final index = _jobs.indexWhere((item) => item.jobId == job.jobId);
@@ -126,10 +143,12 @@ class _FakeTransferRecoveryService extends GetxService
       _jobs[index] = job;
     }
   }
+
   @override
   void removeJob(String jobId) {
     _jobs.removeWhere((job) => job.jobId == jobId);
   }
+
   @override
   void removeTransferIds(Iterable<String> transferIds) {
     final ids = transferIds.toSet();
@@ -141,6 +160,7 @@ class _FakeTransferRecoveryService extends GetxService
           .toList(growable: false),
     );
   }
+
   @override
   void updateJob(
     String jobId, {
@@ -160,6 +180,7 @@ class _FakeTransferRecoveryService extends GetxService
     );
   }
 }
+
 class _FakeFirebaseDatabase extends Fake implements FirebaseDatabase {
   final Map<String, _FakeDatabaseReference> _refs = {};
   @override
@@ -169,6 +190,7 @@ class _FakeFirebaseDatabase extends Fake implements FirebaseDatabase {
       _FakeDatabaseReference.new,
     );
   }
+
   void emitProgressNode({
     required String senderUid,
     required String transferId,
@@ -178,6 +200,7 @@ class _FakeFirebaseDatabase extends Fake implements FirebaseDatabase {
     final ref = _refs.putIfAbsent(path, _FakeDatabaseReference.new);
     ref.emit(node?.toJson());
   }
+
   void dispose() {
     for (final ref in _refs.values) {
       ref.dispose();
@@ -185,7 +208,9 @@ class _FakeFirebaseDatabase extends Fake implements FirebaseDatabase {
     _refs.clear();
   }
 }
+
 class _FakeFirebaseFirestore extends Fake implements FirebaseFirestore {}
+
 class _FakeFirebaseFunctions extends Fake implements FirebaseFunctions {
   final respondCalls = <_RecordedCallableCall>[];
   bool failRespondCalls = false;
@@ -217,6 +242,7 @@ class _FakeFirebaseFunctions extends Fake implements FirebaseFunctions {
     );
   }
 }
+
 class _FakeHttpsCallable extends Fake implements HttpsCallable {
   _FakeHttpsCallable({required this.onCall});
   final Future<HttpsCallableResult<Object?>> Function(Object? parameters)
@@ -227,6 +253,7 @@ class _FakeHttpsCallable extends Fake implements HttpsCallable {
     return _FakeHttpsCallableResult<T>(result.data as T);
   }
 }
+
 class _FakeHttpsCallableResult<T> implements HttpsCallableResult<T> {
   _FakeHttpsCallableResult(this.data);
   @override
@@ -234,6 +261,7 @@ class _FakeHttpsCallableResult<T> implements HttpsCallableResult<T> {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
 class _RecordedCallableCall {
   _RecordedCallableCall({
     required this.name,
@@ -242,12 +270,14 @@ class _RecordedCallableCall {
   final String name;
   final Map<String, dynamic> payload;
 }
+
 class _FakeUser extends Fake implements User {
   _FakeUser(this._uid);
   final String _uid;
   @override
   String get uid => _uid;
 }
+
 TransferProgressNode _progressNode({
   required double progress,
   required String status,
@@ -260,25 +290,33 @@ TransferProgressNode _progressNode({
     status: status,
   );
 }
+
 class _FakeDatabaseReference implements DatabaseReference {
   _FakeDatabaseReference()
       : _events = StreamController<DatabaseEvent>.broadcast(sync: true);
   final StreamController<DatabaseEvent> _events;
   @override
   Stream<DatabaseEvent> get onValue => _events.stream;
+  @override
+  Stream<DatabaseEvent> get onChildAdded => const Stream<DatabaseEvent>.empty();
   void emit(Object? value) {
     _events.add(_FakeDatabaseEvent(
       snapshot: _FakeDatabaseSnapshot(value: value),
     ));
   }
+
   void dispose() {
     _events.close();
   }
+
   @override
   Future<void> update(Map<String, Object?> value) async {}
   @override
+  Future<void> remove() async {}
+  @override
   Object noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
 class _FakeDatabaseEvent implements DatabaseEvent {
   _FakeDatabaseEvent({required this.snapshot});
   @override
@@ -286,6 +324,7 @@ class _FakeDatabaseEvent implements DatabaseEvent {
   @override
   Object noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
 class _FakeDatabaseSnapshot implements DataSnapshot {
   _FakeDatabaseSnapshot({required this.value});
   @override

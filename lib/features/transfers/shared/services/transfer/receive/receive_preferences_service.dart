@@ -1,11 +1,11 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:get_storage/get_storage.dart';
 
 import 'package:zap/shared/utils/download_directory.dart';
 
 part 'receive_preferences_models.dart';
 
-class ReceivePreferencesService extends GetxService {
+class ReceivePreferencesService extends AppResource {
   ReceivePreferencesService({GetStorage? storage})
       : _storage = storage ?? GetStorage();
 
@@ -17,7 +17,7 @@ class ReceivePreferencesService extends GetxService {
   static const _silentReceiveTrustedKey = 'receive.silentReceiveTrusted';
   static const _trustedFriendIdsKey = 'receive.trustedFriendIds';
   static const _pendingPlanKey = 'receive.pendingPlan';
-  static const defaultDesktopFallbackDirectory = 'Zap';
+  static const defaultDesktopFallbackDirectory = 'AppResources';
 
   final GetStorage _storage;
   PendingReceivePlan? _pendingPlan;

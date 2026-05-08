@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 final Expando<Map<String, DateTime>> _remoteTransferStartedAt =
     Expando<Map<String, DateTime>>();
@@ -42,7 +42,7 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
     startedAt.putIfAbsent(transfer.id, DateTime.now);
     _activeRemoteTransfers.add(transfer);
     final transferId = transfer.id;
-    Get.log('RemoteShareTransfer: added'
+    AppResources.log('RemoteShareTransfer: added'
         ' id=$transferId'
         ' file=${transfer.fileName}'
         ' status=${transfer.status}'
@@ -86,7 +86,7 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
     if ((status != null && status != previousStatus) ||
         (detail != null && detail != previousDetail) ||
         progress == 1.0) {
-      Get.log('RemoteShareTransfer: updated'
+      AppResources.log('RemoteShareTransfer: updated'
           ' id=$transferId'
           ' status=${status ?? previousStatus}'
           ' detail=${detail ?? previousDetail}'
@@ -135,7 +135,7 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
         _transferCleanupTimers.remove(transferId);
         _transferSessionIds.remove(transferId);
         _remoteTransferStartTimesFor(this).remove(transferId);
-        Get.log('Auto-removed transfer: $transferId');
+        AppResources.log('Auto-removed transfer: $transferId');
         _telemetry.event(transferId, 'ui_transfer_removed');
       },
     );

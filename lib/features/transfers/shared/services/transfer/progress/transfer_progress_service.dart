@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_database/firebase_database.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart';
@@ -14,7 +14,7 @@ part 'transfer_progress_service_runtime_persistence.dart';
 
 /// Maintains the canonical transfer runtime record in RTDB so both the sender
 /// and the receiver render the same stage and progress.
-class TransferProgressService extends GetxService {
+class TransferProgressService extends AppResource {
   static const Duration defaultTerminalRetention = Duration(minutes: 2);
 
   final FirebaseDatabase _db;
@@ -33,10 +33,10 @@ class TransferProgressService extends GetxService {
         _authService = authService;
 
   TransferSessionService get _transferSessionService =>
-      _sessionService ??= Get.find<TransferSessionService>();
+      _sessionService ??= AppResources.find<TransferSessionService>();
 
   AuthService get _resolvedAuthService =>
-      _authService ??= Get.find<AuthService>();
+      _authService ??= AppResources.find<AuthService>();
 
   bool isPermissionDeniedReadError(Object error) {
     final message = error.toString().toLowerCase();
@@ -48,7 +48,7 @@ class TransferProgressService extends GetxService {
   void _logReadError(String path, Object error) {
     final qualifier =
         isPermissionDeniedReadError(error) ? 'permission denied' : 'failed';
-    Get.log('TransferProgress: read $qualifier for $path: $error');
+    AppResources.log('TransferProgress: read $qualifier for $path: $error');
   }
 
   Future<void> createProgressNode({

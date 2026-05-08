@@ -1,6 +1,6 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
-extension FriendShareSenderConnection on FriendShareController {
+extension FriendShareSenderConnection on FriendShareWorkflow {
   Future<void> _establishConnectionAndSend(
     String friendUid,
     String acceptedDeviceId,
@@ -13,6 +13,12 @@ extension FriendShareSenderConnection on FriendShareController {
       displayName: friendUid,
       preference: DirectTransferPreference.auto,
     );
+    for (final desc in files) {
+      _telemetry.event(desc.transferId, 'sender_connect_started', data: {
+        'targetDeviceId': acceptedDeviceId,
+        'targetUid': friendUid,
+      });
+    }
     final connection = await _directTransferService.connectToTarget(
       target: target,
       onStatus: (status, {detail}) {
@@ -39,6 +45,12 @@ extension FriendShareSenderConnection on FriendShareController {
       },
       onEvent: (event, {data}) {
         _telemetry.event(files.first.transferId, event, data: data ?? const {});
+        if (event == 'webrtc_connected') {
+          for (final desc in files) {
+            _telemetry.event(desc.transferId, 'data_channel_open',
+                data: data ?? const {});
+          }
+        }
         final sessionId = data?['sessionId'] as String?;
         if (event == 'session_created' &&
             sessionId != null &&
@@ -114,17 +126,21 @@ extension FriendShareSenderConnection on FriendShareController {
         phase: TransferUiPhase.transferring,
       );
       _setLiveCancelAction(desc.transferId);
-      if (Get.isRegistered<NotificationService>()) {
-        await Get.find<NotificationService>().showTransferStartedNotification(
+      if (AppResources.isRegistered<NotificationService>()) {
+        await AppResources.find<NotificationService>().showTransferStartedNotification(
           transferId: desc.transferId,
           fileName: desc.file.name,
           isDownload: false,
           status: 'Starting transfer...',
-          detail: 'Opening a direct connection to the recipient device.',
-          stage: TransferNotificationStage.connecting,
+          detail: 'Direct connection is open.',
+          stage: TransferNotificationStage.transferring,
         );
       }
       try {
+        _telemetry.event(desc.transferId, 'send_started', data: {
+          'sessionId': sessionId,
+          'targetDeviceId': acceptedDeviceId,
+        });
         final finalization = await _webRTCManager.sendData(
           transferId: desc.transferId,
           transferSessionId: sessionId,
@@ -153,8 +169,8 @@ extension FriendShareSenderConnection on FriendShareController {
             batchCount: desc.batchCount,
             phase: TransferUiPhase.completed,
           );
-          if (Get.isRegistered<NotificationService>()) {
-            await Get.find<NotificationService>().completeTransferNotification(
+          if (AppResources.isRegistered<NotificationService>()) {
+            await AppResources.find<NotificationService>().completeTransferNotification(
               transferId: desc.transferId,
               fileName: desc.file.name,
               isDownload: false,
@@ -197,16 +213,16 @@ extension FriendShareSenderConnection on FriendShareController {
                 ? TransferUiPhase.completed
                 : TransferUiPhase.failed,
           );
-          if (Get.isRegistered<NotificationService>()) {
+          if (AppResources.isRegistered<NotificationService>()) {
             if (finalization.isSkipped) {
-              await Get.find<NotificationService>().skipTransferNotification(
+              await AppResources.find<NotificationService>().skipTransferNotification(
                 transferId: desc.transferId,
                 fileName: desc.file.name,
                 isDownload: false,
                 detail: finalization.detail,
               );
             } else {
-              await Get.find<NotificationService>().failTransferNotification(
+              await AppResources.find<NotificationService>().failTransferNotification(
                 transferId: desc.transferId,
                 fileName: desc.file.name,
                 isDownload: false,
@@ -266,8 +282,8 @@ extension FriendShareSenderConnection on FriendShareController {
           detail: e.toString(),
         );
         await _progressService.markFailed(desc.transferId, e.toString());
-        if (Get.isRegistered<NotificationService>()) {
-          await Get.find<NotificationService>().failTransferNotification(
+        if (AppResources.isRegistered<NotificationService>()) {
+          await AppResources.find<NotificationService>().failTransferNotification(
             transferId: desc.transferId,
             fileName: desc.file.name,
             isDownload: false,

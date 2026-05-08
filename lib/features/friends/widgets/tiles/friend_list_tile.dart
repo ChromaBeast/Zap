@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 
 const _onlineFriendColor = Color(0xFF2EAD62);
@@ -22,7 +22,7 @@ class FriendListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Obx(() {
+    return AppSignalBuilder(() {
       final label = _friendLabel(friend);
       final email = friend.friendEmail.trim();
       final showEmail = email.isNotEmpty && email.toLowerCase() != label;

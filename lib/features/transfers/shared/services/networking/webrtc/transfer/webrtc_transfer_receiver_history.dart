@@ -9,7 +9,7 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
     required WebRTCTransferSession session,
   }) async {
     try {
-      final historyService = Get.find<HistoryService>();
+      final historyService = AppResources.find<HistoryService>();
       final historyId = session.incomingTransferId ?? const Uuid().v4();
       await historyService.addEntry(TransferHistoryTableCompanion.insert(
         id: historyId,
@@ -22,8 +22,8 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
         status: status,
         filePath: d.Value<String?>(savedPath),
       ));
-      if (Get.isRegistered<TransferHistoryMetadataService>()) {
-        final metadata = Get.find<TransferHistoryMetadataService>();
+      if (AppResources.isRegistered<TransferHistoryMetadataService>()) {
+        final metadata = AppResources.find<TransferHistoryMetadataService>();
         metadata.attachToHistory(
           historyId,
           transferId: session.incomingTransferId,
@@ -59,7 +59,7 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
             'status': status,
           });
     } catch (e) {
-      Get.log('Error logging history: $e');
+      AppResources.log('Error logging history: $e');
       _logTransferState('receive_history_failed',
           transferId: session.incomingTransferId,
           data: {

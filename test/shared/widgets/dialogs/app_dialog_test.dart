@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/shared/widgets/dialogs/app_dialog.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
@@ -16,7 +16,7 @@ void main() {
     });
 
     await tester.pumpWidget(
-      GetMaterialApp(
+      AppTestMaterialApp(
         home: Scaffold(
           body: Center(child: child),
         ),

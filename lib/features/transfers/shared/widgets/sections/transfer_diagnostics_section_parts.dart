@@ -154,8 +154,8 @@ class _TransferDiagnosticText extends StatelessWidget {
 
 String? _runtimeOwnerForTransfer({
   required ActiveTransfer transfer,
-  required RemoteShareController remoteController,
-  required FriendShareController friendController,
+  required RemoteShareWorkflow remoteController,
+  required FriendShareWorkflow friendController,
 }) {
   return remoteController.runtimeOwnerForTransfer(transfer.id) ??
       friendController.runtimeOwnerForTransfer(transfer.id);
@@ -244,7 +244,7 @@ class _FeatureFlagsDiagnosticBlock extends StatelessWidget {
       height: 1.3,
     );
 
-    return Obx(() {
+    return AppSignalBuilder(() {
       final snapshot = featureFlags.snapshot;
       final enabled = snapshot.enabledKeys;
       final disabled = snapshot

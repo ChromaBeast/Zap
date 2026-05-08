@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
   String _requestTransferId(String requestId) => 'remote_request:$requestId';
@@ -23,7 +23,7 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
   }
 
   void _syncPendingRequestCards(List<TransferRequest> requests) {
-    if (Get.find<FriendShareRuntimeService>().isControllerAvailable) {
+    if (AppResources.find<FriendShareRuntimeService>().isControllerAvailable) {
       _clearPendingRequestCards();
       return;
     }
@@ -104,7 +104,7 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
   /// Attempts to open the incoming request dialog if any pending requests exist.
   /// Returns true if a dialog was triggered.
   bool promptIncomingRequestDialog() {
-    if (Get.find<FriendShareRuntimeService>().isControllerAvailable) {
+    if (AppResources.find<FriendShareRuntimeService>().isControllerAvailable) {
       _clearPendingRequestCards();
       return false;
     }
@@ -114,9 +114,9 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
   }
 
   void _initIncomingRequestListener() {
-    if (Get.find<FriendShareRuntimeService>().isControllerAvailable) return;
-    _incomingRequestsWorker?.dispose();
-    _incomingRequestsWorker = ever(_requestService.incomingRequests,
+    if (AppResources.find<FriendShareRuntimeService>().isControllerAvailable) return;
+    _incomingRequestsAppSubscription?.dispose();
+    _incomingRequestsAppSubscription = listenSignal(_requestService.incomingRequests,
         (List<TransferRequest> requests) {
       _syncPendingRequestCards(requests);
     });

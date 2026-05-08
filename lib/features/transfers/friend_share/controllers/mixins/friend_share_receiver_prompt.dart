@@ -1,18 +1,18 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
-extension FriendShareReceiverPrompt on FriendShareController {
+extension FriendShareReceiverPrompt on FriendShareWorkflow {
   Future<void> _promptRequestAcceptance(TransferRequest request) {
     return _promptFriendShareRequestAcceptance(this, request);
   }
 }
 
 Future<void> _promptFriendShareRequestAcceptance(
-  FriendShareController controller,
+  FriendShareWorkflow controller,
   TransferRequest request,
 ) async {
   final requestTransferId = controller._requestTransferId(request.id);
-  final receivePrefs = Get.find<ReceivePreferencesService>();
-  final storageHealth = Get.find<StorageHealthService>();
+  final receivePrefs = AppResources.find<ReceivePreferencesService>();
+  final storageHealth = AppResources.find<StorageHealthService>();
   final files = request.files.isNotEmpty
       ? request.files
       : [

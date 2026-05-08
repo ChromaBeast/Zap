@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -7,7 +7,7 @@ import 'package:zap/app/routes/app_shell_navigation.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 
 void main() {
-  tearDown(Get.reset);
+  tearDown(AppResources.reset);
 
   test('isAuthGateRoute treats root and empty route as the auth gate', () {
     expect(isAuthGateRoute(''), isTrue);
@@ -17,8 +17,8 @@ void main() {
   });
 
   test('isMainShellVisible requires a verified session on the auth gate', () {
-    Get.testMode = true;
-    Get.put<AuthService>(
+    AppResources.testMode = true;
+    AppResources.put<AuthService>(
       _FakeAuthService(
         hasVerifiedSessionValue: false,
       ),

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zap/app/providers/core_providers.dart';
+import 'package:zap/app/providers/session_providers.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/profile/widgets/settings/app_color_tile.dart';
 import 'package:zap/features/profile/widgets/settings/settings_choice_tile.dart';
@@ -16,21 +20,21 @@ import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 part 'settings_screen_cards.dart';
 
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late final ReceivePreferencesService _receivePreferences;
   late DuplicateNamePolicy _duplicatePolicy;
 
   @override
   void initState() {
     super.initState();
-    _receivePreferences = Get.find<ReceivePreferencesService>();
+    _receivePreferences = ref.read(receivePreferencesServiceProvider);
     _duplicatePolicy = _receivePreferences.duplicatePolicy;
   }
 
@@ -78,7 +82,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             title: 'Transfer Setup Checklist',
                             subtitle:
                                 'Verify permissions and readiness before sharing.',
-                            onTap: () => Get.toNamed(AppRoutes.setupChecklist),
+                            onTap: () => context.push(AppRoutes.setupChecklist),
                           ),
                           _DuplicateBehaviorCard(
                             selectedPolicy: _duplicatePolicy,
@@ -87,7 +91,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           const AppColorTile(),
                           const ThemeModeTile(),
                           _LanguageCard(
-                            localeService: Get.find<LocaleService>(),
+                            localeService: ref.watch(localeServiceProvider),
                             l10n: AppLocalizations.of(context),
                           ),
                         ],

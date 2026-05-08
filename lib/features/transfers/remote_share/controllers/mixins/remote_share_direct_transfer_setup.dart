@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 List<_DirectTransferBatchEntry> _buildDirectTransferEntries(
   _RemoteShareStateMixin controller, {
@@ -64,8 +64,8 @@ List<_DirectTransferBatchEntry> _buildDirectTransferEntries(
       if (sameLocalNetworkHint != null)
         'sameLocalNetworkHint': sameLocalNetworkHint,
     });
-    if (Get.isRegistered<TransferHistoryMetadataService>()) {
-      Get.find<TransferHistoryMetadataService>().stageTransfer(
+    if (AppResources.isRegistered<TransferHistoryMetadataService>()) {
+      AppResources.find<TransferHistoryMetadataService>().stageTransfer(
         TransferHistoryMetadata(
           historyId: effectiveTransferId,
           transferId: effectiveTransferId,

@@ -2,7 +2,7 @@ part of '../webrtc_manager.dart';
 
 extension WebRTCTransferCrypto on WebRTCManager {
   bool _shouldUseAppLayerEncryption(WebRTCTransferSession session) {
-    final myUid = (_auth ?? Get.find<AuthService>()).currentUser?.uid;
+    final myUid = (_auth ?? AppResources.find<AuthService>()).currentUser?.uid;
     final remoteUid = session.remoteUserId;
     if (myUid == null || remoteUid == null || remoteUid.isEmpty) {
       return false;

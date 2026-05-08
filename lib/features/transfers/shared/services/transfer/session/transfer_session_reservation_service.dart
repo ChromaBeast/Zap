@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
 
-class TransferSessionReservationService extends GetxService {
+class TransferSessionReservationService extends AppResource {
   static const Duration _fallbackReservationTtl = Duration(minutes: 2);
 
   final TransferSessionService _sessionService;
@@ -12,7 +12,7 @@ class TransferSessionReservationService extends GetxService {
 
   TransferSessionReservationService({
     TransferSessionService? sessionService,
-  }) : _sessionService = sessionService ?? Get.find<TransferSessionService>();
+  }) : _sessionService = sessionService ?? AppResources.find<TransferSessionService>();
 
   Future<TransferSessionCreateResult> reserveSession({
     required String recipientUid,

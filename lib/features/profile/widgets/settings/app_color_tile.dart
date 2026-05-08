@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/theme/app_color.dart';
-import 'package:zap/app/theme/theme_controller.dart';
 import 'package:zap/features/profile/widgets/settings/settings_choice_tile.dart';
 
-class AppColorTile extends StatelessWidget {
+class AppColorTile extends ConsumerWidget {
   const AppColorTile({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return GetBuilder<ThemeController>(
-      builder: (ctrl) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ctrl = ref.watch(themeSettingsProvider);
+    return ListenableBuilder(
+      listenable: ctrl,
+      builder: (context, _) {
         final theme = Theme.of(context);
         final isSuperDark = ctrl.isSuperDark;
         final cardColor = theme.cardColor;

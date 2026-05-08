@@ -17,13 +17,13 @@ mixin _WebRTCManagerConnectionState {
   final WebRTCTransferAdmissionRegistry _admissionRegistry =
       WebRTCTransferAdmissionRegistry();
 
-  final RxString connectionState = ''.obs;
-  final RxString iceConnectionState = ''.obs;
-  final RxString iceGatheringState = ''.obs;
-  final RxString dataChannelState = ''.obs;
-  final RxString turnDiagnostics = ''.obs;
-  final Rx<WebRTCConnectionRoute> activeConnectionRoute =
-      WebRTCConnectionRoute.unknown.obs;
+  final AppSignalString connectionState = ''.signal;
+  final AppSignalString iceConnectionState = ''.signal;
+  final AppSignalString iceGatheringState = ''.signal;
+  final AppSignalString dataChannelState = ''.signal;
+  final AppSignalString turnDiagnostics = ''.signal;
+  final AppSignal<WebRTCConnectionRoute> activeConnectionRoute =
+      WebRTCConnectionRoute.unknown.signal;
   final List<WebRTCDebugEvent> _debugEvents = [];
   bool? _peerConnectionSupportCache;
   Future<bool>? _peerConnectionSupportProbe;

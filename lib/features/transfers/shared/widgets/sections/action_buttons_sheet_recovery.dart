@@ -7,7 +7,7 @@ class _NearbyReceiveRecoveryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
+    return AppSignalBuilder(() {
       final availability = discovery.availability.value;
       final isVisible = discovery.isDiscoverable.value;
       final title = nearbyAvailabilityTitle(
@@ -25,7 +25,7 @@ class _NearbyReceiveRecoveryCard extends StatelessWidget {
       );
 
       return Material(
-        color: Get.theme.cardColor,
+        color: AppResources.theme.cardColor,
         borderRadius: BorderRadius.circular(22),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
@@ -41,7 +41,7 @@ class _NearbyReceiveRecoveryCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          Get.theme.colorScheme.primary.withValues(alpha: 0.18),
+                          AppResources.theme.colorScheme.primary.withValues(alpha: 0.18),
                           AppTheme.accentTeal.withValues(alpha: 0.08),
                         ],
                       ),
@@ -50,7 +50,7 @@ class _NearbyReceiveRecoveryCard extends StatelessWidget {
                     alignment: Alignment.center,
                     child: Icon(
                       Icons.wifi_tethering_rounded,
-                      color: Get.theme.colorScheme.primary,
+                      color: AppResources.theme.colorScheme.primary,
                       size: 22,
                     ),
                   ),
@@ -61,7 +61,7 @@ class _NearbyReceiveRecoveryCard extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          style: Get.textTheme.titleMedium?.copyWith(
+                          style: AppResources.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.2,
                           ),
@@ -69,8 +69,8 @@ class _NearbyReceiveRecoveryCard extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           subtitle,
-                          style: Get.textTheme.bodySmall?.copyWith(
-                            color: Get.theme.colorScheme.onSurface
+                          style: AppResources.textTheme.bodySmall?.copyWith(
+                            color: AppResources.theme.colorScheme.onSurface
                                 .withValues(alpha: 0.7),
                             height: 1.35,
                           ),
@@ -86,7 +86,7 @@ class _NearbyReceiveRecoveryCard extends StatelessWidget {
                 child: FilledButton(
                   onPressed: () async {
                     if (isVisible) {
-                      Get.back();
+                      AppResources.back();
                       await discovery.disable();
                       AppToast.info(
                         'Nearby receive stopped',

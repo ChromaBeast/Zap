@@ -1,6 +1,6 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/features/app_shell/controllers/main_controller.dart';
+import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/system/onboarding/onboarding_service.dart';
 
@@ -10,24 +10,24 @@ bool _mainShellNavigationInFlight = false;
 DateTime? _lastMainShellNavigationAt;
 
 bool isAuthGateRoute([String? route]) {
-  final resolvedRoute = route ?? Get.currentRoute;
+  final resolvedRoute = route ?? AppResources.currentRoute;
   return resolvedRoute.isEmpty || resolvedRoute == AppRoutes.root;
 }
 
 bool isMainShellVisible() {
-  final route = Get.currentRoute;
+  final route = AppResources.currentRoute;
   if (route == AppRoutes.navigation) {
     return true;
   }
-  if (!isAuthGateRoute(route) || !Get.isRegistered<AuthService>()) {
+  if (!isAuthGateRoute(route) || !AppResources.isRegistered<AuthService>()) {
     return false;
   }
-  final authService = Get.find<AuthService>();
+  final authService = AppResources.find<AuthService>();
   if (!authService.hasVerifiedSession) {
     return false;
   }
-  if (Get.isRegistered<OnboardingService>()) {
-    final onboarding = Get.find<OnboardingService>();
+  if (AppResources.isRegistered<OnboardingService>()) {
+    final onboarding = AppResources.find<OnboardingService>();
     if (onboarding.shouldShow()) {
       return false;
     }
@@ -52,7 +52,7 @@ Future<void> ensureMainShellVisible() async {
   _lastMainShellNavigationAt = now;
   _mainShellNavigationInFlight = true;
   try {
-    await Get.offAllNamed(AppRoutes.root);
+    await AppResources.offAllNamed(AppRoutes.root);
   } finally {
     _mainShellNavigationInFlight = false;
   }
@@ -71,7 +71,7 @@ Future<bool> focusMainShellTab(
 }) async {
   await ensureMainShellVisible();
 
-  final controller = await _waitForMainController(timeout: timeout);
+  final controller = await _waitForMainShellState(timeout: timeout);
   if (controller == null) {
     return false;
   }
@@ -80,16 +80,16 @@ Future<bool> focusMainShellTab(
   return true;
 }
 
-Future<MainController?> _waitForMainController({
+Future<MainShellState?> _waitForMainShellState({
   required Duration timeout,
 }) async {
-  if (Get.isRegistered<MainController>()) {
-    return Get.find<MainController>();
+  if (AppResources.isRegistered<MainShellState>()) {
+    return AppResources.find<MainShellState>();
   }
-  final controller = await MainController.waitUntilReady(timeout);
+  final controller = await MainShellState.waitUntilReady(timeout);
   if (controller != null) return controller;
-  if (Get.isRegistered<MainController>()) {
-    return Get.find<MainController>();
+  if (AppResources.isRegistered<MainShellState>()) {
+    return AppResources.find<MainShellState>();
   }
   return null;
 }

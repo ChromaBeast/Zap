@@ -35,7 +35,7 @@ extension QRModuleManagerUI on QRModuleManager {
     final TextEditingController controller = TextEditingController();
     String? result;
 
-    await Get.dialog(
+    await AppResources.dialog(
       AppConfirmDialog(
         titleText: 'Manual Connection',
         content: Column(
@@ -51,7 +51,7 @@ extension QRModuleManagerUI on QRModuleManager {
               controller: controller,
               decoration: const InputDecoration(
                 labelText: 'Connection Code',
-                hintText: 'zap://connect?id=...',
+                hintText: 'AppResources://connect?id=...',
                 border: OutlineInputBorder(),
               ),
               maxLines: 3,
@@ -59,11 +59,11 @@ extension QRModuleManagerUI on QRModuleManager {
           ],
         ),
         secondaryLabel: 'Cancel',
-        onSecondary: () => Get.back(),
+        onSecondary: () => AppResources.back(),
         primaryLabel: 'Connect',
         onPrimary: () {
           result = controller.text.trim();
-          Get.back();
+          AppResources.back();
         },
       ),
     );
@@ -73,16 +73,16 @@ extension QRModuleManagerUI on QRModuleManager {
   }
 
   Future<String?> _recoverCameraAccess(PermissionStatus status) async {
-    final action = await Get.dialog<_CameraRecoveryAction>(
+    final action = await AppResources.dialog<_CameraRecoveryAction>(
       AppConfirmDialog(
         titleText: 'Camera permission needed',
         contentText: status.isPermanentlyDenied || status.isRestricted
             ? 'Camera access is blocked in system settings. Open Settings to enable it, or enter the connection code manually.'
             : 'Camera access is needed to scan QR codes. Open Settings to enable it, or enter the connection code manually.',
         primaryLabel: 'Open Settings',
-        onPrimary: () => Get.back(result: _CameraRecoveryAction.openSettings),
+        onPrimary: () => AppResources.back(result: _CameraRecoveryAction.openSettings),
         secondaryLabel: 'Enter Manually',
-        onSecondary: () => Get.back(result: _CameraRecoveryAction.manual),
+        onSecondary: () => AppResources.back(result: _CameraRecoveryAction.manual),
       ),
     );
 

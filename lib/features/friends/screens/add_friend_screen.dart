@@ -1,20 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zap/app/providers/feature_providers.dart';
+import 'package:zap/app/providers/session_providers.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/features/friends/controllers/friends_controller.dart';
+import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_discovery_models.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
 import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
 
 part 'add_friend_screen_content.dart';
 
-class AddFriendScreen extends GetView<FriendsController> {
+class AddFriendScreen extends ConsumerWidget {
   const AddFriendScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.watch(friendsStateProvider);
     final theme = Theme.of(context);
-    final qrManager = QRModuleManager.to;
+    final qrManager = ref.watch(qrModuleManagerProvider);
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -43,7 +47,7 @@ class AddFriendScreen extends GetView<FriendsController> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Use exact email, username-format handle, or a Zap invite link.',
+                            'Use exact email, username-format handle, or a AppResources invite link.',
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.colorScheme.onSurface
                                   .withValues(alpha: 0.62),
@@ -51,7 +55,7 @@ class AddFriendScreen extends GetView<FriendsController> {
                             ),
                           ),
                           const SizedBox(height: 16),
-                          Obx(
+                          AppSignalBuilder(
                             () => Wrap(
                               spacing: 8,
                               children: [
@@ -80,20 +84,20 @@ class AddFriendScreen extends GetView<FriendsController> {
                             ),
                           ),
                           const SizedBox(height: 10),
-                          Obx(
+                          AppSignalBuilder(
                             () => TextField(
                               controller: controller.emailController,
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.search,
                               onSubmitted: (_) => controller.searchForPerson(),
                               decoration: InputDecoration(
-                                hintText:
-                                    controller.discoveryMode.value == 'email'
-                                        ? 'friend@example.com'
-                                        : controller.discoveryMode.value ==
-                                                'username'
-                                            ? '@username or username@domain.com'
-                                            : 'zap://person?uid=...&email=...',
+                                hintText: controller.discoveryMode.value ==
+                                        'email'
+                                    ? 'friend@example.com'
+                                    : controller.discoveryMode.value ==
+                                            'username'
+                                        ? '@username or username@domain.com'
+                                        : 'AppResources://person?uid=...&email=...',
                                 prefixIcon:
                                     const Icon(Icons.alternate_email_rounded),
                                 border: OutlineInputBorder(
@@ -103,7 +107,7 @@ class AddFriendScreen extends GetView<FriendsController> {
                             ),
                           ),
                           const SizedBox(height: 16),
-                          Obx(
+                          AppSignalBuilder(
                             () => FilledButton.icon(
                               onPressed: controller.isSearching.value
                                   ? null
@@ -133,7 +137,7 @@ class AddFriendScreen extends GetView<FriendsController> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    Obx(() {
+                    AppSignalBuilder(() {
                       final results = controller.searchResults;
                       if (results.isEmpty) {
                         return const SizedBox.shrink();
@@ -183,7 +187,7 @@ class AddFriendScreen extends GetView<FriendsController> {
                             ),
                           ),
                           const SizedBox(height: 16),
-                          Obx(
+                          AppSignalBuilder(
                             () => OutlinedButton.icon(
                               onPressed: controller.isProcessing.value
                                   ? null

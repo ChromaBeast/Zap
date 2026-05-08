@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
   void _handleTransferFinalizedInternal(WebRTCTransferFinalization finalization) {
@@ -36,8 +36,8 @@ extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
       if (!isDownload) {
         _clearRemoteRecovery([id]);
       }
-      if (Get.isRegistered<NotificationService>()) {
-        Get.find<NotificationService>().cancelledTransferNotification(
+      if (AppResources.isRegistered<NotificationService>()) {
+        AppResources.find<NotificationService>().cancelledTransferNotification(
           transferId: id,
           fileName: transfer?.fileName ?? 'Transfer',
           isDownload: isDownload,
@@ -68,8 +68,8 @@ extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
         progress: 1.0,
         phase: TransferUiPhase.completed,
       );
-      if (transfer != null && Get.isRegistered<NotificationService>()) {
-        Get.find<NotificationService>().completeTransferNotification(
+      if (transfer != null && AppResources.isRegistered<NotificationService>()) {
+        AppResources.find<NotificationService>().completeTransferNotification(
           transferId: id,
           fileName: transfer.fileName,
           isDownload: isDownload,
@@ -119,9 +119,9 @@ extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
           : TransferUiPhase.failed,
     );
     _setTransferActions(id);
-    if (Get.isRegistered<NotificationService>()) {
+    if (AppResources.isRegistered<NotificationService>()) {
       if (finalization.isSkipped) {
-        Get.find<NotificationService>().skipTransferNotification(
+        AppResources.find<NotificationService>().skipTransferNotification(
           transferId: id,
           fileName: transfer?.fileName ?? 'Transfer',
           isDownload: isDownload,
@@ -131,7 +131,7 @@ extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
                   : TransferStringUtils.friendlyPath(finalization.path!)),
         );
       } else {
-        Get.find<NotificationService>().failTransferNotification(
+        AppResources.find<NotificationService>().failTransferNotification(
           transferId: id,
           fileName: transfer?.fileName ?? 'Transfer',
           isDownload: isDownload,

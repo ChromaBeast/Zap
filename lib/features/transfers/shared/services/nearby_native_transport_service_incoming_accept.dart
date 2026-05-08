@@ -10,7 +10,7 @@ extension NearbyNativeTransportServiceIncomingAccept on NearbyNativeTransportSer
     final senderLabel = _peerCache[meta.endpointId]?.displayName ??
         meta.senderDeviceId ??
         'Nearby Device';
-    final storageHealth = Get.find<StorageHealthService>();
+    final storageHealth = AppResources.find<StorageHealthService>();
     final initialDirectory = await receivePrefs.initialDirectory();
     final initialHealth = await storageHealth.checkIncomingCapacity(
       directoryPath: initialDirectory,

@@ -47,7 +47,7 @@ void _handleNotificationMessageData(
 
   final senderName = payload.senderName;
   final filename = payload.filename;
-  Get.log(
+  AppResources.log(
     'Social Nudge received for $filename from $senderName (coldStart: $coldStart)',
   );
 
@@ -55,7 +55,7 @@ void _handleNotificationMessageData(
   Future.delayed(startupDelay, () {
     Future.microtask(() async {
       if (restoreContext) {
-        await focusMainShellTab(MainController.homeIndex);
+        await focusMainShellTab(MainShellState.homeIndex);
       }
       final shownInPlace =
           await _tryShowIncomingDialogWithRetry(service, attempts: 1);
@@ -66,7 +66,7 @@ void _handleNotificationMessageData(
       if (!_isMainShellActive()) {
         await ensureMainShellVisible();
         if (restoreContext) {
-          await focusMainShellTab(MainController.homeIndex);
+          await focusMainShellTab(MainShellState.homeIndex);
         }
       }
 
@@ -106,10 +106,10 @@ Future<bool> _tryShowIncomingDialogWithRetry(
   int attempts = 6,
   Duration delay = const Duration(milliseconds: 300),
 }) async {
-  if (!Get.isRegistered<IncomingTransferWorkflowService>()) {
+  if (!AppResources.isRegistered<IncomingTransferWorkflowService>()) {
     return false;
   }
-  return Get.find<IncomingTransferWorkflowService>().promptIncomingRequestDialog(
+  return AppResources.find<IncomingTransferWorkflowService>().promptIncomingRequestDialog(
     attempts: attempts,
     delay: delay,
   );

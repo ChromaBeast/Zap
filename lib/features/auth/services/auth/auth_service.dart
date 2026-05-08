@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/bindings/authenticated_session_binding.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/app_shell/bindings/app_shell_binding.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 
-class AuthService extends GetxService implements SmartTransferAuthGateway {
+class AuthService extends AppResource implements SmartTransferAuthGateway {
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
   StreamSubscription<User?>? _authSyncSub;
@@ -19,8 +19,8 @@ class AuthService extends GetxService implements SmartTransferAuthGateway {
       : _auth = auth ?? FirebaseAuth.instance,
         _firestore = firestore ?? FirebaseFirestore.instance;
 
-  final _user = Rxn<User>();
-  final _isReady = false.obs;
+  final _user = NullableAppSignal<User>();
+  final _isReady = false.signal;
 
   User? get user => _user.value;
   bool get isReady => _isReady.value;
@@ -41,7 +41,7 @@ class AuthService extends GetxService implements SmartTransferAuthGateway {
     _sessionChanges.first.then((_) {
       _isReady.value = true;
     });
-    // Fix #9: removed ever(_user, ...) â€” it was syncing Firestore on every
+    // Fix #9: removed listenSignal(_user, ...) â€” it was syncing Firestore on every
     // auth state event (including token refresh). Explicit calls in
     // signIn/signup/updateDisplayName handle the sync instead.
   }
@@ -66,7 +66,7 @@ class AuthService extends GetxService implements SmartTransferAuthGateway {
       }
       return userCredential.user;
     } catch (e) {
-      Get.log('Sign in failed: $e');
+      AppResources.log('Sign in failed: $e');
       return null;
     }
   }
@@ -195,7 +195,7 @@ class AuthService extends GetxService implements SmartTransferAuthGateway {
       await _createOrUpdateUserDocument(user);
     } catch (e) {
       _lastSyncedDirectoryKey = null;
-      Get.log('Error syncing user directory profile: $e');
+      AppResources.log('Error syncing user directory profile: $e');
     }
   }
 
@@ -217,21 +217,21 @@ class AuthService extends GetxService implements SmartTransferAuthGateway {
     // so friends see the user go offline immediately rather than waiting for
     // the RTDB onDisconnect handler (which only fires on connection loss).
     try {
-      if (Get.isRegistered<DeviceService>()) {
-        await Get.find<DeviceService>().goOffline();
-        await Get.find<DeviceService>().removeCurrentDevice();
+      if (AppResources.isRegistered<DeviceService>()) {
+        await AppResources.find<DeviceService>().goOffline();
+        await AppResources.find<DeviceService>().removeCurrentDevice();
       }
     } catch (e) {
-      Get.log('Error setting offline status: $e');
+      AppResources.log('Error setting offline status: $e');
     }
 
     // Clear FCM token from database before signing out
-    if (Get.isRegistered<NotificationService>()) {
+    if (AppResources.isRegistered<NotificationService>()) {
       try {
-        await Get.find<NotificationService>().clearFcmToken();
-        Get.find<NotificationService>().cleanup();
+        await AppResources.find<NotificationService>().clearFcmToken();
+        AppResources.find<NotificationService>().cleanup();
       } catch (e) {
-        Get.log('Error clearing FCM token on logout: $e');
+        AppResources.log('Error clearing FCM token on logout: $e');
       }
     }
 

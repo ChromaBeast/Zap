@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/database/database.dart';
-import 'package:zap/features/transfers/history/controllers/history_controller.dart';
+import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/history/widgets/history_timeline_list_rows.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
@@ -12,7 +12,7 @@ class HistoryTimelineList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<HistoryController>();
+    final controller = AppResources.find<HistoryFeatureState>();
     final rows = buildHistoryTimelineRows(
       history: history,
       controller: controller,

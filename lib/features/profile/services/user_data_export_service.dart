@@ -1,16 +1,16 @@
 import 'dart:convert';
 
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
-class UserDataExportService extends GetxService {
+class UserDataExportService extends AppResource {
   UserDataExportService({FirebaseFunctions? functions})
       : _functions = functions ?? FirebaseFunctions.instance;
 
   final FirebaseFunctions _functions;
-  final _lastExport = Rxn<Map<String, dynamic>>();
+  final _lastExport = NullableAppSignal<Map<String, dynamic>>();
 
   Map<String, dynamic>? get lastExport => _lastExport.value;
 

@@ -2,19 +2,19 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:cryptography/cryptography.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:get_storage/get_storage.dart';
 
 import 'secure_storage_service.dart';
 
-class EncryptedLocalStorageService extends GetxService {
+class EncryptedLocalStorageService extends AppResource {
   EncryptedLocalStorageService({
     GetStorage? storage,
     SecureStorageService? secureStorage,
   })  : _storage = storage ?? GetStorage(),
-        _secureStorage = secureStorage ?? Get.find<SecureStorageService>();
+        _secureStorage = secureStorage ?? AppResources.find<SecureStorageService>();
 
-  static const _masterKeyStorageKey = 'zap.storage.master_key.v1';
+  static const _masterKeyStorageKey = 'AppResources.storage.master_key.v1';
   static const _payloadVersion = 1;
   static const _ciphertextPrefix = 'enc:v1:';
 

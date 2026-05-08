@@ -1,7 +1,7 @@
 part of 'offline_nearby_service.dart';
 
 extension OfflineNearbyRecovery on OfflineNearbyService {
-  TransferRecoveryService get _recovery => Get.find<TransferRecoveryService>();
+  TransferRecoveryService get _recovery => AppResources.find<TransferRecoveryService>();
 
   void _rememberNearbyRecovery(
     OfflineNearbyPeer peer,

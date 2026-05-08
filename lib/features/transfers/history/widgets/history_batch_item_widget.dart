@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
-import 'package:zap/features/transfers/history/controllers/history_controller.dart';
+import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/history/widgets/transfer_proof_sheet.dart';
 import 'package:zap/shared/services/system/history/history_presentation.dart';
 
@@ -20,7 +20,7 @@ class HistoryBatchItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<HistoryController>();
+    final controller = AppResources.find<HistoryFeatureState>();
     final totalSize = items.fold<int>(0, (sum, item) => sum + item.fileSize);
     final presentation =
         historyStatusPresentationForBatch(items, metadata: metadata);

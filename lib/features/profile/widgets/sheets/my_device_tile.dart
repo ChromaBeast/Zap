@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/automation/transfer_automation_service.dart';
@@ -47,9 +47,9 @@ class MyDeviceTile extends StatelessWidget {
     final subtitleColor = textColor.withValues(alpha: 0.55);
     final iconBg = AppTheme.primaryColor.withValues(alpha: 0.1);
     final offlineDot = Theme.of(context).dividerColor;
-    final automation = Get.find<TransferAutomationService>();
+    final automation = AppResources.find<TransferAutomationService>();
 
-    return Obx(
+    return AppSignalBuilder(
       () => ListTile(
         contentPadding: const EdgeInsets.symmetric(vertical: 8),
         leading: Stack(
@@ -115,23 +115,23 @@ class MyDeviceTile extends StatelessWidget {
   }
 
   Future<void> _confirmRemove(BuildContext context) async {
-    final confirmed = await Get.dialog<bool>(
+    final confirmed = await AppResources.dialog<bool>(
       AppConfirmDialog(
         titleText: 'Remove device',
         contentText:
             'Are you sure you want to remove ${device.name}? You may need to sign in again on that device.',
         secondaryLabel: 'Cancel',
-        onSecondary: () => Get.back(result: false),
+        onSecondary: () => AppResources.back(result: false),
         primaryLabel: 'Remove',
         primaryFilled: false,
         primaryDestructive: true,
-        onPrimary: () => Get.back(result: true),
+        onPrimary: () => AppResources.back(result: true),
       ),
     );
 
-    if (confirmed == true && Get.isRegistered<DeviceService>()) {
+    if (confirmed == true && AppResources.isRegistered<DeviceService>()) {
       try {
-        await Get.find<DeviceService>().removeDeviceById(device.id);
+        await AppResources.find<DeviceService>().removeDeviceById(device.id);
         AppToast.success('Device removed');
       } catch (e) {
         ErrorFeedbackMapper.showToast(

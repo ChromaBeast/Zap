@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/features/friends/controllers/friends_controller.dart';
+import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/widgets/tabs/friends_tab.dart';
 import 'package:zap/features/friends/widgets/tabs/requests_tab.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
@@ -14,7 +14,7 @@ class FriendsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<FriendsController>();
+    final controller = AppResources.find<FriendsFeatureState>();
     final theme = Theme.of(context);
     final canPop = Navigator.of(context).canPop();
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
@@ -36,7 +36,7 @@ class FriendsScreen extends StatelessWidget {
                     leading: canPop
                         ? CustomAppBarButton(
                             icon: Icons.arrow_back_ios_new_rounded,
-                            onPressed: Get.back,
+                            onPressed: AppResources.back,
                           )
                         : null,
                     bottom: Container(
@@ -108,7 +108,7 @@ class FriendsScreen extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.bottomRight,
                   child: FloatingActionButton.extended(
-                    onPressed: () => Get.toNamed(AppRoutes.addFriend),
+                    onPressed: () => AppResources.toNamed(AppRoutes.addFriend),
                     backgroundColor: AppTheme.primaryColor,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(

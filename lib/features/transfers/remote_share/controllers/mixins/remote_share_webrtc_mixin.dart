@@ -1,10 +1,10 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 Future<void> _showRemoteShareSavedDialog(String path) async {
   final friendlyPath = TransferStringUtils.friendlyPath(path);
   for (var attempt = 0; attempt < 12; attempt += 1) {
-    if (!(Get.isDialogOpen ?? false)) {
-      Get.dialog(
+    if (!(AppResources.isDialogOpen ?? false)) {
+      AppResources.dialog(
         AppConfirmDialog(
           titleText: 'File Received',
           content: Column(
@@ -21,7 +21,7 @@ Future<void> _showRemoteShareSavedDialog(String path) async {
           ),
           primaryLabel: 'OK',
           primaryFilled: false,
-          onPrimary: () => Get.back(),
+          onPrimary: () => AppResources.back(),
         ),
       );
       return;
@@ -61,17 +61,17 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
         TransferStringUtils.isTerminalStatus(transfer.status)) {
       return;
     }
-    Get.dialog(
+    AppResources.dialog(
       AppConfirmDialog(
         titleText: 'Cancel transfer?',
         contentText:
             'This will stop ${transfer.fileName} and remove the current connection.',
         secondaryLabel: 'Keep transfer',
-        onSecondary: Get.back,
+        onSecondary: AppResources.back,
         primaryLabel: 'Cancel transfer',
         primaryDestructive: true,
         onPrimary: () {
-          Get.back();
+          AppResources.back();
           unawaited(_cancelTransferFromUi(transferId));
         },
       ),
@@ -131,8 +131,8 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
           ));
         }
       }
-      if (Get.isRegistered<NotificationService>()) {
-        Get.find<NotificationService>().updateTransferProgressNotification(
+      if (AppResources.isRegistered<NotificationService>()) {
+        AppResources.find<NotificationService>().updateTransferProgressNotification(
           transferId: id,
           fileName: transfer.fileName,
           isDownload: transfer.isDownload,

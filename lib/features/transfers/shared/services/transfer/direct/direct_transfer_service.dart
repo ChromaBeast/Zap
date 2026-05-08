@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_route_planner.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
@@ -16,7 +16,7 @@ import 'package:zap/shared/services/device/device_service.dart';
 part 'direct_transfer_service_internal.dart';
 part 'direct_transfer_service_internal_connect.dart';
 
-class DirectTransferService extends GetxService {
+class DirectTransferService extends AppResource {
   static const Duration _defaultWarmIdleWindow = Duration(seconds: 60);
   static const Duration _routeCacheTtl = Duration(minutes: 10);
 
@@ -37,14 +37,14 @@ class DirectTransferService extends GetxService {
     WebRTCManager? webRTCManager,
     DirectTransferWebRTCClient? webRTCClient,
     TransferTransportOverrideService? transportOverrideService,
-  })  : _authService = authService ?? Get.find<AuthService>(),
-        _deviceService = deviceService ?? Get.find<DeviceService>(),
+  })  : _authService = authService ?? AppResources.find<AuthService>(),
+        _deviceService = deviceService ?? AppResources.find<DeviceService>(),
         _sessionReservationService = sessionReservationService ??
-            Get.find<TransferSessionReservationService>(),
+            AppResources.find<TransferSessionReservationService>(),
         _webRTCClient = webRTCClient ??
             WebRTCDirectTransferClient(webRTCManager ?? WebRTCManager.to),
         _transportOverrideService = transportOverrideService ??
-            Get.find<TransferTransportOverrideService>();
+            AppResources.find<TransferTransportOverrideService>();
 
   @override
   void onClose() {

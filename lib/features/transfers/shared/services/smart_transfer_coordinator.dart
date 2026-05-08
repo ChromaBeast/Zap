@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/transfers/shared/services/lan_discovery_service.dart';
@@ -21,7 +21,7 @@ enum SmartTransferLane {
   remote,
 }
 
-class SmartTransferCoordinator extends GetxService {
+class SmartTransferCoordinator extends AppResource {
   final SmartTransferAuthGateway _authService;
   final SmartTransferDeviceGateway _deviceService;
   final SmartTransferLocalGateway _localNearbyService;
@@ -32,7 +32,7 @@ class SmartTransferCoordinator extends GetxService {
   final GetStorage? _storage;
   TransferRouteQualityCache? _routeQualityCache;
   AutoTransferOrchestrator? _autoTransferOrchestrator;
-  final RxInt _routeDiagnosticsRevision = 0.obs;
+  final AppSignalInt _routeDiagnosticsRevision = 0.signal;
 
   SmartTransferCoordinator({
     required SmartTransferAuthGateway authService,
@@ -49,16 +49,16 @@ class SmartTransferCoordinator extends GetxService {
         _localNearbyService = localNearbyService,
         _remoteSendWorkflow = remoteSendWorkflow,
         _lanDiscoveryService = lanDiscoveryService ??
-            (Get.isRegistered<LanDiscoveryService>()
-                ? Get.find<LanDiscoveryService>()
+            (AppResources.isRegistered<LanDiscoveryService>()
+                ? AppResources.find<LanDiscoveryService>()
                 : null),
         _lanDirectTransportService = lanDirectTransportService ??
-            (Get.isRegistered<LanDirectTransportService>()
-                ? Get.find<LanDirectTransportService>()
+            (AppResources.isRegistered<LanDirectTransportService>()
+                ? AppResources.find<LanDirectTransportService>()
                 : null),
         _nearbyNativeTransportService = nearbyNativeTransportService ??
-            (Get.isRegistered<NearbyNativeTransportService>()
-                ? Get.find<NearbyNativeTransportService>()
+            (AppResources.isRegistered<NearbyNativeTransportService>()
+                ? AppResources.find<NearbyNativeTransportService>()
                 : null),
         _storage = storage,
         _autoTransferOrchestrator = autoTransferOrchestrator;

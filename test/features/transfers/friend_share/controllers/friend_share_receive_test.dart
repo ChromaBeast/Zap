@@ -5,10 +5,10 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
-import 'package:zap/features/transfers/friend_share/controllers/friend_share_controller.dart';
+import 'package:zap/features/transfers/friend_share/controllers/friend_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart';
@@ -20,6 +20,7 @@ import 'package:zap/features/transfers/shared/services/transfer/requests/transfe
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 part 'friend_share_receive_test_helpers.dart';
+
 void main() {
   late _FakeFirebaseDatabase firebaseDatabase;
   late WebRTCManager webRTCManager;
@@ -33,8 +34,8 @@ void main() {
   late _FakeDirectTransferService directTransferService;
   late _FakeTransferRecoveryService recoveryService;
   setUp(() {
-    Get.reset();
-    Get.testMode = true;
+    AppResources.reset();
+    AppResources.testMode = true;
     firebaseDatabase = _FakeFirebaseDatabase();
     authService = _FakeAuthService(uid: 'recipient-1');
     requestFunctions = _FakeFirebaseFunctions();
@@ -54,16 +55,16 @@ void main() {
       auth: authService,
       db: firebaseDatabase,
     );
-    Get.put<TransferRecoveryService>(recoveryService);
+    AppResources.put<TransferRecoveryService>(recoveryService);
   });
   tearDown(() {
     webRTCManager.dispose();
     firebaseDatabase.dispose();
-    Get.closeAllSnackbars();
-    if (Get.isDialogOpen ?? false) {
-      Get.back(closeOverlays: true);
+    AppResources.closeAllSnackbars();
+    if (AppResources.isDialogOpen ?? false) {
+      AppResources.back(closeOverlays: true);
     }
-    Get.reset();
+    AppResources.reset();
   });
   testWidgets(
     'accepts a single-file request with request-scoped admission and 45s progress timeout',
@@ -83,7 +84,7 @@ void main() {
       addTearDown(controller.onClose);
       final request = _singleRequest();
       await controller.handleIncomingRequestAction(request, accept: true);
-      Get.closeAllSnackbars();
+      AppResources.closeAllSnackbars();
       expect(requestFunctions.respondCalls, hasLength(1));
       expect(requestFunctions.respondCalls.single.payload['requestId'],
           request.id);
@@ -136,7 +137,7 @@ void main() {
       addTearDown(controller.onClose);
       final request = _batchRequest();
       await controller.handleIncomingRequestAction(request, accept: true);
-      Get.closeAllSnackbars();
+      AppResources.closeAllSnackbars();
       expect(
           controller.transfers.map((transfer) => transfer.id),
           containsAll([
@@ -202,7 +203,7 @@ void main() {
       addTearDown(controller.onClose);
       final request = _batchRequest();
       await controller.handleIncomingRequestAction(request, accept: true);
-      Get.closeAllSnackbars();
+      AppResources.closeAllSnackbars();
       await tester.pump();
       controller.debugTriggerFileReceived(
         'remote-a',
@@ -222,8 +223,8 @@ void main() {
         'Waiting for sender...',
       );
       expect(_eventsFor(webRTCManager, 'transfer_admission_released'), isEmpty);
-      if (Get.isDialogOpen ?? false) {
-        Get.back();
+      if (AppResources.isDialogOpen ?? false) {
+        AppResources.back();
         await tester.pump();
       }
       controller.debugTriggerFileReceived(
@@ -237,8 +238,8 @@ void main() {
         releases.single.data['previousContext'],
         'friend_receive:${request.id}',
       );
-      if (Get.isDialogOpen ?? false) {
-        Get.back();
+      if (AppResources.isDialogOpen ?? false) {
+        AppResources.back();
         await tester.pump();
       }
       await tester.pump(TransferProgressService.defaultTerminalRetention);
@@ -263,13 +264,64 @@ void main() {
       addTearDown(controller.onClose);
       final request = _singleRequest(id: 'request-failure');
       await controller.handleIncomingRequestAction(request, accept: true);
-      Get.closeAllSnackbars();
+      AppResources.closeAllSnackbars();
       expect(requestFunctions.respondCalls, isEmpty);
       final releases = _eventsFor(webRTCManager, 'transfer_admission_released');
       expect(releases, hasLength(1));
       expect(
         releases.single.data['previousContext'],
         'friend_receive:${request.id}',
+      );
+    },
+  );
+  testWidgets(
+    'defers notification accept when WebRTC signaling is not ready',
+    (tester) async {
+      await _pumpShell(tester);
+      final unreadyWebRTCManager = WebRTCManager(
+        auth: _FakeSignedOutAuthService(),
+        db: firebaseDatabase,
+      );
+      addTearDown(unreadyWebRTCManager.dispose);
+      final controller = _buildController(
+        webRTCManager: unreadyWebRTCManager,
+        requestService: requestService,
+        progressService: progressService,
+        deviceService: deviceService,
+        authService: authService,
+        friendsService: friendsService,
+        telemetryService: telemetryService,
+        directTransferService: directTransferService,
+      );
+      controller.onInit();
+      addTearDown(controller.onClose);
+      final request = _singleRequest(id: 'request-notification-race');
+
+      final accepted = controller.handleIncomingRequestAction(
+        request,
+        accept: true,
+        allowUiFeedback: false,
+      );
+      for (var i = 0; i < 20; i += 1) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+
+      expect(await accepted, isFalse);
+      expect(requestFunctions.respondCalls, isEmpty);
+      final releases =
+          _eventsFor(unreadyWebRTCManager, 'transfer_admission_released');
+      expect(releases, hasLength(1));
+      expect(
+        releases.single.data['previousContext'],
+        'friend_receive:${request.id}',
+      );
+      expect(
+        telemetryService.events
+            .where((event) =>
+                event.transferId == request.id &&
+                event.step == 'notification_accept_deferred')
+            .length,
+        1,
       );
     },
   );

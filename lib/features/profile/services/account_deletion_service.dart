@@ -1,16 +1,16 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 
-class AccountDeletionService extends GetxService {
+class AccountDeletionService extends AppResource {
   AccountDeletionService({
     FirebaseFunctions? functions,
     FirebaseAuth? auth,
     AuthService? authService,
   })  : _functions = functions ?? FirebaseFunctions.instance,
         _auth = auth ?? FirebaseAuth.instance,
-        _authService = authService ?? Get.find<AuthService>();
+        _authService = authService ?? AppResources.find<AuthService>();
 
   final FirebaseFunctions _functions;
   final FirebaseAuth _auth;

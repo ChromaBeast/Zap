@@ -1,7 +1,7 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
-extension FriendShareRecovery on FriendShareController {
-  TransferRecoveryService get _recovery => Get.find<TransferRecoveryService>();
+extension FriendShareRecovery on FriendShareWorkflow {
+  TransferRecoveryService get _recovery => AppResources.find<TransferRecoveryService>();
 
   void _rememberFriendRecovery(
     List<_BatchFileDescriptor> descriptors,

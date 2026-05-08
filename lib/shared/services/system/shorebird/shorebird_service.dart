@@ -1,24 +1,24 @@
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:shorebird_code_push/shorebird_code_push.dart';
 
 import 'package:zap/shared/services/system/shorebird/app_restart.dart';
 import 'package:zap/shared/services/system/shorebird/shorebird_update_result.dart';
 
-class ShorebirdService extends GetxService {
-  static ShorebirdService get to => Get.find();
+class ShorebirdService extends AppResource {
+  static ShorebirdService get to => AppResources.find();
   static const MethodChannel _restartChannel =
-      MethodChannel('zap/restart');
+      MethodChannel('AppResources/restart');
 
   final ShorebirdUpdater _updater = ShorebirdUpdater();
 
-  final isChecking = false.obs;
-  final isUpdateAvailable = false.obs;
-  final isDownloading = false.obs;
-  final isReadyToRestart = false.obs;
-  final showRestartPrompt = false.obs;
-  final currentPatchVersion = 0.obs;
-  final nextPatchVersion = 0.obs;
+  final isChecking = false.signal;
+  final isUpdateAvailable = false.signal;
+  final isDownloading = false.signal;
+  final isReadyToRestart = false.signal;
+  final showRestartPrompt = false.signal;
+  final currentPatchVersion = 0.signal;
+  final nextPatchVersion = 0.signal;
 
   @override
   void onInit() {
@@ -29,13 +29,13 @@ class ShorebirdService extends GetxService {
   Future<void> _initShorebird() async {
     try {
       if (!_updater.isAvailable) {
-        Get.log('Shorebird updater is not available in this environment.');
+        AppResources.log('Shorebird updater is not available in this environment.');
         return;
       }
       await _refreshPatchVersions();
       await refreshStatus(showLoadingState: false);
     } catch (e) {
-      Get.log('Shorebird init error: $e');
+      AppResources.log('Shorebird init error: $e');
     }
   }
 
@@ -87,7 +87,7 @@ class ShorebirdService extends GetxService {
       showRestartPrompt.value = false;
       return ShorebirdUpdateResult.upToDate();
     } catch (e) {
-      Get.log('Shorebird check error: $e');
+      AppResources.log('Shorebird check error: $e');
       return ShorebirdUpdateResult.error(
         'Could not check for updates.',
         detail: '$e',
@@ -128,13 +128,13 @@ class ShorebirdService extends GetxService {
         nextPatchVersion: nextPatchVersion.value,
       );
     } on UpdateException catch (e) {
-      Get.log('Shorebird download error: $e');
+      AppResources.log('Shorebird download error: $e');
       return ShorebirdUpdateResult.error(
         _messageForUpdateException(e),
         detail: e.message,
       );
     } catch (e) {
-      Get.log('Shorebird download error: $e');
+      AppResources.log('Shorebird download error: $e');
       return ShorebirdUpdateResult.error(
         'The update could not be downloaded.',
         detail: '$e',
@@ -169,7 +169,7 @@ class ShorebirdService extends GetxService {
 
   Future<void> restartApp() async {
     try {
-      if (GetPlatform.isAndroid) {
+      if (AppPlatform.isAndroid) {
         await _restartChannel.invokeMethod<void>('restartApp');
         return;
       }
@@ -178,7 +178,7 @@ class ShorebirdService extends GetxService {
         return;
       }
     } catch (e) {
-      Get.log('Shorebird restart error: $e');
+      AppResources.log('Shorebird restart error: $e');
     }
 
     SystemNavigator.pop();

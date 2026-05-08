@@ -1,7 +1,7 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
 /// Handles friend-to-friend WebRTC transfers.
-class FriendShareController extends GetxController {
+class FriendShareWorkflow extends AppFeatureState {
   final WebRTCManager _webRTCManager;
   final TransferRequestService _requestService;
   final TransferProgressService _progressService;
@@ -12,7 +12,7 @@ class FriendShareController extends GetxController {
   final DirectTransferService _directTransferService;
   final TransferOrchestrationService _orchestration;
 
-  FriendShareController({
+  FriendShareWorkflow({
     WebRTCManager? webRTCManager,
     TransferRequestService? requestService,
     TransferProgressService? progressService,
@@ -23,15 +23,15 @@ class FriendShareController extends GetxController {
     DirectTransferService? directTransferService,
     TransferOrchestrationService? orchestration,
   })  : _webRTCManager = webRTCManager ?? WebRTCManager.to,
-        _requestService = requestService ?? Get.find<TransferRequestService>(),
+        _requestService = requestService ?? AppResources.find<TransferRequestService>(),
         _progressService =
-            progressService ?? Get.find<TransferProgressService>(),
-        _deviceService = deviceService ?? Get.find<DeviceService>(),
-        _authService = authService ?? Get.find<AuthService>(),
-        _friendsService = friendsService ?? Get.find<FriendsService>(),
-        _telemetry = telemetry ?? Get.find<TransferTelemetryService>(),
+            progressService ?? AppResources.find<TransferProgressService>(),
+        _deviceService = deviceService ?? AppResources.find<DeviceService>(),
+        _authService = authService ?? AppResources.find<AuthService>(),
+        _friendsService = friendsService ?? AppResources.find<FriendsService>(),
+        _telemetry = telemetry ?? AppResources.find<TransferTelemetryService>(),
         _directTransferService =
-            directTransferService ?? Get.find<DirectTransferService>(),
+            directTransferService ?? AppResources.find<DirectTransferService>(),
         _orchestration = TransferOrchestrationService.resolve(
           orchestration: orchestration,
           authService: authService,
@@ -40,7 +40,7 @@ class FriendShareController extends GetxController {
         );
 
   // transferId -> transfer row. Sender and receiver maintain their own rows.
-  final _transfers = <String, ActiveTransfer>{}.obs;
+  final _transfers = <String, ActiveTransfer>{}.signal;
   List<ActiveTransfer> get transfers => _transfers.values.toList();
 
   // Incoming request dialogs.
@@ -135,13 +135,13 @@ class FriendShareController extends GetxController {
 
     // Notification actions can race with an already-visible incoming-request
     // modal. Close it first so follow-up toasts do not render behind the dialog.
-    if (allowUiFeedback && (Get.isDialogOpen ?? false)) {
-      Get.back();
+    if (allowUiFeedback && (AppResources.isDialogOpen ?? false)) {
+      AppResources.back();
       await Future<void>.delayed(const Duration(milliseconds: 16));
     }
 
     if (accept) {
-      await _acceptRequest(request, allowUiFeedback: allowUiFeedback);
+      return _acceptRequest(request, allowUiFeedback: allowUiFeedback);
     } else {
       await _requestService.rejectRequest(request.id);
     }

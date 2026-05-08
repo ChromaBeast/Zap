@@ -21,7 +21,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:crypto/crypto.dart' as legacy_crypto;
 import 'package:cryptography/cryptography.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
@@ -77,7 +77,7 @@ part 'offline_nearby_server.dart';
 part 'offline_nearby_transfers.dart';
 part 'offline_nearby_recovery.dart';
 
-class LocalNearbyService extends GetxService
+class LocalNearbyService extends AppResource
     with WidgetsBindingObserver
     implements SmartTransferLocalGateway {
   static const _windowMinutes = 15;
@@ -97,18 +97,18 @@ class LocalNearbyService extends GetxService
   final AuthService _auth;
   final DeviceService _deviceService;
   final GetStorage _storage = GetStorage();
-  final SecureStorageService _secureStorage = Get.find<SecureStorageService>();
+  final SecureStorageService _secureStorage = AppResources.find<SecureStorageService>();
   StreamSubscription? _authSub;
 
   LocalNearbyService({AuthService? auth, DeviceService? deviceService})
-      : _auth = auth ?? Get.find<AuthService>(),
-        _deviceService = deviceService ?? Get.find<DeviceService>();
+      : _auth = auth ?? AppResources.find<AuthService>(),
+        _deviceService = deviceService ?? AppResources.find<DeviceService>();
 
-  final isDiscoverable = false.obs;
-  final remainingSeconds = 0.obs;
-  final nearbyPeers = <LocalNearbyPeer>[].obs;
-  final activeTransfers = <ActiveTransfer>[].obs;
-  final availability = LocalNearbyAvailability.ready().obs;
+  final isDiscoverable = false.signal;
+  final remainingSeconds = 0.signal;
+  final nearbyPeers = <LocalNearbyPeer>[].signal;
+  final activeTransfers = <ActiveTransfer>[].signal;
+  final availability = LocalNearbyAvailability.ready().signal;
 
   final Map<String, LocalNearbyPeer> _peerCache = {};
   final Map<String, _OfflineNearbyAcceptedRequest> _acceptedRequests = {};

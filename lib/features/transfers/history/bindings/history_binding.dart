@@ -1,17 +1,17 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/bindings/authenticated_session_binding.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
-import 'package:zap/features/transfers/history/controllers/history_controller.dart';
+import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 
-class HistoryBinding extends Bindings {
+class HistoryBinding extends AppModule {
   @override
   void dependencies() {
     AuthenticatedSessionBinding().dependencies();
-    if (!Get.isRegistered<HistoryService>()) {
-      Get.lazyPut<HistoryService>(() => HistoryService());
+    if (!AppResources.isRegistered<HistoryService>()) {
+      AppResources.lazyPut<HistoryService>(() => HistoryService());
     }
-    if (!Get.isRegistered<HistoryController>()) {
-      Get.lazyPut<HistoryController>(() => HistoryController());
+    if (!AppResources.isRegistered<HistoryFeatureState>()) {
+      AppResources.lazyPut<HistoryFeatureState>(() => HistoryFeatureState());
     }
   }
 }

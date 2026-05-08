@@ -1,6 +1,6 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
-mixin _RemoteShareStateMixin on GetxController {
+mixin _RemoteShareStateMixin on AppFeatureState {
   AuthService get _authService;
   DeviceService get _deviceService;
   TransferRequestService get _requestService;
@@ -11,13 +11,13 @@ mixin _RemoteShareStateMixin on GetxController {
   DirectTransferService get _directTransferService;
   TransferOrchestrationService get _orchestration;
 
-  final _activeRemoteTransfers = <ActiveTransfer>[].obs;
+  final _activeRemoteTransfers = <ActiveTransfer>[].signal;
   List<ActiveTransfer> get activeRemoteTransfers => _activeRemoteTransfers;
-  final selectedFiles = <ShareableFile>[].obs;
-  final selectionSortMode = SelectionSortMode.name.obs;
-  final selectionGroupMode = SelectionGroupMode.none.obs;
-  final selectionDedupeSummary = const SelectionDedupeSummary().obs;
-  final selectionPreviewState = const SelectionPreviewState().obs;
+  final selectedFiles = <ShareableFile>[].signal;
+  final selectionSortMode = SelectionSortMode.name.signal;
+  final selectionGroupMode = SelectionGroupMode.none.signal;
+  final selectionDedupeSummary = const SelectionDedupeSummary().signal;
+  final selectionPreviewState = const SelectionPreviewState().signal;
   bool _suppressRecentSendSuggestions = false;
   final Map<String, Timer> _transferCleanupTimers = {};
   final Map<String, String> _transferSessionIds = {};
@@ -28,7 +28,7 @@ mixin _RemoteShareStateMixin on GetxController {
   String? runtimeOwnerForTransfer(String transferId) =>
       _transferRuntimeOwners[transferId];
   final Map<String, TransferProgressWatchHandle> _runtimeWatchHandles = {};
-  Worker? _incomingRequestsWorker;
+  AppSubscription? _incomingRequestsAppSubscription;
   void Function(String, double)? _progressListener;
   void Function(String, int, int)? _resumeListener;
   void Function(String, int, int)? _senderResumeListener;

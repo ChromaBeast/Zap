@@ -1,16 +1,16 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
-extension FriendSharePreflight on FriendShareController {
+extension FriendSharePreflight on FriendShareWorkflow {
   Future<bool> _preflightSend(ShareableFile file, String friendUid,
       {String? friendName}) async {
     if (file.size <= 0) {
       AppToast.error('Invalid file', detail: 'File size is not valid.');
       return false;
     }
-    if (file.size > FriendShareController._maxFileSizeBytes) {
+    if (file.size > FriendShareWorkflow._maxFileSizeBytes) {
       AppToast.error('File too large',
           detail:
-              'Max size is ${(FriendShareController._maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0)} GB.');
+              'Max size is ${(FriendShareWorkflow._maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0)} GB.');
       return false;
     }
 
@@ -57,17 +57,17 @@ extension FriendSharePreflight on FriendShareController {
         AppToast.error('Invalid file', detail: 'File size is not valid.');
         return false;
       }
-      if (file.size > FriendShareController._maxFileSizeBytes) {
+      if (file.size > FriendShareWorkflow._maxFileSizeBytes) {
         AppToast.error('File too large',
             detail:
-                'Max size is ${(FriendShareController._maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0)} GB.');
+                'Max size is ${(FriendShareWorkflow._maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0)} GB.');
         return false;
       }
       totalSize += file.size;
-      if (totalSize > FriendShareController._maxFileSizeBytes) {
+      if (totalSize > FriendShareWorkflow._maxFileSizeBytes) {
         AppToast.error('Batch too large',
             detail:
-                'Total size exceeds ${(FriendShareController._maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0)} GB.');
+                'Total size exceeds ${(FriendShareWorkflow._maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0)} GB.');
         return false;
       }
     }
@@ -107,17 +107,17 @@ extension FriendSharePreflight on FriendShareController {
   }
 
   Future<bool> _confirmOfflineSend(String friendLabel) async {
-    final result = await Get.dialog<bool>(
+    final result = await AppResources.dialog<bool>(
       AppDialog(
         titleText: 'Friend appears offline',
         contentText: '$friendLabel appears offline. Send the request anyway?',
         actions: [
           TextButton(
-            onPressed: () => Get.back(result: false),
+            onPressed: () => AppResources.back(result: false),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () => Get.back(result: true),
+            onPressed: () => AppResources.back(result: true),
             child: const Text('Send Anyway'),
           ),
         ],
@@ -172,7 +172,7 @@ extension FriendSharePreflight on FriendShareController {
     final lastNudge = _lastNudgeTimes[friendUid];
     if (lastNudge != null &&
         DateTime.now().difference(lastNudge).inSeconds <
-            FriendShareController._nudgeDebounceSeconds) {
+            FriendShareWorkflow._nudgeDebounceSeconds) {
       return;
     }
     try {
@@ -183,7 +183,7 @@ extension FriendSharePreflight on FriendShareController {
       });
       _lastNudgeTimes[friendUid] = DateTime.now();
     } catch (e) {
-      Get.log('FriendShare: nudge failed (non-fatal): $e');
+      AppResources.log('FriendShare: nudge failed (non-fatal): $e');
     }
   }
 }

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
@@ -12,29 +12,29 @@ import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
-class ProfileController extends GetxController {
+class ProfileFeatureState extends AppFeatureState {
   // Services.
-  final AuthService _auth = Get.find<AuthService>();
-  final HistoryService _history = Get.find<HistoryService>();
+  final AuthService _auth = AppResources.find<AuthService>();
+  final HistoryService _history = AppResources.find<HistoryService>();
 
   // Reactive state.
-  final totalFiles = 0.obs;
-  final totalBytesSent = 0.obs;
-  final totalBytesReceived = 0.obs;
-  final isUpdatingName = false.obs;
-  final appVersion = ''.obs;
+  final totalFiles = 0.signal;
+  final totalBytesSent = 0.signal;
+  final totalBytesReceived = 0.signal;
+  final isUpdatingName = false.signal;
+  final appVersion = ''.signal;
 
   // Computed values.
   int get totalBytes => totalBytesSent.value + totalBytesReceived.value;
 
   int get friendCount {
-    if (!Get.isRegistered<FriendsService>()) return 0;
-    return Get.find<FriendsService>().friends.length;
+    if (!AppResources.isRegistered<FriendsService>()) return 0;
+    return AppResources.find<FriendsService>().friends.length;
   }
 
   int get deviceCount {
-    if (!Get.isRegistered<DeviceService>()) return 0;
-    return Get.find<DeviceService>().myDevices.length;
+    if (!AppResources.isRegistered<DeviceService>()) return 0;
+    return AppResources.find<DeviceService>().myDevices.length;
   }
 
   // Lifecycle.
@@ -50,7 +50,7 @@ class ProfileController extends GetxController {
       final info = await PackageInfo.fromPlatform();
       appVersion.value = info.version;
     } catch (e) {
-      Get.log('ProfileController: failed to load app version: $e');
+      AppResources.log('ProfileFeatureState: failed to load app version: $e');
     }
   }
 
@@ -99,13 +99,13 @@ class ProfileController extends GetxController {
       AppToast.info('Log sharing is not available on web');
       return;
     }
-    if (!Get.isRegistered<TransferLogFileService>()) {
+    if (!AppResources.isRegistered<TransferLogFileService>()) {
       AppToast.error('Log service unavailable');
       return;
     }
 
     try {
-      final logService = Get.find<TransferLogFileService>();
+      final logService = AppResources.find<TransferLogFileService>();
       await logService.flush();
       final logFiles = await logService.getLogFiles();
       if (logFiles.isEmpty) {
@@ -133,7 +133,7 @@ class ProfileController extends GetxController {
 
       await SharePlus.instance.share(
         ShareParams(
-          text: 'Zap transfer logs',
+          text: 'AppResources transfer logs',
           files: files,
           fileNameOverrides: fileNameOverrides,
         ),
@@ -152,13 +152,13 @@ class ProfileController extends GetxController {
       AppToast.info('Log clearing is not available on web');
       return;
     }
-    if (!Get.isRegistered<TransferLogFileService>()) {
+    if (!AppResources.isRegistered<TransferLogFileService>()) {
       AppToast.error('Log service unavailable');
       return;
     }
 
     try {
-      await Get.find<TransferLogFileService>().clearLogs();
+      await AppResources.find<TransferLogFileService>().clearLogs();
       AppToast.success('Logs cleared');
     } catch (e) {
       ErrorFeedbackMapper.showToast(

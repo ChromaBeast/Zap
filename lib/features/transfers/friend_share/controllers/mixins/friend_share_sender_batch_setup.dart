@@ -1,6 +1,6 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
-extension FriendShareSenderBatchSetup on FriendShareController {
+extension FriendShareSenderBatchSetup on FriendShareWorkflow {
   List<_BatchFileDescriptor> _initialiseBatchDescriptors({
     required List<ShareableFile> files,
     required List<String>? providedIds,
@@ -43,8 +43,8 @@ extension FriendShareSenderBatchSetup on FriendShareController {
         'fileName': file.name,
         'fileSize': file.size,
       });
-      if (Get.isRegistered<TransferHistoryMetadataService>()) {
-        Get.find<TransferHistoryMetadataService>().stageTransfer(
+      if (AppResources.isRegistered<TransferHistoryMetadataService>()) {
+        AppResources.find<TransferHistoryMetadataService>().stageTransfer(
           TransferHistoryMetadata(
             historyId: transferId,
             transferId: transferId,

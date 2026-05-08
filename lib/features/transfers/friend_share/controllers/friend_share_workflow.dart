@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io' show File;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/models/shareable_file.dart';
@@ -35,7 +35,7 @@ import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/shared/utils/transfer_checksum.dart';
 
-part 'mixins/friend_share_controller_impl.dart';
+part 'mixins/friend_share_workflow_impl.dart';
 part 'mixins/friend_share_sender_single.dart';
 part 'mixins/friend_share_sender_single_support.dart';
 part 'mixins/friend_share_sender_batch.dart';

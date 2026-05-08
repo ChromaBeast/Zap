@@ -1,7 +1,7 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
 void _watchFriendShareAcceptedFiles(
-  FriendShareController controller, {
+  FriendShareWorkflow controller, {
   required String? senderUid,
   required String? senderLabel,
   required List<TransferRequestFile> files,
@@ -53,7 +53,7 @@ void _watchFriendShareAcceptedFiles(
 }
 
 void _watchFriendShareSingleFile(
-  FriendShareController controller, {
+  FriendShareWorkflow controller, {
   required TransferRequest request,
   required String? senderUid,
   required String? senderLabel,
@@ -102,7 +102,7 @@ void _watchFriendShareSingleFile(
 }
 
 void _watchFriendShareProgress(
-  FriendShareController controller, {
+  FriendShareWorkflow controller, {
   required String senderUid,
   required String localTransferId,
   required String remoteTransferId,

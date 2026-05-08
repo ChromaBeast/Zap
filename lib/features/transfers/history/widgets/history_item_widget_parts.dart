@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:intl/intl.dart';
 import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/features/transfers/history/controllers/history_controller.dart';
+import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 
@@ -46,7 +46,7 @@ class HistoryItemText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final directionLabel = item.isSender ? 'Sent' : 'Received';
-    final controller = Get.find<HistoryController>();
+    final controller = AppResources.find<HistoryFeatureState>();
     final metadata = controller.metadataFor(item);
     final proof = metadata?.proof;
 

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/shared/models/realtime_presence_models.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
@@ -53,7 +53,7 @@ class DiscoveryPeer {
 }
 
 /// Manages device-scoped discovery windows under `discovery/{networkHash}`.
-class DiscoveryService extends GetxService {
+class DiscoveryService extends AppResource {
   static const _windowMinutes = 15;
   static const _windowDuration = Duration(minutes: _windowMinutes);
 
@@ -65,11 +65,11 @@ class DiscoveryService extends GetxService {
 
   DiscoveryService({FirebaseDatabase? db, AuthService? auth})
       : _db = db ?? FirebaseDatabase.instance,
-        _auth = auth ?? Get.find<AuthService>();
+        _auth = auth ?? AppResources.find<AuthService>();
 
-  final isDiscoverable = false.obs;
-  final remainingSeconds = 0.obs;
-  final nearbyPeers = <DiscoveryPeer>[].obs;
+  final isDiscoverable = false.signal;
+  final remainingSeconds = 0.signal;
+  final nearbyPeers = <DiscoveryPeer>[].signal;
 
   Timer? _countdownTimer;
   Timer? _expiryTimer;
@@ -96,7 +96,7 @@ class DiscoveryService extends GetxService {
     final user = _auth.currentUser;
     if (user == null) return false;
 
-    final deviceService = Get.find<DeviceService>();
+    final deviceService = AppResources.find<DeviceService>();
     final deviceId = deviceService.currentDeviceId;
     final networkHintHash = deviceService.currentNetworkHintHash;
     if (deviceId == null ||
@@ -110,8 +110,8 @@ class DiscoveryService extends GetxService {
     final expiresAt =
         DateTime.now().add(_windowDuration).millisecondsSinceEpoch;
     int? webrtcReadyAtMs;
-    if (Get.isRegistered<WebRTCManager>()) {
-      final manager = Get.find<WebRTCManager>();
+    if (AppResources.isRegistered<WebRTCManager>()) {
+      final manager = AppResources.find<WebRTCManager>();
       final supported = await manager.verifyPeerConnectionSupport();
       if (supported) {
         webrtcReadyAtMs = DateTime.now().millisecondsSinceEpoch;

@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show VoidCallback;
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:nsd/nsd.dart' as nsd;
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
@@ -33,20 +33,20 @@ class LanDiscoveredEndpoint {
   String get cacheKey => '$ownerUid::$deviceId';
 }
 
-class LanDiscoveryService extends GetxService {
+class LanDiscoveryService extends AppResource {
   LanDiscoveryService({
     AuthService? authService,
     DeviceService? deviceService,
-  })  : _authService = authService ?? Get.find<AuthService>(),
-        _deviceService = deviceService ?? Get.find<DeviceService>();
+  })  : _authService = authService ?? AppResources.find<AuthService>(),
+        _deviceService = deviceService ?? AppResources.find<DeviceService>();
 
   static const serviceType = '_zap._tcp';
 
   final AuthService _authService;
   final DeviceService _deviceService;
 
-  final RxMap<String, LanDiscoveredEndpoint> resolvedEndpoints =
-      <String, LanDiscoveredEndpoint>{}.obs;
+  final AppSignalMap<String, LanDiscoveredEndpoint> resolvedEndpoints =
+      <String, LanDiscoveredEndpoint>{}.signal;
 
   StreamSubscription? _authSub;
   nsd.Discovery? _discovery;
@@ -55,7 +55,7 @@ class LanDiscoveryService extends GetxService {
   int? _advertisedPort;
 
   bool get isSupportedPlatform =>
-      !GetPlatform.isWeb &&
+      !AppPlatform.isWeb &&
       (Platform.isAndroid ||
           Platform.isIOS ||
           Platform.isMacOS ||
@@ -100,7 +100,7 @@ class LanDiscoveryService extends GetxService {
       discovery.addListener(handleUpdate);
       _refreshResolvedEndpoints();
     } catch (error) {
-      Get.log('LanDiscovery: startDiscovery failed: $error');
+      AppResources.log('LanDiscovery: startDiscovery failed: $error');
     }
   }
 
@@ -139,7 +139,7 @@ class LanDiscoveryService extends GetxService {
         'display': Uint8List.fromList(utf8.encode(
           user.displayName?.trim().isNotEmpty == true
               ? user.displayName!.trim()
-              : 'Zap Device',
+              : 'AppResources Device',
         )),
       },
     );
@@ -150,7 +150,7 @@ class LanDiscoveryService extends GetxService {
       _advertisedPort = port;
     } catch (error) {
       _advertisedPort = null;
-      Get.log('LanDiscovery: register failed: $error');
+      AppResources.log('LanDiscovery: register failed: $error');
     }
   }
 
@@ -197,14 +197,14 @@ class LanDiscoveryService extends GetxService {
 
     final versionValue = _decodeTxtValue(txt, 'version');
     return LanDiscoveredEndpoint(
-      serviceName: service.name ?? 'Zap LAN',
+      serviceName: service.name ?? 'AppResources LAN',
       host: host,
       port: port,
       deviceId: deviceId,
       ownerUid: ownerUid,
       version: int.tryParse(versionValue ?? '') ?? 1,
       displayName:
-          _decodeTxtValue(txt, 'display') ?? service.name ?? 'Zap LAN',
+          _decodeTxtValue(txt, 'display') ?? service.name ?? 'AppResources LAN',
       discoveredAt: DateTime.now(),
     );
   }
@@ -231,6 +231,6 @@ class LanDiscoveryService extends GetxService {
     final suffix = deviceId.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
     final shortSuffix =
         suffix.length <= 8 ? suffix : suffix.substring(0, 8);
-    return 'Zap-$shortSuffix';
+    return 'AppResources-$shortSuffix';
   }
 }

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/system/app_update/app_update_service.dart';
@@ -26,12 +26,12 @@ class AuthWrapper extends StatefulWidget {
 class _AuthWrapperState extends State<AuthWrapper> {
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
-      final controller = Get.find<AuthService>();
+    return AppSignalBuilder(() {
+      final controller = AppResources.find<AuthService>();
       final appUpdate =
-          Get.isRegistered<AppUpdateService>() ? AppUpdateService.to : null;
+          AppResources.isRegistered<AppUpdateService>() ? AppUpdateService.to : null;
       final shorebird =
-          Get.isRegistered<ShorebirdService>() ? ShorebirdService.to : null;
+          AppResources.isRegistered<ShorebirdService>() ? ShorebirdService.to : null;
 
       final mandatoryUpdateState = appUpdate == null
           ? null
@@ -64,8 +64,8 @@ class _AuthWrapperState extends State<AuthWrapper> {
                   currentVersionLabel: appUpdate?.currentVersionLabel ?? '',
                   title: 'Update installed',
                   message: shorebird.nextPatchVersion.value > 0
-                      ? 'Patch ${shorebird.nextPatchVersion.value} has been downloaded. Restart Zap to finish applying the update.'
-                      : 'A new update has been downloaded. Restart Zap to finish applying it.',
+                      ? 'Patch ${shorebird.nextPatchVersion.value} has been downloaded. Restart AppResources to finish applying the update.'
+                      : 'A new update has been downloaded. Restart AppResources to finish applying it.',
                   primaryActionLabel: 'Restart app',
                   canDismiss: true,
                   primaryActionEnabled: true,
@@ -90,8 +90,8 @@ class _AuthWrapperState extends State<AuthWrapper> {
                 ? 'Downloading update'
                 : 'Checking for updates',
             message: shorebird.isDownloading.value
-                ? 'The latest Zap patch is downloading in the background.'
-                : 'Please wait while Zap checks for the latest Shorebird patch.',
+                ? 'The latest AppResources patch is downloading in the background.'
+                : 'Please wait while AppResources checks for the latest Shorebird patch.',
             primaryActionLabel: shorebird.isDownloading.value
                 ? 'Downloading...'
                 : 'Checking...',
@@ -105,7 +105,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
       if (!controller.isReady) {
         return const AppLoading(
           isFullScreen: true,
-          message: 'Starting Zap...',
+          message: 'Starting AppResources...',
         );
       }
 
@@ -113,7 +113,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
         return const VerifyEmailScreen();
       }
 
-      final onboarding = Get.find<OnboardingService>();
+      final onboarding = AppResources.find<OnboardingService>();
       if (onboarding.shouldShow()) {
         return const OnboardingScreen();
       }
@@ -133,7 +133,7 @@ class _ShellRouteRedirect extends StatelessWidget {
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_shellRouteRedirectInFlight ||
-          Get.currentRoute == AppRoutes.navigation) {
+          AppResources.currentRoute == AppRoutes.navigation) {
         return;
       }
 
@@ -141,7 +141,7 @@ class _ShellRouteRedirect extends StatelessWidget {
       unawaited(
         Future<void>(() async {
           try {
-            await Get.offAllNamed(AppRoutes.navigation);
+            await AppResources.offAllNamed(AppRoutes.navigation);
           } finally {
             _shellRouteRedirectInFlight = false;
           }
@@ -151,7 +151,7 @@ class _ShellRouteRedirect extends StatelessWidget {
 
     return const AppLoading(
       isFullScreen: true,
-      message: 'Opening Zap...',
+      message: 'Opening AppResources...',
     );
   }
 }

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_schedule_preset_service.dart';
 
 void showScheduledQueueSheet(BuildContext context) {
-  if (!Get.isRegistered<SendSchedulePresetService>()) return;
-  Get.bottomSheet(
+  if (!AppResources.isRegistered<SendSchedulePresetService>()) return;
+  AppResources.bottomSheet(
     const ScheduledQueueSheet(),
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -16,18 +16,18 @@ class ScheduledQueueSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final service = Get.find<SendSchedulePresetService>();
+    final service = AppResources.find<SendSchedulePresetService>();
     final theme = Theme.of(context);
     return SafeArea(
       top: false,
       child: Container(
-        constraints: BoxConstraints(maxHeight: Get.height * 0.75),
+        constraints: BoxConstraints(maxHeight: AppResources.height * 0.75),
         decoration: BoxDecoration(
           color: theme.cardColor,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: const EdgeInsets.all(16),
-        child: Obx(() {
+        child: AppSignalBuilder(() {
           if (service.scheduled.isEmpty) {
             return const SizedBox(
               height: 140,

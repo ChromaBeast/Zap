@@ -45,8 +45,8 @@ extension OfflineNearbyReceiveFinalize on OfflineNearbyService {
     );
     _updateTransfer(transferId, status: 'Completed', progress: 1.0);
     _scheduleTransferCleanup(transferId);
-    Get.find<ReceivePreferencesService>().completeTransfer(transferId);
-    final receivePrefs = Get.find<ReceivePreferencesService>();
+    AppResources.find<ReceivePreferencesService>().completeTransfer(transferId);
+    final receivePrefs = AppResources.find<ReceivePreferencesService>();
     if (receivePrefs.autoOpenOnReceive) {
       await HistoryFileActionsService().openPath(savedPath);
     }
@@ -81,7 +81,7 @@ extension OfflineNearbyReceiveFinalize on OfflineNearbyService {
       transferId,
       detail: 'Cancelled by receiver.',
     );
-    Get.find<ReceivePreferencesService>().completeTransfer(transferId);
+    AppResources.find<ReceivePreferencesService>().completeTransfer(transferId);
     accepted.completeTransfer(transferId);
     if (accepted.isEmpty) {
       _acceptedRequests.remove(requestId);

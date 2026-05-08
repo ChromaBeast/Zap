@@ -4,7 +4,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
-import 'package:get/get.dart' hide Value;
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/storage/sensitive_data_cipher_service.dart';
 import 'package:zap/shared/models/realtime_presence_models.dart';
@@ -25,7 +25,7 @@ part 'safety/friends_service_safety.dart';
 part 'storage/friends_service_storage.dart';
 
 /// Manages friends and friend requests using a subcollection layout.
-class FriendsService extends GetxService {
+class FriendsService extends AppResource {
   final FirebaseFirestore _firestore;
   final FirebaseDatabase _rtdb;
   final FirebaseAuth _auth;
@@ -45,24 +45,24 @@ class FriendsService extends GetxService {
         _auth = auth ?? FirebaseAuth.instance,
         _functions = functions ?? FirebaseFunctions.instance,
         _cipher = cipher ??
-            (Get.isRegistered<SensitiveDataCipherService>()
-                ? Get.find<SensitiveDataCipherService>()
+            (AppResources.isRegistered<SensitiveDataCipherService>()
+                ? AppResources.find<SensitiveDataCipherService>()
                 : SensitiveDataCipherService()),
         _localDb = localDb ??
-            (Get.isRegistered<AppDatabase>()
-                ? Get.find<AppDatabase>()
-                : Get.put<AppDatabase>(AppDatabase(), permanent: true));
+            (AppResources.isRegistered<AppDatabase>()
+                ? AppResources.find<AppDatabase>()
+                : AppResources.put<AppDatabase>(AppDatabase(), permanent: true));
 
-  static FriendsService get to => Get.find<FriendsService>();
+  static FriendsService get to => AppResources.find<FriendsService>();
 
-  final _friends = <Friend>[].obs;
-  final _incomingRequests = <FriendRequest>[].obs;
-  final _outgoingRequests = <FriendRequest>[].obs;
-  final _isLoading = false.obs;
+  final _friends = <Friend>[].signal;
+  final _incomingRequests = <FriendRequest>[].signal;
+  final _outgoingRequests = <FriendRequest>[].signal;
+  final _isLoading = false.signal;
 
-  RxList<Friend> get friends => _friends;
-  RxList<FriendRequest> get incomingRequests => _incomingRequests;
-  RxList<FriendRequest> get outgoingRequests => _outgoingRequests;
+  AppSignalList<Friend> get friends => _friends;
+  AppSignalList<FriendRequest> get incomingRequests => _incomingRequests;
+  AppSignalList<FriendRequest> get outgoingRequests => _outgoingRequests;
   bool get isLoading => _isLoading.value;
 
   StreamSubscription? _friendsSub;

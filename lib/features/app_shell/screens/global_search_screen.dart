@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/features/app_shell/controllers/main_controller.dart';
+import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/app_shell/models/global_search_result.dart';
 import 'package:zap/features/app_shell/services/global_search_service.dart';
 import 'package:zap/shared/database/database.dart';
@@ -19,11 +19,11 @@ class GlobalSearchScreen extends StatefulWidget {
 
 class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
   final _queryController = TextEditingController();
-  final _results = <GlobalSearchResult>[].obs;
+  final _results = <GlobalSearchResult>[].signal;
   Timer? _debounce;
   bool _loading = false;
 
-  GlobalSearchService get _search => Get.find<GlobalSearchService>();
+  GlobalSearchService get _search => AppResources.find<GlobalSearchService>();
 
   @override
   void dispose() {
@@ -48,27 +48,27 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
   }
 
   Future<void> _openResult(GlobalSearchResult result) async {
-    final controller = Get.find<MainController>();
+    final controller = AppResources.find<MainShellState>();
     switch (result.type) {
       case GlobalSearchResultType.device:
         controller.showHome();
-        await Get.offAllNamed(AppRoutes.navigation);
+        await AppResources.offAllNamed(AppRoutes.navigation);
         return;
       case GlobalSearchResultType.friend:
         controller.showFriends();
-        await Get.offAllNamed(AppRoutes.navigation);
+        await AppResources.offAllNamed(AppRoutes.navigation);
         return;
       case GlobalSearchResultType.history:
         controller.showHistory();
         final payload = result.payload;
         if (payload is TransferHistoryTableData) {
-          await Get.offAllNamed(
+          await AppResources.offAllNamed(
             AppRoutes.navigation,
             arguments: {'historySearch': payload.fileName},
           );
           return;
         }
-        await Get.offAllNamed(AppRoutes.navigation);
+        await AppResources.offAllNamed(AppRoutes.navigation);
         return;
     }
   }
@@ -102,7 +102,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                 ),
               ),
               Expanded(
-                child: Obx(() {
+                child: AppSignalBuilder(() {
                   if (_loading) {
                     return const Center(child: CircularProgressIndicator());
                   }

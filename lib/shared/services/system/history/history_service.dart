@@ -1,10 +1,10 @@
-import 'package:get/get.dart' hide Value;
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:drift/drift.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/storage/sensitive_data_cipher_service.dart';
 import 'package:zap/shared/utils/transfer_string_utils.dart';
 
-class HistoryService extends GetxService {
+class HistoryService extends AppResource {
   // Fix #4: make nullable so we can detect uninitialized state instead of
   // throwing an opaque LateInitializationError.
   AppDatabase? _db;
@@ -16,22 +16,22 @@ class HistoryService extends GetxService {
     SensitiveDataCipherService? cipher,
   })  : _db = db,
         _cipher = cipher ??
-            (Get.isRegistered<SensitiveDataCipherService>()
-                ? Get.find<SensitiveDataCipherService>()
+            (AppResources.isRegistered<SensitiveDataCipherService>()
+                ? AppResources.find<SensitiveDataCipherService>()
                 : SensitiveDataCipherService());
 
   Future<AppDatabase> _ensureDatabase() async {
     final existing = _db;
     if (existing != null) {
-      if (!Get.isRegistered<AppDatabase>()) {
-        Get.put<AppDatabase>(existing, permanent: true);
+      if (!AppResources.isRegistered<AppDatabase>()) {
+        AppResources.put<AppDatabase>(existing, permanent: true);
       }
       await _migrateSensitiveHistoryRows(existing);
       return existing;
     }
 
-    if (Get.isRegistered<AppDatabase>()) {
-      final shared = Get.find<AppDatabase>();
+    if (AppResources.isRegistered<AppDatabase>()) {
+      final shared = AppResources.find<AppDatabase>();
       _db = shared;
       await _migrateSensitiveHistoryRows(shared);
       return shared;
@@ -39,7 +39,7 @@ class HistoryService extends GetxService {
 
     final created = AppDatabase();
     _db = created;
-    Get.put<AppDatabase>(created, permanent: true);
+    AppResources.put<AppDatabase>(created, permanent: true);
     await _migrateSensitiveHistoryRows(created);
     return created;
   }

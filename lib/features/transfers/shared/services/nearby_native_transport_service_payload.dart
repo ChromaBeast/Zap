@@ -96,7 +96,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     if (meta == null || uri == null || !_incomingCompletedPayloads.contains(payloadId)) {
       return;
     }
-    final receivePrefs = Get.find<ReceivePreferencesService>();
+    final receivePrefs = AppResources.find<ReceivePreferencesService>();
     final accepted = await _acceptIncomingTransfer(
       meta,
       receivePrefs: receivePrefs,

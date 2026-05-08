@@ -1,8 +1,8 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/models/device_model.dart';
 
 class ScheduleTarget {
@@ -43,13 +43,13 @@ class ScheduleTarget {
   final String? targetDeviceId;
 }
 
-List<ScheduleTarget> scheduleTargets(RemoteShareController controller) {
-  final currentUid = Get.find<AuthService>().currentUser?.uid ?? '';
+List<ScheduleTarget> scheduleTargets(RemoteShareWorkflow controller) {
+  final currentUid = AppResources.find<AuthService>().currentUser?.uid ?? '';
   final devices = controller.deviceService.myDevices.map(
     (device) => ScheduleTarget.device(device, currentUid),
   );
-  final friends = Get.isRegistered<FriendsService>()
-      ? Get.find<FriendsService>().friends.map(ScheduleTarget.friend)
+  final friends = AppResources.isRegistered<FriendsService>()
+      ? AppResources.find<FriendsService>().friends.map(ScheduleTarget.friend)
       : const Iterable<ScheduleTarget>.empty();
   return [...devices, ...friends];
 }

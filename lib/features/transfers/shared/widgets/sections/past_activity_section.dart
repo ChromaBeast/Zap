@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:intl/intl.dart';
 import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/features/app_shell/controllers/main_controller.dart';
-import 'package:zap/features/transfers/history/controllers/history_controller.dart';
+import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
+import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/history/models/history_activity_preview_entry.dart';
 import 'package:zap/features/transfers/history/widgets/history_item_widget_parts.dart';
 import 'package:zap/features/transfers/history/widgets/transfer_proof_sheet.dart';
@@ -38,10 +38,10 @@ class _PastActivitySectionState extends State<PastActivitySection> {
       return const SizedBox.shrink();
     }
 
-    final historyController = Get.find<HistoryController>();
-    final mainController = Get.find<MainController>();
+    final historyController = AppResources.find<HistoryFeatureState>();
+    final mainController = AppResources.find<MainShellState>();
 
-    return Obx(() {
+    return AppSignalBuilder(() {
       final entries = historyController.recentActivityEntries(limit: 5);
       if (entries.isEmpty) return const SizedBox.shrink();
 
@@ -93,7 +93,7 @@ class _PastActivityCard extends StatelessWidget {
   });
 
   final HistoryActivityPreviewEntry entry;
-  final HistoryController controller;
+  final HistoryFeatureState controller;
 
   @override
   Widget build(BuildContext context) {

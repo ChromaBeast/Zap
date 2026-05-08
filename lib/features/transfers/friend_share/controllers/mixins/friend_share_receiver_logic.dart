@@ -1,13 +1,51 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
-extension FriendShareReceiverLogic on FriendShareController {
-  Future<void> _acceptRequest(
+extension FriendShareReceiverLogic on FriendShareWorkflow {
+  Future<bool> _ensureReceiverReadyForAccept({
+    required String requestId,
+    required String deviceId,
+    required bool allowUiFeedback,
+  }) async {
+    final source = allowUiFeedback ? 'foreground' : 'notification_action';
+    _telemetry.event(requestId, 'request_notification_seen', data: {
+      'source': source,
+    });
+
+    final signalingReady = await _webRTCManager.waitForSignalingReady(
+      deviceId: deviceId,
+      timeout: allowUiFeedback
+          ? const Duration(seconds: 2)
+          : const Duration(milliseconds: 700),
+    );
+    if (signalingReady) {
+      _telemetry.event(requestId, 'receiver_ready', data: {
+        'source': source,
+        'deviceId': deviceId,
+      });
+      return true;
+    }
+
+    _telemetry.event(requestId, 'notification_accept_deferred', data: {
+      'source': source,
+      'reason': 'signaling_not_ready',
+      'deviceId': deviceId,
+    });
+    if (allowUiFeedback) {
+      AppToast.info(
+        'Device not ready',
+        detail: 'Open AppResources and try accepting again in a moment.',
+      );
+    }
+    return false;
+  }
+
+  Future<bool> _acceptRequest(
     TransferRequest request, {
     List<TransferRequestFile>? acceptedFiles,
     bool allowUiFeedback = true,
   }) async {
     if (!_requestActionsInFlight.add(request.id)) {
-      return;
+      return false;
     }
 
     final deviceId = _deviceService.currentDeviceId;
@@ -19,7 +57,7 @@ extension FriendShareReceiverLogic on FriendShareController {
         );
       }
       _requestActionsInFlight.remove(request.id);
-      return;
+      return false;
     }
 
     final requestId = request.id;
@@ -28,7 +66,7 @@ extension FriendShareReceiverLogic on FriendShareController {
       kind: WebRTCTransferAdmissionKind.receive,
     )) {
       _requestActionsInFlight.remove(request.id);
-      return;
+      return false;
     }
 
     final files = acceptedFiles ?? request.files;
@@ -36,6 +74,21 @@ extension FriendShareReceiverLogic on FriendShareController {
       _webRTCManager.setAutoAcceptForCount(files.length);
     } else {
       _webRTCManager.setAutoAcceptNext();
+    }
+
+    final ready = await _ensureReceiverReadyForAccept(
+      requestId: requestId,
+      deviceId: deviceId,
+      allowUiFeedback: allowUiFeedback,
+    );
+    if (!ready) {
+      _webRTCManager.clearAutoAccept();
+      _releaseIncomingRequestAdmission(
+        requestId,
+        reason: 'friend_receive_not_ready',
+      );
+      _requestActionsInFlight.remove(request.id);
+      return false;
     }
 
     final accepted = await _submitAcceptedRequest(
@@ -46,7 +99,7 @@ extension FriendShareReceiverLogic on FriendShareController {
       allowUiFeedback: allowUiFeedback,
     );
     if (!accepted) {
-      return;
+      return false;
     }
 
     if (files.isNotEmpty) {
@@ -66,9 +119,13 @@ extension FriendShareReceiverLogic on FriendShareController {
     }
 
     if (allowUiFeedback) {
-      AppToast.info('Waiting for connection...', detail: 'Transfer accepted');
+      AppToast.info(
+        'Waiting for sender connection...',
+        detail: 'Transfer accepted',
+      );
     }
     _requestActionsInFlight.remove(request.id);
+    return true;
   }
 
   Future<bool> _submitAcceptedRequest({
@@ -88,6 +145,9 @@ extension FriendShareReceiverLogic on FriendShareController {
             .whereType<String>()
             .toList(),
       );
+      _telemetry.event(request.id, 'request_accepted', data: {
+        'deviceId': deviceId,
+      });
       return true;
     } on FirebaseFunctionsException catch (e) {
       _releaseIncomingRequestAdmission(
@@ -107,7 +167,7 @@ extension FriendShareReceiverLogic on FriendShareController {
         if (allowUiFeedback) {
           AppToast.error('Accept failed', detail: e.message ?? e.code);
         }
-        Get.log('FriendShare: acceptRequest failed: ${e.code} ${e.message}');
+        AppResources.log('FriendShare: acceptRequest failed: ${e.code} ${e.message}');
       }
     } catch (e) {
       _releaseIncomingRequestAdmission(
@@ -121,7 +181,7 @@ extension FriendShareReceiverLogic on FriendShareController {
           fallbackDetail: 'Could not accept the transfer request.',
         );
       }
-      Get.log('FriendShare: acceptRequest failed: $e');
+      AppResources.log('FriendShare: acceptRequest failed: $e');
     }
 
     _requestActionsInFlight.remove(request.id);

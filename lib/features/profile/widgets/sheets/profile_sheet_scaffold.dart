@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 
 class ProfileSheetScaffold extends StatelessWidget {
   final String title;
@@ -23,7 +23,7 @@ class ProfileSheetScaffold extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
-        constraints: BoxConstraints(maxHeight: Get.height * 0.88),
+        constraints: BoxConstraints(maxHeight: AppResources.height * 0.88),
         decoration: BoxDecoration(
           color: cardColor,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),

@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 Future<void> _showRemoteShareFriendSelectionDialog(
   _RemoteShareDialogsMixin controller,
@@ -10,7 +10,7 @@ Future<void> _showRemoteShareFriendSelectionDialog(
   final friendsService = FriendsService.to;
   await friendsService.loadCachedFriends();
   friendsService.ensureListening();
-  await Get.dialog(
+  await AppResources.dialog(
     AppConfirmDialog(
       titleText: 'Select Friend',
       content: SizedBox(
@@ -20,7 +20,7 @@ Future<void> _showRemoteShareFriendSelectionDialog(
           mainAxisSize: MainAxisSize.min,
           children: [
             Expanded(
-              child: Obx(() {
+              child: AppSignalBuilder(() {
                 final friends = friendsService.friends;
                 if (friends.isEmpty) {
                   return const Center(child: Text('No friends found'));
@@ -81,7 +81,7 @@ Future<void> _showRemoteShareFriendSelectionDialog(
                       onTap: isRateLimited
                           ? null
                           : () {
-                              Get.back();
+                              AppResources.back();
                               controller.sendSelectedFilesToFriend(
                                 friend.friendUserId,
                                 name,
@@ -96,7 +96,7 @@ Future<void> _showRemoteShareFriendSelectionDialog(
         ),
       ),
       secondaryLabel: 'Cancel',
-      onSecondary: () => Get.back(),
+      onSecondary: () => AppResources.back(),
     ),
   );
 }

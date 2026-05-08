@@ -21,7 +21,7 @@ Future<PackageInfo> _packageInfo({
   String packageName = 'com.example.unishare',
 }) async {
   return PackageInfo(
-    appName: 'Zap',
+    appName: 'AppResources',
     packageName: packageName,
     version: version,
     buildNumber: buildNumber,

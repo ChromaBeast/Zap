@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:zap/features/profile/widgets/settings/setup_checklist_tiles.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
@@ -20,7 +20,7 @@ class SetupChecklistScreen extends StatefulWidget {
 }
 
 class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
-  final PermissionService _permissions = Get.find<PermissionService>();
+  final PermissionService _permissions = AppResources.find<PermissionService>();
   bool _loading = true;
   bool _storageGranted = false;
   bool _cameraGranted = false;
@@ -78,8 +78,8 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
   }
 
   bool _checkNetworkReady() {
-    if (!Get.isRegistered<DeviceService>()) return false;
-    final service = Get.find<DeviceService>();
+    if (!AppResources.isRegistered<DeviceService>()) return false;
+    final service = AppResources.find<DeviceService>();
     final current = service.myDevices.firstWhereOrNull(
       (device) => device.id == service.currentDeviceId,
     );
@@ -87,20 +87,20 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
   }
 
   bool _checkStorageReady() {
-    return Get.isRegistered<StorageHealthService>();
+    return AppResources.isRegistered<StorageHealthService>();
   }
 
   bool _checkNearbyReady() {
-    if (!Get.isRegistered<OfflineNearbyService>()) return false;
-    final availability = Get.find<OfflineNearbyService>().availability.value;
+    if (!AppResources.isRegistered<OfflineNearbyService>()) return false;
+    final availability = AppResources.find<OfflineNearbyService>().availability.value;
     return availability.isReady;
   }
 
-  bool _checkWebrtcReady() => Get.isRegistered<WebRTCManager>();
+  bool _checkWebrtcReady() => AppResources.isRegistered<WebRTCManager>();
 
   bool _checkNotificationTokenReady() {
-    if (!Get.isRegistered<NotificationService>()) return false;
-    return Get.find<NotificationService>().notificationPreferences.anyEnabled;
+    if (!AppResources.isRegistered<NotificationService>()) return false;
+    return AppResources.find<NotificationService>().notificationPreferences.anyEnabled;
   }
 
   @override

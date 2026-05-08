@@ -25,7 +25,7 @@ extension WebRTCConnectionHandlerUtils on WebRTCManager {
         _peerConnectionSupportCache = true;
         return true;
       } catch (e) {
-        Get.log('WebRTC: Platform does not support peer connections: $e');
+        AppResources.log('WebRTC: Platform does not support peer connections: $e');
         _peerConnectionSupportCache = false;
         return false;
       } finally {
@@ -45,7 +45,7 @@ extension WebRTCConnectionHandlerUtils on WebRTCManager {
     return false;
   }
 
-  /// Gets the platform-specific download directory for Zap.
+  /// Gets the platform-specific download directory for AppResources.
   Future<Directory> getDownloadDirectory() => getZapDownloadDirectory();
 
   Future<void> _warmPreparedConnectionArtifacts({bool force = false}) {

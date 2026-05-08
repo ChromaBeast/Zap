@@ -33,7 +33,7 @@ import 'package:zap/shared/services/system/history/history_service.dart';
 import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
 import 'package:zap/shared/database/database.dart';
 
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
@@ -83,7 +83,7 @@ part 'transfer/webrtc_transfer_receiver_paths.dart';
 part 'transfer/webrtc_transfer_crypto_helpers.dart';
 part 'signaling/webrtc_session_validation.dart';
 
-class WebRTCManager extends GetxService
+class WebRTCManager extends AppResource
     with
         _WebRTCManagerConnectionState,
         _WebRTCManagerTurnConfigurationRefresh,
@@ -94,7 +94,7 @@ class WebRTCManager extends GetxService
   @override
   TurnCredentialsService? _turnCredentialsService;
 
-  static WebRTCManager get to => Get.find<WebRTCManager>();
+  static WebRTCManager get to => AppResources.find<WebRTCManager>();
 
   WebRTCManager({
     AuthService? auth,
@@ -110,11 +110,11 @@ class WebRTCManager extends GetxService
   @override
   void onInit() {
     super.onInit();
-    final auth = _auth ?? Get.find<AuthService>();
+    final auth = _auth ?? AppResources.find<AuthService>();
 
     _authSub = auth.userChanges.listen((user) {
       if (user != null && _signaling == null) {
-        _signaling = WebRTCSignalingService(user.uid);
+        _signaling = WebRTCSignalingService(user.uid, db: _db);
         if (_myDeviceId != null) {
           unawaited(_signaling!.listen(_myDeviceId!));
         }
@@ -128,16 +128,16 @@ class WebRTCManager extends GetxService
 
     final user = auth.currentUser;
     if (user != null) {
-      _signaling = WebRTCSignalingService(user.uid);
+      _signaling = WebRTCSignalingService(user.uid, db: _db);
     }
   }
 
   @override
   void onClose() {
     dispose();
-    super.onClose();
   }
 
+  @override
   void dispose() {
     _authSub?.cancel();
     _networkSubscription?.cancel();
@@ -147,5 +147,6 @@ class WebRTCManager extends GetxService
     );
     _signaling?.dispose();
     _signaling = null;
+    super.dispose();
   }
 }

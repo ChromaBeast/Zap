@@ -1,6 +1,6 @@
-part of 'friends_controller.dart';
+part of 'friends_feature_state.dart';
 
-extension FriendsControllerRequests on FriendsController {
+extension FriendsFeatureStateRequests on FriendsFeatureState {
   Future<void> sendFriendRequest() async {
     final result = searchResult.value;
     final email = emailController.text.trim();

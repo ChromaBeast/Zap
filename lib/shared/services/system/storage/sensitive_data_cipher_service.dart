@@ -2,18 +2,18 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:cryptography/cryptography.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 
 import 'secure_storage_service.dart';
 
-class SensitiveDataCipherService extends GetxService {
+class SensitiveDataCipherService extends AppResource {
   SensitiveDataCipherService({SecureStorageService? secureStorage})
       : _secureStorage = secureStorage ??
-            (Get.isRegistered<SecureStorageService>()
-                ? Get.find<SecureStorageService>()
+            (AppResources.isRegistered<SecureStorageService>()
+                ? AppResources.find<SecureStorageService>()
                 : null);
 
-  static const _masterKeyStorageKey = 'zap.storage.sensitive_data_key.v1';
+  static const _masterKeyStorageKey = 'AppResources.storage.sensitive_data_key.v1';
   static const _payloadVersion = 1;
   static const _ciphertextPrefix = 'enc:v1:';
 
@@ -33,7 +33,7 @@ class SensitiveDataCipherService extends GetxService {
     if (_secureStorage == null) {
       if (!_loggedSecureStorageUnavailable) {
         _loggedSecureStorageUnavailable = true;
-        Get.log(
+        AppResources.log(
           'SensitiveDataCipherService: secure storage unavailable; skipping sensitive persistence.',
         );
       }
@@ -65,7 +65,7 @@ class SensitiveDataCipherService extends GetxService {
           await _decryptPayload(Map<String, dynamic>.from(decodedPayload));
       return plainText ?? value;
     } catch (error) {
-      Get.log('SensitiveDataCipherService: decrypt failed ($error)');
+      AppResources.log('SensitiveDataCipherService: decrypt failed ($error)');
       return value;
     }
   }

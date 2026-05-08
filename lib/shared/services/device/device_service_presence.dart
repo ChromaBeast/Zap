@@ -44,12 +44,12 @@ extension DeviceServicePresence on DeviceService {
     try {
       await _db.ref('users/${user.uid}/devices/$deviceId').remove();
     } catch (e) {
-      Get.log('Error removing device entry: $e');
+      AppResources.log('Error removing device entry: $e');
     }
     try {
       await _db.ref('presence/${user.uid}/$deviceId').remove();
     } catch (e) {
-      Get.log('Error removing presence entry: $e');
+      AppResources.log('Error removing presence entry: $e');
     }
   }
 
@@ -60,7 +60,7 @@ extension DeviceServicePresence on DeviceService {
     await _db
         .ref('users/${user.uid}/devices/$_currentDeviceId/private')
         .update({'fcmToken': token});
-    Get.log('FCM token updated in database');
+    AppResources.log('FCM token updated in database');
   }
 
   /// Clears the FCM token from the current device's database entry.
@@ -72,7 +72,7 @@ extension DeviceServicePresence on DeviceService {
     await _db
         .ref('users/${user.uid}/devices/$_currentDeviceId/private')
         .update({'fcmToken': null});
-    Get.log('FCM token cleared from database');
+    AppResources.log('FCM token cleared from database');
   }
 
   Future<void> updateSharingStatus(int port, String fileName) async {

@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 Future<bool> _sendDirectTransferEntries(
   _DirectTransferBatchRuntime runtime,
@@ -39,7 +39,7 @@ Future<bool> _sendDirectTransferEntries(
           checksumSha256 = await _resolveDirectTransferChecksum(entry);
         } catch (e) {
           checksumSha256 = null;
-          Get.log('Direct transfer checksum failed for ${entry.file.name}: $e');
+          AppResources.log('Direct transfer checksum failed for ${entry.file.name}: $e');
           controller._telemetry.event(
             entry.transferId,
             'checksum_failed',
@@ -80,8 +80,8 @@ Future<bool> _sendDirectTransferEntries(
           progress: 1.0,
           phase: TransferUiPhase.completed,
         );
-        if (Get.isRegistered<NotificationService>()) {
-          await Get.find<NotificationService>().completeTransferNotification(
+        if (AppResources.isRegistered<NotificationService>()) {
+          await AppResources.find<NotificationService>().completeTransferNotification(
             transferId: entry.transferId,
             fileName: entry.file.name,
             isDownload: false,
@@ -121,16 +121,16 @@ Future<bool> _sendDirectTransferEntries(
             if (finalization.detail != null) 'detail': finalization.detail,
           },
         );
-        if (Get.isRegistered<NotificationService>()) {
+        if (AppResources.isRegistered<NotificationService>()) {
           if (finalization.isSkipped) {
-            await Get.find<NotificationService>().skipTransferNotification(
+            await AppResources.find<NotificationService>().skipTransferNotification(
               transferId: entry.transferId,
               fileName: entry.file.name,
               isDownload: false,
               detail: finalization.detail,
             );
           } else {
-            await Get.find<NotificationService>().failTransferNotification(
+            await AppResources.find<NotificationService>().failTransferNotification(
               transferId: entry.transferId,
               fileName: entry.file.name,
               isDownload: false,

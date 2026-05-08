@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
 import 'package:zap/l10n/app_localizations.dart';
@@ -65,8 +65,8 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
   }
 
   _ConnectionQrData _connectionData() {
-    final devService = Get.find<DeviceService>();
-    final authService = Get.find<AuthService>();
+    final devService = AppResources.find<DeviceService>();
+    final authService = AppResources.find<AuthService>();
     final deviceId = devService.currentDeviceId ?? 'unknown';
     final uid = authService.currentUser?.uid;
     final user = authService.currentUser;
@@ -75,7 +75,7 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
         : user?.email?.split('@').first ?? 'My Device';
     final data = uid == null || deviceId == 'unknown'
         ? null
-        : 'zap://connect?id=$deviceId&name=${Uri.encodeComponent(displayName)}&uid=$uid';
+        : 'AppResources://connect?id=$deviceId&name=${Uri.encodeComponent(displayName)}&uid=$uid';
     return _ConnectionQrData(
       data: data,
       deviceId: deviceId,

@@ -1,4 +1,4 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:get_storage/get_storage.dart';
 
 enum TransferTransportOverride {
@@ -38,7 +38,7 @@ extension TransferTransportOverrideX on TransferTransportOverride {
   }
 }
 
-class TransferTransportOverrideService extends GetxService {
+class TransferTransportOverrideService extends AppResource {
   static const _storageKey = 'transfer_transport_override';
 
   final GetStorage _storage;
@@ -46,10 +46,10 @@ class TransferTransportOverrideService extends GetxService {
   TransferTransportOverrideService({GetStorage? storage})
       : _storage = storage ?? GetStorage();
 
-  final _override = TransferTransportOverride.auto.obs;
+  final _override = TransferTransportOverride.auto.signal;
 
   TransferTransportOverride get overrideMode => _override.value;
-  Rx<TransferTransportOverride> get overrideChanges => _override;
+  AppSignal<TransferTransportOverride> get overrideChanges => _override;
 
   @override
   void onInit() {

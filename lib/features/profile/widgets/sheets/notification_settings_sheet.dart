@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
@@ -19,7 +19,7 @@ class NotificationSettingsSheet extends StatefulWidget {
   const NotificationSettingsSheet({super.key});
 
   static void show() {
-    Get.bottomSheet(
+    AppResources.bottomSheet(
       const NotificationSettingsSheet(),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -33,8 +33,8 @@ class NotificationSettingsSheet extends StatefulWidget {
 
 class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
     with WidgetsBindingObserver {
-  final PermissionService _permissions = Get.find<PermissionService>();
-  final NotificationService _notifications = Get.find<NotificationService>();
+  final PermissionService _permissions = AppResources.find<PermissionService>();
+  final NotificationService _notifications = AppResources.find<NotificationService>();
   NotificationPermissionState? _state;
   NotificationPreferencesSnapshot? _preferences;
   bool _isBusy = false;
@@ -87,7 +87,7 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                 _NotificationPreferenceCard(
                   title: 'In-app alert preferences',
                   subtitle:
-                      'These switches are saved on this device and only change what Zap shows.',
+                      'These switches are saved on this device and only change what AppResources shows.',
                   children: [
                     _NotificationPreferenceTile(
                       title: 'Incoming transfer requests',

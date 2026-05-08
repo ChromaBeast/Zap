@@ -1,5 +1,5 @@
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/shared/utils/platform_detector.dart';
@@ -15,6 +15,6 @@ part 'permission_manager_ui.dart';
 /// API level considerations.
 ///
 /// Requirements: 4.4, 7.1, 7.2, 7.3, 7.4, 7.5
-class PermissionManager extends GetxService {
+class PermissionManager extends AppResource {
   final DeviceInfoPlugin _deviceInfo = DeviceInfoPlugin();
 }
