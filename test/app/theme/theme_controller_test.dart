@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/app/theme/app_color.dart';
 import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/app/theme/theme_controller.dart';
+import 'package:zap/app/theme/theme_settings_state.dart';
 
 import '../../shared/get_storage_test_support.dart';
 
@@ -11,7 +11,7 @@ void main() {
   late GetStorage storage;
 
   setUp(() async {
-    storage = await initTestStorage('theme_controller_test');
+    storage = await initTestStorage('theme_settings_state_test');
     AppTheme.setAppColor(AppColor.blue);
   });
 
@@ -19,7 +19,7 @@ void main() {
     await storage.write(
         'zap_theme_mode', AppThemeSelection.superDark.name);
 
-    final controller = ThemeController(storage: storage)..onInit();
+    final controller = ThemeSettingsState(storage: storage)..onInit();
 
     expect(controller.selection, AppThemeSelection.superDark);
     expect(controller.materialThemeMode, ThemeMode.dark);
@@ -30,14 +30,14 @@ void main() {
   test('migrates legacy dark value to the standard dark selection', () async {
     await storage.write('zap_theme_mode', ThemeMode.dark.name);
 
-    final controller = ThemeController(storage: storage)..onInit();
+    final controller = ThemeSettingsState(storage: storage)..onInit();
 
     expect(controller.selection, AppThemeSelection.dark);
     expect(controller.isSuperDark, isFalse);
   });
 
   test('persists new selections by enum name', () async {
-    final controller = ThemeController(storage: storage)..onInit();
+    final controller = ThemeSettingsState(storage: storage)..onInit();
 
     await controller.setSelection(AppThemeSelection.superDark);
 
@@ -50,7 +50,7 @@ void main() {
   test('loads and persists the selected app color', () async {
     await storage.write('zap_color', AppColor.violet.name);
 
-    final controller = ThemeController(storage: storage)..onInit();
+    final controller = ThemeSettingsState(storage: storage)..onInit();
 
     expect(controller.appColor, AppColor.violet);
     expect(AppTheme.primaryColor, AppColor.violet.primaryColor);
@@ -64,7 +64,7 @@ void main() {
   test('migrates legacy current app color value to blue', () async {
     await storage.write('zap_color', 'current');
 
-    final controller = ThemeController(storage: storage)..onInit();
+    final controller = ThemeSettingsState(storage: storage)..onInit();
 
     expect(controller.appColor, AppColor.blue);
     expect(AppTheme.primaryColor, AppColor.blue.primaryColor);

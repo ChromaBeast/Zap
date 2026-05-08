@@ -26,20 +26,20 @@ extension NotificationManagerDisplay on NotificationManager {
             try {
               _handleMessageData(payload);
             } catch (e) {
-              Get.log('Error parsing desktop notification payload: $e');
+              AppResources.log('Error parsing desktop notification payload: $e');
             }
           }
         };
         await notification.show();
-        Get.log('NotificationManager: Desktop Notification shown - $title');
+        AppResources.log('NotificationManager: Desktop Notification shown - $title');
         return;
       }
 
       const AndroidNotificationDetails androidDetails =
           AndroidNotificationDetails(
         'zap_default',
-        'Zap Notifications',
-        channelDescription: 'General notifications for Zap',
+        'AppResources Notifications',
+        channelDescription: 'General notifications for AppResources',
         importance: Importance.high,
         priority: Priority.high,
         showWhen: true,
@@ -64,9 +64,9 @@ extension NotificationManagerDisplay on NotificationManager {
         payload: payload?.toJsonString(),
       );
 
-      Get.log('NotificationManager: Notification shown - $title');
+      AppResources.log('NotificationManager: Notification shown - $title');
     } catch (e) {
-      Get.log('NotificationManager: Error showing notification: $e');
+      AppResources.log('NotificationManager: Error showing notification: $e');
       // Fallback to in-app status on error
       await showInAppStatus(message: '$title: $body');
     }
@@ -78,7 +78,7 @@ extension NotificationManagerDisplay on NotificationManager {
   /// are not available or when notification display fails
   Future<void> showInAppStatus({required String message}) async {
     AppToast.info(message);
-    Get.log('NotificationManager: In-app status shown - $message');
+    AppResources.log('NotificationManager: In-app status shown - $message');
   }
 
   /// Shows a local notification from a Firebase Cloud Messaging message
@@ -89,8 +89,8 @@ extension NotificationManagerDisplay on NotificationManager {
       const AndroidNotificationDetails androidDetails =
           AndroidNotificationDetails(
         'zap_fcm',
-        'Zap Messages',
-        channelDescription: 'Push notifications from Zap',
+        'AppResources Messages',
+        channelDescription: 'Push notifications from AppResources',
         importance: Importance.max,
         priority: Priority.high,
         showWhen: true,
@@ -109,13 +109,13 @@ extension NotificationManagerDisplay on NotificationManager {
 
       await _localNotifications.show(
         id: message.hashCode,
-        title: message.notification?.title ?? 'Zap',
+        title: message.notification?.title ?? 'AppResources',
         body: message.notification?.body ?? '',
         notificationDetails: platformDetails,
         payload: NotificationPayload.tryParse(message.data)?.toJsonString(),
       );
     } catch (e) {
-      Get.log('NotificationManager: Error showing FCM notification: $e');
+      AppResources.log('NotificationManager: Error showing FCM notification: $e');
     }
   }
 }

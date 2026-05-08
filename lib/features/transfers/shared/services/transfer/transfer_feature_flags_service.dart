@@ -1,10 +1,10 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transfer_feature_flags_snapshot.dart';
 
 export 'package:zap/features/transfers/shared/services/transfer/transfer_feature_flags_snapshot.dart';
 
-class TransferFeatureFlagsService extends GetxService {
+class TransferFeatureFlagsService extends AppResource {
   TransferFeatureFlagsService({GetStorage? storage})
       : _storage = storage ?? GetStorage();
 
@@ -33,8 +33,8 @@ class TransferFeatureFlagsService extends GetxService {
       TransferFeatureFlagKeys.friendInsights;
 
   final GetStorage _storage;
-  final Rx<TransferFeatureFlagsSnapshot> _snapshot =
-      TransferFeatureFlagsSnapshot.defaults().obs;
+  final AppSignal<TransferFeatureFlagsSnapshot> _snapshot =
+      TransferFeatureFlagsSnapshot.defaults().signal;
 
   TransferFeatureFlagsSnapshot get snapshot => _snapshot.value;
   List<String> get enabledKeys => snapshot.enabledKeys;

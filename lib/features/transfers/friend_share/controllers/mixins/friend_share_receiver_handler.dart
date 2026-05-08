@@ -1,6 +1,6 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
-extension FriendShareReceiverHandler on FriendShareController {
+extension FriendShareReceiverHandler on FriendShareWorkflow {
   String _requestTransferId(String requestId) => 'friend_request:$requestId';
 
   String _requestSummaryName(TransferRequest request) {

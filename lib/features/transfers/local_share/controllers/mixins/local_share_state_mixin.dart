@@ -1,12 +1,12 @@
-part of '../local_share_controller.dart';
+part of '../local_share_workflow.dart';
 
-mixin _LocalShareStateMixin on GetxController {
+mixin _LocalShareStateMixin on AppFeatureState {
   abstract final WebRTCManager _webRTCManager;
   abstract final AuthService _authService;
   abstract final DeviceService _deviceService;
   abstract final TransferSessionService _sessionService;
 
-  final _transfers = <String, ActiveTransfer>{}.obs;
+  final _transfers = <String, ActiveTransfer>{}.signal;
   List<ActiveTransfer> get transfers => _transfers.values.toList();
   final Map<String, String> _transferSessionIds = {};
 

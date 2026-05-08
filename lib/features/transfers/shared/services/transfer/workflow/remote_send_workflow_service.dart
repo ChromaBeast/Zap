@@ -1,4 +1,4 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
 import 'package:zap/shared/models/device_model.dart';
@@ -10,7 +10,7 @@ abstract class RemoteSendRuntime {
   Future<void> sendFilesToFriendBatch(List<ShareableFile> files, Friend friend);
 }
 
-class RemoteSendWorkflowService extends GetxService
+class RemoteSendWorkflowService extends AppResource
     implements SmartTransferRemoteGateway {
   final RemoteSendRuntime _runtime;
 

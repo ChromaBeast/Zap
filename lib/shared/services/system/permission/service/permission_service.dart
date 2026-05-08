@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 enum NotificationPermissionState {
@@ -10,7 +10,7 @@ enum NotificationPermissionState {
   permanentlyDenied,
 }
 
-class PermissionService extends GetxService {
+class PermissionService extends AppResource {
   final DeviceInfoPlugin _deviceInfo = DeviceInfoPlugin();
 
   /// Requests storage permissions based on Android version.

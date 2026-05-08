@@ -3,7 +3,7 @@ import 'dart:io' show Platform;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/automation/transfer_automation_models.dart';
@@ -17,7 +17,7 @@ class PersonalAutomationSheet extends StatelessWidget {
   const PersonalAutomationSheet({super.key});
 
   static void show() {
-    Get.bottomSheet(
+    AppResources.bottomSheet(
       const PersonalAutomationSheet(),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -26,13 +26,13 @@ class PersonalAutomationSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final automation = Get.find<TransferAutomationService>();
-    final deviceService = Get.find<DeviceService>();
+    final automation = AppResources.find<TransferAutomationService>();
+    final deviceService = AppResources.find<DeviceService>();
 
     return ProfileSheetScaffold(
       title: 'Personal Automation',
       subtitle: 'Trusted-device rules, receive automation, and watch folders.',
-      child: Obx(() {
+      child: AppSignalBuilder(() {
         final rules = automation.rules;
         final queue = automation.queue;
         final devices = deviceService.myDevices;
@@ -73,7 +73,7 @@ class PersonalAutomationSheet extends StatelessWidget {
             const SizedBox(height: 18),
             Text(
               'Rules',
-              style: Get.textTheme.titleMedium?.copyWith(
+              style: AppResources.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -81,7 +81,7 @@ class PersonalAutomationSheet extends StatelessWidget {
             if (rules.isEmpty)
               Text(
                 'No automations yet. Install the starter rules or add a Windows watch folder.',
-                style: Get.textTheme.bodyMedium?.copyWith(
+                style: AppResources.textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface
@@ -100,7 +100,7 @@ class PersonalAutomationSheet extends StatelessWidget {
             const SizedBox(height: 18),
             Text(
               'Queue',
-              style: Get.textTheme.titleMedium?.copyWith(
+              style: AppResources.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -108,7 +108,7 @@ class PersonalAutomationSheet extends StatelessWidget {
             if (queue.isEmpty)
               Text(
                 'No queued automation transfers right now.',
-                style: Get.textTheme.bodyMedium?.copyWith(
+                style: AppResources.textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface
@@ -151,13 +151,13 @@ class PersonalAutomationSheet extends StatelessWidget {
     );
     if (folderPath == null || folderPath.isEmpty) return;
 
-    final selectedDevice = await Get.dialog(
+    final selectedDevice = await AppResources.dialog(
       SimpleDialog(
         title: const Text('Send queued files to'),
         children: trustedDevices
             .map(
               (device) => SimpleDialogOption(
-                onPressed: () => Get.back(result: device),
+                onPressed: () => AppResources.back(result: device),
                 child: Text(device.name),
               ),
             )

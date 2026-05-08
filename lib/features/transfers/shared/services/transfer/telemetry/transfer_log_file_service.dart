@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-class TransferLogFileService extends GetxService {
+class TransferLogFileService extends AppResource {
   static const _defaultCurrentLogBytes = 256 * 1024;
   static const _defaultRotatedLogBytes = 256 * 1024;
   static const _defaultFlushInterval = Duration(milliseconds: 400);
@@ -35,7 +35,7 @@ class TransferLogFileService extends GetxService {
     if (kIsWeb) return this;
 
     final appDir = await getApplicationDocumentsDirectory();
-    final logDir = Directory(p.join(appDir.path, 'Zap', 'logs'));
+    final logDir = Directory(p.join(appDir.path, 'AppResources', 'logs'));
     if (!await logDir.exists()) {
       await logDir.create(recursive: true);
     }
@@ -123,7 +123,7 @@ class TransferLogFileService extends GetxService {
       }
       _currentLogBytes = 0;
     }).catchError((Object error, StackTrace stackTrace) {
-      Get.log('TransferLogFileService: clear failed: $error');
+      AppResources.log('TransferLogFileService: clear failed: $error');
     });
 
     await _pendingWrite;
@@ -136,7 +136,7 @@ class TransferLogFileService extends GetxService {
       await _flushQueuedLines();
       await _closeSink();
     }).catchError((Object error, StackTrace stackTrace) {
-      Get.log('TransferLogFileService: flush failed: $error');
+      AppResources.log('TransferLogFileService: flush failed: $error');
     });
     await _pendingWrite;
   }
@@ -154,7 +154,7 @@ class TransferLogFileService extends GetxService {
       _pendingWrite = _pendingWrite.then((_) async {
         await _flushQueuedLines();
       }).catchError((Object error, StackTrace stackTrace) {
-        Get.log('TransferLogFileService: write failed: $error');
+        AppResources.log('TransferLogFileService: write failed: $error');
       });
     });
   }

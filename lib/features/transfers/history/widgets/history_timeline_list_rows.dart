@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/features/transfers/history/controllers/history_controller.dart';
+import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/history/widgets/history_batch_item_widget.dart';
 import 'package:zap/features/transfers/history/widgets/history_item_widget.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
@@ -71,7 +71,7 @@ class HistoryTimelineSectionGapRow extends HistoryTimelineRow {
 
 List<HistoryTimelineRow> buildHistoryTimelineRows({
   required List<TransferHistoryTableData> history,
-  required HistoryController controller,
+  required HistoryFeatureState controller,
 }) {
   final grouped = <String, List<TransferHistoryTableData>>{};
   final now = DateTime.now();
@@ -106,7 +106,7 @@ List<HistoryTimelineRow> buildHistoryTimelineRows({
 
 List<HistoryTimelineRow> _buildSectionRows(
   List<TransferHistoryTableData> items,
-  HistoryController controller,
+  HistoryFeatureState controller,
 ) {
   final rows = <HistoryTimelineRow>[];
   final consumedIds = <String>{};

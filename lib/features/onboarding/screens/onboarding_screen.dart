@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/shared/services/system/onboarding/onboarding_service.dart';
@@ -169,7 +169,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 if (isLastPage) ...[
                   const SizedBox(height: 10),
                   TextButton.icon(
-                    onPressed: () => Get.toNamed(AppRoutes.setupChecklist),
+                    onPressed: () => AppResources.toNamed(AppRoutes.setupChecklist),
                     icon: const Icon(Icons.checklist_rtl_rounded),
                     label: Text(
                       l10n?.onboardingSetupChecklist ?? 'Run Setup Checklist',
@@ -185,9 +185,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _finish() async {
-    await Get.find<OnboardingService>().markCompleted();
+    await AppResources.find<OnboardingService>().markCompleted();
     if (!mounted) return;
-    await Get.offAllNamed(AppRoutes.root);
+    await AppResources.offAllNamed(AppRoutes.root);
   }
 
   Future<void> _nextPage() async {

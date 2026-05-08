@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/action_buttons_sheet.dart';
 import 'package:zap/app/theme/app_theme.dart';
@@ -9,10 +9,10 @@ class DiscoveryModeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final discovery = Get.find<OfflineNearbyService>();
+    final discovery = AppResources.find<OfflineNearbyService>();
     final theme = Theme.of(context);
 
-    return Obx(() {
+    return AppSignalBuilder(() {
       final active = discovery.isDiscoverable.value;
       return Material(
         color: theme.cardColor.withValues(alpha: 0.88),

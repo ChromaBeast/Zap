@@ -3,7 +3,7 @@ part of 'play_store_validator.dart';
 extension PlayStoreValidatorSigning on PlayStoreValidator {
   /// Validates app signing configuration
   Future<ValidationResult> validateSigningConfig() async {
-    Get.log('PlayStoreValidator: Validating signing configuration');
+    AppResources.log('PlayStoreValidator: Validating signing configuration');
 
     try {
       // Check if key.properties file exists
@@ -91,7 +91,7 @@ extension PlayStoreValidatorSigning on PlayStoreValidator {
 
   /// Validates app versioning
   Future<ValidationResult> validateVersioning() async {
-    Get.log('PlayStoreValidator: Validating versioning');
+    AppResources.log('PlayStoreValidator: Validating versioning');
 
     try {
       final pubspecFile = File('pubspec.yaml');

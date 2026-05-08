@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:local_notifier/local_notifier.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
@@ -15,12 +15,12 @@ part 'manager/notification_manager_display.dart';
 /// Background message handler for Firebase Cloud Messaging
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  Get.log('Handling a background message: ${message.messageId}');
+  AppResources.log('Handling a background message: ${message.messageId}');
 }
 
 /// NotificationManager handles local notifications, Firebase Cloud Messaging,
 /// and provides platform-appropriate notification behavior.
-class NotificationManager extends GetxService {
+class NotificationManager extends AppResource {
   final FirebaseMessaging _fcm = FirebaseMessaging.instance;
   final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
@@ -34,7 +34,7 @@ class NotificationManager extends GetxService {
   /// Returns true if system notifications are supported on this platform
   bool get isSupported => CapabilityDetector.hasNotificationSupport();
 
-  static NotificationManager get to => Get.find<NotificationManager>();
+  static NotificationManager get to => AppResources.find<NotificationManager>();
 
   /// Initializes the notification system with platform-appropriate configuration
   Future<NotificationManager> initialize({
@@ -44,7 +44,7 @@ class NotificationManager extends GetxService {
 
     try {
       if (!isSupported) {
-        Get.log(
+        AppResources.log(
             'NotificationManager: Platform does not support notifications, using in-app fallback');
         return this;
       }
@@ -52,10 +52,10 @@ class NotificationManager extends GetxService {
       await _initializeLocalNotifications();
       await _initializeFirebaseMessaging();
 
-      Get.log('NotificationManager: Initialized successfully');
+      AppResources.log('NotificationManager: Initialized successfully');
     } catch (e, stackTrace) {
-      Get.log('NotificationManager: Initialization error: $e');
-      Get.log('Stack trace: $stackTrace');
+      AppResources.log('NotificationManager: Initialization error: $e');
+      AppResources.log('Stack trace: $stackTrace');
     }
 
     return this;
@@ -68,10 +68,10 @@ class NotificationManager extends GetxService {
     try {
       if (PlatformDetector.isDesktop) {
         await localNotifier.setup(
-          appName: 'Zap',
+          appName: 'AppResources',
           shortcutPolicy: ShortcutPolicy.requireCreate,
         );
-        Get.log('NotificationManager: Desktop local_notifier initialized');
+        AppResources.log('NotificationManager: Desktop local_notifier initialized');
         return;
       }
 
@@ -101,15 +101,15 @@ class NotificationManager extends GetxService {
                 _handleMessageData(payload);
               }
             } catch (e) {
-              Get.log('Error parsing notification payload: $e');
+              AppResources.log('Error parsing notification payload: $e');
             }
           }
         },
       );
 
-      Get.log('NotificationManager: Local notifications initialized');
+      AppResources.log('NotificationManager: Local notifications initialized');
     } catch (e) {
-      Get.log(
+      AppResources.log(
           'NotificationManager: Local notification initialization error: $e');
       rethrow;
     }
@@ -118,11 +118,11 @@ class NotificationManager extends GetxService {
   /// Handles notification data and invokes the callback if set
   void _handleMessageData(NotificationPayload payload) {
     try {
-      Get.log(
+      AppResources.log(
           'NotificationManager: Handling message payload: ${payload.toJson()}');
       _onMessageDataReceived?.call(payload);
     } catch (e) {
-      Get.log('NotificationManager: Error handling message data: $e');
+      AppResources.log('NotificationManager: Error handling message data: $e');
     }
   }
 
@@ -130,6 +130,6 @@ class NotificationManager extends GetxService {
   void cleanup() {
     _cachedToken = null;
     _onMessageDataReceived = null;
-    Get.log('NotificationManager: Cleaned up');
+    AppResources.log('NotificationManager: Cleaned up');
   }
 }

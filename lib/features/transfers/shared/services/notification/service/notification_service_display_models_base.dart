@@ -35,8 +35,8 @@ Future<AndroidNotificationDetails> _buildTransferRequestAndroidDetails({
 Future<AndroidNotificationDetails> _buildDefaultAndroidMessageDetails() async {
   return AndroidNotificationDetails(
     'zap_messages',
-    'Zap Updates',
-    channelDescription: 'General Zap notifications',
+    'AppResources Updates',
+    channelDescription: 'General AppResources notifications',
     importance: Importance.high,
     priority: Priority.high,
     onlyAlertOnce: true,
@@ -73,7 +73,7 @@ _ResolvedNotificationPresentation _resolveNotificationPresentation({
           ? payload.senderName
           : isTransferActivity
               ? payload.fileName
-              : 'Zap');
+              : 'AppResources');
   final body = message.notification?.body ??
       (isTransferRequest
           ? 'Action needed: review ${payload.filename}'
@@ -85,7 +85,7 @@ _ResolvedNotificationPresentation _resolveNotificationPresentation({
                   : payload.isDownload
                       ? 'Transfer active on this device'
                       : 'Transfer active to recipient'
-              : 'Open Zap to view this update');
+              : 'Open AppResources to view this update');
 
   return _ResolvedNotificationPresentation(
     title: title,

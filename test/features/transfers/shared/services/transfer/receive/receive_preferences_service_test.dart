@@ -15,15 +15,15 @@ void main() {
 
   test('persists receive defaults without leaking friend auto-accept', () {
     service.updateDefaults(
-      destinationDirectory: '/downloads/zap',
+      destinationDirectory: '/downloads/Zap',
       duplicatePolicy: DuplicateNamePolicy.skip,
       autoOpenOnReceive: true,
       autoAcceptSameAccount: true,
       silentReceiveTrusted: true,
     );
 
-    expect(service.defaultDirectory, '/downloads/zap');
-    expect(service.lastDirectory, '/downloads/zap');
+    expect(service.defaultDirectory, '/downloads/Zap');
+    expect(service.lastDirectory, '/downloads/Zap');
     expect(service.duplicatePolicy, DuplicateNamePolicy.skip);
     expect(service.autoOpenOnReceive, isTrue);
     expect(service.autoAcceptSameAccount, isTrue);
@@ -46,7 +46,7 @@ void main() {
       () {
     service.setPendingPlan(
       PendingReceivePlan(
-        destinationDirectory: '/downloads/zap',
+        destinationDirectory: '/downloads/Zap',
         duplicatePolicy: DuplicateNamePolicy.rename,
         files: [
           const ReceiveFilePlan(
@@ -75,6 +75,6 @@ void main() {
     service.completeTransfer('transfer-b');
 
     expect(service.pendingPlan, isNull);
-    expect(service.defaultDirectory, '/downloads/zap');
+    expect(service.defaultDirectory, '/downloads/Zap');
   });
 }

@@ -3,7 +3,7 @@ part of 'play_store_validator.dart';
 extension PlayStoreValidatorAndroid on PlayStoreValidator {
   /// Validates required permissions in AndroidManifest.xml
   Future<ValidationResult> validatePermissions() async {
-    Get.log('PlayStoreValidator: Validating permissions');
+    AppResources.log('PlayStoreValidator: Validating permissions');
 
     try {
       final manifestFile = File('android/app/src/main/AndroidManifest.xml');
@@ -20,7 +20,7 @@ extension PlayStoreValidatorAndroid on PlayStoreValidator {
 
       final content = await manifestFile.readAsString();
 
-      // Required permissions for Zap
+      // Required permissions for AppResources
       final requiredPermissions = {
         'android.permission.INTERNET': 'Required for network communication',
         'android.permission.CAMERA': 'Required for QR code scanning',
@@ -84,7 +84,7 @@ extension PlayStoreValidatorAndroid on PlayStoreValidator {
 
   /// Validates ProGuard rules configuration
   Future<ValidationResult> validateProguardRules() async {
-    Get.log('PlayStoreValidator: Validating ProGuard rules');
+    AppResources.log('PlayStoreValidator: Validating ProGuard rules');
 
     try {
       final proguardFile = File('android/app/proguard-rules.pro');

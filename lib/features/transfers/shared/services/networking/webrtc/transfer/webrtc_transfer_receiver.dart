@@ -31,7 +31,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
         });
 
     if (session.expectedSize > _maxFileSizeBytes) {
-      Get.log(
+      AppResources.log(
           'WebRTC: Rejecting transfer because size ${session.expectedSize} exceeds cap $_maxFileSizeBytes');
       _logTransferState('receive_rejected_size_limit',
           transferId: session.incomingTransferId,
@@ -77,7 +77,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
           session.expectedSize,
         );
       }
-      Get.log(
+      AppResources.log(
           'WebRTC: Resuming transfer at ${session.receivedBytes} / ${session.expectedSize} bytes');
       _logTransferState('receive_resume_detected',
           transferId: session.incomingTransferId,
@@ -86,21 +86,21 @@ extension WebRTCTransferReceiver on WebRTCManager {
             'expectedBytes': session.expectedSize
           });
     }
-    Get.log(
+    AppResources.log(
       'Incoming file metadata received '
       '(compressed: ${session.isCompressed})',
     );
     if (session.isInitiator || _autoAcceptRemaining > 0) {
       if (_autoAcceptRemaining > 0) _autoAcceptRemaining -= 1;
-      Get.log('Auto-accepting requested file (pre-authorized)');
+      AppResources.log('Auto-accepting requested file (pre-authorized)');
       _logTransferState('receive_auto_accept',
           transferId: session.incomingTransferId);
       acceptIncomingTransfer(transferSessionId: transferSessionId);
       return;
     }
     try {
-      if (Get.isRegistered<NotificationService>()) {
-        final notificationService = Get.find<NotificationService>();
+      if (AppResources.isRegistered<NotificationService>()) {
+        final notificationService = AppResources.find<NotificationService>();
         final transferId = session.incomingTransferId;
         if (transferId != null && session.incomingFileName != null) {
           notificationService.showTransferStartedNotification(
@@ -122,7 +122,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
         }
       }
     } catch (e) {
-      Get.log('Error showing local notification: $e');
+      AppResources.log('Error showing local notification: $e');
       _logTransferState('receive_notification_failed',
           transferId: session.incomingTransferId,
           data: {'error': e.toString()});
@@ -137,7 +137,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
           relativePath: metadata.relativePath,
           sha256: metadata.sha256);
       if (!_dispatchIncomingRequest(request)) {
-        Get.log('WebRTC: No listener for incoming request, buffering...');
+        AppResources.log('WebRTC: No listener for incoming request, buffering...');
         session.bufferedIncomingRequest = request;
         _logTransferState('receive_request_buffered',
             transferId: session.incomingTransferId);
@@ -245,7 +245,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
       return;
     }
     session.endSignalPending = false;
-    Get.log('WebRTC: All bytes received and end signal pending, finalizing');
+    AppResources.log('WebRTC: All bytes received and end signal pending, finalizing');
     _logTransferState('receive_finalize_after_deferred_end',
         transferId: session.incomingTransferId);
     await _finalizeFile(transferSessionId: transferSessionId);

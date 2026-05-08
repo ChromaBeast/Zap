@@ -194,7 +194,7 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
       }));
       await request.close();
     } catch (e) {
-      Get.log(
+      AppResources.log(
         'OfflineNearby: cancel request failed for '
         '${TransferDiagnosticsPolicy.publicId(transferId)}: $e',
       );
@@ -204,16 +204,16 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
   }
 
   Future<bool> _confirmNearbyCancellation(String fileName) async {
-    final result = await Get.dialog<bool>(
+    final result = await AppResources.dialog<bool>(
       AppConfirmDialog(
         titleText: 'Cancel Transfer?',
         content: Text(
           'Stop $fileName now? Partial data will be removed and the transfer will not resume.',
         ),
         primaryLabel: 'Cancel Transfer',
-        onPrimary: () => Get.back(result: true),
+        onPrimary: () => AppResources.back(result: true),
         secondaryLabel: 'Keep Going',
-        onSecondary: () => Get.back(result: false),
+        onSecondary: () => AppResources.back(result: false),
       ),
       barrierDismissible: false,
     );
@@ -226,8 +226,8 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
     required _OfflineNearbyRequestFile file,
   }) async {
     if (!await _confirmNearbyCancellation(file.fileName)) return;
-    if (Get.isDialogOpen ?? false) {
-      Get.back();
+    if (AppResources.isDialogOpen ?? false) {
+      AppResources.back();
     }
     _markNearbyTransferCancelled(file.transferId);
     _markNearbyTransferUiCancelled(
@@ -239,7 +239,7 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
     if (await tempFile.exists()) {
       await tempFile.delete();
     }
-    Get.find<ReceivePreferencesService>().completeTransfer(file.transferId);
+    AppResources.find<ReceivePreferencesService>().completeTransfer(file.transferId);
     accepted.completeTransfer(file.transferId);
     if (accepted.isEmpty) {
       _acceptedRequests.remove(requestId);
@@ -262,8 +262,8 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
     required _OfflineNearbyOutgoingFile desc,
   }) async {
     if (!await _confirmNearbyCancellation(desc.file.name)) return;
-    if (Get.isDialogOpen ?? false) {
-      Get.back();
+    if (AppResources.isDialogOpen ?? false) {
+      AppResources.back();
     }
     _markNearbyTransferCancelled(desc.transferId);
     _markNearbyTransferUiCancelled(

@@ -2,7 +2,7 @@ part of 'offline_nearby_service.dart';
 
 Future<void> _offlineNearbyEnsureSocket(LocalNearbyService service) async {
   if (service._socket != null) return;
-  if (GetPlatform.isAndroid) {
+  if (AppPlatform.isAndroid) {
     await LocalNetworkPlatformService.acquireMulticastLock();
   }
   final socket = await _offlineNearbyBindDiscoverySocket(service);
@@ -44,7 +44,7 @@ Future<void> _offlineNearbyStartWatchingNearbySafely(
 Future<RawDatagramSocket> _offlineNearbyBindDiscoverySocket(
   LocalNearbyService service,
 ) async {
-  if (GetPlatform.isAndroid) {
+  if (AppPlatform.isAndroid) {
     return RawDatagramSocket.bind(
       InternetAddress.anyIPv4,
       LocalNearbyService._discoveryPort,

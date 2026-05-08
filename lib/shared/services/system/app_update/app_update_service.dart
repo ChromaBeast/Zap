@@ -1,26 +1,26 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/services/system/app_update/app_update_coordinator.dart';
 import 'package:zap/shared/services/system/app_update/app_update_models.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
-class AppUpdateService extends GetxService with WidgetsBindingObserver {
+class AppUpdateService extends AppResource with WidgetsBindingObserver {
   AppUpdateService({
     required AppUpdateCoordinator coordinator,
     Duration resumeRefreshDebounce = const Duration(seconds: 2),
   })  : _coordinator = coordinator,
         _resumeRefreshDebounce = resumeRefreshDebounce;
 
-  static AppUpdateService get to => Get.find<AppUpdateService>();
+  static AppUpdateService get to => AppResources.find<AppUpdateService>();
 
   final AppUpdateCoordinator _coordinator;
   final Duration _resumeRefreshDebounce;
 
-  final hasCompletedInitialCheck = false.obs;
-  final isRunningPrimaryAction = false.obs;
-  final lastActionError = RxnString();
+  final hasCompletedInitialCheck = false.signal;
+  final isRunningPrimaryAction = false.signal;
+  final lastActionError = nullableAppSignalString();
 
   Timer? _resumeRefreshTimer;
   String? _autoTriggeredVersionKey;
@@ -58,7 +58,7 @@ class AppUpdateService extends GetxService with WidgetsBindingObserver {
 
   String get message {
     if (!hasCompletedInitialCheck.value) {
-      return 'Please wait while Zap checks whether this version is still supported.';
+      return 'Please wait while AppResources checks whether this version is still supported.';
     }
 
     final current = currentVersionLabel;
@@ -66,12 +66,12 @@ class AppUpdateService extends GetxService with WidgetsBindingObserver {
     if (isBlockingUpdateRequired) {
       if (minVersion != null && minVersion.isNotEmpty) {
         final prefix = current.isEmpty ? 'This version' : 'Version $current';
-        return '$prefix is no longer supported. Update to at least $minVersion to continue using Zap.';
+        return '$prefix is no longer supported. Update to at least $minVersion to continue using AppResources.';
       }
-      return 'This version of Zap is no longer supported. Update to continue.';
+      return 'This version of AppResources is no longer supported. Update to continue.';
     }
 
-    return evaluation?.message ?? 'Please wait while Zap checks for updates.';
+    return evaluation?.message ?? 'Please wait while AppResources checks for updates.';
   }
 
   String get primaryActionLabel {
@@ -134,7 +134,7 @@ class AppUpdateService extends GetxService with WidgetsBindingObserver {
     } catch (e) {
       hasCompletedInitialCheck.value = true;
       lastActionError.value = e.toString();
-      Get.log('AppUpdate: refresh failed: $e');
+      AppResources.log('AppUpdate: refresh failed: $e');
     }
   }
 
@@ -151,7 +151,7 @@ class AppUpdateService extends GetxService with WidgetsBindingObserver {
     } catch (e) {
       hasCompletedInitialCheck.value = true;
       lastActionError.value = e.toString();
-      Get.log('AppUpdate: initial check failed: $e');
+      AppResources.log('AppUpdate: initial check failed: $e');
       _scheduleBackgroundRefresh();
     }
   }

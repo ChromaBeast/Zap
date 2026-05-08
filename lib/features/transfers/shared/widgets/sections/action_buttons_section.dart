@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 
 part 'action_buttons_section_chip.dart';
 
@@ -18,18 +18,18 @@ class ActionButtonsSection extends StatelessWidget {
         _PrimaryShortcutChip(
           icon: Icons.upload_file_rounded,
           label: 'Send Files',
-          onTap: () => Get.find<RemoteShareController>().beginUnifiedSendFlow(),
+          onTap: () => AppResources.find<RemoteShareWorkflow>().beginUnifiedSendFlow(),
         ),
         _ShortcutChip(
           icon: Icons.qr_code_scanner_rounded,
           label: 'Scan QR',
-          onTap: () => Get.toNamed(AppRoutes.scanQr),
+          onTap: () => AppResources.toNamed(AppRoutes.scanQr),
         ),
         _ShortcutChip(
           icon: Icons.people_alt_rounded,
           label: 'Friends',
           onTap: () async {
-            final controller = Get.find<RemoteShareController>();
+            final controller = AppResources.find<RemoteShareWorkflow>();
             final picked = await controller.pickFilesForSend(
               replaceSelection: true,
               allowRecentSuggestions: false,

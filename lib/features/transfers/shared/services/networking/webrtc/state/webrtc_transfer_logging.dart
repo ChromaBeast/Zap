@@ -40,9 +40,9 @@ extension WebRTCTransferLogging on WebRTCManager {
     if (_debugEvents.length > 250) {
       _debugEvents.removeAt(0);
     }
-    Get.log('TransferState: ${event.toJson()}');
-    if (Get.isRegistered<TransferLogFileService>()) {
-      final logFile = Get.find<TransferLogFileService>();
+    AppResources.log('TransferState: ${event.toJson()}');
+    if (AppResources.isRegistered<TransferLogFileService>()) {
+      final logFile = AppResources.find<TransferLogFileService>();
       logFile.appendLine('TransferState: ${event.toJson()}');
       final pretty =
           _buildPrettySessionLine(stage, effectiveTransferId, sanitizedPayload);
@@ -51,8 +51,8 @@ extension WebRTCTransferLogging on WebRTCManager {
       }
     }
 
-    if (rawTransferId != null && Get.isRegistered<TransferTelemetryService>()) {
-      final telemetry = Get.find<TransferTelemetryService>();
+    if (rawTransferId != null && AppResources.isRegistered<TransferTelemetryService>()) {
+      final telemetry = AppResources.find<TransferTelemetryService>();
       telemetry.event(
         rawTransferId,
         'webrtc_$stage',

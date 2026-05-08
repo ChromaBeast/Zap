@@ -70,7 +70,7 @@ extension FileSystemPathUtils on FileSystemManager {
       final file = File(normalizePath(filePath));
       return await file.exists();
     } catch (e) {
-      Get.log('FileSystemManager: Error checking file existence: $e');
+      AppResources.log('FileSystemManager: Error checking file existence: $e');
       return false;
     }
   }

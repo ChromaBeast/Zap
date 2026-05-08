@@ -1,6 +1,6 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
-extension FriendShareSenderBatch on FriendShareController {
+extension FriendShareSenderBatch on FriendShareWorkflow {
   /// Initiate a batch transfer (single request, single accept, multiple files).
   Future<void> sendBatchToFriend(List<ShareableFile> files, String friendUid,
       {String? friendName, List<String>? transferIds}) async {

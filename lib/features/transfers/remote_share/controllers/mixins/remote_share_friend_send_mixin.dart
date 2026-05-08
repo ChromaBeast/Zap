@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 mixin _RemoteShareFriendSendMixin
     on
@@ -94,14 +94,14 @@ mixin _RemoteShareFriendSendMixin
         sendNudge: () => _sendFriendNudge(targetUid, file.name),
       );
       final requestId = dispatch.requestId;
-      Get.dialog(const Center(child: CircularProgressIndicator()),
+      AppResources.dialog(const Center(child: CircularProgressIndicator()),
           barrierDismissible: false);
       StreamSubscription<TransferRequest?>? streamSub;
       Timer? fallbackTimer;
       void closeWaiters() {
         streamSub?.cancel();
         fallbackTimer?.cancel();
-        if (Get.isDialogOpen ?? false) Get.back();
+        if (AppResources.isDialogOpen ?? false) AppResources.back();
       }
 
       streamSub = _requestService.watchRequest(targetUid, requestId).listen(
@@ -193,7 +193,7 @@ mixin _RemoteShareFriendSendMixin
         );
       });
     } on FirebaseFunctionsException catch (e) {
-      if (Get.isDialogOpen ?? false) Get.back();
+      if (AppResources.isDialogOpen ?? false) AppResources.back();
       if (e.code == 'resource-exhausted') {
         _applyRateLimitToTransfer(effectiveTransferId, targetUid,
             serverTriggered: true);
@@ -211,7 +211,7 @@ mixin _RemoteShareFriendSendMixin
         toastDetail: e.message ?? e.toString(),
       );
     } catch (e) {
-      if (Get.isDialogOpen ?? false) Get.back();
+      if (AppResources.isDialogOpen ?? false) AppResources.back();
       _failRemoteFriendTransfer(
         file: file,
         targetUid: targetUid,

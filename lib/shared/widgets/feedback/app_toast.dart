@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/theme/app_theme.dart';
 
 /// Centralised toast / snackbar helper.
@@ -48,18 +48,18 @@ class AppToast {
     required IconData icon,
     required Color iconColor,
   }) {
-    if (Get.testMode) {
+    if (AppResources.testMode) {
       return;
     }
-    if (Get.isSnackbarOpen) Get.closeCurrentSnackbar();
+    if (AppResources.isSnackbarOpen) AppResources.closeCurrentSnackbar();
 
-    final isDark = Get.isDarkMode;
+    final isDark = AppResources.isDarkMode;
     final bg = isDark ? const Color(0xFF171823) : const Color(0xFFFDFDFE);
     final fg = isDark ? const Color(0xFFF4F6FB) : const Color(0xFF1B1D2A);
     final border = isDark ? const Color(0xFF2A2C3A) : const Color(0xFFE6E8EF);
     final hasDetail = detail != null && detail.isNotEmpty;
 
-    Get.rawSnackbar(
+    AppResources.rawSnackbar(
       snackStyle: SnackStyle.FLOATING,
       snackPosition: SnackPosition.BOTTOM,
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 28),

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_database/firebase_database.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 
 part 'transfer_request_service_requests.dart';
@@ -13,7 +13,7 @@ part 'transfer_request_service_utils.dart';
 
 enum TransferRequestStatus { pending, accepted, rejected, cancelled, expired }
 
-class TransferRequestService extends GetxService {
+class TransferRequestService extends AppResource {
   final FirebaseDatabase _db;
   final AuthService _authService;
   final FirebaseFirestore _firestore;
@@ -25,14 +25,14 @@ class TransferRequestService extends GetxService {
     FirebaseFirestore? firestore,
     FirebaseFunctions? functions,
   })  : _db = db ?? FirebaseDatabase.instance,
-        _authService = authService ?? Get.find<AuthService>(),
+        _authService = authService ?? AppResources.find<AuthService>(),
         _firestore = firestore ?? FirebaseFirestore.instance,
         _functions = functions ?? FirebaseFunctions.instance;
 
   StreamSubscription? _requestsSub;
   StreamSubscription? _authSub;
-  final _incomingRequests = <TransferRequest>[].obs;
-  RxList<TransferRequest> get incomingRequests => _incomingRequests;
+  final _incomingRequests = <TransferRequest>[].signal;
+  AppSignalList<TransferRequest> get incomingRequests => _incomingRequests;
 
   static const int _clientRateLimitMax = 3;
   static const Duration _clientRateLimitWindow = Duration(minutes: 1);
@@ -53,7 +53,7 @@ class TransferRequestService extends GetxService {
   void logReadError(String operation, String path, Object error) {
     final qualifier =
         isPermissionDeniedReadError(error) ? 'permission denied' : 'failed';
-    Get.log(
+    AppResources.log(
       'TransferRequestService: $operation $qualifier for $path: $error',
     );
   }

@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 mixin _RemoteShareFriendSendLookupMixin
     on
@@ -7,17 +7,17 @@ mixin _RemoteShareFriendSendLookupMixin
         _RemoteShareNudgeMixin {
   Future<void> initiateTransferByEmail(ShareableFile file, String email) async {
     try {
-      Get.dialog(const Center(child: CircularProgressIndicator()),
+      AppResources.dialog(const Center(child: CircularProgressIndicator()),
           barrierDismissible: false);
       final user = await _requestService.searchUserByEmail(email);
-      Get.back();
+      AppResources.back();
       if (user == null) {
         AppToast.error('User with email $email not found');
         return;
       }
       await initiateUserTransfer(file, user['uid']!);
     } catch (e) {
-      if (Get.isDialogOpen ?? false) Get.back();
+      if (AppResources.isDialogOpen ?? false) AppResources.back();
       ErrorFeedbackMapper.showToast(
         e,
         fallbackTitle: 'Failed to resolve user',

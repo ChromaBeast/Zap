@@ -1,6 +1,6 @@
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/services/system/app_update/app_update_models.dart';
 
 class FirebaseRemoteConfigAppUpdateConfigSource
@@ -22,7 +22,7 @@ class FirebaseRemoteConfigAppUpdateConfigSource
         await _remoteConfig.fetch();
         await _remoteConfig.activate();
       } catch (e) {
-        Get.log('AppUpdate: remote config fetch failed: $e');
+        AppResources.log('AppUpdate: remote config fetch failed: $e');
       }
     }
 
@@ -63,7 +63,7 @@ class FirebaseRemoteConfigAppUpdateConfigSource
     if (_loggedExperimentSupportNote) return;
 
     _loggedExperimentSupportNote = true;
-    Get.log(
+    AppResources.log(
       'AppUpdate: Firebase Analytics is not bundled; Remote Config '
       'A/B experiments are intentionally unsupported. Plain app-update '
       'parameters still load normally.',

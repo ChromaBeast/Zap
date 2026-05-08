@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
@@ -25,12 +25,12 @@ part 'lan_direct_transport_service_receive.dart';
 part 'lan_direct_transport_service_transfers.dart';
 part 'lan_direct_transport_service_socket.dart';
 
-class LanDirectTransportService extends GetxService {
+class LanDirectTransportService extends AppResource {
   LanDirectTransportService({
     DeviceService? deviceService,
     AuthService? authService,
-  })  : _deviceService = deviceService ?? Get.find<DeviceService>(),
-        _authService = authService ?? Get.find<AuthService>();
+  })  : _deviceService = deviceService ?? AppResources.find<DeviceService>(),
+        _authService = authService ?? AppResources.find<AuthService>();
 
   static const _protocolVersion = 1;
   static const _chunkSize = 256 * 1024;
@@ -38,7 +38,7 @@ class LanDirectTransportService extends GetxService {
 
   final DeviceService _deviceService;
   final AuthService _authService;
-  final activeTransfers = <ActiveTransfer>[].obs;
+  final activeTransfers = <ActiveTransfer>[].signal;
 
   StreamSubscription<User?>? _authSub;
   ServerSocket? _server;
@@ -77,7 +77,7 @@ class LanDirectTransportService extends GetxService {
   }
 
   Future<void> startHosting() async {
-    if (GetPlatform.isWeb || _server != null || _authService.currentUser == null) {
+    if (AppPlatform.isWeb || _server != null || _authService.currentUser == null) {
       return;
     }
     try {
@@ -85,21 +85,21 @@ class LanDirectTransportService extends GetxService {
       final server = await ServerSocket.bind(InternetAddress.anyIPv4, 0);
       _server = server;
       server.listen(_handleIncomingSocket, onError: (Object error) {
-        Get.log('LanDirectTransport: server error: $error');
+        AppResources.log('LanDirectTransport: server error: $error');
       });
       await _deviceService.updateLanDirectStatus(
         enabled: true,
         port: server.port,
         version: _protocolVersion,
       );
-      if (Get.isRegistered<LanDiscoveryService>()) {
-        await Get.find<LanDiscoveryService>().syncAdvertising(
+      if (AppResources.isRegistered<LanDiscoveryService>()) {
+        await AppResources.find<LanDiscoveryService>().syncAdvertising(
           port: server.port,
           version: _protocolVersion,
         );
       }
     } catch (error) {
-      Get.log('LanDirectTransport: startHosting failed: $error');
+      AppResources.log('LanDirectTransport: startHosting failed: $error');
       await _deviceService.clearLanDirectStatus();
     }
   }
@@ -109,8 +109,8 @@ class LanDirectTransportService extends GetxService {
       await _server?.close();
     } catch (_) {}
     _server = null;
-    if (Get.isRegistered<LanDiscoveryService>()) {
-      await Get.find<LanDiscoveryService>().stopAdvertising();
+    if (AppResources.isRegistered<LanDiscoveryService>()) {
+      await AppResources.find<LanDiscoveryService>().stopAdvertising();
     }
     await _deviceService.clearLanDirectStatus();
   }
@@ -238,7 +238,7 @@ class LanDirectTransportService extends GetxService {
       await _writeFrame(socket, const {'type': 'batch_complete'});
       return started;
     } catch (error) {
-      Get.log('LanDirectTransport: sendFilesToDevice failed: $error');
+      AppResources.log('LanDirectTransport: sendFilesToDevice failed: $error');
       if (!silentFailure && started) {
         for (final item in activeTransfers.where((t) => !t.isDownload).toList()) {
           _putTransfer(item.copyWith(

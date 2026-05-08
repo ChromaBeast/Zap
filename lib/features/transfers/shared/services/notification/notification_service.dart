@@ -9,10 +9,10 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart'
     show kIsWeb, defaultTargetPlatform, TargetPlatform, visibleForTesting;
 import 'package:flutter/widgets.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/app/routes/app_shell_navigation.dart';
-import 'package:zap/features/app_shell/controllers/main_controller.dart';
+import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/utils/asset_directory.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_payload.dart';
@@ -106,7 +106,7 @@ Future<void> _notificationBackgroundTapHandler(
   await _handleNotificationBackgroundAction(details);
 }
 
-class NotificationService extends GetxService {
+class NotificationService extends AppResource {
   static const String acceptTransferActionId = 'accept_transfer_request';
   static const String declineTransferActionId = 'decline_transfer_request';
   static const String transferRequestCategoryId = 'transfer_request_actions';
@@ -144,7 +144,7 @@ class NotificationService extends GetxService {
       <String, Timer>{};
   _LiveUpdateCapability _liveUpdateCapability = _LiveUpdateCapability.unknown;
 
-  static NotificationService get to => Get.find<NotificationService>();
+  static NotificationService get to => AppResources.find<NotificationService>();
 
   NotificationService({
     GetStorage? storage,
@@ -224,7 +224,7 @@ class NotificationService extends GetxService {
     _disposeTransferNotificationAnimations();
     _transferNotificationsById.clear();
     _liveUpdateCapability = _LiveUpdateCapability.unknown;
-    Get.log('NotificationService: Cleaned up');
+    AppResources.log('NotificationService: Cleaned up');
   }
 
   @override

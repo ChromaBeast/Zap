@@ -3,7 +3,7 @@ import 'dart:io' show Directory, File, Platform, Process;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 
 class StorageHealthResult {
   const StorageHealthResult({
@@ -19,8 +19,8 @@ class StorageHealthResult {
   final String? errorMessage;
 }
 
-class StorageHealthService extends GetxService {
-  static const _channel = MethodChannel('zap/storage');
+class StorageHealthService extends AppResource {
+  static const _channel = MethodChannel('AppResources/storage');
 
   Future<StorageHealthResult> checkIncomingCapacity({
     required String directoryPath,

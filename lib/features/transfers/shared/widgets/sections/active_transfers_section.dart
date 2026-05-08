@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:zap/features/transfers/friend_share/controllers/friend_share_controller.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/features/transfers/friend_share/controllers/friend_share_workflow.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
@@ -44,13 +44,13 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
       return const SizedBox.shrink();
     }
 
-    final remoteController = Get.find<RemoteShareController>();
-    final friendController = Get.find<FriendShareController>();
-    final offlineNearby = Get.find<OfflineNearbyService>();
-    final lanDirect = Get.find<LanDirectTransportService>();
-    final nearbyNative = Get.find<NearbyNativeTransportService>();
+    final remoteController = AppResources.find<RemoteShareWorkflow>();
+    final friendController = AppResources.find<FriendShareWorkflow>();
+    final offlineNearby = AppResources.find<OfflineNearbyService>();
+    final lanDirect = AppResources.find<LanDirectTransportService>();
+    final nearbyNative = AppResources.find<NearbyNativeTransportService>();
 
-    return Obx(() {
+    return AppSignalBuilder(() {
       final combined = <ActiveTransfer>[
         ...remoteController.activeRemoteTransfers,
         ...friendController.transfers,

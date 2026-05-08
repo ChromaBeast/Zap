@@ -1,4 +1,4 @@
-part of '../local_share_controller.dart';
+part of '../local_share_workflow.dart';
 
 mixin _LocalShareSenderMixin on _LocalShareStateMixin {
   Future<void> sendToDevice(PlatformFile file, DeviceModel device) async {
@@ -71,8 +71,8 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
         phase: TransferUiPhase.waiting,
       );
       _setLiveCancelAction(transferId);
-      if (Get.isRegistered<NotificationService>()) {
-        await Get.find<NotificationService>().showTransferStartedNotification(
+      if (AppResources.isRegistered<NotificationService>()) {
+        await AppResources.find<NotificationService>().showTransferStartedNotification(
           transferId: transferId,
           fileName: file.name,
           isDownload: false,
@@ -104,8 +104,8 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           etaRemaining: Duration.zero,
           phase: TransferUiPhase.completed,
         );
-        if (Get.isRegistered<NotificationService>()) {
-          await Get.find<NotificationService>().completeTransferNotification(
+        if (AppResources.isRegistered<NotificationService>()) {
+          await AppResources.find<NotificationService>().completeTransferNotification(
             transferId: transferId,
             fileName: file.name,
             isDownload: false,
@@ -124,16 +124,16 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
               ? TransferUiPhase.completed
               : TransferUiPhase.failed,
         );
-        if (Get.isRegistered<NotificationService>()) {
+        if (AppResources.isRegistered<NotificationService>()) {
           if (finalization.isSkipped) {
-            await Get.find<NotificationService>().skipTransferNotification(
+            await AppResources.find<NotificationService>().skipTransferNotification(
               transferId: transferId,
               fileName: file.name,
               isDownload: false,
               detail: finalization.detail,
             );
           } else {
-            await Get.find<NotificationService>().failTransferNotification(
+            await AppResources.find<NotificationService>().failTransferNotification(
               transferId: transferId,
               fileName: file.name,
               isDownload: false,
@@ -151,8 +151,8 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
         detail: e.finalization.detail,
         phase: TransferUiPhase.cancelled,
       );
-      if (Get.isRegistered<NotificationService>()) {
-        await Get.find<NotificationService>().cancelledTransferNotification(
+      if (AppResources.isRegistered<NotificationService>()) {
+        await AppResources.find<NotificationService>().cancelledTransferNotification(
           transferId: transferId,
           fileName: file.name,
           isDownload: false,
@@ -165,8 +165,8 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           status: 'Failed (connect)',
           detail: 'Connection timed out. Please retry.',
           phase: TransferUiPhase.failed);
-      if (Get.isRegistered<NotificationService>()) {
-        await Get.find<NotificationService>().failTransferNotification(
+      if (AppResources.isRegistered<NotificationService>()) {
+        await AppResources.find<NotificationService>().failTransferNotification(
           transferId: transferId,
           fileName: file.name,
           isDownload: false,
@@ -182,8 +182,8 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           status: 'Failed (connect)',
           detail: e.toString().split('\n').first,
           phase: TransferUiPhase.failed);
-      if (Get.isRegistered<NotificationService>()) {
-        await Get.find<NotificationService>().failTransferNotification(
+      if (AppResources.isRegistered<NotificationService>()) {
+        await AppResources.find<NotificationService>().failTransferNotification(
           transferId: transferId,
           fileName: file.name,
           isDownload: false,
@@ -191,7 +191,7 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           detail: e.toString().split('\n').first,
         );
       }
-      Get.log('LocalShare: sendToDevice failed: $e');
+      AppResources.log('LocalShare: sendToDevice failed: $e');
     }
   }
 
@@ -212,7 +212,7 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
       });
       _lastNudgeTimes[deviceId] = DateTime.now();
     } catch (e) {
-      Get.log('LocalShare: nudge failed (non-fatal): $e');
+      AppResources.log('LocalShare: nudge failed (non-fatal): $e');
     }
   }
 }

@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:drift/drift.dart' as d;
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:path/path.dart' as p;
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/shared/database/database.dart';
@@ -13,17 +13,17 @@ class TransportTransferSupport {
   const TransportTransferSupport._();
 
   static NotificationService? _notificationService() {
-    if (!Get.isRegistered<NotificationService>()) {
+    if (!AppResources.isRegistered<NotificationService>()) {
       return null;
     }
-    return Get.find<NotificationService>();
+    return AppResources.find<NotificationService>();
   }
 
   static HistoryService? _historyService() {
-    if (!Get.isRegistered<HistoryService>()) {
+    if (!AppResources.isRegistered<HistoryService>()) {
       return null;
     }
-    return Get.find<HistoryService>();
+    return AppResources.find<HistoryService>();
   }
 
   static ActiveTransfer? findTransfer(
@@ -34,7 +34,7 @@ class TransportTransferSupport {
   }
 
   static void upsertTransfer(
-    RxList<ActiveTransfer> transfers,
+    AppSignalList<ActiveTransfer> transfers,
     ActiveTransfer transfer,
   ) {
     final index = transfers.indexWhere((item) => item.id == transfer.id);

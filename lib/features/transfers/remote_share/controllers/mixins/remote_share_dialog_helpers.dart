@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 Future<void> _showRemoteShareDeviceSelectionDialog(
   _RemoteShareDialogsMixin controller,
@@ -7,14 +7,14 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
     AppToast.info('Please select files to share first');
     return;
   }
-  final discovery = Get.find<OfflineNearbyService>();
-  await Get.dialog(
+  final discovery = AppResources.find<OfflineNearbyService>();
+  await AppResources.dialog(
     AppConfirmDialog(
       titleText: 'Select Nearby Device',
       content: SizedBox(
         height: 360,
         width: double.maxFinite,
-        child: Obx(() {
+        child: AppSignalBuilder(() {
           final devices = controller._deviceService.myDevices;
           final peers = discovery.nearbyPeers;
           if (devices.isEmpty && peers.isEmpty) {
@@ -30,7 +30,7 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
                   child: Text(
                     'My Devices',
-                    style: Get.textTheme.labelLarge?.copyWith(
+                    style: AppResources.textTheme.labelLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -52,10 +52,10 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                             decoration: BoxDecoration(
                               color: device.isOnline
                                   ? Colors.green
-                                  : Get.theme.dividerColor,
+                                  : AppResources.theme.dividerColor,
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: Get.theme.cardColor,
+                                color: AppResources.theme.cardColor,
                                 width: 2,
                               ),
                             ),
@@ -66,7 +66,7 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                     title: Text(device.name),
                     subtitle: const Text('Signed in with your account'),
                     onTap: () {
-                      Get.back();
+                      AppResources.back();
                       controller.sendSelectedFilesToDevice(device);
                     },
                   ),
@@ -77,7 +77,7 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
                   child: Text(
                     'Local Nearby',
-                    style: Get.textTheme.labelLarge?.copyWith(
+                    style: AppResources.textTheme.labelLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -94,7 +94,7 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                     title: Text(peer.displayName),
                     subtitle: Text('Device ${peer.deviceId}'),
                     onTap: () {
-                      Get.back();
+                      AppResources.back();
                       controller.sendSelectedFilesToNearbyPeer(peer);
                     },
                   ),
@@ -104,7 +104,7 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
         }),
       ),
       secondaryLabel: 'Cancel',
-      onSecondary: () => Get.back(),
+      onSecondary: () => AppResources.back(),
     ),
   );
 }

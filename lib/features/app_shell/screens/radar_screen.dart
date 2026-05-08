@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:intl/intl.dart';
 import 'package:zap/features/app_shell/models/radar_filter_state.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/shared/models/device_model.dart';
@@ -38,19 +38,19 @@ class _RadarScreenState extends State<RadarScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final authService = Get.find<AuthService>();
-    final friendsService = Get.find<FriendsService>();
-    final deviceService = Get.find<DeviceService>();
-    final discovery = Get.find<OfflineNearbyService>();
-    final nativeDiscovery = Get.find<NearbyNativeTransportService>();
-    final remoteShare = Get.find<RemoteShareController>();
+    final authService = AppResources.find<AuthService>();
+    final friendsService = AppResources.find<FriendsService>();
+    final deviceService = AppResources.find<DeviceService>();
+    final discovery = AppResources.find<OfflineNearbyService>();
+    final nativeDiscovery = AppResources.find<NearbyNativeTransportService>();
+    final remoteShare = AppResources.find<RemoteShareWorkflow>();
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: AppScreenBackground(
         child: SafeArea(
           child: ResponsiveContent(
-            child: Obx(() {
+            child: AppSignalBuilder(() {
               final myUid = authService.currentUser?.uid;
               final deviceById = {
                 for (final device in deviceService.myDevices) device.id: device,

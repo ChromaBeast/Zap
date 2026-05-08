@@ -4,14 +4,14 @@ extension NotificationManagerFCM on NotificationManager {
   /// Initializes Firebase Cloud Messaging for mobile platforms
   Future<void> _initializeFirebaseMessaging() async {
     if (!CapabilityDetector.hasFirebaseMessagingSupport()) {
-      Get.log('NotificationManager: FCM not supported on this platform');
+      AppResources.log('NotificationManager: FCM not supported on this platform');
       return;
     }
 
     try {
       // Listen to foreground messages
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-        Get.log('NotificationManager: Foreground message received');
+        AppResources.log('NotificationManager: Foreground message received');
         _showLocalNotification(message);
         final payload = NotificationPayload.tryParse(message.data);
         if (payload != null) {
@@ -25,7 +25,7 @@ extension NotificationManagerFCM on NotificationManager {
 
       // Handle app opened from notification
       FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-        Get.log('NotificationManager: App opened from notification');
+        AppResources.log('NotificationManager: App opened from notification');
         final payload = NotificationPayload.tryParse(message.data);
         if (payload != null) {
           _handleMessageData(payload);
@@ -35,7 +35,7 @@ extension NotificationManagerFCM on NotificationManager {
       // Handle initial message (app was terminated)
       final initialMessage = await _fcm.getInitialMessage();
       if (initialMessage != null) {
-        Get.log('NotificationManager: Handling initial message');
+        AppResources.log('NotificationManager: Handling initial message');
         final payload = NotificationPayload.tryParse(initialMessage.data);
         if (payload != null) {
           _handleMessageData(payload);
@@ -44,7 +44,7 @@ extension NotificationManagerFCM on NotificationManager {
 
       // Listen to token refresh
       _fcm.onTokenRefresh.listen((newToken) {
-        Get.log('NotificationManager: FCM token refreshed');
+        AppResources.log('NotificationManager: FCM token refreshed');
         _onTokenRefresh(newToken);
       });
 
@@ -54,9 +54,9 @@ extension NotificationManagerFCM on NotificationManager {
         _onTokenRefresh(token);
       }
 
-      Get.log('NotificationManager: FCM initialized');
+      AppResources.log('NotificationManager: FCM initialized');
     } catch (e) {
-      Get.log('NotificationManager: FCM initialization error: $e');
+      AppResources.log('NotificationManager: FCM initialization error: $e');
       rethrow;
     }
   }
@@ -64,12 +64,12 @@ extension NotificationManagerFCM on NotificationManager {
   /// Handles FCM token refresh
   void _onTokenRefresh(String token) {
     if (_cachedToken == token) {
-      Get.log('NotificationManager: Token unchanged, skipping sync');
+      AppResources.log('NotificationManager: Token unchanged, skipping sync');
       return;
     }
 
     _cachedToken = token;
-    Get.log('NotificationManager: Token updated');
+    AppResources.log('NotificationManager: Token updated');
   }
 
   /// Gets the current FCM token
@@ -77,7 +77,7 @@ extension NotificationManagerFCM on NotificationManager {
   /// Returns null on platforms that don't support FCM
   Future<String?> getToken() async {
     if (!CapabilityDetector.hasFirebaseMessagingSupport()) {
-      Get.log('NotificationManager: FCM not supported, no token available');
+      AppResources.log('NotificationManager: FCM not supported, no token available');
       return null;
     }
 
@@ -91,7 +91,7 @@ extension NotificationManagerFCM on NotificationManager {
       }
       return await _fcm.getToken();
     } catch (e) {
-      Get.log('NotificationManager: Error getting FCM token: $e');
+      AppResources.log('NotificationManager: Error getting FCM token: $e');
       return null;
     }
   }
@@ -99,6 +99,6 @@ extension NotificationManagerFCM on NotificationManager {
   /// Clears the cached FCM token
   Future<void> clearToken() async {
     _cachedToken = null;
-    Get.log('NotificationManager: Token cleared');
+    AppResources.log('NotificationManager: Token cleared');
   }
 }

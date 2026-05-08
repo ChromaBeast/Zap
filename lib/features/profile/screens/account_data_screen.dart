@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/profile/services/account_deletion_service.dart';
 import 'package:zap/features/profile/services/user_data_export_service.dart';
@@ -28,8 +28,8 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final exportService = Get.find<UserDataExportService>();
-    final auth = Get.find<AuthService>();
+    final exportService = AppResources.find<UserDataExportService>();
+    final auth = AppResources.find<AuthService>();
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -134,7 +134,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
 
     setState(() => _isBusy = true);
     try {
-      await Get.find<AccountDeletionService>().deleteAccountWithReauth(
+      await AppResources.find<AccountDeletionService>().deleteAccountWithReauth(
         email: email,
         password: password,
       );

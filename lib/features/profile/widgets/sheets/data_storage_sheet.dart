@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
-import 'package:zap/features/profile/controllers/profile_controller.dart';
+import 'package:zap/features/profile/controllers/profile_feature_state.dart';
 import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
 
 /// Bottom sheet showing data & storage statistics with a clear-history option.
@@ -12,7 +12,7 @@ class DataStorageSheet extends StatelessWidget {
   const DataStorageSheet({super.key});
 
   static void show() {
-    Get.bottomSheet(
+    AppResources.bottomSheet(
       const DataStorageSheet(),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -21,14 +21,14 @@ class DataStorageSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<ProfileController>();
+    final controller = AppResources.find<ProfileFeatureState>();
 
     return ProfileSheetScaffold(
       title: 'Data & Storage',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Obx(() {
+          AppSignalBuilder(() {
             final totalFiles = controller.totalFiles.value;
             final totalBytesSent = controller.totalBytesSent.value;
             final totalBytesReceived = controller.totalBytesReceived.value;
@@ -146,7 +146,7 @@ class _StatRow extends StatelessWidget {
 }
 
 class _ClearHistoryButton extends StatelessWidget {
-  final ProfileController controller;
+  final ProfileFeatureState controller;
   const _ClearHistoryButton({required this.controller});
 
   @override
@@ -164,19 +164,19 @@ class _ClearHistoryButton extends StatelessWidget {
     );
   }
 
-  void _confirm(BuildContext context, ProfileController controller) {
-    Get.dialog(
+  void _confirm(BuildContext context, ProfileFeatureState controller) {
+    AppResources.dialog(
       AppConfirmDialog(
         titleText: 'Clear History?',
         contentText:
             'This will permanently delete all transfer history records.',
         secondaryLabel: 'Cancel',
-        onSecondary: () => Get.back(),
+        onSecondary: () => AppResources.back(),
         primaryLabel: 'Clear',
         primaryDestructive: true,
         onPrimary: () async {
-          Get.back();
-          Get.back();
+          AppResources.back();
+          AppResources.back();
           await controller.clearHistory();
           AppToast.success('Transfer history cleared');
         },

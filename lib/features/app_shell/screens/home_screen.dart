@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:zap/app/theme/theme_controller.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/features/app_shell/widgets/home_header.dart';
 import 'package:zap/features/app_shell/widgets/first_transfer_card.dart';
 import 'package:zap/features/app_shell/screens/home_screen_warmup_placeholders.dart';
-import 'package:zap/features/transfers/shared/services/transfer_controller_warmup_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer_workflow_warmup_service.dart';
 import 'package:zap/features/transfers/shared/widgets/discovery/discovery_mode_banner.dart';
 import 'package:zap/features/transfers/shared/widgets/discovery/discovery_mode_selector.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/action_buttons_section.dart';
@@ -17,21 +17,21 @@ import 'package:zap/features/transfers/shared/widgets/sections/transfer_diagnost
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  late final TransferControllerWarmupService _warmupService;
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  late final TransferWorkflowWarmupService _warmupService;
   late bool _warmupReady;
 
   @override
   void initState() {
     super.initState();
-    _warmupService = Get.find<TransferControllerWarmupService>();
+    _warmupService = ref.read(transferWorkflowWarmupServiceProvider);
     _warmupReady = _warmupService.hasWarmControllers;
     if (!_warmupReady) {
       unawaited(
@@ -47,8 +47,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    Get.find<ThemeController>();
-
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: AppScreenBackground(

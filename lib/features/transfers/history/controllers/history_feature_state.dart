@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io' show File;
 
 import 'package:file_picker/file_picker.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:path/path.dart' as p;
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -16,30 +16,30 @@ import 'package:zap/features/transfers/history/models/history_filter_models.dart
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 
-part 'history_controller_resend.dart';
-part 'history_controller_activity.dart';
+part 'history_feature_state_resend.dart';
+part 'history_feature_state_activity.dart';
 
-class HistoryController extends GetxController {
+class HistoryFeatureState extends AppFeatureState {
   static const int _historyLimit = 50;
   static const int _recentHistoryLimit = 100;
 
-  final HistoryService _historyService = Get.find<HistoryService>();
+  final HistoryService _historyService = AppResources.find<HistoryService>();
   final HistoryFileActionsService _fileActions = HistoryFileActionsService();
   final TransferHistoryMetadataService _metadataService =
-      Get.find<TransferHistoryMetadataService>();
+      AppResources.find<TransferHistoryMetadataService>();
   StreamSubscription<List<TransferHistoryTableData>>? _historySubscription;
   StreamSubscription<List<TransferHistoryTableData>>?
       _recentHistorySubscription;
 
   // Use the generated class from Drift
-  final history = <TransferHistoryTableData>[].obs;
-  final recentTerminalHistory = <TransferHistoryTableData>[].obs;
+  final history = <TransferHistoryTableData>[].signal;
+  final recentTerminalHistory = <TransferHistoryTableData>[].signal;
   // Fix #13: search query reactive string
-  final searchQuery = ''.obs;
-  final filterState = const HistoryFilterState().obs;
-  final bulkState = const HistoryBulkSelectionState().obs;
+  final searchQuery = ''.signal;
+  final filterState = const HistoryFilterState().signal;
+  final bulkState = const HistoryBulkSelectionState().signal;
 
   List<TransferHistoryTableData> get filteredHistory {
     final q = searchQuery.value.trim().toLowerCase();
@@ -121,7 +121,7 @@ class HistoryController extends GetxController {
       history.clear();
       recentTerminalHistory.clear();
     } catch (e) {
-      Get.log('HistoryController: clearHistory failed: $e');
+      AppResources.log('HistoryFeatureState: clearHistory failed: $e');
       ErrorFeedbackMapper.showToast(
         e,
         fallbackTitle: 'Failed to clear history',
@@ -197,8 +197,8 @@ class HistoryController extends GetxController {
 
     await _remoteShareController().prepareFilesForPicker(platformFiles);
     toggleBulkSelectionMode(false);
-    if (Get.currentRoute != AppRoutes.fileSelection) {
-      Get.toNamed(AppRoutes.fileSelection);
+    if (AppResources.currentRoute != AppRoutes.fileSelection) {
+      AppResources.toNamed(AppRoutes.fileSelection);
     }
     AppToast.success('Prepared ${platformFiles.length} files for resend');
   }
@@ -244,7 +244,7 @@ class HistoryController extends GetxController {
         history.assignAll(entries);
       },
       onError: (Object error, StackTrace stackTrace) {
-        Get.log('HistoryController: history stream failed: $error');
+        AppResources.log('HistoryFeatureState: history stream failed: $error');
       },
     );
 
@@ -254,7 +254,7 @@ class HistoryController extends GetxController {
         recentTerminalHistory.assignAll(entries);
       },
       onError: (Object error, StackTrace stackTrace) {
-        Get.log('HistoryController: recent history stream failed: $error');
+        AppResources.log('HistoryFeatureState: recent history stream failed: $error');
       },
     );
   }

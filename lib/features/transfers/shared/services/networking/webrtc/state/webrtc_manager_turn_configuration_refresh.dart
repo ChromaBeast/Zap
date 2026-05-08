@@ -121,7 +121,7 @@ mixin _WebRTCManagerTurnConfigurationRefresh {
       _remoteAmericasTurnUrls = _readIceUrlConfig(data['americasUrls']);
       _remoteTurnRegion = _readOptionalString(data['region']);
     } catch (error) {
-      Get.log('WebRTC: Failed to refresh TURN configuration: $error');
+      AppResources.log('WebRTC: Failed to refresh TURN configuration: $error');
     }
   }
 
@@ -137,8 +137,8 @@ mixin _WebRTCManagerTurnConfigurationRefresh {
   }
 
   String? _currentNetworkHintHash() {
-    if (!Get.isRegistered<DeviceService>()) return null;
-    final networkHintHash = Get.find<DeviceService>().currentNetworkHintHash;
+    if (!AppResources.isRegistered<DeviceService>()) return null;
+    final networkHintHash = AppResources.find<DeviceService>().currentNetworkHintHash;
     if (networkHintHash == null || networkHintHash.isEmpty) {
       return null;
     }

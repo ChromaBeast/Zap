@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -20,8 +20,8 @@ class HomeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Obx(() {
-      final authService = Get.find<AuthService>();
+    return AppSignalBuilder(() {
+      final authService = AppResources.find<AuthService>();
       authService.user; // reactive read
       final user = authService.currentUser;
       final name = user?.displayName?.split(' ').first ??
@@ -40,7 +40,7 @@ class HomeHeader extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Search',
-            onPressed: () => Get.toNamed(AppRoutes.globalSearch),
+            onPressed: () => AppResources.toNamed(AppRoutes.globalSearch),
             icon: const Icon(Icons.search_rounded),
           ),
           _ProfileAvatar(
@@ -89,7 +89,7 @@ class _ProfileAvatar extends StatelessWidget {
       displayName: displayName,
       radius: 26,
       iconSize: 24,
-      onTap: () => Get.toNamed(AppRoutes.profile),
+      onTap: () => AppResources.toNamed(AppRoutes.profile),
     );
   }
 }

@@ -1,4 +1,4 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/transfers/shared/services/lan_discovery_service.dart';
@@ -9,7 +9,7 @@ import 'package:zap/features/transfers/shared/services/smart_transfer_route_mode
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 
-class SmartTransferRoutePlanner extends GetxService {
+class SmartTransferRoutePlanner extends AppResource {
   SmartTransferRoutePlanner({
     AuthService? authService,
     DeviceService? deviceService,
@@ -17,18 +17,18 @@ class SmartTransferRoutePlanner extends GetxService {
     LanDiscoveryService? lanDiscoveryService,
     LanDirectTransportService? lanDirectTransportService,
     NearbyNativeTransportService? nearbyNativeTransportService,
-  })  : _authService = authService ?? Get.find<AuthService>(),
-        _deviceService = deviceService ?? Get.find<DeviceService>(),
-        _localNearbyService = localNearbyService ?? Get.find<OfflineNearbyService>(),
+  })  : _authService = authService ?? AppResources.find<AuthService>(),
+        _deviceService = deviceService ?? AppResources.find<DeviceService>(),
+        _localNearbyService = localNearbyService ?? AppResources.find<OfflineNearbyService>(),
         _lanDiscoveryService =
             lanDiscoveryService ??
-                (Get.isRegistered<LanDiscoveryService>()
-                    ? Get.find<LanDiscoveryService>()
+                (AppResources.isRegistered<LanDiscoveryService>()
+                    ? AppResources.find<LanDiscoveryService>()
                     : null),
         _lanDirectTransportService =
-            lanDirectTransportService ?? Get.find<LanDirectTransportService>(),
+            lanDirectTransportService ?? AppResources.find<LanDirectTransportService>(),
         _nearbyNativeTransportService = nearbyNativeTransportService ??
-            Get.find<NearbyNativeTransportService>();
+            AppResources.find<NearbyNativeTransportService>();
 
   final AuthService _authService;
   final DeviceService _deviceService;

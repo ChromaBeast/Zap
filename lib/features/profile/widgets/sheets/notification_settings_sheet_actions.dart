@@ -10,15 +10,15 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
     setState(() => _isBusy = true);
     try {
       if (permissionState == NotificationPermissionState.denied) {
-        final notificationService = Get.isRegistered<NotificationService>()
-            ? Get.find<NotificationService>()
+        final notificationService = AppResources.isRegistered<NotificationService>()
+            ? AppResources.find<NotificationService>()
             : null;
         final result =
             await notificationService?.ensureNotificationPermission() ??
                 NotificationPermissionState.denied;
         if (result == NotificationPermissionState.granted &&
-            Get.isRegistered<NotificationService>()) {
-          await Get.find<NotificationService>().refreshToken();
+            AppResources.isRegistered<NotificationService>()) {
+          await AppResources.find<NotificationService>().refreshToken();
           AppToast.success('Notifications enabled');
         } else {
           AppToast.info(
@@ -97,15 +97,15 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
 
   void _showFriendOverridesSheet(BuildContext context) {
     final service =
-        Get.isRegistered<FriendsService>() ? Get.find<FriendsService>() : null;
+        AppResources.isRegistered<FriendsService>() ? AppResources.find<FriendsService>() : null;
     final friends =
         service?.friends.toList(growable: false) ?? const <Friend>[];
 
-    Get.bottomSheet(
+    AppResources.bottomSheet(
       SafeArea(
         top: false,
         child: Container(
-          constraints: BoxConstraints(maxHeight: Get.height * 0.75),
+          constraints: BoxConstraints(maxHeight: AppResources.height * 0.75),
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
@@ -150,15 +150,15 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
 
   void _showDeviceOverridesSheet(BuildContext context) {
     final service =
-        Get.isRegistered<DeviceService>() ? Get.find<DeviceService>() : null;
+        AppResources.isRegistered<DeviceService>() ? AppResources.find<DeviceService>() : null;
     final devices =
         service?.myDevices.toList(growable: false) ?? const <DeviceModel>[];
 
-    Get.bottomSheet(
+    AppResources.bottomSheet(
       SafeArea(
         top: false,
         child: Container(
-          constraints: BoxConstraints(maxHeight: Get.height * 0.75),
+          constraints: BoxConstraints(maxHeight: AppResources.height * 0.75),
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,

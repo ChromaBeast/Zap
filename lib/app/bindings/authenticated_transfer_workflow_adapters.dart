@@ -1,10 +1,10 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/friends/bindings/friends_binding.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/transfers/friend_share/bindings/friend_share_binding.dart';
-import 'package:zap/features/transfers/friend_share/controllers/friend_share_controller.dart';
+import 'package:zap/features/transfers/friend_share/controllers/friend_share_workflow.dart';
 import 'package:zap/features/transfers/remote_share/bindings/remote_share_binding.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/workflow/incoming_transfer_workflow_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/workflow/remote_send_workflow_service.dart';
@@ -25,11 +25,11 @@ IncomingTransferWorkflowService
         FriendShareBinding().dependencies();
         RemoteShareBinding().dependencies();
       },
-      friendController: () => Get.isRegistered<FriendShareController>()
-          ? Get.find<FriendShareController>()
+      friendController: () => AppResources.isRegistered<FriendShareWorkflow>()
+          ? AppResources.find<FriendShareWorkflow>()
           : null,
-      remoteController: () => Get.isRegistered<RemoteShareController>()
-          ? Get.find<RemoteShareController>()
+      remoteController: () => AppResources.isRegistered<RemoteShareWorkflow>()
+          ? AppResources.find<RemoteShareWorkflow>()
           : null,
     ),
   );
@@ -43,13 +43,13 @@ RemoteSendWorkflowService buildAuthenticatedRemoteSendWorkflowService() {
         RemoteShareBinding().dependencies();
       },
       sendFilesToDeviceBatch: (files, device) {
-        return Get.find<RemoteShareController>().sendFilesToDeviceBatch(
+        return AppResources.find<RemoteShareWorkflow>().sendFilesToDeviceBatch(
           files,
           device,
         );
       },
       sendFilesToFriendBatch: (files, friend) {
-        return Get.find<RemoteShareController>().sendFilesToFriendBatch(
+        return AppResources.find<RemoteShareWorkflow>().sendFilesToFriendBatch(
           files,
           friend,
         );
@@ -78,15 +78,15 @@ class AuthenticatedIncomingTransferRuntimeAdapter
     implements IncomingTransferRuntime {
   const AuthenticatedIncomingTransferRuntimeAdapter({
     required void Function() ensureReady,
-    required FriendShareController? Function() friendController,
-    required RemoteShareController? Function() remoteController,
+    required FriendShareWorkflow? Function() friendController,
+    required RemoteShareWorkflow? Function() remoteController,
   })  : _ensureReady = ensureReady,
         _friendController = friendController,
         _remoteController = remoteController;
 
   final void Function() _ensureReady;
-  final FriendShareController? Function() _friendController;
-  final RemoteShareController? Function() _remoteController;
+  final FriendShareWorkflow? Function() _friendController;
+  final RemoteShareWorkflow? Function() _remoteController;
 
   @override
   void ensureReady() => _ensureReady();
@@ -102,14 +102,14 @@ class AuthenticatedIncomingTransferRuntimeAdapter
   }
 
   @override
-  Future<void> handleIncomingRequestAction(
+  Future<bool> handleIncomingRequestAction(
     TransferRequest request, {
     required bool accept,
     required bool allowUiFeedback,
   }) {
     final controller = _friendController();
     if (controller == null) {
-      throw StateError('FriendShareController is not available.');
+      throw StateError('FriendShareWorkflow is not available.');
     }
     return controller.handleIncomingRequestAction(
       request,

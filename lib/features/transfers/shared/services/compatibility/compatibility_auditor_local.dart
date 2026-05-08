@@ -3,7 +3,7 @@ part of 'compatibility_auditor.dart';
 extension CompatibilityAuditorLocal on CompatibilityAuditor {
   /// Audits file system functionality across platforms
   Future<Map<String, PlatformCompatibility>> auditFileSystem() async {
-    Get.log('CompatibilityAuditor: Auditing file system');
+    AppResources.log('CompatibilityAuditor: Auditing file system');
 
     return {
       'File Picker': PlatformCompatibility(
@@ -45,7 +45,7 @@ extension CompatibilityAuditorLocal on CompatibilityAuditor {
 
   /// Audits notification system compatibility across platforms
   Future<Map<String, PlatformCompatibility>> auditNotifications() async {
-    Get.log('CompatibilityAuditor: Auditing notifications');
+    AppResources.log('CompatibilityAuditor: Auditing notifications');
 
     return {
       'Local Notifications': PlatformCompatibility(
@@ -75,7 +75,7 @@ extension CompatibilityAuditorLocal on CompatibilityAuditor {
 
   /// Audits permission handling across platforms
   Future<Map<String, PlatformCompatibility>> auditPermissions() async {
-    Get.log('CompatibilityAuditor: Auditing permissions');
+    AppResources.log('CompatibilityAuditor: Auditing permissions');
 
     return {
       'Camera Permission': PlatformCompatibility(
@@ -118,7 +118,7 @@ extension CompatibilityAuditorLocal on CompatibilityAuditor {
 
   /// Audits local database compatibility across platforms
   Future<Map<String, PlatformCompatibility>> auditDatabase() async {
-    Get.log('CompatibilityAuditor: Auditing database');
+    AppResources.log('CompatibilityAuditor: Auditing database');
 
     return {
       'Local Database (Drift)': PlatformCompatibility(
@@ -129,7 +129,7 @@ extension CompatibilityAuditorLocal on CompatibilityAuditor {
         notes: {
           'android': 'SQLite with native sqlite3 package support',
           'ios': 'SQLite with native sqlite3 package support',
-          'windows': 'SQLite with appropriate Windows bindings',
+          'windows': 'SQLite with appropriate Windows AppModule',
         },
       ),
       'Database Migrations': PlatformCompatibility(
@@ -147,7 +147,7 @@ extension CompatibilityAuditorLocal on CompatibilityAuditor {
 
   /// Audits device and network info plugin compatibility
   Future<Map<String, PlatformCompatibility>> auditDeviceAndNetworkInfo() async {
-    Get.log('CompatibilityAuditor: Auditing device and network info');
+    AppResources.log('CompatibilityAuditor: Auditing device and network info');
 
     return {
       'Device Info': PlatformCompatibility(

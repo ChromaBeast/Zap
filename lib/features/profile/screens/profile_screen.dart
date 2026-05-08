@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zap/app/providers/core_providers.dart';
+import 'package:zap/app/providers/feature_providers.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/features/auth/services/auth/auth_service.dart';
-import 'package:zap/features/profile/controllers/profile_controller.dart';
 import 'package:zap/features/profile/screens/profile_screen_actions.dart';
 import 'package:zap/features/profile/widgets/dialogs/edit_name_dialog.dart';
 import 'package:zap/features/profile/widgets/display/profile_header.dart';
@@ -22,14 +23,17 @@ import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return GetBuilder<ProfileController>(
-      builder: (ctrl) {
-        final user = Get.find<AuthService>().currentUser;
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(profileServicesProvider);
+    final ctrl = ref.watch(profileStateProvider);
+    return ListenableBuilder(
+      listenable: ctrl,
+      builder: (context, _) {
+        final user = ref.watch(authServiceProvider).currentUser;
         final userName = user?.displayName ?? 'Zap User';
         final userEmail = user?.email ?? 'user@example.com';
         final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
@@ -64,16 +68,17 @@ class ProfileScreen extends StatelessWidget {
                                   builder: (_) =>
                                       EditNameDialog(currentName: userName),
                                 ),
-                                onShowQr: () => Get.toNamed(AppRoutes.showQr),
+                                onShowQr: () =>
+                                    AppResources.toNamed(AppRoutes.showQr),
                               ),
                               const SizedBox(height: 24),
-                              Obx(() => ProfileStatsRow(
+                              AppSignalBuilder(() => ProfileStatsRow(
                                     filesShared: ctrl.totalFiles.value,
                                     friendCount: ctrl.friendCount,
                                     deviceCount: ctrl.deviceCount,
                                   )),
                               const SizedBox(height: 24),
-                              Obx(() => StorageCard(
+                              AppSignalBuilder(() => StorageCard(
                                     totalBytes: ctrl.totalBytes,
                                     totalFiles: ctrl.totalFiles.value,
                                   )),
@@ -106,14 +111,16 @@ class ProfileScreen extends StatelessWidget {
                                 title: 'Account & Data',
                                 subtitle:
                                     'Export your data or permanently delete your account',
-                                onTap: () => Get.toNamed(AppRoutes.accountData),
+                                onTap: () =>
+                                    AppResources.toNamed(AppRoutes.accountData),
                               ),
                               SettingsTile(
                                 icon: Icons.settings_outlined,
                                 title: 'Settings',
                                 subtitle:
                                     'Theme, primary color, connection mode, and file-handling defaults',
-                                onTap: () => Get.toNamed(AppRoutes.settings),
+                                onTap: () =>
+                                    AppResources.toNamed(AppRoutes.settings),
                               ),
                               SettingsTile(
                                 icon: Icons.privacy_tip_outlined,
@@ -129,11 +136,11 @@ class ProfileScreen extends StatelessWidget {
                                     'Trusted devices, rules, and watch folders',
                                 onTap: PersonalAutomationSheet.show,
                               ),
-                              Obx(() {
-                                final shorebird =
-                                    Get.isRegistered<ShorebirdService>()
-                                        ? ShorebirdService.to
-                                        : null;
+                              AppSignalBuilder(() {
+                                final shorebird = AppResources.isRegistered<
+                                        ShorebirdService>()
+                                    ? ShorebirdService.to
+                                    : null;
                                 if (shorebird == null) {
                                   return const SizedBox.shrink();
                                 }

@@ -1,4 +1,4 @@
-part of '../local_share_controller.dart';
+part of '../local_share_workflow.dart';
 
 mixin _LocalShareWebRTCMixin
     on _LocalShareStateMixin, _LocalShareReceiverMixin {
@@ -36,17 +36,17 @@ mixin _LocalShareWebRTCMixin
         TransferStringUtils.isTerminalStatus(transfer.status)) {
       return;
     }
-    Get.dialog(
+    AppResources.dialog(
       AppConfirmDialog(
         titleText: 'Cancel transfer?',
         contentText:
             'This will stop ${transfer.fileName} and end the current session.',
         secondaryLabel: 'Keep transfer',
-        onSecondary: Get.back,
+        onSecondary: AppResources.back,
         primaryLabel: 'Cancel transfer',
         primaryDestructive: true,
         onPrimary: () {
-          Get.back();
+          AppResources.back();
           unawaited(_cancelTransferFromUi(transferId));
         },
       ),
@@ -103,8 +103,8 @@ mixin _LocalShareWebRTCMixin
             : TransferUiPhase.transferring,
       );
       _setLiveCancelAction(transferId);
-      if (Get.isRegistered<NotificationService>()) {
-        Get.find<NotificationService>().updateTransferProgressNotification(
+      if (AppResources.isRegistered<NotificationService>()) {
+        AppResources.find<NotificationService>().updateTransferProgressNotification(
           transferId: transferId,
           fileName: transfer.fileName,
           isDownload: transfer.isDownload,
@@ -140,8 +140,8 @@ mixin _LocalShareWebRTCMixin
           etaRemaining: Duration.zero,
           phase: TransferUiPhase.cancelled,
         );
-        if (transfer != null && Get.isRegistered<NotificationService>()) {
-          Get.find<NotificationService>().cancelledTransferNotification(
+        if (transfer != null && AppResources.isRegistered<NotificationService>()) {
+          AppResources.find<NotificationService>().cancelledTransferNotification(
             transferId: activeId,
             fileName: transfer.fileName,
             isDownload: transfer.isDownload,
@@ -156,8 +156,8 @@ mixin _LocalShareWebRTCMixin
           etaRemaining: Duration.zero,
           phase: TransferUiPhase.completed,
         );
-        if (transfer != null && Get.isRegistered<NotificationService>()) {
-          Get.find<NotificationService>().completeTransferNotification(
+        if (transfer != null && AppResources.isRegistered<NotificationService>()) {
+          AppResources.find<NotificationService>().completeTransferNotification(
             transferId: activeId,
             fileName: transfer.fileName,
             isDownload: transfer.isDownload,
@@ -179,16 +179,16 @@ mixin _LocalShareWebRTCMixin
               ? TransferUiPhase.completed
               : TransferUiPhase.failed,
         );
-        if (transfer != null && Get.isRegistered<NotificationService>()) {
+        if (transfer != null && AppResources.isRegistered<NotificationService>()) {
           if (finalization.isSkipped) {
-            Get.find<NotificationService>().skipTransferNotification(
+            AppResources.find<NotificationService>().skipTransferNotification(
               transferId: activeId,
               fileName: transfer.fileName,
               isDownload: transfer.isDownload,
               detail: finalization.detail,
             );
           } else {
-            Get.find<NotificationService>().failTransferNotification(
+            AppResources.find<NotificationService>().failTransferNotification(
               transferId: activeId,
               fileName: transfer.fileName,
               isDownload: transfer.isDownload,

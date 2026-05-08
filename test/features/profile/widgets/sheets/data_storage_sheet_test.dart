@@ -2,16 +2,16 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
-import 'package:zap/features/profile/controllers/profile_controller.dart';
+import 'package:zap/features/profile/controllers/profile_feature_state.dart';
 import 'package:zap/features/profile/widgets/sheets/data_storage_sheet.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
 
 void main() {
   tearDown(() {
-    Get.reset();
+    AppResources.reset();
   });
 
   testWidgets(
@@ -28,18 +28,18 @@ void main() {
         ],
       );
 
-      Get.put<AuthService>(
+      AppResources.put<AuthService>(
         AuthService(
           auth: _MockFirebaseAuth(),
           firestore: _MockFirebaseFirestore(),
         ),
         permanent: true,
       );
-      Get.put<HistoryService>(history, permanent: true);
-      Get.put(ProfileController(), permanent: true);
+      AppResources.put<HistoryService>(history, permanent: true);
+      AppResources.put(ProfileFeatureState(), permanent: true);
 
       await tester.pumpWidget(
-        const GetMaterialApp(
+        const AppTestMaterialApp(
           home: Scaffold(
             body: DataStorageSheet(),
           ),

@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:zap/shared/services/system/app_update/app_update_models.dart';
 import 'package:zap/shared/services/system/app_update/app_update_version.dart';
 import 'package:zap/shared/services/system/shorebird/shorebird_service.dart';
 import 'package:zap/shared/services/system/shorebird/shorebird_update_result.dart';
 
-class AppUpdateCoordinator extends GetxService {
+class AppUpdateCoordinator extends AppResource {
   AppUpdateCoordinator({
     AppUpdateConfigSource? configSource,
     Future<PackageInfo> Function()? packageInfoLoader,
@@ -27,14 +27,14 @@ class AppUpdateCoordinator extends GetxService {
   final AppUpdateActionExecutor? _actionExecutor;
   final TargetPlatform? _platformOverride;
 
-  final isChecking = false.obs;
-  final isBlockingUpdateRequired = false.obs;
-  final isPatchAvailable = false.obs;
-  final isRestartRequired = false.obs;
-  final currentAppInfo = Rxn<AppUpdateAppInfo>();
-  final currentConfig = Rxn<AppUpdateConfigSnapshot>();
-  final currentEvaluation = Rxn<AppUpdateEvaluation>();
-  final lastShorebirdResult = Rxn<ShorebirdUpdateResult>();
+  final isChecking = false.signal;
+  final isBlockingUpdateRequired = false.signal;
+  final isPatchAvailable = false.signal;
+  final isRestartRequired = false.signal;
+  final currentAppInfo = NullableAppSignal<AppUpdateAppInfo>();
+  final currentConfig = NullableAppSignal<AppUpdateConfigSnapshot>();
+  final currentEvaluation = NullableAppSignal<AppUpdateEvaluation>();
+  final lastShorebirdResult = NullableAppSignal<ShorebirdUpdateResult>();
 
   AppUpdatePlatformTarget get platformTarget {
     final platform = _platformOverride ?? defaultTargetPlatform;

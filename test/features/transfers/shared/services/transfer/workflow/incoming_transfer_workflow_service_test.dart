@@ -136,8 +136,10 @@ void main() {
     test('handleIncomingRequestAction delegates to runtime', () async {
       final request = sampleTransferRequest();
 
-      await service.handleIncomingRequestAction(request, accept: true);
+      final handled =
+          await service.handleIncomingRequestAction(request, accept: true);
 
+      expect(handled, isTrue);
       expect(runtime.ensureReadyCalls, 1);
       expect(runtime.handledRequests.single, request);
       expect(runtime.handledAccepts.single, isTrue);
@@ -182,7 +184,7 @@ class _FakeIncomingTransferRuntime implements IncomingTransferRuntime {
   }
 
   @override
-  Future<void> handleIncomingRequestAction(
+  Future<bool> handleIncomingRequestAction(
     TransferRequest request, {
     required bool accept,
     required bool allowUiFeedback,
@@ -190,6 +192,7 @@ class _FakeIncomingTransferRuntime implements IncomingTransferRuntime {
     handledRequests.add(request);
     handledAccepts.add(accept);
     handledAllowUiFeedback.add(allowUiFeedback);
+    return true;
   }
 
   @override

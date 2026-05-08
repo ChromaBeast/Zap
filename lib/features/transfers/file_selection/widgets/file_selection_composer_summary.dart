@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/surfaces/app_card.dart';
@@ -51,11 +51,11 @@ bool isInvalidSelectionFile(ShareableFile file) {
 class FileSelectionComposerSummary extends StatelessWidget {
   const FileSelectionComposerSummary({super.key, required this.controller});
 
-  final RemoteShareController controller;
+  final RemoteShareWorkflow controller;
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
+    return AppSignalBuilder(() {
       final summary = summarizeSelectedFiles(controller.selectedFiles);
       final theme = Theme.of(context);
       final message = summary.hasFiles

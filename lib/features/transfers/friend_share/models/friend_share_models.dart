@@ -1,4 +1,4 @@
-part of '../controllers/friend_share_controller.dart';
+part of '../controllers/friend_share_workflow.dart';
 
 class _BatchFileDescriptor {
   final ShareableFile file;

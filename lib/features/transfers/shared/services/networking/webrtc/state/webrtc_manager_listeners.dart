@@ -62,6 +62,8 @@ extension WebRTCManagerListeners on WebRTCManager {
     _autoAcceptRemaining = count;
   }
 
+  void clearAutoAccept() => _autoAcceptRemaining = 0;
+
   void setHostedFile(PlatformFile? file) => _hostedFile = file;
 
   bool _dispatchIncomingRequest(IncomingTransferRequest request) {
@@ -77,7 +79,7 @@ extension WebRTCManagerListeners on WebRTCManager {
     for (final entry in _sessionStore.entries) {
       final request = entry.value.bufferedIncomingRequest;
       if (request == null) continue;
-      Get.log(
+      AppResources.log(
         'WebRTC: Flushing buffered incoming request for '
         '${TransferDiagnosticsPolicy.publicId(entry.key)}',
       );

@@ -28,8 +28,8 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
         phase: TransferUiPhase.preparing,
       ));
       _setTransferActions(transferId);
-      if (Get.isRegistered<TransferHistoryMetadataService>()) {
-        Get.find<TransferHistoryMetadataService>().stageTransfer(
+      if (AppResources.isRegistered<TransferHistoryMetadataService>()) {
+        AppResources.find<TransferHistoryMetadataService>().stageTransfer(
           TransferHistoryMetadata(
             historyId: transferId,
             transferId: transferId,
@@ -106,7 +106,7 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
         TransferVerificationState.none,
   }) async {
     final effectiveHistoryId = historyId ?? transferId ?? const Uuid().v4();
-    await Get.find<HistoryService>().addEntry(
+    await AppResources.find<HistoryService>().addEntry(
       TransferHistoryTableCompanion.insert(
         id: effectiveHistoryId,
         fileName: fileName,
@@ -118,8 +118,8 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
         filePath: d.Value<String?>(filePath),
       ),
     );
-    if (Get.isRegistered<TransferHistoryMetadataService>()) {
-      Get.find<TransferHistoryMetadataService>().attachToHistory(
+    if (AppResources.isRegistered<TransferHistoryMetadataService>()) {
+      AppResources.find<TransferHistoryMetadataService>().attachToHistory(
         effectiveHistoryId,
         transferId: transferId,
         savedPath: isSender ? null : filePath,

@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zap/app/providers/feature_providers.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/widgets/feedback/empty_state_widget.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
-import 'package:zap/features/transfers/history/controllers/history_controller.dart';
 import 'package:zap/features/transfers/history/widgets/history_header.dart';
 import 'package:zap/features/transfers/history/widgets/history_timeline_list.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
-class HistoryScreen extends GetView<HistoryController> {
+class HistoryScreen extends ConsumerWidget {
   const HistoryScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final args = Get.arguments;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.watch(historyStateProvider);
+    final args = AppResources.arguments;
     if (args is Map && args['historySearch'] is String) {
       final incoming = (args['historySearch'] as String).trim();
       if (incoming.isNotEmpty && controller.searchQuery.value != incoming) {
@@ -32,7 +34,7 @@ class HistoryScreen extends GetView<HistoryController> {
                 child: HistoryHeader(),
               ),
               Expanded(
-                child: Obx(() {
+                child: AppSignalBuilder(() {
                   final analytics = controller.analytics;
                   if (controller.filteredHistory.isEmpty) {
                     return const ResponsiveContent(
@@ -71,7 +73,7 @@ class HistoryScreen extends GetView<HistoryController> {
                   );
                 }),
               ),
-              Obx(() {
+              AppSignalBuilder(() {
                 final bulk = controller.bulkState.value;
                 if (!bulk.enabled || bulk.ids.isEmpty) {
                   return const SizedBox.shrink();

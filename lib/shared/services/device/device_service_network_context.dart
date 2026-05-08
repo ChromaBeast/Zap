@@ -80,7 +80,7 @@ extension DeviceServiceNetworkContext on DeviceService {
         localNetworkPrefix: _deriveLocalNetworkPrefix(ipAddress),
       );
     } catch (error) {
-      Get.log('DeviceService: refreshNetworkContext failed: $error');
+      AppResources.log('DeviceService: refreshNetworkContext failed: $error');
       return const _DeviceNetworkContext(
         ipAddress: null,
         localNetworkPrefix: null,

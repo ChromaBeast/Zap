@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:zap/features/transfers/history/controllers/history_controller.dart';
+import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/history/models/transfer_proof_export.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/database/database.dart';
@@ -27,9 +27,9 @@ class TransferProofSheet extends StatelessWidget {
 
   static void showForEntry(
     TransferHistoryTableData entry,
-    HistoryController controller,
+    HistoryFeatureState controller,
   ) {
-    Get.bottomSheet(
+    AppResources.bottomSheet(
       TransferProofSheet(
         title: entry.fileName,
         entries: [entry],
@@ -45,7 +45,7 @@ class TransferProofSheet extends StatelessWidget {
     List<TransferHistoryTableData> entries,
     TransferHistoryMetadata? metadata,
   ) {
-    Get.bottomSheet(
+    AppResources.bottomSheet(
       TransferProofSheet(
         title: title,
         entries: entries,
@@ -58,7 +58,7 @@ class TransferProofSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<HistoryController>();
+    final controller = AppResources.find<HistoryFeatureState>();
     final totalBytes =
         entries.fold<int>(0, (sum, entry) => sum + entry.fileSize);
     final batchMode = entries.length > 1;
@@ -69,7 +69,7 @@ class TransferProofSheet extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
-        constraints: BoxConstraints(maxHeight: Get.height * 0.9),
+        constraints: BoxConstraints(maxHeight: AppResources.height * 0.9),
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),

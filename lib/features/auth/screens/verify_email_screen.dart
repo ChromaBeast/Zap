@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
@@ -19,7 +19,7 @@ class VerifyEmailScreen extends StatefulWidget {
 
 class _VerifyEmailScreenState extends State<VerifyEmailScreen>
     with WidgetsBindingObserver {
-  final AuthService _authService = Get.find<AuthService>();
+  final AuthService _authService = AppResources.find<AuthService>();
   bool _isResending = false;
   bool _isChecking = false;
 
@@ -84,10 +84,10 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
         if (showSuccessToast) {
           AppToast.success(
             'Email verified',
-            detail: 'Opening Zap...',
+            detail: 'Opening AppResources...',
           );
         }
-        await Get.offAllNamed(AppRoutes.root);
+        await AppResources.offAllNamed(AppRoutes.root);
         return;
       }
 
@@ -116,7 +116,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
   Future<void> _signOut() async {
     await _authService.signOut();
     if (!mounted) return;
-    Get.offAllNamed(AppRoutes.login);
+    AppResources.offAllNamed(AppRoutes.login);
   }
 
   @override
@@ -126,7 +126,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
     return AuthShell(
       title: 'Verify your email',
       subtitle:
-          'We sent a link to $email. Verify it to finish setting up Zap.',
+          'We sent a link to $email. Verify it to finish setting up AppResources.',
       showLegalFooter: false,
       form: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

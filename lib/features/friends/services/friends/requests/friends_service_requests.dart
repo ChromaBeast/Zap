@@ -8,7 +8,7 @@ extension FriendsServiceRequests on FriendsService {
     final result = await findPersonByEmail(email);
     if (result.kind == FriendSearchKind.invite) {
       throw Exception(
-        'No Zap account was found for this email. Send an invite instead.',
+        'No AppResources account was found for this email. Send an invite instead.',
       );
     }
     if (result.isSelf) {

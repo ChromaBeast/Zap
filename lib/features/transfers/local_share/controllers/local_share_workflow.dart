@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io' show File;
 import 'package:flutter/foundation.dart' show VoidCallback, kIsWeb;
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:zap/shared/models/active_transfer.dart';
@@ -27,7 +27,7 @@ part 'mixins/local_share_sender_mixin.dart';
 part 'mixins/local_share_receiver_mixin.dart';
 
 /// Handles file transfers between devices on the SAME account (local / LAN).
-class LocalShareController extends GetxController
+class LocalShareWorkflow extends AppFeatureState
     with
         _LocalShareStateMixin,
         _LocalShareReceiverMixin,
@@ -42,15 +42,15 @@ class LocalShareController extends GetxController
   @override
   final TransferSessionService _sessionService;
 
-  LocalShareController({
+  LocalShareWorkflow({
     WebRTCManager? webRTCManager,
     AuthService? authService,
     DeviceService? deviceService,
     TransferSessionService? sessionService,
   })  : _webRTCManager = webRTCManager ?? WebRTCManager.to,
-        _authService = authService ?? Get.find<AuthService>(),
-        _deviceService = deviceService ?? Get.find<DeviceService>(),
-        _sessionService = sessionService ?? Get.find<TransferSessionService>();
+        _authService = authService ?? AppResources.find<AuthService>(),
+        _deviceService = deviceService ?? AppResources.find<DeviceService>(),
+        _sessionService = sessionService ?? AppResources.find<TransferSessionService>();
 
   @override
   void onInit() {

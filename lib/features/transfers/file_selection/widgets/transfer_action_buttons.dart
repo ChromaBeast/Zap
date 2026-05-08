@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
 import 'package:zap/features/transfers/file_selection/widgets/scheduled_queue_sheet.dart';
 import 'package:zap/features/transfers/file_selection/widgets/scheduled_send_sheet.dart';
 
 class TransferActionButtons extends StatelessWidget {
-  final RemoteShareController controller;
+  final RemoteShareWorkflow controller;
 
   const TransferActionButtons({super.key, required this.controller});
 
@@ -32,7 +32,7 @@ class TransferActionButtons extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
-        child: Obx(() {
+        child: AppSignalBuilder(() {
           final summary = summarizeSelectedFiles(controller.selectedFiles);
           final theme = Theme.of(context);
           final canSend = summary.canSend;
@@ -121,7 +121,7 @@ class TransferActionButtons extends StatelessWidget {
                       width: 56,
                       child: ElevatedButton(
                         onPressed: canSend
-                            ? () => Get.toNamed(AppRoutes.scanQr)
+                            ? () => AppResources.toNamed(AppRoutes.scanQr)
                             : null,
                         style: ElevatedButton.styleFrom(
                           backgroundColor:

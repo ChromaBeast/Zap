@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 mixin _RemoteSharePickerFileSelectionMixin
     on
@@ -130,10 +130,10 @@ mixin _RemoteSharePickerFileSelectionMixin
     if (files.isEmpty) return;
 
     try {
-      await Get.find<SmartTransferCoordinator>().sendToDevice(device, files);
+      await AppResources.find<SmartTransferCoordinator>().sendToDevice(device, files);
       selectedFiles.clear();
-      if (Get.currentRoute == AppRoutes.fileSelection) {
-        Get.back();
+      if (AppResources.currentRoute == AppRoutes.fileSelection) {
+        AppResources.back();
       }
       AppToast.success(
         'Transfer started',
@@ -162,9 +162,9 @@ mixin _RemoteSharePickerFileSelectionMixin
         (item) => item.friendUserId == targetUid,
       );
       if (friend != null) {
-        await Get.find<SmartTransferCoordinator>().sendToFriend(friend, files);
+        await AppResources.find<SmartTransferCoordinator>().sendToFriend(friend, files);
       } else {
-        await Get.find<FriendShareRuntimeService>().queueSendBatch(
+        await AppResources.find<FriendShareRuntimeService>().queueSendBatch(
           files,
           targetUid,
           friendName: friendName,
@@ -172,8 +172,8 @@ mixin _RemoteSharePickerFileSelectionMixin
       }
 
       selectedFiles.clear();
-      if (Get.currentRoute == AppRoutes.fileSelection) {
-        Get.back();
+      if (AppResources.currentRoute == AppRoutes.fileSelection) {
+        AppResources.back();
       }
 
       AppToast.success(
@@ -201,10 +201,10 @@ mixin _RemoteSharePickerFileSelectionMixin
     if (files.isEmpty) return false;
 
     try {
-      await Get.find<SmartTransferCoordinator>().sendToNearbyPeer(peer, files);
+      await AppResources.find<SmartTransferCoordinator>().sendToNearbyPeer(peer, files);
       selectedFiles.clear();
-      if (Get.currentRoute == AppRoutes.fileSelection) {
-        Get.back();
+      if (AppResources.currentRoute == AppRoutes.fileSelection) {
+        AppResources.back();
       }
       AppToast.success(
         'Transfer started',

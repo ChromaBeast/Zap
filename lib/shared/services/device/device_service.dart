@@ -8,7 +8,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:network_info_plus/network_info_plus.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
@@ -21,7 +21,7 @@ part 'device_service_network_context.dart';
 part 'device_service_presence.dart';
 part 'device_service_utils.dart';
 
-class DeviceService extends GetxService
+class DeviceService extends AppResource
     with WidgetsBindingObserver
     implements SmartTransferDeviceGateway {
   final FirebaseDatabase _db;
@@ -38,10 +38,10 @@ class DeviceService extends GetxService
       : _db = db ?? FirebaseDatabase.instance,
         _auth = auth ?? FirebaseAuth.instance;
 
-  final _myDevices = <DeviceModel>[].obs;
-  final _isLoading = false.obs;
+  final _myDevices = <DeviceModel>[].signal;
+  final _isLoading = false.signal;
 
-  RxList<DeviceModel> get myDevices => _myDevices;
+  AppSignalList<DeviceModel> get myDevices => _myDevices;
   bool get isLoading => _isLoading.value;
   @override
   String? get currentDeviceId => _currentDeviceId;
@@ -66,7 +66,7 @@ class DeviceService extends GetxService
       if (raw is! Map) return null;
       return DeviceModel.fromJson(deviceId, raw);
     } catch (e) {
-      Get.log(
+      AppResources.log(
           'DeviceService: fetchDeviceForUser failed for users/$uid/devices/$deviceId: $e');
       return null;
     }

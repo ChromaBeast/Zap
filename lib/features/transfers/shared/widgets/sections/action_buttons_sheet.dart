@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/action_option_tile.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 
 part 'action_buttons_sheet_recovery.dart';
 
-Future<void> showSendOptionsSheet(RemoteShareController controller) {
-  final theme = Get.theme;
-  return Get.bottomSheet(
+Future<void> showSendOptionsSheet(RemoteShareWorkflow controller) {
+  final theme = AppResources.theme;
+  return AppResources.bottomSheet(
     Container(
       decoration: BoxDecoration(
         color: theme.bottomSheetTheme.backgroundColor,
@@ -37,15 +37,15 @@ Future<void> showSendOptionsSheet(RemoteShareController controller) {
             const SizedBox(height: 18),
             Text(
               'Send Files',
-              style: Get.textTheme.titleLarge?.copyWith(
+              style: AppResources.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'Pick files first, then choose where to send them.',
-              style: Get.textTheme.bodyMedium?.copyWith(
-                color: Get.theme.colorScheme.onSurface.withValues(alpha: 0.7),
+              style: AppResources.textTheme.bodyMedium?.copyWith(
+                color: AppResources.theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
             ),
             const SizedBox(height: 20),
@@ -55,7 +55,7 @@ Future<void> showSendOptionsSheet(RemoteShareController controller) {
               subtitle:
                   'Pick a file, then send to another device on your account.',
               onTap: () async {
-                Get.back();
+                AppResources.back();
                 final picked = await controller.pickFilesForSend(
                   replaceSelection: true,
                   allowRecentSuggestions: false,
@@ -71,8 +71,8 @@ Future<void> showSendOptionsSheet(RemoteShareController controller) {
               subtitle:
                   'Scan first, then choose files only after a device is found.',
               onTap: () async {
-                Get.back();
-                Get.toNamed(AppRoutes.scanQr);
+                AppResources.back();
+                AppResources.toNamed(AppRoutes.scanQr);
               },
             ),
             const SizedBox(height: 12),
@@ -81,7 +81,7 @@ Future<void> showSendOptionsSheet(RemoteShareController controller) {
               title: 'Friends',
               subtitle: 'Choose a file, then send to one of your contacts.',
               onTap: () async {
-                Get.back();
+                AppResources.back();
                 final picked = await controller.pickFilesForSend(
                   replaceSelection: true,
                   allowRecentSuggestions: false,
@@ -99,8 +99,8 @@ Future<void> showSendOptionsSheet(RemoteShareController controller) {
 }
 
 Future<void> showReceiveOptionsSheet(OfflineNearbyService discovery) {
-  final theme = Get.theme;
-  return Get.bottomSheet(
+  final theme = AppResources.theme;
+  return AppResources.bottomSheet(
     Container(
       decoration: BoxDecoration(
         color: theme.bottomSheetTheme.backgroundColor,
@@ -126,15 +126,15 @@ Future<void> showReceiveOptionsSheet(OfflineNearbyService discovery) {
             const SizedBox(height: 18),
             Text(
               'Receive Files',
-              style: Get.textTheme.titleLarge?.copyWith(
+              style: AppResources.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'Choose how other devices should send files to this device.',
-              style: Get.textTheme.bodyMedium?.copyWith(
-                color: Get.theme.colorScheme.onSurface.withValues(alpha: 0.7),
+              style: AppResources.textTheme.bodyMedium?.copyWith(
+                color: AppResources.theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
             ),
             const SizedBox(height: 20),
@@ -143,8 +143,8 @@ Future<void> showReceiveOptionsSheet(OfflineNearbyService discovery) {
               title: 'Show My QR',
               subtitle: 'Let your own devices scan and connect quickly.',
               onTap: () {
-                Get.back();
-                Get.toNamed(AppRoutes.showQr);
+                AppResources.back();
+                AppResources.toNamed(AppRoutes.showQr);
               },
             ),
             const SizedBox(height: 12),

@@ -1,12 +1,12 @@
-part of 'friends_controller.dart';
+part of 'friends_feature_state.dart';
 
-extension FriendsControllerSharing on FriendsController {
+extension FriendsFeatureStateSharing on FriendsFeatureState {
   Future<void> sendInvite() async {
     final result = searchResult.value;
     final email = result?.email.trim().isNotEmpty == true
         ? result!.email.trim()
         : emailController.text.trim();
-    if (!GetUtils.isEmail(email)) {
+    if (!AppUtils.isEmail(email)) {
       AppToast.error('Enter a valid email first');
       return;
     }
@@ -16,9 +16,9 @@ extension FriendsControllerSharing on FriendsController {
       await _friendsService.recordInvite(email);
       await SharePlus.instance.share(
         ShareParams(
-          subject: 'Join me on Zap',
+          subject: 'Join me on AppResources',
           text:
-              'Join me on Zap so we can share files directly between our devices.\n\nUse this email when you sign up: $email',
+              'Join me on AppResources so we can share files directly between our devices.\n\nUse this email when you sign up: $email',
         ),
       );
       AppToast.success('Invite is ready to share');
@@ -37,7 +37,7 @@ extension FriendsControllerSharing on FriendsController {
 
     final person = qrManager.parsePersonTarget(raw);
     if (person == null) {
-      AppToast.error('Scan a Zap contact QR code');
+      AppToast.error('Scan a AppResources contact QR code');
       return;
     }
 
@@ -77,7 +77,7 @@ extension FriendsControllerSharing on FriendsController {
         : friend.friendEmail;
     final shareableFiles =
         files.map(ShareableFile.fromPlatformFile).toList(growable: false);
-    unawaited(Get.find<FriendShareRuntimeService>().queueSendBatch(
+    unawaited(AppResources.find<FriendShareRuntimeService>().queueSendBatch(
       shareableFiles,
       friend.friendUserId,
       friendName: label,

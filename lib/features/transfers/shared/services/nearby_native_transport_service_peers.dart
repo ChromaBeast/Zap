@@ -43,7 +43,7 @@ extension NearbyNativeTransportServicePeers on NearbyNativeTransportService {
     required String displayName,
   }) {
     final safeName = displayName.replaceAll('|', '/').trim();
-    return '$uid|$deviceId|${safeName.isEmpty ? 'Zap' : safeName}';
+    return '$uid|$deviceId|${safeName.isEmpty ? 'AppResources' : safeName}';
   }
 
   void _refreshPeers() {

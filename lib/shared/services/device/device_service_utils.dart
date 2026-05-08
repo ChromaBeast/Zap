@@ -40,7 +40,7 @@ extension DeviceServiceUtils on DeviceService {
     }, onError: (e) {
       _isLoading.value = false;
       _myDevices.clear();
-      Get.log('DeviceService: listen failed for users/$uid/devices: $e');
+      AppResources.log('DeviceService: listen failed for users/$uid/devices: $e');
     });
   }
 }

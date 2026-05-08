@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
-import 'package:zap/features/profile/controllers/profile_controller.dart';
+import 'package:zap/features/profile/controllers/profile_feature_state.dart';
 
 /// Dialog to edit the user's display name.
 class EditNameDialog extends StatefulWidget {
@@ -46,9 +46,9 @@ class _EditNameDialogState extends State<EditNameDialog> {
         onSubmitted: (_) => _save(),
       ),
       secondaryLabel: 'Cancel',
-      onSecondary: () => Get.back(),
-      primaryAction: Obx(() {
-        final c = Get.find<ProfileController>();
+      onSecondary: () => AppResources.back(),
+      primaryAction: AppSignalBuilder(() {
+        final c = AppResources.find<ProfileFeatureState>();
         return ElevatedButton(
           onPressed: c.isUpdatingName.value ? null : _save,
           child: c.isUpdatingName.value
@@ -65,7 +65,7 @@ class _EditNameDialogState extends State<EditNameDialog> {
   }
 
   void _save() {
-    Get.find<ProfileController>().updateDisplayName(_ctrl.text);
-    Get.back();
+    AppResources.find<ProfileFeatureState>().updateDisplayName(_ctrl.text);
+    AppResources.back();
   }
 }

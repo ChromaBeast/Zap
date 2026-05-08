@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 mixin _RemoteShareDeviceSendMixin
     on _RemoteShareStateMixin, _RemoteShareDirectTransferMixin {
@@ -8,7 +8,7 @@ mixin _RemoteShareDeviceSendMixin
       final result = await FilePicker.pickFiles(
           withReadStream: kIsWeb, allowMultiple: true);
       if (result == null) return;
-      await Get.find<SmartTransferCoordinator>().sendToDevice(
+      await AppResources.find<SmartTransferCoordinator>().sendToDevice(
         device,
         result.files.map(ShareableFile.fromPlatformFile).toList(),
       );

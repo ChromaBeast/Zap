@@ -3,7 +3,7 @@ part of 'play_store_validator.dart';
 extension PlayStoreValidatorBuild on PlayStoreValidator {
   /// Validates build configuration
   Future<ValidationResult> validateBuildConfig() async {
-    Get.log('PlayStoreValidator: Validating build configuration');
+    AppResources.log('PlayStoreValidator: Validating build configuration');
 
     try {
       final buildGradleFile = File('android/app/build.gradle.kts');
@@ -67,7 +67,7 @@ extension PlayStoreValidatorBuild on PlayStoreValidator {
 
   /// Validates target SDK version
   Future<ValidationResult> validateTargetSDK() async {
-    Get.log('PlayStoreValidator: Validating target SDK');
+    AppResources.log('PlayStoreValidator: Validating target SDK');
 
     try {
       final buildGradleFile = File('android/app/build.gradle.kts');

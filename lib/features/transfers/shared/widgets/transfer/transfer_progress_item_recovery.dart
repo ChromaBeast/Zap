@@ -26,7 +26,8 @@ String? _buildEtaConfidenceLabel(ActiveTransfer transfer) {
     _EtaConfidenceTracker.clear(transfer.id);
     return null;
   }
-  final score = _EtaConfidenceTracker.observeAndScore(transfer);
+  final scoreTransfer = _EtaConfidenceTracker.scoreTransfer;
+  final score = scoreTransfer(transfer);
   if (transfer.phase == TransferUiPhase.verifying || score >= 0.72) {
     return 'High';
   }
@@ -45,7 +46,7 @@ class _EtaConfidenceTracker {
     _windows.remove(transferId);
   }
 
-  static double observeAndScore(ActiveTransfer transfer) {
+  static double scoreTransfer(ActiveTransfer transfer) {
     final eta = transfer.etaRemaining;
     if (eta == null) return transfer.progress;
     _pruneStale();
@@ -138,34 +139,34 @@ class _EtaSampleWindow {
     return (
       primaryLabel: 'Open Settings',
       primaryAction: () {
-        if (Get.isRegistered<PermissionService>()) {
-          Get.find<PermissionService>().openSystemSettings();
+        if (AppResources.isRegistered<PermissionService>()) {
+          AppResources.find<PermissionService>().openSystemSettings();
         }
       },
       secondaryLabel: 'Setup Checklist',
-      secondaryAction: () => Get.toNamed(AppRoutes.setupChecklist),
+      secondaryAction: () => AppResources.toNamed(AppRoutes.setupChecklist),
     );
   }
   if (hasTimeoutIssue) {
     return (
       primaryLabel: 'Setup Checklist',
-      primaryAction: () => Get.toNamed(AppRoutes.setupChecklist),
+      primaryAction: () => AppResources.toNamed(AppRoutes.setupChecklist),
       secondaryLabel: 'View History',
-      secondaryAction: () => Get.toNamed(AppRoutes.history),
+      secondaryAction: () => AppResources.toNamed(AppRoutes.history),
     );
   }
   if (hasChecksumIssue) {
     return (
       primaryLabel: 'View Receipt',
-      primaryAction: () => Get.toNamed(AppRoutes.history),
+      primaryAction: () => AppResources.toNamed(AppRoutes.history),
       secondaryLabel: 'Setup Checklist',
-      secondaryAction: () => Get.toNamed(AppRoutes.setupChecklist),
+      secondaryAction: () => AppResources.toNamed(AppRoutes.setupChecklist),
     );
   }
   return (
     primaryLabel: 'View History',
-    primaryAction: () => Get.toNamed(AppRoutes.history),
+    primaryAction: () => AppResources.toNamed(AppRoutes.history),
     secondaryLabel: 'Setup Checklist',
-    secondaryAction: () => Get.toNamed(AppRoutes.setupChecklist),
+    secondaryAction: () => AppResources.toNamed(AppRoutes.setupChecklist),
   );
 }

@@ -1,10 +1,10 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
 Future<void> _showFriendShareSavedDialog(String path) async {
   final friendlyPath = TransferStringUtils.friendlyPath(path);
   for (var attempt = 0; attempt < 12; attempt += 1) {
-    if (!(Get.isDialogOpen ?? false)) {
-      Get.dialog(AppConfirmDialog(
+    if (!(AppResources.isDialogOpen ?? false)) {
+      AppResources.dialog(AppConfirmDialog(
         titleText: 'File Received',
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -20,7 +20,7 @@ Future<void> _showFriendShareSavedDialog(String path) async {
         ),
         primaryLabel: 'OK',
         primaryFilled: false,
-        onPrimary: Get.back,
+        onPrimary: AppResources.back,
       ));
       return;
     }
@@ -29,7 +29,7 @@ Future<void> _showFriendShareSavedDialog(String path) async {
   AppToast.success('File received', detail: friendlyPath);
 }
 
-extension FriendShareWebRtc on FriendShareController {
+extension FriendShareWebRtc on FriendShareWorkflow {
   void _setLiveCancelAction(String transferId) {
     final transfer = _transfers[transferId];
     if (transfer == null ||
@@ -55,16 +55,16 @@ extension FriendShareWebRtc on FriendShareController {
         TransferStringUtils.isTerminalStatus(transfer.status)) {
       return;
     }
-    Get.dialog(AppConfirmDialog(
+    AppResources.dialog(AppConfirmDialog(
       titleText: 'Cancel transfer?',
       contentText:
           'This will stop ${transfer.fileName} and end the current session.',
       secondaryLabel: 'Keep transfer',
-      onSecondary: Get.back,
+      onSecondary: AppResources.back,
       primaryLabel: 'Cancel transfer',
       primaryDestructive: true,
       onPrimary: () {
-        Get.back();
+        AppResources.back();
         unawaited(_cancelTransferFromUi(transferId));
       },
     ));
@@ -121,8 +121,8 @@ extension FriendShareWebRtc on FriendShareController {
       } else if (!t.isDownload) {
         unawaited(_progressService.updateProgress(transferId, progress));
       }
-      if (Get.isRegistered<NotificationService>()) {
-        Get.find<NotificationService>().updateTransferProgressNotification(
+      if (AppResources.isRegistered<NotificationService>()) {
+        AppResources.find<NotificationService>().updateTransferProgressNotification(
           transferId: transferId,
           fileName: t.fileName,
           isDownload: t.isDownload,

@@ -8,8 +8,8 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     String? senderUid,
     required _OfflineNearbySecureSession secureSession,
   }) async {
-    final receivePrefs = Get.find<ReceivePreferencesService>();
-    final storageHealth = Get.find<StorageHealthService>();
+    final receivePrefs = AppResources.find<ReceivePreferencesService>();
+    final storageHealth = AppResources.find<StorageHealthService>();
     final totalSize = files.fold<int>(0, (sum, file) => sum + file.fileSize);
     final initialDirectory = await receivePrefs.initialDirectory();
     final initialHealth = await storageHealth.checkIncomingCapacity(

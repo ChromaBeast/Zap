@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/shared/widgets/surfaces/app_card.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 
 class AddFilesZone extends StatelessWidget {
-  final RemoteShareController controller;
+  final RemoteShareWorkflow controller;
 
   const AddFilesZone({super.key, required this.controller});
 

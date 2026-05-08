@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:get/get.dart';
+import 'package:zap/app/providers/feature_providers.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/transfers/history/models/history_filter_models.dart';
 import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
-import 'package:zap/features/transfers/history/controllers/history_controller.dart';
+import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 
-class HistoryHeader extends GetView<HistoryController> {
+class HistoryHeader extends ConsumerWidget {
   const HistoryHeader({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.watch(historyStateProvider);
     final theme = Theme.of(context);
     final cardColor = theme.cardColor;
     final borderColor = theme.dividerColor.withValues(alpha: 0.72);
@@ -19,7 +22,7 @@ class HistoryHeader extends GetView<HistoryController> {
     return CustomAppBar(
       title: 'History',
       actions: [
-        Obx(() {
+        AppSignalBuilder(() {
           final bulk = controller.bulkState.value;
           return TextButton.icon(
             onPressed: () => controller.toggleBulkSelectionMode(),
@@ -31,7 +34,7 @@ class HistoryHeader extends GetView<HistoryController> {
             label: Text(bulk.enabled ? 'Done' : 'Select'),
           );
         }),
-        Obx(() {
+        AppSignalBuilder(() {
           final filters = controller.filterState.value;
           final isFiltered = filters.direction != HistoryDirectionFilter.all ||
               filters.status != HistoryStatusFilter.all ||
@@ -39,14 +42,14 @@ class HistoryHeader extends GetView<HistoryController> {
               filters.from != null ||
               filters.to != null;
           return TextButton.icon(
-            onPressed: () => _showFilterSheet(context),
+            onPressed: () => _showFilterSheet(context, controller),
             icon:
                 Icon(isFiltered ? Icons.filter_alt : Icons.filter_alt_outlined),
             label: const Text('Filter'),
           );
         }),
         TextButton.icon(
-          onPressed: () => _confirmClearHistory(context),
+          onPressed: () => _confirmClearHistory(context, controller),
           style: TextButton.styleFrom(
             foregroundColor: AppTheme.errorColor,
             backgroundColor: AppTheme.errorColor.withValues(alpha: 0.08),
@@ -95,7 +98,10 @@ class HistoryHeader extends GetView<HistoryController> {
     );
   }
 
-  Future<void> _showFilterSheet(BuildContext context) async {
+  Future<void> _showFilterSheet(
+    BuildContext context,
+    HistoryFeatureState controller,
+  ) async {
     final current = controller.filterState.value;
     HistoryDirectionFilter direction = current.direction;
     HistoryStatusFilter status = current.status;
@@ -104,7 +110,7 @@ class HistoryHeader extends GetView<HistoryController> {
     DateTime? to = current.to;
 
     try {
-      await Get.bottomSheet(
+      await AppResources.bottomSheet(
         SafeArea(
           top: false,
           child: Container(
@@ -218,7 +224,7 @@ class HistoryHeader extends GetView<HistoryController> {
                         child: OutlinedButton(
                           onPressed: () {
                             controller.clearFilters();
-                            Get.back();
+                            AppResources.back();
                           },
                           child: const Text('Clear'),
                         ),
@@ -245,7 +251,7 @@ class HistoryHeader extends GetView<HistoryController> {
                                       ),
                               ),
                             );
-                            Get.back();
+                            AppResources.back();
                           },
                           child: const Text('Apply'),
                         ),
@@ -264,8 +270,11 @@ class HistoryHeader extends GetView<HistoryController> {
     }
   }
 
-  void _confirmClearHistory(BuildContext context) {
-    Get.defaultDialog(
+  void _confirmClearHistory(
+    BuildContext context,
+    HistoryFeatureState controller,
+  ) {
+    AppResources.defaultDialog(
       title: 'Clear History',
       middleText: 'Are you sure you want to delete all history logs?',
       textConfirm: 'Delete',
@@ -274,7 +283,7 @@ class HistoryHeader extends GetView<HistoryController> {
       buttonColor: AppTheme.errorColor,
       onConfirm: () {
         controller.clearHistory();
-        Get.back();
+        AppResources.back();
       },
     );
   }

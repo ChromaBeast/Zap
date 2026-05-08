@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
@@ -27,7 +27,7 @@ void main() {
     late SmartTransferRoutePlanner planner;
 
     setUp(() {
-      Get.testMode = true;
+      AppResources.testMode = true;
       authService = _FakeAuthService(uid: 'me');
       deviceService = _FakeDeviceService();
       localNearbyService = _FakeLocalNearbyService();
@@ -46,7 +46,7 @@ void main() {
     });
 
     tearDown(() {
-      Get.reset();
+      AppResources.reset();
     });
 
     test(

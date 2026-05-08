@@ -1,23 +1,23 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/app_shell/models/nav_badge_state.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
 
-class MainController extends GetxController {
+class MainShellState extends AppFeatureState {
   static const homeIndex = 0;
   static const radarIndex = 1;
   static const friendsIndex = 2;
   static const historyIndex = 3;
-  static final Rxn<MainController> _readyController = Rxn<MainController>();
+  static final NullableAppSignal<MainShellState> _readyController = NullableAppSignal<MainShellState>();
 
-  final _selectedIndex = 0.obs;
-  final navBadges = const NavBadgeState().obs;
-  final List<Worker> _badgeWorkers = [];
+  final _selectedIndex = 0.signal;
+  final navBadges = const NavBadgeState().signal;
+  final List<AppSubscription> _badgeAppSubscriptions = [];
 
   int get selectedIndex => _selectedIndex.value;
 
-  static Future<MainController?> waitUntilReady(Duration timeout) async {
+  static Future<MainShellState?> waitUntilReady(Duration timeout) async {
     final existing = _readyController.value;
     if (existing != null) return existing;
     try {
@@ -38,10 +38,10 @@ class MainController extends GetxController {
 
   @override
   void onClose() {
-    for (final worker in _badgeWorkers) {
+    for (final worker in _badgeAppSubscriptions) {
       worker.dispose();
     }
-    _badgeWorkers.clear();
+    _badgeAppSubscriptions.clear();
     if (identical(_readyController.value, this)) {
       _readyController.value = null;
     }
@@ -66,38 +66,38 @@ class MainController extends GetxController {
   void showHistory() => changeIndex(historyIndex);
 
   void _bindBadges() {
-    if (Get.isRegistered<FriendsService>()) {
-      final service = Get.find<FriendsService>();
-      _badgeWorkers.add(
-        ever<List<dynamic>>(service.incomingRequests, (_) => _refreshBadges()),
+    if (AppResources.isRegistered<FriendsService>()) {
+      final service = AppResources.find<FriendsService>();
+      _badgeAppSubscriptions.add(
+        listenSignal<List<dynamic>>(service.incomingRequests, (_) => _refreshBadges()),
       );
     }
-    if (Get.isRegistered<TransferRequestService>()) {
-      final service = Get.find<TransferRequestService>();
-      _badgeWorkers.add(
-        ever<List<dynamic>>(service.incomingRequests, (_) => _refreshBadges()),
+    if (AppResources.isRegistered<TransferRequestService>()) {
+      final service = AppResources.find<TransferRequestService>();
+      _badgeAppSubscriptions.add(
+        listenSignal<List<dynamic>>(service.incomingRequests, (_) => _refreshBadges()),
       );
     }
-    if (Get.isRegistered<LocalNearbyService>()) {
-      final service = Get.find<LocalNearbyService>();
-      _badgeWorkers.add(
-        ever<List<dynamic>>(service.activeTransfers, (_) => _refreshBadges()),
+    if (AppResources.isRegistered<LocalNearbyService>()) {
+      final service = AppResources.find<LocalNearbyService>();
+      _badgeAppSubscriptions.add(
+        listenSignal<List<dynamic>>(service.activeTransfers, (_) => _refreshBadges()),
       );
     }
     _refreshBadges();
   }
 
   void _refreshBadges() {
-    final friendsRequests = Get.isRegistered<FriendsService>()
-        ? Get.find<FriendsService>().incomingRequests.length
+    final friendsRequests = AppResources.isRegistered<FriendsService>()
+        ? AppResources.find<FriendsService>().incomingRequests.length
         : 0;
-    final transferRequests = Get.isRegistered<TransferRequestService>()
-        ? Get.find<TransferRequestService>().incomingRequests.length
+    final transferRequests = AppResources.isRegistered<TransferRequestService>()
+        ? AppResources.find<TransferRequestService>().incomingRequests.length
         : 0;
 
     int attentionTransfers = 0;
-    if (Get.isRegistered<LocalNearbyService>()) {
-      attentionTransfers += Get.find<LocalNearbyService>()
+    if (AppResources.isRegistered<LocalNearbyService>()) {
+      attentionTransfers += AppResources.find<LocalNearbyService>()
           .activeTransfers
           .where((transfer) {
             final status = transfer.status.toLowerCase();

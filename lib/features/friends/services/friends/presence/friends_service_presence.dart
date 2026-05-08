@@ -63,7 +63,7 @@ extension FriendsServicePresence on FriendsService {
       if (!snapshot.exists) return false;
       return _isPresenceOnline(snapshot.value as Map?);
     } catch (e) {
-      Get.log('Error checking online status: $e');
+      AppResources.log('Error checking online status: $e');
       return false;
     }
   }
@@ -85,7 +85,7 @@ extension FriendsServicePresence on FriendsService {
   void _handlePresenceSubscriptionError(String friendUserId, Object error) {
     // Treat permission-denied or stale friend-mirror errors as "offline".
     // The subscription is removed so a later refresh can re-subscribe cleanly.
-    Get.log('Presence listener error for $friendUserId '
+    AppResources.log('Presence listener error for $friendUserId '
         '(marking offline): $error');
     _presenceSubs.remove(friendUserId);
     final idx = _friends.indexWhere((f) => f.friendUserId == friendUserId);

@@ -76,7 +76,7 @@ class _StatusCard extends StatelessWidget {
               icon: Icons.notifications_active_outlined,
               title: 'No extra permission needed',
               subtitle:
-                  'This device can show Zap alerts without a separate notification prompt.',
+                  'This device can show AppResources alerts without a separate notification prompt.',
             ),
           NotificationPermissionState.granted => (
               color: const Color(0xFF2E7D32),

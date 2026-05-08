@@ -1,7 +1,7 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
 void _handleFriendShareProgressStatus(
-  FriendShareController controller, {
+  FriendShareWorkflow controller, {
   required String localTransferId,
   required String remoteTransferId,
   required String fileName,
@@ -33,8 +33,8 @@ void _handleFriendShareProgressStatus(
       status: 'Cancelled',
       phase: TransferUiPhase.cancelled,
     );
-    if (Get.isRegistered<NotificationService>()) {
-      Get.find<NotificationService>().cancelledTransferNotification(
+    if (AppResources.isRegistered<NotificationService>()) {
+      AppResources.find<NotificationService>().cancelledTransferNotification(
         transferId: remoteTransferId,
         fileName: fileName,
         isDownload: true,
@@ -56,15 +56,15 @@ void _handleFriendShareProgressStatus(
 }
 
 void _handleFriendShareProgressWatchError(
-  FriendShareController controller, {
+  FriendShareWorkflow controller, {
   required String localTransferId,
   required String remoteTransferId,
   required Object error,
 }) {
-  if (Get.isRegistered<NotificationService>()) {
+  if (AppResources.isRegistered<NotificationService>()) {
     final fileName =
         controller._transfers[localTransferId]?.fileName ?? 'Transfer';
-    Get.find<NotificationService>().failTransferNotification(
+    AppResources.find<NotificationService>().failTransferNotification(
       transferId: remoteTransferId,
       fileName: fileName,
       isDownload: true,
@@ -98,7 +98,7 @@ void _handleFriendShareProgressWatchError(
 }
 
 void _markFriendShareMissingSender(
-  FriendShareController controller, {
+  FriendShareWorkflow controller, {
   required String transferId,
 }) {
   controller._update(

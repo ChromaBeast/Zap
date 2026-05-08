@@ -2,7 +2,7 @@ part of 'offline_nearby_service.dart';
 
 extension OfflineNearbyReadiness on LocalNearbyService {
   Future<bool> ensureLocalNetworkReady({bool requestPermission = false}) async {
-    final permissions = Get.find<PermissionService>();
+    final permissions = AppResources.find<PermissionService>();
     final locationGranted = requestPermission
         ? await permissions.requestLocationPermission()
         : await permissions.isLocationPermissionGranted();

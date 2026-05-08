@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/transfers/file_selection/widgets/scheduled_send_sheet_parts.dart';
 import 'package:zap/features/transfers/file_selection/widgets/scheduled_send_targets.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_schedule_preset_service.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
 Future<void> showScheduledSendSheet(
   BuildContext context,
-  RemoteShareController controller,
+  RemoteShareWorkflow controller,
 ) {
-  if (!Get.isRegistered<SendSchedulePresetService>()) {
+  if (!AppResources.isRegistered<SendSchedulePresetService>()) {
     AppToast.error('Scheduling unavailable');
     return Future.value();
   }
-  return Get.bottomSheet(
+  return AppResources.bottomSheet(
     ScheduledSendSheet(controller: controller),
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -24,7 +24,7 @@ Future<void> showScheduledSendSheet(
 class ScheduledSendSheet extends StatefulWidget {
   const ScheduledSendSheet({super.key, required this.controller});
 
-  final RemoteShareController controller;
+  final RemoteShareWorkflow controller;
 
   @override
   State<ScheduledSendSheet> createState() => _ScheduledSendSheetState();
@@ -52,7 +52,7 @@ class _ScheduledSendSheetState extends State<ScheduledSendSheet> {
     return SafeArea(
       top: false,
       child: Container(
-        constraints: BoxConstraints(maxHeight: Get.height * 0.86),
+        constraints: BoxConstraints(maxHeight: AppResources.height * 0.86),
         decoration: BoxDecoration(
           color: theme.cardColor,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
@@ -129,7 +129,7 @@ class _ScheduledSendSheetState extends State<ScheduledSendSheet> {
       AppToast.info('Choose a future time');
       return;
     }
-    Get.find<SendSchedulePresetService>().addScheduled(
+    AppResources.find<SendSchedulePresetService>().addScheduled(
       label: _labelController.text,
       runAt: runAt,
       targetUserId: target.targetUserId,
@@ -137,6 +137,6 @@ class _ScheduledSendSheetState extends State<ScheduledSendSheet> {
       fileCount: widget.controller.selectedFiles.length,
     );
     AppToast.success('Send scheduled');
-    Get.back();
+    AppResources.back();
   }
 }

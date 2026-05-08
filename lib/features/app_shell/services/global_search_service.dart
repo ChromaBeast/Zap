@@ -1,17 +1,17 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/app_shell/models/global_search_result.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
 
-class GlobalSearchService extends GetxService {
+class GlobalSearchService extends AppResource {
   GlobalSearchService({
     DeviceService? deviceService,
     FriendsService? friendsService,
     HistoryService? historyService,
-  })  : _deviceService = deviceService ?? Get.find<DeviceService>(),
-        _friendsService = friendsService ?? Get.find<FriendsService>(),
-        _historyService = historyService ?? Get.find<HistoryService>();
+  })  : _deviceService = deviceService ?? AppResources.find<DeviceService>(),
+        _friendsService = friendsService ?? AppResources.find<FriendsService>(),
+        _historyService = historyService ?? AppResources.find<HistoryService>();
 
   final DeviceService _deviceService;
   final FriendsService _friendsService;

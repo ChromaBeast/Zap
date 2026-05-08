@@ -1,9 +1,9 @@
 import 'dart:ui';
 
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:get_storage/get_storage.dart';
 
-class LocaleService extends GetxService {
+class LocaleService extends AppResource {
   LocaleService({GetStorage? storage}) : _storage = storage ?? GetStorage();
 
   static const _localeKey = 'app.locale';
@@ -14,7 +14,7 @@ class LocaleService extends GetxService {
     Locale('hi'),
   ];
 
-  final locale = const Locale('en').obs;
+  final locale = const Locale('en').signal;
 
   @override
   void onInit() {
@@ -33,6 +33,6 @@ class LocaleService extends GetxService {
         ? next.languageCode
         : '${next.languageCode}_${next.countryCode}';
     await _storage.write(_localeKey, code);
-    Get.updateLocale(next);
+    AppResources.updateLocale(next);
   }
 }

@@ -1,6 +1,6 @@
-part of 'history_controller.dart';
+part of 'history_feature_state.dart';
 
-extension HistoryControllerActivity on HistoryController {
+extension HistoryFeatureStateActivity on HistoryFeatureState {
   List<HistoryActivityPreviewEntry> recentActivityEntries({int limit = 5}) {
     if (limit <= 0) return const [];
 

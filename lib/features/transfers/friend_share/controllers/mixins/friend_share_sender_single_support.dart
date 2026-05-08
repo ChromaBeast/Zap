@@ -1,6 +1,6 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
-extension FriendShareSenderSingleSupport on FriendShareController {
+extension FriendShareSenderSingleSupport on FriendShareWorkflow {
   void _prepareSingleSendTransfer({
     required ShareableFile file,
     required String friendUid,
@@ -31,8 +31,8 @@ extension FriendShareSenderSingleSupport on FriendShareController {
       'fileName': file.name,
       'fileSize': file.size,
     });
-    if (!Get.isRegistered<TransferHistoryMetadataService>()) return;
-    Get.find<TransferHistoryMetadataService>().stageTransfer(
+    if (!AppResources.isRegistered<TransferHistoryMetadataService>()) return;
+    AppResources.find<TransferHistoryMetadataService>().stageTransfer(
       TransferHistoryMetadata(
         historyId: transferId,
         transferId: transferId,

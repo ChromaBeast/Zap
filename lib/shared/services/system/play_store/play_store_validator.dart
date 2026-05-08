@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/models/play_store_validation_models.dart';
 export 'package:zap/shared/models/play_store_validation_models.dart';
 
@@ -12,10 +12,10 @@ part 'play_store_validator_firebase.dart';
 ///
 /// This service performs comprehensive validation checks to ensure the
 /// application meets all technical requirements for Play Store publication.
-class PlayStoreValidator extends GetxService {
+class PlayStoreValidator extends AppResource {
   /// Validates all Play Store requirements and generates a report
   Future<ValidationReport> validateAll() async {
-    Get.log('PlayStoreValidator: Starting comprehensive validation');
+    AppResources.log('PlayStoreValidator: Starting comprehensive validation');
 
     final results = <ValidationResult>[];
 
@@ -28,7 +28,7 @@ class PlayStoreValidator extends GetxService {
     results.add(await validateTargetSDK());
     results.add(await validateProguardRules());
 
-    Get.log(
+    AppResources.log(
         'PlayStoreValidator: Validation complete - ${results.length} checks performed');
 
     return ValidationReport(results: results);

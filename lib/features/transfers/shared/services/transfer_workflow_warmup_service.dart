@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 
-class TransferControllerWarmupService {
-  TransferControllerWarmupService({
+class TransferWorkflowWarmupService {
+  TransferWorkflowWarmupService({
     DeviceService? deviceService,
     Future<void> Function()? prewarmConnectionResources,
   })  : _deviceService = deviceService,
@@ -19,7 +19,7 @@ class TransferControllerWarmupService {
 
   bool get hasWarmControllers => _hasResolved<FriendsService>();
 
-  bool _hasResolved<T>() => Get.isRegistered<T>() && !Get.isPrepared<T>();
+  bool _hasResolved<T>() => AppResources.isRegistered<T>() && !AppResources.isPrepared<T>();
 
   Future<void> warmControllers() {
     return _controllerWarmupFuture ??= _warmControllers();
@@ -42,8 +42,8 @@ class TransferControllerWarmupService {
       try {
         await friendsService.loadCachedFriends();
       } catch (e) {
-        Get.log(
-          'TransferControllerWarmupService: loadCachedFriends failed: $e',
+        AppResources.log(
+          'TransferWorkflowWarmupService: loadCachedFriends failed: $e',
         );
       }
       friendsService.ensureListening();
@@ -52,22 +52,22 @@ class TransferControllerWarmupService {
   }
 
   Future<void> _warmConnectivity() async {
-    final deviceService = _deviceService ?? Get.find<DeviceService>();
+    final deviceService = _deviceService ?? AppResources.find<DeviceService>();
     final prewarmConnectionResources = _prewarmConnectionResources ??
-        () => Get.find<WebRTCManager>().prewarmConnectionResources();
+        () => AppResources.find<WebRTCManager>().prewarmConnectionResources();
 
     await Future.wait([
       deviceService.refreshNetworkContext(syncToDatabase: false).catchError((
         error,
       ) {
-        Get.log(
-          'TransferControllerWarmupService: refreshNetworkContext failed: '
+        AppResources.log(
+          'TransferWorkflowWarmupService: refreshNetworkContext failed: '
           '$error',
         );
       }),
       prewarmConnectionResources().catchError((error) {
-        Get.log(
-          'TransferControllerWarmupService: prewarmConnectionResources failed: '
+        AppResources.log(
+          'TransferWorkflowWarmupService: prewarmConnectionResources failed: '
           '$error',
         );
       }),
@@ -75,11 +75,11 @@ class TransferControllerWarmupService {
   }
 
   T? _resolveRegistered<T>() {
-    if (!Get.isRegistered<T>()) return null;
+    if (!AppResources.isRegistered<T>()) return null;
     try {
-      return Get.find<T>();
+      return AppResources.find<T>();
     } catch (e) {
-      Get.log('TransferControllerWarmupService: failed to resolve $T: $e');
+      AppResources.log('TransferWorkflowWarmupService: failed to resolve $T: $e');
       return null;
     }
   }

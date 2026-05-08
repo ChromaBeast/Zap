@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 Future<void> _handleRemoteShareAcceptDialog(
   _RemoteShareStateMixin controller, {
@@ -10,8 +10,8 @@ Future<void> _handleRemoteShareAcceptDialog(
   String? relativePath,
   String? sha256,
 }) async {
-  final receivePrefs = Get.find<ReceivePreferencesService>();
-  final storageHealth = Get.find<StorageHealthService>();
+  final receivePrefs = AppResources.find<ReceivePreferencesService>();
+  final storageHealth = AppResources.find<StorageHealthService>();
   final initialDirectory = await receivePrefs.initialDirectory();
   final initialHealth = await storageHealth.checkIncomingCapacity(
     directoryPath: initialDirectory,
@@ -157,8 +157,8 @@ Future<void> _handleRemoteShareAcceptDialog(
     ));
   }
   controller._setLiveCancelAction(effectiveId);
-  if (Get.isRegistered<NotificationService>()) {
-    Get.find<NotificationService>().showTransferStartedNotification(
+  if (AppResources.isRegistered<NotificationService>()) {
+    AppResources.find<NotificationService>().showTransferStartedNotification(
       transferId: effectiveId,
       fileName: fileName,
       isDownload: true,

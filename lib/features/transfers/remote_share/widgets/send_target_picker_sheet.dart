@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_schedule_preset_service.dart';
@@ -17,25 +17,25 @@ part 'send_target_picker_sheet_target_tiles.dart';
 part 'send_target_picker_sheet_presets.dart';
 
 Future<void> showSendTargetPickerSheet(
-  RemoteShareController controller, {
+  RemoteShareWorkflow controller, {
   required bool allowChangeFiles,
 }) {
-  final discovery = Get.find<OfflineNearbyService>();
-  final friendsService = Get.find<FriendsService>();
-  final targetPrefs = Get.find<SendTargetPreferencesService>();
-  final presets = Get.find<SendSchedulePresetService>();
-  final currentUid = Get.find<AuthService>().currentUser?.uid;
+  final discovery = AppResources.find<OfflineNearbyService>();
+  final friendsService = AppResources.find<FriendsService>();
+  final targetPrefs = AppResources.find<SendTargetPreferencesService>();
+  final presets = AppResources.find<SendSchedulePresetService>();
+  final currentUid = AppResources.find<AuthService>().currentUser?.uid;
 
-  final query = ''.obs;
+  final query = ''.signal;
 
-  return Get.bottomSheet(
+  return AppResources.bottomSheet(
     SafeArea(
       top: false,
       child: Container(
-        constraints: BoxConstraints(maxHeight: Get.height * 0.88),
+        constraints: BoxConstraints(maxHeight: AppResources.height * 0.88),
         decoration: BoxDecoration(
           color:
-              Get.theme.bottomSheetTheme.backgroundColor ?? Get.theme.cardColor,
+              AppResources.theme.bottomSheetTheme.backgroundColor ?? AppResources.theme.cardColor,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         ),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -44,7 +44,7 @@ Future<void> showSendTargetPickerSheet(
           children: [
             const _SheetHandle(),
             const SizedBox(height: 18),
-            Obx(() {
+            AppSignalBuilder(() {
               final count = controller.selectedFiles.length;
               final primaryName = count == 1
                   ? controller.selectedFiles.first.name
@@ -76,8 +76,8 @@ Future<void> showSendTargetPickerSheet(
                   icon: Icons.qr_code_scanner_rounded,
                   label: 'Scan QR',
                   onTap: () {
-                    Get.back();
-                    Get.toNamed(AppRoutes.scanQr);
+                    AppResources.back();
+                    AppResources.toNamed(AppRoutes.scanQr);
                   },
                 ),
                 _HeaderActionChip(
@@ -104,7 +104,7 @@ Future<void> showSendTargetPickerSheet(
             ),
             const SizedBox(height: 12),
             Expanded(
-              child: Obx(() {
+              child: AppSignalBuilder(() {
                 final devices = targetPrefs.sortDevices(
                   controller.deviceService.myDevices,
                   ownerUid: currentUid,

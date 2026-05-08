@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/features/transfers/history/controllers/history_controller.dart';
+import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/history/widgets/history_item_widget_parts.dart';
 import 'package:zap/features/transfers/history/widgets/transfer_proof_sheet.dart';
 import 'package:zap/shared/services/system/history/history_presentation.dart';
@@ -26,7 +26,7 @@ class HistoryItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<HistoryController>();
+    final controller = AppResources.find<HistoryFeatureState>();
     final metadata = controller.metadataFor(item);
     final presentation =
         historyStatusPresentationForEntry(item, metadata: metadata);
@@ -139,7 +139,7 @@ class HistoryItemWidget extends StatelessWidget {
   }
 
   Future<void> _handleAction(
-    HistoryController controller,
+    HistoryFeatureState controller,
     _HistoryItemAction action,
   ) async {
     switch (action) {

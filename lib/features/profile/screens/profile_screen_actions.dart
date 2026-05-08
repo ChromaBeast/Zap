@@ -1,11 +1,11 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/system/shorebird/shorebird_service.dart';
 import 'package:zap/shared/services/system/shorebird/shorebird_update_result.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
-import 'package:zap/features/profile/controllers/profile_controller.dart';
+import 'package:zap/features/profile/controllers/profile_feature_state.dart';
 
 Future<void> showRestartDialog(
   ShorebirdService shorebird,
@@ -13,14 +13,14 @@ Future<void> showRestartDialog(
 ) async {
   shorebird.dismissRestartPrompt();
 
-  final restartNow = await Get.dialog<bool>(
+  final restartNow = await AppResources.dialog<bool>(
     AppConfirmDialog(
       titleText: 'Restart to Update',
       contentText: result.detail ?? result.message,
       secondaryLabel: 'Later',
-      onSecondary: () => Get.back(result: false),
+      onSecondary: () => AppResources.back(result: false),
       primaryLabel: 'Restart Now',
-      onPrimary: () => Get.back(result: true),
+      onPrimary: () => AppResources.back(result: true),
     ),
     barrierDismissible: false,
   );
@@ -92,17 +92,17 @@ String buildUpdateSubtitle(
   return hasVersion ? 'Version $version' : 'No patches installed';
 }
 
-Future<void> confirmAndClearLogs(ProfileController controller) async {
-  final confirmed = await Get.dialog<bool>(
+Future<void> confirmAndClearLogs(ProfileFeatureState controller) async {
+  final confirmed = await AppResources.dialog<bool>(
     AppConfirmDialog(
       titleText: 'Clear Logs',
       contentText: 'This will erase the saved transfer log file. Continue?',
       secondaryLabel: 'Cancel',
-      onSecondary: () => Get.back(result: false),
+      onSecondary: () => AppResources.back(result: false),
       primaryLabel: 'Clear',
       primaryFilled: false,
       primaryDestructive: true,
-      onPrimary: () => Get.back(result: true),
+      onPrimary: () => AppResources.back(result: true),
     ),
   );
 
@@ -112,21 +112,21 @@ Future<void> confirmAndClearLogs(ProfileController controller) async {
 }
 
 Future<void> confirmLogout() async {
-  final confirmed = await Get.dialog<bool>(
+  final confirmed = await AppResources.dialog<bool>(
     AppConfirmDialog(
       titleText: 'Log Out',
       contentText: 'Are you sure you want to log out?',
       secondaryLabel: 'Cancel',
-      onSecondary: () => Get.back(result: false),
+      onSecondary: () => AppResources.back(result: false),
       primaryLabel: 'Log Out',
       primaryFilled: false,
       primaryDestructive: true,
-      onPrimary: () => Get.back(result: true),
+      onPrimary: () => AppResources.back(result: true),
     ),
   );
 
   if (confirmed == true) {
-    await Get.find<AuthService>().signOut();
-    Get.offAllNamed(AppRoutes.root);
+    await AppResources.find<AuthService>().signOut();
+    AppResources.offAllNamed(AppRoutes.root);
   }
 }

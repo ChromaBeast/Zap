@@ -70,7 +70,7 @@ class _ProofActions extends StatelessWidget {
     required this.metadata,
   });
 
-  final HistoryController controller;
+  final HistoryFeatureState controller;
   final List<TransferHistoryTableData> entries;
   final bool batchMode;
   final String? batchId;
@@ -128,7 +128,7 @@ class _ProofActions extends StatelessWidget {
       await SharePlus.instance.share(
         ShareParams(
           text:
-              'Zap Transfer Proof\\n${const JsonEncoder.withIndent('  ').convert(payload.toJson())}',
+              'AppResources Transfer Proof\\n${const JsonEncoder.withIndent('  ').convert(payload.toJson())}',
         ),
       );
       AppToast.success('Transfer proof exported');

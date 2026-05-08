@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
 
-class TransferOrchestrationService extends GetxService {
+class TransferOrchestrationService extends AppResource {
   static const Duration _pendingRequestTtl = Duration(minutes: 5);
   static const Duration _nudgeDebounce = Duration(seconds: 30);
 
@@ -21,10 +21,10 @@ class TransferOrchestrationService extends GetxService {
     AuthService? authService,
     TransferRequestService? requestService,
     DirectTransferService? directTransferService,
-  })  : _authService = authService ?? Get.find<AuthService>(),
-        _requestService = requestService ?? Get.find<TransferRequestService>(),
+  })  : _authService = authService ?? AppResources.find<AuthService>(),
+        _requestService = requestService ?? AppResources.find<TransferRequestService>(),
         _directTransferService =
-            directTransferService ?? Get.find<DirectTransferService>();
+            directTransferService ?? AppResources.find<DirectTransferService>();
 
   static TransferOrchestrationService resolve({
     TransferOrchestrationService? orchestration,
@@ -33,8 +33,8 @@ class TransferOrchestrationService extends GetxService {
     DirectTransferService? directTransferService,
   }) {
     if (orchestration != null) return orchestration;
-    if (Get.isRegistered<TransferOrchestrationService>()) {
-      return Get.find<TransferOrchestrationService>();
+    if (AppResources.isRegistered<TransferOrchestrationService>()) {
+      return AppResources.find<TransferOrchestrationService>();
     }
     return TransferOrchestrationService(
       authService: authService,

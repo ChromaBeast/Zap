@@ -1,15 +1,15 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
-import 'package:zap/features/friends/controllers/friends_controller.dart';
+import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 
-class FriendsBinding extends Bindings {
+class FriendsBinding extends AppModule {
   @override
   void dependencies() {
-    if (!Get.isRegistered<FriendsService>()) {
-      Get.lazyPut<FriendsService>(() => FriendsService());
+    if (!AppResources.isRegistered<FriendsService>()) {
+      AppResources.lazyPut<FriendsService>(() => FriendsService());
     }
-    if (!Get.isRegistered<FriendsController>()) {
-      Get.lazyPut<FriendsController>(() => FriendsController());
+    if (!AppResources.isRegistered<FriendsFeatureState>()) {
+      AppResources.lazyPut<FriendsFeatureState>(() => FriendsFeatureState());
     }
   }
 }

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/workflow/transfer_workflow_models.dart';
@@ -10,13 +10,13 @@ export 'package:zap/features/transfers/shared/services/transfer/workflow/transfe
 
 part 'transfer_history_metadata_models.dart';
 
-class TransferHistoryMetadataService extends GetxService {
+class TransferHistoryMetadataService extends AppResource {
   TransferHistoryMetadataService({
     GetStorage? storage,
     EncryptedLocalStorageService? encryptedStorage,
   })  : _storage = storage ?? GetStorage(),
         _encryptedStorage =
-            encryptedStorage ?? Get.find<EncryptedLocalStorageService>();
+            encryptedStorage ?? AppResources.find<EncryptedLocalStorageService>();
 
   static const _entriesKey = 'history.metadata.entries';
   static const _stagedKey = 'history.metadata.staged';
@@ -238,7 +238,7 @@ class TransferHistoryMetadataService extends GetxService {
         }
       }
     } catch (error) {
-      Get.log(
+      AppResources.log(
           'TransferHistoryMetadataService: secure hydration failed: $error');
       _entryMetadata
         ..clear()

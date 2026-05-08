@@ -4,7 +4,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/models/friend_discovery_models.dart';
@@ -18,29 +18,29 @@ import 'package:zap/shared/utils/platform_file_dedupe.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
-part 'friends_controller_actions.dart';
-part 'friends_controller_requests.dart';
-part 'friends_controller_sharing.dart';
+part 'friends_feature_state_actions.dart';
+part 'friends_feature_state_requests.dart';
+part 'friends_feature_state_sharing.dart';
 
-class FriendsController extends GetxController {
-  final FriendsService _friendsService = Get.find<FriendsService>();
-  final AuthService _authService = Get.find<AuthService>();
+class FriendsFeatureState extends AppFeatureState {
+  final FriendsService _friendsService = AppResources.find<FriendsService>();
+  final AuthService _authService = AppResources.find<AuthService>();
 
-  RxList<Friend> get friends => _friendsService.friends;
-  RxList<FriendRequest> get incomingRequests =>
+  AppSignalList<Friend> get friends => _friendsService.friends;
+  AppSignalList<FriendRequest> get incomingRequests =>
       _friendsService.incomingRequests;
-  RxList<FriendRequest> get outgoingRequests =>
+  AppSignalList<FriendRequest> get outgoingRequests =>
       _friendsService.outgoingRequests;
   bool get isLoading => _friendsService.isLoading;
 
   final emailController = TextEditingController();
-  final isProcessing = false.obs;
-  final isSearching = false.obs;
-  final isInviting = false.obs;
-  final searchResult = Rxn<FriendSearchResult>();
-  final searchResults = <FriendSearchResult>[].obs;
-  final discoveryMode = 'email'.obs;
-  final listQuery = ''.obs;
+  final isProcessing = false.signal;
+  final isSearching = false.signal;
+  final isInviting = false.signal;
+  final searchResult = NullableAppSignal<FriendSearchResult>();
+  final searchResults = <FriendSearchResult>[].signal;
+  final discoveryMode = 'email'.signal;
+  final listQuery = ''.signal;
 
   @override
   void onInit() {
@@ -88,7 +88,7 @@ class FriendsController extends GetxController {
     if (mode == 'link') {
       final parsed = QRModuleManager.to.parsePersonTarget(raw);
       if (parsed == null) {
-        throw Exception('Enter a valid Zap invite link');
+        throw Exception('Enter a valid AppResources invite link');
       }
       return [
         FriendSearchResult(
@@ -105,7 +105,7 @@ class FriendsController extends GetxController {
     }
 
     final parsedEmail = _resolveSearchEmail(raw, mode: mode);
-    if (parsedEmail == null || !GetUtils.isEmail(parsedEmail)) {
+    if (parsedEmail == null || !AppUtils.isEmail(parsedEmail)) {
       throw Exception('Enter a valid email address or invite link');
     }
     final found = await _friendsService.findPersonByEmail(parsedEmail);
@@ -122,7 +122,7 @@ class FriendsController extends GetxController {
   String? _resolveSearchEmail(String input, {required String mode}) {
     final value = input.trim();
     if (value.isEmpty) return null;
-    if (GetUtils.isEmail(value)) return value;
+    if (AppUtils.isEmail(value)) return value;
 
     if (mode == 'username') {
       final normalized =
@@ -191,7 +191,7 @@ class FriendsController extends GetxController {
     if (userDisplayName != null && userDisplayName.isNotEmpty) {
       return userDisplayName;
     }
-    return user?.email?.trim() ?? 'My Zap Contact';
+    return user?.email?.trim() ?? 'My AppResources Contact';
   }
 
   @override

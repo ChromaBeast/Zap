@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
@@ -31,11 +31,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _isLoading = true);
     try {
-      await Get.find<AuthService>()
+      await AppResources.find<AuthService>()
           .sendPasswordResetEmail(_emailController.text.trim());
       AppToast.success('Reset link sent',
           detail: 'If that email is registered, check your inbox.');
-      Get.offAllNamed(AppRoutes.login);
+      AppResources.offAllNamed(AppRoutes.login);
     } catch (error) {
       final feedback = authFeedbackMessage(
         error,
@@ -89,7 +89,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       ),
       footer: Center(
         child: TextButton(
-          onPressed: () => Get.offNamed(AppRoutes.login),
+          onPressed: () => AppResources.offNamed(AppRoutes.login),
           child: const Text('Back to Login'),
         ),
       ),

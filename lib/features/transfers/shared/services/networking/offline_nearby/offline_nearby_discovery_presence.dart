@@ -83,7 +83,7 @@ extension OfflineNearbyDiscoveryPresence on OfflineNearbyService {
     _socketInitialized = false;
     _socket?.close();
     _socket = null;
-    if (GetPlatform.isAndroid) {
+    if (AppPlatform.isAndroid) {
       await LocalNetworkPlatformService.releaseMulticastLock();
     }
   }

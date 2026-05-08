@@ -23,7 +23,7 @@ List<DeviceModel> _orderedDevices(
 }
 
 Future<void> _pickAndSendToFriend(
-  RemoteShareController controller,
+  RemoteShareWorkflow controller,
   Friend friend,
 ) async {
   final picked = await controller.pickFilesForSend(

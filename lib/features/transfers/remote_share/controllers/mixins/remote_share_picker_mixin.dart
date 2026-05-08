@@ -1,4 +1,4 @@
-part of '../remote_share_controller.dart';
+part of '../remote_share_workflow.dart';
 
 class _RecentSendCandidate {
   const _RecentSendCandidate({
@@ -53,7 +53,7 @@ mixin _RemoteSharePickerMixin
     await friendsService.loadCachedFriends();
     friendsService.ensureListening();
     await showSendTargetPickerSheet(
-      this as RemoteShareController,
+      this as RemoteShareWorkflow,
       allowChangeFiles: allowChangeFiles,
     );
   }

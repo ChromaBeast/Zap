@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/widgets/surfaces/app_card.dart';
 
 class FirstTransferCard extends StatelessWidget {
@@ -37,12 +37,12 @@ class FirstTransferCard extends StatelessWidget {
               children: [
                 FilledButton.icon(
                   onPressed: () =>
-                      Get.find<RemoteShareController>().beginUnifiedSendFlow(),
+                      AppResources.find<RemoteShareWorkflow>().beginUnifiedSendFlow(),
                   icon: const Icon(Icons.rocket_launch_rounded, size: 18),
                   label: const Text('Start Transfer'),
                 ),
                 OutlinedButton.icon(
-                  onPressed: () => Get.toNamed(AppRoutes.setupChecklist),
+                  onPressed: () => AppResources.toNamed(AppRoutes.setupChecklist),
                   icon: const Icon(Icons.checklist_rtl_rounded, size: 18),
                   label: const Text('Setup Checklist'),
                 ),

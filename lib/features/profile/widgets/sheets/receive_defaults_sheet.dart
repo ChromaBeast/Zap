@@ -3,7 +3,7 @@ import 'dart:io' show Platform;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
@@ -14,7 +14,7 @@ class ReceiveDefaultsSheet extends StatefulWidget {
   const ReceiveDefaultsSheet({super.key});
 
   static void show() {
-    Get.bottomSheet(
+    AppResources.bottomSheet(
       const ReceiveDefaultsSheet(),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -37,7 +37,7 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
   @override
   void initState() {
     super.initState();
-    _preferences = Get.find<ReceivePreferencesService>();
+    _preferences = AppResources.find<ReceivePreferencesService>();
     _duplicatePolicy = _preferences.duplicatePolicy;
     _autoOpenOnReceive = _preferences.autoOpenOnReceive;
     _autoAcceptSameAccount = _preferences.autoAcceptSameAccount;
@@ -176,8 +176,8 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
           if (!_supportsDirectoryPicker) ...[
             const SizedBox(height: 12),
             Text(
-              'Folder changes are available on desktop builds. Mobile will continue using the app\'s default Zap folder.',
-              style: Get.textTheme.bodySmall?.copyWith(
+              'Folder changes are available on desktop builds. Mobile will continue using the app\'s default AppResources folder.',
+              style: AppResources.textTheme.bodySmall?.copyWith(
                 color: Theme.of(context)
                     .colorScheme
                     .onSurface

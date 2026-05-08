@@ -1,6 +1,6 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
-extension FriendShareQueue on FriendShareController {
+extension FriendShareQueue on FriendShareWorkflow {
   Future<void> queueSendToFriend(ShareableFile file, String friendUid,
       {String? friendName}) async {
     return queueSendBatch([file], friendUid, friendName: friendName);
@@ -89,7 +89,7 @@ extension FriendShareQueue on FriendShareController {
           );
         }
       } catch (e) {
-        Get.log('FriendShare: queue item failed: $e');
+        AppResources.log('FriendShare: queue item failed: $e');
       }
       job.completer.complete();
       _refreshQueuePositions();

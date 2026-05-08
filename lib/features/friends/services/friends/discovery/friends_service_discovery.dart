@@ -6,7 +6,7 @@ extension FriendsServiceDiscovery on FriendsService {
     if (currentUser == null) throw Exception('Not authenticated');
 
     final normalizedEmail = _normalizeDiscoveryEmail(email);
-    if (!GetUtils.isEmail(normalizedEmail)) {
+    if (!AppUtils.isEmail(normalizedEmail)) {
       throw Exception('Please enter a valid email address');
     }
 

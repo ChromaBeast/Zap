@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
@@ -12,7 +12,7 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/shared/utils/platform_detector.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 
 import 'transfer_automation_models.dart';
 
@@ -21,7 +21,7 @@ part 'transfer_automation_service_queue.dart';
 part 'transfer_automation_service_rules.dart';
 part 'transfer_automation_service_storage.dart';
 
-class TransferAutomationService extends GetxService {
+class TransferAutomationService extends AppResource {
   TransferAutomationService({GetStorage? storage})
       : _storage = storage ?? GetStorage();
 
@@ -32,12 +32,12 @@ class TransferAutomationService extends GetxService {
   static const _maxSentSignatures = 256;
 
   final GetStorage _storage;
-  final RxList<AutomationRule> _rules = <AutomationRule>[].obs;
-  final RxList<AutomationQueueItem> _queue = <AutomationQueueItem>[].obs;
-  final RxSet<String> _trustedDeviceIds = <String>{}.obs;
-  final RxSet<String> _sentSignatures = <String>{}.obs;
+  final AppSignalList<AutomationRule> _rules = <AutomationRule>[].signal;
+  final AppSignalList<AutomationQueueItem> _queue = <AutomationQueueItem>[].signal;
+  final AppSignalSet<String> _trustedDeviceIds = <String>{}.signal;
+  final AppSignalSet<String> _sentSignatures = <String>{}.signal;
   final Map<String, StreamSubscription<FileSystemEvent>> _watchers = {};
-  Worker? _deviceWatcher;
+  AppSubscription? _deviceWatcher;
   bool _isProcessingQueue = false;
 
   List<AutomationRule> get rules => _rules.toList(growable: false);
@@ -51,9 +51,9 @@ class TransferAutomationService extends GetxService {
     _queue.assignAll(_readQueue());
     _trustedDeviceIds.addAll(_readTrustedDevices());
     _sentSignatures.addAll(_readSentSignatures());
-    if (Get.isRegistered<DeviceService>()) {
-      _deviceWatcher = ever<List<DeviceModel>>(
-        Get.find<DeviceService>().myDevices,
+    if (AppResources.isRegistered<DeviceService>()) {
+      _deviceWatcher = listenSignal<List<DeviceModel>>(
+        AppResources.find<DeviceService>().myDevices,
         (_) => _processQueue(),
       );
     }

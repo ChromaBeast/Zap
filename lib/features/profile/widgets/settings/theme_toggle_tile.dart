@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:zap/app/theme/theme_controller.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zap/app/providers/core_providers.dart';
+import 'package:zap/app/theme/theme_settings_state.dart';
 import 'package:zap/features/profile/widgets/settings/settings_choice_tile.dart';
 
-class ThemeModeTile extends StatelessWidget {
+class ThemeModeTile extends ConsumerWidget {
   const ThemeModeTile({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return GetBuilder<ThemeController>(
-      builder: (ctrl) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ctrl = ref.watch(themeSettingsProvider);
+    return ListenableBuilder(
+      listenable: ctrl,
+      builder: (context, _) {
         final theme = Theme.of(context);
         final isSuperDark = ctrl.isSuperDark;
         final cardColor = theme.cardColor;
@@ -104,7 +107,8 @@ class ThemeModeTile extends StatelessWidget {
                 const SizedBox(height: 10),
                 SettingsChoiceTile(
                   title: AppThemeSelection.superDark.label,
-                  subtitle: 'An AMOLED-heavy mode with deeper blacks and sharper glow.',
+                  subtitle:
+                      'An AMOLED-heavy mode with deeper blacks and sharper glow.',
                   icon: Icons.dark_mode_rounded,
                   selected: ctrl.selection == AppThemeSelection.superDark,
                   accentColor: accent,

@@ -62,7 +62,7 @@ extension DeviceServiceRegistration on DeviceService {
     try {
       fcmToken = await NotificationService.to.getToken();
     } catch (e) {
-      Get.log('Error getting FCM token: $e');
+      AppResources.log('Error getting FCM token: $e');
     }
 
     // Write public presence fields (readable by any authenticated user).
@@ -91,7 +91,7 @@ extension DeviceServiceRegistration on DeviceService {
     try {
       WebRTCManager.to.init(deviceId);
     } catch (e) {
-      Get.log('Error initializing WebRTCManager: $e');
+      AppResources.log('Error initializing WebRTCManager: $e');
     }
 
     unawaited(refreshNetworkContext(syncToDatabase: true));

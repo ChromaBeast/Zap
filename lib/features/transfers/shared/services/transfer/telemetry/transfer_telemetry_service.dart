@@ -1,8 +1,8 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_diagnostics_policy.dart';
 
-class TransferTelemetryService extends GetxService {
+class TransferTelemetryService extends AppResource {
   static const _defaultMaxEvents = 256;
 
   final int _maxEvents;
@@ -121,7 +121,7 @@ class TransferTelemetryService extends GetxService {
       event.data,
       transferId: transferId,
     );
-    Get.log('TransferTelemetry: ${TransferTelemetryEvent(
+    AppResources.log('TransferTelemetry: ${TransferTelemetryEvent(
       transferId: TransferDiagnosticsPolicy.publicId(transferId),
       step: step,
       timestamp: now,

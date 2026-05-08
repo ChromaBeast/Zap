@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
 
 class ScanScreen extends StatefulWidget {
@@ -13,7 +13,7 @@ class ScanScreen extends StatefulWidget {
 
 class _ScanScreenState extends State<ScanScreen> {
   final QRModuleManager _qrManager = QRModuleManager.to;
-  final RemoteShareController _remoteShare = Get.find<RemoteShareController>();
+  final RemoteShareWorkflow _remoteShare = AppResources.find<RemoteShareWorkflow>();
 
   bool _isProcessing = false;
   String? _errorMessage;
@@ -34,7 +34,7 @@ class _ScanScreenState extends State<ScanScreen> {
     try {
       final rawCode = await _qrManager.scanQRCode();
       if (rawCode == null || rawCode.isEmpty) {
-        if (mounted) Get.back(result: false);
+        if (mounted) AppResources.back(result: false);
         return;
       }
 
@@ -54,7 +54,7 @@ class _ScanScreenState extends State<ScanScreen> {
       if (!mounted) return;
       setState(() {
         _isProcessing = false;
-        _errorMessage = 'Scan a valid Zap device QR code.';
+        _errorMessage = 'Scan a valid AppResources device QR code.';
       });
       return;
     }
@@ -62,7 +62,7 @@ class _ScanScreenState extends State<ScanScreen> {
     final success = await _remoteShare.sendSelectedFilesToQrTarget(target);
     if (success && mounted) {
       await Future.delayed(const Duration(seconds: 1));
-      Get.back(result: true);
+      AppResources.back(result: true);
       return;
     }
 
@@ -156,7 +156,7 @@ class _ScanScreenState extends State<ScanScreen> {
                             ),
                             const SizedBox(height: 12),
                             TextButton(
-                              onPressed: () => Get.back(result: false),
+                              onPressed: () => AppResources.back(result: false),
                               child: const Text('Cancel'),
                             ),
                           ],

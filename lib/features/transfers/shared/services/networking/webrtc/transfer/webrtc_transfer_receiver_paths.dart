@@ -31,7 +31,7 @@ Future<_IncomingReceiveResolution> _resolveIncomingReceiveResolution(
   WebRTCTransferSession? session,
 }) async {
   final targetSession = session ?? manager._session;
-  final receivePrefs = Get.find<ReceivePreferencesService>();
+  final receivePrefs = AppResources.find<ReceivePreferencesService>();
   final pendingPlan = receivePrefs.pendingPlan;
   final plannedFile =
       pendingPlan?.fileForTransfer(targetSession.incomingTransferId) ??

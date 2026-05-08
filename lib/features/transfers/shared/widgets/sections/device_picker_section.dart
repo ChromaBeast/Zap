@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_controller.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
@@ -23,14 +23,14 @@ class DevicePickerSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authService = Get.find<AuthService>();
-    final friendsService = Get.find<FriendsService>();
-    final deviceService = Get.find<DeviceService>();
-    final discovery = Get.find<OfflineNearbyService>();
-    final nativeDiscovery = Get.find<NearbyNativeTransportService>();
-    final targetPrefs = Get.find<SendTargetPreferencesService>();
+    final authService = AppResources.find<AuthService>();
+    final friendsService = AppResources.find<FriendsService>();
+    final deviceService = AppResources.find<DeviceService>();
+    final discovery = AppResources.find<OfflineNearbyService>();
+    final nativeDiscovery = AppResources.find<NearbyNativeTransportService>();
+    final targetPrefs = AppResources.find<SendTargetPreferencesService>();
 
-    return Obx(() {
+    return AppSignalBuilder(() {
       final devices = _orderedDevices(
         deviceService.myDevices,
         ownerUid: authService.currentUser?.uid,
@@ -98,7 +98,7 @@ class DevicePickerSection extends StatelessWidget {
                 childCount: peers.length,
                 itemBuilder: (context, index) => _NearbyGridItem(
                   peer: peers[index],
-                  onTap: () => Get.find<RemoteShareController>()
+                  onTap: () => AppResources.find<RemoteShareWorkflow>()
                       .sendSelectedFilesToNearbyPeer(peers[index]),
                 ),
               ),
@@ -108,7 +108,7 @@ class DevicePickerSection extends StatelessWidget {
                 childCount: devices.length,
                 itemBuilder: (context, index) => _DeviceGridItem(
                   device: devices[index],
-                  onTap: () => Get.find<RemoteShareController>()
+                  onTap: () => AppResources.find<RemoteShareWorkflow>()
                       .pickAndSendToDevice(devices[index]),
                 ),
               ),
@@ -119,7 +119,7 @@ class DevicePickerSection extends StatelessWidget {
                 itemBuilder: (context, index) => _FriendGridItem(
                   friend: friends[index],
                   onTap: () => _pickAndSendToFriend(
-                    Get.find<RemoteShareController>(),
+                    AppResources.find<RemoteShareWorkflow>(),
                     friends[index],
                   ),
                 ),

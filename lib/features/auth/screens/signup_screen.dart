@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
@@ -36,7 +36,7 @@ class _SignupScreenState extends State<SignupScreen> {
     if (_formKey.currentState?.validate() ?? false) {
       setState(() => _isLoading = true);
       try {
-        final authService = Get.find<AuthService>();
+        final authService = AppResources.find<AuthService>();
         await authService.createUserWithEmailAndPassword(
           _emailController.text.trim(),
           _passwordController.text.trim(),
@@ -60,7 +60,7 @@ class _SignupScreenState extends State<SignupScreen> {
           AppToast.error(feedback.title, detail: feedback.detail);
         }
 
-        await Get.offAllNamed(AppRoutes.root);
+        await AppResources.offAllNamed(AppRoutes.root);
       } catch (error) {
         final feedback = authFeedbackMessage(
           error,
@@ -177,7 +177,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 ),
           ),
           TextButton(
-            onPressed: () => Get.back(),
+            onPressed: () => AppResources.back(),
             child: const Text('Login'),
           ),
         ],

@@ -1,7 +1,7 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:get_storage/get_storage.dart';
 
-class OnboardingService extends GetxService {
+class OnboardingService extends AppResource {
   static const _globalKey = 'onboarding.completed';
   static const _legacyPrefix = 'onboarding.completed.';
 

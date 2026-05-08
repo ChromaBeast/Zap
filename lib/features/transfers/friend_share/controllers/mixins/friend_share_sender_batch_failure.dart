@@ -1,6 +1,6 @@
-part of '../friend_share_controller.dart';
+part of '../friend_share_workflow.dart';
 
-extension FriendShareSenderBatchFailure on FriendShareController {
+extension FriendShareSenderBatchFailure on FriendShareWorkflow {
   Future<void> _failBatchDescriptors(
     Iterable<_BatchFileDescriptor> descriptors, {
     required String status,

@@ -1,11 +1,11 @@
-import 'package:get/get.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:uuid/uuid.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_schedule_models.dart';
 
 export 'package:zap/features/transfers/shared/services/targets/send_schedule_models.dart';
 
-class SendSchedulePresetService extends GetxService {
+class SendSchedulePresetService extends AppResource {
   SendSchedulePresetService({GetStorage? storage})
       : _storage = storage ?? GetStorage();
 
@@ -14,8 +14,8 @@ class SendSchedulePresetService extends GetxService {
   final GetStorage _storage;
   final _uuid = const Uuid();
 
-  final presets = <SendTargetPreset>[].obs;
-  final scheduled = <ScheduledSendItem>[].obs;
+  final presets = <SendTargetPreset>[].signal;
+  final scheduled = <ScheduledSendItem>[].signal;
 
   @override
   void onInit() {
