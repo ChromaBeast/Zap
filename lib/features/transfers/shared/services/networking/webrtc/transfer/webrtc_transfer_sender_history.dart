@@ -16,7 +16,7 @@ extension WebRTCTransferSenderHistory on WebRTCManager {
     required WebRTCTransferFinalization finalization,
   }) async {
     try {
-      final historyService = AppResources.find<HistoryService>();
+      final historyService = Zap.find<HistoryService>();
       final historyId = transferId ?? const Uuid().v4();
       final historyStatus = _historyStatusForFinalization(finalization);
       await historyService.addEntry(TransferHistoryTableCompanion.insert(
@@ -29,8 +29,8 @@ extension WebRTCTransferSenderHistory on WebRTCManager {
         status: historyStatus,
         filePath: d.Value<String?>(sourcePath),
       ));
-      if (AppResources.isRegistered<TransferHistoryMetadataService>()) {
-        final metadata = AppResources.find<TransferHistoryMetadataService>();
+      if (Zap.isRegistered<TransferHistoryMetadataService>()) {
+        final metadata = Zap.find<TransferHistoryMetadataService>();
         metadata.attachToHistory(
           historyId,
           transferId: transferId,
@@ -59,7 +59,7 @@ extension WebRTCTransferSenderHistory on WebRTCManager {
         if (finalization.reason != null) 'reason': finalization.reason,
       });
     } catch (e) {
-      AppResources.log('Error logging history: $e');
+      Zap.log('Error logging history: $e');
       _logTransferState('send_history_failed', transferId: transferId, data: {
         'error': e.toString(),
       });

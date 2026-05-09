@@ -8,7 +8,7 @@ mixin _RemoteShareDeviceSendMixin
       final result = await FilePicker.pickFiles(
           withReadStream: kIsWeb, allowMultiple: true);
       if (result == null) return;
-      await AppResources.find<SmartTransferCoordinator>().sendToDevice(
+      await Zap.find<SmartTransferCoordinator>().sendToDevice(
         device,
         result.files.map(ShareableFile.fromPlatformFile).toList(),
       );

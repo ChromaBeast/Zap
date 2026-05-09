@@ -22,6 +22,6 @@ class SupportActions {
   }
 
   static void openPrivacyPolicy() {
-    AppResources.to<void>(() => const PrivacyPolicyScreen());
+    Zap.to<void>(() => const PrivacyPolicyScreen());
   }
 }

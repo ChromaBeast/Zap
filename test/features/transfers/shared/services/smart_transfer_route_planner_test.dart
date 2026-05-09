@@ -27,7 +27,7 @@ void main() {
     late SmartTransferRoutePlanner planner;
 
     setUp(() {
-      AppResources.testMode = true;
+      Zap.testMode = true;
       authService = _FakeAuthService(uid: 'me');
       deviceService = _FakeDeviceService();
       localNearbyService = _FakeLocalNearbyService();
@@ -46,7 +46,7 @@ void main() {
     });
 
     tearDown(() {
-      AppResources.reset();
+      Zap.reset();
     });
 
     test(

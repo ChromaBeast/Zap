@@ -16,9 +16,9 @@ extension FriendsFeatureStateSharing on FriendsFeatureState {
       await _friendsService.recordInvite(email);
       await SharePlus.instance.share(
         ShareParams(
-          subject: 'Join me on AppResources',
+          subject: 'Join me on Zap',
           text:
-              'Join me on AppResources so we can share files directly between our devices.\n\nUse this email when you sign up: $email',
+              'Join me on Zap so we can share files directly between our devices.\n\nUse this email when you sign up: $email',
         ),
       );
       AppToast.success('Invite is ready to share');
@@ -37,7 +37,7 @@ extension FriendsFeatureStateSharing on FriendsFeatureState {
 
     final person = qrManager.parsePersonTarget(raw);
     if (person == null) {
-      AppToast.error('Scan a AppResources contact QR code');
+      AppToast.error('Scan a Zap contact QR code');
       return;
     }
 
@@ -77,7 +77,7 @@ extension FriendsFeatureStateSharing on FriendsFeatureState {
         : friend.friendEmail;
     final shareableFiles =
         files.map(ShareableFile.fromPlatformFile).toList(growable: false);
-    unawaited(AppResources.find<FriendShareRuntimeService>().queueSendBatch(
+    unawaited(Zap.find<FriendShareRuntimeService>().queueSendBatch(
       shareableFiles,
       friend.friendUserId,
       friendName: label,

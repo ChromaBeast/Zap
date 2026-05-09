@@ -19,7 +19,7 @@ class VerifyEmailScreen extends StatefulWidget {
 
 class _VerifyEmailScreenState extends State<VerifyEmailScreen>
     with WidgetsBindingObserver {
-  final AuthService _authService = AppResources.find<AuthService>();
+  final AuthService _authService = Zap.find<AuthService>();
   bool _isResending = false;
   bool _isChecking = false;
 
@@ -84,10 +84,10 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
         if (showSuccessToast) {
           AppToast.success(
             'Email verified',
-            detail: 'Opening AppResources...',
+            detail: 'Opening Zap...',
           );
         }
-        await AppResources.offAllNamed(AppRoutes.root);
+        await Zap.offAllNamed(AppRoutes.root);
         return;
       }
 
@@ -116,7 +116,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
   Future<void> _signOut() async {
     await _authService.signOut();
     if (!mounted) return;
-    AppResources.offAllNamed(AppRoutes.login);
+    Zap.offAllNamed(AppRoutes.login);
   }
 
   @override
@@ -126,7 +126,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
     return AuthShell(
       title: 'Verify your email',
       subtitle:
-          'We sent a link to $email. Verify it to finish setting up AppResources.',
+          'We sent a link to $email. Verify it to finish setting up Zap.',
       showLegalFooter: false,
       form: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -9,6 +9,8 @@ import { assertMutualFriends } from "./friend_access";
 
 interface TransferRequestCreate {
   recipientUid: string;
+  senderDeviceId?: string;
+  recipientDeviceId?: string;
   fileName?: string;
   fileSize?: number;
   senderTransferId?: string;
@@ -30,7 +32,15 @@ export const CreateTransferRequest = onCall(
   async (request: CallableRequest<TransferRequestCreate>) => {
     const data = request.data;
     const senderId = requireVerifiedUser(request);
-    const { recipientUid, fileName, fileSize, senderTransferId, files } = data;
+    const {
+      recipientUid,
+      senderDeviceId,
+      recipientDeviceId,
+      fileName,
+      fileSize,
+      senderTransferId,
+      files,
+    } = data;
     const fileList = Array.isArray(files) ? files : [];
     const hasFiles = fileList.length > 0;
 
@@ -42,7 +52,16 @@ export const CreateTransferRequest = onCall(
       hasFiles,
     );
     const summary = summarizeFiles(fileName, fileSize ?? 0, fileList, hasFiles);
-    await assertMutualFriends(senderId, recipientUid);
+    if (senderId === recipientUid) {
+      if (!recipientDeviceId?.trim()) {
+        throw new HttpsError(
+          "invalid-argument",
+          "recipientDeviceId is required for same-account requests",
+        );
+      }
+    } else {
+      await assertMutualFriends(senderId, recipientUid);
+    }
 
     const db = admin.database();
     await enforceRateLimit(db, senderId, recipientUid);
@@ -52,10 +71,16 @@ export const CreateTransferRequest = onCall(
         request.auth.token.name) ||
       "Unknown User";
     const requestRef = db.ref(`users/${recipientUid}/transfer_requests`).push();
+    const requestId = requestRef.key;
+    if (!requestId) {
+      throw new HttpsError("internal", "Failed to create request");
+    }
     await requestRef.set({
       senderId,
+      senderDeviceId: senderDeviceId ?? null,
       senderName,
       recipientUid,
+      recipientDeviceId: recipientDeviceId ?? null,
       fileName: summary.name,
       fileSize: summary.size,
       ...(hasFiles
@@ -68,12 +93,11 @@ export const CreateTransferRequest = onCall(
       timestamp: admin.database.ServerValue.TIMESTAMP,
       status: "pending",
       senderTransferId: senderTransferId ?? null,
+      acceptedDeviceId: null,
+      claimedByDeviceId: null,
+      claimedAt: null,
+      notificationGroupId: requestId,
     });
-
-    const requestId = requestRef.key;
-    if (!requestId) {
-      throw new HttpsError("internal", "Failed to create request");
-    }
 
     await db
       .ref(`transfer_request_audit/${recipientUid}/${requestId}`)

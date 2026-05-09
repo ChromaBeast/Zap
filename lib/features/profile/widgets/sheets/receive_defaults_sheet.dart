@@ -14,7 +14,7 @@ class ReceiveDefaultsSheet extends StatefulWidget {
   const ReceiveDefaultsSheet({super.key});
 
   static void show() {
-    AppResources.bottomSheet(
+    Zap.bottomSheet(
       const ReceiveDefaultsSheet(),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -37,7 +37,7 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
   @override
   void initState() {
     super.initState();
-    _preferences = AppResources.find<ReceivePreferencesService>();
+    _preferences = Zap.find<ReceivePreferencesService>();
     _duplicatePolicy = _preferences.duplicatePolicy;
     _autoOpenOnReceive = _preferences.autoOpenOnReceive;
     _autoAcceptSameAccount = _preferences.autoAcceptSameAccount;
@@ -176,8 +176,8 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
           if (!_supportsDirectoryPicker) ...[
             const SizedBox(height: 12),
             Text(
-              'Folder changes are available on desktop builds. Mobile will continue using the app\'s default AppResources folder.',
-              style: AppResources.textTheme.bodySmall?.copyWith(
+              'Folder changes are available on desktop builds. Mobile will continue using the app\'s default Zap folder.',
+              style: Zap.textTheme.bodySmall?.copyWith(
                 color: Theme.of(context)
                     .colorScheme
                     .onSurface

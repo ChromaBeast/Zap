@@ -139,34 +139,34 @@ class _EtaSampleWindow {
     return (
       primaryLabel: 'Open Settings',
       primaryAction: () {
-        if (AppResources.isRegistered<PermissionService>()) {
-          AppResources.find<PermissionService>().openSystemSettings();
+        if (Zap.isRegistered<PermissionService>()) {
+          Zap.find<PermissionService>().openSystemSettings();
         }
       },
       secondaryLabel: 'Setup Checklist',
-      secondaryAction: () => AppResources.toNamed(AppRoutes.setupChecklist),
+      secondaryAction: () => Zap.toNamed(AppRoutes.setupChecklist),
     );
   }
   if (hasTimeoutIssue) {
     return (
       primaryLabel: 'Setup Checklist',
-      primaryAction: () => AppResources.toNamed(AppRoutes.setupChecklist),
+      primaryAction: () => Zap.toNamed(AppRoutes.setupChecklist),
       secondaryLabel: 'View History',
-      secondaryAction: () => AppResources.toNamed(AppRoutes.history),
+      secondaryAction: () => Zap.toNamed(AppRoutes.history),
     );
   }
   if (hasChecksumIssue) {
     return (
       primaryLabel: 'View Receipt',
-      primaryAction: () => AppResources.toNamed(AppRoutes.history),
+      primaryAction: () => Zap.toNamed(AppRoutes.history),
       secondaryLabel: 'Setup Checklist',
-      secondaryAction: () => AppResources.toNamed(AppRoutes.setupChecklist),
+      secondaryAction: () => Zap.toNamed(AppRoutes.setupChecklist),
     );
   }
   return (
     primaryLabel: 'View History',
-    primaryAction: () => AppResources.toNamed(AppRoutes.history),
+    primaryAction: () => Zap.toNamed(AppRoutes.history),
     secondaryLabel: 'Setup Checklist',
-    secondaryAction: () => AppResources.toNamed(AppRoutes.setupChecklist),
+    secondaryAction: () => Zap.toNamed(AppRoutes.setupChecklist),
   );
 }

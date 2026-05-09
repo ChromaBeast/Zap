@@ -46,7 +46,7 @@ class HistoryItemText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final directionLabel = item.isSender ? 'Sent' : 'Received';
-    final controller = AppResources.find<HistoryFeatureState>();
+    final controller = Zap.find<HistoryFeatureState>();
     final metadata = controller.metadataFor(item);
     final proof = metadata?.proof;
 

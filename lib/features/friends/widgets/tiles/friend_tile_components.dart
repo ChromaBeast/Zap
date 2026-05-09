@@ -23,14 +23,7 @@ class FriendInitialAvatar extends StatelessWidget {
           width: 56,
           height: 56,
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                accent.withValues(alpha: 0.16),
-                accent.withValues(alpha: 0.08),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            color: accent.withValues(alpha: 0.12),
             shape: BoxShape.circle,
             border: Border.all(color: accent.withValues(alpha: 0.16)),
           ),

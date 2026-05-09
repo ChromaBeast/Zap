@@ -22,6 +22,7 @@ import 'package:zap/features/transfers/shared/services/transfer/history/transfer
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';
@@ -128,22 +129,23 @@ class RemoteShareWorkflow extends AppFeatureState
     TransferTelemetryService? telemetry,
     DirectTransferService? directTransferService,
     TransferOrchestrationService? orchestration,
-  })  : _authServiceImpl = authService ?? AppResources.find<AuthService>(),
-        _deviceServiceImpl = deviceService ?? AppResources.find<DeviceService>(),
+  })  : _authServiceImpl = authService ?? Zap.find<AuthService>(),
+        _deviceServiceImpl = deviceService ?? Zap.find<DeviceService>(),
         _requestServiceImpl =
-            requestService ?? AppResources.find<TransferRequestService>(),
+            requestService ?? Zap.find<TransferRequestService>(),
         _progressServiceImpl =
-            progressService ?? AppResources.find<TransferProgressService>(),
+            progressService ?? Zap.find<TransferProgressService>(),
         _webRTCManagerImpl = webRTCManager ?? WebRTCManager.to,
-        _friendsServiceImpl = friendsService ?? AppResources.find<FriendsService>(),
-        _telemetryImpl = telemetry ?? AppResources.find<TransferTelemetryService>(),
+        _friendsServiceImpl = friendsService ?? Zap.find<FriendsService>(),
+        _telemetryImpl = telemetry ?? Zap.find<TransferTelemetryService>(),
         _directTransferServiceImpl =
-            directTransferService ?? AppResources.find<DirectTransferService>(),
+            directTransferService ?? Zap.find<DirectTransferService>(),
         _orchestrationImpl = TransferOrchestrationService.resolve(
           orchestration: orchestration,
           authService: authService,
           requestService: requestService,
           directTransferService: directTransferService,
+          deviceService: deviceService,
         );
 
   @override

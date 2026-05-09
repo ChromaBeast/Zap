@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:zap/app/theme/app_theme.dart';
 
 class ActionOptionTile extends StatelessWidget {
   final IconData icon;
@@ -33,12 +32,7 @@ class ActionOptionTile extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      theme.colorScheme.primary.withValues(alpha: 0.18),
-                      AppTheme.accentTeal.withValues(alpha: 0.08),
-                    ],
-                  ),
+                  color: theme.colorScheme.primary.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 alignment: Alignment.center,

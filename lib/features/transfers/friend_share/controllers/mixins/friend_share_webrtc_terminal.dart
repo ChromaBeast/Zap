@@ -43,8 +43,8 @@ extension FriendShareWebRtcTerminal on FriendShareWorkflow {
         etaRemaining: Duration.zero,
         phase: TransferUiPhase.cancelled,
       );
-      if (transfer != null && AppResources.isRegistered<NotificationService>()) {
-        AppResources.find<NotificationService>().cancelledTransferNotification(
+      if (transfer != null && Zap.isRegistered<NotificationService>()) {
+        Zap.find<NotificationService>().cancelledTransferNotification(
           transferId: activeId,
           fileName: transfer.fileName,
           isDownload: transfer.isDownload,
@@ -75,8 +75,8 @@ extension FriendShareWebRtcTerminal on FriendShareWorkflow {
         etaRemaining: Duration.zero,
         phase: TransferUiPhase.completed,
       );
-      if (transfer != null && AppResources.isRegistered<NotificationService>()) {
-        AppResources.find<NotificationService>().completeTransferNotification(
+      if (transfer != null && Zap.isRegistered<NotificationService>()) {
+        Zap.find<NotificationService>().completeTransferNotification(
           transferId: activeId,
           fileName: transfer.fileName,
           isDownload: true,
@@ -123,9 +123,9 @@ extension FriendShareWebRtcTerminal on FriendShareWorkflow {
         ));
       }
     }
-    if (AppResources.isRegistered<NotificationService>()) {
+    if (Zap.isRegistered<NotificationService>()) {
       if (finalization.isSkipped) {
-        AppResources.find<NotificationService>().skipTransferNotification(
+        Zap.find<NotificationService>().skipTransferNotification(
           transferId: activeId,
           fileName: transfer?.fileName ?? 'Transfer',
           isDownload: true,
@@ -135,7 +135,7 @@ extension FriendShareWebRtcTerminal on FriendShareWorkflow {
                   : TransferStringUtils.friendlyPath(finalization.path!)),
         );
       } else {
-        AppResources.find<NotificationService>().failTransferNotification(
+        Zap.find<NotificationService>().failTransferNotification(
           transferId: activeId,
           fileName: transfer?.fileName ?? 'Transfer',
           isDownload: true,

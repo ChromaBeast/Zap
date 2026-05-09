@@ -10,7 +10,7 @@ class AccountDeletionService extends AppResource {
     AuthService? authService,
   })  : _functions = functions ?? FirebaseFunctions.instance,
         _auth = auth ?? FirebaseAuth.instance,
-        _authService = authService ?? AppResources.find<AuthService>();
+        _authService = authService ?? Zap.find<AuthService>();
 
   final FirebaseFunctions _functions;
   final FirebaseAuth _auth;

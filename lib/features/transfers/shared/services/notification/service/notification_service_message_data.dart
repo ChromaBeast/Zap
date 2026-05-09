@@ -47,7 +47,7 @@ void _handleNotificationMessageData(
 
   final senderName = payload.senderName;
   final filename = payload.filename;
-  AppResources.log(
+  Zap.log(
     'Social Nudge received for $filename from $senderName (coldStart: $coldStart)',
   );
 
@@ -106,10 +106,10 @@ Future<bool> _tryShowIncomingDialogWithRetry(
   int attempts = 6,
   Duration delay = const Duration(milliseconds: 300),
 }) async {
-  if (!AppResources.isRegistered<IncomingTransferWorkflowService>()) {
+  if (!Zap.isRegistered<IncomingTransferWorkflowService>()) {
     return false;
   }
-  return AppResources.find<IncomingTransferWorkflowService>().promptIncomingRequestDialog(
+  return Zap.find<IncomingTransferWorkflowService>().promptIncomingRequestDialog(
     attempts: attempts,
     delay: delay,
   );

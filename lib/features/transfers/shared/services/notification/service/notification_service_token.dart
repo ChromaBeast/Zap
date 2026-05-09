@@ -6,15 +6,15 @@ extension NotificationServiceToken on NotificationService {
   void _syncTokenToDatabase(String token) {
     // Skip if token hasn't changed
     if (_cachedToken == token) {
-      AppResources.log('FCM: Token unchanged, skipping sync');
+      Zap.log('FCM: Token unchanged, skipping sync');
       return;
     }
 
     _cachedToken = token;
 
-    if (AppResources.isRegistered<DeviceService>()) {
-      AppResources.find<DeviceService>().updateFcmToken(token);
-      AppResources.log('FCM: Token synced to database');
+    if (Zap.isRegistered<DeviceService>()) {
+      Zap.find<DeviceService>().updateFcmToken(token);
+      Zap.log('FCM: Token synced to database');
     }
   }
 
@@ -31,7 +31,7 @@ extension NotificationServiceToken on NotificationService {
               "BPwQP0XC4jtvW-PZtjUk8fMiSU5M1dk-y30ddtgWi0Sg6FQ7J1kN36_HL6oVYugsOS7t2dt1oxo0tJKkbWCRMMY", // Placeholder
         );
       } catch (e) {
-        AppResources.log('Web getToken failed: $e');
+        Zap.log('Web getToken failed: $e');
         return null;
       }
     }
@@ -39,7 +39,7 @@ extension NotificationServiceToken on NotificationService {
         (defaultTargetPlatform == TargetPlatform.windows ||
             defaultTargetPlatform == TargetPlatform.linux ||
             defaultTargetPlatform == TargetPlatform.macOS)) {
-      AppResources.log('Skipping getToken on Desktop');
+      Zap.log('Skipping getToken on Desktop');
       return null;
     }
     final fcm = _fcm;
@@ -59,9 +59,9 @@ extension NotificationServiceToken on NotificationService {
   Future<void> clearFcmToken() async {
     _cachedToken = null;
 
-    if (AppResources.isRegistered<DeviceService>()) {
-      await AppResources.find<DeviceService>().clearFcmToken();
-      AppResources.log('FCM: Token cleared from database');
+    if (Zap.isRegistered<DeviceService>()) {
+      await Zap.find<DeviceService>().clearFcmToken();
+      Zap.log('FCM: Token cleared from database');
     }
   }
 }

@@ -17,18 +17,18 @@ class SmartTransferRoutePlanner extends AppResource {
     LanDiscoveryService? lanDiscoveryService,
     LanDirectTransportService? lanDirectTransportService,
     NearbyNativeTransportService? nearbyNativeTransportService,
-  })  : _authService = authService ?? AppResources.find<AuthService>(),
-        _deviceService = deviceService ?? AppResources.find<DeviceService>(),
-        _localNearbyService = localNearbyService ?? AppResources.find<OfflineNearbyService>(),
+  })  : _authService = authService ?? Zap.find<AuthService>(),
+        _deviceService = deviceService ?? Zap.find<DeviceService>(),
+        _localNearbyService = localNearbyService ?? Zap.find<OfflineNearbyService>(),
         _lanDiscoveryService =
             lanDiscoveryService ??
-                (AppResources.isRegistered<LanDiscoveryService>()
-                    ? AppResources.find<LanDiscoveryService>()
+                (Zap.isRegistered<LanDiscoveryService>()
+                    ? Zap.find<LanDiscoveryService>()
                     : null),
         _lanDirectTransportService =
-            lanDirectTransportService ?? AppResources.find<LanDirectTransportService>(),
+            lanDirectTransportService ?? Zap.find<LanDirectTransportService>(),
         _nearbyNativeTransportService = nearbyNativeTransportService ??
-            AppResources.find<NearbyNativeTransportService>();
+            Zap.find<NearbyNativeTransportService>();
 
   final AuthService _authService;
   final DeviceService _deviceService;

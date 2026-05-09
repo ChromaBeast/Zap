@@ -31,11 +31,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _isLoading = true);
     try {
-      await AppResources.find<AuthService>()
+      await Zap.find<AuthService>()
           .sendPasswordResetEmail(_emailController.text.trim());
       AppToast.success('Reset link sent',
           detail: 'If that email is registered, check your inbox.');
-      AppResources.offAllNamed(AppRoutes.login);
+      Zap.offAllNamed(AppRoutes.login);
     } catch (error) {
       final feedback = authFeedbackMessage(
         error,
@@ -89,7 +89,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       ),
       footer: Center(
         child: TextButton(
-          onPressed: () => AppResources.offNamed(AppRoutes.login),
+          onPressed: () => Zap.offNamed(AppRoutes.login),
           child: const Text('Back to Login'),
         ),
       ),

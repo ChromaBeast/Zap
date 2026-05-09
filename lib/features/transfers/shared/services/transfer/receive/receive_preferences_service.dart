@@ -7,7 +7,9 @@ part 'receive_preferences_models.dart';
 
 class ReceivePreferencesService extends AppResource {
   ReceivePreferencesService({GetStorage? storage})
-      : _storage = storage ?? GetStorage();
+      : _storage = storage ?? GetStorage() {
+    _migrateNoApprovalDefaults();
+  }
 
   static const _lastDirectoryKey = 'receive.lastDirectory';
   static const _defaultDirectoryKey = 'receive.defaultDirectory';
@@ -17,7 +19,9 @@ class ReceivePreferencesService extends AppResource {
   static const _silentReceiveTrustedKey = 'receive.silentReceiveTrusted';
   static const _trustedFriendIdsKey = 'receive.trustedFriendIds';
   static const _pendingPlanKey = 'receive.pendingPlan';
-  static const defaultDesktopFallbackDirectory = 'AppResources';
+  static const _noApprovalDefaultsMigrationKey =
+      'receive.noApprovalDefaults.v1';
+  static const defaultDesktopFallbackDirectory = 'Zap';
 
   final GetStorage _storage;
   PendingReceivePlan? _pendingPlan;
@@ -39,7 +43,7 @@ class ReceivePreferencesService extends AppResource {
       _storage.read<bool>(_autoOpenOnReceiveKey) ?? false;
 
   bool get autoAcceptSameAccount =>
-      _storage.read<bool>(_autoAcceptSameAccountKey) ?? false;
+      _storage.read<bool>(_autoAcceptSameAccountKey) ?? true;
 
   bool get silentReceiveTrusted =>
       _storage.read<bool>(_silentReceiveTrustedKey) ?? false;
@@ -167,5 +171,15 @@ class ReceivePreferencesService extends AppResource {
     }
     final plan = PendingReceivePlan.fromJson(raw);
     return plan.files.isEmpty ? null : plan;
+  }
+
+  void _migrateNoApprovalDefaults() {
+    if (_storage.read<bool>(_noApprovalDefaultsMigrationKey) == true) {
+      return;
+    }
+    _storage.write(_autoAcceptSameAccountKey, true);
+    _storage.write(_silentReceiveTrustedKey, false);
+    _storage.remove(_pendingPlanKey);
+    _storage.write(_noApprovalDefaultsMigrationKey, true);
   }
 }

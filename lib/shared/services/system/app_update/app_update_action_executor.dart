@@ -53,7 +53,7 @@ class PlatformAppUpdateActionExecutor implements AppUpdateActionExecutor {
         }
       }
     } catch (e) {
-      AppResources.log('AppUpdate: Android immediate update failed: $e');
+      Zap.log('AppUpdate: Android immediate update failed: $e');
     }
 
     await _launchStoreUri(intent.uri);

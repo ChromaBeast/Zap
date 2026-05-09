@@ -26,12 +26,7 @@ class SectionHeader extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                AppTheme.primaryColor.withValues(alpha: 0.18),
-                AppTheme.accentTeal.withValues(alpha: 0.12),
-              ],
-            ),
+            color: AppTheme.primaryColor.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(14),
           ),
           child: Icon(icon, size: 18, color: AppTheme.primaryColor),

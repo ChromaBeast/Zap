@@ -39,7 +39,7 @@ class _SheetHandle extends StatelessWidget {
         width: 44,
         height: 4,
         decoration: BoxDecoration(
-          color: AppResources.theme.dividerColor,
+          color: Zap.theme.dividerColor,
           borderRadius: BorderRadius.circular(999),
         ),
       ),
@@ -63,15 +63,15 @@ class _SheetTitleBlock extends StatelessWidget {
       children: [
         Text(
           title,
-          style: AppResources.textTheme.titleLarge?.copyWith(
+          style: Zap.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
           ),
         ),
         const SizedBox(height: 6),
         Text(
           subtitle,
-          style: AppResources.textTheme.bodyMedium?.copyWith(
-            color: AppResources.theme.colorScheme.onSurface.withValues(alpha: 0.68),
+          style: Zap.textTheme.bodyMedium?.copyWith(
+            color: Zap.theme.colorScheme.onSurface.withValues(alpha: 0.68),
           ),
         ),
       ],
@@ -88,9 +88,9 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       title,
-      style: AppResources.textTheme.labelLarge?.copyWith(
+      style: Zap.textTheme.labelLarge?.copyWith(
         fontWeight: FontWeight.w800,
-        color: AppResources.theme.colorScheme.onSurface.withValues(alpha: 0.78),
+        color: Zap.theme.colorScheme.onSurface.withValues(alpha: 0.78),
       ),
     );
   }
@@ -113,9 +113,9 @@ class _HeaderActionChip extends StatelessWidget {
       avatar: Icon(icon, size: 18),
       label: Text(label),
       onPressed: onTap,
-      side: BorderSide(color: AppResources.theme.dividerColor),
-      backgroundColor: AppResources.theme.cardColor,
-      labelStyle: AppResources.textTheme.labelLarge?.copyWith(
+      side: BorderSide(color: Zap.theme.dividerColor),
+      backgroundColor: Zap.theme.cardColor,
+      labelStyle: Zap.textTheme.labelLarge?.copyWith(
         fontWeight: FontWeight.w700,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
@@ -200,7 +200,7 @@ class _TargetAvatarButton extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
-          style: AppResources.textTheme.bodySmall?.copyWith(
+          style: Zap.textTheme.bodySmall?.copyWith(
             fontWeight: FontWeight.w700,
             height: 1.2,
           ),
@@ -219,8 +219,8 @@ class _EmptyTargetState extends StatelessWidget {
       child: Text(
         'No devices, friends, or nearby receivers are ready yet. Try Scan QR or add files first.',
         textAlign: TextAlign.center,
-        style: AppResources.textTheme.bodyMedium?.copyWith(
-          color: AppResources.theme.colorScheme.onSurface.withValues(alpha: 0.62),
+        style: Zap.textTheme.bodyMedium?.copyWith(
+          color: Zap.theme.colorScheme.onSurface.withValues(alpha: 0.62),
         ),
       ),
     );

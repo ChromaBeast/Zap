@@ -44,11 +44,11 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
       return const SizedBox.shrink();
     }
 
-    final remoteController = AppResources.find<RemoteShareWorkflow>();
-    final friendController = AppResources.find<FriendShareWorkflow>();
-    final offlineNearby = AppResources.find<OfflineNearbyService>();
-    final lanDirect = AppResources.find<LanDirectTransportService>();
-    final nearbyNative = AppResources.find<NearbyNativeTransportService>();
+    final remoteController = Zap.find<RemoteShareWorkflow>();
+    final friendController = Zap.find<FriendShareWorkflow>();
+    final offlineNearby = Zap.find<OfflineNearbyService>();
+    final lanDirect = Zap.find<LanDirectTransportService>();
+    final nearbyNative = Zap.find<NearbyNativeTransportService>();
 
     return AppSignalBuilder(() {
       final combined = <ActiveTransfer>[

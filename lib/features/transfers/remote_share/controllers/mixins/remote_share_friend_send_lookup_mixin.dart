@@ -7,17 +7,17 @@ mixin _RemoteShareFriendSendLookupMixin
         _RemoteShareNudgeMixin {
   Future<void> initiateTransferByEmail(ShareableFile file, String email) async {
     try {
-      AppResources.dialog(const Center(child: CircularProgressIndicator()),
+      Zap.dialog(const Center(child: CircularProgressIndicator()),
           barrierDismissible: false);
       final user = await _requestService.searchUserByEmail(email);
-      AppResources.back();
+      Zap.back();
       if (user == null) {
         AppToast.error('User with email $email not found');
         return;
       }
       await initiateUserTransfer(file, user['uid']!);
     } catch (e) {
-      if (AppResources.isDialogOpen ?? false) AppResources.back();
+      if (Zap.isDialogOpen ?? false) Zap.back();
       ErrorFeedbackMapper.showToast(
         e,
         fallbackTitle: 'Failed to resolve user',

@@ -27,10 +27,10 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       _PolicyCard(
                         children: [
                           _IntroBlock(
-                            title: 'AppResources Privacy Policy',
+                            title: 'Zap Privacy Policy',
                             subtitle: 'Last updated: March 2026',
                             body:
-                                'AppResources uses your device permissions only for transfer-related features. Shared files move directly between devices and are not stored on our servers.',
+                                'Zap uses your device permissions only for transfer-related features. Shared files move directly between devices and are not stored on our servers.',
                           ),
                           const _PolicySection(
                             title: 'Information We Collect',
@@ -40,7 +40,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                           const _PolicySection(
                             title: 'Data Security',
                             body:
-                                'Files are transferred directly between peers and are encrypted in transit. AppResources does not inspect or keep the contents of the files you transfer.',
+                                'Files are transferred directly between peers and are encrypted in transit. Zap does not inspect or keep the contents of the files you transfer.',
                           ),
                           const _PolicySection(
                             title: 'Third-Party Services',

@@ -28,8 +28,8 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final exportService = AppResources.find<UserDataExportService>();
-    final auth = AppResources.find<AuthService>();
+    final exportService = Zap.find<UserDataExportService>();
+    final auth = Zap.find<AuthService>();
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -134,7 +134,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
 
     setState(() => _isBusy = true);
     try {
-      await AppResources.find<AccountDeletionService>().deleteAccountWithReauth(
+      await Zap.find<AccountDeletionService>().deleteAccountWithReauth(
         email: email,
         password: password,
       );

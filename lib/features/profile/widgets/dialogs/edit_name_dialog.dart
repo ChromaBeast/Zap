@@ -46,9 +46,9 @@ class _EditNameDialogState extends State<EditNameDialog> {
         onSubmitted: (_) => _save(),
       ),
       secondaryLabel: 'Cancel',
-      onSecondary: () => AppResources.back(),
+      onSecondary: () => Zap.back(),
       primaryAction: AppSignalBuilder(() {
-        final c = AppResources.find<ProfileFeatureState>();
+        final c = Zap.find<ProfileFeatureState>();
         return ElevatedButton(
           onPressed: c.isUpdatingName.value ? null : _save,
           child: c.isUpdatingName.value
@@ -65,7 +65,7 @@ class _EditNameDialogState extends State<EditNameDialog> {
   }
 
   void _save() {
-    AppResources.find<ProfileFeatureState>().updateDisplayName(_ctrl.text);
-    AppResources.back();
+    Zap.find<ProfileFeatureState>().updateDisplayName(_ctrl.text);
+    Zap.back();
   }
 }

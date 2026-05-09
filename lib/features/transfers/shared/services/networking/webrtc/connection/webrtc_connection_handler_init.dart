@@ -40,8 +40,8 @@ extension WebRTCConnectionHandlerInit on WebRTCManager {
   Future<void> init(String myDeviceId) async {
     if (_signaling == null) {
       final user = (_auth ??
-              (AppResources.isRegistered<AuthService>()
-                  ? AppResources.find<AuthService>()
+              (Zap.isRegistered<AuthService>()
+                  ? Zap.find<AuthService>()
                   : null))
           ?.currentUser;
       if (user != null) {
@@ -67,7 +67,7 @@ extension WebRTCConnectionHandlerInit on WebRTCManager {
     };
 
     if (_signaling != null) await _signaling!.listen(myDeviceId);
-    AppResources.log(
+    Zap.log(
       'WebRTC: Listening for signals on device '
       '${TransferDiagnosticsPolicy.publicId(myDeviceId)}',
     );

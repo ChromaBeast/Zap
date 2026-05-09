@@ -155,7 +155,7 @@ LocalNearbyPeer _samplePeer({
     );
 
 LanDiscoveredEndpoint _sampleEndpoint() => LanDiscoveredEndpoint(
-      serviceName: 'AppResources-device2',
+      serviceName: 'Zap-device2',
       host: '192.168.1.8',
       port: 45454,
       deviceId: 'device-2',

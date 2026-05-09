@@ -130,10 +130,10 @@ mixin _RemoteSharePickerFileSelectionMixin
     if (files.isEmpty) return;
 
     try {
-      await AppResources.find<SmartTransferCoordinator>().sendToDevice(device, files);
+      await Zap.find<SmartTransferCoordinator>().sendToDevice(device, files);
       selectedFiles.clear();
-      if (AppResources.currentRoute == AppRoutes.fileSelection) {
-        AppResources.back();
+      if (Zap.currentRoute == AppRoutes.fileSelection) {
+        Zap.back();
       }
       AppToast.success(
         'Transfer started',
@@ -162,9 +162,9 @@ mixin _RemoteSharePickerFileSelectionMixin
         (item) => item.friendUserId == targetUid,
       );
       if (friend != null) {
-        await AppResources.find<SmartTransferCoordinator>().sendToFriend(friend, files);
+        await Zap.find<SmartTransferCoordinator>().sendToFriend(friend, files);
       } else {
-        await AppResources.find<FriendShareRuntimeService>().queueSendBatch(
+        await Zap.find<FriendShareRuntimeService>().queueSendBatch(
           files,
           targetUid,
           friendName: friendName,
@@ -172,8 +172,8 @@ mixin _RemoteSharePickerFileSelectionMixin
       }
 
       selectedFiles.clear();
-      if (AppResources.currentRoute == AppRoutes.fileSelection) {
-        AppResources.back();
+      if (Zap.currentRoute == AppRoutes.fileSelection) {
+        Zap.back();
       }
 
       AppToast.success(
@@ -201,10 +201,10 @@ mixin _RemoteSharePickerFileSelectionMixin
     if (files.isEmpty) return false;
 
     try {
-      await AppResources.find<SmartTransferCoordinator>().sendToNearbyPeer(peer, files);
+      await Zap.find<SmartTransferCoordinator>().sendToNearbyPeer(peer, files);
       selectedFiles.clear();
-      if (AppResources.currentRoute == AppRoutes.fileSelection) {
-        AppResources.back();
+      if (Zap.currentRoute == AppRoutes.fileSelection) {
+        Zap.back();
       }
       AppToast.success(
         'Transfer started',

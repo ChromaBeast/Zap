@@ -19,7 +19,7 @@ class TransferWorkflowWarmupService {
 
   bool get hasWarmControllers => _hasResolved<FriendsService>();
 
-  bool _hasResolved<T>() => AppResources.isRegistered<T>() && !AppResources.isPrepared<T>();
+  bool _hasResolved<T>() => Zap.isRegistered<T>() && Zap.isPrepared<T>();
 
   Future<void> warmControllers() {
     return _controllerWarmupFuture ??= _warmControllers();
@@ -42,31 +42,30 @@ class TransferWorkflowWarmupService {
       try {
         await friendsService.loadCachedFriends();
       } catch (e) {
-        AppResources.log(
+        Zap.log(
           'TransferWorkflowWarmupService: loadCachedFriends failed: $e',
         );
       }
       friendsService.ensureListening();
     }
-
   }
 
   Future<void> _warmConnectivity() async {
-    final deviceService = _deviceService ?? AppResources.find<DeviceService>();
+    final deviceService = _deviceService ?? Zap.find<DeviceService>();
     final prewarmConnectionResources = _prewarmConnectionResources ??
-        () => AppResources.find<WebRTCManager>().prewarmConnectionResources();
+        () => Zap.find<WebRTCManager>().prewarmConnectionResources();
 
     await Future.wait([
       deviceService.refreshNetworkContext(syncToDatabase: false).catchError((
         error,
       ) {
-        AppResources.log(
+        Zap.log(
           'TransferWorkflowWarmupService: refreshNetworkContext failed: '
           '$error',
         );
       }),
       prewarmConnectionResources().catchError((error) {
-        AppResources.log(
+        Zap.log(
           'TransferWorkflowWarmupService: prewarmConnectionResources failed: '
           '$error',
         );
@@ -75,11 +74,11 @@ class TransferWorkflowWarmupService {
   }
 
   T? _resolveRegistered<T>() {
-    if (!AppResources.isRegistered<T>()) return null;
+    if (!Zap.isRegistered<T>()) return null;
     try {
-      return AppResources.find<T>();
+      return Zap.find<T>();
     } catch (e) {
-      AppResources.log('TransferWorkflowWarmupService: failed to resolve $T: $e');
+      Zap.log('TransferWorkflowWarmupService: failed to resolve $T: $e');
       return null;
     }
   }

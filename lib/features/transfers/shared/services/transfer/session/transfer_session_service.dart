@@ -14,7 +14,7 @@ class TransferSessionService extends AppResource {
     FirebaseFunctions? functions,
     AuthService? authService,
   })  : _functions = functions ?? FirebaseFunctions.instance,
-        _authService = authService ?? AppResources.find<AuthService>();
+        _authService = authService ?? Zap.find<AuthService>();
 
   Future<String> createSession({
     required String recipientUid,
@@ -96,7 +96,7 @@ class TransferSessionService extends AppResource {
       await callable.call({'transferId': transferId});
     } catch (error) {
       _lastKeepAliveAt.remove(transferId);
-      AppResources.log(
+      Zap.log(
         'TransferSessionService keepalive failed for $transferId: $error',
       );
     }

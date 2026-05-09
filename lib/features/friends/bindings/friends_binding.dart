@@ -5,11 +5,11 @@ import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 class FriendsBinding extends AppModule {
   @override
   void dependencies() {
-    if (!AppResources.isRegistered<FriendsService>()) {
-      AppResources.lazyPut<FriendsService>(() => FriendsService());
+    if (!Zap.isRegistered<FriendsService>()) {
+      Zap.lazyPut<FriendsService>(() => FriendsService());
     }
-    if (!AppResources.isRegistered<FriendsFeatureState>()) {
-      AppResources.lazyPut<FriendsFeatureState>(() => FriendsFeatureState());
+    if (!Zap.isRegistered<FriendsFeatureState>()) {
+      Zap.lazyPut<FriendsFeatureState>(() => FriendsFeatureState());
     }
   }
 }

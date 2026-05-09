@@ -144,7 +144,7 @@ class NotificationService extends AppResource {
       <String, Timer>{};
   _LiveUpdateCapability _liveUpdateCapability = _LiveUpdateCapability.unknown;
 
-  static NotificationService get to => AppResources.find<NotificationService>();
+  static NotificationService get to => Zap.find<NotificationService>();
 
   NotificationService({
     GetStorage? storage,
@@ -224,7 +224,7 @@ class NotificationService extends AppResource {
     _disposeTransferNotificationAnimations();
     _transferNotificationsById.clear();
     _liveUpdateCapability = _LiveUpdateCapability.unknown;
-    AppResources.log('NotificationService: Cleaned up');
+    Zap.log('NotificationService: Cleaned up');
   }
 
   @override

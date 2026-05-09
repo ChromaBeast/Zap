@@ -65,8 +65,8 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
   }
 
   _ConnectionQrData _connectionData() {
-    final devService = AppResources.find<DeviceService>();
-    final authService = AppResources.find<AuthService>();
+    final devService = Zap.find<DeviceService>();
+    final authService = Zap.find<AuthService>();
     final deviceId = devService.currentDeviceId ?? 'unknown';
     final uid = authService.currentUser?.uid;
     final user = authService.currentUser;
@@ -75,7 +75,7 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
         : user?.email?.split('@').first ?? 'My Device';
     final data = uid == null || deviceId == 'unknown'
         ? null
-        : 'AppResources://connect?id=$deviceId&name=${Uri.encodeComponent(displayName)}&uid=$uid';
+        : 'Zap://connect?id=$deviceId&name=${Uri.encodeComponent(displayName)}&uid=$uid';
     return _ConnectionQrData(
       data: data,
       deviceId: deviceId,

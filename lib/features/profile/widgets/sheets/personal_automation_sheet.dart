@@ -17,7 +17,7 @@ class PersonalAutomationSheet extends StatelessWidget {
   const PersonalAutomationSheet({super.key});
 
   static void show() {
-    AppResources.bottomSheet(
+    Zap.bottomSheet(
       const PersonalAutomationSheet(),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -26,8 +26,8 @@ class PersonalAutomationSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final automation = AppResources.find<TransferAutomationService>();
-    final deviceService = AppResources.find<DeviceService>();
+    final automation = Zap.find<TransferAutomationService>();
+    final deviceService = Zap.find<DeviceService>();
 
     return ProfileSheetScaffold(
       title: 'Personal Automation',
@@ -73,7 +73,7 @@ class PersonalAutomationSheet extends StatelessWidget {
             const SizedBox(height: 18),
             Text(
               'Rules',
-              style: AppResources.textTheme.titleMedium?.copyWith(
+              style: Zap.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -81,7 +81,7 @@ class PersonalAutomationSheet extends StatelessWidget {
             if (rules.isEmpty)
               Text(
                 'No automations yet. Install the starter rules or add a Windows watch folder.',
-                style: AppResources.textTheme.bodyMedium?.copyWith(
+                style: Zap.textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface
@@ -100,7 +100,7 @@ class PersonalAutomationSheet extends StatelessWidget {
             const SizedBox(height: 18),
             Text(
               'Queue',
-              style: AppResources.textTheme.titleMedium?.copyWith(
+              style: Zap.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -108,7 +108,7 @@ class PersonalAutomationSheet extends StatelessWidget {
             if (queue.isEmpty)
               Text(
                 'No queued automation transfers right now.',
-                style: AppResources.textTheme.bodyMedium?.copyWith(
+                style: Zap.textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface
@@ -151,13 +151,13 @@ class PersonalAutomationSheet extends StatelessWidget {
     );
     if (folderPath == null || folderPath.isEmpty) return;
 
-    final selectedDevice = await AppResources.dialog(
+    final selectedDevice = await Zap.dialog(
       SimpleDialog(
         title: const Text('Send queued files to'),
         children: trustedDevices
             .map(
               (device) => SimpleDialogOption(
-                onPressed: () => AppResources.back(result: device),
+                onPressed: () => Zap.back(result: device),
                 child: Text(device.name),
               ),
             )

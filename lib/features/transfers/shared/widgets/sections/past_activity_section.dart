@@ -38,8 +38,8 @@ class _PastActivitySectionState extends State<PastActivitySection> {
       return const SizedBox.shrink();
     }
 
-    final historyController = AppResources.find<HistoryFeatureState>();
-    final mainController = AppResources.find<MainShellState>();
+    final historyController = Zap.find<HistoryFeatureState>();
+    final mainController = Zap.find<MainShellState>();
 
     return AppSignalBuilder(() {
       final entries = historyController.recentActivityEntries(limit: 5);

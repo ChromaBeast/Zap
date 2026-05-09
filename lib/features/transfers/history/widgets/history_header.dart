@@ -110,7 +110,7 @@ class HistoryHeader extends ConsumerWidget {
     DateTime? to = current.to;
 
     try {
-      await AppResources.bottomSheet(
+      await Zap.bottomSheet(
         SafeArea(
           top: false,
           child: Container(
@@ -224,7 +224,7 @@ class HistoryHeader extends ConsumerWidget {
                         child: OutlinedButton(
                           onPressed: () {
                             controller.clearFilters();
-                            AppResources.back();
+                            Zap.back();
                           },
                           child: const Text('Clear'),
                         ),
@@ -251,7 +251,7 @@ class HistoryHeader extends ConsumerWidget {
                                       ),
                               ),
                             );
-                            AppResources.back();
+                            Zap.back();
                           },
                           child: const Text('Apply'),
                         ),
@@ -274,7 +274,7 @@ class HistoryHeader extends ConsumerWidget {
     BuildContext context,
     HistoryFeatureState controller,
   ) {
-    AppResources.defaultDialog(
+    Zap.defaultDialog(
       title: 'Clear History',
       middleText: 'Are you sure you want to delete all history logs?',
       textConfirm: 'Delete',
@@ -283,7 +283,7 @@ class HistoryHeader extends ConsumerWidget {
       buttonColor: AppTheme.errorColor,
       onConfirm: () {
         controller.clearHistory();
-        AppResources.back();
+        Zap.back();
       },
     );
   }

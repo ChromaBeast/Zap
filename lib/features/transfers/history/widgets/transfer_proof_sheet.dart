@@ -29,7 +29,7 @@ class TransferProofSheet extends StatelessWidget {
     TransferHistoryTableData entry,
     HistoryFeatureState controller,
   ) {
-    AppResources.bottomSheet(
+    Zap.bottomSheet(
       TransferProofSheet(
         title: entry.fileName,
         entries: [entry],
@@ -45,7 +45,7 @@ class TransferProofSheet extends StatelessWidget {
     List<TransferHistoryTableData> entries,
     TransferHistoryMetadata? metadata,
   ) {
-    AppResources.bottomSheet(
+    Zap.bottomSheet(
       TransferProofSheet(
         title: title,
         entries: entries,
@@ -58,7 +58,7 @@ class TransferProofSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = AppResources.find<HistoryFeatureState>();
+    final controller = Zap.find<HistoryFeatureState>();
     final totalBytes =
         entries.fold<int>(0, (sum, entry) => sum + entry.fileSize);
     final batchMode = entries.length > 1;
@@ -69,7 +69,7 @@ class TransferProofSheet extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
-        constraints: BoxConstraints(maxHeight: AppResources.height * 0.9),
+        constraints: BoxConstraints(maxHeight: Zap.height * 0.9),
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),

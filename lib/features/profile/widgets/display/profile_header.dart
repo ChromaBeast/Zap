@@ -25,14 +25,7 @@ class ProfileHeader extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            theme.cardColor.withValues(alpha: 0.98),
-            theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.78),
-          ],
-        ),
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(28),
         border: Border.all(
           color: theme.dividerColor.withValues(alpha: 0.82),

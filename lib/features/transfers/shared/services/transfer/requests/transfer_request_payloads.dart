@@ -2,6 +2,8 @@ part of 'transfer_request_service.dart';
 
 class CreateTransferRequestPayload {
   final String recipientUid;
+  final String? senderDeviceId;
+  final String? recipientDeviceId;
   final String fileName;
   final int fileSize;
   final String? senderTransferId;
@@ -9,6 +11,8 @@ class CreateTransferRequestPayload {
 
   const CreateTransferRequestPayload({
     required this.recipientUid,
+    this.senderDeviceId,
+    this.recipientDeviceId,
     required this.fileName,
     required this.fileSize,
     this.senderTransferId,
@@ -18,6 +22,8 @@ class CreateTransferRequestPayload {
   Map<String, dynamic> toJson() {
     return {
       'recipientUid': recipientUid,
+      if (senderDeviceId != null) 'senderDeviceId': senderDeviceId,
+      if (recipientDeviceId != null) 'recipientDeviceId': recipientDeviceId,
       'fileName': fileName,
       'fileSize': fileSize,
       if (senderTransferId != null) 'senderTransferId': senderTransferId,

@@ -26,7 +26,7 @@ class HistoryItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = AppResources.find<HistoryFeatureState>();
+    final controller = Zap.find<HistoryFeatureState>();
     final metadata = controller.metadataFor(item);
     final presentation =
         historyStatusPresentationForEntry(item, metadata: metadata);

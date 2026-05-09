@@ -11,7 +11,7 @@ class AppTheme {
 
   static Color get primaryColor => _activeAppColor.primaryColor;
   static Color get secondaryColor => _activeAppColor.secondaryColor;
-  static const Color accentTeal = Color(0xFFFFA528);
+  static const Color accentTeal = Color(0xFFD97706);
   static const Color warningColor = Color(0xFFFFB84D);
   static const Color errorColor = Color(0xFFFF4D67);
 

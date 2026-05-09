@@ -5,7 +5,7 @@ extension QRModuleManagerScanner on QRModuleManager {
   ///
   /// Returns the scanned QR code data, or null if scanning was cancelled.
   Future<String?> _performScan() async {
-    final result = await AppResources.to<String?>(
+    final result = await Zap.to<String?>(
       () => const _QRScannerScreen(),
       transition: Transition.cupertino,
     );
@@ -41,10 +41,10 @@ class _QRScannerScreenState extends State<_QRScannerScreen> {
     for (final barcode in barcodes) {
       if (barcode.rawValue != null) {
         final String code = barcode.rawValue!;
-        if (code.startsWith('AppResources://connect') ||
-            code.startsWith('AppResources://person')) {
+        if (code.startsWith('Zap://connect') ||
+            code.startsWith('Zap://person')) {
           _isProcessing = true;
-          AppResources.back(result: code);
+          Zap.back(result: code);
           break;
         }
       }
@@ -89,7 +89,7 @@ class _QRScannerScreenState extends State<_QRScannerScreen> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
-                          'Point camera at a AppResources QR code',
+                          'Point camera at a Zap QR code',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 16,

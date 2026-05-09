@@ -25,16 +25,16 @@ class TransferDiagnosticsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final remoteController = AppResources.find<RemoteShareWorkflow>();
-    final friendController = AppResources.find<FriendShareWorkflow>();
-    final offlineNearby = AppResources.find<OfflineNearbyService>();
-    final lanDirect = AppResources.find<LanDirectTransportService>();
-    final lanDiscovery = AppResources.find<LanDiscoveryService>();
-    final nearbyNative = AppResources.find<NearbyNativeTransportService>();
-    final progressService = AppResources.find<TransferProgressService>();
-    final featureFlags = AppResources.find<TransferFeatureFlagsService>();
-    final smartCoordinator = AppResources.isRegistered<SmartTransferCoordinator>()
-        ? AppResources.find<SmartTransferCoordinator>()
+    final remoteController = Zap.find<RemoteShareWorkflow>();
+    final friendController = Zap.find<FriendShareWorkflow>();
+    final offlineNearby = Zap.find<OfflineNearbyService>();
+    final lanDirect = Zap.find<LanDirectTransportService>();
+    final lanDiscovery = Zap.find<LanDiscoveryService>();
+    final nearbyNative = Zap.find<NearbyNativeTransportService>();
+    final progressService = Zap.find<TransferProgressService>();
+    final featureFlags = Zap.find<TransferFeatureFlagsService>();
+    final smartCoordinator = Zap.isRegistered<SmartTransferCoordinator>()
+        ? Zap.find<SmartTransferCoordinator>()
         : null;
     final theme = Theme.of(context);
 

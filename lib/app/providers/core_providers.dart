@@ -20,10 +20,10 @@ import 'package:zap/shared/state/app_runtime.dart';
 part 'core_providers.g.dart';
 
 T registeredAppResource<T extends Object>(T Function() create) {
-  if (AppResources.isRegistered<T>()) {
-    return AppResources.find<T>();
+  if (Zap.isRegistered<T>()) {
+    return Zap.find<T>();
   }
-  return AppResources.put<T>(create(), permanent: true);
+  return Zap.put<T>(create(), permanent: true);
 }
 
 @Riverpod(keepAlive: true)
@@ -138,14 +138,19 @@ AppUpdateService appUpdateService(Ref ref) {
 @Riverpod(keepAlive: true)
 void coreServices(Ref ref) {
   ref
+    ..watch(authServiceProvider)
+    ..watch(themeSettingsProvider)
+    ..watch(localeServiceProvider)
+    ..watch(onboardingServiceProvider);
+}
+
+@Riverpod(keepAlive: true)
+void deferredCoreServices(Ref ref) {
+  ref
     ..watch(firebaseDatabaseProvider)
     ..watch(secureStorageServiceProvider)
     ..watch(sensitiveDataCipherServiceProvider)
     ..watch(encryptedLocalStorageServiceProvider)
-    ..watch(authServiceProvider)
-    ..watch(themeSettingsProvider)
-    ..watch(localeServiceProvider)
-    ..watch(onboardingServiceProvider)
     ..watch(permissionServiceProvider)
     ..watch(shorebirdServiceProvider)
     ..watch(appUpdateServiceProvider);

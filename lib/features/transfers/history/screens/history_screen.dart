@@ -15,7 +15,7 @@ class HistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.watch(historyStateProvider);
-    final args = AppResources.arguments;
+    final args = Zap.arguments;
     if (args is Map && args['historySearch'] is String) {
       final incoming = (args['historySearch'] as String).trim();
       if (incoming.isNotEmpty && controller.searchQuery.value != incoming) {

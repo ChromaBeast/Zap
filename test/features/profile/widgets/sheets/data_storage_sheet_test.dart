@@ -11,7 +11,7 @@ import 'package:zap/shared/services/system/history/history_service.dart';
 
 void main() {
   tearDown(() {
-    AppResources.reset();
+    Zap.reset();
   });
 
   testWidgets(
@@ -28,15 +28,15 @@ void main() {
         ],
       );
 
-      AppResources.put<AuthService>(
+      Zap.put<AuthService>(
         AuthService(
           auth: _MockFirebaseAuth(),
           firestore: _MockFirebaseFirestore(),
         ),
         permanent: true,
       );
-      AppResources.put<HistoryService>(history, permanent: true);
-      AppResources.put(ProfileFeatureState(), permanent: true);
+      Zap.put<HistoryService>(history, permanent: true);
+      Zap.put(ProfileFeatureState(), permanent: true);
 
       await tester.pumpWidget(
         const AppTestMaterialApp(

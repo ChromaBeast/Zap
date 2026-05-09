@@ -16,22 +16,22 @@ class HistoryService extends AppResource {
     SensitiveDataCipherService? cipher,
   })  : _db = db,
         _cipher = cipher ??
-            (AppResources.isRegistered<SensitiveDataCipherService>()
-                ? AppResources.find<SensitiveDataCipherService>()
+            (Zap.isRegistered<SensitiveDataCipherService>()
+                ? Zap.find<SensitiveDataCipherService>()
                 : SensitiveDataCipherService());
 
   Future<AppDatabase> _ensureDatabase() async {
     final existing = _db;
     if (existing != null) {
-      if (!AppResources.isRegistered<AppDatabase>()) {
-        AppResources.put<AppDatabase>(existing, permanent: true);
+      if (!Zap.isRegistered<AppDatabase>()) {
+        Zap.put<AppDatabase>(existing, permanent: true);
       }
       await _migrateSensitiveHistoryRows(existing);
       return existing;
     }
 
-    if (AppResources.isRegistered<AppDatabase>()) {
-      final shared = AppResources.find<AppDatabase>();
+    if (Zap.isRegistered<AppDatabase>()) {
+      final shared = Zap.find<AppDatabase>();
       _db = shared;
       await _migrateSensitiveHistoryRows(shared);
       return shared;
@@ -39,7 +39,7 @@ class HistoryService extends AppResource {
 
     final created = AppDatabase();
     _db = created;
-    AppResources.put<AppDatabase>(created, permanent: true);
+    Zap.put<AppDatabase>(created, permanent: true);
     await _migrateSensitiveHistoryRows(created);
     return created;
   }

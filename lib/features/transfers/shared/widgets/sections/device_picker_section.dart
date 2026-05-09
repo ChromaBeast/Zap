@@ -24,12 +24,12 @@ class DevicePickerSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authService = AppResources.find<AuthService>();
-    final friendsService = AppResources.find<FriendsService>();
-    final deviceService = AppResources.find<DeviceService>();
-    final discovery = AppResources.find<OfflineNearbyService>();
-    final nativeDiscovery = AppResources.find<NearbyNativeTransportService>();
-    final targetPrefs = AppResources.find<SendTargetPreferencesService>();
+    final authService = Zap.find<AuthService>();
+    final friendsService = Zap.find<FriendsService>();
+    final deviceService = Zap.find<DeviceService>();
+    final discovery = Zap.find<OfflineNearbyService>();
+    final nativeDiscovery = Zap.find<NearbyNativeTransportService>();
+    final targetPrefs = Zap.find<SendTargetPreferencesService>();
 
     return AppSignalBuilder(() {
       final devices = _orderedDevices(
@@ -37,7 +37,7 @@ class DevicePickerSection extends StatelessWidget {
         ownerUid: authService.currentUser?.uid,
         targetPrefs: targetPrefs,
       );
-      final lanDiscovery = AppResources.find<LanDiscoveryService>();
+      final lanDiscovery = Zap.find<LanDiscoveryService>();
       final ownerUid = authService.currentUser?.uid;
       final trustedDevices = <DeviceModel>[];
       final otherDevices = <DeviceModel>[];
@@ -116,7 +116,7 @@ class DevicePickerSection extends StatelessWidget {
                 childCount: peers.length,
                 itemBuilder: (context, index) => _NearbyGridItem(
                   peer: peers[index],
-                  onTap: () => AppResources.find<RemoteShareWorkflow>()
+                  onTap: () => Zap.find<RemoteShareWorkflow>()
                       .sendSelectedFilesToNearbyPeer(peers[index]),
                 ),
               ),
@@ -128,10 +128,10 @@ class DevicePickerSection extends StatelessWidget {
                   final dev = trustedDevices[index];
                   return _DeviceGridItem(
                     device: dev,
-                    onTap: () => AppResources.find<RemoteShareWorkflow>()
+                    onTap: () => Zap.find<RemoteShareWorkflow>()
                         .pickAndSendToDevice(dev),
                     onLongPress: () async {
-                      final remote = AppResources.find<RemoteShareWorkflow>();
+                      final remote = Zap.find<RemoteShareWorkflow>();
                       final picked = await remote.pickFilesForSend(
                         replaceSelection: true,
                         allowRecentSuggestions: true,
@@ -151,10 +151,10 @@ class DevicePickerSection extends StatelessWidget {
                   final dev = otherDevices[index];
                   return _DeviceGridItem(
                     device: dev,
-                    onTap: () => AppResources.find<RemoteShareWorkflow>()
+                    onTap: () => Zap.find<RemoteShareWorkflow>()
                         .pickAndSendToDevice(dev),
                     onLongPress: () async {
-                      final remote = AppResources.find<RemoteShareWorkflow>();
+                      final remote = Zap.find<RemoteShareWorkflow>();
                       final picked = await remote.pickFilesForSend(
                         replaceSelection: true,
                         allowRecentSuggestions: true,
@@ -173,7 +173,7 @@ class DevicePickerSection extends StatelessWidget {
                 itemBuilder: (context, index) => _FriendGridItem(
                   friend: friends[index],
                   onTap: () => _pickAndSendToFriend(
-                    AppResources.find<RemoteShareWorkflow>(),
+                    Zap.find<RemoteShareWorkflow>(),
                     friends[index],
                   ),
                 ),

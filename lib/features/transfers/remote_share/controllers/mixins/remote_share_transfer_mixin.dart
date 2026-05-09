@@ -42,7 +42,7 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
     startedAt.putIfAbsent(transfer.id, DateTime.now);
     _activeRemoteTransfers.add(transfer);
     final transferId = transfer.id;
-    AppResources.log('RemoteShareTransfer: added'
+    Zap.log('RemoteShareTransfer: added'
         ' id=$transferId'
         ' file=${transfer.fileName}'
         ' status=${transfer.status}'
@@ -86,7 +86,7 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
     if ((status != null && status != previousStatus) ||
         (detail != null && detail != previousDetail) ||
         progress == 1.0) {
-      AppResources.log('RemoteShareTransfer: updated'
+      Zap.log('RemoteShareTransfer: updated'
           ' id=$transferId'
           ' status=${status ?? previousStatus}'
           ' detail=${detail ?? previousDetail}'
@@ -135,7 +135,7 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
         _transferCleanupTimers.remove(transferId);
         _transferSessionIds.remove(transferId);
         _remoteTransferStartTimesFor(this).remove(transferId);
-        AppResources.log('Auto-removed transfer: $transferId');
+        Zap.log('Auto-removed transfer: $transferId');
         _telemetry.event(transferId, 'ui_transfer_removed');
       },
     );

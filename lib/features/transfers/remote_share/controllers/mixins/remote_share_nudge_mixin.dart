@@ -8,7 +8,7 @@ mixin _RemoteShareNudgeMixin on _RemoteShareStateMixin {
     if (lastNudge != null) {
       final elapsed = DateTime.now().difference(lastNudge).inSeconds;
       if (elapsed < _nudgeDebounceSeconds) {
-        AppResources.log('Social nudge debounced for $recipientDeviceId '
+        Zap.log('Social nudge debounced for $recipientDeviceId '
             '(${_nudgeDebounceSeconds - elapsed}s remaining)');
         return;
       }
@@ -24,19 +24,23 @@ mixin _RemoteShareNudgeMixin on _RemoteShareStateMixin {
         'filename': filename,
       });
       _lastNudgeTimes[recipientDeviceId] = DateTime.now();
-      AppResources.log('Social nudge sent to $recipientUid/$recipientDeviceId');
+      Zap.log('Social nudge sent to $recipientUid/$recipientDeviceId');
     } catch (e) {
-      AppResources.log('Social nudge failed: $e');
+      Zap.log('Social nudge failed: $e');
     }
   }
 
   @override
-  Future<void> _sendFriendNudge(String friendUid, String filename) async {
+  Future<void> _sendFriendNudge(
+    String friendUid,
+    String filename, {
+    String? requestId,
+  }) async {
     final lastNudge = _lastNudgeTimes[friendUid];
     if (lastNudge != null) {
       final elapsed = DateTime.now().difference(lastNudge).inSeconds;
       if (elapsed < _nudgeDebounceSeconds) {
-        AppResources.log('Friend nudge debounced for $friendUid '
+        Zap.log('Friend nudge debounced for $friendUid '
             '(${_nudgeDebounceSeconds - elapsed}s remaining)');
         return;
       }
@@ -48,12 +52,13 @@ mixin _RemoteShareNudgeMixin on _RemoteShareStateMixin {
         'senderId': _authService.currentUser?.uid,
         'senderDeviceId': senderDeviceId,
         'recipientUid': friendUid,
+        if (requestId != null) 'requestId': requestId,
         'filename': filename,
       });
       _lastNudgeTimes[friendUid] = DateTime.now();
-      AppResources.log('Friend nudge sent to $friendUid');
+      Zap.log('Friend nudge sent to $friendUid');
     } catch (e) {
-      AppResources.log('Friend nudge failed (non-fatal): $e');
+      Zap.log('Friend nudge failed (non-fatal): $e');
     }
   }
 }

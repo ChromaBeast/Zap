@@ -25,11 +25,11 @@ IncomingTransferWorkflowService
         FriendShareBinding().dependencies();
         RemoteShareBinding().dependencies();
       },
-      friendController: () => AppResources.isRegistered<FriendShareWorkflow>()
-          ? AppResources.find<FriendShareWorkflow>()
+      friendController: () => Zap.isRegistered<FriendShareWorkflow>()
+          ? Zap.find<FriendShareWorkflow>()
           : null,
-      remoteController: () => AppResources.isRegistered<RemoteShareWorkflow>()
-          ? AppResources.find<RemoteShareWorkflow>()
+      remoteController: () => Zap.isRegistered<RemoteShareWorkflow>()
+          ? Zap.find<RemoteShareWorkflow>()
           : null,
     ),
   );
@@ -43,13 +43,13 @@ RemoteSendWorkflowService buildAuthenticatedRemoteSendWorkflowService() {
         RemoteShareBinding().dependencies();
       },
       sendFilesToDeviceBatch: (files, device) {
-        return AppResources.find<RemoteShareWorkflow>().sendFilesToDeviceBatch(
+        return Zap.find<RemoteShareWorkflow>().sendFilesToDeviceBatch(
           files,
           device,
         );
       },
       sendFilesToFriendBatch: (files, friend) {
-        return AppResources.find<RemoteShareWorkflow>().sendFilesToFriendBatch(
+        return Zap.find<RemoteShareWorkflow>().sendFilesToFriendBatch(
           files,
           friend,
         );

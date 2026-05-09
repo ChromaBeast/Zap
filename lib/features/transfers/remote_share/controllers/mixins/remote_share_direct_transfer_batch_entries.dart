@@ -39,7 +39,7 @@ Future<bool> _sendDirectTransferEntries(
           checksumSha256 = await _resolveDirectTransferChecksum(entry);
         } catch (e) {
           checksumSha256 = null;
-          AppResources.log('Direct transfer checksum failed for ${entry.file.name}: $e');
+          Zap.log('Direct transfer checksum failed for ${entry.file.name}: $e');
           controller._telemetry.event(
             entry.transferId,
             'checksum_failed',
@@ -80,8 +80,8 @@ Future<bool> _sendDirectTransferEntries(
           progress: 1.0,
           phase: TransferUiPhase.completed,
         );
-        if (AppResources.isRegistered<NotificationService>()) {
-          await AppResources.find<NotificationService>().completeTransferNotification(
+        if (Zap.isRegistered<NotificationService>()) {
+          await Zap.find<NotificationService>().completeTransferNotification(
             transferId: entry.transferId,
             fileName: entry.file.name,
             isDownload: false,
@@ -121,16 +121,16 @@ Future<bool> _sendDirectTransferEntries(
             if (finalization.detail != null) 'detail': finalization.detail,
           },
         );
-        if (AppResources.isRegistered<NotificationService>()) {
+        if (Zap.isRegistered<NotificationService>()) {
           if (finalization.isSkipped) {
-            await AppResources.find<NotificationService>().skipTransferNotification(
+            await Zap.find<NotificationService>().skipTransferNotification(
               transferId: entry.transferId,
               fileName: entry.file.name,
               isDownload: false,
               detail: finalization.detail,
             );
           } else {
-            await AppResources.find<NotificationService>().failTransferNotification(
+            await Zap.find<NotificationService>().failTransferNotification(
               transferId: entry.transferId,
               fileName: entry.file.name,
               isDownload: false,

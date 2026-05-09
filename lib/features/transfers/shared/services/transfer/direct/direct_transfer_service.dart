@@ -37,14 +37,14 @@ class DirectTransferService extends AppResource {
     WebRTCManager? webRTCManager,
     DirectTransferWebRTCClient? webRTCClient,
     TransferTransportOverrideService? transportOverrideService,
-  })  : _authService = authService ?? AppResources.find<AuthService>(),
-        _deviceService = deviceService ?? AppResources.find<DeviceService>(),
+  })  : _authService = authService ?? Zap.find<AuthService>(),
+        _deviceService = deviceService ?? Zap.find<DeviceService>(),
         _sessionReservationService = sessionReservationService ??
-            AppResources.find<TransferSessionReservationService>(),
+            Zap.find<TransferSessionReservationService>(),
         _webRTCClient = webRTCClient ??
             WebRTCDirectTransferClient(webRTCManager ?? WebRTCManager.to),
         _transportOverrideService = transportOverrideService ??
-            AppResources.find<TransferTransportOverrideService>();
+            Zap.find<TransferTransportOverrideService>();
 
   @override
   void onClose() {

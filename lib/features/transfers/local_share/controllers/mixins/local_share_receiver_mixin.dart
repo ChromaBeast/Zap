@@ -3,9 +3,9 @@ part of '../local_share_workflow.dart';
 mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
   Future<void> _showAcceptDialog(
       String fileName, String deviceId, int size, String transferId) async {
-    final receivePrefs = AppResources.find<ReceivePreferencesService>();
-    final automation = AppResources.find<TransferAutomationService>();
-    final storageHealth = AppResources.find<StorageHealthService>();
+    final receivePrefs = Zap.find<ReceivePreferencesService>();
+    final automation = Zap.find<TransferAutomationService>();
+    final storageHealth = Zap.find<StorageHealthService>();
     final initialDirectory = await receivePrefs.initialDirectory();
     final senderDevice = _deviceService.myDevices.firstWhereOrNull(
       (device) => device.id == deviceId,

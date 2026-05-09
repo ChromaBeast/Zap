@@ -9,11 +9,13 @@ import 'secure_storage_service.dart';
 class SensitiveDataCipherService extends AppResource {
   SensitiveDataCipherService({SecureStorageService? secureStorage})
       : _secureStorage = secureStorage ??
-            (AppResources.isRegistered<SecureStorageService>()
-                ? AppResources.find<SecureStorageService>()
+            (Zap.isRegistered<SecureStorageService>()
+                ? Zap.find<SecureStorageService>()
                 : null);
 
-  static const _masterKeyStorageKey = 'AppResources.storage.sensitive_data_key.v1';
+  static const _masterKeyStorageKey = 'Zap.storage.sensitive_data_key.v1';
+  static const _legacyMasterKeyStorageKey =
+      'AppResources.storage.sensitive_data_key.v1';
   static const _payloadVersion = 1;
   static const _ciphertextPrefix = 'enc:v1:';
 
@@ -33,7 +35,7 @@ class SensitiveDataCipherService extends AppResource {
     if (_secureStorage == null) {
       if (!_loggedSecureStorageUnavailable) {
         _loggedSecureStorageUnavailable = true;
-        AppResources.log(
+        Zap.log(
           'SensitiveDataCipherService: secure storage unavailable; skipping sensitive persistence.',
         );
       }
@@ -65,7 +67,7 @@ class SensitiveDataCipherService extends AppResource {
           await _decryptPayload(Map<String, dynamic>.from(decodedPayload));
       return plainText ?? value;
     } catch (error) {
-      AppResources.log('SensitiveDataCipherService: decrypt failed ($error)');
+      Zap.log('SensitiveDataCipherService: decrypt failed ($error)');
       return value;
     }
   }
@@ -115,9 +117,11 @@ class SensitiveDataCipherService extends AppResource {
     final cachedMasterKey = _cachedMasterKey;
     if (cachedMasterKey != null) return cachedMasterKey;
 
-    final stored = await _secureStorage?.read(_masterKeyStorageKey);
+    final stored = await _secureStorage?.read(_masterKeyStorageKey) ??
+        await _secureStorage?.read(_legacyMasterKeyStorageKey);
     if (stored != null && stored.isNotEmpty) {
       final decoded = base64Url.decode(stored);
+      await _secureStorage?.write(_masterKeyStorageKey, stored);
       _cachedMasterKey = decoded;
       return decoded;
     }

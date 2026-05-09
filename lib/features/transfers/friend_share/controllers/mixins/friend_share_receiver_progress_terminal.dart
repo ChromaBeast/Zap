@@ -33,8 +33,8 @@ void _handleFriendShareProgressStatus(
       status: 'Cancelled',
       phase: TransferUiPhase.cancelled,
     );
-    if (AppResources.isRegistered<NotificationService>()) {
-      AppResources.find<NotificationService>().cancelledTransferNotification(
+    if (Zap.isRegistered<NotificationService>()) {
+      Zap.find<NotificationService>().cancelledTransferNotification(
         transferId: remoteTransferId,
         fileName: fileName,
         isDownload: true,
@@ -61,10 +61,10 @@ void _handleFriendShareProgressWatchError(
   required String remoteTransferId,
   required Object error,
 }) {
-  if (AppResources.isRegistered<NotificationService>()) {
+  if (Zap.isRegistered<NotificationService>()) {
     final fileName =
         controller._transfers[localTransferId]?.fileName ?? 'Transfer';
-    AppResources.find<NotificationService>().failTransferNotification(
+    Zap.find<NotificationService>().failTransferNotification(
       transferId: remoteTransferId,
       fileName: fileName,
       isDownload: true,

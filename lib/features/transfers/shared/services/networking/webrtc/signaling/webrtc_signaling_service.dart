@@ -46,7 +46,7 @@ class WebRTCSignalingService {
     this._userId, {
     FirebaseDatabase? db,
     Duration candidateBatchWindow = const Duration(milliseconds: 40),
-  })  : _db = db ?? AppResources.find<FirebaseDatabase>(),
+  })  : _db = db ?? Zap.find<FirebaseDatabase>(),
         _candidateBatchWindow = candidateBatchWindow;
 
   /// Purges all stale signals for this device, then starts listening for
@@ -56,7 +56,7 @@ class WebRTCSignalingService {
     _isListening = false;
     _listeningDeviceId = null;
     final ref = _db.ref('signaling/$_userId/$deviceId');
-    AppResources.log(
+    Zap.log(
         'WebRTC Signaling: Listening on signaling/$_userId/$deviceId for inbound messages');
     // Eagerly delete any leftover messages from previous sessions so they are
     // never processed. This is safe because each signal is only relevant for
@@ -64,7 +64,7 @@ class WebRTCSignalingService {
     try {
       await ref.remove();
     } catch (e) {
-      AppResources.log('WebRTC Signaling: Could not purge stale signals: $e');
+      Zap.log('WebRTC Signaling: Could not purge stale signals: $e');
     }
     // Record a startup timestamp — any message written before this point
     // (in the rare race where a write sneaks in before our remove completes)
@@ -73,7 +73,7 @@ class WebRTCSignalingService {
     _subscription = ref.onChildAdded.listen((event) {
       try {
         final signal = WebRTCSignalMessage.fromMap(event.snapshot.value as Map);
-        AppResources.log('WebRTC Signaling: Received ${signal.type}'
+        Zap.log('WebRTC Signaling: Received ${signal.type}'
             ' transfer=${signal.transferId}'
             ' fromUser=${signal.senderId}'
             ' fromDevice=${signal.senderDeviceId}');
@@ -86,7 +86,7 @@ class WebRTCSignalingService {
         // the RTDB rule already enforces this at write time, but we add a
         // client-side guard for defence-in-depth.
         if (signal.senderId.trim().isEmpty) {
-          AppResources.log('WebRTC Signaling: Dropping message with missing senderId');
+          Zap.log('WebRTC Signaling: Dropping message with missing senderId');
           return;
         }
         switch (signal) {
@@ -105,19 +105,19 @@ class WebRTCSignalingService {
             }
             break;
           default:
-            AppResources.log('WebRTC Signaling: Ignoring unsupported signal');
+            Zap.log('WebRTC Signaling: Ignoring unsupported signal');
         }
       } catch (e) {
-        AppResources.log('WebRTC Signaling: Error handling message: $e');
+        Zap.log('WebRTC Signaling: Error handling message: $e');
       } finally {
         // Always try to remove — catch permission errors gracefully.
         event.snapshot.ref.remove().catchError((e) {
-          AppResources.log('WebRTC Signaling: Could not delete signal: $e');
+          Zap.log('WebRTC Signaling: Could not delete signal: $e');
         });
       }
     }, onError: (e) {
       _isListening = false;
-      AppResources.log(
+      Zap.log(
           'WebRTC Signaling: listen failed for signaling/$_userId/$deviceId: $e');
     });
     _listeningDeviceId = deviceId;
@@ -130,7 +130,7 @@ class WebRTCSignalingService {
       String senderDeviceId,
       String transferId,
       WebRTCOfferSignal offerData) async {
-    AppResources.log('WebRTC Signaling: Sending offer'
+    Zap.log('WebRTC Signaling: Sending offer'
         ' transfer=$transferId'
         ' targetUser=$targetUserId'
         ' targetDevice=$targetDeviceId'
@@ -151,7 +151,7 @@ class WebRTCSignalingService {
       String senderDeviceId,
       String transferId,
       WebRTCAnswerSignal answerData) async {
-    AppResources.log('WebRTC Signaling: Sending answer'
+    Zap.log('WebRTC Signaling: Sending answer'
         ' transfer=$transferId'
         ' targetUser=$targetUserId'
         ' targetDevice=$targetDeviceId'
@@ -262,7 +262,7 @@ class WebRTCSignalingService {
   }
 
   Future<void> _sendCandidateBatch(_QueuedCandidateBatch batch) async {
-    AppResources.log('WebRTC Signaling: Sending candidate batch'
+    Zap.log('WebRTC Signaling: Sending candidate batch'
         ' transfer=${batch.transferId}'
         ' targetUser=${batch.targetUserId}'
         ' targetDevice=${batch.targetDeviceId}'

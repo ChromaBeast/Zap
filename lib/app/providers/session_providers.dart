@@ -211,8 +211,22 @@ NearbyNativeTransportService nearbyNativeTransportService(Ref ref) {
 
 @Riverpod(keepAlive: true)
 SmartTransferRoutePlanner smartTransferRoutePlanner(Ref ref) {
+  final authService = ref.watch(authServiceProvider);
+  final deviceService = ref.watch(deviceServiceProvider);
+  final localNearbyService = ref.watch(localNearbyServiceProvider);
+  final lanDiscoveryService = ref.watch(lanDiscoveryServiceProvider);
+  final lanDirectTransportService = ref.watch(lanDirectTransportServiceProvider);
+  final nearbyNativeTransportService =
+      ref.watch(nearbyNativeTransportServiceProvider);
   final service = registeredAppResource<SmartTransferRoutePlanner>(
-    SmartTransferRoutePlanner.new,
+    () => SmartTransferRoutePlanner(
+      authService: authService,
+      deviceService: deviceService,
+      localNearbyService: localNearbyService,
+      lanDiscoveryService: lanDiscoveryService,
+      lanDirectTransportService: lanDirectTransportService,
+      nearbyNativeTransportService: nearbyNativeTransportService,
+    ),
   );
   ref.onDispose(service.onClose);
   return service;
@@ -313,6 +327,7 @@ void authenticatedSessionServices(Ref ref) {
     ..watch(lanDirectTransportServiceProvider)
     ..watch(lanDiscoveryServiceProvider)
     ..watch(nearbyNativeTransportServiceProvider)
+    ..watch(localNearbyServiceProvider)
     ..watch(smartTransferRoutePlannerProvider)
     ..watch(transferRequestServiceProvider)
     ..watch(transferProgressServiceProvider)
@@ -320,8 +335,7 @@ void authenticatedSessionServices(Ref ref) {
     ..watch(remoteSendWorkflowServiceProvider)
     ..watch(qrModuleManagerProvider)
     ..watch(notificationServiceProvider)
-    ..watch(shareServiceProvider)
-    ..watch(localNearbyServiceProvider);
+    ..watch(shareServiceProvider);
 
   _scheduleSessionDeferredTasks(ref);
 }
@@ -331,13 +345,13 @@ void _scheduleSessionDeferredTasks(Ref ref) {
     Future<void>.delayed(const Duration(milliseconds: 800), () {
       final logFile = ref.read(transferLogFileServiceProvider);
       unawaited(logFile.init().catchError((Object error) {
-        AppResources.log('TransferLogFileService init error: $error');
+        Zap.log('TransferLogFileService init error: $error');
         return logFile;
       }));
 
       final notificationService = ref.read(notificationServiceProvider);
       unawaited(notificationService.init().catchError((Object error) {
-        AppResources.log('NotificationService init error: $error');
+        Zap.log('NotificationService init error: $error');
         return notificationService;
       }));
 

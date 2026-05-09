@@ -10,45 +10,52 @@ class FirstTransferCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
     return AppCard(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'First transfer',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Complete setup checks, then send your first file in under 30 seconds.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                height: 1.3,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                FilledButton.icon(
-                  onPressed: () =>
-                      AppResources.find<RemoteShareWorkflow>().beginUnifiedSendFlow(),
-                  icon: const Icon(Icons.rocket_launch_rounded, size: 18),
-                  label: const Text('Start Transfer'),
+      child: Container(
+        decoration: BoxDecoration(
+          color: primaryColor.withValues(alpha: 0.02),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'First transfer',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
                 ),
-                OutlinedButton.icon(
-                  onPressed: () => AppResources.toNamed(AppRoutes.setupChecklist),
-                  icon: const Icon(Icons.checklist_rtl_rounded, size: 18),
-                  label: const Text('Setup Checklist'),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Complete setup checks, then send your first file in under 30 seconds.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                  height: 1.3,
                 ),
-              ],
-            ),
-          ],
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  FilledButton.icon(
+                    onPressed: () =>
+                        Zap.find<RemoteShareWorkflow>().beginUnifiedSendFlow(),
+                    icon: const Icon(Icons.rocket_launch_rounded, size: 18),
+                    label: const Text('Start Transfer'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () => Zap.toNamed(AppRoutes.setupChecklist),
+                    icon: const Icon(Icons.checklist_rtl_rounded, size: 18),
+                    label: const Text('Setup Checklist'),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

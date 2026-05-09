@@ -10,24 +10,24 @@ bool _mainShellNavigationInFlight = false;
 DateTime? _lastMainShellNavigationAt;
 
 bool isAuthGateRoute([String? route]) {
-  final resolvedRoute = route ?? AppResources.currentRoute;
+  final resolvedRoute = route ?? Zap.currentRoute;
   return resolvedRoute.isEmpty || resolvedRoute == AppRoutes.root;
 }
 
 bool isMainShellVisible() {
-  final route = AppResources.currentRoute;
+  final route = Zap.currentRoute;
   if (route == AppRoutes.navigation) {
     return true;
   }
-  if (!isAuthGateRoute(route) || !AppResources.isRegistered<AuthService>()) {
+  if (!isAuthGateRoute(route) || !Zap.isRegistered<AuthService>()) {
     return false;
   }
-  final authService = AppResources.find<AuthService>();
+  final authService = Zap.find<AuthService>();
   if (!authService.hasVerifiedSession) {
     return false;
   }
-  if (AppResources.isRegistered<OnboardingService>()) {
-    final onboarding = AppResources.find<OnboardingService>();
+  if (Zap.isRegistered<OnboardingService>()) {
+    final onboarding = Zap.find<OnboardingService>();
     if (onboarding.shouldShow()) {
       return false;
     }
@@ -52,7 +52,7 @@ Future<void> ensureMainShellVisible() async {
   _lastMainShellNavigationAt = now;
   _mainShellNavigationInFlight = true;
   try {
-    await AppResources.offAllNamed(AppRoutes.root);
+    await Zap.offAllNamed(AppRoutes.root);
   } finally {
     _mainShellNavigationInFlight = false;
   }
@@ -83,13 +83,13 @@ Future<bool> focusMainShellTab(
 Future<MainShellState?> _waitForMainShellState({
   required Duration timeout,
 }) async {
-  if (AppResources.isRegistered<MainShellState>()) {
-    return AppResources.find<MainShellState>();
+  if (Zap.isRegistered<MainShellState>()) {
+    return Zap.find<MainShellState>();
   }
   final controller = await MainShellState.waitUntilReady(timeout);
   if (controller != null) return controller;
-  if (AppResources.isRegistered<MainShellState>()) {
-    return AppResources.find<MainShellState>();
+  if (Zap.isRegistered<MainShellState>()) {
+    return Zap.find<MainShellState>();
   }
   return null;
 }

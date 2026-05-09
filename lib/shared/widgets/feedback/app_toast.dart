@@ -48,18 +48,18 @@ class AppToast {
     required IconData icon,
     required Color iconColor,
   }) {
-    if (AppResources.testMode) {
+    if (Zap.testMode) {
       return;
     }
-    if (AppResources.isSnackbarOpen) AppResources.closeCurrentSnackbar();
+    if (Zap.isSnackbarOpen) Zap.closeCurrentSnackbar();
 
-    final isDark = AppResources.isDarkMode;
+    final isDark = Zap.isDarkMode;
     final bg = isDark ? const Color(0xFF171823) : const Color(0xFFFDFDFE);
     final fg = isDark ? const Color(0xFFF4F6FB) : const Color(0xFF1B1D2A);
     final border = isDark ? const Color(0xFF2A2C3A) : const Color(0xFFE6E8EF);
     final hasDetail = detail != null && detail.isNotEmpty;
 
-    AppResources.rawSnackbar(
+    Zap.rawSnackbar(
       snackStyle: SnackStyle.FLOATING,
       snackPosition: SnackPosition.BOTTOM,
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 28),

@@ -6,8 +6,10 @@ type RequestAction = "accepted" | "rejected" | "delete" | "cancelled";
 interface TransferRequestRecord {
   status?: string;
   acceptedDeviceId?: string | null;
+  claimedByDeviceId?: string | null;
   acceptedSenderTransferIds?: string[] | null;
   acceptedTimestamp?: number;
+  claimedAt?: number;
   rejectedTimestamp?: number;
   cancelledTimestamp?: number;
   expiresAt?: number | null;
@@ -60,8 +62,10 @@ export async function transitionTransferRequest(
           ...current,
           status: "accepted",
           acceptedDeviceId: acceptedDeviceId ?? null,
+          claimedByDeviceId: acceptedDeviceId ?? null,
           acceptedSenderTransferIds: acceptedSenderTransferIds ?? null,
           acceptedTimestamp: now,
+          claimedAt: now,
           expiresAt: now + TERMINAL_REQUEST_RETENTION_MS,
         };
       }

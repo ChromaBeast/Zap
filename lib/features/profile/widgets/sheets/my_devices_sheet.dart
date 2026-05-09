@@ -8,7 +8,7 @@ class MyDevicesSheet extends StatelessWidget {
   const MyDevicesSheet({super.key});
 
   static void show() {
-    AppResources.bottomSheet(
+    Zap.bottomSheet(
       const MyDevicesSheet(),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -58,10 +58,10 @@ class MyDevicesSheet extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           AppSignalBuilder(() {
-            if (!AppResources.isRegistered<DeviceService>()) {
+            if (!Zap.isRegistered<DeviceService>()) {
               return const _EmptyDevices();
             }
-            final devices = AppResources.find<DeviceService>().myDevices;
+            final devices = Zap.find<DeviceService>().myDevices;
             if (devices.isEmpty) return const _EmptyDevices();
             return ListView.separated(
               shrinkWrap: true,

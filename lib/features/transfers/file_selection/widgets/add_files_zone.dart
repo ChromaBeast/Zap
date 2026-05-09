@@ -21,12 +21,7 @@ class AddFilesZone extends StatelessWidget {
           height: 160,
           width: double.infinity,
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                AppTheme.primaryColor.withValues(alpha: 0.08),
-                AppTheme.accentTeal.withValues(alpha: 0.04),
-              ],
-            ),
+            color: AppTheme.primaryColor.withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(24),
           ),
           padding: const EdgeInsets.all(20),

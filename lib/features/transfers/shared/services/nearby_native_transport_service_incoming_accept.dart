@@ -1,6 +1,7 @@
 part of 'nearby_native_transport_service.dart';
 
-extension NearbyNativeTransportServiceIncomingAccept on NearbyNativeTransportService {
+extension NearbyNativeTransportServiceIncomingAccept
+    on NearbyNativeTransportService {
   Future<_AcceptedIncomingNearbyTransfer?> _acceptIncomingTransfer(
     _IncomingNearbyMeta meta, {
     required ReceivePreferencesService receivePrefs,
@@ -10,24 +11,24 @@ extension NearbyNativeTransportServiceIncomingAccept on NearbyNativeTransportSer
     final senderLabel = _peerCache[meta.endpointId]?.displayName ??
         meta.senderDeviceId ??
         'Nearby Device';
-    final storageHealth = AppResources.find<StorageHealthService>();
+    final storageHealth = Zap.find<StorageHealthService>();
     final initialDirectory = await receivePrefs.initialDirectory();
     final initialHealth = await storageHealth.checkIncomingCapacity(
       directoryPath: initialDirectory,
       bytesNeeded: meta.size,
     );
+    final admission = TransferAdmissionService.resolve().evaluateIncoming(
+      senderUid: senderUid,
+      recipientUid: myUid,
+      currentDeviceId: _deviceService.currentDeviceId,
+      allowTrustedFriendAutoAccept: true,
+    );
     final isSameAccount =
         senderUid != null && myUid != null && senderUid == myUid;
-    final autoAcceptTrusted =
-        !isSameAccount && receivePrefs.shouldAutoAcceptFriend(senderUid);
 
-    if ((isSameAccount &&
-            receivePrefs.autoAcceptSameAccount &&
-            initialHealth.writable &&
-            initialHealth.enoughSpace) ||
-        (autoAcceptTrusted &&
-            initialHealth.writable &&
-            initialHealth.enoughSpace)) {
+    if (admission.shouldAutoAccept &&
+        initialHealth.writable &&
+        initialHealth.enoughSpace) {
       receivePrefs.setPendingPlan(
         PendingReceivePlan(
           destinationDirectory: initialDirectory,
@@ -49,6 +50,10 @@ extension NearbyNativeTransportServiceIncomingAccept on NearbyNativeTransportSer
       );
     }
 
+    if (admission.shouldReject || admission.shouldNotifyForClaim) {
+      return null;
+    }
+
     final decision = await TransferAcceptDialog.show(
       titleText: 'Incoming Nearby File',
       senderLabel: senderLabel,
@@ -66,7 +71,7 @@ extension NearbyNativeTransportServiceIncomingAccept on NearbyNativeTransportSer
       initialDirectory: initialDirectory,
       initialDuplicatePolicy: receivePrefs.duplicatePolicy,
       availableBytes: initialHealth.availableBytes,
-      rememberSenderLabel: isSameAccount || senderUid == null
+      rememberSenderLabel: senderUid == myUid || senderUid == null
           ? null
           : 'Always auto-accept from this sender',
     );
@@ -82,8 +87,8 @@ extension NearbyNativeTransportServiceIncomingAccept on NearbyNativeTransportSer
     if (!finalHealth.writable || !finalHealth.enoughSpace) {
       AppToast.error(
         'Not enough storage',
-        detail: finalHealth.errorMessage ??
-            'Choose another folder and try again.',
+        detail:
+            finalHealth.errorMessage ?? 'Choose another folder and try again.',
       );
       return _acceptIncomingTransfer(meta, receivePrefs: receivePrefs);
     }

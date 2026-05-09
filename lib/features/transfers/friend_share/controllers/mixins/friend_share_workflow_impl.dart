@@ -23,20 +23,21 @@ class FriendShareWorkflow extends AppFeatureState {
     DirectTransferService? directTransferService,
     TransferOrchestrationService? orchestration,
   })  : _webRTCManager = webRTCManager ?? WebRTCManager.to,
-        _requestService = requestService ?? AppResources.find<TransferRequestService>(),
+        _requestService = requestService ?? Zap.find<TransferRequestService>(),
         _progressService =
-            progressService ?? AppResources.find<TransferProgressService>(),
-        _deviceService = deviceService ?? AppResources.find<DeviceService>(),
-        _authService = authService ?? AppResources.find<AuthService>(),
-        _friendsService = friendsService ?? AppResources.find<FriendsService>(),
-        _telemetry = telemetry ?? AppResources.find<TransferTelemetryService>(),
+            progressService ?? Zap.find<TransferProgressService>(),
+        _deviceService = deviceService ?? Zap.find<DeviceService>(),
+        _authService = authService ?? Zap.find<AuthService>(),
+        _friendsService = friendsService ?? Zap.find<FriendsService>(),
+        _telemetry = telemetry ?? Zap.find<TransferTelemetryService>(),
         _directTransferService =
-            directTransferService ?? AppResources.find<DirectTransferService>(),
+            directTransferService ?? Zap.find<DirectTransferService>(),
         _orchestration = TransferOrchestrationService.resolve(
           orchestration: orchestration,
           authService: authService,
           requestService: requestService,
           directTransferService: directTransferService,
+          deviceService: deviceService,
         );
 
   // transferId -> transfer row. Sender and receiver maintain their own rows.
@@ -135,8 +136,8 @@ class FriendShareWorkflow extends AppFeatureState {
 
     // Notification actions can race with an already-visible incoming-request
     // modal. Close it first so follow-up toasts do not render behind the dialog.
-    if (allowUiFeedback && (AppResources.isDialogOpen ?? false)) {
-      AppResources.back();
+    if (allowUiFeedback && (Zap.isDialogOpen ?? false)) {
+      Zap.back();
       await Future<void>.delayed(const Duration(milliseconds: 16));
     }
 

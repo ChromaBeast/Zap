@@ -4,8 +4,8 @@ mixin _RemoteSharePickerRecentMixin on _RemoteShareStateMixin {
   Future<List<_RecentSendCandidate>> _loadRecentSendCandidates({
     int limit = 8,
   }) async {
-    final historyService = AppResources.find<HistoryService>();
-    final metadataService = AppResources.find<TransferHistoryMetadataService>();
+    final historyService = Zap.find<HistoryService>();
+    final metadataService = Zap.find<TransferHistoryMetadataService>();
     final history = await historyService.getHistory(limit: 60);
     final seenPaths = <String>{};
     final results = <_RecentSendCandidate>[];
@@ -39,13 +39,13 @@ mixin _RemoteSharePickerRecentMixin on _RemoteShareStateMixin {
   Future<_RecentSendSelection?> _showRecentSendSheet(
     List<_RecentSendCandidate> recentFiles,
   ) {
-    return AppResources.bottomSheet<_RecentSendSelection>(
+    return Zap.bottomSheet<_RecentSendSelection>(
       SafeArea(
         top: false,
         child: Container(
           decoration: BoxDecoration(
-            color: AppResources.theme.bottomSheetTheme.backgroundColor ??
-                AppResources.theme.cardColor,
+            color: Zap.theme.bottomSheetTheme.backgroundColor ??
+                Zap.theme.cardColor,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           ),
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -58,7 +58,7 @@ mixin _RemoteSharePickerRecentMixin on _RemoteShareStateMixin {
                   width: 44,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppResources.theme.dividerColor,
+                    color: Zap.theme.dividerColor,
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
@@ -66,21 +66,21 @@ mixin _RemoteSharePickerRecentMixin on _RemoteShareStateMixin {
               const SizedBox(height: 18),
               Text(
                 'Recent files',
-                style: AppResources.textTheme.titleLarge?.copyWith(
+                style: Zap.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 'Reuse something you already sent, or choose a different file.',
-                style: AppResources.textTheme.bodyMedium?.copyWith(
+                style: Zap.textTheme.bodyMedium?.copyWith(
                   color:
-                      AppResources.theme.colorScheme.onSurface.withValues(alpha: 0.68),
+                      Zap.theme.colorScheme.onSurface.withValues(alpha: 0.68),
                 ),
               ),
               const SizedBox(height: 16),
               ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: AppResources.height * 0.42),
+                constraints: BoxConstraints(maxHeight: Zap.height * 0.42),
                 child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: recentFiles.length,
@@ -95,7 +95,7 @@ mixin _RemoteSharePickerRecentMixin on _RemoteShareStateMixin {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(18),
                         side: BorderSide(
-                          color: AppResources.theme.dividerColor.withValues(alpha: 0.72),
+                          color: Zap.theme.dividerColor.withValues(alpha: 0.72),
                         ),
                       ),
                       leading: const CircleAvatar(
@@ -109,7 +109,7 @@ mixin _RemoteSharePickerRecentMixin on _RemoteShareStateMixin {
                         candidate.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppResources.textTheme.titleSmall?.copyWith(
+                        style: Zap.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -120,14 +120,14 @@ mixin _RemoteSharePickerRecentMixin on _RemoteShareStateMixin {
                       ),
                       trailing: Text(
                         _formatRecentSendSize(candidate.size),
-                        style: AppResources.textTheme.labelMedium?.copyWith(
-                          color: AppResources.theme.colorScheme.onSurface
+                        style: Zap.textTheme.labelMedium?.copyWith(
+                          color: Zap.theme.colorScheme.onSurface
                               .withValues(alpha: 0.62),
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       onTap: () {
-                        AppResources.back(
+                        Zap.back(
                           result: _RecentSendSelection.files(
                             [
                               PlatformFile(
@@ -147,13 +147,13 @@ mixin _RemoteSharePickerRecentMixin on _RemoteShareStateMixin {
               Row(
                 children: [
                   TextButton(
-                    onPressed: () => AppResources.back(),
+                    onPressed: () => Zap.back(),
                     child: const Text('Cancel'),
                   ),
                   const Spacer(),
                   FilledButton.icon(
                     onPressed: () {
-                      AppResources.back(result: const _RecentSendSelection.browse());
+                      Zap.back(result: const _RecentSendSelection.browse());
                     },
                     icon: const Icon(Icons.folder_open_rounded),
                     label: const Text('Choose different files'),

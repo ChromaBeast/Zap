@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/lan_discovery_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transport_transfer_support.dart';
 import 'package:zap/shared/models/active_transfer.dart';
@@ -29,8 +30,8 @@ class LanDirectTransportService extends AppResource {
   LanDirectTransportService({
     DeviceService? deviceService,
     AuthService? authService,
-  })  : _deviceService = deviceService ?? AppResources.find<DeviceService>(),
-        _authService = authService ?? AppResources.find<AuthService>();
+  })  : _deviceService = deviceService ?? Zap.find<DeviceService>(),
+        _authService = authService ?? Zap.find<AuthService>();
 
   static const _protocolVersion = 1;
   static const _chunkSize = 256 * 1024;
@@ -77,7 +78,9 @@ class LanDirectTransportService extends AppResource {
   }
 
   Future<void> startHosting() async {
-    if (AppPlatform.isWeb || _server != null || _authService.currentUser == null) {
+    if (AppPlatform.isWeb ||
+        _server != null ||
+        _authService.currentUser == null) {
       return;
     }
     try {
@@ -85,21 +88,21 @@ class LanDirectTransportService extends AppResource {
       final server = await ServerSocket.bind(InternetAddress.anyIPv4, 0);
       _server = server;
       server.listen(_handleIncomingSocket, onError: (Object error) {
-        AppResources.log('LanDirectTransport: server error: $error');
+        Zap.log('LanDirectTransport: server error: $error');
       });
       await _deviceService.updateLanDirectStatus(
         enabled: true,
         port: server.port,
         version: _protocolVersion,
       );
-      if (AppResources.isRegistered<LanDiscoveryService>()) {
-        await AppResources.find<LanDiscoveryService>().syncAdvertising(
+      if (Zap.isRegistered<LanDiscoveryService>()) {
+        await Zap.find<LanDiscoveryService>().syncAdvertising(
           port: server.port,
           version: _protocolVersion,
         );
       }
     } catch (error) {
-      AppResources.log('LanDirectTransport: startHosting failed: $error');
+      Zap.log('LanDirectTransport: startHosting failed: $error');
       await _deviceService.clearLanDirectStatus();
     }
   }
@@ -109,8 +112,8 @@ class LanDirectTransportService extends AppResource {
       await _server?.close();
     } catch (_) {}
     _server = null;
-    if (AppResources.isRegistered<LanDiscoveryService>()) {
-      await AppResources.find<LanDiscoveryService>().stopAdvertising();
+    if (Zap.isRegistered<LanDiscoveryService>()) {
+      await Zap.find<LanDiscoveryService>().stopAdvertising();
     }
     await _deviceService.clearLanDirectStatus();
   }
@@ -148,7 +151,8 @@ class LanDirectTransportService extends AppResource {
       for (var index = 0; index < files.length; index += 1) {
         final file = files[index];
         if (file.path == null || file.path!.isEmpty) continue;
-        final transferId = 'lan_${DateTime.now().microsecondsSinceEpoch}_$index';
+        final transferId =
+            'lan_${DateTime.now().microsecondsSinceEpoch}_$index';
         final checksum = await TransferChecksum.sha256ForShareableFile(file);
         _putTransfer(ActiveTransfer(
           id: transferId,
@@ -212,7 +216,8 @@ class LanDirectTransportService extends AppResource {
             startedAt: startedAt,
           );
         }
-        final result = await reader.readFrame(timeout: const Duration(minutes: 5));
+        final result =
+            await reader.readFrame(timeout: const Duration(minutes: 5));
         final status = result['status'] as String? ?? 'failed';
         final detail = result['detail'] as String?;
         if (status == 'completed' || status == 'skipped') {
@@ -238,9 +243,10 @@ class LanDirectTransportService extends AppResource {
       await _writeFrame(socket, const {'type': 'batch_complete'});
       return started;
     } catch (error) {
-      AppResources.log('LanDirectTransport: sendFilesToDevice failed: $error');
+      Zap.log('LanDirectTransport: sendFilesToDevice failed: $error');
       if (!silentFailure && started) {
-        for (final item in activeTransfers.where((t) => !t.isDownload).toList()) {
+        for (final item
+            in activeTransfers.where((t) => !t.isDownload).toList()) {
           _putTransfer(item.copyWith(
             status: 'Failed',
             phase: TransferUiPhase.failed,

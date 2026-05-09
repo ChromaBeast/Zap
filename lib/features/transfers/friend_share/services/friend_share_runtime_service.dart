@@ -3,14 +3,14 @@ import 'package:zap/features/transfers/friend_share/controllers/friend_share_wor
 import 'package:zap/shared/models/shareable_file.dart';
 
 class FriendShareRuntimeService {
-  bool get isControllerAvailable => AppResources.isRegistered<FriendShareWorkflow>();
+  bool get isControllerAvailable => Zap.isRegistered<FriendShareWorkflow>();
 
   Future<void> queueSendBatch(
     List<ShareableFile> files,
     String targetUid, {
     String? friendName,
   }) {
-    return AppResources.find<FriendShareWorkflow>().queueSendBatch(
+    return Zap.find<FriendShareWorkflow>().queueSendBatch(
       files,
       targetUid,
       friendName: friendName,

@@ -121,7 +121,7 @@ class TransferActionButtons extends StatelessWidget {
                       width: 56,
                       child: ElevatedButton(
                         onPressed: canSend
-                            ? () => AppResources.toNamed(AppRoutes.scanQr)
+                            ? () => Zap.toNamed(AppRoutes.scanQr)
                             : null,
                         style: ElevatedButton.styleFrom(
                           backgroundColor:

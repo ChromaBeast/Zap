@@ -7,7 +7,7 @@ import 'package:zap/app/routes/app_shell_navigation.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 
 void main() {
-  tearDown(AppResources.reset);
+  tearDown(Zap.reset);
 
   test('isAuthGateRoute treats root and empty route as the auth gate', () {
     expect(isAuthGateRoute(''), isTrue);
@@ -17,8 +17,8 @@ void main() {
   });
 
   test('isMainShellVisible requires a verified session on the auth gate', () {
-    AppResources.testMode = true;
-    AppResources.put<AuthService>(
+    Zap.testMode = true;
+    Zap.put<AuthService>(
       _FakeAuthService(
         hasVerifiedSessionValue: false,
       ),

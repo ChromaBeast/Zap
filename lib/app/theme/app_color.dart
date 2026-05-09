@@ -14,20 +14,23 @@ extension AppColorX on AppColor {
       };
 
   String get description => switch (this) {
-        AppColor.blue => 'Neon cyan with electric blue depth. This is the core Zap brand.',
-        AppColor.indigo => 'A cooler orbital mix for darker, more technical demos.',
-        AppColor.violet => 'A warmer bolt-forward palette for action-heavy moments.',
+        AppColor.blue =>
+          'Electric cyan with hot magenta accents. Neon-bright on dark surfaces.',
+        AppColor.indigo =>
+          'Vibrant purple with cyan accents. Bold cyberpunk aesthetic.',
+        AppColor.violet =>
+          'Hot pink with bright orange accents. High-energy retro-futuristic vibe.',
       };
 
   Color get primaryColor => switch (this) {
-        AppColor.blue => const Color(0xFF1FE4FF),
-        AppColor.indigo => const Color(0xFF2D7BFF),
-        AppColor.violet => const Color(0xFFFF9F1C),
+        AppColor.blue => const Color(0xFF00D9FF),
+        AppColor.indigo => const Color(0xFF7F00FF),
+        AppColor.violet => const Color(0xFFFF0080),
       };
 
   Color get secondaryColor => switch (this) {
-        AppColor.blue => const Color(0xFF2B7FFF),
-        AppColor.indigo => const Color(0xFF6D63FF),
-        AppColor.violet => const Color(0xFFFF6D2D),
+        AppColor.blue => const Color(0xFFFF006E),
+        AppColor.indigo => const Color(0xFF00FFFF),
+        AppColor.violet => const Color(0xFFFFA500),
       };
 }

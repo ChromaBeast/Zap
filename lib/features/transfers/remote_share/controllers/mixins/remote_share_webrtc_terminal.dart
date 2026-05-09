@@ -36,8 +36,8 @@ extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
       if (!isDownload) {
         _clearRemoteRecovery([id]);
       }
-      if (AppResources.isRegistered<NotificationService>()) {
-        AppResources.find<NotificationService>().cancelledTransferNotification(
+      if (Zap.isRegistered<NotificationService>()) {
+        Zap.find<NotificationService>().cancelledTransferNotification(
           transferId: id,
           fileName: transfer?.fileName ?? 'Transfer',
           isDownload: isDownload,
@@ -68,8 +68,8 @@ extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
         progress: 1.0,
         phase: TransferUiPhase.completed,
       );
-      if (transfer != null && AppResources.isRegistered<NotificationService>()) {
-        AppResources.find<NotificationService>().completeTransferNotification(
+      if (transfer != null && Zap.isRegistered<NotificationService>()) {
+        Zap.find<NotificationService>().completeTransferNotification(
           transferId: id,
           fileName: transfer.fileName,
           isDownload: isDownload,
@@ -119,9 +119,9 @@ extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
           : TransferUiPhase.failed,
     );
     _setTransferActions(id);
-    if (AppResources.isRegistered<NotificationService>()) {
+    if (Zap.isRegistered<NotificationService>()) {
       if (finalization.isSkipped) {
-        AppResources.find<NotificationService>().skipTransferNotification(
+        Zap.find<NotificationService>().skipTransferNotification(
           transferId: id,
           fileName: transfer?.fileName ?? 'Transfer',
           isDownload: isDownload,
@@ -131,7 +131,7 @@ extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
                   : TransferStringUtils.friendlyPath(finalization.path!)),
         );
       } else {
-        AppResources.find<NotificationService>().failTransferNotification(
+        Zap.find<NotificationService>().failTransferNotification(
           transferId: id,
           fileName: transfer?.fileName ?? 'Transfer',
           isDownload: isDownload,

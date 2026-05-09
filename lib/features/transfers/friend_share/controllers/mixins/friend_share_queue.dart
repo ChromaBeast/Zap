@@ -89,7 +89,7 @@ extension FriendShareQueue on FriendShareWorkflow {
           );
         }
       } catch (e) {
-        AppResources.log('FriendShare: queue item failed: $e');
+        Zap.log('FriendShare: queue item failed: $e');
       }
       job.completer.complete();
       _refreshQueuePositions();

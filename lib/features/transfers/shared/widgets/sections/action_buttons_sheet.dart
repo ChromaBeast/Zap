@@ -10,8 +10,8 @@ import 'package:zap/features/transfers/remote_share/controllers/remote_share_wor
 part 'action_buttons_sheet_recovery.dart';
 
 Future<void> showSendOptionsSheet(RemoteShareWorkflow controller) {
-  final theme = AppResources.theme;
-  return AppResources.bottomSheet(
+  final theme = Zap.theme;
+  return Zap.bottomSheet(
     Container(
       decoration: BoxDecoration(
         color: theme.bottomSheetTheme.backgroundColor,
@@ -37,15 +37,15 @@ Future<void> showSendOptionsSheet(RemoteShareWorkflow controller) {
             const SizedBox(height: 18),
             Text(
               'Send Files',
-              style: AppResources.textTheme.titleLarge?.copyWith(
+              style: Zap.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'Pick files first, then choose where to send them.',
-              style: AppResources.textTheme.bodyMedium?.copyWith(
-                color: AppResources.theme.colorScheme.onSurface.withValues(alpha: 0.7),
+              style: Zap.textTheme.bodyMedium?.copyWith(
+                color: Zap.theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
             ),
             const SizedBox(height: 20),
@@ -55,7 +55,7 @@ Future<void> showSendOptionsSheet(RemoteShareWorkflow controller) {
               subtitle:
                   'Pick a file, then send to another device on your account.',
               onTap: () async {
-                AppResources.back();
+                Zap.back();
                 final picked = await controller.pickFilesForSend(
                   replaceSelection: true,
                   allowRecentSuggestions: false,
@@ -71,8 +71,8 @@ Future<void> showSendOptionsSheet(RemoteShareWorkflow controller) {
               subtitle:
                   'Scan first, then choose files only after a device is found.',
               onTap: () async {
-                AppResources.back();
-                AppResources.toNamed(AppRoutes.scanQr);
+                Zap.back();
+                Zap.toNamed(AppRoutes.scanQr);
               },
             ),
             const SizedBox(height: 12),
@@ -81,7 +81,7 @@ Future<void> showSendOptionsSheet(RemoteShareWorkflow controller) {
               title: 'Friends',
               subtitle: 'Choose a file, then send to one of your contacts.',
               onTap: () async {
-                AppResources.back();
+                Zap.back();
                 final picked = await controller.pickFilesForSend(
                   replaceSelection: true,
                   allowRecentSuggestions: false,
@@ -99,8 +99,8 @@ Future<void> showSendOptionsSheet(RemoteShareWorkflow controller) {
 }
 
 Future<void> showReceiveOptionsSheet(OfflineNearbyService discovery) {
-  final theme = AppResources.theme;
-  return AppResources.bottomSheet(
+  final theme = Zap.theme;
+  return Zap.bottomSheet(
     Container(
       decoration: BoxDecoration(
         color: theme.bottomSheetTheme.backgroundColor,
@@ -126,15 +126,15 @@ Future<void> showReceiveOptionsSheet(OfflineNearbyService discovery) {
             const SizedBox(height: 18),
             Text(
               'Receive Files',
-              style: AppResources.textTheme.titleLarge?.copyWith(
+              style: Zap.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'Choose how other devices should send files to this device.',
-              style: AppResources.textTheme.bodyMedium?.copyWith(
-                color: AppResources.theme.colorScheme.onSurface.withValues(alpha: 0.7),
+              style: Zap.textTheme.bodyMedium?.copyWith(
+                color: Zap.theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
             ),
             const SizedBox(height: 20),
@@ -143,8 +143,8 @@ Future<void> showReceiveOptionsSheet(OfflineNearbyService discovery) {
               title: 'Show My QR',
               subtitle: 'Let your own devices scan and connect quickly.',
               onTap: () {
-                AppResources.back();
-                AppResources.toNamed(AppRoutes.showQr);
+                Zap.back();
+                Zap.toNamed(AppRoutes.showQr);
               },
             ),
             const SizedBox(height: 12),

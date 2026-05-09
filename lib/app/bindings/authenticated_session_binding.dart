@@ -15,6 +15,7 @@ import 'package:zap/features/transfers/shared/services/smart_transfer_route_plan
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_schedule_preset_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/automation/transfer_automation_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transfer_feature_flags_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
@@ -48,6 +49,7 @@ class AuthenticatedSessionBinding extends AppModule {
     _lazyPutIfMissing(() => ReceivePreferencesService());
     _lazyPutIfMissing(() => SendTargetPreferencesService());
     _lazyPutIfMissing(() => SendSchedulePresetService());
+    _lazyPutIfMissing(() => TransferAdmissionService());
     _lazyPutIfMissing(() => TransferAutomationService());
     _lazyPutIfMissing(() => TransferHistoryMetadataService());
     _lazyPutIfMissing(() => TransferRecoveryService());
@@ -56,60 +58,60 @@ class AuthenticatedSessionBinding extends AppModule {
     _lazyPutIfMissing(() => TransferTelemetryService());
     _lazyPutIfMissing(() => TransferOrchestrationService());
 
-    if (!AppResources.isRegistered<DirectTransferService>()) {
-      AppResources.lazyPut<DirectTransferService>(
+    if (!Zap.isRegistered<DirectTransferService>()) {
+      Zap.lazyPut<DirectTransferService>(
         () => DirectTransferService(),
         fenix: true,
       );
     }
-    if (!AppResources.isRegistered<LanDirectTransportService>()) {
-      AppResources.lazyPut<LanDirectTransportService>(
+    if (!Zap.isRegistered<LanDirectTransportService>()) {
+      Zap.lazyPut<LanDirectTransportService>(
         () => LanDirectTransportService(),
         fenix: true,
       );
     }
     _putIfMissing(LanDiscoveryService(), permanent: true);
     _putIfMissing(NearbyNativeTransportService(), permanent: true);
-    if (!AppResources.isRegistered<SmartTransferRoutePlanner>()) {
-      AppResources.lazyPut<SmartTransferRoutePlanner>(
+    if (!Zap.isRegistered<SmartTransferRoutePlanner>()) {
+      Zap.lazyPut<SmartTransferRoutePlanner>(
         () => SmartTransferRoutePlanner(),
         fenix: true,
       );
     }
-    if (!AppResources.isRegistered<TransferRequestService>()) {
-      AppResources.lazyPut<TransferRequestService>(
+    if (!Zap.isRegistered<TransferRequestService>()) {
+      Zap.lazyPut<TransferRequestService>(
         () => TransferRequestService(),
         fenix: true,
       );
     }
-    if (!AppResources.isRegistered<TransferProgressService>()) {
-      AppResources.lazyPut<TransferProgressService>(
+    if (!Zap.isRegistered<TransferProgressService>()) {
+      Zap.lazyPut<TransferProgressService>(
         () => TransferProgressService(),
         fenix: true,
       );
     }
-    if (!AppResources.isRegistered<IncomingTransferWorkflowService>()) {
-      AppResources.lazyPut<IncomingTransferWorkflowService>(
+    if (!Zap.isRegistered<IncomingTransferWorkflowService>()) {
+      Zap.lazyPut<IncomingTransferWorkflowService>(
         () => buildAuthenticatedIncomingTransferWorkflowService(
-          requestService: AppResources.find<TransferRequestService>(),
+          requestService: Zap.find<TransferRequestService>(),
         ),
         fenix: true,
       );
     }
-    if (!AppResources.isRegistered<RemoteSendWorkflowService>()) {
-      AppResources.lazyPut<RemoteSendWorkflowService>(
+    if (!Zap.isRegistered<RemoteSendWorkflowService>()) {
+      Zap.lazyPut<RemoteSendWorkflowService>(
         buildAuthenticatedRemoteSendWorkflowService,
         fenix: true,
       );
     }
 
     _lazyPutIfMissing(() => QRModuleManager());
-    if (!AppResources.isRegistered<NotificationService>()) {
-      AppResources.lazyPut<NotificationService>(() => NotificationService(),
+    if (!Zap.isRegistered<NotificationService>()) {
+      Zap.lazyPut<NotificationService>(() => NotificationService(),
           fenix: true);
     }
-    if (!AppResources.isRegistered<ShareService>()) {
-      AppResources.lazyPut<ShareService>(() => ShareService(), fenix: true);
+    if (!Zap.isRegistered<ShareService>()) {
+      Zap.lazyPut<ShareService>(() => ShareService(), fenix: true);
     }
 
     _putIfMissing(LocalNearbyService(), permanent: true);
@@ -120,8 +122,8 @@ class AuthenticatedSessionBinding extends AppModule {
   static Future<void> disposeDependencies() async {
     _deferredTasksScheduled = false;
 
-    if (AppResources.isRegistered<NotificationService>()) {
-      AppResources.find<NotificationService>().cleanup();
+    if (Zap.isRegistered<NotificationService>()) {
+      Zap.find<NotificationService>().cleanup();
     }
 
     await _deleteIfRegistered<LocalNearbyService>();
@@ -144,6 +146,7 @@ class AuthenticatedSessionBinding extends AppModule {
     await _deleteIfRegistered<TransferRecoveryService>();
     await _deleteIfRegistered<TransferHistoryMetadataService>();
     await _deleteIfRegistered<TransferAutomationService>();
+    await _deleteIfRegistered<TransferAdmissionService>();
     await _deleteIfRegistered<SendTargetPreferencesService>();
     await _deleteIfRegistered<SendSchedulePresetService>();
     await _deleteIfRegistered<ReceivePreferencesService>();
@@ -160,43 +163,43 @@ class AuthenticatedSessionBinding extends AppModule {
     _deferredTasksScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future<void>.delayed(const Duration(milliseconds: 800), () {
-        if (AppResources.isRegistered<TransferLogFileService>()) {
-          unawaited(AppResources.find<TransferLogFileService>().init().catchError((e) {
-            AppResources.log('TransferLogFileService init error: $e');
-            return AppResources.find<TransferLogFileService>();
+        if (Zap.isRegistered<TransferLogFileService>()) {
+          unawaited(Zap.find<TransferLogFileService>().init().catchError((e) {
+            Zap.log('TransferLogFileService init error: $e');
+            return Zap.find<TransferLogFileService>();
           }));
         }
 
-        if (AppResources.isRegistered<NotificationService>()) {
-          final notificationService = AppResources.find<NotificationService>();
+        if (Zap.isRegistered<NotificationService>()) {
+          final notificationService = Zap.find<NotificationService>();
           unawaited(notificationService.init().catchError((e) {
-            AppResources.log('NotificationService init error: $e');
+            Zap.log('NotificationService init error: $e');
             return notificationService;
           }));
         }
 
-        if (AppResources.isRegistered<ShareService>()) {
-          AppResources.find<ShareService>();
+        if (Zap.isRegistered<ShareService>()) {
+          Zap.find<ShareService>();
         }
       });
     });
   }
 
   void _putIfMissing<T>(T dependency, {bool permanent = false}) {
-    if (!AppResources.isRegistered<T>()) {
-      AppResources.put<T>(dependency, permanent: permanent);
+    if (!Zap.isRegistered<T>()) {
+      Zap.put<T>(dependency, permanent: permanent);
     }
   }
 
   void _lazyPutIfMissing<T>(T Function() builder, {bool fenix = false}) {
-    if (!AppResources.isRegistered<T>()) {
-      AppResources.lazyPut<T>(builder, fenix: fenix);
+    if (!Zap.isRegistered<T>()) {
+      Zap.lazyPut<T>(builder, fenix: fenix);
     }
   }
 
   static Future<void> _deleteIfRegistered<T>() async {
-    if (AppResources.isRegistered<T>()) {
-      await AppResources.delete<T>(force: true);
+    if (Zap.isRegistered<T>()) {
+      await Zap.delete<T>(force: true);
     }
   }
 }

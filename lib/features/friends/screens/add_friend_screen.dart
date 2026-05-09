@@ -47,7 +47,7 @@ class AddFriendScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Use exact email, username-format handle, or a AppResources invite link.',
+                            'Use exact email, username-format handle, or a Zap invite link.',
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.colorScheme.onSurface
                                   .withValues(alpha: 0.62),
@@ -97,7 +97,7 @@ class AddFriendScreen extends ConsumerWidget {
                                     : controller.discoveryMode.value ==
                                             'username'
                                         ? '@username or username@domain.com'
-                                        : 'AppResources://person?uid=...&email=...',
+                                        : 'Zap://person?uid=...&email=...',
                                 prefixIcon:
                                     const Icon(Icons.alternate_email_rounded),
                                 border: OutlineInputBorder(

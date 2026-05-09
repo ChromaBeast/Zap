@@ -9,7 +9,7 @@ class HelpSupportSheet extends StatelessWidget {
   const HelpSupportSheet({super.key});
 
   static void show() {
-    AppResources.bottomSheet(
+    Zap.bottomSheet(
       const HelpSupportSheet(),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -18,7 +18,7 @@ class HelpSupportSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = AppResources.find<ProfileFeatureState>();
+    final controller = Zap.find<ProfileFeatureState>();
     return ProfileSheetScaffold(
       title: 'Help & Support',
       subtitle: 'Quick answers, privacy, and contact options',
@@ -35,9 +35,9 @@ class HelpSupportSheet extends StatelessWidget {
           ProfileSheetActionTile(
             icon: Icons.privacy_tip_outlined,
             title: 'Privacy Policy',
-            subtitle: 'See how AppResources handles permissions and transfer data',
+            subtitle: 'See how Zap handles permissions and transfer data',
             onTap: () {
-              AppResources.back<void>();
+              Zap.back<void>();
               SupportActions.openPrivacyPolicy();
             },
           ),
@@ -51,14 +51,14 @@ class HelpSupportSheet extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           const _FaqTile(
-            question: 'How does AppResources transfer files?',
+            question: 'How does Zap transfer files?',
             answer:
                 'Files are sent directly between devices. Firebase helps with account and connection setup, but your file contents are not uploaded as part of the transfer flow.',
           ),
           const _FaqTile(
             question: 'Why might I need notification access?',
             answer:
-                'Notifications let AppResources alert you about incoming transfer requests and progress updates while you are using other apps.',
+                'Notifications let Zap alert you about incoming transfer requests and progress updates while you are using other apps.',
           ),
           const _FaqTile(
             question: 'Where do my received files go?',
@@ -74,7 +74,7 @@ class HelpSupportSheet extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                'AppResources v$version',
+                'Zap v$version',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             );

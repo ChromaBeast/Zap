@@ -51,9 +51,9 @@ class TransferAutomationService extends AppResource {
     _queue.assignAll(_readQueue());
     _trustedDeviceIds.addAll(_readTrustedDevices());
     _sentSignatures.addAll(_readSentSignatures());
-    if (AppResources.isRegistered<DeviceService>()) {
+    if (Zap.isRegistered<DeviceService>()) {
       _deviceWatcher = listenSignal<List<DeviceModel>>(
-        AppResources.find<DeviceService>().myDevices,
+        Zap.find<DeviceService>().myDevices,
         (_) => _processQueue(),
       );
     }

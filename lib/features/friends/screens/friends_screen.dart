@@ -14,7 +14,7 @@ class FriendsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = AppResources.find<FriendsFeatureState>();
+    final controller = Zap.find<FriendsFeatureState>();
     final theme = Theme.of(context);
     final canPop = Navigator.of(context).canPop();
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
@@ -36,7 +36,7 @@ class FriendsScreen extends StatelessWidget {
                     leading: canPop
                         ? CustomAppBarButton(
                             icon: Icons.arrow_back_ios_new_rounded,
-                            onPressed: AppResources.back,
+                            onPressed: Zap.back,
                           )
                         : null,
                     bottom: Container(
@@ -108,7 +108,7 @@ class FriendsScreen extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.bottomRight,
                   child: FloatingActionButton.extended(
-                    onPressed: () => AppResources.toNamed(AppRoutes.addFriend),
+                    onPressed: () => Zap.toNamed(AppRoutes.addFriend),
                     backgroundColor: AppTheme.primaryColor,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(

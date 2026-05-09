@@ -11,12 +11,13 @@ final appRootNavigatorKey = GlobalKey<NavigatorState>();
 
 typedef InstanceBuilder<T> = T Function();
 
-class AppResources {
+class Zap {
   static final Map<Type, Object> _instances = <Type, Object>{};
   static final Map<Type, InstanceBuilder<Object>> _builders =
       <Type, InstanceBuilder<Object>>{};
   static Object? _arguments;
   static bool testMode = false;
+  static bool diagnosticsEnabled = false;
 
   static BuildContext? get context {
     try {
@@ -65,7 +66,7 @@ class AppResources {
     if (existing != null) return existing as T;
     final builder = _builders[T];
     if (builder == null) {
-      throw StateError('No AppResources dependency registered for $T');
+      throw StateError('No Zap dependency registered for $T');
     }
     final created = builder() as T;
     put<T>(created);
@@ -77,7 +78,13 @@ class AppResources {
     if (existing is AppLifecycle) existing.onClose();
   }
 
-  static void log(String message) => debugPrint(message);
+  static void log(String message) {
+    const logsEnabled = bool.fromEnvironment('ZAP_ENABLE_LOGS');
+    if (!testMode && !diagnosticsEnabled && !logsEnabled) {
+      return;
+    }
+    debugPrint(message);
+  }
 
   static Future<T?> dialog<T>(
     Widget widget, {
@@ -258,6 +265,7 @@ class AppResources {
     _builders.clear();
     _arguments = null;
     testMode = false;
+    diagnosticsEnabled = false;
   }
 
   static bool? get isDialogOpen {

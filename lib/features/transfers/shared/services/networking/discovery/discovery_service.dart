@@ -65,7 +65,7 @@ class DiscoveryService extends AppResource {
 
   DiscoveryService({FirebaseDatabase? db, AuthService? auth})
       : _db = db ?? FirebaseDatabase.instance,
-        _auth = auth ?? AppResources.find<AuthService>();
+        _auth = auth ?? Zap.find<AuthService>();
 
   final isDiscoverable = false.signal;
   final remainingSeconds = 0.signal;
@@ -96,7 +96,7 @@ class DiscoveryService extends AppResource {
     final user = _auth.currentUser;
     if (user == null) return false;
 
-    final deviceService = AppResources.find<DeviceService>();
+    final deviceService = Zap.find<DeviceService>();
     final deviceId = deviceService.currentDeviceId;
     final networkHintHash = deviceService.currentNetworkHintHash;
     if (deviceId == null ||
@@ -110,8 +110,8 @@ class DiscoveryService extends AppResource {
     final expiresAt =
         DateTime.now().add(_windowDuration).millisecondsSinceEpoch;
     int? webrtcReadyAtMs;
-    if (AppResources.isRegistered<WebRTCManager>()) {
-      final manager = AppResources.find<WebRTCManager>();
+    if (Zap.isRegistered<WebRTCManager>()) {
+      final manager = Zap.find<WebRTCManager>();
       final supported = await manager.verifyPeerConnectionSupport();
       if (supported) {
         webrtcReadyAtMs = DateTime.now().millisecondsSinceEpoch;

@@ -31,7 +31,7 @@ extension WebRTCSessionValidation on WebRTCManager {
         return false;
       }
 
-      final currentUid = (_auth ?? AppResources.find<AuthService>()).currentUser?.uid;
+      final currentUid = (_auth ?? Zap.find<AuthService>()).currentUser?.uid;
       if (currentUid == null || recipientUid != currentUid) {
         _logTransferState('session_validation_failed_wrong_recipient',
             transferId: transferId,
@@ -121,12 +121,12 @@ extension WebRTCSessionValidation on WebRTCManager {
       return true;
     } catch (e) {
       if (_isRealtimePermissionDenied(e)) {
-        AppResources.log('WebRTC: session validation permission denied: $e');
+        Zap.log('WebRTC: session validation permission denied: $e');
         _logTransferState('session_validation_permission_denied',
             transferId: transferId, data: {'error': e.toString()});
         return false;
       }
-      AppResources.log('WebRTC: Session validation failed: $e');
+      Zap.log('WebRTC: Session validation failed: $e');
       _logTransferState('session_validation_exception',
           transferId: transferId, data: {'error': e.toString()});
       return false;

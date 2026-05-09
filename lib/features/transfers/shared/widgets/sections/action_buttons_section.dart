@@ -18,18 +18,18 @@ class ActionButtonsSection extends StatelessWidget {
         _PrimaryShortcutChip(
           icon: Icons.upload_file_rounded,
           label: 'Send Files',
-          onTap: () => AppResources.find<RemoteShareWorkflow>().beginUnifiedSendFlow(),
+          onTap: () => Zap.find<RemoteShareWorkflow>().beginUnifiedSendFlow(),
         ),
         _ShortcutChip(
           icon: Icons.qr_code_scanner_rounded,
           label: 'Scan QR',
-          onTap: () => AppResources.toNamed(AppRoutes.scanQr),
+          onTap: () => Zap.toNamed(AppRoutes.scanQr),
         ),
         _ShortcutChip(
           icon: Icons.people_alt_rounded,
           label: 'Friends',
           onTap: () async {
-            final controller = AppResources.find<RemoteShareWorkflow>();
+            final controller = Zap.find<RemoteShareWorkflow>();
             final picked = await controller.pickFilesForSend(
               replaceSelection: true,
               allowRecentSuggestions: false,

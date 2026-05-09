@@ -34,8 +34,8 @@ void main() {
   late _FakeDirectTransferService directTransferService;
   late _FakeTransferRecoveryService recoveryService;
   setUp(() {
-    AppResources.reset();
-    AppResources.testMode = true;
+    Zap.reset();
+    Zap.testMode = true;
     firebaseDatabase = _FakeFirebaseDatabase();
     authService = _FakeAuthService(uid: 'recipient-1');
     requestFunctions = _FakeFirebaseFunctions();
@@ -55,16 +55,16 @@ void main() {
       auth: authService,
       db: firebaseDatabase,
     );
-    AppResources.put<TransferRecoveryService>(recoveryService);
+    Zap.put<TransferRecoveryService>(recoveryService);
   });
   tearDown(() {
     webRTCManager.dispose();
     firebaseDatabase.dispose();
-    AppResources.closeAllSnackbars();
-    if (AppResources.isDialogOpen ?? false) {
-      AppResources.back(closeOverlays: true);
+    Zap.closeAllSnackbars();
+    if (Zap.isDialogOpen ?? false) {
+      Zap.back(closeOverlays: true);
     }
-    AppResources.reset();
+    Zap.reset();
   });
   testWidgets(
     'accepts a single-file request with request-scoped admission and 45s progress timeout',
@@ -84,7 +84,7 @@ void main() {
       addTearDown(controller.onClose);
       final request = _singleRequest();
       await controller.handleIncomingRequestAction(request, accept: true);
-      AppResources.closeAllSnackbars();
+      Zap.closeAllSnackbars();
       expect(requestFunctions.respondCalls, hasLength(1));
       expect(requestFunctions.respondCalls.single.payload['requestId'],
           request.id);
@@ -137,7 +137,7 @@ void main() {
       addTearDown(controller.onClose);
       final request = _batchRequest();
       await controller.handleIncomingRequestAction(request, accept: true);
-      AppResources.closeAllSnackbars();
+      Zap.closeAllSnackbars();
       expect(
           controller.transfers.map((transfer) => transfer.id),
           containsAll([
@@ -203,7 +203,7 @@ void main() {
       addTearDown(controller.onClose);
       final request = _batchRequest();
       await controller.handleIncomingRequestAction(request, accept: true);
-      AppResources.closeAllSnackbars();
+      Zap.closeAllSnackbars();
       await tester.pump();
       controller.debugTriggerFileReceived(
         'remote-a',
@@ -223,8 +223,8 @@ void main() {
         'Waiting for sender...',
       );
       expect(_eventsFor(webRTCManager, 'transfer_admission_released'), isEmpty);
-      if (AppResources.isDialogOpen ?? false) {
-        AppResources.back();
+      if (Zap.isDialogOpen ?? false) {
+        Zap.back();
         await tester.pump();
       }
       controller.debugTriggerFileReceived(
@@ -238,8 +238,8 @@ void main() {
         releases.single.data['previousContext'],
         'friend_receive:${request.id}',
       );
-      if (AppResources.isDialogOpen ?? false) {
-        AppResources.back();
+      if (Zap.isDialogOpen ?? false) {
+        Zap.back();
         await tester.pump();
       }
       await tester.pump(TransferProgressService.defaultTerminalRetention);
@@ -264,7 +264,7 @@ void main() {
       addTearDown(controller.onClose);
       final request = _singleRequest(id: 'request-failure');
       await controller.handleIncomingRequestAction(request, accept: true);
-      AppResources.closeAllSnackbars();
+      Zap.closeAllSnackbars();
       expect(requestFunctions.respondCalls, isEmpty);
       final releases = _eventsFor(webRTCManager, 'transfer_admission_released');
       expect(releases, hasLength(1));

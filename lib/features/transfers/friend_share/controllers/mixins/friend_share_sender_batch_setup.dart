@@ -43,8 +43,8 @@ extension FriendShareSenderBatchSetup on FriendShareWorkflow {
         'fileName': file.name,
         'fileSize': file.size,
       });
-      if (AppResources.isRegistered<TransferHistoryMetadataService>()) {
-        AppResources.find<TransferHistoryMetadataService>().stageTransfer(
+      if (Zap.isRegistered<TransferHistoryMetadataService>()) {
+        Zap.find<TransferHistoryMetadataService>().stageTransfer(
           TransferHistoryMetadata(
             historyId: transferId,
             transferId: transferId,

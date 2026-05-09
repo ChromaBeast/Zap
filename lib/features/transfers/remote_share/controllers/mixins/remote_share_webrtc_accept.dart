@@ -10,18 +10,21 @@ Future<void> _handleRemoteShareAcceptDialog(
   String? relativePath,
   String? sha256,
 }) async {
-  final receivePrefs = AppResources.find<ReceivePreferencesService>();
-  final storageHealth = AppResources.find<StorageHealthService>();
+  final receivePrefs = Zap.find<ReceivePreferencesService>();
+  final storageHealth = Zap.find<StorageHealthService>();
   final initialDirectory = await receivePrefs.initialDirectory();
   final initialHealth = await storageHealth.checkIncomingCapacity(
     directoryPath: initialDirectory,
     bytesNeeded: size,
   );
   final myUid = controller._authService.currentUser?.uid;
-  if (remoteUserId != null &&
-      myUid != null &&
-      remoteUserId == myUid &&
-      receivePrefs.autoAcceptSameAccount &&
+  final admission = TransferAdmissionService.resolve().evaluateIncoming(
+    senderUid: remoteUserId,
+    recipientUid: myUid,
+    currentDeviceId: controller._deviceService.currentDeviceId,
+    allowTrustedFriendAutoAccept: true,
+  );
+  if (admission.shouldAutoAccept &&
       initialHealth.writable &&
       initialHealth.enoughSpace) {
     receivePrefs.setPendingPlan(
@@ -56,16 +59,28 @@ Future<void> _handleRemoteShareAcceptDialog(
       batchCount: 1,
       phase: TransferUiPhase.transferring,
     ));
-    controller._transferRuntimeOwners[effectiveId] = remoteUserId;
-    controller._watchTransferRuntime(
-      transferId: effectiveId,
-      senderUid: remoteUserId,
-    );
-    unawaited(controller._progressService.markReceiverAccepted(
-      senderUid: remoteUserId,
-      transferId: effectiveId,
-    ));
+    final acceptedSenderUid = remoteUserId;
+    if (acceptedSenderUid != null) {
+      controller._transferRuntimeOwners[effectiveId] = acceptedSenderUid;
+      controller._watchTransferRuntime(
+        transferId: effectiveId,
+        senderUid: acceptedSenderUid,
+      );
+      unawaited(controller._progressService.markReceiverAccepted(
+        senderUid: acceptedSenderUid,
+        transferId: effectiveId,
+      ));
+    }
     controller._setLiveCancelAction(effectiveId);
+    return;
+  }
+  if (remoteUserId != null &&
+      (admission.shouldReject || admission.shouldNotifyForClaim)) {
+    controller._webRTCManager.rejectIncomingTransfer();
+    Zap.log(
+      'RemoteShare: rejected incoming transfer by admission policy '
+      '(${admission.reason})',
+    );
     return;
   }
   final decision = await TransferAcceptDialog.show(
@@ -157,8 +172,8 @@ Future<void> _handleRemoteShareAcceptDialog(
     ));
   }
   controller._setLiveCancelAction(effectiveId);
-  if (AppResources.isRegistered<NotificationService>()) {
-    AppResources.find<NotificationService>().showTransferStartedNotification(
+  if (Zap.isRegistered<NotificationService>()) {
+    Zap.find<NotificationService>().showTransferStartedNotification(
       transferId: effectiveId,
       fileName: fileName,
       isDownload: true,

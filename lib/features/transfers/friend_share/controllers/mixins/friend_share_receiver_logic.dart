@@ -33,7 +33,7 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
     if (allowUiFeedback) {
       AppToast.info(
         'Device not ready',
-        detail: 'Open AppResources and try accepting again in a moment.',
+        detail: 'Open Zap and try accepting again in a moment.',
       );
     }
     return false;
@@ -70,6 +70,10 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
     }
 
     final files = acceptedFiles ?? request.files;
+    await _ensureReceivePlanForAcceptedRequest(
+      request: request,
+      files: files,
+    );
     if (files.isNotEmpty) {
       _webRTCManager.setAutoAcceptForCount(files.length);
     } else {
@@ -167,7 +171,7 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
         if (allowUiFeedback) {
           AppToast.error('Accept failed', detail: e.message ?? e.code);
         }
-        AppResources.log('FriendShare: acceptRequest failed: ${e.code} ${e.message}');
+        Zap.log('FriendShare: acceptRequest failed: ${e.code} ${e.message}');
       }
     } catch (e) {
       _releaseIncomingRequestAdmission(
@@ -181,10 +185,46 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
           fallbackDetail: 'Could not accept the transfer request.',
         );
       }
-      AppResources.log('FriendShare: acceptRequest failed: $e');
+      Zap.log('FriendShare: acceptRequest failed: $e');
     }
 
     _requestActionsInFlight.remove(request.id);
     return false;
+  }
+
+  Future<void> _ensureReceivePlanForAcceptedRequest({
+    required TransferRequest request,
+    required List<TransferRequestFile> files,
+  }) async {
+    if (!Zap.isRegistered<ReceivePreferencesService>()) return;
+    final receivePrefs = Zap.find<ReceivePreferencesService>();
+    if (receivePrefs.pendingPlan != null) return;
+    final initialDirectory = await receivePrefs.initialDirectory();
+    final effectiveFiles = files.isNotEmpty
+        ? files
+        : [
+            TransferRequestFile(
+              fileName: request.fileName ?? 'Incoming file',
+              fileSize: request.fileSize ?? 0,
+              senderTransferId: request.senderTransferId,
+            ),
+          ];
+    receivePrefs.setPendingPlan(
+      PendingReceivePlan(
+        destinationDirectory: initialDirectory,
+        duplicatePolicy: receivePrefs.duplicatePolicy,
+        files: effectiveFiles
+            .map(
+              (file) => ReceiveFilePlan(
+                fileName: file.fileName,
+                size: file.fileSize,
+                transferId: file.senderTransferId,
+                relativePath: file.relativePath,
+                sha256: file.sha256,
+              ),
+            )
+            .toList(growable: false),
+      ),
+    );
   }
 }

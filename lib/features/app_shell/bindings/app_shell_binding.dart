@@ -35,29 +35,29 @@ class AppShellBinding extends AppModule {
     FriendShareBinding().dependencies();
     RemoteShareBinding().dependencies();
 
-    if (!AppResources.isRegistered<MainShellState>()) {
-      AppResources.put(MainShellState(), permanent: true);
+    if (!Zap.isRegistered<MainShellState>()) {
+      Zap.put(MainShellState(), permanent: true);
     }
-    if (!AppResources.isRegistered<GlobalSearchService>()) {
-      AppResources.put(GlobalSearchService(), permanent: true);
+    if (!Zap.isRegistered<GlobalSearchService>()) {
+      Zap.put(GlobalSearchService(), permanent: true);
     }
 
-    if (!AppResources.isRegistered<SmartTransferCoordinator>()) {
-      AppResources.lazyPut<SmartTransferCoordinator>(
+    if (!Zap.isRegistered<SmartTransferCoordinator>()) {
+      Zap.lazyPut<SmartTransferCoordinator>(
         () => SmartTransferCoordinator(
-          authService: AppResources.find<AuthService>(),
-          deviceService: AppResources.find<DeviceService>(),
-          localNearbyService: AppResources.find<LocalNearbyService>(),
-          remoteSendWorkflow: AppResources.find<RemoteSendWorkflowService>(),
+          authService: Zap.find<AuthService>(),
+          deviceService: Zap.find<DeviceService>(),
+          localNearbyService: Zap.find<LocalNearbyService>(),
+          remoteSendWorkflow: Zap.find<RemoteSendWorkflowService>(),
           storage: GetStorage(),
         ),
       );
     }
 
-    if (!AppResources.isRegistered<TransferWorkflowWarmupService>()) {
-      AppResources.put(TransferWorkflowWarmupService(), permanent: true);
+    if (!Zap.isRegistered<TransferWorkflowWarmupService>()) {
+      Zap.put(TransferWorkflowWarmupService(), permanent: true);
     }
-    unawaited(AppResources.find<TransferWorkflowWarmupService>().warmControllers());
+    unawaited(Zap.find<TransferWorkflowWarmupService>().warmControllers());
 
     _scheduleDeferredTasks();
   }
@@ -84,8 +84,8 @@ class AppShellBinding extends AppModule {
   }
 
   static Future<void> _deleteIfRegistered<T>() async {
-    if (AppResources.isRegistered<T>()) {
-      await AppResources.delete<T>(force: true);
+    if (Zap.isRegistered<T>()) {
+      await Zap.delete<T>(force: true);
     }
   }
 }

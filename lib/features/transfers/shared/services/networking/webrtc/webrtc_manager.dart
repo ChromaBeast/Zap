@@ -94,7 +94,7 @@ class WebRTCManager extends AppResource
   @override
   TurnCredentialsService? _turnCredentialsService;
 
-  static WebRTCManager get to => AppResources.find<WebRTCManager>();
+  static WebRTCManager get to => Zap.find<WebRTCManager>();
 
   WebRTCManager({
     AuthService? auth,
@@ -110,7 +110,7 @@ class WebRTCManager extends AppResource
   @override
   void onInit() {
     super.onInit();
-    final auth = _auth ?? AppResources.find<AuthService>();
+    final auth = _auth ?? Zap.find<AuthService>();
 
     _authSub = auth.userChanges.listen((user) {
       if (user != null && _signaling == null) {

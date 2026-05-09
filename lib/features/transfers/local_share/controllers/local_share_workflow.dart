@@ -48,9 +48,9 @@ class LocalShareWorkflow extends AppFeatureState
     DeviceService? deviceService,
     TransferSessionService? sessionService,
   })  : _webRTCManager = webRTCManager ?? WebRTCManager.to,
-        _authService = authService ?? AppResources.find<AuthService>(),
-        _deviceService = deviceService ?? AppResources.find<DeviceService>(),
-        _sessionService = sessionService ?? AppResources.find<TransferSessionService>();
+        _authService = authService ?? Zap.find<AuthService>(),
+        _deviceService = deviceService ?? Zap.find<DeviceService>(),
+        _sessionService = sessionService ?? Zap.find<TransferSessionService>();
 
   @override
   void onInit() {

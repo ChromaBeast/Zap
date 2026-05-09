@@ -33,6 +33,6 @@ class LocaleService extends AppResource {
         ? next.languageCode
         : '${next.languageCode}_${next.countryCode}';
     await _storage.write(_localeKey, code);
-    AppResources.updateLocale(next);
+    Zap.updateLocale(next);
   }
 }

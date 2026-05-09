@@ -67,14 +67,14 @@ Future<_TransferActionResult> _executeTransferRequestAction({
     await focusMainShellTab(MainShellState.homeIndex);
   }
 
-  if (!AppResources.isRegistered<IncomingTransferWorkflowService>()) {
+  if (!Zap.isRegistered<IncomingTransferWorkflowService>()) {
     return const _TransferActionResult(
       handled: true,
       requiresFallback: true,
     );
   }
 
-  final workflow = AppResources.find<IncomingTransferWorkflowService>();
+  final workflow = Zap.find<IncomingTransferWorkflowService>();
   final request = await workflow.resolvePendingRequest(
     payload,
     attempts: context == _TransferActionContext.background
@@ -149,7 +149,7 @@ Future<void> _postBackgroundPreparingLiveUpdate(
       'whenEpochMs': now,
     });
   } catch (error) {
-    AppResources.log(
+    Zap.log(
         'NotificationService: Unable to post background live update: $error');
   }
 }
@@ -169,8 +169,8 @@ Future<void> _showTransferActionFallbackNotification({
       payload is TransferRequestNotificationPayload ? payload : null;
   final title = transferPayload?.filename ?? 'Transfer request';
   final body = accept
-      ? 'Open AppResources to continue accepting this transfer.'
-      : 'Open AppResources to finish declining this request.';
+      ? 'Open Zap to continue accepting this transfer.'
+      : 'Open Zap to finish declining this request.';
   final idSeed = transferPayload?.requestId?.trim().isNotEmpty == true
       ? transferPayload!.requestId!
       : title;

@@ -25,10 +25,10 @@ class HistoryFeatureState extends AppFeatureState {
   static const int _historyLimit = 50;
   static const int _recentHistoryLimit = 100;
 
-  final HistoryService _historyService = AppResources.find<HistoryService>();
+  final HistoryService _historyService = Zap.find<HistoryService>();
   final HistoryFileActionsService _fileActions = HistoryFileActionsService();
   final TransferHistoryMetadataService _metadataService =
-      AppResources.find<TransferHistoryMetadataService>();
+      Zap.find<TransferHistoryMetadataService>();
   StreamSubscription<List<TransferHistoryTableData>>? _historySubscription;
   StreamSubscription<List<TransferHistoryTableData>>?
       _recentHistorySubscription;
@@ -121,7 +121,7 @@ class HistoryFeatureState extends AppFeatureState {
       history.clear();
       recentTerminalHistory.clear();
     } catch (e) {
-      AppResources.log('HistoryFeatureState: clearHistory failed: $e');
+      Zap.log('HistoryFeatureState: clearHistory failed: $e');
       ErrorFeedbackMapper.showToast(
         e,
         fallbackTitle: 'Failed to clear history',
@@ -197,8 +197,8 @@ class HistoryFeatureState extends AppFeatureState {
 
     await _remoteShareController().prepareFilesForPicker(platformFiles);
     toggleBulkSelectionMode(false);
-    if (AppResources.currentRoute != AppRoutes.fileSelection) {
-      AppResources.toNamed(AppRoutes.fileSelection);
+    if (Zap.currentRoute != AppRoutes.fileSelection) {
+      Zap.toNamed(AppRoutes.fileSelection);
     }
     AppToast.success('Prepared ${platformFiles.length} files for resend');
   }
@@ -244,7 +244,7 @@ class HistoryFeatureState extends AppFeatureState {
         history.assignAll(entries);
       },
       onError: (Object error, StackTrace stackTrace) {
-        AppResources.log('HistoryFeatureState: history stream failed: $error');
+        Zap.log('HistoryFeatureState: history stream failed: $error');
       },
     );
 
@@ -254,7 +254,7 @@ class HistoryFeatureState extends AppFeatureState {
         recentTerminalHistory.assignAll(entries);
       },
       onError: (Object error, StackTrace stackTrace) {
-        AppResources.log('HistoryFeatureState: recent history stream failed: $error');
+        Zap.log('HistoryFeatureState: recent history stream failed: $error');
       },
     );
   }

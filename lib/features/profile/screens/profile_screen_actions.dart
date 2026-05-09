@@ -13,14 +13,14 @@ Future<void> showRestartDialog(
 ) async {
   shorebird.dismissRestartPrompt();
 
-  final restartNow = await AppResources.dialog<bool>(
+  final restartNow = await Zap.dialog<bool>(
     AppConfirmDialog(
       titleText: 'Restart to Update',
       contentText: result.detail ?? result.message,
       secondaryLabel: 'Later',
-      onSecondary: () => AppResources.back(result: false),
+      onSecondary: () => Zap.back(result: false),
       primaryLabel: 'Restart Now',
-      onPrimary: () => AppResources.back(result: true),
+      onPrimary: () => Zap.back(result: true),
     ),
     barrierDismissible: false,
   );
@@ -93,16 +93,16 @@ String buildUpdateSubtitle(
 }
 
 Future<void> confirmAndClearLogs(ProfileFeatureState controller) async {
-  final confirmed = await AppResources.dialog<bool>(
+  final confirmed = await Zap.dialog<bool>(
     AppConfirmDialog(
       titleText: 'Clear Logs',
       contentText: 'This will erase the saved transfer log file. Continue?',
       secondaryLabel: 'Cancel',
-      onSecondary: () => AppResources.back(result: false),
+      onSecondary: () => Zap.back(result: false),
       primaryLabel: 'Clear',
       primaryFilled: false,
       primaryDestructive: true,
-      onPrimary: () => AppResources.back(result: true),
+      onPrimary: () => Zap.back(result: true),
     ),
   );
 
@@ -112,21 +112,21 @@ Future<void> confirmAndClearLogs(ProfileFeatureState controller) async {
 }
 
 Future<void> confirmLogout() async {
-  final confirmed = await AppResources.dialog<bool>(
+  final confirmed = await Zap.dialog<bool>(
     AppConfirmDialog(
       titleText: 'Log Out',
       contentText: 'Are you sure you want to log out?',
       secondaryLabel: 'Cancel',
-      onSecondary: () => AppResources.back(result: false),
+      onSecondary: () => Zap.back(result: false),
       primaryLabel: 'Log Out',
       primaryFilled: false,
       primaryDestructive: true,
-      onPrimary: () => AppResources.back(result: true),
+      onPrimary: () => Zap.back(result: true),
     ),
   );
 
   if (confirmed == true) {
-    await AppResources.find<AuthService>().signOut();
-    AppResources.offAllNamed(AppRoutes.root);
+    await Zap.find<AuthService>().signOut();
+    Zap.offAllNamed(AppRoutes.root);
   }
 }

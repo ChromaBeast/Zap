@@ -13,7 +13,7 @@ class AppUpdateService extends AppResource with WidgetsBindingObserver {
   })  : _coordinator = coordinator,
         _resumeRefreshDebounce = resumeRefreshDebounce;
 
-  static AppUpdateService get to => AppResources.find<AppUpdateService>();
+  static AppUpdateService get to => Zap.find<AppUpdateService>();
 
   final AppUpdateCoordinator _coordinator;
   final Duration _resumeRefreshDebounce;
@@ -58,7 +58,7 @@ class AppUpdateService extends AppResource with WidgetsBindingObserver {
 
   String get message {
     if (!hasCompletedInitialCheck.value) {
-      return 'Please wait while AppResources checks whether this version is still supported.';
+      return 'Please wait while Zap checks whether this version is still supported.';
     }
 
     final current = currentVersionLabel;
@@ -66,12 +66,12 @@ class AppUpdateService extends AppResource with WidgetsBindingObserver {
     if (isBlockingUpdateRequired) {
       if (minVersion != null && minVersion.isNotEmpty) {
         final prefix = current.isEmpty ? 'This version' : 'Version $current';
-        return '$prefix is no longer supported. Update to at least $minVersion to continue using AppResources.';
+        return '$prefix is no longer supported. Update to at least $minVersion to continue using Zap.';
       }
-      return 'This version of AppResources is no longer supported. Update to continue.';
+      return 'This version of Zap is no longer supported. Update to continue.';
     }
 
-    return evaluation?.message ?? 'Please wait while AppResources checks for updates.';
+    return evaluation?.message ?? 'Please wait while Zap checks for updates.';
   }
 
   String get primaryActionLabel {
@@ -134,7 +134,7 @@ class AppUpdateService extends AppResource with WidgetsBindingObserver {
     } catch (e) {
       hasCompletedInitialCheck.value = true;
       lastActionError.value = e.toString();
-      AppResources.log('AppUpdate: refresh failed: $e');
+      Zap.log('AppUpdate: refresh failed: $e');
     }
   }
 
@@ -151,7 +151,7 @@ class AppUpdateService extends AppResource with WidgetsBindingObserver {
     } catch (e) {
       hasCompletedInitialCheck.value = true;
       lastActionError.value = e.toString();
-      AppResources.log('AppUpdate: initial check failed: $e');
+      Zap.log('AppUpdate: initial check failed: $e');
       _scheduleBackgroundRefresh();
     }
   }

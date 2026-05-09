@@ -23,7 +23,7 @@ class ProfileSheetScaffold extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
-        constraints: BoxConstraints(maxHeight: AppResources.height * 0.88),
+        constraints: BoxConstraints(maxHeight: Zap.height * 0.88),
         decoration: BoxDecoration(
           color: cardColor,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),

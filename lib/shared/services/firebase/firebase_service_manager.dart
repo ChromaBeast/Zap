@@ -40,16 +40,16 @@ class FirebaseServiceManager {
         await Firebase.initializeApp(
           options: DefaultFirebaseOptions.currentPlatform,
         );
-        AppResources.log('Firebase initialized successfully');
+        Zap.log('Firebase initialized successfully');
       } else {
-        AppResources.log('Firebase already initialized (hot restart)');
+        Zap.log('Firebase already initialized (hot restart)');
       }
 
       // App Check — safe to call multiple times (idempotent)
       if (CapabilityDetector.hasFirebaseAppCheckSupport()) {
         await _initializeAppCheck();
       } else {
-        AppResources.log('Firebase App Check not supported on this platform');
+        Zap.log('Firebase App Check not supported on this platform');
       }
 
       // Persistence must be set before any RTDB usage — skip if already live
@@ -57,17 +57,17 @@ class FirebaseServiceManager {
           CapabilityDetector.hasFirebasePersistenceSupport()) {
         await _enableDatabasePersistence();
       } else if (alreadyInitialized) {
-        AppResources.log(
+        Zap.log(
             'Firebase RTDB persistence skipped (native instance already live)');
       } else {
-        AppResources.log('Firebase RTDB persistence not supported on this platform');
+        Zap.log('Firebase RTDB persistence not supported on this platform');
       }
 
       _isInitialized = true;
       return true;
     } catch (e, stackTrace) {
-      AppResources.log('Firebase initialization error: $e');
-      AppResources.log('Stack trace: $stackTrace');
+      Zap.log('Firebase initialization error: $e');
+      Zap.log('Stack trace: $stackTrace');
       return false;
     }
   }
@@ -78,7 +78,7 @@ class FirebaseServiceManager {
   /// Uses debug provider in debug mode, production providers otherwise.
   Future<void> _initializeAppCheck() async {
     if (kDebugMode && !_enableDebugAppCheck) {
-      AppResources.log(
+      Zap.log(
         'Firebase App Check skipped in debug. Set '
         '--dart-define=UNISHARE_ENABLE_DEBUG_APP_CHECK=true to test it.',
       );
@@ -96,10 +96,10 @@ class FirebaseServiceManager {
         appleProvider:
             kDebugMode ? AppleProvider.debug : AppleProvider.appAttest,
       );
-      AppResources.log('Firebase App Check activated successfully');
+      Zap.log('Firebase App Check activated successfully');
     } catch (e, stackTrace) {
-      AppResources.log('Firebase App Check activation error: $e');
-      AppResources.log('Stack trace: $stackTrace');
+      Zap.log('Firebase App Check activation error: $e');
+      Zap.log('Stack trace: $stackTrace');
       // Non-fatal error - app can continue without App Check
     }
   }
@@ -110,16 +110,16 @@ class FirebaseServiceManager {
   /// Must be called BEFORE any other RTDB usage.
   Future<void> _enableDatabasePersistence() async {
     if (PlatformDetector.isAndroid) {
-      AppResources.log('Firebase RTDB persistence is configured natively on Android');
+      Zap.log('Firebase RTDB persistence is configured natively on Android');
       return;
     }
 
     try {
       FirebaseDatabase.instance.setPersistenceEnabled(true);
-      AppResources.log('Firebase RTDB persistence enabled successfully');
+      Zap.log('Firebase RTDB persistence enabled successfully');
     } catch (e) {
       // This error is expected on hot restart when Firebase is already initialized
-      AppResources.log(
+      Zap.log(
           'Firebase RTDB persistence error (safe to ignore on hot restart): $e');
       // Non-fatal error - app can continue without persistence
     }

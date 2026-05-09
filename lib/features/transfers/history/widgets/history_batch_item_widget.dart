@@ -20,7 +20,7 @@ class HistoryBatchItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = AppResources.find<HistoryFeatureState>();
+    final controller = Zap.find<HistoryFeatureState>();
     final totalSize = items.fold<int>(0, (sum, item) => sum + item.fileSize);
     final presentation =
         historyStatusPresentationForBatch(items, metadata: metadata);
