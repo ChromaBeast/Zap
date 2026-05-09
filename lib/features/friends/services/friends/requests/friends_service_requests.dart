@@ -47,6 +47,7 @@ extension FriendsServiceRequests on FriendsService {
   Future<void> acceptFriendRequest(FriendRequest request) async {
     final currentUser = _auth.currentUser;
     if (currentUser == null) return;
+    await ensureCallableAuthReady(requireVerifiedEmail: true);
 
     _isLoading.value = true;
     try {

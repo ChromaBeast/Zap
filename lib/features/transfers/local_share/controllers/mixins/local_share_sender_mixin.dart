@@ -214,6 +214,7 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
     try {
       final uid = _authService.currentUser?.uid;
       if (uid == null) return;
+      await ensureCallableAuthReady(requireVerifiedEmail: true);
       await FirebaseFunctions.instance.httpsCallable('SocialNudge').call({
         'senderId': uid,
         if (senderDeviceId != null) 'senderDeviceId': senderDeviceId,

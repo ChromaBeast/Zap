@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/database/database.dart';
+import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
 import 'package:zap/shared/services/system/storage/sensitive_data_cipher_service.dart';
 import 'package:zap/shared/models/realtime_presence_models.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';

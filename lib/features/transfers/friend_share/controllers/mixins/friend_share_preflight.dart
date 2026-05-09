@@ -180,6 +180,7 @@ extension FriendSharePreflight on FriendShareWorkflow {
       return;
     }
     try {
+      await ensureCallableAuthReady(requireVerifiedEmail: true);
       await FirebaseFunctions.instance.httpsCallable('SocialNudge').call({
         'senderId': _authService.currentUser?.uid,
         'senderDeviceId': _deviceService.currentDeviceId,

@@ -14,6 +14,7 @@ mixin _RemoteShareNudgeMixin on _RemoteShareStateMixin {
       }
     }
     try {
+      await ensureCallableAuthReady(requireVerifiedEmail: true);
       final senderDeviceId = _deviceService.currentDeviceId;
       final callable = FirebaseFunctions.instance.httpsCallable('SocialNudge');
       await callable.call({
@@ -46,6 +47,7 @@ mixin _RemoteShareNudgeMixin on _RemoteShareStateMixin {
       }
     }
     try {
+      await ensureCallableAuthReady(requireVerifiedEmail: true);
       final senderDeviceId = _deviceService.currentDeviceId;
       final callable = FirebaseFunctions.instance.httpsCallable('SocialNudge');
       await callable.call({

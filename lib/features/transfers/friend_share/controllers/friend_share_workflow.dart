@@ -34,6 +34,7 @@ import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/shared/utils/transfer_checksum.dart';
+import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
 
 part 'mixins/friend_share_workflow_impl.dart';
 part 'mixins/friend_share_sender_single.dart';

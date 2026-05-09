@@ -2,6 +2,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
 
 class AccountDeletionService extends AppResource {
   AccountDeletionService({
@@ -28,6 +29,7 @@ class AccountDeletionService extends AppResource {
     final credential =
         EmailAuthProvider.credential(email: email, password: password);
     await user.reauthenticateWithCredential(credential);
+    await ensureCallableAuthReady(auth: _auth, requireVerifiedEmail: true);
 
     final callable = _functions.httpsCallable('account_delete_v1');
     await callable.call(<String, dynamic>{});
