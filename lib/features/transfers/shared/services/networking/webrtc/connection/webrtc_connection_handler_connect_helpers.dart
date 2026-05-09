@@ -26,7 +26,7 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
     session.remoteDisplayName = displayName;
     session.allowPrivateHostCandidates = allowPrivateHostCandidates;
     session.connectionProfile = connectionProfile;
-    final auth = _auth ?? AppResources.find<AuthService>();
+    final auth = _auth ?? Zap.find<AuthService>();
     session.remoteUserId = targetUserId ?? auth.currentUser?.uid;
     session.isInitiator = true;
     _clearSessionConnectionSnapshot(session);
@@ -63,7 +63,7 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
       forceRelay: forceRelay,
     );
     if (forceRelay) {
-      AppResources.log('WebRTC: Forcing TURN relay for connection attempt');
+      Zap.log('WebRTC: Forcing TURN relay for connection attempt');
     }
     session.peerConnection = await createPeerConnection(config);
     _logTransferState('peer_connection_created',

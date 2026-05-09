@@ -106,7 +106,7 @@ class AutoTransferOrchestrator {
           failureReason: TransportFailureReason.failed,
           detail: error.toString(),
         ));
-        AppResources.log('AutoTransfer: ${probe.transportId} failed: $error');
+        Zap.log('AutoTransfer: ${probe.transportId} failed: $error');
       }
     }
 

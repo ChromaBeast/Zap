@@ -66,8 +66,8 @@ Future<void> _sendDirectFilesToTargetBatch(
 
   final senderDeviceId = controller._deviceService.currentDeviceId;
   final reservationService =
-      AppResources.isRegistered<TransferSessionReservationService>()
-          ? AppResources.find<TransferSessionReservationService>()
+      Zap.isRegistered<TransferSessionReservationService>()
+          ? Zap.find<TransferSessionReservationService>()
           : null;
   if (reservationService != null &&
       senderDeviceId != null &&
@@ -80,7 +80,7 @@ Future<void> _sendDirectFilesToTargetBatch(
           senderDeviceId: senderDeviceId,
         );
       } catch (error) {
-        AppResources.log('RemoteShare: session reservation failed: $error');
+        Zap.log('RemoteShare: session reservation failed: $error');
       }
     }());
   }

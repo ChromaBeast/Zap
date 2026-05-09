@@ -169,7 +169,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 if (isLastPage) ...[
                   const SizedBox(height: 10),
                   TextButton.icon(
-                    onPressed: () => AppResources.toNamed(AppRoutes.setupChecklist),
+                    onPressed: _openSetupChecklist,
                     icon: const Icon(Icons.checklist_rtl_rounded),
                     label: Text(
                       l10n?.onboardingSetupChecklist ?? 'Run Setup Checklist',
@@ -185,9 +185,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _finish() async {
-    await AppResources.find<OnboardingService>().markCompleted();
+    await Zap.find<OnboardingService>().markCompleted();
     if (!mounted) return;
-    await AppResources.offAllNamed(AppRoutes.root);
+    await Zap.offAllNamed(AppRoutes.root);
   }
 
   Future<void> _nextPage() async {
@@ -195,5 +195,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       duration: const Duration(milliseconds: 240),
       curve: Curves.easeOutCubic,
     );
+  }
+
+  Future<void> _openSetupChecklist() async {
+    await Zap.find<OnboardingService>().markCompleted();
+    if (!mounted) return;
+    await Zap.toNamed(AppRoutes.setupChecklist);
   }
 }

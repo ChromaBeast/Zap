@@ -39,12 +39,12 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
         return;
       }
       AppToast.error('Accept failed', detail: e.message ?? e.code);
-      AppResources.log('acceptRequest failed: ${e.code} ${e.message}');
+      Zap.log('acceptRequest failed: ${e.code} ${e.message}');
       _requestActionsInFlight.remove(request.id);
       return;
     } catch (e) {
       AppToast.error('Accept failed', detail: e.toString());
-      AppResources.log('acceptRequest failed: $e');
+      Zap.log('acceptRequest failed: $e');
       _requestActionsInFlight.remove(request.id);
       return;
     }
@@ -67,8 +67,8 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
           batchCount: files.length,
           phase: TransferUiPhase.waiting,
         ));
-        if (AppResources.isRegistered<NotificationService>()) {
-          AppResources.find<NotificationService>().showTransferStartedNotification(
+        if (Zap.isRegistered<NotificationService>()) {
+          Zap.find<NotificationService>().showTransferStartedNotification(
             transferId: transferId,
             fileName: file.fileName,
             isDownload: true,
@@ -93,8 +93,8 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
         batchCount: 1,
         phase: TransferUiPhase.waiting,
       ));
-      if (AppResources.isRegistered<NotificationService>()) {
-        AppResources.find<NotificationService>().showTransferStartedNotification(
+      if (Zap.isRegistered<NotificationService>()) {
+        Zap.find<NotificationService>().showTransferStartedNotification(
           transferId: transferId,
           fileName: request.fileName ?? '',
           isDownload: true,

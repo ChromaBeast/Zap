@@ -11,7 +11,7 @@ class TransferRecoveryService extends AppResource {
     EncryptedLocalStorageService? encryptedStorage,
   })  : _storage = storage ?? GetStorage(),
         _encryptedStorage =
-            encryptedStorage ?? AppResources.find<EncryptedLocalStorageService>();
+            encryptedStorage ?? Zap.find<EncryptedLocalStorageService>();
 
   static const _storageKey = 'transfer.recovery.jobs';
   final GetStorage _storage;
@@ -124,7 +124,7 @@ class TransferRecoveryService extends AppResource {
         await _storage.remove(_storageKey);
       }
     } catch (error) {
-      AppResources.log('TransferRecoveryService: secure hydration failed: $error');
+      Zap.log('TransferRecoveryService: secure hydration failed: $error');
       jobs.assignAll(_readJobs());
     }
   }

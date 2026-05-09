@@ -7,34 +7,30 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       final hello = await reader.readFrame(
         timeout: LanDirectTransportService._frameTimeout,
       );
-      final sameAccount =
-          hello['senderUid'] == _authService.currentUser?.uid &&
-              hello['targetDeviceId'] == _deviceService.currentDeviceId;
-      final prefs = AppResources.find<ReceivePreferencesService>();
-      if (!sameAccount) {
+      final admission = TransferAdmissionService.resolve().evaluateIncoming(
+        senderUid: hello['senderUid'] as String?,
+        recipientUid: _authService.currentUser?.uid,
+        targetDeviceId: hello['targetDeviceId'] as String?,
+        currentDeviceId: _deviceService.currentDeviceId,
+      );
+      if (!admission.shouldAutoAccept) {
         await _writeFrame(socket, {
           'accepted': false,
-          'reason': 'unauthorized_sender',
-        });
-        return;
-      }
-      if (!prefs.autoAcceptSameAccount) {
-        await _writeFrame(socket, {
-          'accepted': false,
-          'reason': 'manual_accept_required',
+          'reason': admission.reason,
         });
         return;
       }
       await _writeFrame(socket, {'accepted': true});
 
       while (true) {
-        final frame = await reader.readFrame(timeout: const Duration(minutes: 10));
+        final frame =
+            await reader.readFrame(timeout: const Duration(minutes: 10));
         if (frame['type'] == 'batch_complete') break;
         if (frame['type'] != 'file_offer') break;
         await _receiveFile(socket, reader, frame);
       }
     } catch (error) {
-      AppResources.log('LanDirectTransport: incoming socket failed: $error');
+      Zap.log('LanDirectTransport: incoming socket failed: $error');
     } finally {
       await socket.flush();
       await socket.close();
@@ -51,9 +47,10 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
     final relativePath = frame['relativePath'] as String?;
     final size = (frame['size'] as num?)?.toInt() ?? 0;
     final expectedSha256 = frame['sha256'] as String?;
-    final prefs = AppResources.find<ReceivePreferencesService>();
+    final prefs = Zap.find<ReceivePreferencesService>();
     final destination = await prefs.initialDirectory();
-    final storage = await AppResources.find<StorageHealthService>().checkIncomingCapacity(
+    final storage =
+        await Zap.find<StorageHealthService>().checkIncomingCapacity(
       directoryPath: destination,
       bytesNeeded: size,
     );
@@ -116,7 +113,6 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         );
         sink.add(chunk);
         written += chunk.length;
-        await sink.flush();
         await _updateProgress(
           transferId: transferId,
           fileName: fileName,
@@ -181,7 +177,8 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       return _ResolvedIncoming(finalPath: basePath, tempPath: tempPath);
     }
     if (duplicatePolicy == DuplicateNamePolicy.skip) {
-      return _ResolvedIncoming(finalPath: basePath, tempPath: tempPath, skip: true);
+      return _ResolvedIncoming(
+          finalPath: basePath, tempPath: tempPath, skip: true);
     }
     if (duplicatePolicy == DuplicateNamePolicy.replace) {
       return _ResolvedIncoming(finalPath: basePath, tempPath: tempPath);

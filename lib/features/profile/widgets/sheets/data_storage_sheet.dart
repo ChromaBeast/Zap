@@ -12,7 +12,7 @@ class DataStorageSheet extends StatelessWidget {
   const DataStorageSheet({super.key});
 
   static void show() {
-    AppResources.bottomSheet(
+    Zap.bottomSheet(
       const DataStorageSheet(),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -21,7 +21,7 @@ class DataStorageSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = AppResources.find<ProfileFeatureState>();
+    final controller = Zap.find<ProfileFeatureState>();
 
     return ProfileSheetScaffold(
       title: 'Data & Storage',
@@ -165,18 +165,18 @@ class _ClearHistoryButton extends StatelessWidget {
   }
 
   void _confirm(BuildContext context, ProfileFeatureState controller) {
-    AppResources.dialog(
+    Zap.dialog(
       AppConfirmDialog(
         titleText: 'Clear History?',
         contentText:
             'This will permanently delete all transfer history records.',
         secondaryLabel: 'Cancel',
-        onSecondary: () => AppResources.back(),
+        onSecondary: () => Zap.back(),
         primaryLabel: 'Clear',
         primaryDestructive: true,
         onPrimary: () async {
-          AppResources.back();
-          AppResources.back();
+          Zap.back();
+          Zap.back();
           await controller.clearHistory();
           AppToast.success('Transfer history cleared');
         },

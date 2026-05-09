@@ -34,7 +34,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
   }
 
   Future<void> _handleIncomingOfferSignal(WebRTCOfferSignal data) async {
-    AppResources.log('WebRTC: Received offer for transfer signaling');
+    Zap.log('WebRTC: Received offer for transfer signaling');
     final transferId = data.transferId;
     final session = _resolveSessionForTransfer(transferId);
     if (_sessionCancelMatches(session, transferId: transferId)) {
@@ -47,7 +47,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     session.remoteSupportsCandidateBatching = data.supportsCandidateBatching;
 
     if (session.lastReceivedOfferSdp == data.sdp) {
-      AppResources.log('WebRTC: Duplicate offer for session, ignoring');
+      Zap.log('WebRTC: Duplicate offer for session, ignoring');
       _logTransferState('offer_ignored_duplicate',
           transferId: transferId,
           data: {
@@ -69,7 +69,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
       senderDeviceIdFromSignal: session.remoteDeviceId,
     );
     if (!isValid) {
-      AppResources.log('WebRTC: Invalid session for offer, ignoring');
+      Zap.log('WebRTC: Invalid session for offer, ignoring');
       _clearPendingOfferTransfer(transferId,
           reason: 'invalid_session_rejected');
       _logTransferState('offer_rejected_invalid_session',
@@ -84,7 +84,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
   }
 
   Future<void> _handleIncomingAnswerSignal(WebRTCAnswerSignal data) async {
-    AppResources.log('WebRTC: Received answer');
+    Zap.log('WebRTC: Received answer');
     final transferId = data.transferId;
     final session = _sessionStore.sessionFor(transferId);
     if (session != null &&
@@ -93,7 +93,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
       return;
     }
     if (session?.peerConnection == null) {
-      AppResources.log('WebRTC: Answer received for unknown session, ignoring');
+      Zap.log('WebRTC: Answer received for unknown session, ignoring');
       _logTransferState('answer_mismatch', transferId: transferId, data: {
         'activeSessionId': _activeTransferSessionId,
       });
@@ -134,7 +134,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
 
     switch (disposition) {
       case WebRTCIncomingCandidateDisposition.bufferPendingOffer:
-        AppResources.log(
+        Zap.log(
             'WebRTC: Candidate arrived before session activation, buffering');
         _bufferPreSessionCandidate(
           transferId,
@@ -168,7 +168,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
         );
         return;
       case WebRTCIncomingCandidateDisposition.queuePreValidation:
-        AppResources.log('WebRTC: Candidate arrived before offer validation, buffering');
+        Zap.log('WebRTC: Candidate arrived before offer validation, buffering');
         _bufferPreSessionCandidate(
           transferId,
           candidate,
@@ -176,7 +176,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
         );
         return;
       case WebRTCIncomingCandidateDisposition.ignoreMismatch:
-        AppResources.log('WebRTC: Candidate transferId mismatch, ignoring');
+        Zap.log('WebRTC: Candidate transferId mismatch, ignoring');
         _logTransferState('candidate_mismatch', transferId: transferId, data: {
           'activeSessionId': _activeTransferSessionId,
         });

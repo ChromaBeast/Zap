@@ -13,6 +13,7 @@ extension TransferRequestServiceRequests on TransferRequestService {
           await ref.orderByChild('status').equalTo('pending').get();
       final data = snapshot.value as Map<dynamic, dynamic>?;
       if (data == null) {
+        _dismissNoLongerPendingRequests(const <String>{});
         _incomingRequests.clear();
         return;
       }
@@ -28,6 +29,9 @@ extension TransferRequestServiceRequests on TransferRequestService {
       });
 
       requests.sort((a, b) => (a.timestamp ?? 0).compareTo(b.timestamp ?? 0));
+      _dismissNoLongerPendingRequests(
+        requests.map((request) => request.id).toSet(),
+      );
       _incomingRequests.assignAll(requests);
     } catch (error) {
       _incomingRequests.clear();
@@ -50,6 +54,7 @@ extension TransferRequestServiceRequests on TransferRequestService {
         .equalTo('pending')
         .onValue
         .handleError((Object error, StackTrace stackTrace) {
+      _dismissNoLongerPendingRequests(const <String>{});
       _incomingRequests.clear();
       logReadError('listen', path, error);
     });
@@ -57,6 +62,7 @@ extension TransferRequestServiceRequests on TransferRequestService {
     _requestsSub = pendingStream.listen((event) {
       final data = event.snapshot.value as Map<dynamic, dynamic>?;
       if (data == null) {
+        _dismissNoLongerPendingRequests(const <String>{});
         _incomingRequests.clear();
         return;
       }
@@ -73,6 +79,9 @@ extension TransferRequestServiceRequests on TransferRequestService {
 
       // Sort by timestamp asc — handle oldest first
       requests.sort((a, b) => (a.timestamp ?? 0).compareTo(b.timestamp ?? 0));
+      _dismissNoLongerPendingRequests(
+        requests.map((request) => request.id).toSet(),
+      );
       _incomingRequests.assignAll(requests);
     }, onError: (Object error) {
       _incomingRequests.clear();
@@ -86,6 +95,8 @@ extension TransferRequestServiceRequests on TransferRequestService {
     required int fileSize,
     String? senderTransferId,
     List<TransferRequestFile>? files,
+    String? senderDeviceId,
+    String? recipientDeviceId,
   }) async {
     final sender = _authService.currentUser;
     if (sender == null) throw Exception('Not authenticated');
@@ -93,6 +104,8 @@ extension TransferRequestServiceRequests on TransferRequestService {
     final callable = _functions.httpsCallable('CreateTransferRequest');
     final payload = CreateTransferRequestPayload(
       recipientUid: recipientUid,
+      senderDeviceId: senderDeviceId,
+      recipientDeviceId: recipientDeviceId,
       fileName: fileName,
       fileSize: fileSize,
       senderTransferId: senderTransferId,
@@ -174,5 +187,19 @@ extension TransferRequestServiceRequests on TransferRequestService {
 
       controller.onCancel = () => subscription.cancel();
     });
+  }
+
+  void _dismissNoLongerPendingRequests(Set<String> nextPendingIds) {
+    final resolvedIds = _lastPendingRequestIds.difference(nextPendingIds);
+    _lastPendingRequestIds
+      ..clear()
+      ..addAll(nextPendingIds);
+    if (resolvedIds.isEmpty || !Zap.isRegistered<NotificationService>()) {
+      return;
+    }
+    final notifications = Zap.find<NotificationService>();
+    for (final requestId in resolvedIds) {
+      unawaited(notifications.dismissTransferRequestNotification(requestId));
+    }
   }
 }

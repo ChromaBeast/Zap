@@ -5,7 +5,7 @@ void main() {
   test('LAN discovery cache benchmark', () {
     const iterations = 50000;
     final endpoint = LanDiscoveredEndpoint(
-      serviceName: 'AppResources LAN',
+      serviceName: 'Zap LAN',
       host: '192.168.1.20',
       port: 31337,
       deviceId: 'device-1234',

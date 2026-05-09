@@ -30,7 +30,7 @@ mixin _RemoteSharePreflightMixin on _RemoteShareStateMixin {
       return false;
     }
     unawaited(_webRTCManager.prewarmConnectionResources().catchError((error) {
-      AppResources.log('RemoteShare: prewarmConnectionResources failed: $error');
+      Zap.log('RemoteShare: prewarmConnectionResources failed: $error');
     }));
     if (!friend.isOnline.value) {
       final label = friend.friendDisplayName.isNotEmpty
@@ -42,14 +42,14 @@ mixin _RemoteSharePreflightMixin on _RemoteShareStateMixin {
   }
 
   Future<bool> _confirmOfflineSend(String friendLabel) async {
-    final result = await AppResources.dialog<bool>(
+    final result = await Zap.dialog<bool>(
       AppConfirmDialog(
         titleText: 'Friend appears offline',
         contentText: '$friendLabel appears offline. Send the request anyway?',
         secondaryLabel: 'Cancel',
-        onSecondary: () => AppResources.back(result: false),
+        onSecondary: () => Zap.back(result: false),
         primaryLabel: 'Send Anyway',
-        onPrimary: () => AppResources.back(result: true),
+        onPrimary: () => Zap.back(result: true),
       ),
     );
     return result ?? false;

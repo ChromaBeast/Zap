@@ -40,6 +40,7 @@ import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/shared/services/system/storage/secure_storage_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_diagnostics_policy.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart';
@@ -97,12 +98,12 @@ class LocalNearbyService extends AppResource
   final AuthService _auth;
   final DeviceService _deviceService;
   final GetStorage _storage = GetStorage();
-  final SecureStorageService _secureStorage = AppResources.find<SecureStorageService>();
+  final SecureStorageService _secureStorage = Zap.find<SecureStorageService>();
   StreamSubscription? _authSub;
 
   LocalNearbyService({AuthService? auth, DeviceService? deviceService})
-      : _auth = auth ?? AppResources.find<AuthService>(),
-        _deviceService = deviceService ?? AppResources.find<DeviceService>();
+      : _auth = auth ?? Zap.find<AuthService>(),
+        _deviceService = deviceService ?? Zap.find<DeviceService>();
 
   final isDiscoverable = false.signal;
   final remainingSeconds = 0.signal;

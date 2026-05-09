@@ -25,14 +25,14 @@ extension NotificationServiceInit on NotificationService {
         (defaultTargetPlatform == TargetPlatform.windows ||
             defaultTargetPlatform == TargetPlatform.linux ||
             defaultTargetPlatform == TargetPlatform.macOS)) {
-      AppResources.log('Configuring local_notifier for Desktop');
+      Zap.log('Configuring local_notifier for Desktop');
       try {
         await localNotifier.setup(
-          appName: 'AppResources',
+          appName: 'Zap',
           shortcutPolicy: ShortcutPolicy.requireCreate,
         );
       } catch (e) {
-        AppResources.log('Error setting up local_notifier: $e');
+        Zap.log('Error setting up local_notifier: $e');
       }
     }
 
@@ -99,8 +99,8 @@ extension NotificationServiceInit on NotificationService {
             defaultTargetPlatform == TargetPlatform.macOS)) {
       _foregroundMessageSubscription =
           _foregroundMessages.listen((RemoteMessage message) {
-        AppResources.log('Got a message whilst in the foreground!');
-        AppResources.log('Message data: ${message.data}');
+        Zap.log('Got a message whilst in the foreground!');
+        Zap.log('Message data: ${message.data}');
 
         if (!kIsWeb && message.notification != null) {
           // On mobile, FCM foreground messages don't show heads-up by default
@@ -119,7 +119,7 @@ extension NotificationServiceInit on NotificationService {
           _backgroundMessageRegistrar(_firebaseMessagingBackgroundHandler);
           NotificationService._backgroundHandlerRegistered = true;
         } catch (e) {
-          AppResources.log(
+          Zap.log(
               'Background message handler not supported on this platform: $e');
         }
       }
@@ -127,7 +127,7 @@ extension NotificationServiceInit on NotificationService {
       // 5. Handle App Opened from Notification
       _openedAppMessageSubscription =
           _openedAppMessages.listen((RemoteMessage message) {
-        AppResources.log('App opened from notification!');
+        Zap.log('App opened from notification!');
         final payload = NotificationPayload.tryParse(message.data);
         if (payload != null) {
           _handleMessageData(payload, restoreContext: true);
@@ -157,11 +157,11 @@ extension NotificationServiceInit on NotificationService {
           }
         }
       } catch (e) {
-        AppResources.log('getInitialMessage error: $e');
+        Zap.log('getInitialMessage error: $e');
       }
 
       _tokenRefreshSubscription = _tokenRefreshes.listen((newToken) {
-        AppResources.log('FCM: Token refreshed');
+        Zap.log('FCM: Token refreshed');
         _syncToken(newToken);
       });
 
@@ -170,7 +170,7 @@ extension NotificationServiceInit on NotificationService {
         _syncToken(currentToken);
       }
     } else {
-      AppResources.log('Skipping FCM listeners on Desktop (Windows/Linux)');
+      Zap.log('Skipping FCM listeners on Desktop (Windows/Linux)');
     }
 
     _isInitialized = true;

@@ -5,11 +5,11 @@ import 'package:zap/features/transfers/friend_share/services/friend_share_runtim
 class FriendShareBinding extends AppModule {
   @override
   void dependencies() {
-    if (!AppResources.isRegistered<FriendShareRuntimeService>()) {
-      AppResources.lazyPut<FriendShareRuntimeService>(() => FriendShareRuntimeService());
+    if (!Zap.isRegistered<FriendShareRuntimeService>()) {
+      Zap.lazyPut<FriendShareRuntimeService>(() => FriendShareRuntimeService());
     }
-    if (!AppResources.isRegistered<FriendShareWorkflow>()) {
-      AppResources.lazyPut<FriendShareWorkflow>(() => FriendShareWorkflow());
+    if (!Zap.isRegistered<FriendShareWorkflow>()) {
+      Zap.lazyPut<FriendShareWorkflow>(() => FriendShareWorkflow());
     }
   }
 }

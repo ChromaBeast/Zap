@@ -9,9 +9,9 @@ class GlobalSearchService extends AppResource {
     DeviceService? deviceService,
     FriendsService? friendsService,
     HistoryService? historyService,
-  })  : _deviceService = deviceService ?? AppResources.find<DeviceService>(),
-        _friendsService = friendsService ?? AppResources.find<FriendsService>(),
-        _historyService = historyService ?? AppResources.find<HistoryService>();
+  })  : _deviceService = deviceService ?? Zap.find<DeviceService>(),
+        _friendsService = friendsService ?? Zap.find<FriendsService>(),
+        _historyService = historyService ?? Zap.find<HistoryService>();
 
   final DeviceService _deviceService;
   final FriendsService _friendsService;

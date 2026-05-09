@@ -18,7 +18,7 @@ Future<Directory> getZapDownloadDirectory() async {
       downloadDir = Directory('${downloadDir.path}/Zap');
     }
   } catch (e) {
-    AppResources.log('Error getting downloads directory: $e');
+    Zap.log('Error getting downloads directory: $e');
     downloadDir = await getApplicationDocumentsDirectory();
   }
 

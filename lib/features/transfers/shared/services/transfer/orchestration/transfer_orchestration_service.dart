@@ -5,6 +5,7 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
+import 'package:zap/shared/services/device/device_service.dart';
 
 class TransferOrchestrationService extends AppResource {
   static const Duration _pendingRequestTtl = Duration(minutes: 5);
@@ -13,6 +14,7 @@ class TransferOrchestrationService extends AppResource {
   final AuthService _authService;
   final TransferRequestService _requestService;
   final DirectTransferService _directTransferService;
+  final DeviceService? _deviceService;
   final Map<String, _PendingOutgoingRequest> _pendingRequests = {};
   final Map<String, String> _requestKeysById = {};
   final Map<String, DateTime> _lastNudges = {};
@@ -21,25 +23,32 @@ class TransferOrchestrationService extends AppResource {
     AuthService? authService,
     TransferRequestService? requestService,
     DirectTransferService? directTransferService,
-  })  : _authService = authService ?? AppResources.find<AuthService>(),
-        _requestService = requestService ?? AppResources.find<TransferRequestService>(),
+    DeviceService? deviceService,
+  })  : _authService = authService ?? Zap.find<AuthService>(),
+        _requestService = requestService ?? Zap.find<TransferRequestService>(),
         _directTransferService =
-            directTransferService ?? AppResources.find<DirectTransferService>();
+            directTransferService ?? Zap.find<DirectTransferService>(),
+        _deviceService = deviceService ??
+            (Zap.isRegistered<DeviceService>()
+                ? Zap.find<DeviceService>()
+                : null);
 
   static TransferOrchestrationService resolve({
     TransferOrchestrationService? orchestration,
     AuthService? authService,
     TransferRequestService? requestService,
     DirectTransferService? directTransferService,
+    DeviceService? deviceService,
   }) {
     if (orchestration != null) return orchestration;
-    if (AppResources.isRegistered<TransferOrchestrationService>()) {
-      return AppResources.find<TransferOrchestrationService>();
+    if (Zap.isRegistered<TransferOrchestrationService>()) {
+      return Zap.find<TransferOrchestrationService>();
     }
     return TransferOrchestrationService(
       authService: authService,
       requestService: requestService,
       directTransferService: directTransferService,
+      deviceService: deviceService,
     );
   }
 
@@ -49,7 +58,7 @@ class TransferOrchestrationService extends AppResource {
     required int fileSize,
     String? senderTransferId,
     List<TransferRequestFile>? files,
-    required Future<void> Function() sendNudge,
+    required Future<void> Function(String requestId) sendNudge,
   }) async {
     final key = _friendRequestKey(
       recipientUid: recipientUid,
@@ -60,15 +69,14 @@ class TransferOrchestrationService extends AppResource {
     );
     final cached = _pendingRequests[key];
     if (cached != null && !cached.isExpired) {
+      if (_shouldSendNudge('friend:$recipientUid')) {
+        await sendNudge(cached.requestId);
+        _lastNudges['friend:$recipientUid'] = DateTime.now();
+      }
       return TransferRequestDispatchResult(
         requestId: cached.requestId,
         reusedExisting: true,
       );
-    }
-
-    if (_shouldSendNudge('friend:$recipientUid')) {
-      await sendNudge();
-      _lastNudges['friend:$recipientUid'] = DateTime.now();
     }
 
     final requestId = await _requestService.sendRequest(
@@ -77,6 +85,7 @@ class TransferOrchestrationService extends AppResource {
       fileSize: fileSize,
       senderTransferId: senderTransferId,
       files: files,
+      senderDeviceId: _deviceService?.currentDeviceId,
     );
     _requestService.recordRequestSent(recipientUid);
     _pendingRequests[key] = _PendingOutgoingRequest(
@@ -84,6 +93,10 @@ class TransferOrchestrationService extends AppResource {
       createdAt: DateTime.now(),
     );
     _requestKeysById[requestId] = key;
+    if (_shouldSendNudge('friend:$recipientUid')) {
+      await sendNudge(requestId);
+      _lastNudges['friend:$recipientUid'] = DateTime.now();
+    }
     return TransferRequestDispatchResult(
       requestId: requestId,
       reusedExisting: false,

@@ -11,7 +11,7 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
       }
       final session = _sessionStore.sessionFor(transferSessionId);
       if (session == null) {
-        AppResources.log(
+        Zap.log(
             'WebRTC: Ignoring data channel callback for closed session $transferSessionId');
       }
       return session;
@@ -30,7 +30,7 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
     } else {
       _dataChannel = channel;
     }
-    AppResources.log('Data channel setup: ${channel.label}');
+    Zap.log('Data channel setup: ${channel.label}');
     _logTransferState('data_channel_setup', data: {
       'label': channel.label,
       'state': channel.state.toString(),
@@ -42,7 +42,7 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
       }
       if (channel.state == RTCDataChannelState.RTCDataChannelOpen &&
           session.hostedFile != null) {
-        AppResources.log(
+        Zap.log(
             'Data channel open, sending hosted file: ${session.hostedFile?.name}');
         _logTransferState('hosted_file_send_start',
             transferId: transferSessionId,
@@ -58,18 +58,18 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
             session.hostedFile = null;
             const errorMessage =
                 'The selected file could not be read in this session.';
-            AppResources.log('Error sending hosted file: selected file unavailable');
+            Zap.log('Error sending hosted file: selected file unavailable');
             _logTransferState('hosted_file_send_failed',
                 transferId: transferSessionId,
                 data: {
                   'error':
                       'Selected file is unavailable in this browser session',
                 });
-            if (kIsWeb || !AppResources.isRegistered<NotificationService>()) {
-              AppResources.snackbar('Transfer failed', errorMessage);
+            if (kIsWeb || !Zap.isRegistered<NotificationService>()) {
+              Zap.snackbar('Transfer failed', errorMessage);
             } else {
               unawaited(
-                  AppResources.find<NotificationService>().showTransferNotification(
+                  Zap.find<NotificationService>().showTransferNotification(
                 title: 'Transfer failed',
                 body: errorMessage,
                 stage: TransferNotificationStage.failed,
@@ -96,19 +96,19 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
           _logTransferState('hosted_file_send_complete',
               transferId: transferSessionId);
         } catch (e) {
-          AppResources.log('Error sending hosted file: $e');
+          Zap.log('Error sending hosted file: $e');
           _logTransferState('hosted_file_send_failed',
               transferId: transferSessionId,
               data: {
                 'error': e.toString(),
               });
-          if (kIsWeb || !AppResources.isRegistered<NotificationService>()) {
-            AppResources.snackbar(
+          if (kIsWeb || !Zap.isRegistered<NotificationService>()) {
+            Zap.snackbar(
               'Transfer failed',
               'The selected file could not be read in this session.',
             );
           } else {
-            unawaited(AppResources.find<NotificationService>().showTransferNotification(
+            unawaited(Zap.find<NotificationService>().showTransferNotification(
               title: 'Transfer failed',
               body: 'The selected file could not be read in this session.',
               stage: TransferNotificationStage.failed,
@@ -122,7 +122,7 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
       if (session == null) {
         return;
       }
-      AppResources.log('Data channel state changed: $state');
+      Zap.log('Data channel state changed: $state');
       if (transferSessionId != null) {
         _updateSessionConnectionSnapshot(
           transferSessionId,
@@ -196,7 +196,7 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
             );
           } else if (messageType == 'end') {
             session.endSignalPending = true;
-            AppResources.log('WebRTC: end received, checking if finalization is ready');
+            Zap.log('WebRTC: end received, checking if finalization is ready');
             _logTransferState('receive_end_pending',
                 transferId: session.incomingTransferId ?? transferSessionId,
                 data: {
@@ -239,14 +239,14 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
             );
           }
         } on FormatException catch (e) {
-          AppResources.log('Ignoring malformed data channel message: $e');
+          Zap.log('Ignoring malformed data channel message: $e');
           _logTransferState('data_channel_message_malformed',
               transferId: transferSessionId,
               data: {
                 'error': e.toString(),
               });
         } catch (e) {
-          AppResources.log('Ignoring malformed data channel message: $e');
+          Zap.log('Ignoring malformed data channel message: $e');
           _logTransferState('data_channel_message_malformed',
               transferId: transferSessionId,
               data: {

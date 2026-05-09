@@ -21,7 +21,7 @@ class HomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AppSignalBuilder(() {
-      final authService = AppResources.find<AuthService>();
+      final authService = Zap.find<AuthService>();
       authService.user; // reactive read
       final user = authService.currentUser;
       final name = user?.displayName?.split(' ').first ??
@@ -40,7 +40,7 @@ class HomeHeader extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Search',
-            onPressed: () => AppResources.toNamed(AppRoutes.globalSearch),
+            onPressed: () => Zap.toNamed(AppRoutes.globalSearch),
             icon: const Icon(Icons.search_rounded),
           ),
           _ProfileAvatar(
@@ -89,7 +89,7 @@ class _ProfileAvatar extends StatelessWidget {
       displayName: displayName,
       radius: 26,
       iconSize: 24,
-      onTap: () => AppResources.toNamed(AppRoutes.profile),
+      onTap: () => Zap.toNamed(AppRoutes.profile),
     );
   }
 }

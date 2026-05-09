@@ -128,7 +128,7 @@ class _ProofActions extends StatelessWidget {
       await SharePlus.instance.share(
         ShareParams(
           text:
-              'AppResources Transfer Proof\\n${const JsonEncoder.withIndent('  ').convert(payload.toJson())}',
+              'Zap Transfer Proof\\n${const JsonEncoder.withIndent('  ').convert(payload.toJson())}',
         ),
       );
       AppToast.success('Transfer proof exported');

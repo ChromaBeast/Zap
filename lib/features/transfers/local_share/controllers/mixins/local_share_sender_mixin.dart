@@ -31,7 +31,13 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
         recipientDeviceId: device.id,
         senderDeviceId: myDeviceId,
       );
-      unawaited(_nudgeSelf(device.id, file.name));
+      unawaited(
+        _nudgeSelf(
+          device.id,
+          file.name,
+          senderDeviceId: myDeviceId,
+        ),
+      );
       final sessionId = await sessionFuture;
       _transferSessionIds[transferId] = sessionId;
       _webRTCManager.bindOutgoingTransferToSession(
@@ -67,17 +73,17 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
 
       _update(
         transferId,
-        status: 'Waiting for acceptance...',
+        status: 'Starting transfer...',
         phase: TransferUiPhase.waiting,
       );
       _setLiveCancelAction(transferId);
-      if (AppResources.isRegistered<NotificationService>()) {
-        await AppResources.find<NotificationService>().showTransferStartedNotification(
+      if (Zap.isRegistered<NotificationService>()) {
+        await Zap.find<NotificationService>().showTransferStartedNotification(
           transferId: transferId,
           fileName: file.name,
           isDownload: false,
-          status: 'Waiting for acceptance...',
-          detail: 'Recipient device is choosing whether to receive the file.',
+          status: 'Starting transfer...',
+          detail: 'Preparing the selected device to receive automatically.',
           stage: TransferNotificationStage.waiting,
         );
       }
@@ -104,8 +110,8 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           etaRemaining: Duration.zero,
           phase: TransferUiPhase.completed,
         );
-        if (AppResources.isRegistered<NotificationService>()) {
-          await AppResources.find<NotificationService>().completeTransferNotification(
+        if (Zap.isRegistered<NotificationService>()) {
+          await Zap.find<NotificationService>().completeTransferNotification(
             transferId: transferId,
             fileName: file.name,
             isDownload: false,
@@ -124,16 +130,16 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
               ? TransferUiPhase.completed
               : TransferUiPhase.failed,
         );
-        if (AppResources.isRegistered<NotificationService>()) {
+        if (Zap.isRegistered<NotificationService>()) {
           if (finalization.isSkipped) {
-            await AppResources.find<NotificationService>().skipTransferNotification(
+            await Zap.find<NotificationService>().skipTransferNotification(
               transferId: transferId,
               fileName: file.name,
               isDownload: false,
               detail: finalization.detail,
             );
           } else {
-            await AppResources.find<NotificationService>().failTransferNotification(
+            await Zap.find<NotificationService>().failTransferNotification(
               transferId: transferId,
               fileName: file.name,
               isDownload: false,
@@ -151,8 +157,8 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
         detail: e.finalization.detail,
         phase: TransferUiPhase.cancelled,
       );
-      if (AppResources.isRegistered<NotificationService>()) {
-        await AppResources.find<NotificationService>().cancelledTransferNotification(
+      if (Zap.isRegistered<NotificationService>()) {
+        await Zap.find<NotificationService>().cancelledTransferNotification(
           transferId: transferId,
           fileName: file.name,
           isDownload: false,
@@ -165,8 +171,8 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           status: 'Failed (connect)',
           detail: 'Connection timed out. Please retry.',
           phase: TransferUiPhase.failed);
-      if (AppResources.isRegistered<NotificationService>()) {
-        await AppResources.find<NotificationService>().failTransferNotification(
+      if (Zap.isRegistered<NotificationService>()) {
+        await Zap.find<NotificationService>().failTransferNotification(
           transferId: transferId,
           fileName: file.name,
           isDownload: false,
@@ -182,8 +188,8 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           status: 'Failed (connect)',
           detail: e.toString().split('\n').first,
           phase: TransferUiPhase.failed);
-      if (AppResources.isRegistered<NotificationService>()) {
-        await AppResources.find<NotificationService>().failTransferNotification(
+      if (Zap.isRegistered<NotificationService>()) {
+        await Zap.find<NotificationService>().failTransferNotification(
           transferId: transferId,
           fileName: file.name,
           isDownload: false,
@@ -191,11 +197,15 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           detail: e.toString().split('\n').first,
         );
       }
-      AppResources.log('LocalShare: sendToDevice failed: $e');
+      Zap.log('LocalShare: sendToDevice failed: $e');
     }
   }
 
-  Future<void> _nudgeSelf(String deviceId, String filename) async {
+  Future<void> _nudgeSelf(
+    String deviceId,
+    String filename, {
+    String? senderDeviceId,
+  }) async {
     final lastNudge = _lastNudgeTimes[deviceId];
     if (lastNudge != null) {
       final elapsed = DateTime.now().difference(lastNudge).inSeconds;
@@ -206,13 +216,14 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
       if (uid == null) return;
       await FirebaseFunctions.instance.httpsCallable('SocialNudge').call({
         'senderId': uid,
+        if (senderDeviceId != null) 'senderDeviceId': senderDeviceId,
         'recipientUid': uid,
         'recipientDeviceId': deviceId,
         'filename': filename,
       });
       _lastNudgeTimes[deviceId] = DateTime.now();
     } catch (e) {
-      AppResources.log('LocalShare: nudge failed (non-fatal): $e');
+      Zap.log('LocalShare: nudge failed (non-fatal): $e');
     }
   }
 }

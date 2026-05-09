@@ -107,7 +107,7 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
           'credential': turnCredential,
         });
       } else {
-        AppResources.log(
+        Zap.log(
           'WebRTC: TURN urls configured but no credentials are available. '
           'Skipping TURN servers for this attempt.',
         );

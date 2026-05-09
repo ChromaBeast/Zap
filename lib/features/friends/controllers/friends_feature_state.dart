@@ -23,8 +23,8 @@ part 'friends_feature_state_requests.dart';
 part 'friends_feature_state_sharing.dart';
 
 class FriendsFeatureState extends AppFeatureState {
-  final FriendsService _friendsService = AppResources.find<FriendsService>();
-  final AuthService _authService = AppResources.find<AuthService>();
+  final FriendsService _friendsService = Zap.find<FriendsService>();
+  final AuthService _authService = Zap.find<AuthService>();
 
   AppSignalList<Friend> get friends => _friendsService.friends;
   AppSignalList<FriendRequest> get incomingRequests =>
@@ -88,7 +88,7 @@ class FriendsFeatureState extends AppFeatureState {
     if (mode == 'link') {
       final parsed = QRModuleManager.to.parsePersonTarget(raw);
       if (parsed == null) {
-        throw Exception('Enter a valid AppResources invite link');
+        throw Exception('Enter a valid Zap invite link');
       }
       return [
         FriendSearchResult(
@@ -191,7 +191,7 @@ class FriendsFeatureState extends AppFeatureState {
     if (userDisplayName != null && userDisplayName.isNotEmpty) {
       return userDisplayName;
     }
-    return user?.email?.trim() ?? 'My AppResources Contact';
+    return user?.email?.trim() ?? 'My Zap Contact';
   }
 
   @override

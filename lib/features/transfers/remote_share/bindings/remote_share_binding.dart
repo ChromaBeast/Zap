@@ -4,8 +4,8 @@ import 'package:zap/features/transfers/remote_share/controllers/remote_share_wor
 class RemoteShareBinding extends AppModule {
   @override
   void dependencies() {
-    if (!AppResources.isRegistered<RemoteShareWorkflow>()) {
-      AppResources.lazyPut<RemoteShareWorkflow>(() => RemoteShareWorkflow());
+    if (!Zap.isRegistered<RemoteShareWorkflow>()) {
+      Zap.lazyPut<RemoteShareWorkflow>(() => RemoteShareWorkflow());
     }
   }
 }

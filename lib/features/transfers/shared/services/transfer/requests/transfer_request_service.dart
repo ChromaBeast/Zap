@@ -4,6 +4,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 
 part 'transfer_request_service_requests.dart';
 part 'transfer_request_models.dart';
@@ -25,7 +26,7 @@ class TransferRequestService extends AppResource {
     FirebaseFirestore? firestore,
     FirebaseFunctions? functions,
   })  : _db = db ?? FirebaseDatabase.instance,
-        _authService = authService ?? AppResources.find<AuthService>(),
+        _authService = authService ?? Zap.find<AuthService>(),
         _firestore = firestore ?? FirebaseFirestore.instance,
         _functions = functions ?? FirebaseFunctions.instance;
 
@@ -33,6 +34,7 @@ class TransferRequestService extends AppResource {
   StreamSubscription? _authSub;
   final _incomingRequests = <TransferRequest>[].signal;
   AppSignalList<TransferRequest> get incomingRequests => _incomingRequests;
+  final Set<String> _lastPendingRequestIds = <String>{};
 
   static const int _clientRateLimitMax = 3;
   static const Duration _clientRateLimitWindow = Duration(minutes: 1);
@@ -53,7 +55,7 @@ class TransferRequestService extends AppResource {
   void logReadError(String operation, String path, Object error) {
     final qualifier =
         isPermissionDeniedReadError(error) ? 'permission denied' : 'failed';
-    AppResources.log(
+    Zap.log(
       'TransferRequestService: $operation $qualifier for $path: $error',
     );
   }
@@ -71,6 +73,7 @@ class TransferRequestService extends AppResource {
         _listenToRequests(user.uid);
       } else {
         _requestsSub?.cancel();
+        _lastPendingRequestIds.clear();
         _incomingRequests.clear();
       }
     });

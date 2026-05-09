@@ -117,8 +117,8 @@ extension WebRTCTransferReceiverCancel on WebRTCManager {
       }
     }
     if (session.incomingTransferId != null &&
-        AppResources.isRegistered<ReceivePreferencesService>()) {
-      AppResources.find<ReceivePreferencesService>().completeTransfer(
+        Zap.isRegistered<ReceivePreferencesService>()) {
+      Zap.find<ReceivePreferencesService>().completeTransfer(
         session.incomingTransferId,
       );
     }
@@ -143,8 +143,8 @@ extension WebRTCTransferReceiverCancel on WebRTCManager {
     }
 
     if (session.incomingTransferId == finalization.transferId) {
-      final receivePrefs = AppResources.isRegistered<ReceivePreferencesService>()
-          ? AppResources.find<ReceivePreferencesService>()
+      final receivePrefs = Zap.isRegistered<ReceivePreferencesService>()
+          ? Zap.find<ReceivePreferencesService>()
           : ReceivePreferencesService();
       await _recordIncomingTransferHistory(
         receivePrefs: receivePrefs,

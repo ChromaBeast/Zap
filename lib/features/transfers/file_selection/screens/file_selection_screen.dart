@@ -20,27 +20,27 @@ class FileSelectionScreen extends ConsumerWidget {
     RemoteShareWorkflow controller,
   ) async {
     if (controller.selectedFiles.isEmpty) {
-      AppResources.back();
+      Zap.back();
       return;
     }
 
-    final discard = await AppResources.dialog<bool>(
+    final discard = await Zap.dialog<bool>(
       AppConfirmDialog(
         titleText: 'Discard selected files?',
         contentText:
             'You have a transfer batch ready. Leaving now will remove the selected files.',
         primaryLabel: 'Discard',
-        onPrimary: () => AppResources.back<bool>(result: true),
+        onPrimary: () => Zap.back<bool>(result: true),
         primaryDestructive: true,
         secondaryLabel: 'Keep Editing',
-        onSecondary: () => AppResources.back<bool>(result: false),
+        onSecondary: () => Zap.back<bool>(result: false),
       ),
     );
 
     if (discard == true) {
       controller.clearSelectedFiles();
       if (context.mounted) {
-        AppResources.back();
+        Zap.back();
       }
     }
   }

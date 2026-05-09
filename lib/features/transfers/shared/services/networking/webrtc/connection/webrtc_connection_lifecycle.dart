@@ -51,11 +51,11 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
       peerConnection,
       transferSessionId: sessionId,
     )) {
-      AppResources.log('WebRTC: Ignoring stale peer connection state change: $state');
+      Zap.log('WebRTC: Ignoring stale peer connection state change: $state');
       return;
     }
 
-    AppResources.log('WebRTC: Connection state changed: $state');
+    Zap.log('WebRTC: Connection state changed: $state');
     if (sessionId != null) {
       _updateSessionConnectionSnapshot(
         sessionId,
@@ -97,11 +97,11 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
       peerConnection,
       transferSessionId: sessionId,
     )) {
-      AppResources.log('WebRTC: Ignoring stale ICE connection state change: $state');
+      Zap.log('WebRTC: Ignoring stale ICE connection state change: $state');
       return;
     }
 
-    AppResources.log('WebRTC: ICE Connection state changed: $state');
+    Zap.log('WebRTC: ICE Connection state changed: $state');
     if (sessionId != null) {
       _updateSessionConnectionSnapshot(
         sessionId,
@@ -146,11 +146,11 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
       peerConnection,
       transferSessionId: sessionId,
     )) {
-      AppResources.log('WebRTC: Ignoring stale ICE gathering state change: $state');
+      Zap.log('WebRTC: Ignoring stale ICE gathering state change: $state');
       return;
     }
 
-    AppResources.log('WebRTC: ICE Gathering state changed: $state');
+    Zap.log('WebRTC: ICE Gathering state changed: $state');
     if (sessionId != null) {
       _updateSessionConnectionSnapshot(
         sessionId,
@@ -173,7 +173,7 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
       peerConnection,
       transferSessionId: sessionId,
     )) {
-      AppResources.log('WebRTC: Ignoring data channel from stale peer connection');
+      Zap.log('WebRTC: Ignoring data channel from stale peer connection');
       unawaited(channel.close());
       return;
     }
@@ -196,7 +196,7 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
       peerConnection,
       transferSessionId: sessionId,
     )) {
-      AppResources.log(
+      Zap.log(
           'WebRTC: Ignoring local ICE candidate from stale peer connection');
       return;
     }

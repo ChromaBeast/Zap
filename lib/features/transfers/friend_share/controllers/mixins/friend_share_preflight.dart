@@ -107,17 +107,17 @@ extension FriendSharePreflight on FriendShareWorkflow {
   }
 
   Future<bool> _confirmOfflineSend(String friendLabel) async {
-    final result = await AppResources.dialog<bool>(
+    final result = await Zap.dialog<bool>(
       AppDialog(
         titleText: 'Friend appears offline',
         contentText: '$friendLabel appears offline. Send the request anyway?',
         actions: [
           TextButton(
-            onPressed: () => AppResources.back(result: false),
+            onPressed: () => Zap.back(result: false),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () => AppResources.back(result: true),
+            onPressed: () => Zap.back(result: true),
             child: const Text('Send Anyway'),
           ),
         ],
@@ -168,7 +168,11 @@ extension FriendSharePreflight on FriendShareWorkflow {
     return '${minutes}m';
   }
 
-  Future<void> _nudgeFriend(String friendUid, String filename) async {
+  Future<void> _nudgeFriend(
+    String friendUid,
+    String filename, {
+    String? requestId,
+  }) async {
     final lastNudge = _lastNudgeTimes[friendUid];
     if (lastNudge != null &&
         DateTime.now().difference(lastNudge).inSeconds <
@@ -178,12 +182,14 @@ extension FriendSharePreflight on FriendShareWorkflow {
     try {
       await FirebaseFunctions.instance.httpsCallable('SocialNudge').call({
         'senderId': _authService.currentUser?.uid,
+        'senderDeviceId': _deviceService.currentDeviceId,
         'recipientUid': friendUid,
+        if (requestId != null) 'requestId': requestId,
         'filename': filename,
       });
       _lastNudgeTimes[friendUid] = DateTime.now();
     } catch (e) {
-      AppResources.log('FriendShare: nudge failed (non-fatal): $e');
+      Zap.log('FriendShare: nudge failed (non-fatal): $e');
     }
   }
 }

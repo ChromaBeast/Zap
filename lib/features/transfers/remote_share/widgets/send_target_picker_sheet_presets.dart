@@ -18,7 +18,7 @@ List<Widget> _resolveRecentTargets(
         widgets.add(
           _DeviceTargetGridItem(
             device: device,
-            controller: AppResources.find<RemoteShareWorkflow>(),
+            controller: Zap.find<RemoteShareWorkflow>(),
           ),
         );
       }
@@ -30,7 +30,7 @@ List<Widget> _resolveRecentTargets(
         widgets.add(
           _FriendTargetGridItem(
             friend: friend,
-            controller: AppResources.find<RemoteShareWorkflow>(),
+            controller: Zap.find<RemoteShareWorkflow>(),
           ),
         );
       }
@@ -44,13 +44,13 @@ void _showPresetsSheet({
   required SendSchedulePresetService presets,
   required FriendsService friendsService,
 }) {
-  AppResources.bottomSheet(
+  Zap.bottomSheet(
     SafeArea(
       top: false,
       child: Container(
-        constraints: BoxConstraints(maxHeight: AppResources.height * 0.7),
+        constraints: BoxConstraints(maxHeight: Zap.height * 0.7),
         decoration: BoxDecoration(
-          color: AppResources.theme.cardColor,
+          color: Zap.theme.cardColor,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: const EdgeInsets.all(16),
@@ -79,7 +79,7 @@ void _showPresetsSheet({
                     );
                     if (device != null) {
                       await controller.sendFilesToDeviceAndRemember(device);
-                      AppResources.back();
+                      Zap.back();
                       return;
                     }
                   }
@@ -91,7 +91,7 @@ void _showPresetsSheet({
                       friend.friendUserId,
                       friend.friendDisplayName,
                     );
-                    AppResources.back();
+                    Zap.back();
                     return;
                   }
                   AppToast.info('Preset target is currently unavailable');
@@ -118,12 +118,12 @@ void _showPresetActions({
   required SendTargetPreset preset,
   required SendSchedulePresetService presets,
 }) {
-  AppResources.bottomSheet(
+  Zap.bottomSheet(
     SafeArea(
       top: false,
       child: Container(
         decoration: BoxDecoration(
-          color: AppResources.theme.cardColor,
+          color: Zap.theme.cardColor,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Wrap(
@@ -132,7 +132,7 @@ void _showPresetActions({
               leading: const Icon(Icons.edit_rounded),
               title: const Text('Rename preset'),
               onTap: () async {
-                AppResources.back();
+                Zap.back();
                 final name = await _promptPresetName(preset.label);
                 if (name == null) return;
                 presets.renamePreset(preset.id, name);
@@ -144,7 +144,7 @@ void _showPresetActions({
               title: const Text('Delete preset'),
               onTap: () {
                 presets.removePreset(preset.id);
-                AppResources.back();
+                Zap.back();
               },
             ),
           ],
@@ -158,7 +158,7 @@ Future<String?> _promptPresetName(String initial) async {
   final controller = TextEditingController(text: initial);
   try {
     return await showDialog<String>(
-      context: AppResources.context!,
+      context: Zap.context!,
       builder: (context) => AlertDialog(
         title: const Text('Rename Preset'),
         content: TextField(

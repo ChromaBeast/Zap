@@ -19,7 +19,7 @@ class NotificationSettingsSheet extends StatefulWidget {
   const NotificationSettingsSheet({super.key});
 
   static void show() {
-    AppResources.bottomSheet(
+    Zap.bottomSheet(
       const NotificationSettingsSheet(),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -33,8 +33,8 @@ class NotificationSettingsSheet extends StatefulWidget {
 
 class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
     with WidgetsBindingObserver {
-  final PermissionService _permissions = AppResources.find<PermissionService>();
-  final NotificationService _notifications = AppResources.find<NotificationService>();
+  final PermissionService _permissions = Zap.find<PermissionService>();
+  final NotificationService _notifications = Zap.find<NotificationService>();
   NotificationPermissionState? _state;
   NotificationPreferencesSnapshot? _preferences;
   bool _isBusy = false;
@@ -87,7 +87,7 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                 _NotificationPreferenceCard(
                   title: 'In-app alert preferences',
                   subtitle:
-                      'These switches are saved on this device and only change what AppResources shows.',
+                      'These switches are saved on this device and only change what Zap shows.',
                   children: [
                     _NotificationPreferenceTile(
                       title: 'Incoming transfer requests',

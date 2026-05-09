@@ -1,6 +1,6 @@
 part of '../notification_service.dart';
 
-const MethodChannel _liveUpdatesChannel = MethodChannel('AppResources/live_updates');
+const MethodChannel _liveUpdatesChannel = MethodChannel('zap/live_updates');
 
 enum _LiveUpdateCapability {
   unknown,
@@ -30,7 +30,7 @@ extension NotificationServiceLiveUpdates on NotificationService {
           : _LiveUpdateCapability.unsupported;
       return supported;
     } catch (error) {
-      AppResources.log('NotificationService: Live updates unavailable: $error');
+      Zap.log('NotificationService: Live updates unavailable: $error');
       _liveUpdateCapability = _LiveUpdateCapability.unsupported;
       return false;
     }
@@ -44,7 +44,7 @@ extension NotificationServiceLiveUpdates on NotificationService {
       await _liveUpdatesChannel
           .invokeMethod<void>('openPromotedNotificationSettings');
     } catch (error) {
-      AppResources.log(
+      Zap.log(
           'NotificationService: Failed to open promoted notification settings: $error');
     }
   }
@@ -89,7 +89,7 @@ extension NotificationServiceLiveUpdates on NotificationService {
       }
       return true;
     } catch (error) {
-      AppResources.log(
+      Zap.log(
           'NotificationService: Failed to post Android live update: $error');
       _liveUpdateCapability = _LiveUpdateCapability.unsupported;
       return false;
@@ -104,7 +104,7 @@ extension NotificationServiceLiveUpdates on NotificationService {
       await _liveUpdatesChannel.invokeMethod<void>(
           'cancelLiveTransfer', transferId);
     } catch (error) {
-      AppResources.log(
+      Zap.log(
           'NotificationService: Failed to cancel Android live update: $error');
     }
   }

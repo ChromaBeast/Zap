@@ -21,11 +21,11 @@ class ShareService extends AppResource {
     final handler = ShareHandler.instance;
     _intentSub = handler.sharedMediaStream.listen(
       (SharedMedia value) {
-        AppResources.log("ShareService: Received shared media from stream");
+        Zap.log("ShareService: Received shared media from stream");
         _handleSharedFiles(value);
       },
       onError: (err) {
-        AppResources.log("ShareService: sharedMediaStream error: $err");
+        Zap.log("ShareService: sharedMediaStream error: $err");
       },
     );
 
@@ -34,16 +34,16 @@ class ShareService extends AppResource {
       SharedMedia? value,
     ) {
       if (value != null) {
-        AppResources.log("ShareService: Received initial shared media");
+        Zap.log("ShareService: Received initial shared media");
         _handleSharedFiles(value);
       } else {
-        AppResources.log("ShareService: No initial shared media found");
+        Zap.log("ShareService: No initial shared media found");
       }
     });
   }
 
   void _handleSharedFiles(SharedMedia media) {
-    AppResources.log("ShareService: Received shared media");
+    Zap.log("ShareService: Received shared media");
 
     unawaited(ensureMainShellVisible());
 
@@ -54,23 +54,23 @@ class ShareService extends AppResource {
       if (att == null) continue;
       final path = att.path;
       if (path.isEmpty) {
-        AppResources.log('ShareService: Skipping attachment with empty path');
+        Zap.log('ShareService: Skipping attachment with empty path');
         continue;
       }
       final file = File(path);
       if (!file.existsSync()) {
-        AppResources.log('ShareService: Skipping non-existent file at path: $path');
+        Zap.log('ShareService: Skipping non-existent file at path: $path');
         continue;
       }
       files.add(file);
     }
 
     if (files.isEmpty) {
-      AppResources.log("ShareService: No files found in shared media");
+      Zap.log("ShareService: No files found in shared media");
       return;
     }
 
-    AppResources.log(
+    Zap.log(
         "ShareService: Passing ${files.length} files to RemoteShareWorkflow");
 
     // Fix #6: retry with exponential backoff instead of silently dropping
@@ -78,8 +78,8 @@ class ShareService extends AppResource {
   }
 
   void _dispatchFiles(List<File> files, {required int attempt}) {
-    if (AppResources.isRegistered<RemoteShareWorkflow>()) {
-      final controller = AppResources.find<RemoteShareWorkflow>();
+    if (Zap.isRegistered<RemoteShareWorkflow>()) {
+      final controller = Zap.find<RemoteShareWorkflow>();
       // Small delay to ensure UI is ready if we just navigated
       Future.delayed(const Duration(milliseconds: 500), () {
         controller.onFilesShared(files);
@@ -87,11 +87,11 @@ class ShareService extends AppResource {
     } else if (attempt < 5) {
       // Retry with exponential backoff (500ms, 1s, 2s, 4s, 8s)
       final delay = Duration(milliseconds: 500 * (1 << attempt));
-      AppResources.log(
+      Zap.log(
           'ShareService: controller not ready, retrying in ${delay.inMilliseconds}ms (attempt $attempt)');
       Future.delayed(delay, () => _dispatchFiles(files, attempt: attempt + 1));
     } else {
-      AppResources.log(
+      Zap.log(
           'ShareService: gave up waiting for RemoteShareWorkflow after $attempt retries');
       AppToast.info(
           'Could not open the app in time. Please try sharing again.');

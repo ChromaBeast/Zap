@@ -10,7 +10,7 @@ Future<void> _showRemoteShareFriendSelectionDialog(
   final friendsService = FriendsService.to;
   await friendsService.loadCachedFriends();
   friendsService.ensureListening();
-  await AppResources.dialog(
+  await Zap.dialog(
     AppConfirmDialog(
       titleText: 'Select Friend',
       content: SizedBox(
@@ -81,7 +81,7 @@ Future<void> _showRemoteShareFriendSelectionDialog(
                       onTap: isRateLimited
                           ? null
                           : () {
-                              AppResources.back();
+                              Zap.back();
                               controller.sendSelectedFilesToFriend(
                                 friend.friendUserId,
                                 name,
@@ -96,7 +96,7 @@ Future<void> _showRemoteShareFriendSelectionDialog(
         ),
       ),
       secondaryLabel: 'Cancel',
-      onSecondary: () => AppResources.back(),
+      onSecondary: () => Zap.back(),
     ),
   );
 }

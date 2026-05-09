@@ -12,7 +12,7 @@ class TransferSessionReservationService extends AppResource {
 
   TransferSessionReservationService({
     TransferSessionService? sessionService,
-  }) : _sessionService = sessionService ?? AppResources.find<TransferSessionService>();
+  }) : _sessionService = sessionService ?? Zap.find<TransferSessionService>();
 
   Future<TransferSessionCreateResult> reserveSession({
     required String recipientUid,

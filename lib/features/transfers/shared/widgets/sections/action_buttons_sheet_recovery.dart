@@ -25,7 +25,7 @@ class _NearbyReceiveRecoveryCard extends StatelessWidget {
       );
 
       return Material(
-        color: AppResources.theme.cardColor,
+        color: Zap.theme.cardColor,
         borderRadius: BorderRadius.circular(22),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
@@ -39,18 +39,15 @@ class _NearbyReceiveRecoveryCard extends StatelessWidget {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          AppResources.theme.colorScheme.primary.withValues(alpha: 0.18),
-                          AppTheme.accentTeal.withValues(alpha: 0.08),
-                        ],
+                      color: Zap.theme.colorScheme.primary.withValues(
+                        alpha: 0.14,
                       ),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     alignment: Alignment.center,
                     child: Icon(
                       Icons.wifi_tethering_rounded,
-                      color: AppResources.theme.colorScheme.primary,
+                      color: Zap.theme.colorScheme.primary,
                       size: 22,
                     ),
                   ),
@@ -61,7 +58,7 @@ class _NearbyReceiveRecoveryCard extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          style: AppResources.textTheme.titleMedium?.copyWith(
+                          style: Zap.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.2,
                           ),
@@ -69,8 +66,8 @@ class _NearbyReceiveRecoveryCard extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           subtitle,
-                          style: AppResources.textTheme.bodySmall?.copyWith(
-                            color: AppResources.theme.colorScheme.onSurface
+                          style: Zap.textTheme.bodySmall?.copyWith(
+                            color: Zap.theme.colorScheme.onSurface
                                 .withValues(alpha: 0.7),
                             height: 1.35,
                           ),
@@ -86,7 +83,7 @@ class _NearbyReceiveRecoveryCard extends StatelessWidget {
                 child: FilledButton(
                   onPressed: () async {
                     if (isVisible) {
-                      AppResources.back();
+                      Zap.back();
                       await discovery.disable();
                       AppToast.info(
                         'Nearby receive stopped',

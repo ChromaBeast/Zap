@@ -14,7 +14,7 @@ class PrivacyDiscoverySheet extends StatefulWidget {
   const PrivacyDiscoverySheet({super.key});
 
   static void show() {
-    AppResources.bottomSheet(
+    Zap.bottomSheet(
       const PrivacyDiscoverySheet(),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -26,7 +26,7 @@ class PrivacyDiscoverySheet extends StatefulWidget {
 }
 
 class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
-  final FriendsService _friendsService = AppResources.find<FriendsService>();
+  final FriendsService _friendsService = Zap.find<FriendsService>();
 
   FriendDiscoveryPreferences? _preferences;
   List<BlockedUser> _blockedUsers = const [];

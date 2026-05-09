@@ -35,7 +35,7 @@ class TransferLogFileService extends AppResource {
     if (kIsWeb) return this;
 
     final appDir = await getApplicationDocumentsDirectory();
-    final logDir = Directory(p.join(appDir.path, 'AppResources', 'logs'));
+    final logDir = Directory(p.join(appDir.path, 'Zap', 'logs'));
     if (!await logDir.exists()) {
       await logDir.create(recursive: true);
     }
@@ -123,7 +123,7 @@ class TransferLogFileService extends AppResource {
       }
       _currentLogBytes = 0;
     }).catchError((Object error, StackTrace stackTrace) {
-      AppResources.log('TransferLogFileService: clear failed: $error');
+      Zap.log('TransferLogFileService: clear failed: $error');
     });
 
     await _pendingWrite;
@@ -136,7 +136,7 @@ class TransferLogFileService extends AppResource {
       await _flushQueuedLines();
       await _closeSink();
     }).catchError((Object error, StackTrace stackTrace) {
-      AppResources.log('TransferLogFileService: flush failed: $error');
+      Zap.log('TransferLogFileService: flush failed: $error');
     });
     await _pendingWrite;
   }
@@ -154,7 +154,7 @@ class TransferLogFileService extends AppResource {
       _pendingWrite = _pendingWrite.then((_) async {
         await _flushQueuedLines();
       }).catchError((Object error, StackTrace stackTrace) {
-        AppResources.log('TransferLogFileService: write failed: $error');
+        Zap.log('TransferLogFileService: write failed: $error');
       });
     });
   }

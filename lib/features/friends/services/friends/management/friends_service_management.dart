@@ -82,7 +82,7 @@ extension FriendsServiceManagement on FriendsService {
 
       return await Future.wait(futures);
     } catch (e) {
-      AppResources.log('Error getting friends: $e');
+      Zap.log('Error getting friends: $e');
       return [];
     }
   }

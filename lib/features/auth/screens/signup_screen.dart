@@ -36,7 +36,7 @@ class _SignupScreenState extends State<SignupScreen> {
     if (_formKey.currentState?.validate() ?? false) {
       setState(() => _isLoading = true);
       try {
-        final authService = AppResources.find<AuthService>();
+        final authService = Zap.find<AuthService>();
         await authService.createUserWithEmailAndPassword(
           _emailController.text.trim(),
           _passwordController.text.trim(),
@@ -60,7 +60,7 @@ class _SignupScreenState extends State<SignupScreen> {
           AppToast.error(feedback.title, detail: feedback.detail);
         }
 
-        await AppResources.offAllNamed(AppRoutes.root);
+        await Zap.offAllNamed(AppRoutes.root);
       } catch (error) {
         final feedback = authFeedbackMessage(
           error,
@@ -177,7 +177,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 ),
           ),
           TextButton(
-            onPressed: () => AppResources.back(),
+            onPressed: () => Zap.back(),
             child: const Text('Login'),
           ),
         ],

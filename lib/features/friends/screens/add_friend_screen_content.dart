@@ -130,7 +130,7 @@ class _SearchResultCard extends StatelessWidget {
 
   String _statusText(FriendSearchResult result) {
     if (result.kind == FriendSearchKind.invite) {
-      return 'No AppResources account was found for this email yet. You can send an invite instead.';
+      return 'No Zap account was found for this email yet. You can send an invite instead.';
     }
 
     switch (result.relationship) {

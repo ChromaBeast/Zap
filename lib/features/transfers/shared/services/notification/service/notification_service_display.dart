@@ -102,6 +102,15 @@ String _progressBody(String body, double progress) {
 }
 
 extension NotificationServiceDisplay on NotificationService {
+  Future<void> dismissTransferRequestNotification(String requestId) async {
+    final normalized = requestId.trim();
+    if (normalized.isEmpty) return;
+    await _cancelNotificationKey(this, 'transfer_request:$normalized');
+    await _localNotifications.cancel(id: normalized.hashCode & 0x7fffffff);
+    _suppressedTransferRequestUi.remove(normalized);
+    _recentTransferRequestPayloads.remove('transfer_request:$normalized');
+  }
+
   void _showLocalNotification(RemoteMessage message) async {
     if (kIsWeb) return;
 
@@ -119,7 +128,7 @@ extension NotificationServiceDisplay on NotificationService {
         : payload is TransferActivityNotificationPayload &&
                 payload.transferId.trim().isNotEmpty
             ? _transferNotificationKey(payload.transferId)
-        : 'fcm:${message.messageId ?? message.hashCode}';
+            : 'fcm:${message.messageId ?? message.hashCode}';
     final notificationId = _notificationIdForKey(this, notificationKey);
     if (payload is TransferRequestNotificationPayload) {
       _pendingTransferRequestKeys.add(notificationKey);

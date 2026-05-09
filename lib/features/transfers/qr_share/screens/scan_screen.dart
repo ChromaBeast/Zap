@@ -13,7 +13,7 @@ class ScanScreen extends StatefulWidget {
 
 class _ScanScreenState extends State<ScanScreen> {
   final QRModuleManager _qrManager = QRModuleManager.to;
-  final RemoteShareWorkflow _remoteShare = AppResources.find<RemoteShareWorkflow>();
+  final RemoteShareWorkflow _remoteShare = Zap.find<RemoteShareWorkflow>();
 
   bool _isProcessing = false;
   String? _errorMessage;
@@ -34,7 +34,7 @@ class _ScanScreenState extends State<ScanScreen> {
     try {
       final rawCode = await _qrManager.scanQRCode();
       if (rawCode == null || rawCode.isEmpty) {
-        if (mounted) AppResources.back(result: false);
+        if (mounted) Zap.back(result: false);
         return;
       }
 
@@ -54,7 +54,7 @@ class _ScanScreenState extends State<ScanScreen> {
       if (!mounted) return;
       setState(() {
         _isProcessing = false;
-        _errorMessage = 'Scan a valid AppResources device QR code.';
+        _errorMessage = 'Scan a valid Zap device QR code.';
       });
       return;
     }
@@ -62,7 +62,7 @@ class _ScanScreenState extends State<ScanScreen> {
     final success = await _remoteShare.sendSelectedFilesToQrTarget(target);
     if (success && mounted) {
       await Future.delayed(const Duration(seconds: 1));
-      AppResources.back(result: true);
+      Zap.back(result: true);
       return;
     }
 
@@ -156,7 +156,7 @@ class _ScanScreenState extends State<ScanScreen> {
                             ),
                             const SizedBox(height: 12),
                             TextButton(
-                              onPressed: () => AppResources.back(result: false),
+                              onPressed: () => Zap.back(result: false),
                               child: const Text('Cancel'),
                             ),
                           ],

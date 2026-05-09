@@ -49,16 +49,16 @@ class SmartTransferCoordinator extends AppResource {
         _localNearbyService = localNearbyService,
         _remoteSendWorkflow = remoteSendWorkflow,
         _lanDiscoveryService = lanDiscoveryService ??
-            (AppResources.isRegistered<LanDiscoveryService>()
-                ? AppResources.find<LanDiscoveryService>()
+            (Zap.isRegistered<LanDiscoveryService>()
+                ? Zap.find<LanDiscoveryService>()
                 : null),
         _lanDirectTransportService = lanDirectTransportService ??
-            (AppResources.isRegistered<LanDirectTransportService>()
-                ? AppResources.find<LanDirectTransportService>()
+            (Zap.isRegistered<LanDirectTransportService>()
+                ? Zap.find<LanDirectTransportService>()
                 : null),
         _nearbyNativeTransportService = nearbyNativeTransportService ??
-            (AppResources.isRegistered<NearbyNativeTransportService>()
-                ? AppResources.find<NearbyNativeTransportService>()
+            (Zap.isRegistered<NearbyNativeTransportService>()
+                ? Zap.find<NearbyNativeTransportService>()
                 : null),
         _storage = storage,
         _autoTransferOrchestrator = autoTransferOrchestrator;
@@ -97,7 +97,7 @@ class SmartTransferCoordinator extends AppResource {
         } catch (_) {}
       }
     } catch (e) {
-      AppResources.log(
+      Zap.log(
           'SmartTransferCoordinator: warmTrustedDevices failed: $e');
     }
   }
@@ -126,7 +126,7 @@ class SmartTransferCoordinator extends AppResource {
         }
       }
     } catch (e) {
-      AppResources.log(
+      Zap.log(
           'SmartTransferCoordinator: cached LAN fast-path failed: $e');
     }
 

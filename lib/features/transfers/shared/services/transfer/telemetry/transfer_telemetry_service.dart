@@ -121,7 +121,7 @@ class TransferTelemetryService extends AppResource {
       event.data,
       transferId: transferId,
     );
-    AppResources.log('TransferTelemetry: ${TransferTelemetryEvent(
+    Zap.log('TransferTelemetry: ${TransferTelemetryEvent(
       transferId: TransferDiagnosticsPolicy.publicId(transferId),
       step: step,
       timestamp: now,

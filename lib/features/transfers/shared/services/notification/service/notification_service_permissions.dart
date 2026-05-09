@@ -4,7 +4,7 @@ extension NotificationServicePermissions on NotificationService {
   Future<NotificationPermissionState> ensureNotificationPermission({
     bool prompt = true,
   }) async {
-    final permissions = AppResources.find<PermissionService>();
+    final permissions = Zap.find<PermissionService>();
     final currentState = await permissions.getNotificationPermissionState();
     if (currentState == NotificationPermissionState.notRequired ||
         currentState == NotificationPermissionState.granted) {

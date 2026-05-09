@@ -14,8 +14,8 @@ import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
 class ProfileFeatureState extends AppFeatureState {
   // Services.
-  final AuthService _auth = AppResources.find<AuthService>();
-  final HistoryService _history = AppResources.find<HistoryService>();
+  final AuthService _auth = Zap.find<AuthService>();
+  final HistoryService _history = Zap.find<HistoryService>();
 
   // Reactive state.
   final totalFiles = 0.signal;
@@ -28,13 +28,13 @@ class ProfileFeatureState extends AppFeatureState {
   int get totalBytes => totalBytesSent.value + totalBytesReceived.value;
 
   int get friendCount {
-    if (!AppResources.isRegistered<FriendsService>()) return 0;
-    return AppResources.find<FriendsService>().friends.length;
+    if (!Zap.isRegistered<FriendsService>()) return 0;
+    return Zap.find<FriendsService>().friends.length;
   }
 
   int get deviceCount {
-    if (!AppResources.isRegistered<DeviceService>()) return 0;
-    return AppResources.find<DeviceService>().myDevices.length;
+    if (!Zap.isRegistered<DeviceService>()) return 0;
+    return Zap.find<DeviceService>().myDevices.length;
   }
 
   // Lifecycle.
@@ -50,7 +50,7 @@ class ProfileFeatureState extends AppFeatureState {
       final info = await PackageInfo.fromPlatform();
       appVersion.value = info.version;
     } catch (e) {
-      AppResources.log('ProfileFeatureState: failed to load app version: $e');
+      Zap.log('ProfileFeatureState: failed to load app version: $e');
     }
   }
 
@@ -99,13 +99,13 @@ class ProfileFeatureState extends AppFeatureState {
       AppToast.info('Log sharing is not available on web');
       return;
     }
-    if (!AppResources.isRegistered<TransferLogFileService>()) {
+    if (!Zap.isRegistered<TransferLogFileService>()) {
       AppToast.error('Log service unavailable');
       return;
     }
 
     try {
-      final logService = AppResources.find<TransferLogFileService>();
+      final logService = Zap.find<TransferLogFileService>();
       await logService.flush();
       final logFiles = await logService.getLogFiles();
       if (logFiles.isEmpty) {
@@ -133,7 +133,7 @@ class ProfileFeatureState extends AppFeatureState {
 
       await SharePlus.instance.share(
         ShareParams(
-          text: 'AppResources transfer logs',
+          text: 'Zap transfer logs',
           files: files,
           fileNameOverrides: fileNameOverrides,
         ),
@@ -152,13 +152,13 @@ class ProfileFeatureState extends AppFeatureState {
       AppToast.info('Log clearing is not available on web');
       return;
     }
-    if (!AppResources.isRegistered<TransferLogFileService>()) {
+    if (!Zap.isRegistered<TransferLogFileService>()) {
       AppToast.error('Log service unavailable');
       return;
     }
 
     try {
-      await AppResources.find<TransferLogFileService>().clearLogs();
+      await Zap.find<TransferLogFileService>().clearLogs();
       AppToast.success('Logs cleared');
     } catch (e) {
       ErrorFeedbackMapper.showToast(

@@ -3,8 +3,8 @@ part of '../friend_share_workflow.dart';
 Future<void> _showFriendShareSavedDialog(String path) async {
   final friendlyPath = TransferStringUtils.friendlyPath(path);
   for (var attempt = 0; attempt < 12; attempt += 1) {
-    if (!(AppResources.isDialogOpen ?? false)) {
-      AppResources.dialog(AppConfirmDialog(
+    if (!(Zap.isDialogOpen ?? false)) {
+      Zap.dialog(AppConfirmDialog(
         titleText: 'File Received',
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -20,7 +20,7 @@ Future<void> _showFriendShareSavedDialog(String path) async {
         ),
         primaryLabel: 'OK',
         primaryFilled: false,
-        onPrimary: AppResources.back,
+        onPrimary: Zap.back,
       ));
       return;
     }
@@ -55,16 +55,16 @@ extension FriendShareWebRtc on FriendShareWorkflow {
         TransferStringUtils.isTerminalStatus(transfer.status)) {
       return;
     }
-    AppResources.dialog(AppConfirmDialog(
+    Zap.dialog(AppConfirmDialog(
       titleText: 'Cancel transfer?',
       contentText:
           'This will stop ${transfer.fileName} and end the current session.',
       secondaryLabel: 'Keep transfer',
-      onSecondary: AppResources.back,
+      onSecondary: Zap.back,
       primaryLabel: 'Cancel transfer',
       primaryDestructive: true,
       onPrimary: () {
-        AppResources.back();
+        Zap.back();
         unawaited(_cancelTransferFromUi(transferId));
       },
     ));
@@ -121,8 +121,8 @@ extension FriendShareWebRtc on FriendShareWorkflow {
       } else if (!t.isDownload) {
         unawaited(_progressService.updateProgress(transferId, progress));
       }
-      if (AppResources.isRegistered<NotificationService>()) {
-        AppResources.find<NotificationService>().updateTransferProgressNotification(
+      if (Zap.isRegistered<NotificationService>()) {
+        Zap.find<NotificationService>().updateTransferProgressNotification(
           transferId: transferId,
           fileName: t.fileName,
           isDownload: t.isDownload,

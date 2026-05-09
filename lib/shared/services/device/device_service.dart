@@ -67,7 +67,7 @@ class DeviceService extends AppResource
       if (raw is! Map) return null;
       return DeviceModel.fromJson(deviceId, raw);
     } catch (e) {
-      AppResources.log(
+      Zap.log(
           'DeviceService: fetchDeviceForUser failed for users/$uid/devices/$deviceId: $e');
       return null;
     }

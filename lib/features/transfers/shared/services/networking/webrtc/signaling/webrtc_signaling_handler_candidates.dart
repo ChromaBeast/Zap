@@ -10,7 +10,7 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
     String? transferSessionId,
   }) {
     if (session.queuedCandidates.length >= _maxQueuedCandidates) {
-      AppResources.log(
+      Zap.log(
           'WebRTC: Candidate queue limit reached ($_maxQueuedCandidates), dropping candidate');
       _logTransferState('candidate_queue_limit_exceeded',
           transferId: transferSessionId,
@@ -64,7 +64,7 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
 
     final peerConnection = session.peerConnection;
     if (peerConnection == null) {
-      AppResources.log('WebRTC: PC not ready, queueing candidate');
+      Zap.log('WebRTC: PC not ready, queueing candidate');
       if (!_enqueueCandidate(
         session,
         candidate,
@@ -91,7 +91,7 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
     try {
       final remoteDesc = await peerConnection.getRemoteDescription();
       if (remoteDesc == null) {
-        AppResources.log('WebRTC: Remote description not set, queueing candidate');
+        Zap.log('WebRTC: Remote description not set, queueing candidate');
         if (!_enqueueCandidate(
           session,
           candidate,
@@ -117,7 +117,7 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
       }
 
       await peerConnection.addCandidate(candidate);
-      AppResources.log('WebRTC: Candidate added successfully');
+      Zap.log('WebRTC: Candidate added successfully');
       _logTransferState('candidate_added',
           transferId: transferSessionId,
           data: {
@@ -131,7 +131,7 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
             'remoteDescriptionType': remoteDesc.type,
           });
     } catch (e) {
-      AppResources.log('WebRTC: Error checking desc or adding candidate: $e');
+      Zap.log('WebRTC: Error checking desc or adding candidate: $e');
       if (!_enqueueCandidate(
         session,
         candidate,
@@ -168,7 +168,7 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
     final peerConnection = session.peerConnection;
     if (session.queuedCandidates.isEmpty || peerConnection == null) return;
 
-    AppResources.log('Flushing ${session.queuedCandidates.length} queued candidates');
+    Zap.log('Flushing ${session.queuedCandidates.length} queued candidates');
     _logTransferState('candidate_flush_started',
         transferId: transferSessionId,
         data: {
@@ -199,7 +199,7 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
               'allowPrivateHostCandidates': session.allowPrivateHostCandidates,
             });
       } catch (e) {
-        AppResources.log('WebRTC: Error flushing candidate: $e');
+        Zap.log('WebRTC: Error flushing candidate: $e');
         _logTransferState('candidate_flush_failed',
             transferId: transferSessionId,
             data: {

@@ -66,7 +66,7 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
       }
       return userCredential.user;
     } catch (e) {
-      AppResources.log('Sign in failed: $e');
+      Zap.log('Sign in failed: $e');
       return null;
     }
   }
@@ -82,7 +82,9 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
       // Sync user to Firestore on explicit sign in
       if (credential.user != null) {
         _user.value = credential.user;
-        await _createOrUpdateUserDocument(credential.user!);
+        unawaited(_createOrUpdateUserDocument(credential.user!).catchError((e) {
+          Zap.log('Error syncing user directory after sign in: $e');
+        }));
       }
       return credential.user;
     } catch (e) {
@@ -101,7 +103,9 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
       // Create user document in Firestore
       if (credential.user != null) {
         _user.value = credential.user;
-        await _createOrUpdateUserDocument(credential.user!);
+        unawaited(_createOrUpdateUserDocument(credential.user!).catchError((e) {
+          Zap.log('Error syncing user directory after signup: $e');
+        }));
       }
       return credential.user;
     } catch (e) {
@@ -195,7 +199,7 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
       await _createOrUpdateUserDocument(user);
     } catch (e) {
       _lastSyncedDirectoryKey = null;
-      AppResources.log('Error syncing user directory profile: $e');
+      Zap.log('Error syncing user directory profile: $e');
     }
   }
 
@@ -217,21 +221,21 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     // so friends see the user go offline immediately rather than waiting for
     // the RTDB onDisconnect handler (which only fires on connection loss).
     try {
-      if (AppResources.isRegistered<DeviceService>()) {
-        await AppResources.find<DeviceService>().goOffline();
-        await AppResources.find<DeviceService>().removeCurrentDevice();
+      if (Zap.isRegistered<DeviceService>()) {
+        await Zap.find<DeviceService>().goOffline();
+        await Zap.find<DeviceService>().removeCurrentDevice();
       }
     } catch (e) {
-      AppResources.log('Error setting offline status: $e');
+      Zap.log('Error setting offline status: $e');
     }
 
     // Clear FCM token from database before signing out
-    if (AppResources.isRegistered<NotificationService>()) {
+    if (Zap.isRegistered<NotificationService>()) {
       try {
-        await AppResources.find<NotificationService>().clearFcmToken();
-        AppResources.find<NotificationService>().cleanup();
+        await Zap.find<NotificationService>().clearFcmToken();
+        Zap.find<NotificationService>().cleanup();
       } catch (e) {
-        AppResources.log('Error clearing FCM token on logout: $e');
+        Zap.log('Error clearing FCM token on logout: $e');
       }
     }
 

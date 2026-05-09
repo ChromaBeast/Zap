@@ -3,10 +3,6 @@ import { logger } from "firebase-functions/v2";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import { requireVerifiedUser } from "./auth_guard";
 import {
-  enforceNearbyDeviceRateLimit,
-  writeNearbyAudit,
-} from "./nearby_limits";
-import {
   TransferAuthorizationMode,
   resolveTransferAuthorization,
 } from "./transfer_access";
@@ -22,17 +18,22 @@ interface SocialNudgeRequest {
   senderDeviceId?: string;
   recipientUid: string;
   recipientDeviceId?: string;
+  requestId?: string;
   filename: string;
 }
-
-const NEARBY_NUDGE_WINDOW_MS = 60 * 1000;
-const MAX_NEARBY_NUDGES_PER_MINUTE = 4;
 
 export const SocialNudge = onCall(
   async (request: CallableRequest<SocialNudgeRequest>) => {
     const data = request.data;
     const authenticatedUid = requireVerifiedUser(request);
-    const { senderId, senderDeviceId, recipientUid, filename, recipientDeviceId } =
+    const {
+      senderId,
+      senderDeviceId,
+      recipientUid,
+      filename,
+      recipientDeviceId,
+      requestId,
+    } =
       data;
     if (!senderId || !recipientUid || !filename) {
       throw new HttpsError(
@@ -67,17 +68,15 @@ export const SocialNudge = onCall(
 
     const db = admin.database();
     if (authorization.authorizationMode === TransferAuthorizationMode.nearby) {
-      await enforceNearbyDeviceRateLimit({
-        db,
-        kind: "nudge",
-        senderUid: senderId,
-        recipientUid,
-        recipientDeviceId: recipientDeviceId!,
-        maxEvents: MAX_NEARBY_NUDGES_PER_MINUTE,
-        windowMs: NEARBY_NUDGE_WINDOW_MS,
-        errorMessage: "Too many nearby nudges. Please wait and try again.",
-      });
+      throw new HttpsError(
+        "permission-denied",
+        "Only your devices and friends can receive file requests"
+      );
     }
+    const payloadRecipientDeviceId =
+      authorization.authorizationMode === TransferAuthorizationMode.friends
+        ? undefined
+        : recipientDeviceId;
 
     const devices = await loadDevices(
       db,
@@ -101,8 +100,13 @@ export const SocialNudge = onCall(
       data: {
         type: "transfer_request",
         senderId,
+        ...(senderDeviceId ? { senderDeviceId } : {}),
         recipientUid,
-        ...(recipientDeviceId ? { recipientDeviceId } : {}),
+        ...(payloadRecipientDeviceId
+          ? { recipientDeviceId: payloadRecipientDeviceId }
+          : {}),
+        ...(requestId ? { requestId } : {}),
+        senderName,
         filename,
       },
       notification: {
@@ -116,21 +120,6 @@ export const SocialNudge = onCall(
     logger.info(
       `Multicast result: ${response.successCount} sent, ${response.failureCount} failed`
     );
-
-    if (authorization.authorizationMode === TransferAuthorizationMode.nearby) {
-      await writeNearbyAudit({
-        db,
-        event: "nudge_sent",
-        senderUid: senderId,
-        senderDeviceId,
-        recipientUid,
-        recipientDeviceId: recipientDeviceId!,
-        authorizationMode: authorization.authorizationMode,
-        networkHintHash: authorization.networkHintHash,
-        sent: response.successCount,
-        failed: response.failureCount,
-      });
-    }
 
     await cleanupStaleTokens(db, recipientUid, devices, response.responses);
     return {

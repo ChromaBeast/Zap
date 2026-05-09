@@ -54,12 +54,13 @@ extension FriendShareSenderBatchSupport on FriendShareWorkflow {
                 sha256: d.checksumSha256,
               ))
           .toList(),
-      sendNudge: () async {
-        await _nudgeFriend(friendUid, summaryName);
+      sendNudge: (requestId) async {
+        await _nudgeFriend(friendUid, summaryName, requestId: requestId);
         for (final desc in descriptors) {
           _telemetry.event(desc.transferId, 'friend_nudged', data: {
             'friendUid': friendUid,
             'batchSize': descriptors.length,
+            'requestId': requestId,
           });
         }
       },

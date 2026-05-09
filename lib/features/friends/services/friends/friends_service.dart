@@ -45,15 +45,15 @@ class FriendsService extends AppResource {
         _auth = auth ?? FirebaseAuth.instance,
         _functions = functions ?? FirebaseFunctions.instance,
         _cipher = cipher ??
-            (AppResources.isRegistered<SensitiveDataCipherService>()
-                ? AppResources.find<SensitiveDataCipherService>()
+            (Zap.isRegistered<SensitiveDataCipherService>()
+                ? Zap.find<SensitiveDataCipherService>()
                 : SensitiveDataCipherService()),
         _localDb = localDb ??
-            (AppResources.isRegistered<AppDatabase>()
-                ? AppResources.find<AppDatabase>()
-                : AppResources.put<AppDatabase>(AppDatabase(), permanent: true));
+            (Zap.isRegistered<AppDatabase>()
+                ? Zap.find<AppDatabase>()
+                : Zap.put<AppDatabase>(AppDatabase(), permanent: true));
 
-  static FriendsService get to => AppResources.find<FriendsService>();
+  static FriendsService get to => Zap.find<FriendsService>();
 
   final _friends = <Friend>[].signal;
   final _incomingRequests = <FriendRequest>[].signal;

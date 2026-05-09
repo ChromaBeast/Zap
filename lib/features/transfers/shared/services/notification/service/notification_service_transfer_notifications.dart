@@ -82,7 +82,7 @@ extension NotificationServiceTransferNotifications on NotificationService {
         };
         await notification.show();
       } catch (e) {
-        AppResources.log('Error showing desktop notification: $e');
+        Zap.log('Error showing desktop notification: $e');
       }
       return;
     }

@@ -12,7 +12,7 @@ void main() {
   late Directory tempDir;
 
   setUp(() async {
-    tempDir = await Directory.systemTemp.createTemp('AppResources-log-test-');
+    tempDir = await Directory.systemTemp.createTemp('Zap-log-test-');
     PathProviderPlatform.instance = _FakePathProviderPlatform(tempDir.path);
   });
 

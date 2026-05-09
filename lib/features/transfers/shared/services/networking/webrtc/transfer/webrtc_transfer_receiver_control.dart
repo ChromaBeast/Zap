@@ -30,7 +30,7 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
         : _existingSessionForTransfer(transferSessionId);
     if (session == null || session.incomingFileName == null) return;
 
-    AppResources.log('Accepting incoming transfer');
+    Zap.log('Accepting incoming transfer');
     _logTransferState('receive_accept_sent',
         transferId: session.incomingTransferId,
         data: {
@@ -71,7 +71,7 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
         ? _session
         : _existingSessionForTransfer(transferSessionId);
     if (session == null) return;
-    AppResources.log('Rejecting transfer');
+    Zap.log('Rejecting transfer');
     _logTransferState('receive_reject_sent',
         transferId: session.incomingTransferId,
         data: {

@@ -73,7 +73,7 @@ extension WebRTCTransferSender on WebRTCManager {
       sha256: sha256,
     );
     channel.send(RTCDataChannelMessage(jsonEncode(metadataMessage)));
-    AppResources.log('Metadata sent, waiting for acceptance...');
+    Zap.log('Metadata sent, waiting for acceptance...');
     _logTransferState('metadata_sent', transferId: transferId, data: {
       'fileName': name,
       'fileSize': size,
@@ -105,7 +105,7 @@ extension WebRTCTransferSender on WebRTCManager {
         listener(transferId, offset, size);
       }
     }
-    AppResources.log(
+    Zap.log(
         'Transfer accepted (resuming from $offset), starting stream...');
     _logTransferState('send_accepted', transferId: transferId, data: {
       'offset': offset,

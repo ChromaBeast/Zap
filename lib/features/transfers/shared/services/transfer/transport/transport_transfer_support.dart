@@ -13,17 +13,17 @@ class TransportTransferSupport {
   const TransportTransferSupport._();
 
   static NotificationService? _notificationService() {
-    if (!AppResources.isRegistered<NotificationService>()) {
+    if (!Zap.isRegistered<NotificationService>()) {
       return null;
     }
-    return AppResources.find<NotificationService>();
+    return Zap.find<NotificationService>();
   }
 
   static HistoryService? _historyService() {
-    if (!AppResources.isRegistered<HistoryService>()) {
+    if (!Zap.isRegistered<HistoryService>()) {
       return null;
     }
-    return AppResources.find<HistoryService>();
+    return Zap.find<HistoryService>();
   }
 
   static ActiveTransfer? findTransfer(

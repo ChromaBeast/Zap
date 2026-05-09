@@ -33,10 +33,10 @@ class TransferProgressService extends AppResource {
         _authService = authService;
 
   TransferSessionService get _transferSessionService =>
-      _sessionService ??= AppResources.find<TransferSessionService>();
+      _sessionService ??= Zap.find<TransferSessionService>();
 
   AuthService get _resolvedAuthService =>
-      _authService ??= AppResources.find<AuthService>();
+      _authService ??= Zap.find<AuthService>();
 
   bool isPermissionDeniedReadError(Object error) {
     final message = error.toString().toLowerCase();
@@ -48,7 +48,7 @@ class TransferProgressService extends AppResource {
   void _logReadError(String path, Object error) {
     final qualifier =
         isPermissionDeniedReadError(error) ? 'permission denied' : 'failed';
-    AppResources.log('TransferProgress: read $qualifier for $path: $error');
+    Zap.log('TransferProgress: read $qualifier for $path: $error');
   }
 
   Future<void> createProgressNode({

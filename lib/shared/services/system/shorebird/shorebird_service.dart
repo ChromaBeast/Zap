@@ -6,9 +6,9 @@ import 'package:zap/shared/services/system/shorebird/app_restart.dart';
 import 'package:zap/shared/services/system/shorebird/shorebird_update_result.dart';
 
 class ShorebirdService extends AppResource {
-  static ShorebirdService get to => AppResources.find();
+  static ShorebirdService get to => Zap.find();
   static const MethodChannel _restartChannel =
-      MethodChannel('AppResources/restart');
+      MethodChannel('zap/restart');
 
   final ShorebirdUpdater _updater = ShorebirdUpdater();
 
@@ -29,13 +29,13 @@ class ShorebirdService extends AppResource {
   Future<void> _initShorebird() async {
     try {
       if (!_updater.isAvailable) {
-        AppResources.log('Shorebird updater is not available in this environment.');
+        Zap.log('Shorebird updater is not available in this environment.');
         return;
       }
       await _refreshPatchVersions();
       await refreshStatus(showLoadingState: false);
     } catch (e) {
-      AppResources.log('Shorebird init error: $e');
+      Zap.log('Shorebird init error: $e');
     }
   }
 
@@ -87,7 +87,7 @@ class ShorebirdService extends AppResource {
       showRestartPrompt.value = false;
       return ShorebirdUpdateResult.upToDate();
     } catch (e) {
-      AppResources.log('Shorebird check error: $e');
+      Zap.log('Shorebird check error: $e');
       return ShorebirdUpdateResult.error(
         'Could not check for updates.',
         detail: '$e',
@@ -128,13 +128,13 @@ class ShorebirdService extends AppResource {
         nextPatchVersion: nextPatchVersion.value,
       );
     } on UpdateException catch (e) {
-      AppResources.log('Shorebird download error: $e');
+      Zap.log('Shorebird download error: $e');
       return ShorebirdUpdateResult.error(
         _messageForUpdateException(e),
         detail: e.message,
       );
     } catch (e) {
-      AppResources.log('Shorebird download error: $e');
+      Zap.log('Shorebird download error: $e');
       return ShorebirdUpdateResult.error(
         'The update could not be downloaded.',
         detail: '$e',
@@ -178,7 +178,7 @@ class ShorebirdService extends AppResource {
         return;
       }
     } catch (e) {
-      AppResources.log('Shorebird restart error: $e');
+      Zap.log('Shorebird restart error: $e');
     }
 
     SystemNavigator.pop();

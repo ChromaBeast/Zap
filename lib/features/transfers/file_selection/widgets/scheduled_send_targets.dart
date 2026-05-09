@@ -44,12 +44,12 @@ class ScheduleTarget {
 }
 
 List<ScheduleTarget> scheduleTargets(RemoteShareWorkflow controller) {
-  final currentUid = AppResources.find<AuthService>().currentUser?.uid ?? '';
+  final currentUid = Zap.find<AuthService>().currentUser?.uid ?? '';
   final devices = controller.deviceService.myDevices.map(
     (device) => ScheduleTarget.device(device, currentUid),
   );
-  final friends = AppResources.isRegistered<FriendsService>()
-      ? AppResources.find<FriendsService>().friends.map(ScheduleTarget.friend)
+  final friends = Zap.isRegistered<FriendsService>()
+      ? Zap.find<FriendsService>().friends.map(ScheduleTarget.friend)
       : const Iterable<ScheduleTarget>.empty();
   return [...devices, ...friends];
 }

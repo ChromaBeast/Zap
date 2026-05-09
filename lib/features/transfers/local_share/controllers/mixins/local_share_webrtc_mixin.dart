@@ -36,17 +36,17 @@ mixin _LocalShareWebRTCMixin
         TransferStringUtils.isTerminalStatus(transfer.status)) {
       return;
     }
-    AppResources.dialog(
+    Zap.dialog(
       AppConfirmDialog(
         titleText: 'Cancel transfer?',
         contentText:
             'This will stop ${transfer.fileName} and end the current session.',
         secondaryLabel: 'Keep transfer',
-        onSecondary: AppResources.back,
+        onSecondary: Zap.back,
         primaryLabel: 'Cancel transfer',
         primaryDestructive: true,
         onPrimary: () {
-          AppResources.back();
+          Zap.back();
           unawaited(_cancelTransferFromUi(transferId));
         },
       ),
@@ -103,8 +103,8 @@ mixin _LocalShareWebRTCMixin
             : TransferUiPhase.transferring,
       );
       _setLiveCancelAction(transferId);
-      if (AppResources.isRegistered<NotificationService>()) {
-        AppResources.find<NotificationService>().updateTransferProgressNotification(
+      if (Zap.isRegistered<NotificationService>()) {
+        Zap.find<NotificationService>().updateTransferProgressNotification(
           transferId: transferId,
           fileName: transfer.fileName,
           isDownload: transfer.isDownload,
@@ -140,8 +140,8 @@ mixin _LocalShareWebRTCMixin
           etaRemaining: Duration.zero,
           phase: TransferUiPhase.cancelled,
         );
-        if (transfer != null && AppResources.isRegistered<NotificationService>()) {
-          AppResources.find<NotificationService>().cancelledTransferNotification(
+        if (transfer != null && Zap.isRegistered<NotificationService>()) {
+          Zap.find<NotificationService>().cancelledTransferNotification(
             transferId: activeId,
             fileName: transfer.fileName,
             isDownload: transfer.isDownload,
@@ -156,8 +156,8 @@ mixin _LocalShareWebRTCMixin
           etaRemaining: Duration.zero,
           phase: TransferUiPhase.completed,
         );
-        if (transfer != null && AppResources.isRegistered<NotificationService>()) {
-          AppResources.find<NotificationService>().completeTransferNotification(
+        if (transfer != null && Zap.isRegistered<NotificationService>()) {
+          Zap.find<NotificationService>().completeTransferNotification(
             transferId: activeId,
             fileName: transfer.fileName,
             isDownload: transfer.isDownload,
@@ -179,16 +179,16 @@ mixin _LocalShareWebRTCMixin
               ? TransferUiPhase.completed
               : TransferUiPhase.failed,
         );
-        if (transfer != null && AppResources.isRegistered<NotificationService>()) {
+        if (transfer != null && Zap.isRegistered<NotificationService>()) {
           if (finalization.isSkipped) {
-            AppResources.find<NotificationService>().skipTransferNotification(
+            Zap.find<NotificationService>().skipTransferNotification(
               transferId: activeId,
               fileName: transfer.fileName,
               isDownload: transfer.isDownload,
               detail: finalization.detail,
             );
           } else {
-            AppResources.find<NotificationService>().failTransferNotification(
+            Zap.find<NotificationService>().failTransferNotification(
               transferId: activeId,
               fileName: transfer.fileName,
               isDownload: transfer.isDownload,

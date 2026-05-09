@@ -31,8 +31,8 @@ extension FriendShareSenderSingleSupport on FriendShareWorkflow {
       'fileName': file.name,
       'fileSize': file.size,
     });
-    if (!AppResources.isRegistered<TransferHistoryMetadataService>()) return;
-    AppResources.find<TransferHistoryMetadataService>().stageTransfer(
+    if (!Zap.isRegistered<TransferHistoryMetadataService>()) return;
+    Zap.find<TransferHistoryMetadataService>().stageTransfer(
       TransferHistoryMetadata(
         historyId: transferId,
         transferId: transferId,
@@ -82,10 +82,11 @@ extension FriendShareSenderSingleSupport on FriendShareWorkflow {
           sha256: descriptor.checksumSha256,
         ),
       ],
-      sendNudge: () async {
-        await _nudgeFriend(friendUid, file.name);
+      sendNudge: (requestId) async {
+        await _nudgeFriend(friendUid, file.name, requestId: requestId);
         _telemetry.event(transferId, 'friend_nudged', data: {
           'friendUid': friendUid,
+          'requestId': requestId,
         });
       },
     );

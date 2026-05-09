@@ -20,7 +20,7 @@ class SetupChecklistScreen extends StatefulWidget {
 }
 
 class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
-  final PermissionService _permissions = AppResources.find<PermissionService>();
+  final PermissionService _permissions = Zap.find<PermissionService>();
   bool _loading = true;
   bool _storageGranted = false;
   bool _cameraGranted = false;
@@ -78,8 +78,8 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
   }
 
   bool _checkNetworkReady() {
-    if (!AppResources.isRegistered<DeviceService>()) return false;
-    final service = AppResources.find<DeviceService>();
+    if (!Zap.isRegistered<DeviceService>()) return false;
+    final service = Zap.find<DeviceService>();
     final current = service.myDevices.firstWhereOrNull(
       (device) => device.id == service.currentDeviceId,
     );
@@ -87,20 +87,20 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
   }
 
   bool _checkStorageReady() {
-    return AppResources.isRegistered<StorageHealthService>();
+    return Zap.isRegistered<StorageHealthService>();
   }
 
   bool _checkNearbyReady() {
-    if (!AppResources.isRegistered<OfflineNearbyService>()) return false;
-    final availability = AppResources.find<OfflineNearbyService>().availability.value;
+    if (!Zap.isRegistered<OfflineNearbyService>()) return false;
+    final availability = Zap.find<OfflineNearbyService>().availability.value;
     return availability.isReady;
   }
 
-  bool _checkWebrtcReady() => AppResources.isRegistered<WebRTCManager>();
+  bool _checkWebrtcReady() => Zap.isRegistered<WebRTCManager>();
 
   bool _checkNotificationTokenReady() {
-    if (!AppResources.isRegistered<NotificationService>()) return false;
-    return AppResources.find<NotificationService>().notificationPreferences.anyEnabled;
+    if (!Zap.isRegistered<NotificationService>()) return false;
+    return Zap.find<NotificationService>().notificationPreferences.anyEnabled;
   }
 
   @override

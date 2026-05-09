@@ -140,7 +140,7 @@ class _UpdateHeader extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          state.isBlockingUpdate ? 'AppResources update' : 'Update check',
+          state.isBlockingUpdate ? 'Zap update' : 'Update check',
           textAlign: TextAlign.center,
           style: theme.textTheme.labelLarge?.copyWith(
             color: iconColor,

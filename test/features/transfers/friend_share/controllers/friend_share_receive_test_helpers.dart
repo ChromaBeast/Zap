@@ -45,7 +45,13 @@ TransferRequest _singleRequest({String id = 'request-single'}) {
     totalSize: 12,
     timestamp: 1,
     senderTransferId: 'remote-single',
+    senderDeviceId: 'sender-device',
+    recipientDeviceId: null,
     acceptedDeviceId: null,
+    expiresAt: null,
+    claimedByDeviceId: null,
+    claimedAt: null,
+    notificationGroupId: id,
     acceptedSenderTransferIds: const <String>[],
     files: const <TransferRequestFile>[],
     raw: const <String, dynamic>{},
@@ -64,7 +70,13 @@ TransferRequest _batchRequest() {
     totalSize: 30,
     timestamp: 1,
     senderTransferId: null,
+    senderDeviceId: 'sender-device',
+    recipientDeviceId: null,
     acceptedDeviceId: null,
+    expiresAt: null,
+    claimedByDeviceId: null,
+    claimedAt: null,
+    notificationGroupId: 'request-batch',
     acceptedSenderTransferIds: const <String>[],
     files: const [
       TransferRequestFile(
@@ -114,7 +126,8 @@ class _FakeDirectTransferService extends Fake
 
 class _FakeTransferRecoveryService extends AppResource
     implements TransferRecoveryService {
-  final AppSignalList<TransferRecoveryJob> _jobs = <TransferRecoveryJob>[].signal;
+  final AppSignalList<TransferRecoveryJob> _jobs =
+      <TransferRecoveryJob>[].signal;
   @override
   AppSignalList<TransferRecoveryJob> get jobs => _jobs;
   @override

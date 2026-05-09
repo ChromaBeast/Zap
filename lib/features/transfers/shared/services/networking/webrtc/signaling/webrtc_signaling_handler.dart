@@ -8,7 +8,7 @@ extension WebRTCSignalingHandler on WebRTCManager {
     final sdp = description.sdp?.trim() ?? '';
     final sdpType = description.type?.trim() ?? '';
     if (sdp.isEmpty || sdpType.isEmpty) {
-      AppResources.log('WebRTC: Rejecting $context with empty or missing SDP');
+      Zap.log('WebRTC: Rejecting $context with empty or missing SDP');
       _logTransferState('remote_description_rejected_invalid_sdp', data: {
         'context': context,
         'sdpType': sdpType,
@@ -75,7 +75,7 @@ extension WebRTCSignalingHandler on WebRTCManager {
     }
 
     if (!identical(session.peerConnection, peerConnection)) {
-      AppResources.log('WebRTC: Offer handling aborted because peer connection changed');
+      Zap.log('WebRTC: Offer handling aborted because peer connection changed');
       _logTransferState('offer_handling_aborted_stale_peer',
           transferId: sessionId,
           data: {
@@ -104,7 +104,7 @@ extension WebRTCSignalingHandler on WebRTCManager {
     });
     await _flushCandidateQueue(transferSessionId: sessionId);
     if (!identical(session.peerConnection, peerConnection)) {
-      AppResources.log(
+      Zap.log(
           'WebRTC: Offer handling aborted after remote description because peer changed');
       _logTransferState('offer_handling_aborted_after_remote_description',
           transferId: sessionId,
@@ -171,7 +171,7 @@ extension WebRTCSignalingHandler on WebRTCManager {
 
     final existing = await peerConnection.getRemoteDescription();
     if (existing != null) {
-      AppResources.log('WebRTC: Ignoring duplicate answer (already in stable state)');
+      Zap.log('WebRTC: Ignoring duplicate answer (already in stable state)');
       _logTransferState('answer_ignored_duplicate',
           transferId: sessionId,
           data: {

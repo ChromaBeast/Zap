@@ -64,8 +64,8 @@ List<_DirectTransferBatchEntry> _buildDirectTransferEntries(
       if (sameLocalNetworkHint != null)
         'sameLocalNetworkHint': sameLocalNetworkHint,
     });
-    if (AppResources.isRegistered<TransferHistoryMetadataService>()) {
-      AppResources.find<TransferHistoryMetadataService>().stageTransfer(
+    if (Zap.isRegistered<TransferHistoryMetadataService>()) {
+      Zap.find<TransferHistoryMetadataService>().stageTransfer(
         TransferHistoryMetadata(
           historyId: effectiveTransferId,
           transferId: effectiveTransferId,

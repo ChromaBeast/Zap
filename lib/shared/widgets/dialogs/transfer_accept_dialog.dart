@@ -50,7 +50,7 @@ class TransferAcceptDialog extends StatefulWidget {
     String? rememberSenderLabel,
     bool initialRememberSender = false,
   }) {
-    return AppResources.dialog<TransferAcceptDecision>(
+    return Zap.dialog<TransferAcceptDecision>(
       TransferAcceptDialog(
         titleText: titleText,
         senderLabel: senderLabel,
@@ -129,7 +129,7 @@ class _TransferAcceptDialogState extends State<TransferAcceptDialog> {
 
   void _submit() {
     if (_selectedFileIds.isEmpty) return;
-    AppResources.back(
+    Zap.back(
       result: TransferAcceptDecision(
         acceptedFileIds: _selectedFileIds.toList(growable: false),
         destinationDirectory: _destinationDirectory,
@@ -165,7 +165,7 @@ class _TransferAcceptDialogState extends State<TransferAcceptDialog> {
             setState(() => _rememberSender = value),
       ),
       secondaryLabel: 'Reject',
-      onSecondary: () => AppResources.back(),
+      onSecondary: () => Zap.back(),
       primaryLabel:
           _selectedFileIds.isEmpty ? 'Select files' : 'Accept selected',
       onPrimary: _submit,

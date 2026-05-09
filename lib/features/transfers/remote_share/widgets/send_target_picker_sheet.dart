@@ -20,22 +20,22 @@ Future<void> showSendTargetPickerSheet(
   RemoteShareWorkflow controller, {
   required bool allowChangeFiles,
 }) {
-  final discovery = AppResources.find<OfflineNearbyService>();
-  final friendsService = AppResources.find<FriendsService>();
-  final targetPrefs = AppResources.find<SendTargetPreferencesService>();
-  final presets = AppResources.find<SendSchedulePresetService>();
-  final currentUid = AppResources.find<AuthService>().currentUser?.uid;
+  final discovery = Zap.find<OfflineNearbyService>();
+  final friendsService = Zap.find<FriendsService>();
+  final targetPrefs = Zap.find<SendTargetPreferencesService>();
+  final presets = Zap.find<SendSchedulePresetService>();
+  final currentUid = Zap.find<AuthService>().currentUser?.uid;
 
   final query = ''.signal;
 
-  return AppResources.bottomSheet(
+  return Zap.bottomSheet(
     SafeArea(
       top: false,
       child: Container(
-        constraints: BoxConstraints(maxHeight: AppResources.height * 0.88),
+        constraints: BoxConstraints(maxHeight: Zap.height * 0.88),
         decoration: BoxDecoration(
           color:
-              AppResources.theme.bottomSheetTheme.backgroundColor ?? AppResources.theme.cardColor,
+              Zap.theme.bottomSheetTheme.backgroundColor ?? Zap.theme.cardColor,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         ),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -76,8 +76,8 @@ Future<void> showSendTargetPickerSheet(
                   icon: Icons.qr_code_scanner_rounded,
                   label: 'Scan QR',
                   onTap: () {
-                    AppResources.back();
-                    AppResources.toNamed(AppRoutes.scanQr);
+                    Zap.back();
+                    Zap.toNamed(AppRoutes.scanQr);
                   },
                 ),
                 _HeaderActionChip(

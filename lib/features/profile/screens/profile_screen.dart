@@ -69,7 +69,7 @@ class ProfileScreen extends ConsumerWidget {
                                       EditNameDialog(currentName: userName),
                                 ),
                                 onShowQr: () =>
-                                    AppResources.toNamed(AppRoutes.showQr),
+                                    Zap.toNamed(AppRoutes.showQr),
                               ),
                               const SizedBox(height: 24),
                               AppSignalBuilder(() => ProfileStatsRow(
@@ -112,7 +112,7 @@ class ProfileScreen extends ConsumerWidget {
                                 subtitle:
                                     'Export your data or permanently delete your account',
                                 onTap: () =>
-                                    AppResources.toNamed(AppRoutes.accountData),
+                                    Zap.toNamed(AppRoutes.accountData),
                               ),
                               SettingsTile(
                                 icon: Icons.settings_outlined,
@@ -120,7 +120,7 @@ class ProfileScreen extends ConsumerWidget {
                                 subtitle:
                                     'Theme, primary color, connection mode, and file-handling defaults',
                                 onTap: () =>
-                                    AppResources.toNamed(AppRoutes.settings),
+                                    Zap.toNamed(AppRoutes.settings),
                               ),
                               SettingsTile(
                                 icon: Icons.privacy_tip_outlined,
@@ -137,7 +137,7 @@ class ProfileScreen extends ConsumerWidget {
                                 onTap: PersonalAutomationSheet.show,
                               ),
                               AppSignalBuilder(() {
-                                final shorebird = AppResources.isRegistered<
+                                final shorebird = Zap.isRegistered<
                                         ShorebirdService>()
                                     ? ShorebirdService.to
                                     : null;

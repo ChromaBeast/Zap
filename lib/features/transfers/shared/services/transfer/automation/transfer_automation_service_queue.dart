@@ -32,17 +32,17 @@ Future<void> _maybeQueueWatchFolderFile(
 
 Future<void> _processAutomationQueue(TransferAutomationService service) async {
   if (service._isProcessingQueue || service._queue.isEmpty) return;
-  if (!AppResources.isRegistered<DeviceService>()) return;
+  if (!Zap.isRegistered<DeviceService>()) return;
 
-  final currentUid = AppResources.find<AuthService>().currentUser?.uid;
+  final currentUid = Zap.find<AuthService>().currentUser?.uid;
   if (currentUid == null) return;
 
   service._isProcessingQueue = true;
   try {
-    final deviceService = AppResources.find<DeviceService>();
-    final controller = AppResources.isRegistered<RemoteShareWorkflow>()
-        ? AppResources.find<RemoteShareWorkflow>()
-        : AppResources.put(RemoteShareWorkflow(), permanent: true);
+    final deviceService = Zap.find<DeviceService>();
+    final controller = Zap.isRegistered<RemoteShareWorkflow>()
+        ? Zap.find<RemoteShareWorkflow>()
+        : Zap.put(RemoteShareWorkflow(), permanent: true);
 
     for (var i = 0; i < service._queue.length; i += 1) {
       final item = service._queue[i];
@@ -84,7 +84,7 @@ Future<void> _processAutomationQueue(TransferAutomationService service) async {
         i -= 1;
         service._persistQueue();
       } catch (error) {
-        AppResources.log('TransferAutomationService: queue send failed: $error');
+        Zap.log('TransferAutomationService: queue send failed: $error');
       }
     }
   } finally {

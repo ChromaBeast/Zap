@@ -34,11 +34,11 @@ class _LoginScreenState extends State<LoginScreen> {
     if (_formKey.currentState?.validate() ?? false) {
       setState(() => _isLoading = true);
       try {
-        await AppResources.find<AuthService>().signInWithEmailAndPassword(
+        await Zap.find<AuthService>().signInWithEmailAndPassword(
           _emailController.text.trim(),
           _passwordController.text.trim(),
         );
-        await AppResources.offAllNamed(AppRoutes.root);
+        await Zap.offAllNamed(AppRoutes.root);
       } catch (error) {
         final feedback = authFeedbackMessage(
           error,
@@ -123,7 +123,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: () => AppResources.toNamed(AppRoutes.forgotPassword),
+                  onPressed: () => Zap.toNamed(AppRoutes.forgotPassword),
                   child: const Text('Forgot Password?'),
                 ),
               ),
@@ -151,7 +151,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
           ),
           TextButton(
-            onPressed: () => AppResources.toNamed(AppRoutes.signup),
+            onPressed: () => Zap.toNamed(AppRoutes.signup),
             child: const Text('Sign Up'),
           ),
         ],

@@ -22,7 +22,7 @@ class FirebaseRemoteConfigAppUpdateConfigSource
         await _remoteConfig.fetch();
         await _remoteConfig.activate();
       } catch (e) {
-        AppResources.log('AppUpdate: remote config fetch failed: $e');
+        Zap.log('AppUpdate: remote config fetch failed: $e');
       }
     }
 
@@ -63,7 +63,7 @@ class FirebaseRemoteConfigAppUpdateConfigSource
     if (_loggedExperimentSupportNote) return;
 
     _loggedExperimentSupportNote = true;
-    AppResources.log(
+    Zap.log(
       'AppUpdate: Firebase Analytics is not bundled; Remote Config '
       'A/B experiments are intentionally unsupported. Plain app-update '
       'parameters still load normally.',

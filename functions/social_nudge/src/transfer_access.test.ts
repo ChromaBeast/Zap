@@ -387,6 +387,7 @@ describe("transfer access contract", () => {
         recipientUid: "bob",
         fileName: "hello.txt",
         fileSize: 123,
+        senderDeviceId: "alice-phone",
       },
       {
         auth: {
@@ -401,10 +402,15 @@ describe("transfer access contract", () => {
       getRtdbValue(`users/bob/transfer_requests/${result.requestId}`),
     ).toMatchObject({
       senderId: "alice",
+      senderDeviceId: "alice-phone",
       senderName: "Alice",
       fileName: "hello.txt",
       fileSize: 123,
       status: "pending",
+      acceptedDeviceId: null,
+      claimedByDeviceId: null,
+      claimedAt: null,
+      notificationGroupId: result.requestId,
     });
   });
 
@@ -426,6 +432,7 @@ describe("transfer access contract", () => {
         senderDeviceId: "sender-phone",
         recipientUid: "bob",
         recipientDeviceId: "laptop",
+        requestId: "request-1",
         filename: "hello.txt",
       },
       {
@@ -442,9 +449,17 @@ describe("transfer access contract", () => {
       "token-laptop",
       "token-phone",
     ]);
+    expect(mockSendEachForMulticast.mock.calls[0][0].data).toMatchObject({
+      type: "transfer_request",
+      senderId: "alice",
+      senderDeviceId: "sender-phone",
+      recipientUid: "bob",
+      requestId: "request-1",
+      filename: "hello.txt",
+    });
   });
 
-  test("SocialNudge unicasts to the targeted nearby device", async () => {
+  test("SocialNudge rejects non-friend nearby file requests", async () => {
     addDevice("alice", "phone", {
       localNetworkPrefix: "192.168.1",
     });
@@ -457,26 +472,25 @@ describe("transfer access contract", () => {
       expiresAt: Date.now() + 10 * 60 * 1000,
     });
 
-    const result = await SocialNudge(
-      {
-        senderId: "alice",
-        senderDeviceId: "phone",
-        recipientUid: "bob",
-        recipientDeviceId: "laptop",
-        filename: "hello.txt",
-      },
-      {
-        auth: {
-          uid: "alice",
-          token: {},
+    await expect(
+      SocialNudge(
+        {
+          senderId: "alice",
+          senderDeviceId: "phone",
+          recipientUid: "bob",
+          recipientDeviceId: "laptop",
+          filename: "hello.txt",
         },
-      },
-    );
-
-    expect(result.authorizationMode).toBe("nearby");
-    expect(mockSendEachForMulticast).toHaveBeenCalledTimes(1);
-    expect(mockSendEachForMulticast.mock.calls[0][0].tokens).toEqual([
-      "token-laptop",
-    ]);
+        {
+          auth: {
+            uid: "alice",
+            token: {},
+          },
+        },
+      ),
+    ).rejects.toMatchObject({
+      code: "permission-denied",
+    });
+    expect(mockSendEachForMulticast).not.toHaveBeenCalled();
   });
 });

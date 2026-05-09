@@ -8,8 +8,8 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     String? senderUid,
     required _OfflineNearbySecureSession secureSession,
   }) async {
-    final receivePrefs = AppResources.find<ReceivePreferencesService>();
-    final storageHealth = AppResources.find<StorageHealthService>();
+    final receivePrefs = Zap.find<ReceivePreferencesService>();
+    final storageHealth = Zap.find<StorageHealthService>();
     final totalSize = files.fold<int>(0, (sum, file) => sum + file.fileSize);
     final initialDirectory = await receivePrefs.initialDirectory();
     final initialHealth = await storageHealth.checkIncomingCapacity(
@@ -17,11 +17,16 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       bytesNeeded: totalSize,
     );
     final myUid = _auth.currentUser?.uid;
+    final admission = TransferAdmissionService.resolve().evaluateIncoming(
+      senderUid: senderUid,
+      recipientUid: myUid,
+      currentDeviceId: Zap.isRegistered<DeviceService>()
+          ? Zap.find<DeviceService>().currentDeviceId
+          : null,
+      allowTrustedFriendAutoAccept: true,
+    );
 
-    if (senderUid != null &&
-        myUid != null &&
-        senderUid == myUid &&
-        receivePrefs.autoAcceptSameAccount &&
+    if (admission.shouldAutoAccept &&
         initialHealth.writable &&
         initialHealth.enoughSpace) {
       final liveFiles = files
@@ -83,6 +88,10 @@ extension OfflineNearbyReceive on OfflineNearbyService {
         );
       }
       return acceptedRequest;
+    }
+
+    if (admission.shouldReject || admission.shouldNotifyForClaim) {
+      return null;
     }
 
     final decision = await TransferAcceptDialog.show(

@@ -11,8 +11,8 @@ Future<void> _promptFriendShareRequestAcceptance(
   TransferRequest request,
 ) async {
   final requestTransferId = controller._requestTransferId(request.id);
-  final receivePrefs = AppResources.find<ReceivePreferencesService>();
-  final storageHealth = AppResources.find<StorageHealthService>();
+  final receivePrefs = Zap.find<ReceivePreferencesService>();
+  final storageHealth = Zap.find<StorageHealthService>();
   final files = request.files.isNotEmpty
       ? request.files
       : [

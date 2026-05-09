@@ -66,20 +66,20 @@ class MainShellState extends AppFeatureState {
   void showHistory() => changeIndex(historyIndex);
 
   void _bindBadges() {
-    if (AppResources.isRegistered<FriendsService>()) {
-      final service = AppResources.find<FriendsService>();
+    if (Zap.isRegistered<FriendsService>()) {
+      final service = Zap.find<FriendsService>();
       _badgeAppSubscriptions.add(
         listenSignal<List<dynamic>>(service.incomingRequests, (_) => _refreshBadges()),
       );
     }
-    if (AppResources.isRegistered<TransferRequestService>()) {
-      final service = AppResources.find<TransferRequestService>();
+    if (Zap.isRegistered<TransferRequestService>()) {
+      final service = Zap.find<TransferRequestService>();
       _badgeAppSubscriptions.add(
         listenSignal<List<dynamic>>(service.incomingRequests, (_) => _refreshBadges()),
       );
     }
-    if (AppResources.isRegistered<LocalNearbyService>()) {
-      final service = AppResources.find<LocalNearbyService>();
+    if (Zap.isRegistered<LocalNearbyService>()) {
+      final service = Zap.find<LocalNearbyService>();
       _badgeAppSubscriptions.add(
         listenSignal<List<dynamic>>(service.activeTransfers, (_) => _refreshBadges()),
       );
@@ -88,16 +88,16 @@ class MainShellState extends AppFeatureState {
   }
 
   void _refreshBadges() {
-    final friendsRequests = AppResources.isRegistered<FriendsService>()
-        ? AppResources.find<FriendsService>().incomingRequests.length
+    final friendsRequests = Zap.isRegistered<FriendsService>()
+        ? Zap.find<FriendsService>().incomingRequests.length
         : 0;
-    final transferRequests = AppResources.isRegistered<TransferRequestService>()
-        ? AppResources.find<TransferRequestService>().incomingRequests.length
+    final transferRequests = Zap.isRegistered<TransferRequestService>()
+        ? Zap.find<TransferRequestService>().incomingRequests.length
         : 0;
 
     int attentionTransfers = 0;
-    if (AppResources.isRegistered<LocalNearbyService>()) {
-      attentionTransfers += AppResources.find<LocalNearbyService>()
+    if (Zap.isRegistered<LocalNearbyService>()) {
+      attentionTransfers += Zap.find<LocalNearbyService>()
           .activeTransfers
           .where((transfer) {
             final status = transfer.status.toLowerCase();

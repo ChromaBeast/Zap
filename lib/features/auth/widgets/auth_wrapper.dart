@@ -27,11 +27,11 @@ class _AuthWrapperState extends State<AuthWrapper> {
   @override
   Widget build(BuildContext context) {
     return AppSignalBuilder(() {
-      final controller = AppResources.find<AuthService>();
+      final controller = Zap.find<AuthService>();
       final appUpdate =
-          AppResources.isRegistered<AppUpdateService>() ? AppUpdateService.to : null;
+          Zap.isRegistered<AppUpdateService>() ? AppUpdateService.to : null;
       final shorebird =
-          AppResources.isRegistered<ShorebirdService>() ? ShorebirdService.to : null;
+          Zap.isRegistered<ShorebirdService>() ? ShorebirdService.to : null;
 
       final mandatoryUpdateState = appUpdate == null
           ? null
@@ -64,8 +64,8 @@ class _AuthWrapperState extends State<AuthWrapper> {
                   currentVersionLabel: appUpdate?.currentVersionLabel ?? '',
                   title: 'Update installed',
                   message: shorebird.nextPatchVersion.value > 0
-                      ? 'Patch ${shorebird.nextPatchVersion.value} has been downloaded. Restart AppResources to finish applying the update.'
-                      : 'A new update has been downloaded. Restart AppResources to finish applying it.',
+                      ? 'Patch ${shorebird.nextPatchVersion.value} has been downloaded. Restart Zap to finish applying the update.'
+                      : 'A new update has been downloaded. Restart Zap to finish applying it.',
                   primaryActionLabel: 'Restart app',
                   canDismiss: true,
                   primaryActionEnabled: true,
@@ -90,8 +90,8 @@ class _AuthWrapperState extends State<AuthWrapper> {
                 ? 'Downloading update'
                 : 'Checking for updates',
             message: shorebird.isDownloading.value
-                ? 'The latest AppResources patch is downloading in the background.'
-                : 'Please wait while AppResources checks for the latest Shorebird patch.',
+                ? 'The latest Zap patch is downloading in the background.'
+                : 'Please wait while Zap checks for the latest Shorebird patch.',
             primaryActionLabel: shorebird.isDownloading.value
                 ? 'Downloading...'
                 : 'Checking...',
@@ -105,7 +105,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
       if (!controller.isReady) {
         return const AppLoading(
           isFullScreen: true,
-          message: 'Starting AppResources...',
+          message: 'Starting Zap...',
         );
       }
 
@@ -113,7 +113,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
         return const VerifyEmailScreen();
       }
 
-      final onboarding = AppResources.find<OnboardingService>();
+      final onboarding = Zap.find<OnboardingService>();
       if (onboarding.shouldShow()) {
         return const OnboardingScreen();
       }
@@ -133,7 +133,7 @@ class _ShellRouteRedirect extends StatelessWidget {
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_shellRouteRedirectInFlight ||
-          AppResources.currentRoute == AppRoutes.navigation) {
+          Zap.currentRoute == AppRoutes.navigation) {
         return;
       }
 
@@ -141,7 +141,7 @@ class _ShellRouteRedirect extends StatelessWidget {
       unawaited(
         Future<void>(() async {
           try {
-            await AppResources.offAllNamed(AppRoutes.navigation);
+            await Zap.offAllNamed(AppRoutes.navigation);
           } finally {
             _shellRouteRedirectInFlight = false;
           }
@@ -151,7 +151,7 @@ class _ShellRouteRedirect extends StatelessWidget {
 
     return const AppLoading(
       isFullScreen: true,
-      message: 'Opening AppResources...',
+      message: 'Opening Zap...',
     );
   }
 }

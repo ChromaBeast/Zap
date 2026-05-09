@@ -20,7 +20,7 @@ class StorageHealthResult {
 }
 
 class StorageHealthService extends AppResource {
-  static const _channel = MethodChannel('AppResources/storage');
+  static const _channel = MethodChannel('zap/storage');
 
   Future<StorageHealthResult> checkIncomingCapacity({
     required String directoryPath,

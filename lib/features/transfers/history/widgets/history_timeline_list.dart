@@ -12,7 +12,7 @@ class HistoryTimelineList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = AppResources.find<HistoryFeatureState>();
+    final controller = Zap.find<HistoryFeatureState>();
     final rows = buildHistoryTimelineRows(
       history: history,
       controller: controller,

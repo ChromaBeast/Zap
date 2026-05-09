@@ -7,11 +7,11 @@ class HistoryBinding extends AppModule {
   @override
   void dependencies() {
     AuthenticatedSessionBinding().dependencies();
-    if (!AppResources.isRegistered<HistoryService>()) {
-      AppResources.lazyPut<HistoryService>(() => HistoryService());
+    if (!Zap.isRegistered<HistoryService>()) {
+      Zap.lazyPut<HistoryService>(() => HistoryService());
     }
-    if (!AppResources.isRegistered<HistoryFeatureState>()) {
-      AppResources.lazyPut<HistoryFeatureState>(() => HistoryFeatureState());
+    if (!Zap.isRegistered<HistoryFeatureState>()) {
+      Zap.lazyPut<HistoryFeatureState>(() => HistoryFeatureState());
     }
   }
 }

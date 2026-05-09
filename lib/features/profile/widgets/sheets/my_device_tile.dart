@@ -47,7 +47,7 @@ class MyDeviceTile extends StatelessWidget {
     final subtitleColor = textColor.withValues(alpha: 0.55);
     final iconBg = AppTheme.primaryColor.withValues(alpha: 0.1);
     final offlineDot = Theme.of(context).dividerColor;
-    final automation = AppResources.find<TransferAutomationService>();
+    final automation = Zap.find<TransferAutomationService>();
 
     return AppSignalBuilder(
       () => ListTile(
@@ -115,23 +115,23 @@ class MyDeviceTile extends StatelessWidget {
   }
 
   Future<void> _confirmRemove(BuildContext context) async {
-    final confirmed = await AppResources.dialog<bool>(
+    final confirmed = await Zap.dialog<bool>(
       AppConfirmDialog(
         titleText: 'Remove device',
         contentText:
             'Are you sure you want to remove ${device.name}? You may need to sign in again on that device.',
         secondaryLabel: 'Cancel',
-        onSecondary: () => AppResources.back(result: false),
+        onSecondary: () => Zap.back(result: false),
         primaryLabel: 'Remove',
         primaryFilled: false,
         primaryDestructive: true,
-        onPrimary: () => AppResources.back(result: true),
+        onPrimary: () => Zap.back(result: true),
       ),
     );
 
-    if (confirmed == true && AppResources.isRegistered<DeviceService>()) {
+    if (confirmed == true && Zap.isRegistered<DeviceService>()) {
       try {
-        await AppResources.find<DeviceService>().removeDeviceById(device.id);
+        await Zap.find<DeviceService>().removeDeviceById(device.id);
         AppToast.success('Device removed');
       } catch (e) {
         ErrorFeedbackMapper.showToast(

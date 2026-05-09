@@ -16,7 +16,7 @@ class TransferHistoryMetadataService extends AppResource {
     EncryptedLocalStorageService? encryptedStorage,
   })  : _storage = storage ?? GetStorage(),
         _encryptedStorage =
-            encryptedStorage ?? AppResources.find<EncryptedLocalStorageService>();
+            encryptedStorage ?? Zap.find<EncryptedLocalStorageService>();
 
   static const _entriesKey = 'history.metadata.entries';
   static const _stagedKey = 'history.metadata.staged';
@@ -238,7 +238,7 @@ class TransferHistoryMetadataService extends AppResource {
         }
       }
     } catch (error) {
-      AppResources.log(
+      Zap.log(
           'TransferHistoryMetadataService: secure hydration failed: $error');
       _entryMetadata
         ..clear()

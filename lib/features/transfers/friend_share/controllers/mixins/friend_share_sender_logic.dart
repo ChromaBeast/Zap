@@ -65,9 +65,9 @@ extension FriendShareSenderLogic on FriendShareWorkflow {
         id,
         'Request unavailable',
       );
-      if (AppResources.isRegistered<NotificationService>()) {
+      if (Zap.isRegistered<NotificationService>()) {
         final fileName = _transfers[id]?.fileName ?? 'Transfer';
-        await AppResources.find<NotificationService>().failTransferNotification(
+        await Zap.find<NotificationService>().failTransferNotification(
           transferId: id,
           fileName: fileName,
           isDownload: false,
@@ -96,9 +96,9 @@ extension FriendShareSenderLogic on FriendShareWorkflow {
     _orchestration.markRequestResolved(requestId);
     for (final id in transferIds) {
       await _progressService.markCancelled(id);
-      if (AppResources.isRegistered<NotificationService>()) {
+      if (Zap.isRegistered<NotificationService>()) {
         final fileName = _transfers[id]?.fileName ?? 'Transfer';
-        await AppResources.find<NotificationService>().cancelledTransferNotification(
+        await Zap.find<NotificationService>().cancelledTransferNotification(
           transferId: id,
           fileName: fileName,
           isDownload: false,
@@ -142,9 +142,9 @@ extension FriendShareSenderLogic on FriendShareWorkflow {
 
     for (final id in transferIds) {
       await _progressService.markCancelled(id);
-      if (AppResources.isRegistered<NotificationService>()) {
+      if (Zap.isRegistered<NotificationService>()) {
         final fileName = _transfers[id]?.fileName ?? 'Transfer';
-        await AppResources.find<NotificationService>().cancelledTransferNotification(
+        await Zap.find<NotificationService>().cancelledTransferNotification(
           transferId: id,
           fileName: fileName,
           isDownload: false,

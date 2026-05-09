@@ -38,12 +38,12 @@ class _RadarScreenState extends State<RadarScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final authService = AppResources.find<AuthService>();
-    final friendsService = AppResources.find<FriendsService>();
-    final deviceService = AppResources.find<DeviceService>();
-    final discovery = AppResources.find<OfflineNearbyService>();
-    final nativeDiscovery = AppResources.find<NearbyNativeTransportService>();
-    final remoteShare = AppResources.find<RemoteShareWorkflow>();
+    final authService = Zap.find<AuthService>();
+    final friendsService = Zap.find<FriendsService>();
+    final deviceService = Zap.find<DeviceService>();
+    final discovery = Zap.find<OfflineNearbyService>();
+    final nativeDiscovery = Zap.find<NearbyNativeTransportService>();
+    final remoteShare = Zap.find<RemoteShareWorkflow>();
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,

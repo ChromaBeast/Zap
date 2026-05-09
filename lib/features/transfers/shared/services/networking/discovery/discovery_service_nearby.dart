@@ -4,7 +4,7 @@ extension DiscoveryServiceNearby on DiscoveryService {
   void _startWatchingNearbyInternal() {
     if (_auth.currentUser == null) return;
 
-    final networkHintHash = AppResources.find<DeviceService>().currentNetworkHintHash;
+    final networkHintHash = Zap.find<DeviceService>().currentNetworkHintHash;
     if (networkHintHash == null || networkHintHash.isEmpty) {
       _nearbySub?.cancel();
       _nearbySub = null;
@@ -22,7 +22,7 @@ extension DiscoveryServiceNearby on DiscoveryService {
     _nearbySub = _db.ref('discovery/$networkHintHash').onValue.listen((event) {
       nearbyPeers.assignAll(_parseNearbyPeers(event.snapshot));
     }, onError: (e) {
-      AppResources.log(
+      Zap.log(
           'Discovery: failed to watch nearby peers for $networkHintHash: $e');
       _clearNearbyPeersSafely();
     });

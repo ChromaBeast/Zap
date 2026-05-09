@@ -12,9 +12,10 @@ class EncryptedLocalStorageService extends AppResource {
     GetStorage? storage,
     SecureStorageService? secureStorage,
   })  : _storage = storage ?? GetStorage(),
-        _secureStorage = secureStorage ?? AppResources.find<SecureStorageService>();
+        _secureStorage = secureStorage ?? Zap.find<SecureStorageService>();
 
-  static const _masterKeyStorageKey = 'AppResources.storage.master_key.v1';
+  static const _masterKeyStorageKey = 'Zap.storage.master_key.v1';
+  static const _legacyMasterKeyStorageKey = 'AppResources.storage.master_key.v1';
   static const _payloadVersion = 1;
   static const _ciphertextPrefix = 'enc:v1:';
 
@@ -109,9 +110,11 @@ class EncryptedLocalStorageService extends AppResource {
     final cachedMasterKey = _cachedMasterKey;
     if (cachedMasterKey != null) return cachedMasterKey;
 
-    final stored = await _secureStorage.read(_masterKeyStorageKey);
+    final stored = await _secureStorage.read(_masterKeyStorageKey) ??
+        await _secureStorage.read(_legacyMasterKeyStorageKey);
     if (stored != null && stored.isNotEmpty) {
       final decoded = base64Url.decode(stored);
+      await _secureStorage.write(_masterKeyStorageKey, stored);
       _cachedMasterKey = decoded;
       return decoded;
     }

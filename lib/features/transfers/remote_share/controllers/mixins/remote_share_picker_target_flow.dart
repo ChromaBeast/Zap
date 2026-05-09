@@ -54,7 +54,7 @@ mixin _RemoteSharePickerTargetFlowMixin
       AppToast.error('You must be signed in to send files');
       return;
     }
-    AppResources.find<SendTargetPreferencesService>().markDeviceUsed(
+    Zap.find<SendTargetPreferencesService>().markDeviceUsed(
       ownerUid: myUid,
       device: device,
     );
@@ -88,7 +88,7 @@ mixin _RemoteSharePickerTargetFlowMixin
       return false;
     }
     final effectiveSize = fileSize ?? await file.length();
-    AppResources.find<SendTargetPreferencesService>().markDeviceUsed(
+    Zap.find<SendTargetPreferencesService>().markDeviceUsed(
       ownerUid: myUid,
       device: device,
     );
@@ -108,7 +108,7 @@ mixin _RemoteSharePickerTargetFlowMixin
   }
 
   Future<void> sendFilesToFriendAndRemember(Friend friend) async {
-    AppResources.find<SendTargetPreferencesService>().markFriendUsed(friend);
+    Zap.find<SendTargetPreferencesService>().markFriendUsed(friend);
     final displayName = friend.friendDisplayName.isNotEmpty
         ? friend.friendDisplayName
         : friend.friendEmail;
@@ -123,8 +123,8 @@ mixin _RemoteSharePickerTargetFlowMixin
     final displayName = friend.friendDisplayName.isNotEmpty
         ? friend.friendDisplayName
         : friend.friendEmail;
-    AppResources.find<SendTargetPreferencesService>().markFriendUsed(friend);
-    await AppResources.find<FriendShareRuntimeService>().queueSendBatch(
+    Zap.find<SendTargetPreferencesService>().markFriendUsed(friend);
+    await Zap.find<FriendShareRuntimeService>().queueSendBatch(
       files,
       friend.friendUserId,
       friendName: displayName,
@@ -133,8 +133,8 @@ mixin _RemoteSharePickerTargetFlowMixin
 
   Future<void> prepareFilesForPicker(List<PlatformFile> files) async {
     replaceSelectedPlatformFiles(files);
-    if (AppResources.currentRoute != AppRoutes.fileSelection) {
-      await AppResources.toNamed(AppRoutes.fileSelection);
+    if (Zap.currentRoute != AppRoutes.fileSelection) {
+      await Zap.toNamed(AppRoutes.fileSelection);
       return;
     }
     await showSendTargetPicker(
@@ -175,8 +175,8 @@ mixin _RemoteSharePickerTargetFlowMixin
         sameLocalNetworkHint: sameLocalNetworkHint,
       );
       selectedFiles.clear();
-      if (AppResources.currentRoute == AppRoutes.fileSelection) {
-        AppResources.back();
+      if (Zap.currentRoute == AppRoutes.fileSelection) {
+        Zap.back();
       }
       AppToast.success(
         'Transfer started',

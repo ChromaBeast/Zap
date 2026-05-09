@@ -9,7 +9,7 @@ class DiscoveryModeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final discovery = AppResources.find<OfflineNearbyService>();
+    final discovery = Zap.find<OfflineNearbyService>();
     final theme = Theme.of(context);
 
     return AppSignalBuilder(() {

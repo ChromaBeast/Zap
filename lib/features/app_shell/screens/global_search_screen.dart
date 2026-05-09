@@ -23,7 +23,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
   Timer? _debounce;
   bool _loading = false;
 
-  GlobalSearchService get _search => AppResources.find<GlobalSearchService>();
+  GlobalSearchService get _search => Zap.find<GlobalSearchService>();
 
   @override
   void dispose() {
@@ -48,27 +48,27 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
   }
 
   Future<void> _openResult(GlobalSearchResult result) async {
-    final controller = AppResources.find<MainShellState>();
+    final controller = Zap.find<MainShellState>();
     switch (result.type) {
       case GlobalSearchResultType.device:
         controller.showHome();
-        await AppResources.offAllNamed(AppRoutes.navigation);
+        await Zap.offAllNamed(AppRoutes.navigation);
         return;
       case GlobalSearchResultType.friend:
         controller.showFriends();
-        await AppResources.offAllNamed(AppRoutes.navigation);
+        await Zap.offAllNamed(AppRoutes.navigation);
         return;
       case GlobalSearchResultType.history:
         controller.showHistory();
         final payload = result.payload;
         if (payload is TransferHistoryTableData) {
-          await AppResources.offAllNamed(
+          await Zap.offAllNamed(
             AppRoutes.navigation,
             arguments: {'historySearch': payload.fileName},
           );
           return;
         }
-        await AppResources.offAllNamed(AppRoutes.navigation);
+        await Zap.offAllNamed(AppRoutes.navigation);
         return;
     }
   }

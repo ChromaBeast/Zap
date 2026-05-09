@@ -126,8 +126,8 @@ extension FriendShareSenderConnection on FriendShareWorkflow {
         phase: TransferUiPhase.transferring,
       );
       _setLiveCancelAction(desc.transferId);
-      if (AppResources.isRegistered<NotificationService>()) {
-        await AppResources.find<NotificationService>().showTransferStartedNotification(
+      if (Zap.isRegistered<NotificationService>()) {
+        await Zap.find<NotificationService>().showTransferStartedNotification(
           transferId: desc.transferId,
           fileName: desc.file.name,
           isDownload: false,
@@ -169,8 +169,8 @@ extension FriendShareSenderConnection on FriendShareWorkflow {
             batchCount: desc.batchCount,
             phase: TransferUiPhase.completed,
           );
-          if (AppResources.isRegistered<NotificationService>()) {
-            await AppResources.find<NotificationService>().completeTransferNotification(
+          if (Zap.isRegistered<NotificationService>()) {
+            await Zap.find<NotificationService>().completeTransferNotification(
               transferId: desc.transferId,
               fileName: desc.file.name,
               isDownload: false,
@@ -213,16 +213,16 @@ extension FriendShareSenderConnection on FriendShareWorkflow {
                 ? TransferUiPhase.completed
                 : TransferUiPhase.failed,
           );
-          if (AppResources.isRegistered<NotificationService>()) {
+          if (Zap.isRegistered<NotificationService>()) {
             if (finalization.isSkipped) {
-              await AppResources.find<NotificationService>().skipTransferNotification(
+              await Zap.find<NotificationService>().skipTransferNotification(
                 transferId: desc.transferId,
                 fileName: desc.file.name,
                 isDownload: false,
                 detail: finalization.detail,
               );
             } else {
-              await AppResources.find<NotificationService>().failTransferNotification(
+              await Zap.find<NotificationService>().failTransferNotification(
                 transferId: desc.transferId,
                 fileName: desc.file.name,
                 isDownload: false,
@@ -282,8 +282,8 @@ extension FriendShareSenderConnection on FriendShareWorkflow {
           detail: e.toString(),
         );
         await _progressService.markFailed(desc.transferId, e.toString());
-        if (AppResources.isRegistered<NotificationService>()) {
-          await AppResources.find<NotificationService>().failTransferNotification(
+        if (Zap.isRegistered<NotificationService>()) {
+          await Zap.find<NotificationService>().failTransferNotification(
             transferId: desc.transferId,
             fileName: desc.file.name,
             isDownload: false,

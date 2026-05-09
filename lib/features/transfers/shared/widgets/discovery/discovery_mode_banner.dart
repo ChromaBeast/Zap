@@ -11,7 +11,7 @@ class DiscoveryModeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final discovery = AppResources.find<OfflineNearbyService>();
+    final discovery = Zap.find<OfflineNearbyService>();
 
     return AppSignalBuilder(() {
       final availability = discovery.availability.value;
@@ -43,12 +43,7 @@ class _DiscoveryBannerContent extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              AppTheme.primaryColor,
-              AppTheme.secondaryColor,
-            ],
-          ),
+          color: AppTheme.primaryColor,
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(

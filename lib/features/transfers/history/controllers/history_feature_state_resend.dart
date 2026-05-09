@@ -18,8 +18,8 @@ extension HistoryFeatureStateResend on HistoryFeatureState {
           path: path,
         ),
       ]);
-      if (AppResources.currentRoute != AppRoutes.fileSelection) {
-        AppResources.toNamed(AppRoutes.fileSelection);
+      if (Zap.currentRoute != AppRoutes.fileSelection) {
+        Zap.toNamed(AppRoutes.fileSelection);
       }
     } catch (e) {
       ErrorFeedbackMapper.showToast(
@@ -64,7 +64,7 @@ extension HistoryFeatureStateResend on HistoryFeatureState {
         .toList(growable: false);
 
     if (firstMetadata?.targetKind == TransferTargetKind.device) {
-      final device = AppResources.find<DeviceService>().myDevices.firstWhereOrNull(
+      final device = Zap.find<DeviceService>().myDevices.firstWhereOrNull(
             (candidate) => candidate.id == firstMetadata?.targetDeviceId,
           );
       if (device != null) {
@@ -74,7 +74,7 @@ extension HistoryFeatureStateResend on HistoryFeatureState {
     }
 
     if (firstMetadata?.targetKind == TransferTargetKind.friend) {
-      final friend = AppResources.find<FriendsService>().friends.firstWhereOrNull(
+      final friend = Zap.find<FriendsService>().friends.firstWhereOrNull(
             (candidate) => candidate.friendUserId == firstMetadata?.targetUid,
           );
       if (friend != null) {
@@ -87,8 +87,8 @@ extension HistoryFeatureStateResend on HistoryFeatureState {
   }
 
   RemoteShareWorkflow _remoteShareController() {
-    return AppResources.isRegistered<RemoteShareWorkflow>()
-        ? AppResources.find<RemoteShareWorkflow>()
-        : AppResources.put(RemoteShareWorkflow(), permanent: true);
+    return Zap.isRegistered<RemoteShareWorkflow>()
+        ? Zap.find<RemoteShareWorkflow>()
+        : Zap.put(RemoteShareWorkflow(), permanent: true);
   }
 }

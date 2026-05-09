@@ -5,16 +5,16 @@ extension FriendsFeatureStateActions on FriendsFeatureState {
     final label = friend.friendDisplayName.trim().isNotEmpty
         ? friend.friendDisplayName
         : friend.friendEmail;
-    final confirmed = await AppResources.dialog<bool>(
+    final confirmed = await Zap.dialog<bool>(
       AppConfirmDialog(
         titleText: 'Remove Friend',
         contentText: 'Are you sure you want to remove $label?',
         secondaryLabel: 'Cancel',
-        onSecondary: () => AppResources.back(result: false),
+        onSecondary: () => Zap.back(result: false),
         primaryLabel: 'Remove',
         primaryFilled: false,
         primaryDestructive: true,
-        onPrimary: () => AppResources.back(result: true),
+        onPrimary: () => Zap.back(result: true),
       ),
     );
 
@@ -86,17 +86,17 @@ extension FriendsFeatureStateActions on FriendsFeatureState {
     required String displayName,
     required String label,
   }) async {
-    final confirmed = await AppResources.dialog<bool>(
+    final confirmed = await Zap.dialog<bool>(
       AppConfirmDialog(
         titleText: 'Block User',
         contentText:
             'Block $label? They will not be able to find you or send new requests.',
         secondaryLabel: 'Cancel',
-        onSecondary: () => AppResources.back(result: false),
+        onSecondary: () => Zap.back(result: false),
         primaryLabel: 'Block',
         primaryFilled: false,
         primaryDestructive: true,
-        onPrimary: () => AppResources.back(result: true),
+        onPrimary: () => Zap.back(result: true),
       ),
     );
     if (confirmed != true) return;

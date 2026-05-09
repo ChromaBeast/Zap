@@ -20,7 +20,7 @@ void main() {
   test('LanDiscoveredEndpoint toJson/fromJson roundtrip preserves fields', () {
     final now = DateTime.now();
     final endpoint = LanDiscoveredEndpoint(
-      serviceName: 'AppResources-test',
+      serviceName: 'Zap-test',
       host: '192.168.1.5',
       port: 12345,
       deviceId: 'device-abc',
@@ -48,13 +48,13 @@ void main() {
   test('LanDiscoveredEndpoint.fromJson applies safe defaults', () {
     final endpoint = LanDiscoveredEndpoint.fromJson(const <String, dynamic>{});
 
-    expect(endpoint.serviceName, 'AppResources LAN');
+    expect(endpoint.serviceName, 'Zap LAN');
     expect(endpoint.host, '');
     expect(endpoint.port, 0);
     expect(endpoint.deviceId, '');
     expect(endpoint.ownerUid, '');
     expect(endpoint.version, 1);
-    expect(endpoint.displayName, 'AppResources LAN');
+    expect(endpoint.displayName, 'Zap LAN');
     expect(endpoint.discoveredAt.millisecondsSinceEpoch, 0);
   });
 }

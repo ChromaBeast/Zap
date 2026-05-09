@@ -76,8 +76,8 @@ extension FriendShareHelpers on FriendShareWorkflow {
       _transferSessionIds.remove(id);
       _transferStartedAt.remove(id);
       _transfers.remove(id);
-      if (AppResources.isRegistered<NotificationService>()) {
-        await AppResources.find<NotificationService>().cancelTransferNotification(id);
+      if (Zap.isRegistered<NotificationService>()) {
+        await Zap.find<NotificationService>().cancelTransferNotification(id);
       }
     });
   }
@@ -93,8 +93,8 @@ extension FriendShareHelpers on FriendShareWorkflow {
     _transferRuntimeOwners.remove(id);
     unawaited(_runtimeWatchHandles.remove(id)?.cancel() ?? Future.value());
     _transfers.remove(id);
-    if (AppResources.isRegistered<NotificationService>()) {
-      unawaited(AppResources.find<NotificationService>().cancelTransferNotification(id));
+    if (Zap.isRegistered<NotificationService>()) {
+      unawaited(Zap.find<NotificationService>().cancelTransferNotification(id));
     }
   }
 

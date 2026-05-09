@@ -46,14 +46,20 @@ class TransferRequest {
   final String id;
   final TransferRequestStatus status;
   final String? senderId;
+  final String? senderDeviceId;
   final String? senderName;
   final String? recipientUid;
+  final String? recipientDeviceId;
   final String? fileName;
   final int? fileSize;
   final int? totalSize;
   final int? timestamp;
+  final int? expiresAt;
   final String? senderTransferId;
   final String? acceptedDeviceId;
+  final String? claimedByDeviceId;
+  final int? claimedAt;
+  final String? notificationGroupId;
   final List<String> acceptedSenderTransferIds;
   final List<TransferRequestFile> files;
   final Map<String, dynamic> raw;
@@ -62,14 +68,20 @@ class TransferRequest {
     required this.id,
     required this.status,
     required this.senderId,
+    required this.senderDeviceId,
     required this.senderName,
     required this.recipientUid,
+    required this.recipientDeviceId,
     required this.fileName,
     required this.fileSize,
     required this.totalSize,
     required this.timestamp,
+    required this.expiresAt,
     required this.senderTransferId,
     required this.acceptedDeviceId,
+    required this.claimedByDeviceId,
+    required this.claimedAt,
+    required this.notificationGroupId,
     required this.acceptedSenderTransferIds,
     required this.files,
     required this.raw,
@@ -83,14 +95,20 @@ class TransferRequest {
       id: id,
       status: _statusFromRaw(data['status']),
       senderId: data['senderId'] as String?,
+      senderDeviceId: data['senderDeviceId'] as String?,
       senderName: data['senderName'] as String?,
       recipientUid: data['recipientUid'] as String?,
+      recipientDeviceId: data['recipientDeviceId'] as String?,
       fileName: data['fileName'] as String?,
       fileSize: (data['fileSize'] as num?)?.toInt(),
       totalSize: (data['totalSize'] as num?)?.toInt(),
       timestamp: (data['timestamp'] as num?)?.toInt(),
+      expiresAt: (data['expiresAt'] as num?)?.toInt(),
       senderTransferId: data['senderTransferId'] as String?,
       acceptedDeviceId: data['acceptedDeviceId'] as String?,
+      claimedByDeviceId: data['claimedByDeviceId'] as String?,
+      claimedAt: (data['claimedAt'] as num?)?.toInt(),
+      notificationGroupId: data['notificationGroupId'] as String?,
       acceptedSenderTransferIds:
           _stringListFromRaw(data['acceptedSenderTransferIds']),
       files: _filesFromRaw(data['files']),

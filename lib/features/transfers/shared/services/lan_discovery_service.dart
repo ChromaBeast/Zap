@@ -48,13 +48,13 @@ class LanDiscoveredEndpoint {
 
   factory LanDiscoveredEndpoint.fromJson(Map<dynamic, dynamic> json) {
     return LanDiscoveredEndpoint(
-      serviceName: json['serviceName'] as String? ?? 'AppResources LAN',
+      serviceName: json['serviceName'] as String? ?? 'Zap LAN',
       host: json['host'] as String? ?? '',
       port: json['port'] as int? ?? 0,
       deviceId: json['deviceId'] as String? ?? '',
       ownerUid: json['ownerUid'] as String? ?? '',
       version: json['version'] as int? ?? 1,
-      displayName: json['displayName'] as String? ?? 'AppResources LAN',
+      displayName: json['displayName'] as String? ?? 'Zap LAN',
       discoveredAt: DateTime.fromMillisecondsSinceEpoch(
           json['discoveredAt'] as int? ?? 0),
     );
@@ -65,8 +65,8 @@ class LanDiscoveryService extends AppResource {
   LanDiscoveryService({
     AuthService? authService,
     DeviceService? deviceService,
-  })  : _authService = authService ?? AppResources.find<AuthService>(),
-        _deviceService = deviceService ?? AppResources.find<DeviceService>();
+  })  : _authService = authService ?? Zap.find<AuthService>(),
+        _deviceService = deviceService ?? Zap.find<DeviceService>();
 
   static const serviceType = '_zap._tcp';
 
@@ -131,7 +131,7 @@ class LanDiscoveryService extends AppResource {
       discovery.addListener(handleUpdate);
       _refreshResolvedEndpoints();
     } catch (error) {
-      AppResources.log('LanDiscovery: startDiscovery failed: $error');
+      Zap.log('LanDiscovery: startDiscovery failed: $error');
     }
   }
 
@@ -170,7 +170,7 @@ class LanDiscoveryService extends AppResource {
         'display': Uint8List.fromList(utf8.encode(
           user.displayName?.trim().isNotEmpty == true
               ? user.displayName!.trim()
-              : 'AppResources Device',
+              : 'Zap Device',
         )),
       },
     );
@@ -181,7 +181,7 @@ class LanDiscoveryService extends AppResource {
       _advertisedPort = port;
     } catch (error) {
       _advertisedPort = null;
-      AppResources.log('LanDiscovery: register failed: $error');
+      Zap.log('LanDiscovery: register failed: $error');
     }
   }
 
@@ -223,7 +223,7 @@ class LanDiscoveryService extends AppResource {
       map[endpoint.cacheKey] = endpoint.toJson();
       await _storage.write(_cacheKey, map);
     } catch (error) {
-      AppResources.log('LanDiscovery: cache save failed: $error');
+      Zap.log('LanDiscovery: cache save failed: $error');
     }
   }
 
@@ -247,7 +247,7 @@ class LanDiscoveryService extends AppResource {
         resolvedEndpoints.assignAll(loaded);
       }
     } catch (error) {
-      AppResources.log('LanDiscovery: load cache failed: $error');
+      Zap.log('LanDiscovery: load cache failed: $error');
     }
   }
 
@@ -271,7 +271,7 @@ class LanDiscoveryService extends AppResource {
       }
       return endpoint;
     } catch (error) {
-      AppResources.log('LanDiscovery: cachedEndpoint lookup failed: $error');
+      Zap.log('LanDiscovery: cachedEndpoint lookup failed: $error');
       return null;
     }
   }
@@ -302,14 +302,14 @@ class LanDiscoveryService extends AppResource {
 
     final versionValue = _decodeTxtValue(txt, 'version');
     return LanDiscoveredEndpoint(
-      serviceName: service.name ?? 'AppResources LAN',
+      serviceName: service.name ?? 'Zap LAN',
       host: host,
       port: port,
       deviceId: deviceId,
       ownerUid: ownerUid,
       version: int.tryParse(versionValue ?? '') ?? 1,
       displayName:
-          _decodeTxtValue(txt, 'display') ?? service.name ?? 'AppResources LAN',
+          _decodeTxtValue(txt, 'display') ?? service.name ?? 'Zap LAN',
       discoveredAt: DateTime.now(),
     );
   }
@@ -335,6 +335,6 @@ class LanDiscoveryService extends AppResource {
   String _serviceNameFor(String deviceId) {
     final suffix = deviceId.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
     final shortSuffix = suffix.length <= 8 ? suffix : suffix.substring(0, 8);
-    return 'AppResources-$shortSuffix';
+    return 'Zap-$shortSuffix';
   }
 }

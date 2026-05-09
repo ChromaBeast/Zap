@@ -115,10 +115,10 @@ class TurnCredentialsService {
         _cachedCredentials = credentials;
         return credentials;
       } on FirebaseFunctionsException catch (error) {
-        AppResources.log('WebRTC: Failed to fetch TURN credentials: $error');
+        Zap.log('WebRTC: Failed to fetch TURN credentials: $error');
         return _fallbackCachedCredentials();
       } catch (error) {
-        AppResources.log('WebRTC: Failed to parse TURN credentials: $error');
+        Zap.log('WebRTC: Failed to parse TURN credentials: $error');
         return _fallbackCachedCredentials();
       } finally {
         _refresh = null;
@@ -155,9 +155,9 @@ class TurnCredentialsService {
   }
 
   static bool _defaultHasAuthenticatedUser() {
-    if (!AppResources.isRegistered<AuthService>()) {
+    if (!Zap.isRegistered<AuthService>()) {
       return true;
     }
-    return AppResources.find<AuthService>().hasVerifiedSession;
+    return Zap.find<AuthService>().hasVerifiedSession;
   }
 }

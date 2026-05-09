@@ -23,7 +23,7 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
   }
 
   void _syncPendingRequestCards(List<TransferRequest> requests) {
-    if (AppResources.find<FriendShareRuntimeService>().isControllerAvailable) {
+    if (Zap.find<FriendShareRuntimeService>().isControllerAvailable) {
       _clearPendingRequestCards();
       return;
     }
@@ -104,7 +104,7 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
   /// Attempts to open the incoming request dialog if any pending requests exist.
   /// Returns true if a dialog was triggered.
   bool promptIncomingRequestDialog() {
-    if (AppResources.find<FriendShareRuntimeService>().isControllerAvailable) {
+    if (Zap.find<FriendShareRuntimeService>().isControllerAvailable) {
       _clearPendingRequestCards();
       return false;
     }
@@ -114,7 +114,7 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
   }
 
   void _initIncomingRequestListener() {
-    if (AppResources.find<FriendShareRuntimeService>().isControllerAvailable) return;
+    if (Zap.find<FriendShareRuntimeService>().isControllerAvailable) return;
     _incomingRequestsAppSubscription?.dispose();
     _incomingRequestsAppSubscription = listenSignal(_requestService.incomingRequests,
         (List<TransferRequest> requests) {

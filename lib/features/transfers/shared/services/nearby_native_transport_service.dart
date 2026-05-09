@@ -10,6 +10,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:uuid/uuid.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transport_transfer_support.dart';
 import 'package:zap/shared/models/active_transfer.dart';
@@ -36,8 +37,8 @@ class NearbyNativeTransportService extends AppResource {
   NearbyNativeTransportService({
     AuthService? authService,
     DeviceService? deviceService,
-  })  : _authService = authService ?? AppResources.find<AuthService>(),
-        _deviceService = deviceService ?? AppResources.find<DeviceService>();
+  })  : _authService = authService ?? Zap.find<AuthService>(),
+        _deviceService = deviceService ?? Zap.find<DeviceService>();
 
   static const _serviceId = 'com.sheersh.zap.nearby';
   static const Strategy _strategy = Strategy.P2P_CLUSTER;
@@ -94,7 +95,7 @@ class NearbyNativeTransportService extends AppResource {
     final endpointName = _endpointNameFor(
       uid: user.uid,
       deviceId: deviceId,
-      displayName: user.displayName ?? user.email?.split('@').first ?? 'AppResources',
+      displayName: user.displayName ?? user.email?.split('@').first ?? 'Zap',
     );
     try {
       await _nearby.stopAdvertising();
@@ -117,7 +118,7 @@ class NearbyNativeTransportService extends AppResource {
       _started = true;
     } catch (error) {
       _started = false;
-      AppResources.log('NearbyNativeTransport: start failed: $error');
+      Zap.log('NearbyNativeTransport: start failed: $error');
     }
   }
 
@@ -164,7 +165,8 @@ class NearbyNativeTransportService extends AppResource {
     if (existing != null) return existing;
     try {
       await nearbyPeers.stream
-          .firstWhere((peers) => peers.where((peer) => peer.uid == uid).isNotEmpty)
+          .firstWhere(
+              (peers) => peers.where((peer) => peer.uid == uid).isNotEmpty)
           .timeout(timeout);
     } catch (_) {}
     return _findPeerForUser(uid);
@@ -188,7 +190,8 @@ class NearbyNativeTransportService extends AppResource {
       final filePath = file.path;
       if (filePath == null || filePath.isEmpty) continue;
       final payloadId = await _nearby.sendFilePayload(peer.address, filePath);
-      final transferId = 'nearby_native_${DateTime.now().microsecondsSinceEpoch}_$index';
+      final transferId =
+          'nearby_native_${DateTime.now().microsecondsSinceEpoch}_$index';
       final checksum = await TransferChecksum.sha256ForShareableFile(file);
       _outgoingTransfers[payloadId] = _OutgoingNearbyTransfer(
         transferId: transferId,
@@ -232,7 +235,7 @@ class NearbyNativeTransportService extends AppResource {
       );
     }
     if (!started && !silentFailure) {
-      AppResources.log('NearbyNativeTransport: no readable files to send');
+      Zap.log('NearbyNativeTransport: no readable files to send');
     }
     return started;
   }
