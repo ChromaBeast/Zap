@@ -2,6 +2,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
+import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
 
 class TransferSessionService extends AppResource {
   static const int _keepAliveThrottleMs = 5 * 60 * 1000;
@@ -37,6 +38,7 @@ class TransferSessionService extends AppResource {
     required String senderDeviceId,
     String? transferId,
   }) async {
+    await ensureCallableAuthReady(requireVerifiedEmail: true);
     final callable = _functions.httpsCallable('CreateTransferSession');
     final result = await callable.call({
       'recipientUid': recipientUid,
@@ -92,6 +94,7 @@ class TransferSessionService extends AppResource {
 
     _lastKeepAliveAt[transferId] = now;
     try {
+      await ensureCallableAuthReady(requireVerifiedEmail: true);
       final callable = _functions.httpsCallable('KeepTransferSessionAlive');
       await callable.call({'transferId': transferId});
     } catch (error) {

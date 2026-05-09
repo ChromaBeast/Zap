@@ -20,6 +20,7 @@ import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart'
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';
+import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart';

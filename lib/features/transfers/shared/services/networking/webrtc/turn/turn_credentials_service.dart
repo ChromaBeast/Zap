@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
 
 class TurnCredentials {
   TurnCredentials({
@@ -103,6 +104,7 @@ class TurnCredentialsService {
 
     final refresh = () async {
       try {
+        await ensureCallableAuthReady(requireVerifiedEmail: true);
         final callable = _functions.httpsCallable('GetTurnCredentials');
         final result = await callable.call(<String, Object>{
           'ttlSeconds': _normalizeTtl(ttl).inSeconds,

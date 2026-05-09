@@ -5,6 +5,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
+import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
 
 part 'transfer_request_service_requests.dart';
 part 'transfer_request_models.dart';

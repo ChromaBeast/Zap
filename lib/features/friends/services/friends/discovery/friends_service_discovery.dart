@@ -4,6 +4,7 @@ extension FriendsServiceDiscovery on FriendsService {
   Future<FriendSearchResult> findPersonByEmail(String email) async {
     final currentUser = _auth.currentUser;
     if (currentUser == null) throw Exception('Not authenticated');
+    await ensureCallableAuthReady(requireVerifiedEmail: true);
 
     final normalizedEmail = _normalizeDiscoveryEmail(email);
     if (!AppUtils.isEmail(normalizedEmail)) {
@@ -24,6 +25,7 @@ extension FriendsServiceDiscovery on FriendsService {
     String? lookupToken,
   }) async {
     if (_auth.currentUser == null) throw Exception('Not authenticated');
+    await ensureCallableAuthReady(requireVerifiedEmail: true);
 
     _isLoading.value = true;
     try {
