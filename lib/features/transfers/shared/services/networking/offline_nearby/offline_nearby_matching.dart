@@ -24,7 +24,7 @@ extension OfflineNearbyMatching on LocalNearbyService {
   Future<LocalNearbyPeer?> waitForDevicePeer({
     required String uid,
     required String deviceId,
-    Duration timeout = const Duration(milliseconds: 1500),
+    Duration timeout = const Duration(milliseconds: 2500),
   }) async {
     final existing = findPeerForDevice(uid: uid, deviceId: deviceId);
     if (existing != null) return existing;
@@ -39,7 +39,7 @@ extension OfflineNearbyMatching on LocalNearbyService {
 
   Future<LocalNearbyPeer?> waitForUserPeer(
     String uid, {
-    Duration timeout = const Duration(milliseconds: 1500),
+    Duration timeout = const Duration(milliseconds: 2500),
   }) async {
     final existing = findPeerForUser(uid);
     if (existing != null) return existing;
