@@ -141,7 +141,7 @@ class NearbyNativeTransportService extends AppResource {
   Future<LocalNearbyPeer?> waitForDevicePeer({
     required String uid,
     required String deviceId,
-    Duration timeout = const Duration(milliseconds: 1200),
+    Duration timeout = const Duration(milliseconds: 2500),
   }) async {
     final existing = _findPeerForDevice(uid: uid, deviceId: deviceId);
     if (existing != null) return existing;
@@ -159,7 +159,7 @@ class NearbyNativeTransportService extends AppResource {
 
   Future<LocalNearbyPeer?> waitForUserPeer(
     String uid, {
-    Duration timeout = const Duration(milliseconds: 1200),
+    Duration timeout = const Duration(milliseconds: 2500),
   }) async {
     final existing = _findPeerForUser(uid);
     if (existing != null) return existing;
