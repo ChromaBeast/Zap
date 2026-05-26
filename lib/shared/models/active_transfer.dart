@@ -13,6 +13,12 @@ class ActiveTransfer {
   final int? batchIndex;
   final int? batchCount;
   final Duration? etaRemaining;
+  final int? currentSpeedBps;
+  final int? averageSpeedBps;
+  final int? transferredBytes;
+  final int? totalBytes;
+  final int? rttMs;
+  final int? queuePosition;
   final String? actionLabel;
   final VoidCallback? action;
   final String? secondaryActionLabel;
@@ -30,6 +36,12 @@ class ActiveTransfer {
     this.batchIndex,
     this.batchCount,
     this.etaRemaining,
+    this.currentSpeedBps,
+    this.averageSpeedBps,
+    this.transferredBytes,
+    this.totalBytes,
+    this.rttMs,
+    this.queuePosition,
     this.actionLabel,
     this.action,
     this.secondaryActionLabel,
@@ -47,6 +59,12 @@ class ActiveTransfer {
     int? batchIndex,
     int? batchCount,
     Duration? etaRemaining,
+    int? currentSpeedBps,
+    int? averageSpeedBps,
+    int? transferredBytes,
+    int? totalBytes,
+    int? rttMs,
+    int? queuePosition,
     String? actionLabel,
     VoidCallback? action,
     String? secondaryActionLabel,
@@ -65,6 +83,12 @@ class ActiveTransfer {
       batchIndex: batchIndex ?? this.batchIndex,
       batchCount: batchCount ?? this.batchCount,
       etaRemaining: etaRemaining ?? this.etaRemaining,
+      currentSpeedBps: currentSpeedBps ?? this.currentSpeedBps,
+      averageSpeedBps: averageSpeedBps ?? this.averageSpeedBps,
+      transferredBytes: transferredBytes ?? this.transferredBytes,
+      totalBytes: totalBytes ?? this.totalBytes,
+      rttMs: rttMs ?? this.rttMs,
+      queuePosition: queuePosition ?? this.queuePosition,
       actionLabel: clearActions ? null : (actionLabel ?? this.actionLabel),
       action: clearActions ? null : (action ?? this.action),
       secondaryActionLabel: clearActions

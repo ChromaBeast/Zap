@@ -9,7 +9,12 @@ class DiscoveryModeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final discovery = Zap.find<OfflineNearbyService>();
+    final discovery = Zap.maybeFind<OfflineNearbyService>(
+      from: 'DiscoveryModeSelector.build',
+    );
+    if (discovery == null) {
+      return const SizedBox.shrink();
+    }
     final theme = Theme.of(context);
 
     return AppSignalBuilder(() {

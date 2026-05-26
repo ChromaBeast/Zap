@@ -23,6 +23,10 @@ class TransferProgressService extends AppResource {
   final TransferProgressThrottleGate _throttleGate =
       TransferProgressThrottleGate();
   final Map<String, int> _knownFileSizes = {};
+  final Map<String, StreamController<TransferProgressSnapshot>>
+      _snapshotControllers = {};
+  final Map<String, TransferProgressWindowSampler> _snapshotSamplers = {};
+  final Map<String, int> _lastSnapshotEmitMs = {};
 
   TransferProgressService({
     FirebaseDatabase? db,
@@ -71,6 +75,8 @@ class TransferProgressService extends AppResource {
     if (uid == null) return;
     _throttleGate.reset(transferId);
     _knownFileSizes[transferId] = fileSize;
+    _snapshotSamplers[transferId]?.reset();
+    _lastSnapshotEmitMs.remove(transferId);
 
     final node = TransferRuntimeSnapshot(
       fileName: fileName,
@@ -108,7 +114,71 @@ class TransferProgressService extends AppResource {
   @override
   void onClose() {
     _knownFileSizes.clear();
+    _snapshotSamplers.clear();
+    _lastSnapshotEmitMs.clear();
+    for (final controller in _snapshotControllers.values) {
+      unawaited(controller.close());
+    }
+    _snapshotControllers.clear();
     super.onClose();
+  }
+
+  Stream<TransferProgressSnapshot> watchProgressSnapshots(String transferId) {
+    return _snapshotControllerFor(transferId).stream;
+  }
+
+  TransferProgressSnapshot recordProgressSnapshot({
+    required String transferId,
+    required int transferredBytes,
+    required int totalBytes,
+    Duration currentWindow = const Duration(milliseconds: 250),
+    Duration averageWindow = const Duration(seconds: 5),
+    int? nowMs,
+    int? rttMs,
+  }) {
+    final sampler = _snapshotSamplers.putIfAbsent(
+      transferId,
+      () => TransferProgressWindowSampler(
+        currentWindow: currentWindow,
+        averageWindow: averageWindow,
+      ),
+    );
+    final timestampMs = nowMs ?? DateTime.now().millisecondsSinceEpoch;
+    final snapshot = sampler.record(
+      transferredBytes: transferredBytes,
+      totalBytes: totalBytes,
+      nowMs: timestampMs,
+      rttMs: rttMs,
+    );
+    final lastEmit = _lastSnapshotEmitMs[transferId] ?? 0;
+    final shouldEmit = snapshot.transferredBytes >= snapshot.totalBytes ||
+        timestampMs - lastEmit >= currentWindow.inMilliseconds;
+    if (shouldEmit) {
+      _lastSnapshotEmitMs[transferId] = timestampMs;
+      final controller = _snapshotControllers[transferId];
+      if (controller != null && !controller.isClosed) {
+        controller.add(snapshot);
+      }
+    }
+    return snapshot;
+  }
+
+  void clearProgressSnapshot(String transferId) {
+    _snapshotSamplers.remove(transferId);
+    _lastSnapshotEmitMs.remove(transferId);
+    final controller = _snapshotControllers.remove(transferId);
+    if (controller != null && !controller.isClosed) {
+      unawaited(controller.close());
+    }
+  }
+
+  StreamController<TransferProgressSnapshot> _snapshotControllerFor(
+    String transferId,
+  ) {
+    return _snapshotControllers.putIfAbsent(
+      transferId,
+      () => StreamController<TransferProgressSnapshot>.broadcast(sync: true),
+    );
   }
 }
 

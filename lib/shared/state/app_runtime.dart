@@ -15,6 +15,7 @@ class Zap {
   static final Map<Type, Object> _instances = <Type, Object>{};
   static final Map<Type, InstanceBuilder<Object>> _builders =
       <Type, InstanceBuilder<Object>>{};
+  static final Set<String> _missingDependencyWarnings = <String>{};
   static Object? _arguments;
   static bool testMode = false;
   static bool diagnosticsEnabled = false;
@@ -71,6 +72,28 @@ class Zap {
     final created = builder() as T;
     put<T>(created);
     return created;
+  }
+
+  static T? maybeFind<T>({String? from, bool logOnFailure = true}) {
+    try {
+      return find<T>();
+    } catch (error) {
+      if (logOnFailure) {
+        final origin = from?.trim();
+        final route = currentRoute;
+        final cacheKey = '${T.toString()}|${origin ?? 'unknown'}|$route';
+        if (_missingDependencyWarnings.add(cacheKey)) {
+          final sourceLabel =
+              origin == null || origin.isEmpty ? '' : ' from $origin';
+          final routeLabel = route.isEmpty ? '<unknown>' : route;
+          log(
+            '[Zap] Missing dependency <$T>$sourceLabel on route '
+            '"$routeLabel" (${error.runtimeType}: $error)',
+          );
+        }
+      }
+      return null;
+    }
   }
 
   static Future<void> delete<T>({bool force = false}) async {
@@ -263,6 +286,7 @@ class Zap {
     }
     _instances.clear();
     _builders.clear();
+    _missingDependencyWarnings.clear();
     _arguments = null;
     testMode = false;
     diagnosticsEnabled = false;

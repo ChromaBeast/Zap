@@ -63,6 +63,16 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
     if (uid == null) return;
 
     final now = DateTime.now().millisecondsSinceEpoch;
+    final resolvedTotalBytes =
+        totalBytes ?? _knownFileSizes[transferId] ?? bytesTransferred ?? 0;
+    final resolvedTransferred = bytesTransferred ??
+        (resolvedTotalBytes <= 0 ? 0 : (resolvedTotalBytes * progress).round());
+    final progressSnapshot = recordProgressSnapshot(
+      transferId: transferId,
+      transferredBytes: resolvedTransferred,
+      totalBytes: resolvedTotalBytes,
+    );
+
     if (!_throttleGate.shouldWrite(
       transferId,
       progress,
@@ -77,11 +87,6 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
       nowMs: now,
     );
 
-    final resolvedTotalBytes =
-        totalBytes ?? _knownFileSizes[transferId] ?? bytesTransferred ?? 0;
-    final resolvedTransferred = bytesTransferred ??
-        (resolvedTotalBytes <= 0 ? 0 : (resolvedTotalBytes * progress).round());
-
     await _db.ref('transfers/$uid/$transferId').update({
       'progress': progress >= 1.0 ? 0.99 : progress,
       'status': progress >= 1.0
@@ -92,13 +97,17 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
           : TransferRuntimeStage.transferring,
       'bytesTransferred': resolvedTransferred,
       'totalBytes': resolvedTotalBytes,
+      'currentSpeedBps': progressSnapshot.currentSpeedBps,
+      'averageSpeedBps': progressSnapshot.averageSpeedBps,
+      'estimatedSecondsRemaining': progressSnapshot.estimatedSecondsRemaining,
+      'percentComplete': progressSnapshot.percentComplete,
       if (routeKind != null) 'routeKind': routeKind,
       if (connectionSubtype != null) 'connectionSubtype': connectionSubtype,
       if (fallbackUsed != null) 'fallbackUsed': fallbackUsed,
       if (fallbackChain != null) 'fallbackChain': fallbackChain,
       if (setupLatencyMs != null) 'setupLatencyMs': setupLatencyMs,
-      if (averageThroughputKbps != null)
-        'averageThroughputKbps': averageThroughputKbps,
+      'averageThroughputKbps':
+          averageThroughputKbps ?? progressSnapshot.averageSpeedBps / 1024,
       if (authorizationMode != null) 'authorizationMode': authorizationMode,
       if (verificationState != null)
         'identityVerificationState': verificationState,
@@ -114,6 +123,7 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
     if (progress >= 1.0) {
       _throttleGate.clear(transferId);
       _transferSessionService.clearKeepAliveState(transferId);
+      clearProgressSnapshot(transferId);
     }
   }
 

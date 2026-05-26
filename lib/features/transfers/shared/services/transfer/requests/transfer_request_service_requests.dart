@@ -100,7 +100,7 @@ extension TransferRequestServiceRequests on TransferRequestService {
   }) async {
     final sender = _authService.currentUser;
     if (sender == null) throw Exception('Not authenticated');
-    await ensureCallableAuthReady(requireVerifiedEmail: true);
+    await _authGuard(requireVerifiedEmail: true);
 
     final callable = _functions.httpsCallable('CreateTransferRequest');
     final payload = CreateTransferRequestPayload(
@@ -127,7 +127,7 @@ extension TransferRequestServiceRequests on TransferRequestService {
   }) async {
     final uid = _authService.currentUser?.uid;
     if (uid == null) return;
-    await ensureCallableAuthReady(requireVerifiedEmail: true);
+    await _authGuard(requireVerifiedEmail: true);
 
     final callable = _functions.httpsCallable('RespondTransferRequest');
     final payload = RespondTransferRequestPayload(
@@ -144,7 +144,7 @@ extension TransferRequestServiceRequests on TransferRequestService {
   Future<void> rejectRequest(String requestId) async {
     final uid = _authService.currentUser?.uid;
     if (uid == null) return;
-    await ensureCallableAuthReady(requireVerifiedEmail: true);
+    await _authGuard(requireVerifiedEmail: true);
 
     final callable = _functions.httpsCallable('RespondTransferRequest');
     const action = 'rejected';
@@ -158,7 +158,7 @@ extension TransferRequestServiceRequests on TransferRequestService {
   Future<void> cancelRequest(String requestId, {String? recipientUid}) async {
     final uid = _authService.currentUser?.uid;
     if (uid == null) return;
-    await ensureCallableAuthReady(requireVerifiedEmail: true);
+    await _authGuard(requireVerifiedEmail: true);
 
     final callable = _functions.httpsCallable('RespondTransferRequest');
     final payload = RespondTransferRequestPayload(

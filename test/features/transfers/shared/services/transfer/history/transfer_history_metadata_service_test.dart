@@ -10,7 +10,7 @@ void main() {
         batchId: 'batch-1',
         routeType: TransferRouteType.direct,
         encrypted: true,
-        verificationState: TransferVerificationState.checksum,
+        verificationState: TransferVerificationState.verified,
         senderLabel: 'Alice',
         receiverLabel: 'Bob',
         savedPath: '/downloads/file.txt',

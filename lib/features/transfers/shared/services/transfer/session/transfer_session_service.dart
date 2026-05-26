@@ -9,13 +9,16 @@ class TransferSessionService extends AppResource {
 
   final FirebaseFunctions _functions;
   final AuthService _authService;
+  final Future<void> Function({bool requireVerifiedEmail}) _authGuard;
   final Map<String, int> _lastKeepAliveAt = <String, int>{};
 
   TransferSessionService({
     FirebaseFunctions? functions,
     AuthService? authService,
+    Future<void> Function({bool requireVerifiedEmail})? authGuard,
   })  : _functions = functions ?? FirebaseFunctions.instance,
-        _authService = authService ?? Zap.find<AuthService>();
+        _authService = authService ?? Zap.find<AuthService>(),
+        _authGuard = authGuard ?? ensureCallableAuthReady;
 
   Future<String> createSession({
     required String recipientUid,
@@ -38,7 +41,7 @@ class TransferSessionService extends AppResource {
     required String senderDeviceId,
     String? transferId,
   }) async {
-    await ensureCallableAuthReady(requireVerifiedEmail: true);
+    await _authGuard(requireVerifiedEmail: true);
     final callable = _functions.httpsCallable('CreateTransferSession');
     final result = await callable.call({
       'recipientUid': recipientUid,
@@ -94,7 +97,7 @@ class TransferSessionService extends AppResource {
 
     _lastKeepAliveAt[transferId] = now;
     try {
-      await ensureCallableAuthReady(requireVerifiedEmail: true);
+      await _authGuard(requireVerifiedEmail: true);
       final callable = _functions.httpsCallable('KeepTransferSessionAlive');
       await callable.call({'transferId': transferId});
     } catch (error) {

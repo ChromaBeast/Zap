@@ -25,14 +25,41 @@ class TransferDiagnosticsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final remoteController = Zap.find<RemoteShareWorkflow>();
-    final friendController = Zap.find<FriendShareWorkflow>();
-    final offlineNearby = Zap.find<OfflineNearbyService>();
-    final lanDirect = Zap.find<LanDirectTransportService>();
-    final lanDiscovery = Zap.find<LanDiscoveryService>();
-    final nearbyNative = Zap.find<NearbyNativeTransportService>();
-    final progressService = Zap.find<TransferProgressService>();
-    final featureFlags = Zap.find<TransferFeatureFlagsService>();
+    final remoteController = Zap.maybeFind<RemoteShareWorkflow>(
+      from: 'TransferDiagnosticsSection.build.remoteController',
+    );
+    final friendController = Zap.maybeFind<FriendShareWorkflow>(
+      from: 'TransferDiagnosticsSection.build.friendController',
+    );
+    final offlineNearby = Zap.maybeFind<OfflineNearbyService>(
+      from: 'TransferDiagnosticsSection.build.offlineNearby',
+    );
+    final lanDirect = Zap.maybeFind<LanDirectTransportService>(
+      from: 'TransferDiagnosticsSection.build.lanDirect',
+    );
+    final lanDiscovery = Zap.maybeFind<LanDiscoveryService>(
+      from: 'TransferDiagnosticsSection.build.lanDiscovery',
+    );
+    final nearbyNative = Zap.maybeFind<NearbyNativeTransportService>(
+      from: 'TransferDiagnosticsSection.build.nearbyNative',
+    );
+    final progressService = Zap.maybeFind<TransferProgressService>(
+      from: 'TransferDiagnosticsSection.build.progressService',
+    );
+    final featureFlags = Zap.maybeFind<TransferFeatureFlagsService>(
+      from: 'TransferDiagnosticsSection.build.featureFlags',
+    );
+
+    if (remoteController == null ||
+        friendController == null ||
+        offlineNearby == null ||
+        lanDirect == null ||
+        lanDiscovery == null ||
+        nearbyNative == null ||
+        progressService == null ||
+        featureFlags == null) {
+      return const SizedBox.shrink();
+    }
     final smartCoordinator = Zap.isRegistered<SmartTransferCoordinator>()
         ? Zap.find<SmartTransferCoordinator>()
         : null;

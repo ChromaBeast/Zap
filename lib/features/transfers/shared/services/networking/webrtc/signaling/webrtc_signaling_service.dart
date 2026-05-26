@@ -26,6 +26,8 @@ class _QueuedCandidateBatch {
 }
 
 class WebRTCSignalingService {
+  static const int maxCandidatesPerBatch = 20;
+
   final FirebaseDatabase _db;
   final String _userId;
   StreamSubscription? _subscription;
@@ -45,7 +47,7 @@ class WebRTCSignalingService {
   WebRTCSignalingService(
     this._userId, {
     FirebaseDatabase? db,
-    Duration candidateBatchWindow = const Duration(milliseconds: 40),
+    Duration candidateBatchWindow = const Duration(milliseconds: 200),
   })  : _db = db ?? Zap.find<FirebaseDatabase>(),
         _candidateBatchWindow = candidateBatchWindow;
 
@@ -289,16 +291,23 @@ class WebRTCSignalingService {
       }
       return;
     }
-    final message = WebRTCIceCandidateBatchSignal(
-      senderId: _userId,
-      senderDeviceId: batch.senderDeviceId,
-      transferId: batch.transferId,
-      timestamp: DateTime.now().millisecondsSinceEpoch,
-      candidates: batch.candidates,
-    ).toJson();
-    await _db
-        .ref('signaling/${batch.targetUserId}/${batch.targetDeviceId}')
-        .push()
-        .set(message);
+    for (var index = 0;
+        index < batch.candidates.length;
+        index += maxCandidatesPerBatch) {
+      final end = (index + maxCandidatesPerBatch < batch.candidates.length)
+          ? index + maxCandidatesPerBatch
+          : batch.candidates.length;
+      final message = WebRTCIceCandidateBatchSignal(
+        senderId: _userId,
+        senderDeviceId: batch.senderDeviceId,
+        transferId: batch.transferId,
+        timestamp: DateTime.now().millisecondsSinceEpoch,
+        candidates: batch.candidates.sublist(index, end),
+      ).toJson();
+      await _db
+          .ref('signaling/${batch.targetUserId}/${batch.targetDeviceId}')
+          .push()
+          .set(message);
+    }
   }
 }

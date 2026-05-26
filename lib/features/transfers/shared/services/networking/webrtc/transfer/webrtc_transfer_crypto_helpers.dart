@@ -1,6 +1,8 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCTransferCryptoHelpers on WebRTCManager {
+  static const int _maxSafeNonceCounter = 0xFFFF0000;
+
   Future<WebRTCAppLayerCryptoState> _deriveAppLayerCryptoState({
     required String transferId,
     required KeyPair localKeyPair,
@@ -60,6 +62,7 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
     required int fileSize,
     required List<int> bytes,
   }) async {
+    _throwIfNonceCounterUnsafe(chunkIndex);
     final aad = '$transferId|$chunkIndex|${bytes.length}|$fileSize';
     final nonce = _digest(cryptoState.authKey, 'chunk:$aad').sublist(0, 12);
     return _encryptBytes(
@@ -78,6 +81,7 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
     required int plainSize,
     required _WebRTCEncryptedPayload encrypted,
   }) {
+    _throwIfNonceCounterUnsafe(chunkIndex);
     final aad = '$transferId|$chunkIndex|$plainSize|$fileSize';
     final nonce = _digest(cryptoState.authKey, 'chunk:$aad').sublist(0, 12);
     return AesGcm.with256bits().decrypt(
@@ -130,6 +134,14 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
     return legacy_crypto.Hmac(legacy_crypto.sha256, key)
         .convert(utf8.encode(value))
         .bytes;
+  }
+
+  void _throwIfNonceCounterUnsafe(int chunkIndex) {
+    if (chunkIndex >= _maxSafeNonceCounter) {
+      throw StateError(
+        'WebRTC encryption nonce counter is near exhaustion; aborting transfer.',
+      );
+    }
   }
 
   void _resetAppLayerCrypto(

@@ -24,34 +24,104 @@ void main() {
 
       expect(
         gate.shouldWrite('transfer-a', 0.02, nowMs: 500),
-        isTrue,
-      );
-      gate.recordWrite('transfer-a', 0.02, nowMs: 500);
-
-      expect(
-        gate.shouldWrite('transfer-a', 0.03, nowMs: 650),
         isFalse,
       );
       expect(
-        gate.shouldWrite('transfer-b', 0.03, nowMs: 650),
+        gate.shouldWrite('transfer-a', 0.02, nowMs: 1500),
+        isTrue,
+      );
+      gate.recordWrite('transfer-a', 0.02, nowMs: 1500);
+
+      expect(
+        gate.shouldWrite('transfer-a', 0.03, nowMs: 2600),
+        isFalse,
+      );
+      expect(
+        gate.shouldWrite('transfer-b', 0.03, nowMs: 2600),
         isTrue,
       );
 
-      gate.recordWrite('transfer-b', 0.03, nowMs: 650);
+      gate.recordWrite('transfer-b', 0.03, nowMs: 2600);
 
       expect(
-        gate.shouldWrite('transfer-a', 0.05, nowMs: 1000),
+        gate.shouldWrite('transfer-a', 0.05, nowMs: 3000),
         isTrue,
       );
       expect(
-        gate.shouldWrite('transfer-b', 0.05, nowMs: 1000),
+        gate.shouldWrite('transfer-b', 0.05, nowMs: 3000),
         isFalse,
       );
 
       expect(
-        gate.shouldWrite('transfer-b', 1.0, nowMs: 1000),
+        gate.shouldWrite('transfer-b', 1.0, nowMs: 3000),
         isTrue,
       );
+    });
+  });
+
+  group('TransferProgressWindowSampler', () {
+    test('calculates speed from the recent window instead of total elapsed',
+        () {
+      final sampler = TransferProgressWindowSampler(
+        currentWindow: const Duration(milliseconds: 250),
+        averageWindow: const Duration(seconds: 5),
+      );
+
+      sampler.record(transferredBytes: 0, totalBytes: 1000, nowMs: 0);
+      final fast = sampler.record(
+        transferredBytes: 25 * 1024 * 1024,
+        totalBytes: 100 * 1024 * 1024,
+        nowMs: 250,
+      );
+      final slowTail = sampler.record(
+        transferredBytes: 26 * 1024 * 1024,
+        totalBytes: 100 * 1024 * 1024,
+        nowMs: 5000,
+      );
+
+      expect(fast.currentSpeedBps, 100 * 1024 * 1024);
+      expect(slowTail.currentSpeedBps, lessThan(fast.currentSpeedBps));
+      expect(slowTail.averageSpeedBps, greaterThan(0));
+    });
+  });
+
+  group('TransferProgressService snapshots', () {
+    test('emits snapshots at the configured progress window', () async {
+      final ref = _FakeDatabaseReference();
+      final service = TransferProgressService(
+        db: _FakeFirebaseDatabase(ref: ref),
+      );
+      addTearDown(service.onClose);
+      final snapshots = <TransferProgressSnapshot>[];
+      final sub = service.watchProgressSnapshots('transfer-1').listen(
+            snapshots.add,
+          );
+      addTearDown(sub.cancel);
+
+      service.recordProgressSnapshot(
+        transferId: 'transfer-1',
+        transferredBytes: 0,
+        totalBytes: 1000,
+        nowMs: 0,
+      );
+      service.recordProgressSnapshot(
+        transferId: 'transfer-1',
+        transferredBytes: 500,
+        totalBytes: 1000,
+        nowMs: 249,
+      );
+      service.recordProgressSnapshot(
+        transferId: 'transfer-1',
+        transferredBytes: 1000,
+        totalBytes: 1000,
+        nowMs: 250,
+      );
+
+      await Future<void>.delayed(Duration.zero);
+
+      expect(snapshots, hasLength(1));
+      expect(snapshots.single.transferredBytes, 1000);
+      expect(snapshots.single.percentComplete, 100);
     });
   });
 

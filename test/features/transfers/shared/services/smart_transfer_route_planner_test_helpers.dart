@@ -50,6 +50,8 @@ class _FakeLanDiscoveryService extends Fake implements LanDiscoveryService {
   String? lastOwnerUid;
   String? lastDeviceId;
   LanDiscoveredEndpoint? endpoint;
+  bool pingSucceeds = true;
+  Duration pingDelay = Duration.zero;
 
   @override
   LanDiscoveredEndpoint? resolvedEndpointForDevice(
@@ -58,6 +60,26 @@ class _FakeLanDiscoveryService extends Fake implements LanDiscoveryService {
     lastOwnerUid = ownerUid;
     lastDeviceId = deviceId;
     return endpoint;
+  }
+
+  @override
+  LanDiscoveredEndpoint? cachedEndpointForDevice(
+    String ownerUid,
+    String deviceId, {
+    Duration maxAge = LanDiscoveryService.endpointCacheTtl,
+  }) {
+    return endpoint;
+  }
+
+  @override
+  Future<bool> pingEndpoint(
+    LanDiscoveredEndpoint endpoint, {
+    Duration timeout = const Duration(seconds: 2),
+  }) async {
+    if (pingDelay > Duration.zero) {
+      await Future<void>.delayed(pingDelay);
+    }
+    return pingSucceeds;
   }
 }
 
@@ -82,6 +104,7 @@ class _FakeNearbyNativeTransportService extends Fake
   int userPeerLookups = 0;
   LocalNearbyPeer? devicePeer;
   LocalNearbyPeer? userPeer;
+  Duration devicePeerDelay = Duration.zero;
 
   @override
   bool get isAvailable => available;
@@ -93,6 +116,9 @@ class _FakeNearbyNativeTransportService extends Fake
     Duration timeout = const Duration(milliseconds: 1200),
   }) async {
     devicePeerLookups += 1;
+    if (devicePeerDelay > Duration.zero) {
+      await Future<void>.delayed(devicePeerDelay);
+    }
     return devicePeer;
   }
 

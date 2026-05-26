@@ -7,6 +7,14 @@ import 'package:zap/shared/widgets/surfaces/app_card.dart';
 class FirstTransferCard extends StatelessWidget {
   const FirstTransferCard({super.key});
 
+  Future<void> _startTransfer() async {
+    final workflow = Zap.maybeFind<RemoteShareWorkflow>(
+      from: 'FirstTransferCard._startTransfer',
+    );
+    if (workflow == null) return;
+    await workflow.beginUnifiedSendFlow();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -42,8 +50,7 @@ class FirstTransferCard extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   FilledButton.icon(
-                    onPressed: () =>
-                        Zap.find<RemoteShareWorkflow>().beginUnifiedSendFlow(),
+                    onPressed: _startTransfer,
                     icon: const Icon(Icons.rocket_launch_rounded, size: 18),
                     label: const Text('Start Transfer'),
                   ),

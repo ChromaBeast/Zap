@@ -1,14 +1,174 @@
 import 'dart:async';
+import 'dart:collection';
+
+class TransferProgressSnapshot {
+  const TransferProgressSnapshot({
+    required this.currentSpeedBps,
+    required this.averageSpeedBps,
+    required this.estimatedSecondsRemaining,
+    required this.percentComplete,
+    required this.transferredBytes,
+    required this.totalBytes,
+    this.rttMs,
+  });
+
+  final int currentSpeedBps;
+  final int averageSpeedBps;
+  final int estimatedSecondsRemaining;
+  final double percentComplete;
+  final int transferredBytes;
+  final int totalBytes;
+  final int? rttMs;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'currentSpeedBps': currentSpeedBps,
+      'averageSpeedBps': averageSpeedBps,
+      'estimatedSecondsRemaining': estimatedSecondsRemaining,
+      'percentComplete': percentComplete,
+      'transferredBytes': transferredBytes,
+      'totalBytes': totalBytes,
+      if (rttMs != null) 'rttMs': rttMs,
+    };
+  }
+}
+
+class TransferProgressWindowSampler {
+  TransferProgressWindowSampler({
+    this.currentWindow = const Duration(milliseconds: 250),
+    this.averageWindow = const Duration(seconds: 5),
+  });
+
+  final Duration currentWindow;
+  final Duration averageWindow;
+  final Queue<_TransferProgressSample> _samples =
+      Queue<_TransferProgressSample>();
+
+  TransferProgressSnapshot record({
+    required int transferredBytes,
+    required int totalBytes,
+    int? nowMs,
+    int? rttMs,
+  }) {
+    final timestampMs = nowMs ?? DateTime.now().millisecondsSinceEpoch;
+    final normalizedTransferred = transferredBytes < 0 ? 0 : transferredBytes;
+    final normalizedTotal = totalBytes < 0 ? 0 : totalBytes;
+    _samples.addLast(_TransferProgressSample(
+      timestampMs: timestampMs,
+      transferredBytes: normalizedTransferred,
+    ));
+    _prune(timestampMs);
+
+    final currentSpeed = _speedForWindow(currentWindow, timestampMs);
+    final averageSpeed = _speedForWindow(averageWindow, timestampMs);
+    final effectiveSpeed = currentSpeed > 0 ? currentSpeed : averageSpeed;
+    final remainingBytes =
+        (normalizedTotal - normalizedTransferred).clamp(0, 1 << 62);
+    final etaSeconds = effectiveSpeed <= 0
+        ? 0
+        : (remainingBytes / effectiveSpeed).ceil().clamp(0, 1 << 31).toInt();
+    final percent = normalizedTotal <= 0
+        ? 0.0
+        : (normalizedTransferred / normalizedTotal * 100).clamp(0.0, 100.0);
+
+    return TransferProgressSnapshot(
+      currentSpeedBps: currentSpeed,
+      averageSpeedBps: averageSpeed,
+      estimatedSecondsRemaining: etaSeconds,
+      percentComplete: percent,
+      transferredBytes: normalizedTransferred,
+      totalBytes: normalizedTotal,
+      rttMs: rttMs,
+    );
+  }
+
+  void reset() => _samples.clear();
+
+  void _prune(int nowMs) {
+    final cutoff = nowMs - averageWindow.inMilliseconds;
+    while (_samples.length > 2 && _samples.first.timestampMs < cutoff) {
+      _samples.removeFirst();
+    }
+  }
+
+  int _speedForWindow(Duration window, int nowMs) {
+    if (_samples.length < 2) return 0;
+    final cutoff = nowMs - window.inMilliseconds;
+    var base = _samples.first;
+    for (final sample in _samples) {
+      if (sample.timestampMs >= cutoff) {
+        base = sample;
+        break;
+      }
+    }
+    final latest = _samples.last;
+    if (identical(base, latest)) {
+      final iterator = _samples.toList(growable: false);
+      base = iterator[iterator.length - 2];
+    }
+    final elapsedMs = latest.timestampMs - base.timestampMs;
+    if (elapsedMs <= 0) return 0;
+    final deltaBytes = latest.transferredBytes - base.transferredBytes;
+    if (deltaBytes <= 0) return 0;
+    return (deltaBytes * 1000 / elapsedMs).round();
+  }
+}
+
+class _TransferProgressSample {
+  const _TransferProgressSample({
+    required this.timestampMs,
+    required this.transferredBytes,
+  });
+
+  final int timestampMs;
+  final int transferredBytes;
+}
+
+class TransferProgressFormatting {
+  const TransferProgressFormatting._();
+
+  static String speed(int bytesPerSecond) {
+    final abs = bytesPerSecond.abs();
+    if (abs >= 1024 * 1024 * 1024) {
+      return '${(bytesPerSecond / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB/s';
+    }
+    if (abs >= 1024 * 1024) {
+      final mbps = bytesPerSecond / (1024 * 1024);
+      return '${mbps >= 100 ? mbps.toStringAsFixed(0) : mbps.toStringAsFixed(1)} MB/s';
+    }
+    if (abs >= 1024) {
+      return '${(bytesPerSecond / 1024).toStringAsFixed(0)} KB/s';
+    }
+    return '$bytesPerSecond B/s';
+  }
+
+  static String eta(int seconds) {
+    if (seconds <= 0) return 'ETA --';
+    if (seconds < 60) return 'ETA $seconds s';
+    final minutes = seconds ~/ 60;
+    final remainingSeconds = seconds % 60;
+    if (minutes < 60) {
+      return remainingSeconds == 0
+          ? 'ETA $minutes m'
+          : 'ETA $minutes m $remainingSeconds s';
+    }
+    final hours = minutes ~/ 60;
+    final remainingMinutes = minutes % 60;
+    return remainingMinutes == 0
+        ? 'ETA $hours h'
+        : 'ETA $hours h $remainingMinutes m';
+  }
+}
 
 /// Throttles progress updates to Firebase RTDB to reduce write frequency.
 /// Uses separate thresholds for progress delta and time elapsed.
 class TransferProgressThrottleGate {
   /// Minimum progress change (1%) to trigger a write
   static const double _writeThreshold = 0.01;
-  
+
   /// Minimum time between RTDB writes (1500ms for cost optimization)
   static const int _minTimeBetweenWritesMs = 1500;
-  
+
   /// For UI updates, use a much shorter interval
   static const int _minTimeBetweenUiUpdatesMs = 100;
 

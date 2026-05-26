@@ -1,7 +1,63 @@
 part of 'lan_direct_transport_service.dart';
 
 extension LanDirectTransportServiceTransfers on LanDirectTransportService {
-  Future<void> _updateProgress({
+  Future<void> _sendFileBytesPipelined({
+    required Socket socket,
+    required String filePath,
+    required int fileSize,
+    required int offset,
+    required String transferId,
+    required String fileName,
+    required DateTime startedAt,
+  }) async {
+    final file = File(filePath);
+    final reader = await file.open();
+    var chunkSize = LanDirectTransportService._defaultChunkSize;
+    var sent = offset;
+    var inFlightChunks = 0;
+
+    try {
+      await reader.setPosition(offset);
+      while (sent < fileSize) {
+        final remaining = fileSize - sent;
+        final readSize = remaining < chunkSize ? remaining : chunkSize;
+        final chunk = await reader.read(readSize);
+        if (chunk.isEmpty) {
+          throw StateError('File ended before all bytes were sent.');
+        }
+
+        socket.add(chunk);
+        sent += chunk.length;
+        inFlightChunks += 1;
+
+        if (inFlightChunks >= LanDirectTransportService._slidingWindowChunks) {
+          await socket.flush();
+          inFlightChunks = 0;
+        }
+
+        final snapshot = await _updateProgress(
+          transferId: transferId,
+          fileName: fileName,
+          isDownload: false,
+          bytesDone: sent,
+          bytesTotal: fileSize,
+          startedAt: startedAt,
+        );
+        if (snapshot.currentSpeedBps >
+            LanDirectTransportService._throughputUpgradeThresholdBps) {
+          chunkSize = LanDirectTransportService._fastChunkSize;
+        }
+      }
+
+      if (inFlightChunks > 0) {
+        await socket.flush();
+      }
+    } finally {
+      await reader.close();
+    }
+  }
+
+  Future<TransferProgressSnapshot> _updateProgress({
     required String transferId,
     required String fileName,
     required bool isDownload,
@@ -12,10 +68,27 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
     final progress = bytesTotal == 0 ? 0.0 : bytesDone / bytesTotal;
     final progressClamped = progress.clamp(0.0, 1.0);
     final notificationProgress = progress.clamp(0.0, 0.99);
-    final seconds =
-        DateTime.now().difference(startedAt).inMilliseconds.clamp(1, 1 << 30) /
-            1000.0;
-    final kbps = (bytesDone / 1024) / seconds;
+    final sampler = _progressSamplers.putIfAbsent(
+      transferId,
+      TransferProgressWindowSampler.new,
+    );
+    final snapshot = sampler.record(
+      transferredBytes: bytesDone,
+      totalBytes: bytesTotal,
+    );
+    if (Zap.isRegistered<TransferProgressService>()) {
+      Zap.find<TransferProgressService>().recordProgressSnapshot(
+        transferId: transferId,
+        transferredBytes: bytesDone,
+        totalBytes: bytesTotal,
+      );
+    }
+    final speedLabel = TransferProgressFormatting.speed(
+      snapshot.currentSpeedBps > 0
+          ? snapshot.currentSpeedBps
+          : snapshot.averageSpeedBps,
+    );
+    final eta = Duration(seconds: snapshot.estimatedSecondsRemaining);
     _putTransfer(
       (_find(transferId) ??
               ActiveTransfer(
@@ -34,7 +107,12 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
             : 'Sending over local network...',
         progress: progressClamped,
         phase: TransferUiPhase.transferring,
-        detail: 'Route: LAN socket | ${kbps.toStringAsFixed(0)} KB/s',
+        detail: 'Route: LAN socket | $speedLabel',
+        etaRemaining: eta,
+        currentSpeedBps: snapshot.currentSpeedBps,
+        averageSpeedBps: snapshot.averageSpeedBps,
+        transferredBytes: bytesDone,
+        totalBytes: bytesTotal,
       ),
     );
     await TransportTransferSupport.notifyProgress(
@@ -42,8 +120,10 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
       fileName: fileName,
       isDownload: isDownload,
       progress: notificationProgress,
-      detail: 'Route: LAN socket | ${kbps.toStringAsFixed(0)} KB/s',
+      detail:
+          'Route: LAN socket | $speedLabel | ${TransferProgressFormatting.eta(snapshot.estimatedSecondsRemaining)}',
     );
+    return snapshot;
   }
 
   Future<void> _notifyStart(
@@ -56,7 +136,8 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
       transferId: transferId,
       fileName: fileName,
       isDownload: isDownload,
-      status: isDownload ? 'Receiving on this device...' : 'Starting transfer...',
+      status:
+          isDownload ? 'Receiving on this device...' : 'Starting transfer...',
       detail: detail,
     );
   }
@@ -74,6 +155,7 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
       phase: TransferUiPhase.completed,
       detail: detail,
     ));
+    _progressSamplers.remove(transferId);
     await _writeHistory(
       transferId: transferId,
       fileName: file.name,
@@ -111,6 +193,7 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
       phase: TransferUiPhase.failed,
       detail: detail,
     ));
+    _progressSamplers.remove(transferId);
     await _writeHistory(
       transferId: transferId,
       fileName: file.name,
@@ -144,6 +227,7 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
           ? 'Saved on this device over LAN.'
           : 'Skipped because the file already exists.',
     ));
+    _progressSamplers.remove(transferId);
     await _writeHistory(
       transferId: transferId,
       fileName: fileName,
@@ -185,6 +269,7 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
       phase: TransferUiPhase.failed,
       detail: detail,
     ));
+    _progressSamplers.remove(transferId);
     await _writeHistory(
       transferId: transferId,
       fileName: fileName,

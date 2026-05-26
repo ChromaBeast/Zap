@@ -97,8 +97,7 @@ class SmartTransferCoordinator extends AppResource {
         } catch (_) {}
       }
     } catch (e) {
-      Zap.log(
-          'SmartTransferCoordinator: warmTrustedDevices failed: $e');
+      Zap.log('SmartTransferCoordinator: warmTrustedDevices failed: $e');
     }
   }
 
@@ -107,6 +106,10 @@ class SmartTransferCoordinator extends AppResource {
     List<ShareableFile> files,
   ) async {
     _ensureAuthenticated();
+    unawaited(_lanDiscoveryService?.probeNow() ?? Future<void>.value());
+    unawaited(_nearbyNativeTransportService?.start() ?? Future<void>.value());
+    _localNearbyService.startWatchingNearby();
+    unawaited(_localNearbyService.startOwnDevicePresence());
     unawaited(_deviceService.refreshNetworkContext(syncToDatabase: false));
     // Prefer cached LAN endpoint when available to avoid discovery delay.
     try {
@@ -126,8 +129,7 @@ class SmartTransferCoordinator extends AppResource {
         }
       }
     } catch (e) {
-      Zap.log(
-          'SmartTransferCoordinator: cached LAN fast-path failed: $e');
+      Zap.log('SmartTransferCoordinator: cached LAN fast-path failed: $e');
     }
 
     final result = await _autoRoute().send(
@@ -148,6 +150,10 @@ class SmartTransferCoordinator extends AppResource {
     Friend friend,
     List<ShareableFile> files,
   ) async {
+    unawaited(_lanDiscoveryService?.probeNow() ?? Future<void>.value());
+    unawaited(_nearbyNativeTransportService?.start() ?? Future<void>.value());
+    _localNearbyService.startWatchingNearby();
+    unawaited(_localNearbyService.startOwnDevicePresence());
     unawaited(_deviceService.refreshNetworkContext(syncToDatabase: false));
     final result = await _autoRoute().send(
       AutoTransferJob(

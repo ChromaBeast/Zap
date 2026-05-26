@@ -20,14 +20,23 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         });
         return;
       }
-      await _writeFrame(socket, {'accepted': true});
+      final queuePosition = _incomingQueuePosition();
+      await _writeFrame(socket, {
+        'accepted': true,
+        if (queuePosition > 0) 'queuePosition': queuePosition,
+      });
 
-      while (true) {
-        final frame =
-            await reader.readFrame(timeout: const Duration(minutes: 10));
-        if (frame['type'] == 'batch_complete') break;
-        if (frame['type'] != 'file_offer') break;
-        await _receiveFile(socket, reader, frame);
+      await _acquireIncomingSlot();
+      try {
+        while (true) {
+          final frame =
+              await reader.readFrame(timeout: const Duration(minutes: 10));
+          if (frame['type'] == 'batch_complete') break;
+          if (frame['type'] != 'file_offer') break;
+          await _receiveFile(socket, reader, frame);
+        }
+      } finally {
+        _releaseIncomingSlot();
       }
     } catch (error) {
       Zap.log('LanDirectTransport: incoming socket failed: $error');
@@ -57,7 +66,12 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
     if (!storage.writable || !storage.enoughSpace) {
       await _writeFrame(socket, {
         'action': 'reject',
+        'reason': 'REJECT_NO_SPACE',
         'detail': storage.errorMessage ?? 'Not enough storage.',
+        if (storage.availableBytes != null)
+          'availableBytes': storage.availableBytes,
+        if (storage.requiredBytesWithHeadroom != null)
+          'requiredBytesWithHeadroom': storage.requiredBytesWithHeadroom,
       });
       return;
     }
@@ -83,10 +97,16 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       return;
     }
     final tempFile = File(resolved.tempPath);
+    final progressFile = File('${resolved.tempPath}.progress');
     await tempFile.parent.create(recursive: true);
-    final existing = await tempFile.exists() ? await tempFile.length() : 0;
+    final storedProgress = await _readReceiveProgress(progressFile);
+    final existing = storedProgress ??
+        (await tempFile.exists() ? await tempFile.length() : 0);
     final offset = existing > size ? 0 : existing;
-    if (existing > size && await tempFile.exists()) await tempFile.delete();
+    if (existing > size && await tempFile.exists()) {
+      await tempFile.delete();
+      if (await progressFile.exists()) await progressFile.delete();
+    }
     _putTransfer(ActiveTransfer(
       id: transferId,
       fileName: fileName,
@@ -99,20 +119,24 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
     await _notifyStart(transferId, fileName, true, 'Route: LAN socket');
     await _writeFrame(socket, {'action': 'receive', 'offset': offset});
     final startedAt = DateTime.now();
-    final sink = tempFile.openWrite(
-      mode: offset > 0 ? FileMode.append : FileMode.write,
+    final output = await _openPreallocatedReceiveFile(
+      tempFile: tempFile,
+      size: size,
+      offset: offset,
     );
+    var written = offset;
+    var receiveCompleted = false;
     try {
-      var written = offset;
       while (written < size) {
         final chunk = await reader.readBytes(
-          (size - written) < LanDirectTransportService._chunkSize
+          (size - written) < LanDirectTransportService._defaultChunkSize
               ? (size - written)
-              : LanDirectTransportService._chunkSize,
-          timeout: const Duration(minutes: 3),
+              : LanDirectTransportService._defaultChunkSize,
+          timeout: LanDirectTransportService._frameTimeout,
         );
-        sink.add(chunk);
+        await output.writeFrom(chunk);
         written += chunk.length;
+        await _writeReceiveProgress(progressFile, written);
         await _updateProgress(
           transferId: transferId,
           fileName: fileName,
@@ -122,8 +146,14 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
           startedAt: startedAt,
         );
       }
+      receiveCompleted = true;
     } finally {
-      await sink.close();
+      if (!receiveCompleted && written < size) {
+        try {
+          await output.truncate(written);
+        } catch (_) {}
+      }
+      await output.close();
     }
     try {
       final savedPath = await _finalizeIncoming(
@@ -137,6 +167,7 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         savedPath: savedPath,
         status: 'completed',
       );
+      if (await progressFile.exists()) await progressFile.delete();
       await _writeFrame(socket, {
         'status': 'completed',
         'detail': 'Saved on this device over LAN.',
@@ -153,6 +184,67 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         'detail': error.toString(),
       });
     }
+  }
+
+  Future<RandomAccessFile> _openPreallocatedReceiveFile({
+    required File tempFile,
+    required int size,
+    required int offset,
+  }) async {
+    if (offset > 0) {
+      return tempFile.open(mode: FileMode.append);
+    }
+    final output = await tempFile.open(mode: FileMode.write);
+    await output.truncate(size);
+    await output.setPosition(offset);
+    return output;
+  }
+
+  Future<int?> _readReceiveProgress(File progressFile) async {
+    try {
+      if (!await progressFile.exists()) return null;
+      return int.tryParse((await progressFile.readAsString()).trim());
+    } catch (_) {
+      return null;
+    }
+  }
+
+  int _incomingQueuePosition() {
+    if (_activeIncomingSockets <
+        LanDirectTransportService.maxConcurrentIncoming) {
+      return 0;
+    }
+    return _incomingQueue.length + 1;
+  }
+
+  Future<void> _acquireIncomingSlot() async {
+    if (_activeIncomingSockets <
+        LanDirectTransportService.maxConcurrentIncoming) {
+      _activeIncomingSockets += 1;
+      return;
+    }
+    final waiter = Completer<void>();
+    _incomingQueue.addLast(waiter);
+    await waiter.future;
+  }
+
+  void _releaseIncomingSlot() {
+    if (_incomingQueue.isNotEmpty) {
+      final next = _incomingQueue.removeFirst();
+      if (!next.isCompleted) {
+        next.complete();
+      }
+      return;
+    }
+    if (_activeIncomingSockets > 0) {
+      _activeIncomingSockets -= 1;
+    }
+  }
+
+  Future<void> _writeReceiveProgress(File progressFile, int written) async {
+    try {
+      await progressFile.writeAsString(written.toString(), flush: false);
+    } catch (_) {}
   }
 
   Future<_ResolvedIncoming> _resolveIncomingPaths({

@@ -105,8 +105,7 @@ extension WebRTCTransferSender on WebRTCManager {
         listener(transferId, offset, size);
       }
     }
-    Zap.log(
-        'Transfer accepted (resuming from $offset), starting stream...');
+    Zap.log('Transfer accepted (resuming from $offset), starting stream...');
     _logTransferState('send_accepted', transferId: transferId, data: {
       'offset': offset,
       'fileSize': size,
@@ -285,21 +284,21 @@ _WebRTCSendTuning _sendTuningForProfile(
   switch (connectionProfile) {
     case WebRTCConnectionProfile.lanOptimized:
       return const _WebRTCSendTuning(
-        chunkSize: 256 * 1024,
-        highWaterMark: 2 * 1024 * 1024,
-        lowWaterMark: 1 * 1024 * 1024,
+        chunkSize: 64 * 1024,
+        highWaterMark: 16 * 1024 * 1024,
+        lowWaterMark: 4 * 1024 * 1024,
       );
     case WebRTCConnectionProfile.relayOptimized:
       return const _WebRTCSendTuning(
         chunkSize: 64 * 1024,
-        highWaterMark: 512 * 1024,
-        lowWaterMark: 256 * 1024,
+        highWaterMark: 16 * 1024 * 1024,
+        lowWaterMark: 4 * 1024 * 1024,
       );
     case WebRTCConnectionProfile.balanced:
       return const _WebRTCSendTuning(
-        chunkSize: 128 * 1024,
-        highWaterMark: 1024 * 1024,
-        lowWaterMark: 512 * 1024,
+        chunkSize: 64 * 1024,
+        highWaterMark: 16 * 1024 * 1024,
+        lowWaterMark: 4 * 1024 * 1024,
       );
   }
 }

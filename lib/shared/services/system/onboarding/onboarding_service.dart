@@ -8,10 +8,26 @@ class OnboardingService extends AppResource {
   OnboardingService({GetStorage? storage}) : _storage = storage ?? GetStorage();
 
   final GetStorage _storage;
+  final isCompleted = false.signal;
+
+  @override
+  void onInit() {
+    super.onInit();
+    isCompleted.value = _readCompletedState();
+  }
 
   bool shouldShow() {
+    return !isCompleted.value;
+  }
+
+  Future<void> markCompleted() async {
+    isCompleted.value = true;
+    await _storage.write(_globalKey, true);
+  }
+
+  bool _readCompletedState() {
     if (_storage.read<bool>(_globalKey) == true) {
-      return false;
+      return true;
     }
     for (final rawKey in _storage.getKeys()) {
       final key = rawKey?.toString();
@@ -19,13 +35,9 @@ class OnboardingService extends AppResource {
         continue;
       }
       if (_storage.read<bool>(key) == true) {
-        return false;
+        return true;
       }
     }
-    return true;
-  }
-
-  Future<void> markCompleted() async {
-    await _storage.write(_globalKey, true);
+    return false;
   }
 }
