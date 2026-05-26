@@ -10,12 +10,16 @@ class StorageHealthResult {
     required this.writable,
     required this.enoughSpace,
     this.availableBytes,
+    this.requiredBytesWithHeadroom,
+    this.headroomRatio,
     this.errorMessage,
   });
 
   final bool writable;
   final bool enoughSpace;
   final int? availableBytes;
+  final int? requiredBytesWithHeadroom;
+  final double? headroomRatio;
   final String? errorMessage;
 }
 
@@ -44,11 +48,17 @@ class StorageHealthService extends AppResource {
         );
       }
 
+      final requiredWithHeadroom = (bytesNeeded * 1.1).ceil();
+      final headroomRatio =
+          bytesNeeded <= 0 ? double.infinity : availableBytes / bytesNeeded;
+      final enoughSpace = availableBytes >= requiredWithHeadroom;
       return StorageHealthResult(
         writable: true,
-        enoughSpace: availableBytes >= bytesNeeded,
+        enoughSpace: enoughSpace,
         availableBytes: availableBytes,
-        errorMessage: availableBytes >= bytesNeeded
+        requiredBytesWithHeadroom: requiredWithHeadroom,
+        headroomRatio: headroomRatio,
+        errorMessage: enoughSpace
             ? null
             : 'Not enough free space in the selected folder.',
       );
@@ -67,8 +77,7 @@ class StorageHealthService extends AppResource {
       await directory.create(recursive: true);
     }
 
-    final probe =
-        File('${directory.path}${Platform.pathSeparator}.zap_probe');
+    final probe = File('${directory.path}${Platform.pathSeparator}.zap_probe');
     await probe.writeAsString('ok', flush: true);
     if (await probe.exists()) {
       await probe.delete();

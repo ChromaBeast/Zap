@@ -9,6 +9,27 @@ part 'action_buttons_section_chip.dart';
 class ActionButtonsSection extends StatelessWidget {
   const ActionButtonsSection({super.key});
 
+  Future<void> _beginSendFlow(BuildContext context) async {
+    final controller = Zap.maybeFind<RemoteShareWorkflow>(
+      from: 'ActionButtonsSection._beginSendFlow',
+    );
+    if (controller == null) return;
+    await controller.beginUnifiedSendFlow();
+  }
+
+  Future<void> _openFriendFlow(BuildContext context) async {
+    final controller = Zap.maybeFind<RemoteShareWorkflow>(
+      from: 'ActionButtonsSection._openFriendFlow',
+    );
+    if (controller == null) return;
+    final picked = await controller.pickFilesForSend(
+      replaceSelection: true,
+      allowRecentSuggestions: false,
+    );
+    if (!picked) return;
+    await controller.showFriendSelectionDialog();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Wrap(
@@ -18,7 +39,7 @@ class ActionButtonsSection extends StatelessWidget {
         _PrimaryShortcutChip(
           icon: Icons.upload_file_rounded,
           label: 'Send Files',
-          onTap: () => Zap.find<RemoteShareWorkflow>().beginUnifiedSendFlow(),
+          onTap: () => _beginSendFlow(context),
         ),
         _ShortcutChip(
           icon: Icons.qr_code_scanner_rounded,
@@ -28,15 +49,7 @@ class ActionButtonsSection extends StatelessWidget {
         _ShortcutChip(
           icon: Icons.people_alt_rounded,
           label: 'Friends',
-          onTap: () async {
-            final controller = Zap.find<RemoteShareWorkflow>();
-            final picked = await controller.pickFilesForSend(
-              replaceSelection: true,
-              allowRecentSuggestions: false,
-            );
-            if (!picked) return;
-            await controller.showFriendSelectionDialog();
-          },
+          onTap: () => _openFriendFlow(context),
         ),
       ],
     );

@@ -11,7 +11,12 @@ class DiscoveryModeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final discovery = Zap.find<OfflineNearbyService>();
+    final discovery = Zap.maybeFind<OfflineNearbyService>(
+      from: 'DiscoveryModeBanner.build',
+    );
+    if (discovery == null) {
+      return const SizedBox.shrink();
+    }
 
     return AppSignalBuilder(() {
       final availability = discovery.availability.value;

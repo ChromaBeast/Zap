@@ -69,6 +69,8 @@ class LanDiscoveryService extends AppResource {
         _deviceService = deviceService ?? Zap.find<DeviceService>();
 
   static const serviceType = '_zap._tcp';
+  static const Duration endpointCacheTtl = Duration(seconds: 30);
+  static const Duration _probeDebounce = Duration(milliseconds: 200);
 
   final AuthService _authService;
   final DeviceService _deviceService;
@@ -83,6 +85,8 @@ class LanDiscoveryService extends AppResource {
   VoidCallback? _discoveryListener;
   nsd.Registration? _registration;
   int? _advertisedPort;
+  Future<void>? _probeFuture;
+  DateTime? _lastProbeAt;
 
   bool get isSupportedPlatform =>
       !AppPlatform.isWeb &&
@@ -132,6 +136,36 @@ class LanDiscoveryService extends AppResource {
       _refreshResolvedEndpoints();
     } catch (error) {
       Zap.log('LanDiscovery: startDiscovery failed: $error');
+    }
+  }
+
+  /// Forces a fresh NSD discovery pass so the platform sends probes
+  /// immediately when the transfer workflow becomes active.
+  Future<void> probeNow() {
+    final existing = _probeFuture;
+    if (existing != null) return existing;
+
+    final lastProbeAt = _lastProbeAt;
+    if (lastProbeAt != null &&
+        DateTime.now().difference(lastProbeAt) < _probeDebounce) {
+      return Future<void>.value();
+    }
+
+    final future = _probeNow();
+    _probeFuture = future.whenComplete(() {
+      _probeFuture = null;
+      _lastProbeAt = DateTime.now();
+    });
+    return _probeFuture!;
+  }
+
+  Future<void> _probeNow() async {
+    if (!isSupportedPlatform || _authService.currentUser == null) return;
+    try {
+      await stopDiscovery();
+      await startDiscovery();
+    } catch (error) {
+      Zap.log('LanDiscovery: probeNow failed: $error');
     }
   }
 
@@ -199,7 +233,13 @@ class LanDiscoveryService extends AppResource {
     String ownerUid,
     String deviceId,
   ) {
-    return resolvedEndpoints['$ownerUid::$deviceId'];
+    final endpoint = resolvedEndpoints['$ownerUid::$deviceId'];
+    if (endpoint == null) return null;
+    if (DateTime.now().difference(endpoint.discoveredAt) > endpointCacheTtl) {
+      resolvedEndpoints.remove(endpoint.cacheKey);
+      return null;
+    }
+    return endpoint;
   }
 
   void _refreshResolvedEndpoints() {
@@ -237,8 +277,7 @@ class LanDiscoveryService extends AppResource {
         try {
           final endpoint =
               LanDiscoveredEndpoint.fromJson(Map<dynamic, dynamic>.from(value));
-          // Only seed cache entries seen in last 24h
-          if (now.difference(endpoint.discoveredAt).inHours < 24) {
+          if (now.difference(endpoint.discoveredAt) <= endpointCacheTtl) {
             loaded[key as String] = endpoint;
           }
         } catch (_) {}
@@ -254,10 +293,9 @@ class LanDiscoveryService extends AppResource {
   LanDiscoveredEndpoint? cachedEndpointForDevice(
     String ownerUid,
     String deviceId, {
-    Duration maxAge = const Duration(hours: 24),
+    Duration maxAge = endpointCacheTtl,
   }) {
-    // Prefer live resolved endpoints
-    final live = resolvedEndpoints['$ownerUid::$deviceId'];
+    final live = resolvedEndpointForDevice(ownerUid, deviceId);
     if (live != null) return live;
     try {
       final raw = _storage.read(_cacheKey) as Map<dynamic, dynamic>?;
@@ -267,6 +305,8 @@ class LanDiscoveryService extends AppResource {
       final endpoint =
           LanDiscoveredEndpoint.fromJson(Map<dynamic, dynamic>.from(entry));
       if (DateTime.now().difference(endpoint.discoveredAt) > maxAge) {
+        raw.remove('$ownerUid::$deviceId');
+        unawaited(_storage.write(_cacheKey, raw));
         return null;
       }
       return endpoint;
@@ -308,8 +348,7 @@ class LanDiscoveryService extends AppResource {
       deviceId: deviceId,
       ownerUid: ownerUid,
       version: int.tryParse(versionValue ?? '') ?? 1,
-      displayName:
-          _decodeTxtValue(txt, 'display') ?? service.name ?? 'Zap LAN',
+      displayName: _decodeTxtValue(txt, 'display') ?? service.name ?? 'Zap LAN',
       discoveredAt: DateTime.now(),
     );
   }

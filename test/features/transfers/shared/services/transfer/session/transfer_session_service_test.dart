@@ -21,6 +21,7 @@ void main() {
       final service = TransferSessionService(
         functions: functions,
         authService: authService,
+        authGuard: ({bool requireVerifiedEmail = false}) async {},
       );
 
       final result = await service.createSessionResult(
@@ -44,6 +45,7 @@ void main() {
       final service = TransferSessionService(
         functions: functions,
         authService: authService,
+        authGuard: ({bool requireVerifiedEmail = false}) async {},
       );
 
       await service.keepAliveActiveSession('session-1');
@@ -60,6 +62,7 @@ void main() {
       final service = TransferSessionService(
         functions: functions,
         authService: authService,
+        authGuard: ({bool requireVerifiedEmail = false}) async {},
       );
 
       await service.keepAliveActiveSession('session-1');

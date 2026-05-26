@@ -306,6 +306,7 @@ LocalNearbyService localNearbyService(Ref ref) {
 
 @Riverpod(keepAlive: true)
 void authenticatedSessionServices(Ref ref) {
+  Zap.log('Auth lifecycle: authenticated-session services bootstrap');
   ref
     ..watch(webRtcManagerProvider)
     ..watch(deviceServiceProvider)

@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/system/app_update/app_update_service.dart';
 import 'package:zap/shared/services/system/shorebird/shorebird_service.dart';
@@ -129,9 +131,24 @@ class _AuthWrapperState extends State<AuthWrapper> {
 class _ShellRouteRedirect extends StatelessWidget {
   const _ShellRouteRedirect();
 
+  bool _ensureShellServicesReady(BuildContext context) {
+    try {
+      final container = ProviderScope.containerOf(context, listen: false);
+      container.read(appShellServicesProvider);
+      Zap.log('Auth lifecycle: app-shell services confirmed before redirect');
+      return true;
+    } catch (error) {
+      Zap.log('Auth lifecycle: app-shell bootstrap failed before redirect: $error');
+      return false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_ensureShellServicesReady(context)) {
+        return;
+      }
       if (_shellRouteRedirectInFlight ||
           Zap.currentRoute == AppRoutes.navigation) {
         return;

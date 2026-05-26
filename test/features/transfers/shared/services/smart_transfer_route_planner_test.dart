@@ -183,6 +183,60 @@ void main() {
       expect(localNearbyService.devicePeerLookups, 1);
     });
 
+    test('raceLocal resolves to LAN when the socket handshake wins', () async {
+      final device = _sampleOwnDevice();
+      deviceService.sameLocalNetwork = true;
+      lanDirectTransportService.canAttempt = true;
+      lanDiscoveryService.endpoint = _sampleEndpoint();
+      lanDiscoveryService.pingSucceeds = true;
+      nearbyNativeTransportService.available = true;
+      nearbyNativeTransportService.devicePeer = _samplePeer(
+        uid: 'me',
+        deviceId: device.id,
+        publicKey: 'nearby-native',
+      );
+      nearbyNativeTransportService.devicePeerDelay =
+          const Duration(milliseconds: 20);
+
+      final route = await planner.raceLocal(
+        device,
+        timeout: const Duration(milliseconds: 100),
+      );
+
+      expect(route, isNotNull);
+      expect(route!.selectedRoute, SmartTransferRouteKind.lan);
+      expect(route.connectionSubtype, SmartTransferConnectionSubtype.lanSocket);
+      expect(route.notes, contains('lan_handshake_won'));
+    });
+
+    test('raceLocal resolves to native nearby when LAN is unreachable',
+        () async {
+      final device = _sampleOwnDevice();
+      deviceService.sameLocalNetwork = true;
+      lanDirectTransportService.canAttempt = true;
+      lanDiscoveryService.endpoint = _sampleEndpoint();
+      lanDiscoveryService.pingSucceeds = false;
+      nearbyNativeTransportService.available = true;
+      nearbyNativeTransportService.devicePeer = _samplePeer(
+        uid: 'me',
+        deviceId: device.id,
+        publicKey: 'nearby-native',
+      );
+
+      final route = await planner.raceLocal(
+        device,
+        timeout: const Duration(milliseconds: 100),
+      );
+
+      expect(route, isNotNull);
+      expect(route!.selectedRoute, SmartTransferRouteKind.nearby);
+      expect(
+        route.connectionSubtype,
+        SmartTransferConnectionSubtype.nearbyNative,
+      );
+      expect(route.notes, contains('nearby_native_handshake_won'));
+    });
+
     test(
         'does not select LAN when same local network hint is false even if NSD resolves',
         () async {

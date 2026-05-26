@@ -20,16 +20,19 @@ class TransferRequestService extends AppResource {
   final AuthService _authService;
   final FirebaseFirestore _firestore;
   final FirebaseFunctions _functions;
+  final Future<void> Function({bool requireVerifiedEmail}) _authGuard;
 
   TransferRequestService({
     FirebaseDatabase? db,
     AuthService? authService,
     FirebaseFirestore? firestore,
     FirebaseFunctions? functions,
+    Future<void> Function({bool requireVerifiedEmail})? authGuard,
   })  : _db = db ?? FirebaseDatabase.instance,
         _authService = authService ?? Zap.find<AuthService>(),
         _firestore = firestore ?? FirebaseFirestore.instance,
-        _functions = functions ?? FirebaseFunctions.instance;
+        _functions = functions ?? FirebaseFunctions.instance,
+        _authGuard = authGuard ?? ensureCallableAuthReady;
 
   StreamSubscription? _requestsSub;
   StreamSubscription? _authSub;

@@ -37,6 +37,7 @@ Widget _buildTransferProgressContent({
           ? 'Live'
           : '$progressPercent%';
   final statusLabel = _buildTransferStatusLabel(transfer);
+  final liveMetricLabel = _buildTransferLiveMetricLabel(transfer);
   final trustLabel = _buildTransferTrustLabel(transfer);
   final etaConfidenceLabel = _buildEtaConfidenceLabel(transfer);
   final recovery = _deriveFallbackRecoveryAction(transfer);
@@ -108,7 +109,7 @@ Widget _buildTransferProgressContent({
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    statusLabel,
+                    liveMetricLabel ?? statusLabel,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: secondaryText,
                       fontWeight: FontWeight.w600,
@@ -157,6 +158,8 @@ String _buildTransferStatusLabel(ActiveTransfer transfer) {
     if ((transfer.targetLabel ?? '').isNotEmpty) transfer.targetLabel!,
     if (transfer.batchCount != null && transfer.batchCount! > 1)
       'Item ${transfer.batchIndex ?? 1} of ${transfer.batchCount}',
+    if (transfer.queuePosition != null && transfer.queuePosition! > 0)
+      'Queue position ${transfer.queuePosition}',
     if (transfer.etaRemaining != null && !transfer.etaRemaining!.isNegative)
       _formatTransferEta(transfer.etaRemaining!),
   ].join('  |  ');
@@ -165,6 +168,19 @@ String _buildTransferStatusLabel(ActiveTransfer transfer) {
     return baseStatus;
   }
   return '$baseStatus  |  $supplementalStatus';
+}
+
+String? _buildTransferLiveMetricLabel(ActiveTransfer transfer) {
+  final speed = transfer.currentSpeedBps ?? transfer.averageSpeedBps;
+  if (speed == null || speed <= 0) return null;
+  final direction = transfer.isDownload ? '↓' : '↑';
+  final parts = <String>[
+    '$direction ${TransferProgressFormatting.speed(speed)}',
+    if (transfer.rttMs != null) 'RTT ${transfer.rttMs} ms',
+    if (transfer.etaRemaining != null && !transfer.etaRemaining!.isNegative)
+      TransferProgressFormatting.eta(transfer.etaRemaining!.inSeconds),
+  ];
+  return parts.join('  •  ');
 }
 
 Widget _buildTransferPill({

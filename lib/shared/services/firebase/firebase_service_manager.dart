@@ -86,15 +86,21 @@ class FirebaseServiceManager {
     }
 
     try {
+      final androidProvider =
+          kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity;
+      final appleProvider =
+          kDebugMode ? AppleProvider.debug : AppleProvider.appAttest;
+      Zap.log(
+        'Firebase App Check activation mode: '
+        'debug=$kDebugMode, android=$androidProvider, apple=$appleProvider',
+      );
       await FirebaseAppCheck.instance.activate(
         // Default provider for Android is Play Integrity
         // ignore: deprecated_member_use
-        androidProvider:
-            kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
+        androidProvider: androidProvider,
         // Default provider for iOS/macOS is DeviceCheck or AppAttest
         // ignore: deprecated_member_use
-        appleProvider:
-            kDebugMode ? AppleProvider.debug : AppleProvider.appAttest,
+        appleProvider: appleProvider,
       );
       Zap.log('Firebase App Check activated successfully');
     } catch (e, stackTrace) {

@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/bindings/authenticated_session_binding.dart';
+import 'package:zap/app/providers/feature_providers.dart';
+import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/app_shell/bindings/app_shell_binding.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
@@ -25,7 +28,7 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
   User? get user => _user.value;
   bool get isReady => _isReady.value;
   bool get hasVerifiedSession {
-    final current = currentUser;
+    final current = user;
     return current != null && !current.isAnonymous && current.emailVerified;
   }
 
@@ -74,6 +77,7 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
   Future<User?> signInWithEmailAndPassword(
       String email, String password) async {
     try {
+      Zap.log('Auth lifecycle: sign-in started');
       final credential = await _auth.signInWithEmailAndPassword(
         email: email,
         password: password,
@@ -82,6 +86,9 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
       // Sync user to Firestore on explicit sign in
       if (credential.user != null) {
         _user.value = credential.user;
+        Zap.log(
+          'Auth lifecycle: sign-in succeeded for uid=${credential.user!.uid}',
+        );
         unawaited(_createOrUpdateUserDocument(credential.user!).catchError((e) {
           Zap.log('Error syncing user directory after sign in: $e');
         }));
@@ -114,8 +121,10 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
   }
 
   bool get needsEmailVerification {
-    final user = currentUser;
-    return user != null && !user.isAnonymous && !user.emailVerified;
+    final sessionUser = user;
+    return sessionUser != null &&
+        !sessionUser.isAnonymous &&
+        !sessionUser.emailVerified;
   }
 
   Future<User?> refreshCurrentUser() async {
@@ -217,6 +226,7 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
   }
 
   Future<void> signOut() async {
+    Zap.log('Auth lifecycle: sign-out started');
     // Fix #7: signal DeviceService to set isOnline=false before disconnecting
     // so friends see the user go offline immediately rather than waiting for
     // the RTDB onDisconnect handler (which only fires on connection loss).
@@ -243,5 +253,65 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     _user.value = null;
     await AppShellBinding.disposeDependencies();
     await AuthenticatedSessionBinding.disposeDependencies();
+    _invalidateSessionProviders();
+    Zap.log('Auth lifecycle: sign-out completed');
+  }
+
+  void _invalidateSessionProviders() {
+    final ctx = Zap.context;
+    if (ctx == null) return;
+
+    final container = ProviderScope.containerOf(ctx, listen: false);
+
+    // Force a clean rebuild of authenticated and shell-scoped providers
+    // after explicit Zap dependency teardown during sign-out.
+    container.invalidate(appShellServicesProvider);
+    container.invalidate(authenticatedSessionServicesProvider);
+
+    container.invalidate(friendsServiceProvider);
+    container.invalidate(friendsStateProvider);
+    container.invalidate(historyServiceProvider);
+    container.invalidate(historyStateProvider);
+    container.invalidate(friendShareRuntimeServiceProvider);
+    container.invalidate(friendShareWorkflowProvider);
+    container.invalidate(remoteShareWorkflowProvider);
+    container.invalidate(localShareWorkflowProvider);
+    container.invalidate(mainShellStateProvider);
+    container.invalidate(globalSearchServiceProvider);
+    container.invalidate(smartTransferCoordinatorProvider);
+    container.invalidate(transferWorkflowWarmupServiceProvider);
+    container.invalidate(profileStateProvider);
+    container.invalidate(accountDeletionServiceProvider);
+    container.invalidate(userDataExportServiceProvider);
+    container.invalidate(profileServicesProvider);
+
+    container.invalidate(webRtcManagerProvider);
+    container.invalidate(localNearbyServiceProvider);
+    container.invalidate(lanDirectTransportServiceProvider);
+    container.invalidate(lanDiscoveryServiceProvider);
+    container.invalidate(nearbyNativeTransportServiceProvider);
+    container.invalidate(deviceServiceProvider);
+    container.invalidate(transferAutomationServiceProvider);
+    container.invalidate(transferFeatureFlagsServiceProvider);
+    container.invalidate(receivePreferencesServiceProvider);
+    container.invalidate(sendTargetPreferencesServiceProvider);
+    container.invalidate(sendSchedulePresetServiceProvider);
+    container.invalidate(storageHealthServiceProvider);
+    container.invalidate(transferRecoveryServiceProvider);
+    container.invalidate(transferHistoryMetadataServiceProvider);
+    container.invalidate(transferLogFileServiceProvider);
+    container.invalidate(transferTelemetryServiceProvider);
+    container.invalidate(transferOrchestrationServiceProvider);
+    container.invalidate(directTransferServiceProvider);
+    container.invalidate(transferTransportOverrideServiceProvider);
+    container.invalidate(transferSessionReservationServiceProvider);
+    container.invalidate(notificationServiceProvider);
+    container.invalidate(shareServiceProvider);
+    container.invalidate(transferSessionServiceProvider);
+    container.invalidate(transferRequestServiceProvider);
+    container.invalidate(transferProgressServiceProvider);
+    container.invalidate(incomingTransferWorkflowServiceProvider);
+    container.invalidate(remoteSendWorkflowServiceProvider);
+    container.invalidate(qrModuleManagerProvider);
   }
 }

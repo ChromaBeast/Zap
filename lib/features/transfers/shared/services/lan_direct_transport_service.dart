@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -10,6 +11,8 @@ import 'package:uuid/uuid.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/lan_discovery_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart';
+import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transport_transfer_support.dart';
 import 'package:zap/shared/models/active_transfer.dart';
@@ -34,12 +37,19 @@ class LanDirectTransportService extends AppResource {
         _authService = authService ?? Zap.find<AuthService>();
 
   static const _protocolVersion = 1;
-  static const _chunkSize = 256 * 1024;
-  static const _frameTimeout = Duration(seconds: 8);
+  static const _defaultChunkSize = 256 * 1024;
+  static const _fastChunkSize = 1024 * 1024;
+  static const _throughputUpgradeThresholdBps = 100 * 1024 * 1024;
+  static const _slidingWindowChunks = 8;
+  static const maxConcurrentIncoming = 3;
+  static const _frameTimeout = Duration(seconds: 5);
 
   final DeviceService _deviceService;
   final AuthService _authService;
   final activeTransfers = <ActiveTransfer>[].signal;
+  final Map<String, TransferProgressWindowSampler> _progressSamplers = {};
+  final Queue<Completer<void>> _incomingQueue = Queue<Completer<void>>();
+  int _activeIncomingSockets = 0;
 
   StreamSubscription<User?>? _authSub;
   ServerSocket? _server;
@@ -65,6 +75,7 @@ class LanDirectTransportService extends AppResource {
   @override
   void onClose() {
     _authSub?.cancel();
+    _progressSamplers.clear();
     unawaited(stopHosting());
     super.onClose();
   }
@@ -202,20 +213,15 @@ class LanDirectTransportService extends AppResource {
         }
         final offset = (decision['offset'] as num?)?.toInt() ?? 0;
         final startedAt = DateTime.now();
-        var sent = offset;
-        await for (final chunk in File(file.path!).openRead(offset)) {
-          socket.add(chunk);
-          sent += chunk.length;
-          await socket.flush();
-          await _updateProgress(
-            transferId: transferId,
-            fileName: file.name,
-            isDownload: false,
-            bytesDone: sent,
-            bytesTotal: file.size,
-            startedAt: startedAt,
-          );
-        }
+        await _sendFileBytesPipelined(
+          socket: socket,
+          filePath: file.path!,
+          fileSize: file.size,
+          offset: offset,
+          transferId: transferId,
+          fileName: file.name,
+          startedAt: startedAt,
+        );
         final result =
             await reader.readFrame(timeout: const Duration(minutes: 5));
         final status = result['status'] as String? ?? 'failed';

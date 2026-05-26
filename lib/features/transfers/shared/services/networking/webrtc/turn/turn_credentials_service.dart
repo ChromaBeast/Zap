@@ -41,7 +41,7 @@ class TurnCredentials {
     );
   }
 
-  static const Duration expirySkew = Duration(seconds: 30);
+  static const Duration expirySkew = Duration(seconds: 60);
 
   final String username;
   final String credential;
@@ -53,7 +53,7 @@ class TurnCredentials {
   }) =>
       now.add(refreshWindow).isAfter(expiresAt);
 
-  bool isExpiredAt(DateTime now) => now.add(expirySkew).isAfter(expiresAt);
+  bool isExpiredAt(DateTime now) => !expiresAt.isAfter(now);
 }
 
 class TurnCredentialsService {
@@ -61,10 +61,12 @@ class TurnCredentialsService {
     FirebaseFunctions? functions,
     DateTime Function()? clock,
     bool Function()? hasAuthenticatedUser,
+    Future<void> Function({bool requireVerifiedEmail})? authGuard,
   })  : _functions = functions ?? FirebaseFunctions.instance,
         _clock = clock ?? DateTime.now,
         _hasAuthenticatedUser =
-            hasAuthenticatedUser ?? _defaultHasAuthenticatedUser;
+            hasAuthenticatedUser ?? _defaultHasAuthenticatedUser,
+        _authGuard = authGuard ?? ensureCallableAuthReady;
 
   static const Duration defaultTtl = Duration(hours: 1);
   static const Duration minTtl = Duration(minutes: 1);
@@ -73,6 +75,7 @@ class TurnCredentialsService {
   final FirebaseFunctions _functions;
   final DateTime Function() _clock;
   final bool Function() _hasAuthenticatedUser;
+  final Future<void> Function({bool requireVerifiedEmail}) _authGuard;
 
   TurnCredentials? _cachedCredentials;
   Future<TurnCredentials?>? _refresh;
@@ -104,7 +107,7 @@ class TurnCredentialsService {
 
     final refresh = () async {
       try {
-        await ensureCallableAuthReady(requireVerifiedEmail: true);
+        await _authGuard(requireVerifiedEmail: true);
         final callable = _functions.httpsCallable('GetTurnCredentials');
         final result = await callable.call(<String, Object>{
           'ttlSeconds': _normalizeTtl(ttl).inSeconds,

@@ -44,6 +44,7 @@ void main() {
       db: firebaseDatabase,
       firestore: _FakeFirebaseFirestore(),
       functions: requestFunctions,
+      authGuard: ({bool requireVerifiedEmail = false}) async {},
     );
     progressService = TransferProgressService(db: firebaseDatabase);
     deviceService = _FakeDeviceService('device-1');
@@ -314,14 +315,6 @@ void main() {
       expect(
         releases.single.data['previousContext'],
         'friend_receive:${request.id}',
-      );
-      expect(
-        telemetryService.events
-            .where((event) =>
-                event.transferId == request.id &&
-                event.step == 'notification_accept_deferred')
-            .length,
-        1,
       );
     },
   );

@@ -11,6 +11,7 @@ void main() {
       final service = TurnCredentialsService(
         functions: functions,
         clock: clock.call,
+        authGuard: ({bool requireVerifiedEmail = false}) async {},
       );
 
       functions.enqueueResult({
@@ -36,6 +37,7 @@ void main() {
       final service = TurnCredentialsService(
         functions: functions,
         clock: clock.call,
+        authGuard: ({bool requireVerifiedEmail = false}) async {},
       );
 
       functions.enqueueResult({
@@ -71,6 +73,7 @@ void main() {
         functions: functions,
         clock: clock.call,
         hasAuthenticatedUser: () => false,
+        authGuard: ({bool requireVerifiedEmail = false}) async {},
       );
 
       final credentials = await service.getCredentials();
@@ -89,6 +92,7 @@ void main() {
         functions: functions,
         clock: clock.call,
         hasAuthenticatedUser: () => isAuthenticated,
+        authGuard: ({bool requireVerifiedEmail = false}) async {},
       );
 
       functions.enqueueResult({
@@ -114,6 +118,7 @@ void main() {
       final service = TurnCredentialsService(
         functions: functions,
         clock: clock.call,
+        authGuard: ({bool requireVerifiedEmail = false}) async {},
       );
 
       functions.enqueueResult({
@@ -142,6 +147,7 @@ void main() {
       final service = TurnCredentialsService(
         functions: functions,
         clock: clock.call,
+        authGuard: ({bool requireVerifiedEmail = false}) async {},
       );
 
       functions.enqueueResult({

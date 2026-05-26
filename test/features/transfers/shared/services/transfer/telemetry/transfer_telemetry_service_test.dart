@@ -6,12 +6,25 @@ void main() {
     test('keeps only the most recent bounded telemetry events', () {
       final service = TransferTelemetryService(maxEvents: 3);
 
+      service.start('a');
+      service.start('b');
+      service.start('c');
+      service.start('d');
+
       service.event('a', 'one');
       service.event('b', 'two');
       service.event('c', 'three');
       service.event('d', 'four');
 
-      expect(service.events.map((event) => event.transferId), ['b', 'c', 'd']);
+      service.end('a', 'success');
+      service.end('b', 'success');
+      service.end('c', 'success');
+      service.end('d', 'success');
+
+      expect(
+        service.getRecentEvents(limit: 3).map((event) => event.transferId),
+        ['d', 'c', 'b'],
+      );
     });
   });
 }

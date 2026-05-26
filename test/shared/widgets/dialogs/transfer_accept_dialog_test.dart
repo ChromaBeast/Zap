@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_models.dart';
 
 void main() {
@@ -41,12 +41,12 @@ void main() {
       const decision = TransferAcceptDecision(
         acceptedFileIds: ['file-1', 'file-2'],
         destinationDirectory: '/downloads',
-        duplicatePolicy: DuplicateNamePolicy.keepBoth,
+        duplicatePolicy: DuplicateNamePolicy.rename,
       );
 
       expect(decision.acceptedFileIds, ['file-1', 'file-2']);
       expect(decision.destinationDirectory, '/downloads');
-      expect(decision.duplicatePolicy, DuplicateNamePolicy.keepBoth);
+      expect(decision.duplicatePolicy, DuplicateNamePolicy.rename);
       expect(decision.rememberSenderTrust, isFalse);
     });
 
@@ -59,6 +59,29 @@ void main() {
       );
 
       expect(decision.rememberSenderTrust, isTrue);
+    });
+
+    test('supports skip duplicate policy', () {
+      const decision = TransferAcceptDecision(
+        acceptedFileIds: ['file-3'],
+        destinationDirectory: '/downloads',
+        duplicatePolicy: DuplicateNamePolicy.skip,
+      );
+
+      expect(decision.duplicatePolicy, DuplicateNamePolicy.skip);
+    });
+
+    test('supports all duplicate policy values', () {
+      final values = DuplicateNamePolicy.values.toSet();
+
+      expect(
+        values,
+        {
+          DuplicateNamePolicy.rename,
+          DuplicateNamePolicy.replace,
+          DuplicateNamePolicy.skip,
+        },
+      );
     });
   });
 }
