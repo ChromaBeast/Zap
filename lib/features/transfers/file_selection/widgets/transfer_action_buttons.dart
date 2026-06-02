@@ -5,8 +5,6 @@ import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/widgets/zap_button.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
-import 'package:zap/features/transfers/file_selection/widgets/scheduled_queue_sheet.dart';
-import 'package:zap/features/transfers/file_selection/widgets/scheduled_send_sheet.dart';
 import 'package:zap/core/theme/app_colors.dart';
 import 'package:zap/core/theme/app_spacing.dart';
 import 'package:zap/core/theme/app_text_styles.dart';
@@ -84,28 +82,6 @@ class TransferActionButtons extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppRadius.radiusFull),
                       ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Row(
-                children: [
-                  Expanded(
-                    child: ZapButton(
-                      label: 'Send Later',
-                      variant: ZapButtonVariant.ghost,
-                      compact: true,
-                      onTap: canSend ? () => showScheduledSendSheet(context, controller) : null,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: ZapButton(
-                      label: 'Queue',
-                      variant: ZapButtonVariant.ghost,
-                      compact: true,
-                      onTap: () => showScheduledQueueSheet(context),
                     ),
                   ),
                 ],

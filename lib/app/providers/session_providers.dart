@@ -39,76 +39,71 @@ part 'session_providers.g.dart';
 
 @Riverpod(keepAlive: true)
 WebRTCManager webRtcManager(Ref ref) {
-  final service = registeredAppResource<WebRTCManager>(WebRTCManager.new);
-  ref.onDispose(service.onClose);
+  final service = registeredAppResource<WebRTCManager>(ref, WebRTCManager.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 DeviceService deviceService(Ref ref) {
   ref.watch(webRtcManagerProvider);
-  final service = registeredAppResource<DeviceService>(DeviceService.new);
-  ref.onDispose(service.onClose);
+  final service = registeredAppResource<DeviceService>(ref, DeviceService.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 TransferSessionService transferSessionService(Ref ref) {
   final service =
-      registeredAppResource<TransferSessionService>(TransferSessionService.new);
-  ref.onDispose(service.onClose);
+      registeredAppResource<TransferSessionService>(ref, TransferSessionService.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 TransferSessionReservationService transferSessionReservationService(Ref ref) {
   final service = registeredAppResource<TransferSessionReservationService>(
+    ref,
     TransferSessionReservationService.new,
   );
-  ref.onDispose(service.onClose);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 TransferTransportOverrideService transferTransportOverrideService(Ref ref) {
   final service = registeredAppResource<TransferTransportOverrideService>(
+    ref,
     TransferTransportOverrideService.new,
   );
-  ref.onDispose(service.onClose);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 TransferFeatureFlagsService transferFeatureFlagsService(Ref ref) {
   final service = registeredAppResource<TransferFeatureFlagsService>(
+    ref,
     TransferFeatureFlagsService.new,
   );
-  ref.onDispose(service.onClose);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 ReceivePreferencesService receivePreferencesService(Ref ref) {
   final service = registeredAppResource<ReceivePreferencesService>(
-      ReceivePreferencesService.new);
-  ref.onDispose(service.onClose);
+      ref, ReceivePreferencesService.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 SendTargetPreferencesService sendTargetPreferencesService(Ref ref) {
   final service = registeredAppResource<SendTargetPreferencesService>(
+    ref,
     SendTargetPreferencesService.new,
   );
-  ref.onDispose(service.onClose);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 SendSchedulePresetService sendSchedulePresetService(Ref ref) {
   final service = registeredAppResource<SendSchedulePresetService>(
-      SendSchedulePresetService.new);
-  ref.onDispose(service.onClose);
+      ref, SendSchedulePresetService.new);
   return service;
 }
 
@@ -116,49 +111,44 @@ SendSchedulePresetService sendSchedulePresetService(Ref ref) {
 TransferAutomationService transferAutomationService(Ref ref) {
   ref.watch(deviceServiceProvider);
   final service = registeredAppResource<TransferAutomationService>(
-      TransferAutomationService.new);
-  ref.onDispose(service.onClose);
+      ref, TransferAutomationService.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 TransferHistoryMetadataService transferHistoryMetadataService(Ref ref) {
   final service = registeredAppResource<TransferHistoryMetadataService>(
+    ref,
     TransferHistoryMetadataService.new,
   );
-  ref.onDispose(service.onClose);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 TransferRecoveryService transferRecoveryService(Ref ref) {
   final service = registeredAppResource<TransferRecoveryService>(
-      TransferRecoveryService.new);
-  ref.onDispose(service.onClose);
+      ref, TransferRecoveryService.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 StorageHealthService storageHealthService(Ref ref) {
   final service =
-      registeredAppResource<StorageHealthService>(StorageHealthService.new);
-  ref.onDispose(service.onClose);
+      registeredAppResource<StorageHealthService>(ref, StorageHealthService.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 TransferLogFileService transferLogFileService(Ref ref) {
   final service =
-      registeredAppResource<TransferLogFileService>(TransferLogFileService.new);
-  ref.onDispose(service.onClose);
+      registeredAppResource<TransferLogFileService>(ref, TransferLogFileService.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 TransferTelemetryService transferTelemetryService(Ref ref) {
   final service = registeredAppResource<TransferTelemetryService>(
-      TransferTelemetryService.new);
-  ref.onDispose(service.onClose);
+      ref, TransferTelemetryService.new);
   return service;
 }
 
@@ -169,43 +159,41 @@ TransferOrchestrationService transferOrchestrationService(Ref ref) {
     ..watch(transferRequestServiceProvider)
     ..watch(directTransferServiceProvider);
   final service = registeredAppResource<TransferOrchestrationService>(
+    ref,
     TransferOrchestrationService.new,
   );
-  ref.onDispose(service.onClose);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 DirectTransferService directTransferService(Ref ref) {
   final service =
-      registeredAppResource<DirectTransferService>(DirectTransferService.new);
-  ref.onDispose(service.onClose);
+      registeredAppResource<DirectTransferService>(ref, DirectTransferService.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 LanDirectTransportService lanDirectTransportService(Ref ref) {
   final service = registeredAppResource<LanDirectTransportService>(
+    ref,
     LanDirectTransportService.new,
   );
-  ref.onDispose(service.onClose);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 LanDiscoveryService lanDiscoveryService(Ref ref) {
   final service =
-      registeredAppResource<LanDiscoveryService>(LanDiscoveryService.new);
-  ref.onDispose(service.onClose);
+      registeredAppResource<LanDiscoveryService>(ref, LanDiscoveryService.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 NearbyNativeTransportService nearbyNativeTransportService(Ref ref) {
   final service = registeredAppResource<NearbyNativeTransportService>(
+    ref,
     NearbyNativeTransportService.new,
   );
-  ref.onDispose(service.onClose);
   return service;
 }
 
@@ -219,6 +207,7 @@ SmartTransferRoutePlanner smartTransferRoutePlanner(Ref ref) {
   final nearbyNativeTransportService =
       ref.watch(nearbyNativeTransportServiceProvider);
   final service = registeredAppResource<SmartTransferRoutePlanner>(
+    ref,
     () => SmartTransferRoutePlanner(
       authService: authService,
       deviceService: deviceService,
@@ -228,23 +217,20 @@ SmartTransferRoutePlanner smartTransferRoutePlanner(Ref ref) {
       nearbyNativeTransportService: nearbyNativeTransportService,
     ),
   );
-  ref.onDispose(service.onClose);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 TransferRequestService transferRequestService(Ref ref) {
   final service =
-      registeredAppResource<TransferRequestService>(TransferRequestService.new);
-  ref.onDispose(service.onClose);
+      registeredAppResource<TransferRequestService>(ref, TransferRequestService.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 TransferProgressService transferProgressService(Ref ref) {
   final service = registeredAppResource<TransferProgressService>(
-      TransferProgressService.new);
-  ref.onDispose(service.onClose);
+      ref, TransferProgressService.new);
   return service;
 }
 
@@ -252,11 +238,11 @@ TransferProgressService transferProgressService(Ref ref) {
 IncomingTransferWorkflowService incomingTransferWorkflowService(Ref ref) {
   final requestService = ref.watch(transferRequestServiceProvider);
   final service = registeredAppResource<IncomingTransferWorkflowService>(
+    ref,
     () => buildAuthenticatedIncomingTransferWorkflowService(
       requestService: requestService,
     ),
   );
-  ref.onDispose(service.onClose);
   return service;
 }
 
@@ -264,31 +250,28 @@ IncomingTransferWorkflowService incomingTransferWorkflowService(Ref ref) {
 RemoteSendWorkflowService remoteSendWorkflowService(Ref ref) {
   ref.watch(transferRequestServiceProvider);
   final service = registeredAppResource<RemoteSendWorkflowService>(
+    ref,
     buildAuthenticatedRemoteSendWorkflowService,
   );
-  ref.onDispose(service.onClose);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 QRModuleManager qrModuleManager(Ref ref) {
-  final service = registeredAppResource<QRModuleManager>(QRModuleManager.new);
-  ref.onDispose(service.onClose);
+  final service = registeredAppResource<QRModuleManager>(ref, QRModuleManager.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 NotificationService notificationService(Ref ref) {
   final service =
-      registeredAppResource<NotificationService>(NotificationService.new);
-  ref.onDispose(service.onClose);
+      registeredAppResource<NotificationService>(ref, NotificationService.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 ShareService shareService(Ref ref) {
-  final service = registeredAppResource<ShareService>(ShareService.new);
-  ref.onDispose(service.onClose);
+  final service = registeredAppResource<ShareService>(ref, ShareService.new);
   return service;
 }
 
@@ -299,8 +282,7 @@ LocalNearbyService localNearbyService(Ref ref) {
     ..watch(deviceServiceProvider)
     ..watch(secureStorageServiceProvider);
   final service =
-      registeredAppResource<LocalNearbyService>(LocalNearbyService.new);
-  ref.onDispose(service.onClose);
+      registeredAppResource<LocalNearbyService>(ref, LocalNearbyService.new);
   return service;
 }
 

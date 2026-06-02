@@ -19,7 +19,7 @@ extension FriendsServiceDiscovery on FriendsService {
   }
 
   Future<void> sendFriendRequestToIdentity({
-    required String targetUserId,
+    String? targetUserId,
     required String email,
     required String displayName,
     String? lookupToken,
@@ -33,7 +33,8 @@ extension FriendsServiceDiscovery on FriendsService {
       final payload = <String, dynamic>{
         if (lookupToken != null && lookupToken.isNotEmpty)
           'lookupToken': lookupToken,
-        'targetUid': targetUserId,
+        if (targetUserId != null && targetUserId.isNotEmpty)
+          'targetUid': targetUserId,
         'email': email,
         'displayName': displayName,
       };

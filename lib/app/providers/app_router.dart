@@ -4,14 +4,12 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/features/app_shell/screens/global_search_screen.dart';
 import 'package:zap/features/app_shell/screens/main_screen.dart';
 import 'package:zap/features/auth/screens/forgot_password_screen.dart';
 import 'package:zap/features/auth/screens/login_screen.dart';
 import 'package:zap/features/auth/screens/signup_screen.dart';
 import 'package:zap/features/auth/widgets/auth_wrapper.dart';
 import 'package:zap/features/friends/screens/add_friend_screen.dart';
-import 'package:zap/features/friends/screens/friends_screen.dart';
 import 'package:zap/features/onboarding/screens/onboarding_screen.dart';
 import 'package:zap/features/profile/screens/account_data_screen.dart';
 import 'package:zap/features/profile/screens/profile_screen.dart';
@@ -22,6 +20,7 @@ import 'package:zap/features/transfers/history/screens/history_screen.dart';
 import 'package:zap/features/transfers/qr_share/screens/scan_screen.dart';
 import 'package:zap/features/transfers/qr_share/screens/show_qr_screen.dart';
 import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/features/app_shell/screens/notifications_screen.dart';
 
 part 'app_router.g.dart';
 
@@ -92,24 +91,20 @@ GoRouter appRouter(Ref ref) {
         () => ref.read(authenticatedSessionServicesProvider),
       ),
       _boundRoute(
-        AppRoutes.friends,
-        const FriendsScreen(),
-        () => ref.read(appShellServicesProvider),
-      ),
-      _boundRoute(
         AppRoutes.addFriend,
         const AddFriendScreen(),
         () => ref.read(appShellServicesProvider),
       ),
-      _boundRoute(
-        AppRoutes.globalSearch,
-        const GlobalSearchScreen(),
-        () => ref.read(appShellServicesProvider),
-      ),
+
       _boundRoute(
         AppRoutes.accountData,
         const AccountDataScreen(),
         () => ref.read(profileServicesProvider),
+      ),
+      _boundRoute(
+        AppRoutes.notifications,
+        const NotificationsScreen(),
+        () => ref.read(appShellServicesProvider),
       ),
     ],
   );

@@ -30,15 +30,16 @@ extension FriendsServiceRequests on FriendsService {
     }
 
     final userId = result.userId;
-    if (userId == null || userId.isEmpty) {
-      throw Exception('User profile is missing a UID.');
+    final lookupToken = result.lookupToken;
+    if ((userId == null || userId.isEmpty) && (lookupToken == null || lookupToken.isEmpty)) {
+      throw Exception('User profile is missing a valid identifier.');
     }
 
     await sendFriendRequestToIdentity(
       targetUserId: userId,
       email: result.email,
       displayName: result.displayName,
-      lookupToken: result.lookupToken,
+      lookupToken: lookupToken,
     );
   }
 

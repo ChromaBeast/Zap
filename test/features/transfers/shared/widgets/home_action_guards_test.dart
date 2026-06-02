@@ -17,10 +17,6 @@ void main() {
     await tester.tap(find.text('Send Files'));
     await tester.pump();
     expect(tester.takeException(), isNull);
-
-    await tester.tap(find.text('Friends'));
-    await tester.pump();
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets('FirstTransferCard does not throw when workflow is missing',

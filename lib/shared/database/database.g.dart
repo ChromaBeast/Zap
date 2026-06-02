@@ -850,18 +850,406 @@ class FriendsTableCompanion extends UpdateCompanion<FriendsTableData> {
   }
 }
 
+class $SystemNoticesTableTable extends SystemNoticesTable
+    with TableInfo<$SystemNoticesTableTable, SystemNoticesTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SystemNoticesTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+      'title', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _messageMeta =
+      const VerificationMeta('message');
+  @override
+  late final GeneratedColumn<String> message = GeneratedColumn<String>(
+      'message', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _timestampMeta =
+      const VerificationMeta('timestamp');
+  @override
+  late final GeneratedColumn<DateTime> timestamp = GeneratedColumn<DateTime>(
+      'timestamp', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _isReadMeta = const VerificationMeta('isRead');
+  @override
+  late final GeneratedColumn<bool> isRead = GeneratedColumn<bool>(
+      'is_read', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_read" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+      'type', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _metadataMeta =
+      const VerificationMeta('metadata');
+  @override
+  late final GeneratedColumn<String> metadata = GeneratedColumn<String>(
+      'metadata', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, title, message, timestamp, isRead, type, metadata];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'system_notices_table';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<SystemNoticesTableData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('message')) {
+      context.handle(_messageMeta,
+          message.isAcceptableOrUnknown(data['message']!, _messageMeta));
+    } else if (isInserting) {
+      context.missing(_messageMeta);
+    }
+    if (data.containsKey('timestamp')) {
+      context.handle(_timestampMeta,
+          timestamp.isAcceptableOrUnknown(data['timestamp']!, _timestampMeta));
+    } else if (isInserting) {
+      context.missing(_timestampMeta);
+    }
+    if (data.containsKey('is_read')) {
+      context.handle(_isReadMeta,
+          isRead.isAcceptableOrUnknown(data['is_read']!, _isReadMeta));
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+          _typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('metadata')) {
+      context.handle(_metadataMeta,
+          metadata.isAcceptableOrUnknown(data['metadata']!, _metadataMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SystemNoticesTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SystemNoticesTableData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      title: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      message: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}message'])!,
+      timestamp: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}timestamp'])!,
+      isRead: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_read'])!,
+      type: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}type'])!,
+      metadata: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}metadata']),
+    );
+  }
+
+  @override
+  $SystemNoticesTableTable createAlias(String alias) {
+    return $SystemNoticesTableTable(attachedDatabase, alias);
+  }
+}
+
+class SystemNoticesTableData extends DataClass
+    implements Insertable<SystemNoticesTableData> {
+  final String id;
+  final String title;
+  final String message;
+  final DateTime timestamp;
+  final bool isRead;
+  final String type;
+  final String? metadata;
+  const SystemNoticesTableData(
+      {required this.id,
+      required this.title,
+      required this.message,
+      required this.timestamp,
+      required this.isRead,
+      required this.type,
+      this.metadata});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['title'] = Variable<String>(title);
+    map['message'] = Variable<String>(message);
+    map['timestamp'] = Variable<DateTime>(timestamp);
+    map['is_read'] = Variable<bool>(isRead);
+    map['type'] = Variable<String>(type);
+    if (!nullToAbsent || metadata != null) {
+      map['metadata'] = Variable<String>(metadata);
+    }
+    return map;
+  }
+
+  SystemNoticesTableCompanion toCompanion(bool nullToAbsent) {
+    return SystemNoticesTableCompanion(
+      id: Value(id),
+      title: Value(title),
+      message: Value(message),
+      timestamp: Value(timestamp),
+      isRead: Value(isRead),
+      type: Value(type),
+      metadata: metadata == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metadata),
+    );
+  }
+
+  factory SystemNoticesTableData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SystemNoticesTableData(
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      message: serializer.fromJson<String>(json['message']),
+      timestamp: serializer.fromJson<DateTime>(json['timestamp']),
+      isRead: serializer.fromJson<bool>(json['isRead']),
+      type: serializer.fromJson<String>(json['type']),
+      metadata: serializer.fromJson<String?>(json['metadata']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String>(title),
+      'message': serializer.toJson<String>(message),
+      'timestamp': serializer.toJson<DateTime>(timestamp),
+      'isRead': serializer.toJson<bool>(isRead),
+      'type': serializer.toJson<String>(type),
+      'metadata': serializer.toJson<String?>(metadata),
+    };
+  }
+
+  SystemNoticesTableData copyWith(
+          {String? id,
+          String? title,
+          String? message,
+          DateTime? timestamp,
+          bool? isRead,
+          String? type,
+          Value<String?> metadata = const Value.absent()}) =>
+      SystemNoticesTableData(
+        id: id ?? this.id,
+        title: title ?? this.title,
+        message: message ?? this.message,
+        timestamp: timestamp ?? this.timestamp,
+        isRead: isRead ?? this.isRead,
+        type: type ?? this.type,
+        metadata: metadata.present ? metadata.value : this.metadata,
+      );
+  SystemNoticesTableData copyWithCompanion(SystemNoticesTableCompanion data) {
+    return SystemNoticesTableData(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      message: data.message.present ? data.message.value : this.message,
+      timestamp: data.timestamp.present ? data.timestamp.value : this.timestamp,
+      isRead: data.isRead.present ? data.isRead.value : this.isRead,
+      type: data.type.present ? data.type.value : this.type,
+      metadata: data.metadata.present ? data.metadata.value : this.metadata,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SystemNoticesTableData(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('message: $message, ')
+          ..write('timestamp: $timestamp, ')
+          ..write('isRead: $isRead, ')
+          ..write('type: $type, ')
+          ..write('metadata: $metadata')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, title, message, timestamp, isRead, type, metadata);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SystemNoticesTableData &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.message == this.message &&
+          other.timestamp == this.timestamp &&
+          other.isRead == this.isRead &&
+          other.type == this.type &&
+          other.metadata == this.metadata);
+}
+
+class SystemNoticesTableCompanion
+    extends UpdateCompanion<SystemNoticesTableData> {
+  final Value<String> id;
+  final Value<String> title;
+  final Value<String> message;
+  final Value<DateTime> timestamp;
+  final Value<bool> isRead;
+  final Value<String> type;
+  final Value<String?> metadata;
+  final Value<int> rowid;
+  const SystemNoticesTableCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.message = const Value.absent(),
+    this.timestamp = const Value.absent(),
+    this.isRead = const Value.absent(),
+    this.type = const Value.absent(),
+    this.metadata = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SystemNoticesTableCompanion.insert({
+    required String id,
+    required String title,
+    required String message,
+    required DateTime timestamp,
+    this.isRead = const Value.absent(),
+    required String type,
+    this.metadata = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        title = Value(title),
+        message = Value(message),
+        timestamp = Value(timestamp),
+        type = Value(type);
+  static Insertable<SystemNoticesTableData> custom({
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<String>? message,
+    Expression<DateTime>? timestamp,
+    Expression<bool>? isRead,
+    Expression<String>? type,
+    Expression<String>? metadata,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (message != null) 'message': message,
+      if (timestamp != null) 'timestamp': timestamp,
+      if (isRead != null) 'is_read': isRead,
+      if (type != null) 'type': type,
+      if (metadata != null) 'metadata': metadata,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SystemNoticesTableCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? title,
+      Value<String>? message,
+      Value<DateTime>? timestamp,
+      Value<bool>? isRead,
+      Value<String>? type,
+      Value<String?>? metadata,
+      Value<int>? rowid}) {
+    return SystemNoticesTableCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      message: message ?? this.message,
+      timestamp: timestamp ?? this.timestamp,
+      isRead: isRead ?? this.isRead,
+      type: type ?? this.type,
+      metadata: metadata ?? this.metadata,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (message.present) {
+      map['message'] = Variable<String>(message.value);
+    }
+    if (timestamp.present) {
+      map['timestamp'] = Variable<DateTime>(timestamp.value);
+    }
+    if (isRead.present) {
+      map['is_read'] = Variable<bool>(isRead.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (metadata.present) {
+      map['metadata'] = Variable<String>(metadata.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SystemNoticesTableCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('message: $message, ')
+          ..write('timestamp: $timestamp, ')
+          ..write('isRead: $isRead, ')
+          ..write('type: $type, ')
+          ..write('metadata: $metadata, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $TransferHistoryTableTable transferHistoryTable =
       $TransferHistoryTableTable(this);
   late final $FriendsTableTable friendsTable = $FriendsTableTable(this);
+  late final $SystemNoticesTableTable systemNoticesTable =
+      $SystemNoticesTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities =>
-      [transferHistoryTable, friendsTable];
+      [transferHistoryTable, friendsTable, systemNoticesTable];
 }
 
 typedef $$TransferHistoryTableTableCreateCompanionBuilder
@@ -1296,6 +1684,213 @@ typedef $$FriendsTableTableProcessedTableManager = ProcessedTableManager<
     ),
     FriendsTableData,
     PrefetchHooks Function()>;
+typedef $$SystemNoticesTableTableCreateCompanionBuilder
+    = SystemNoticesTableCompanion Function({
+  required String id,
+  required String title,
+  required String message,
+  required DateTime timestamp,
+  Value<bool> isRead,
+  required String type,
+  Value<String?> metadata,
+  Value<int> rowid,
+});
+typedef $$SystemNoticesTableTableUpdateCompanionBuilder
+    = SystemNoticesTableCompanion Function({
+  Value<String> id,
+  Value<String> title,
+  Value<String> message,
+  Value<DateTime> timestamp,
+  Value<bool> isRead,
+  Value<String> type,
+  Value<String?> metadata,
+  Value<int> rowid,
+});
+
+class $$SystemNoticesTableTableFilterComposer
+    extends Composer<_$AppDatabase, $SystemNoticesTableTable> {
+  $$SystemNoticesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get message => $composableBuilder(
+      column: $table.message, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get timestamp => $composableBuilder(
+      column: $table.timestamp, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isRead => $composableBuilder(
+      column: $table.isRead, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get type => $composableBuilder(
+      column: $table.type, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get metadata => $composableBuilder(
+      column: $table.metadata, builder: (column) => ColumnFilters(column));
+}
+
+class $$SystemNoticesTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $SystemNoticesTableTable> {
+  $$SystemNoticesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get message => $composableBuilder(
+      column: $table.message, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get timestamp => $composableBuilder(
+      column: $table.timestamp, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isRead => $composableBuilder(
+      column: $table.isRead, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get type => $composableBuilder(
+      column: $table.type, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get metadata => $composableBuilder(
+      column: $table.metadata, builder: (column) => ColumnOrderings(column));
+}
+
+class $$SystemNoticesTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SystemNoticesTableTable> {
+  $$SystemNoticesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get message =>
+      $composableBuilder(column: $table.message, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get timestamp =>
+      $composableBuilder(column: $table.timestamp, builder: (column) => column);
+
+  GeneratedColumn<bool> get isRead =>
+      $composableBuilder(column: $table.isRead, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get metadata =>
+      $composableBuilder(column: $table.metadata, builder: (column) => column);
+}
+
+class $$SystemNoticesTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $SystemNoticesTableTable,
+    SystemNoticesTableData,
+    $$SystemNoticesTableTableFilterComposer,
+    $$SystemNoticesTableTableOrderingComposer,
+    $$SystemNoticesTableTableAnnotationComposer,
+    $$SystemNoticesTableTableCreateCompanionBuilder,
+    $$SystemNoticesTableTableUpdateCompanionBuilder,
+    (
+      SystemNoticesTableData,
+      BaseReferences<_$AppDatabase, $SystemNoticesTableTable,
+          SystemNoticesTableData>
+    ),
+    SystemNoticesTableData,
+    PrefetchHooks Function()> {
+  $$SystemNoticesTableTableTableManager(
+      _$AppDatabase db, $SystemNoticesTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SystemNoticesTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SystemNoticesTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SystemNoticesTableTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<String> message = const Value.absent(),
+            Value<DateTime> timestamp = const Value.absent(),
+            Value<bool> isRead = const Value.absent(),
+            Value<String> type = const Value.absent(),
+            Value<String?> metadata = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SystemNoticesTableCompanion(
+            id: id,
+            title: title,
+            message: message,
+            timestamp: timestamp,
+            isRead: isRead,
+            type: type,
+            metadata: metadata,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String title,
+            required String message,
+            required DateTime timestamp,
+            Value<bool> isRead = const Value.absent(),
+            required String type,
+            Value<String?> metadata = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SystemNoticesTableCompanion.insert(
+            id: id,
+            title: title,
+            message: message,
+            timestamp: timestamp,
+            isRead: isRead,
+            type: type,
+            metadata: metadata,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$SystemNoticesTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $SystemNoticesTableTable,
+    SystemNoticesTableData,
+    $$SystemNoticesTableTableFilterComposer,
+    $$SystemNoticesTableTableOrderingComposer,
+    $$SystemNoticesTableTableAnnotationComposer,
+    $$SystemNoticesTableTableCreateCompanionBuilder,
+    $$SystemNoticesTableTableUpdateCompanionBuilder,
+    (
+      SystemNoticesTableData,
+      BaseReferences<_$AppDatabase, $SystemNoticesTableTable,
+          SystemNoticesTableData>
+    ),
+    SystemNoticesTableData,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -1304,4 +1899,6 @@ class $AppDatabaseManager {
       $$TransferHistoryTableTableTableManager(_db, _db.transferHistoryTable);
   $$FriendsTableTableTableManager get friendsTable =>
       $$FriendsTableTableTableManager(_db, _db.friendsTable);
+  $$SystemNoticesTableTableTableManager get systemNoticesTable =>
+      $$SystemNoticesTableTableTableManager(_db, _db.systemNoticesTable);
 }

@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/database/database.dart';
+import 'package:zap/shared/services/system/notification/notification_service.dart';
 import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
 import 'package:zap/shared/services/system/storage/sensitive_data_cipher_service.dart';
 import 'package:zap/shared/models/realtime_presence_models.dart';
@@ -181,11 +182,28 @@ class FriendsService extends AppResource {
     _requestSubs.clear();
 
     _requestSubs.add(
-      _incomingCol(userId).snapshots().listen((snapshot) {
-        _incomingRequests.value = snapshot.docs
+      _incomingCol(userId).snapshots().listen((snapshot) async {
+        final reqs = snapshot.docs
             .map((doc) => FriendRequest.fromFirestore(doc.data(), doc.id))
-            .toList()
+            .toList();
+        _incomingRequests.value = reqs
           ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+
+        if (Zap.isRegistered<SystemNoticeService>()) {
+          final noticeService = Zap.find<SystemNoticeService>();
+          for (final req in reqs) {
+            final exists = await noticeService.noticeExists('friend_request', req.id);
+            if (!exists) {
+              final senderName = req.fromDisplayName.isNotEmpty ? req.fromDisplayName : req.fromEmail;
+              await noticeService.addNotice(
+                title: 'New Friend Request',
+                message: '$senderName sent you a friend request.',
+                type: 'friend_request',
+                metadata: req.id,
+              );
+            }
+          }
+        }
       }),
     );
 

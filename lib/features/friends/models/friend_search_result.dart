@@ -80,7 +80,7 @@ class FriendSearchResult {
   }
 
   factory FriendSearchResult.fromCallable(Map data) {
-    final kindRaw = data['kind']?.toString().trim().toLowerCase();
+    final kindRaw = (data['status'] ?? data['kind'])?.toString().trim().toLowerCase();
     final relationshipRaw =
         data['relationship']?.toString().trim().toLowerCase();
 
@@ -94,10 +94,12 @@ class FriendSearchResult {
         break;
       case 'outgoing_request':
       case 'outgoingrequest':
+      case 'outgoing':
         relationship = FriendRelationshipState.outgoingRequest;
         break;
       case 'incoming_request':
       case 'incomingrequest':
+      case 'incoming':
         relationship = FriendRelationshipState.incomingRequest;
         break;
       default:
@@ -109,7 +111,7 @@ class FriendSearchResult {
           ? FriendSearchKind.invite
           : FriendSearchKind.found,
       email: (data['email'] ?? '').toString(),
-      userId: data['userId']?.toString(),
+      userId: (data['userId'] ?? data['uid'])?.toString(),
       displayName: (data['displayName'] ?? '').toString(),
       canRequest: data['canRequest'] as bool? ?? true,
       canInvite: data['canInvite'] as bool? ?? true,

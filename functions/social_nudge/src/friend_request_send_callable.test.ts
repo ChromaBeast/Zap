@@ -18,7 +18,9 @@ const SendFriendRequest = (friendRequestSendModule.SendFriendRequest as any)
 describe("send friend request callable", () => {
   beforeEach(() => {
     resetHarness();
-    setSecretValue("Zap_lookup_token_secret", "test-lookup-secret");
+    delete process.env.ENFORCE_APP_CHECK;
+    delete process.env.FUNCTIONS_ENFORCE_APP_CHECK;
+    setSecretValue("ZAP_LOOKUP_TOKEN_SECRET", "test-lookup-secret");
     mockGetUser.mockResolvedValue({
       email: "alice@example.com",
       displayName: "Alice",
@@ -50,6 +52,17 @@ describe("send friend request callable", () => {
     ).rejects.toMatchObject({
       code: "failed-precondition",
       message: "Please verify your email address to continue.",
+    });
+  });
+
+  test("requires app attestation when enforcement is enabled", async () => {
+    process.env.FUNCTIONS_ENFORCE_APP_CHECK = "true";
+
+    await expect(
+      SendFriendRequest({ targetUid: "bob" }, { auth: { uid: "alice" } })
+    ).rejects.toMatchObject({
+      code: "failed-precondition",
+      message: "App attestation required. Please update the app and try again.",
     });
   });
 

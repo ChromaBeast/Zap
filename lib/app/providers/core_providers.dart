@@ -19,11 +19,15 @@ import 'package:zap/shared/state/app_runtime.dart';
 
 part 'core_providers.g.dart';
 
-T registeredAppResource<T extends Object>(T Function() create) {
+T registeredAppResource<T extends Object>(Ref ref, T Function() create) {
   if (Zap.isRegistered<T>()) {
     return Zap.find<T>();
   }
-  return Zap.put<T>(create(), permanent: true);
+  final resource = Zap.put<T>(create(), permanent: true);
+  ref.onDispose(() {
+    Zap.delete<T>();
+  });
+  return resource;
 }
 
 @Riverpod(keepAlive: true)
@@ -34,39 +38,35 @@ GetStorage appStorage(Ref ref) {
 @Riverpod(keepAlive: true)
 FirebaseDatabase firebaseDatabase(Ref ref) {
   return registeredAppResource<FirebaseDatabase>(
-      () => FirebaseDatabase.instance);
+      ref, () => FirebaseDatabase.instance);
 }
 
 @Riverpod(keepAlive: true)
 SecureStorageService secureStorageService(Ref ref) {
   final service =
-      registeredAppResource<SecureStorageService>(SecureStorageService.new);
-  ref.onDispose(service.onClose);
+      registeredAppResource<SecureStorageService>(ref, SecureStorageService.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 SensitiveDataCipherService sensitiveDataCipherService(Ref ref) {
   final service = registeredAppResource<SensitiveDataCipherService>(
-    SensitiveDataCipherService.new,
+    ref, SensitiveDataCipherService.new,
   );
-  ref.onDispose(service.onClose);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 EncryptedLocalStorageService encryptedLocalStorageService(Ref ref) {
   final service = registeredAppResource<EncryptedLocalStorageService>(
-    EncryptedLocalStorageService.new,
+    ref, EncryptedLocalStorageService.new,
   );
-  ref.onDispose(service.onClose);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 AuthService authService(Ref ref) {
-  final service = registeredAppResource<AuthService>(AuthService.new);
-  ref.onDispose(service.onClose);
+  final service = registeredAppResource<AuthService>(ref, AuthService.new);
   return service;
 }
 
@@ -78,42 +78,37 @@ Stream<User?> authUserChanges(Ref ref) {
 @Riverpod(keepAlive: true)
 ThemeSettingsState themeSettings(Ref ref) {
   final state = registeredAppResource<ThemeSettingsState>(
-    () => ThemeSettingsState(storage: ref.watch(appStorageProvider)),
+    ref, () => ThemeSettingsState(storage: ref.watch(appStorageProvider)),
   );
-  ref.onDispose(state.onClose);
   return state;
 }
 
 @Riverpod(keepAlive: true)
 LocaleService localeService(Ref ref) {
   final service = registeredAppResource<LocaleService>(
-    () => LocaleService(storage: ref.watch(appStorageProvider)),
+    ref, () => LocaleService(storage: ref.watch(appStorageProvider)),
   );
-  ref.onDispose(service.onClose);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 OnboardingService onboardingService(Ref ref) {
   final service = registeredAppResource<OnboardingService>(
-    () => OnboardingService(storage: ref.watch(appStorageProvider)),
+    ref, () => OnboardingService(storage: ref.watch(appStorageProvider)),
   );
-  ref.onDispose(service.onClose);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 PermissionService permissionService(Ref ref) {
   final service =
-      registeredAppResource<PermissionService>(PermissionService.new);
-  ref.onDispose(service.onClose);
+      registeredAppResource<PermissionService>(ref, PermissionService.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 ShorebirdService shorebirdService(Ref ref) {
-  final service = registeredAppResource<ShorebirdService>(ShorebirdService.new);
-  ref.onDispose(service.onClose);
+  final service = registeredAppResource<ShorebirdService>(ref, ShorebirdService.new);
   return service;
 }
 
@@ -121,6 +116,7 @@ ShorebirdService shorebirdService(Ref ref) {
 AppUpdateService appUpdateService(Ref ref) {
   final shorebird = ref.watch(shorebirdServiceProvider);
   final service = registeredAppResource<AppUpdateService>(
+    ref,
     () => AppUpdateService(
       coordinator: AppUpdateCoordinator(
         configSource: FirebaseRemoteConfigAppUpdateConfigSource(),
@@ -131,7 +127,6 @@ AppUpdateService appUpdateService(Ref ref) {
       ),
     ),
   );
-  ref.onDispose(service.onClose);
   return service;
 }
 

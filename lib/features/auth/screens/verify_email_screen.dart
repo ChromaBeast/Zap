@@ -67,6 +67,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> with WidgetsBindi
     if (_cooldownSeconds > 0) return;
     try {
       await _authService.sendEmailVerification();
+      if (!mounted) return;
       _startCooldown();
       ZapSnackbar.show(
         context,
@@ -74,6 +75,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> with WidgetsBindi
         type: ZapSnackbarType.success,
       );
     } catch (error) {
+      if (!mounted) return;
       final feedback = authFeedbackMessage(
         error,
         fallbackTitle: 'Could not resend email',

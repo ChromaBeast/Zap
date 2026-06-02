@@ -90,7 +90,7 @@ final class FirebaseDatabaseProvider extends $FunctionalProvider<
   }
 }
 
-String _$firebaseDatabaseHash() => r'31e8c0c1ebf3d629883298a76771ab177a91b15e';
+String _$firebaseDatabaseHash() => r'ddf211789cb05e3d3199aeab36d5aef1639dcfdc';
 
 @ProviderFor(secureStorageService)
 final secureStorageServiceProvider = SecureStorageServiceProvider._();
@@ -134,7 +134,7 @@ final class SecureStorageServiceProvider extends $FunctionalProvider<
 }
 
 String _$secureStorageServiceHash() =>
-    r'68513054934c7c674a82192e2b5cb83837140255';
+    r'9539a2d5605cec13de670265225aa99de9448d7f';
 
 @ProviderFor(sensitiveDataCipherService)
 final sensitiveDataCipherServiceProvider =
@@ -179,7 +179,7 @@ final class SensitiveDataCipherServiceProvider extends $FunctionalProvider<
 }
 
 String _$sensitiveDataCipherServiceHash() =>
-    r'7477eb244466777080b36ec0304da89a7259a057';
+    r'3773c15e8dee0b33b9712f3b7682612bd3dca2ad';
 
 @ProviderFor(encryptedLocalStorageService)
 final encryptedLocalStorageServiceProvider =
@@ -224,7 +224,7 @@ final class EncryptedLocalStorageServiceProvider extends $FunctionalProvider<
 }
 
 String _$encryptedLocalStorageServiceHash() =>
-    r'4cbcfba7056644fc684619311319d3f2bf6b2c90';
+    r'eea8f93ee10030fc978e8c88a9ad584e02d6371e';
 
 @ProviderFor(authService)
 final authServiceProvider = AuthServiceProvider._();
@@ -265,7 +265,7 @@ final class AuthServiceProvider
   }
 }
 
-String _$authServiceHash() => r'7ca9e67b260819035753652f1485fe8defff37d3';
+String _$authServiceHash() => r'3bb17a70016c51b4058d9e026ca9d686a202100b';
 
 @ProviderFor(authUserChanges)
 final authUserChangesProvider = AuthUserChangesProvider._();
@@ -341,7 +341,7 @@ final class ThemeSettingsProvider extends $FunctionalProvider<
   }
 }
 
-String _$themeSettingsHash() => r'b4c93d1d2394f06bd91c727c46e09a13f9e3af0f';
+String _$themeSettingsHash() => r'1f38b7f0a13281cfe85bef049faa44f38264fa01';
 
 @ProviderFor(localeService)
 final localeServiceProvider = LocaleServiceProvider._();
@@ -382,7 +382,7 @@ final class LocaleServiceProvider
   }
 }
 
-String _$localeServiceHash() => r'cb7bcafe47004bda4cdabe7aa2502e9cd2f36390';
+String _$localeServiceHash() => r'4abd27c6c098d33bebad0ba6f6444d8bcd2d12f9';
 
 @ProviderFor(onboardingService)
 final onboardingServiceProvider = OnboardingServiceProvider._();
@@ -425,7 +425,7 @@ final class OnboardingServiceProvider extends $FunctionalProvider<
   }
 }
 
-String _$onboardingServiceHash() => r'cf7c36324e9e4022cfa5a9bde1c74681a3e7356b';
+String _$onboardingServiceHash() => r'a2b43c9048e10daef793f8192109d4452a609a6f';
 
 @ProviderFor(permissionService)
 final permissionServiceProvider = PermissionServiceProvider._();
@@ -468,7 +468,7 @@ final class PermissionServiceProvider extends $FunctionalProvider<
   }
 }
 
-String _$permissionServiceHash() => r'761f0a9403e680be3bdf900374725af222f4e3a9';
+String _$permissionServiceHash() => r'e8a4c6a70d032f30b0562531b1b884eca6fd1815';
 
 @ProviderFor(shorebirdService)
 final shorebirdServiceProvider = ShorebirdServiceProvider._();
@@ -510,7 +510,7 @@ final class ShorebirdServiceProvider extends $FunctionalProvider<
   }
 }
 
-String _$shorebirdServiceHash() => r'963af154b6bcf2a76eceada102e5fbb66fb8e535';
+String _$shorebirdServiceHash() => r'c3c661f72f5187249cd6d3b149796122a01fbdc6';
 
 @ProviderFor(appUpdateService)
 final appUpdateServiceProvider = AppUpdateServiceProvider._();
@@ -552,7 +552,7 @@ final class AppUpdateServiceProvider extends $FunctionalProvider<
   }
 }
 
-String _$appUpdateServiceHash() => r'9fc9d77d03eb7a37e5606f788b3d2f77e0557eb6';
+String _$appUpdateServiceHash() => r'7b03e58a41c02b509ad4ce73b926b49b435d66dc';
 
 @ProviderFor(coreServices)
 final coreServicesProvider = CoreServicesProvider._();
@@ -592,4 +592,45 @@ final class CoreServicesProvider extends $FunctionalProvider<void, void, void>
   }
 }
 
-String _$coreServicesHash() => r'61400c98303440e926c3722f0bd47786927e7f89';
+String _$coreServicesHash() => r'a6cb6b55896335246bf8a0db28b1e11fe0e09c44';
+
+@ProviderFor(deferredCoreServices)
+final deferredCoreServicesProvider = DeferredCoreServicesProvider._();
+
+final class DeferredCoreServicesProvider
+    extends $FunctionalProvider<void, void, void> with $Provider<void> {
+  DeferredCoreServicesProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'deferredCoreServicesProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$deferredCoreServicesHash();
+
+  @$internal
+  @override
+  $ProviderElement<void> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  void create(Ref ref) {
+    return deferredCoreServices(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(void value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<void>(value),
+    );
+  }
+}
+
+String _$deferredCoreServicesHash() =>
+    r'357b8fe770ae6d09b85ff40b57eb9669d71ab76f';

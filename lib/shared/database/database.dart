@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:zap/shared/database/connection/connection.dart' as impl;
 import 'package:zap/shared/database/tables/friend_tables.dart';
+import 'package:zap/shared/database/tables/notification_tables.dart';
 
 part 'database.g.dart';
 
@@ -18,12 +19,12 @@ class TransferHistoryTable extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [TransferHistoryTable, FriendsTable])
+@DriftDatabase(tables: [TransferHistoryTable, FriendsTable, SystemNoticesTable])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? impl.openConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -55,6 +56,9 @@ class AppDatabase extends _$AppDatabase {
                 last_seen_at INTEGER
               )
             ''');
+          }
+          if (from < 5) {
+            await m.createTable(systemNoticesTable);
           }
         },
       );

@@ -96,7 +96,7 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
         sourcePath: file.path,
         createStream: (offset) {
           if (kIsWeb) {
-            return file.readStream ?? Stream.value(file.bytes!.toList());
+            return file.readAsByteStream();
           } else {
             return File(file.path!).openRead(offset);
           }

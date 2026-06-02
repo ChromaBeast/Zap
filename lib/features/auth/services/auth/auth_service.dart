@@ -277,7 +277,6 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     container.invalidate(remoteShareWorkflowProvider);
     container.invalidate(localShareWorkflowProvider);
     container.invalidate(mainShellStateProvider);
-    container.invalidate(globalSearchServiceProvider);
     container.invalidate(smartTransferCoordinatorProvider);
     container.invalidate(transferWorkflowWarmupServiceProvider);
     container.invalidate(profileStateProvider);
@@ -306,6 +305,7 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     container.invalidate(transferTransportOverrideServiceProvider);
     container.invalidate(transferSessionReservationServiceProvider);
     container.invalidate(notificationServiceProvider);
+    container.invalidate(systemNoticeServiceProvider);
     container.invalidate(shareServiceProvider);
     container.invalidate(transferSessionServiceProvider);
     container.invalidate(transferRequestServiceProvider);

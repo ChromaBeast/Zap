@@ -64,10 +64,7 @@ extension FriendsFeatureStateSharing on FriendsFeatureState {
   }
 
   Future<void> sendFileToFriend(Friend friend) async {
-    final result = await FilePicker.pickFiles(
-      allowMultiple: true,
-      withReadStream: kIsWeb,
-    );
+    final result = await FilePicker.pickFiles();
     if (result == null || result.files.isEmpty) return;
     final files = uniquePlatformFiles(result.files);
     if (files.isEmpty) return;

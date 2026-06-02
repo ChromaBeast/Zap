@@ -47,25 +47,30 @@ class _SignupScreenState extends State<SignupScreen> {
         await authService.updateDisplayName(_usernameController.text.trim());
         try {
           await authService.sendEmailVerification();
-          ZapSnackbar.show(
-            context,
-            'We sent a verification email. Check your inbox to continue.',
-            type: ZapSnackbarType.success,
-          );
+          if (mounted) {
+            ZapSnackbar.show(
+              context,
+              'We sent a verification email. Check your inbox to continue.',
+              type: ZapSnackbarType.success,
+            );
+          }
         } catch (error) {
-          final feedback = authFeedbackMessage(
-            error,
-            fallbackTitle: 'Verification email not sent',
-            fallbackDetail: 'Open the verification screen and try again.',
-          );
-          ZapSnackbar.show(
-            context,
-            '${feedback.title}: ${feedback.detail}',
-            type: ZapSnackbarType.error,
-          );
+          if (mounted) {
+            final feedback = authFeedbackMessage(
+              error,
+              fallbackTitle: 'Verification email not sent',
+              fallbackDetail: 'Open the verification screen and try again.',
+            );
+            ZapSnackbar.show(
+              context,
+              '${feedback.title}: ${feedback.detail}',
+              type: ZapSnackbarType.error,
+            );
+          }
         }
         await Zap.offAllNamed(AppRoutes.root);
       } catch (error) {
+        if (!mounted) return;
         final feedback = authFeedbackMessage(
           error,
           fallbackTitle: 'Signup failed',

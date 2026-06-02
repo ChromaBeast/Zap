@@ -4,7 +4,6 @@ import 'package:zap/shared/state/app_runtime.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/app/bindings/authenticated_session_binding.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
-import 'package:zap/features/app_shell/services/global_search_service.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/bindings/friends_binding.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
@@ -38,9 +37,7 @@ class AppShellBinding extends AppModule {
     if (!Zap.isRegistered<MainShellState>()) {
       Zap.put(MainShellState(), permanent: true);
     }
-    if (!Zap.isRegistered<GlobalSearchService>()) {
-      Zap.put(GlobalSearchService(), permanent: true);
-    }
+
 
     if (!Zap.isRegistered<SmartTransferCoordinator>()) {
       Zap.lazyPut<SmartTransferCoordinator>(
@@ -75,7 +72,6 @@ class AppShellBinding extends AppModule {
     await _deleteIfRegistered<FriendsFeatureState>();
     await _deleteIfRegistered<FriendsService>();
     await _deleteIfRegistered<MainShellState>();
-    await _deleteIfRegistered<GlobalSearchService>();
   }
 
   void _scheduleDeferredTasks() {

@@ -170,9 +170,10 @@ String? _buildTransferLiveMetricLabel(ActiveTransfer transfer) {
   final speed = transfer.currentSpeedBps ?? transfer.averageSpeedBps;
   if (speed == null || speed <= 0) return null;
   final direction = transfer.isDownload ? '↓' : '↑';
+  final showDiagnostics = Zap.maybeFind<ThemeSettingsState>()?.showDeveloperDiagnostics ?? false;
   final parts = <String>[
     '$direction ${TransferProgressFormatting.speed(speed)}',
-    if (transfer.rttMs != null) 'RTT ${transfer.rttMs} ms',
+    if (transfer.rttMs != null && showDiagnostics) 'RTT ${transfer.rttMs} ms',
     if (transfer.etaRemaining != null && !transfer.etaRemaining!.isNegative)
       TransferProgressFormatting.eta(transfer.etaRemaining!.inSeconds),
   ];
