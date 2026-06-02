@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/core/theme/app_colors.dart';
 import 'package:zap/core/theme/app_spacing.dart';
 import 'package:zap/core/theme/app_text_styles.dart';
 import 'package:zap/core/widgets/zap_badge.dart';
 
-class HomeHeader extends StatelessWidget {
+class HomeHeader extends ConsumerWidget {
   const HomeHeader({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unreadCountAsync = ref.watch(unreadNotificationsCountProvider);
+    final unreadCount = unreadCountAsync.value ?? 0;
+
     return AppSignalBuilder(() {
       final authService = Zap.find<AuthService>();
       final user = authService.currentUser;
@@ -59,21 +64,12 @@ class HomeHeader extends StatelessWidget {
                 ),
                 Row(
                   children: [
-                    IconButton(
-                      icon: const Icon(LucideIcons.search, color: Colors.white),
-                      onPressed: () => Zap.toNamed(AppRoutes.globalSearch),
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.white.withValues(alpha: 0.15),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
                     ZapBadge(
-                      count: 2, // Dummy count for notification demo
+                      count: unreadCount,
                       child: IconButton(
                         icon: const Icon(LucideIcons.bell, color: Colors.white),
                         onPressed: () {
-                          // Tap to notification or profile
-                          Zap.toNamed(AppRoutes.profile);
+                          Zap.toNamed(AppRoutes.notifications);
                         },
                         style: IconButton.styleFrom(
                           backgroundColor: Colors.white.withValues(alpha: 0.15),

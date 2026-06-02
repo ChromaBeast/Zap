@@ -41,6 +41,7 @@ class _LoginScreenState extends State<LoginScreen> {
         );
         await Zap.offAllNamed(AppRoutes.root);
       } catch (error) {
+        if (!mounted) return;
         final feedback = authFeedbackMessage(
           error,
           fallbackTitle: 'Login failed',

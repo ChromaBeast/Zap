@@ -36,8 +36,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     try {
       await Zap.find<AuthService>()
           .sendPasswordResetEmail(_emailController.text.trim());
-      setState(() => _sentSuccess = true);
+      if (mounted) {
+        setState(() => _sentSuccess = true);
+      }
     } catch (error) {
+      if (!mounted) return;
       final feedback = authFeedbackMessage(
         error,
         fallbackTitle: 'Reset failed',

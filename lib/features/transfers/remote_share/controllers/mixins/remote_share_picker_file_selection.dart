@@ -21,8 +21,6 @@ mixin _RemoteSharePickerFileSelectionMixin
       final result = await FilePicker.pickFiles(
         type: type,
         allowedExtensions: type == FileType.custom ? allowedExtensions : null,
-        withReadStream: kIsWeb,
-        allowMultiple: true,
       );
       if (result != null) {
         final pickedFiles =

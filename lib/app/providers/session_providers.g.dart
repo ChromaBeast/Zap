@@ -48,7 +48,7 @@ final class WebRtcManagerProvider
   }
 }
 
-String _$webRtcManagerHash() => r'b52e7fbcb50b46deec6fc4c2728a9abea7dfa344';
+String _$webRtcManagerHash() => r'646dfd069a62385cb93c70932e01f214c8a18bd8';
 
 @ProviderFor(deviceService)
 final deviceServiceProvider = DeviceServiceProvider._();
@@ -89,7 +89,7 @@ final class DeviceServiceProvider
   }
 }
 
-String _$deviceServiceHash() => r'a722eb7ec5a7437d0bcaf8d3a49d22d17207db2a';
+String _$deviceServiceHash() => r'916354061cb88e12f45b01c349d620e64503ad68';
 
 @ProviderFor(transferSessionService)
 final transferSessionServiceProvider = TransferSessionServiceProvider._();
@@ -133,7 +133,7 @@ final class TransferSessionServiceProvider extends $FunctionalProvider<
 }
 
 String _$transferSessionServiceHash() =>
-    r'0b51fb08fecf125729fcff9b85982c03e556bf36';
+    r'40d9f1036452f8b96454cb4812ee207cbaebf889';
 
 @ProviderFor(transferSessionReservationService)
 final transferSessionReservationServiceProvider =
@@ -180,7 +180,7 @@ final class TransferSessionReservationServiceProvider
 }
 
 String _$transferSessionReservationServiceHash() =>
-    r'107b336b9796dbfa4fe69653c114462ea7902400';
+    r'2a51b0baa292a2297501da2dbc64f14dd03b2870';
 
 @ProviderFor(transferTransportOverrideService)
 final transferTransportOverrideServiceProvider =
@@ -226,7 +226,7 @@ final class TransferTransportOverrideServiceProvider
 }
 
 String _$transferTransportOverrideServiceHash() =>
-    r'2c5fc9b75b576d90b481730422a8cfbf6e973398';
+    r'ef36b3aaa51262b5067171515395e55987305ba0';
 
 @ProviderFor(transferFeatureFlagsService)
 final transferFeatureFlagsServiceProvider =
@@ -271,7 +271,7 @@ final class TransferFeatureFlagsServiceProvider extends $FunctionalProvider<
 }
 
 String _$transferFeatureFlagsServiceHash() =>
-    r'f20d643b348bf4c43c81c84d877ff40a592d43de';
+    r'01d158c020e5d0f34cf1fb54255d2df5fdd2dd0b';
 
 @ProviderFor(receivePreferencesService)
 final receivePreferencesServiceProvider = ReceivePreferencesServiceProvider._();
@@ -315,7 +315,7 @@ final class ReceivePreferencesServiceProvider extends $FunctionalProvider<
 }
 
 String _$receivePreferencesServiceHash() =>
-    r'9bcc0d6cd523076cd49cb4e11cd5d15efbcd63c5';
+    r'ba24d10be8b5fba98f478833cdce5a3e88a51d45';
 
 @ProviderFor(sendTargetPreferencesService)
 final sendTargetPreferencesServiceProvider =
@@ -360,7 +360,7 @@ final class SendTargetPreferencesServiceProvider extends $FunctionalProvider<
 }
 
 String _$sendTargetPreferencesServiceHash() =>
-    r'bcf15f4e68e13bd8f9e9251c4c0c03c8d9553f66';
+    r'984ba7f4f2db512343e149634160ea3d66060622';
 
 @ProviderFor(sendSchedulePresetService)
 final sendSchedulePresetServiceProvider = SendSchedulePresetServiceProvider._();
@@ -404,7 +404,7 @@ final class SendSchedulePresetServiceProvider extends $FunctionalProvider<
 }
 
 String _$sendSchedulePresetServiceHash() =>
-    r'031bb82f40d011f88e46e0abaf760ff31e41e88a';
+    r'4e96b53e6cc59e0535f0b717daba18598b90fd74';
 
 @ProviderFor(transferAutomationService)
 final transferAutomationServiceProvider = TransferAutomationServiceProvider._();
@@ -448,7 +448,7 @@ final class TransferAutomationServiceProvider extends $FunctionalProvider<
 }
 
 String _$transferAutomationServiceHash() =>
-    r'f7acccee2514da162156fb0f4c50abe8d1d74d45';
+    r'149eb0d648a563e74cb0cb055e26b75825e2fa63';
 
 @ProviderFor(transferHistoryMetadataService)
 final transferHistoryMetadataServiceProvider =
@@ -495,7 +495,7 @@ final class TransferHistoryMetadataServiceProvider extends $FunctionalProvider<
 }
 
 String _$transferHistoryMetadataServiceHash() =>
-    r'f192028d16ee291763535b1a4389c18551a05405';
+    r'9277cb37429b5bb4ccf3493467c44ef10899b69b';
 
 @ProviderFor(transferRecoveryService)
 final transferRecoveryServiceProvider = TransferRecoveryServiceProvider._();
@@ -539,7 +539,7 @@ final class TransferRecoveryServiceProvider extends $FunctionalProvider<
 }
 
 String _$transferRecoveryServiceHash() =>
-    r'522a667b294677ca5112dba8945ab25f4b6885ba';
+    r'903a45d9e1c00757a63c85c4405d88d054b8d2c6';
 
 @ProviderFor(storageHealthService)
 final storageHealthServiceProvider = StorageHealthServiceProvider._();
@@ -583,7 +583,7 @@ final class StorageHealthServiceProvider extends $FunctionalProvider<
 }
 
 String _$storageHealthServiceHash() =>
-    r'fd96d86880591350d43f9e19d51942bb3ebe95c5';
+    r'd746eced842b051485297db596c87e9ed2196aec';
 
 @ProviderFor(transferLogFileService)
 final transferLogFileServiceProvider = TransferLogFileServiceProvider._();
@@ -627,7 +627,7 @@ final class TransferLogFileServiceProvider extends $FunctionalProvider<
 }
 
 String _$transferLogFileServiceHash() =>
-    r'a5b5b7a87dc304a2017d4dcb862a0c23577c9fbe';
+    r'06b2fbdfdec888b23f655ec24d1544cbfbd1c0c1';
 
 @ProviderFor(transferTelemetryService)
 final transferTelemetryServiceProvider = TransferTelemetryServiceProvider._();
@@ -671,7 +671,7 @@ final class TransferTelemetryServiceProvider extends $FunctionalProvider<
 }
 
 String _$transferTelemetryServiceHash() =>
-    r'21b3b7e5d627e79dc61c92baaa41e81f98acb36c';
+    r'a385533fb6ad20321dc9a8dac2267eef13a10963';
 
 @ProviderFor(transferOrchestrationService)
 final transferOrchestrationServiceProvider =
@@ -716,7 +716,7 @@ final class TransferOrchestrationServiceProvider extends $FunctionalProvider<
 }
 
 String _$transferOrchestrationServiceHash() =>
-    r'516f4777981a6ca8dd2efa45e9313e4319570658';
+    r'66fd78867c5e05c9873f47e7bf7787df593c1f4e';
 
 @ProviderFor(directTransferService)
 final directTransferServiceProvider = DirectTransferServiceProvider._();
@@ -760,7 +760,7 @@ final class DirectTransferServiceProvider extends $FunctionalProvider<
 }
 
 String _$directTransferServiceHash() =>
-    r'485e923061cad600419a6b89a6f757897f5d9868';
+    r'70e7b3b29f8eb9f7115e94a83eb15bf69558c3d6';
 
 @ProviderFor(lanDirectTransportService)
 final lanDirectTransportServiceProvider = LanDirectTransportServiceProvider._();
@@ -804,7 +804,7 @@ final class LanDirectTransportServiceProvider extends $FunctionalProvider<
 }
 
 String _$lanDirectTransportServiceHash() =>
-    r'b5382f3033ab77cbd27ebee545895af8ec840079';
+    r'cb41fa8f2d30123bd86e154742098baaf8df1ea0';
 
 @ProviderFor(lanDiscoveryService)
 final lanDiscoveryServiceProvider = LanDiscoveryServiceProvider._();
@@ -848,7 +848,7 @@ final class LanDiscoveryServiceProvider extends $FunctionalProvider<
 }
 
 String _$lanDiscoveryServiceHash() =>
-    r'6f2749ec74478e237f065ee8f9f9dd2396539a45';
+    r'a753958ec0e969be99c653f61432aa03420aaad7';
 
 @ProviderFor(nearbyNativeTransportService)
 final nearbyNativeTransportServiceProvider =
@@ -893,7 +893,7 @@ final class NearbyNativeTransportServiceProvider extends $FunctionalProvider<
 }
 
 String _$nearbyNativeTransportServiceHash() =>
-    r'7fa7d5db60033f0fb0b6af5fcc4f2baa0e8fc3e3';
+    r'c796ec379fc6e93fa7625f5864510c81b497c470';
 
 @ProviderFor(smartTransferRoutePlanner)
 final smartTransferRoutePlannerProvider = SmartTransferRoutePlannerProvider._();
@@ -937,7 +937,7 @@ final class SmartTransferRoutePlannerProvider extends $FunctionalProvider<
 }
 
 String _$smartTransferRoutePlannerHash() =>
-    r'29a77e57c4b823f5ded472595f28e02e6415ff4e';
+    r'341588f014d1f7e6caee7907c6c2e6f383834cfb';
 
 @ProviderFor(transferRequestService)
 final transferRequestServiceProvider = TransferRequestServiceProvider._();
@@ -981,7 +981,7 @@ final class TransferRequestServiceProvider extends $FunctionalProvider<
 }
 
 String _$transferRequestServiceHash() =>
-    r'7486e551eb9f6011e9854919851de32b709c3586';
+    r'08b6e3f7376709f518de25c563b603dfc87ff792';
 
 @ProviderFor(transferProgressService)
 final transferProgressServiceProvider = TransferProgressServiceProvider._();
@@ -1025,7 +1025,7 @@ final class TransferProgressServiceProvider extends $FunctionalProvider<
 }
 
 String _$transferProgressServiceHash() =>
-    r'2ef123b7fa6e61cfd9c5b97285be18ed14c04702';
+    r'e0c5e90b34f153757d91d8c48771e3052971e2ae';
 
 @ProviderFor(incomingTransferWorkflowService)
 final incomingTransferWorkflowServiceProvider =
@@ -1072,7 +1072,7 @@ final class IncomingTransferWorkflowServiceProvider extends $FunctionalProvider<
 }
 
 String _$incomingTransferWorkflowServiceHash() =>
-    r'25851df64934c74176d8050cb7173028b7514191';
+    r'617966f32299c6fd8d2a4937d4321d98988388cf';
 
 @ProviderFor(remoteSendWorkflowService)
 final remoteSendWorkflowServiceProvider = RemoteSendWorkflowServiceProvider._();
@@ -1116,7 +1116,7 @@ final class RemoteSendWorkflowServiceProvider extends $FunctionalProvider<
 }
 
 String _$remoteSendWorkflowServiceHash() =>
-    r'95545fee0824c0fb6c0cdfd7f7a33e0060631c54';
+    r'9ecb0bfae0c0e71d49414cdff62cf3a3993f9289';
 
 @ProviderFor(qrModuleManager)
 final qrModuleManagerProvider = QrModuleManagerProvider._();
@@ -1156,7 +1156,7 @@ final class QrModuleManagerProvider extends $FunctionalProvider<QRModuleManager,
   }
 }
 
-String _$qrModuleManagerHash() => r'f730522b87d9f76982f08efdbdf0ef306619548c';
+String _$qrModuleManagerHash() => r'44e81e8b42f6f28418a6072941c7aebf4038330c';
 
 @ProviderFor(notificationService)
 final notificationServiceProvider = NotificationServiceProvider._();
@@ -1200,7 +1200,7 @@ final class NotificationServiceProvider extends $FunctionalProvider<
 }
 
 String _$notificationServiceHash() =>
-    r'9c469e03e3f005d955bba233ad7e83dddf9fda1c';
+    r'6b212a09c1f8d9e14053edb01d322ed39fd666e2';
 
 @ProviderFor(shareService)
 final shareServiceProvider = ShareServiceProvider._();
@@ -1241,7 +1241,7 @@ final class ShareServiceProvider
   }
 }
 
-String _$shareServiceHash() => r'ac31eb69c2fa75447e07051a358a9677a5d0fa4c';
+String _$shareServiceHash() => r'febf4083fa73600e40087728fa64b0c0f270dfa1';
 
 @ProviderFor(localNearbyService)
 final localNearbyServiceProvider = LocalNearbyServiceProvider._();
@@ -1285,7 +1285,7 @@ final class LocalNearbyServiceProvider extends $FunctionalProvider<
 }
 
 String _$localNearbyServiceHash() =>
-    r'eb6fa1011ade9a8f268930cd133a82f59c06ec1a';
+    r'3f0e2ac94b5454a2638f8bf46977f53c684ba08e';
 
 @ProviderFor(authenticatedSessionServices)
 final authenticatedSessionServicesProvider =
@@ -1327,4 +1327,4 @@ final class AuthenticatedSessionServicesProvider
 }
 
 String _$authenticatedSessionServicesHash() =>
-    r'63c19cf49513ad2889498d78c7697389389ca68a';
+    r'ccfdf2481eaa41f146a8186bab565e6bbada3932';

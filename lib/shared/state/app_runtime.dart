@@ -373,19 +373,21 @@ class _AppSignalBuilderState extends State<AppSignalBuilder> {
     final previous = _ReactiveTracker.current;
     final captured = <Listenable>{};
     _ReactiveTracker.current = captured;
-    final built = widget.builder();
-    _ReactiveTracker.current = previous;
-
-    for (final old in _subscriptions.difference(captured)) {
-      old.removeListener(_changed);
+    try {
+      final built = widget.builder();
+      for (final old in _subscriptions.difference(captured)) {
+        old.removeListener(_changed);
+      }
+      for (final next in captured.difference(_subscriptions)) {
+        next.addListener(_changed);
+      }
+      _subscriptions
+        ..clear()
+        ..addAll(captured);
+      return built;
+    } finally {
+      _ReactiveTracker.current = previous;
     }
-    for (final next in captured.difference(_subscriptions)) {
-      next.addListener(_changed);
-    }
-    _subscriptions
-      ..clear()
-      ..addAll(captured);
-    return built;
   }
 }
 
@@ -418,6 +420,7 @@ class AppSignal<T> extends ChangeNotifier {
 
   T _value;
   final StreamController<T> _streamController = StreamController<T>.broadcast();
+  final List<StreamSubscription<T>> _subscriptions = [];
 
   T get value {
     _ReactiveTracker.current?.add(this);
@@ -434,7 +437,18 @@ class AppSignal<T> extends ChangeNotifier {
   Stream<T> get stream => _streamController.stream;
 
   void bindStream(Stream<T> stream) {
-    stream.listen((next) => value = next);
+    final sub = stream.listen((next) => value = next);
+    _subscriptions.add(sub);
+  }
+
+  @override
+  void dispose() {
+    for (final sub in _subscriptions) {
+      sub.cancel();
+    }
+    _subscriptions.clear();
+    _streamController.close();
+    super.dispose();
   }
 }
 
@@ -448,6 +462,12 @@ class AppSignalList<E> extends ListBase<E> with ChangeNotifier {
   final List<E> _items;
   final StreamController<List<E>> _streamController =
       StreamController<List<E>>.broadcast();
+
+  @override
+  void dispose() {
+    _streamController.close();
+    super.dispose();
+  }
 
   List<E> get value {
     _ReactiveTracker.current?.add(this);

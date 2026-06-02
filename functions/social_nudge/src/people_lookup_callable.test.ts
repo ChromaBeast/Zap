@@ -13,12 +13,14 @@ import * as peopleLookupModule from "./people_lookup_callable";
 const FindPeopleByEmail = (peopleLookupModule.FindPeopleByEmail as any).handler as any;
 
 function seedLookupSecret(): void {
-  setSecretValue("Zap_lookup_token_secret", "test-lookup-secret");
+  setSecretValue("ZAP_LOOKUP_TOKEN_SECRET", "test-lookup-secret");
 }
 
 describe("people lookup callable", () => {
   beforeEach(() => {
     resetHarness();
+    delete process.env.ENFORCE_APP_CHECK;
+    delete process.env.FUNCTIONS_ENFORCE_APP_CHECK;
     seedLookupSecret();
   });
 
@@ -50,6 +52,20 @@ describe("people lookup callable", () => {
     ).rejects.toMatchObject({
       code: "failed-precondition",
       message: "Please sign in with a verified email address to continue.",
+    });
+  });
+
+  test("requires app attestation when enforcement is enabled", async () => {
+    process.env.FUNCTIONS_ENFORCE_APP_CHECK = "true";
+
+    await expect(
+      FindPeopleByEmail(
+        { email: "bob@example.com" },
+        { auth: { uid: "alice" } }
+      )
+    ).rejects.toMatchObject({
+      code: "failed-precondition",
+      message: "App attestation required. Please update the app and try again.",
     });
   });
 

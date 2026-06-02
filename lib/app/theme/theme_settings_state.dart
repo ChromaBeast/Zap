@@ -24,15 +24,18 @@ extension AppThemeSelectionX on AppThemeSelection {
 class ThemeSettingsState extends AppFeatureState {
   static const _prefKey = 'zap_theme_mode';
   static const _colorPrefKey = 'zap_color';
+  static const _devModePrefKey = 'zap_dev_mode';
 
   ThemeSettingsState({GetStorage? storage}) : _box = storage ?? GetStorage();
 
   final GetStorage _box;
   final _selection = AppThemeSelection.dark.signal;
   final _appColor = AppColor.blue.signal;
+  final _showDeveloperDiagnostics = false.signal;
 
   AppThemeSelection get selection => _selection.value;
   AppColor get appColor => _appColor.value;
+  bool get showDeveloperDiagnostics => _showDeveloperDiagnostics.value;
   Color get primaryColor => appColor.primaryColor;
   Color get secondaryColor => appColor.secondaryColor;
   ThemeMode get materialThemeMode => isDark ? ThemeMode.dark : ThemeMode.light;
@@ -58,6 +61,10 @@ class ThemeSettingsState extends AppFeatureState {
     if (savedColor != null) {
       _appColor.value = _resolveSavedColor(savedColor);
     }
+    final savedDevMode = _box.read<bool>(_devModePrefKey);
+    if (savedDevMode != null) {
+      _showDeveloperDiagnostics.value = savedDevMode;
+    }
     AppTheme.setAppColor(_appColor.value);
     update();
   }
@@ -68,6 +75,14 @@ class ThemeSettingsState extends AppFeatureState {
     _selection.value = selection;
     update();
     await _box.write(_prefKey, selection.name);
+  }
+
+  Future<void> setShowDeveloperDiagnostics(bool val) async {
+    if (_showDeveloperDiagnostics.value == val) return;
+
+    _showDeveloperDiagnostics.value = val;
+    update();
+    await _box.write(_devModePrefKey, val);
   }
 
   Future<void> setAppColor(AppColor appColor) async {

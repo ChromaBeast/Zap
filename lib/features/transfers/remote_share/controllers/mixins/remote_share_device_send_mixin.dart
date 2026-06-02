@@ -5,8 +5,7 @@ mixin _RemoteShareDeviceSendMixin
   Future<void> sendFileToDevice(DeviceModel device) async {
     if (!_ensureAuthenticatedForSend()) return;
     try {
-      final result = await FilePicker.pickFiles(
-          withReadStream: kIsWeb, allowMultiple: true);
+      final result = await FilePicker.pickFiles();
       if (result == null) return;
       await Zap.find<SmartTransferCoordinator>().sendToDevice(
         device,

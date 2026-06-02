@@ -7,6 +7,7 @@ import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart';
+import 'package:zap/app/theme/theme_settings_state.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/utils/transfer_string_utils.dart';
 import 'package:zap/core/widgets/zap_card.dart';

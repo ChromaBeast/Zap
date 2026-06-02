@@ -50,10 +50,8 @@ class TransferChecksum {
         fileSize: file.size,
       );
     }
-    if (file.bytes != null) {
-      return sha256ForBytes(file.bytes!);
-    }
-    return null;
+    final bytes = await file.readAsBytes();
+    return sha256ForBytes(bytes);
   }
 
   /// Calculates SHA256 for a file at the given path.

@@ -7,6 +7,7 @@ import 'package:zap/features/transfers/shared/services/notification/notification
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
+import 'package:zap/shared/services/system/notification/notification_service.dart' as sys;
 import 'package:zap/shared/utils/transfer_string_utils.dart';
 
 class TransportTransferSupport {
@@ -68,6 +69,22 @@ class TransportTransferSupport {
         filePath: d.Value<String?>(filePath),
       ),
     );
+
+    if (Zap.isRegistered<sys.SystemNoticeService>()) {
+      final noticeService = Zap.find<sys.SystemNoticeService>();
+      final isSuccess = status.toLowerCase() == 'completed' || status.toLowerCase() == 'accepted';
+      final type = isSuccess ? 'transfer_completed' : 'transfer_failed';
+      final title = isSuccess ? 'Transfer Completed' : 'Transfer Failed';
+      final message = isSender
+          ? (isSuccess ? 'Sent "$fileName" to $userOrDeviceName' : 'Failed to send "$fileName" to $userOrDeviceName')
+          : (isSuccess ? 'Received "$fileName" from $userOrDeviceName' : 'Failed to receive "$fileName" from $userOrDeviceName');
+      await noticeService.addNotice(
+        title: title,
+        message: message,
+        type: type,
+        metadata: transferId,
+      );
+    }
   }
 
   static Future<void> notifyStarted({

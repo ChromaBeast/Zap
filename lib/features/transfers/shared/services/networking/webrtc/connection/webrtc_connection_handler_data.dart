@@ -52,41 +52,13 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
             });
         final fileToUpload = session.hostedFile!;
         try {
-          if (kIsWeb &&
-              fileToUpload.readStream == null &&
-              fileToUpload.bytes == null) {
-            session.hostedFile = null;
-            const errorMessage =
-                'The selected file could not be read in this session.';
-            Zap.log('Error sending hosted file: selected file unavailable');
-            _logTransferState('hosted_file_send_failed',
-                transferId: transferSessionId,
-                data: {
-                  'error':
-                      'Selected file is unavailable in this browser session',
-                });
-            if (kIsWeb || !Zap.isRegistered<NotificationService>()) {
-              Zap.snackbar('Transfer failed', errorMessage);
-            } else {
-              unawaited(
-                  Zap.find<NotificationService>().showTransferNotification(
-                title: 'Transfer failed',
-                body: errorMessage,
-                stage: TransferNotificationStage.failed,
-              ));
-            }
-            return;
-          }
           await sendData(
             name: fileToUpload.name,
             size: fileToUpload.size,
             transferSessionId: transferSessionId,
             createStream: (offset) {
               if (kIsWeb) {
-                if (fileToUpload.readStream != null) {
-                  return fileToUpload.readStream!;
-                }
-                return Stream.value(fileToUpload.bytes!.toList());
+                return fileToUpload.readAsByteStream();
               } else {
                 return File(fileToUpload.path!).openRead(offset);
               }

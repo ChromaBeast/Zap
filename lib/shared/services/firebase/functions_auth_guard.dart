@@ -15,11 +15,19 @@ Future<void> ensureCallableAuthReady({
     throw StateError('Anonymous users cannot call authenticated functions.');
   }
 
-  if (requireVerifiedEmail && !user.emailVerified) {
+  if (requireVerifiedEmail) {
+    await user.reload();
+  }
+
+  final refreshedUser = firebaseAuth.currentUser;
+  if (refreshedUser == null) {
+    throw StateError('No authenticated Firebase user for callable function.');
+  }
+
+  if (requireVerifiedEmail && !refreshedUser.emailVerified) {
     throw StateError('Email must be verified before calling this function.');
   }
 
   // Force-refresh so the next callable includes an up-to-date ID token.
-  await user.getIdToken(true);
+  await refreshedUser.getIdToken(true);
 }
-

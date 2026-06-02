@@ -48,7 +48,7 @@ final class FriendsServiceProvider
   }
 }
 
-String _$friendsServiceHash() => r'44d33b9da89d3c761d763798fbea9b5421680667';
+String _$friendsServiceHash() => r'3d93f8f8d373a56229d006fd5c9dc589146b1948';
 
 @ProviderFor(friendsState)
 final friendsStateProvider = FriendsStateProvider._();
@@ -91,7 +91,7 @@ final class FriendsStateProvider extends $FunctionalProvider<
   }
 }
 
-String _$friendsStateHash() => r'0bffdc8833b568fa409359806db9e800ebb2fd07';
+String _$friendsStateHash() => r'4b3fdaf54f39154b89a95045c9ba554f280a7d6b';
 
 @ProviderFor(historyService)
 final historyServiceProvider = HistoryServiceProvider._();
@@ -132,7 +132,7 @@ final class HistoryServiceProvider
   }
 }
 
-String _$historyServiceHash() => r'2a3a526d263e5669139f07f1360ceabb12a2011e';
+String _$historyServiceHash() => r'a0a95d3c99ac9a540e8a4386087ccb7cf59cf5f1';
 
 @ProviderFor(historyState)
 final historyStateProvider = HistoryStateProvider._();
@@ -175,7 +175,51 @@ final class HistoryStateProvider extends $FunctionalProvider<
   }
 }
 
-String _$historyStateHash() => r'6e5235486eeef25b7fddbbac7e6eb0df87fab3c4';
+String _$historyStateHash() => r'05b21b67606a23afa260f5a707af3a80d4db6996';
+
+@ProviderFor(systemNoticeService)
+final systemNoticeServiceProvider = SystemNoticeServiceProvider._();
+
+final class SystemNoticeServiceProvider extends $FunctionalProvider<
+    SystemNoticeService,
+    SystemNoticeService,
+    SystemNoticeService> with $Provider<SystemNoticeService> {
+  SystemNoticeServiceProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'systemNoticeServiceProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$systemNoticeServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<SystemNoticeService> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  SystemNoticeService create(Ref ref) {
+    return systemNoticeService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SystemNoticeService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SystemNoticeService>(value),
+    );
+  }
+}
+
+String _$systemNoticeServiceHash() =>
+    r'7c076b672192ce6487507effe9e304b8c437b765';
 
 @ProviderFor(friendShareRuntimeService)
 final friendShareRuntimeServiceProvider = FriendShareRuntimeServiceProvider._();
@@ -219,7 +263,7 @@ final class FriendShareRuntimeServiceProvider extends $FunctionalProvider<
 }
 
 String _$friendShareRuntimeServiceHash() =>
-    r'43fdf08c0574cb41fd472a5b09b8aa7bfdaaeed2';
+    r'ccf0cbecceb1552df69ff2865cfafcc5e64006bb';
 
 @ProviderFor(friendShareWorkflow)
 final friendShareWorkflowProvider = FriendShareWorkflowProvider._();
@@ -263,7 +307,7 @@ final class FriendShareWorkflowProvider extends $FunctionalProvider<
 }
 
 String _$friendShareWorkflowHash() =>
-    r'639dde19b2821e298c234ef62a1c5d2559e721f9';
+    r'33960db01dec71a37f6a2d1660c5d1df3b155915';
 
 @ProviderFor(remoteShareWorkflow)
 final remoteShareWorkflowProvider = RemoteShareWorkflowProvider._();
@@ -307,7 +351,7 @@ final class RemoteShareWorkflowProvider extends $FunctionalProvider<
 }
 
 String _$remoteShareWorkflowHash() =>
-    r'5f38287014d1f35ef503dd7849ba3c2362b7546b';
+    r'dad7f48776af8c32c69a54294fe317b27499c311';
 
 @ProviderFor(localShareWorkflow)
 final localShareWorkflowProvider = LocalShareWorkflowProvider._();
@@ -351,7 +395,7 @@ final class LocalShareWorkflowProvider extends $FunctionalProvider<
 }
 
 String _$localShareWorkflowHash() =>
-    r'e6ffc7af3da9add03e3d6ef44f46d2ca924e1aa7';
+    r'b209d0939a6bba9cd9e5652d428e51b6fafd2b4a';
 
 @ProviderFor(mainShellState)
 final mainShellStateProvider = MainShellStateProvider._();
@@ -392,51 +436,7 @@ final class MainShellStateProvider
   }
 }
 
-String _$mainShellStateHash() => r'b98e324fdbcd95ce3799bb1201db4bd2cadfb2a3';
-
-@ProviderFor(globalSearchService)
-final globalSearchServiceProvider = GlobalSearchServiceProvider._();
-
-final class GlobalSearchServiceProvider extends $FunctionalProvider<
-    GlobalSearchService,
-    GlobalSearchService,
-    GlobalSearchService> with $Provider<GlobalSearchService> {
-  GlobalSearchServiceProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'globalSearchServiceProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
-
-  @override
-  String debugGetCreateSourceHash() => _$globalSearchServiceHash();
-
-  @$internal
-  @override
-  $ProviderElement<GlobalSearchService> $createElement(
-          $ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  GlobalSearchService create(Ref ref) {
-    return globalSearchService(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(GlobalSearchService value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<GlobalSearchService>(value),
-    );
-  }
-}
-
-String _$globalSearchServiceHash() =>
-    r'1bc4950d96b4c4b343183a0c9e7f84dff6c92608';
+String _$mainShellStateHash() => r'2a131b3f01f6a68a521f33044dc80e08afd5d5f9';
 
 @ProviderFor(smartTransferCoordinator)
 final smartTransferCoordinatorProvider = SmartTransferCoordinatorProvider._();
@@ -480,7 +480,7 @@ final class SmartTransferCoordinatorProvider extends $FunctionalProvider<
 }
 
 String _$smartTransferCoordinatorHash() =>
-    r'2f669f834eee0e172d2385fbef89ef788134fadd';
+    r'6dbc59f18359ff77bd9af710249c03a7d670e07c';
 
 @ProviderFor(transferWorkflowWarmupService)
 final transferWorkflowWarmupServiceProvider =
@@ -527,7 +527,7 @@ final class TransferWorkflowWarmupServiceProvider extends $FunctionalProvider<
 }
 
 String _$transferWorkflowWarmupServiceHash() =>
-    r'bf5be07f8f61580f58093f3000a79978654879c0';
+    r'be195dcef87445f64717e5bdef7be4a87337bc2f';
 
 @ProviderFor(profileState)
 final profileStateProvider = ProfileStateProvider._();
@@ -570,7 +570,7 @@ final class ProfileStateProvider extends $FunctionalProvider<
   }
 }
 
-String _$profileStateHash() => r'd9f5ac3a7329a23824faca8645921c0933c602b4';
+String _$profileStateHash() => r'a8744041bbe6d4ec5ed5f825c9d0efc96f77daa1';
 
 @ProviderFor(accountDeletionService)
 final accountDeletionServiceProvider = AccountDeletionServiceProvider._();
@@ -614,7 +614,7 @@ final class AccountDeletionServiceProvider extends $FunctionalProvider<
 }
 
 String _$accountDeletionServiceHash() =>
-    r'a162c089fb537e2dcd92011d8879386efb4ce96e';
+    r'8f0bacb086ad8ba792b98df501f6a7a7c9070cd9';
 
 @ProviderFor(userDataExportService)
 final userDataExportServiceProvider = UserDataExportServiceProvider._();
@@ -658,7 +658,7 @@ final class UserDataExportServiceProvider extends $FunctionalProvider<
 }
 
 String _$userDataExportServiceHash() =>
-    r'e312ada44d19bb15916ffd60eca3f7915f53ba2a';
+    r'be5b46a11f219cb9ad0cce38585d338faade6c0d';
 
 @ProviderFor(appShellServices)
 final appShellServicesProvider = AppShellServicesProvider._();
@@ -698,7 +698,7 @@ final class AppShellServicesProvider
   }
 }
 
-String _$appShellServicesHash() => r'f8269a453affe0151ef13be7f1d35666df913758';
+String _$appShellServicesHash() => r'32af1f4abfe6e97be8ad4534a8f9c97135e4132a';
 
 @ProviderFor(profileServices)
 final profileServicesProvider = ProfileServicesProvider._();
@@ -739,3 +739,37 @@ final class ProfileServicesProvider
 }
 
 String _$profileServicesHash() => r'b97d0ebb2a0ab5004748f9365a66305341aec7e7';
+
+@ProviderFor(unreadNotificationsCount)
+final unreadNotificationsCountProvider = UnreadNotificationsCountProvider._();
+
+final class UnreadNotificationsCountProvider
+    extends $FunctionalProvider<AsyncValue<int>, int, Stream<int>>
+    with $FutureModifier<int>, $StreamProvider<int> {
+  UnreadNotificationsCountProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'unreadNotificationsCountProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$unreadNotificationsCountHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<int> create(Ref ref) {
+    return unreadNotificationsCount(ref);
+  }
+}
+
+String _$unreadNotificationsCountHash() =>
+    r'1adebe49c1c89cce97d90ceb8c17d4e9becb0661';

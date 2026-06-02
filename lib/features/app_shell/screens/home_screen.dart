@@ -23,6 +23,8 @@ import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
+import 'package:zap/app/providers/core_providers.dart';
+
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -145,16 +147,23 @@ class _HomeBodyContent extends StatelessWidget {
       ],
     );
 
-    final rightPane = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        warmupReady
-            ? const ActiveTransfersSection()
-            : const ActiveTransfersSection(isLoading: true),
-        const TransferDiagnosticsSection(),
-        const SizedBox(height: 24),
-        const PastActivitySection(),
-      ],
+    final rightPane = Consumer(
+      builder: (context, ref, child) {
+        final showDiagnostics = ref.watch(themeSettingsProvider).showDeveloperDiagnostics;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            warmupReady
+                ? const ActiveTransfersSection()
+                : const ActiveTransfersSection(isLoading: true),
+            if (showDiagnostics) ...[
+              const TransferDiagnosticsSection(),
+              const SizedBox(height: 24),
+            ],
+            const PastActivitySection(),
+          ],
+        );
+      },
     );
 
     return Padding(

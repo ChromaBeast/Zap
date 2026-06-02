@@ -32,7 +32,8 @@ extension FriendsFeatureStateRequests on FriendsFeatureState {
     }
 
     final userId = result.userId;
-    if (userId == null || userId.isEmpty) return;
+    final lookupToken = result.lookupToken;
+    if ((userId == null || userId.isEmpty) && (lookupToken == null || lookupToken.isEmpty)) return;
 
     try {
       isProcessing.value = true;
@@ -40,6 +41,7 @@ extension FriendsFeatureStateRequests on FriendsFeatureState {
         targetUserId: userId,
         email: result.email,
         displayName: result.displayName,
+        lookupToken: lookupToken,
       );
       searchResult.value = result.copyWith(
         relationship: FriendRelationshipState.outgoingRequest,

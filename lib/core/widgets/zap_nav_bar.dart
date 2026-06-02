@@ -31,12 +31,8 @@ class ZapNavBar extends StatelessWidget {
         label: 'Home',
       ),
       _NavBarItem(
-        icon: LucideIcons.radio,
-        label: 'Radar',
-      ),
-      _NavBarItem(
         icon: LucideIcons.users,
-        label: 'Friends',
+        label: 'People & Devices',
         badgeCount: friendRequestCount,
       ),
       _NavBarItem(

@@ -3,7 +3,7 @@ import { defineSecret } from "firebase-functions/params";
 import { HttpsError } from "firebase-functions/v2/https";
 
 export const PEOPLE_LOOKUP_TOKEN_SECRET = defineSecret(
-  "Zap_lookup_token_secret"
+  "ZAP_LOOKUP_TOKEN_SECRET"
 );
 
 const LOOKUP_TOKEN_VERSION = "v1";

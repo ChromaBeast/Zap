@@ -4,7 +4,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
-import 'package:zap/features/app_shell/services/global_search_service.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/profile/controllers/profile_feature_state.dart';
@@ -19,14 +18,14 @@ import 'package:zap/features/transfers/shared/services/smart_transfer_coordinato
 import 'package:zap/features/transfers/shared/services/transfer_workflow_warmup_service.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
+import 'package:zap/shared/services/system/notification/notification_service.dart';
 
 part 'feature_providers.g.dart';
 
 @Riverpod(keepAlive: true)
 FriendsService friendsService(Ref ref) {
   ref.watch(authenticatedSessionServicesProvider);
-  final service = registeredAppResource<FriendsService>(FriendsService.new);
-  ref.onDispose(service.onClose);
+  final service = registeredAppResource<FriendsService>(ref, FriendsService.new);
   return service;
 }
 
@@ -34,16 +33,14 @@ FriendsService friendsService(Ref ref) {
 FriendsFeatureState friendsState(Ref ref) {
   ref.watch(friendsServiceProvider);
   final state =
-      registeredAppResource<FriendsFeatureState>(FriendsFeatureState.new);
-  ref.onDispose(state.onClose);
+      registeredAppResource<FriendsFeatureState>(ref, FriendsFeatureState.new);
   return state;
 }
 
 @Riverpod(keepAlive: true)
 HistoryService historyService(Ref ref) {
   ref.watch(authenticatedSessionServicesProvider);
-  final service = registeredAppResource<HistoryService>(HistoryService.new);
-  ref.onDispose(service.onClose);
+  final service = registeredAppResource<HistoryService>(ref, HistoryService.new);
   return service;
 }
 
@@ -51,15 +48,22 @@ HistoryService historyService(Ref ref) {
 HistoryFeatureState historyState(Ref ref) {
   ref.watch(historyServiceProvider);
   final state =
-      registeredAppResource<HistoryFeatureState>(HistoryFeatureState.new);
-  ref.onDispose(state.onClose);
+      registeredAppResource<HistoryFeatureState>(ref, HistoryFeatureState.new);
   return state;
+}
+
+@Riverpod(keepAlive: true)
+SystemNoticeService systemNoticeService(Ref ref) {
+  ref.watch(authenticatedSessionServicesProvider);
+  final service =
+      registeredAppResource<SystemNoticeService>(ref, SystemNoticeService.new);
+  return service;
 }
 
 @Riverpod(keepAlive: true)
 FriendShareRuntimeService friendShareRuntimeService(Ref ref) {
   final service = registeredAppResource<FriendShareRuntimeService>(
-      FriendShareRuntimeService.new);
+      ref, FriendShareRuntimeService.new);
   return service;
 }
 
@@ -69,8 +73,7 @@ FriendShareWorkflow friendShareWorkflow(Ref ref) {
     ..watch(authenticatedSessionServicesProvider)
     ..watch(friendShareRuntimeServiceProvider);
   final workflow =
-      registeredAppResource<FriendShareWorkflow>(FriendShareWorkflow.new);
-  ref.onDispose(workflow.onClose);
+      registeredAppResource<FriendShareWorkflow>(ref, FriendShareWorkflow.new);
   return workflow;
 }
 
@@ -78,8 +81,7 @@ FriendShareWorkflow friendShareWorkflow(Ref ref) {
 RemoteShareWorkflow remoteShareWorkflow(Ref ref) {
   ref.watch(authenticatedSessionServicesProvider);
   final workflow =
-      registeredAppResource<RemoteShareWorkflow>(RemoteShareWorkflow.new);
-  ref.onDispose(workflow.onClose);
+      registeredAppResource<RemoteShareWorkflow>(ref, RemoteShareWorkflow.new);
   return workflow;
 }
 
@@ -87,8 +89,7 @@ RemoteShareWorkflow remoteShareWorkflow(Ref ref) {
 LocalShareWorkflow localShareWorkflow(Ref ref) {
   ref.watch(authenticatedSessionServicesProvider);
   final workflow =
-      registeredAppResource<LocalShareWorkflow>(LocalShareWorkflow.new);
-  ref.onDispose(workflow.onClose);
+      registeredAppResource<LocalShareWorkflow>(ref, LocalShareWorkflow.new);
   return workflow;
 }
 
@@ -100,22 +101,15 @@ MainShellState mainShellState(Ref ref) {
     ..watch(historyStateProvider)
     ..watch(friendShareWorkflowProvider)
     ..watch(remoteShareWorkflowProvider);
-  final state = registeredAppResource<MainShellState>(MainShellState.new);
-  ref.onDispose(state.onClose);
+  final state = registeredAppResource<MainShellState>(ref, MainShellState.new);
   return state;
 }
 
-@Riverpod(keepAlive: true)
-GlobalSearchService globalSearchService(Ref ref) {
-  final service =
-      registeredAppResource<GlobalSearchService>(GlobalSearchService.new);
-  ref.onDispose(service.onClose);
-  return service;
-}
 
 @Riverpod(keepAlive: true)
 SmartTransferCoordinator smartTransferCoordinator(Ref ref) {
   final service = registeredAppResource<SmartTransferCoordinator>(
+    ref,
     () => SmartTransferCoordinator(
       authService: ref.watch(authServiceProvider),
       deviceService: ref.watch(deviceServiceProvider),
@@ -124,13 +118,13 @@ SmartTransferCoordinator smartTransferCoordinator(Ref ref) {
       storage: ref.watch(appStorageProvider),
     ),
   );
-  ref.onDispose(service.onClose);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 TransferWorkflowWarmupService transferWorkflowWarmupService(Ref ref) {
   final service = registeredAppResource<TransferWorkflowWarmupService>(
+    ref,
     TransferWorkflowWarmupService.new,
   );
   return service;
@@ -140,8 +134,7 @@ TransferWorkflowWarmupService transferWorkflowWarmupService(Ref ref) {
 ProfileFeatureState profileState(Ref ref) {
   ref.watch(authenticatedSessionServicesProvider);
   final state =
-      registeredAppResource<ProfileFeatureState>(ProfileFeatureState.new);
-  ref.onDispose(state.onClose);
+      registeredAppResource<ProfileFeatureState>(ref, ProfileFeatureState.new);
   return state;
 }
 
@@ -149,8 +142,7 @@ ProfileFeatureState profileState(Ref ref) {
 AccountDeletionService accountDeletionService(Ref ref) {
   ref.watch(authenticatedSessionServicesProvider);
   final service =
-      registeredAppResource<AccountDeletionService>(AccountDeletionService.new);
-  ref.onDispose(service.onClose);
+      registeredAppResource<AccountDeletionService>(ref, AccountDeletionService.new);
   return service;
 }
 
@@ -158,8 +150,7 @@ AccountDeletionService accountDeletionService(Ref ref) {
 UserDataExportService userDataExportService(Ref ref) {
   ref.watch(authenticatedSessionServicesProvider);
   final service =
-      registeredAppResource<UserDataExportService>(UserDataExportService.new);
-  ref.onDispose(service.onClose);
+      registeredAppResource<UserDataExportService>(ref, UserDataExportService.new);
   return service;
 }
 
@@ -172,11 +163,11 @@ void appShellServices(Ref ref) {
     ..watch(friendsStateProvider)
     ..watch(historyServiceProvider)
     ..watch(historyStateProvider)
+    ..watch(systemNoticeServiceProvider)
     ..watch(friendShareRuntimeServiceProvider)
     ..watch(friendShareWorkflowProvider)
     ..watch(remoteShareWorkflowProvider)
     ..watch(mainShellStateProvider)
-    ..watch(globalSearchServiceProvider)
     ..watch(smartTransferCoordinatorProvider)
     ..watch(transferWorkflowWarmupServiceProvider);
 
@@ -190,4 +181,10 @@ void profileServices(Ref ref) {
     ..watch(profileStateProvider)
     ..watch(accountDeletionServiceProvider)
     ..watch(userDataExportServiceProvider);
+}
+
+@riverpod
+Stream<int> unreadNotificationsCount(Ref ref) {
+  final service = ref.watch(systemNoticeServiceProvider);
+  return service.watchUnreadCount();
 }

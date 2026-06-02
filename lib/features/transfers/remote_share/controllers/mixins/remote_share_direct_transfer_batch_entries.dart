@@ -193,15 +193,7 @@ Stream<List<int>> _createDirectTransferStream(
   int offset,
 ) {
   if (kIsWeb) {
-    final readStream = entry.file.file.readStream;
-    if (readStream != null) return readStream;
-    final bytes = entry.file.file.bytes;
-    if (bytes == null) {
-      throw StateError(
-        'Selected web file data is unavailable. Please reselect the file.',
-      );
-    }
-    return Stream.value(bytes.toList());
+    return entry.file.file.readAsByteStream();
   }
   return File(entry.file.path!).openRead(offset);
 }

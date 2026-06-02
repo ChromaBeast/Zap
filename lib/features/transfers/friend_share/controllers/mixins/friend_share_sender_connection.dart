@@ -151,8 +151,7 @@ extension FriendShareSenderConnection on FriendShareWorkflow {
           sourcePath: desc.file.path,
           createStream: (offset) {
             if (kIsWeb) {
-              return desc.file.file.readStream ??
-                  Stream.value(desc.file.file.bytes!.toList());
+              return desc.file.file.readAsByteStream();
             }
             return File(desc.file.path!).openRead(offset);
           },

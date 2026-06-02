@@ -15,6 +15,8 @@ const AcceptFriendRequest = (friendRequestAcceptModule.AcceptFriendRequest as an
 describe("accept friend request callable", () => {
   beforeEach(() => {
     resetHarness();
+    delete process.env.ENFORCE_APP_CHECK;
+    delete process.env.FUNCTIONS_ENFORCE_APP_CHECK;
     mockGetUser.mockImplementation(async (uid: string) => {
       if (uid === "bob") {
         return {
@@ -35,6 +37,20 @@ describe("accept friend request callable", () => {
       AcceptFriendRequest({ requesterUid: "alice" }, {})
     ).rejects.toMatchObject({
       code: "unauthenticated",
+    });
+  });
+
+  test("requires app attestation when enforcement is enabled", async () => {
+    process.env.FUNCTIONS_ENFORCE_APP_CHECK = "true";
+
+    await expect(
+      AcceptFriendRequest(
+        { requesterUid: "alice" },
+        { auth: { uid: "bob" } }
+      )
+    ).rejects.toMatchObject({
+      code: "failed-precondition",
+      message: "App attestation required. Please update the app and try again.",
     });
   });
 
