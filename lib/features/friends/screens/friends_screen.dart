@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/widgets/tabs/friends_tab.dart';
 import 'package:zap/features/friends/widgets/tabs/requests_tab.dart';
-import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
-import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
-import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
+import 'package:zap/core/widgets/zap_app_bar.dart';
+import 'package:zap/core/widgets/zap_badge.dart';
+import 'package:zap/core/theme/app_colors.dart';
+import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/theme/app_text_styles.dart';
 
 class FriendsScreen extends StatelessWidget {
   const FriendsScreen({super.key});
@@ -15,114 +17,92 @@ class FriendsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Zap.find<FriendsFeatureState>();
-    final theme = Theme.of(context);
-    final canPop = Navigator.of(context).canPop();
-    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
-    final navClearance = 96.0 + bottomInset;
-    final contentBottomPadding = 180.0 + bottomInset;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDark ? AppColors.darkSurfaceAlt : AppColors.surfaceAlt;
 
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        backgroundColor: theme.scaffoldBackgroundColor,
-        body: AppScreenBackground(
-          child: SafeArea(
+    return AppSignalBuilder(() {
+      final incomingCount = controller.incomingRequests.length;
+
+      return DefaultTabController(
+        length: 2,
+        child: Scaffold(
+          backgroundColor: bg,
+          appBar: ZapAppBar(
+            titleText: 'Friends',
+            actions: [
+              IconButton(
+                icon: const Icon(LucideIcons.userPlus),
+                onPressed: () => Zap.toNamed(AppRoutes.addFriend),
+              ),
+            ],
+          ),
+          body: SafeArea(
             child: Column(
               children: [
-                ResponsiveContent(
-                  padding: EdgeInsets.zero,
-                  child: CustomAppBar(
-                    title: 'Friends',
-                    leading: canPop
-                        ? CustomAppBarButton(
-                            icon: Icons.arrow_back_ios_new_rounded,
-                            onPressed: Zap.back,
-                          )
-                        : null,
-                    bottom: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: theme.cardColor.withValues(alpha: 0.92),
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(
-                          color: theme.dividerColor.withValues(alpha: 0.8),
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.04),
-                            blurRadius: 20,
-                            offset: const Offset(0, 12),
-                          ),
-                        ],
-                      ),
-                      child: TabBar(
-                        dividerColor: Colors.transparent,
-                        indicator: BoxDecoration(
-                          color: AppTheme.primaryColor,
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        indicatorSize: TabBarIndicatorSize.tab,
-                        labelColor: Colors.white,
-                        unselectedLabelColor:
-                            theme.colorScheme.onSurface.withValues(alpha: 0.62),
-                        labelStyle: theme.textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                        tabs: const [
-                          Tab(text: 'Friends'),
-                          Tab(text: 'Requests'),
-                        ],
-                      ),
+                // Custom Tab Bar (Pill style)
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.darkSurface : AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.radiusFull),
+                    border: Border.all(
+                      color: isDark ? AppColors.darkBorder : AppColors.border,
                     ),
+                  ),
+                  child: TabBar(
+                    dividerColor: Colors.transparent,
+                    indicator: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(AppRadius.radiusFull),
+                    ),
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    labelColor: Colors.white,
+                    unselectedLabelColor: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                    labelStyle: AppTextStyles.labelLarge,
+                    tabs: [
+                      const Tab(text: 'Friends'),
+                      Tab(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text('Requests'),
+                            if (incomingCount > 0) ...[
+                              const SizedBox(width: AppSpacing.xs),
+                              ZapBadge(
+                                count: incomingCount,
+                                color: AppColors.primary,
+                                child: const SizedBox(width: 8),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 Expanded(
-                  child: ResponsiveContent(
-                    padding: EdgeInsets.zero,
-                    child: TabBarView(
-                      children: [
-                        FriendsTab(
-                          controller: controller,
-                          bottomPadding: contentBottomPadding,
-                        ),
-                        RequestsTab(
-                          controller: controller,
-                          bottomPadding: contentBottomPadding,
-                        ),
-                      ],
-                    ),
+                  child: TabBarView(
+                    children: [
+                      FriendsTab(controller: controller),
+                      RequestsTab(controller: controller),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
+          floatingActionButton: FloatingActionButton(
+            onPressed: () => Zap.toNamed(AppRoutes.addFriend),
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.radiusFull),
+            ),
+            child: const Icon(LucideIcons.plus),
+          ),
         ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-        floatingActionButton: Builder(
-          builder: (context) {
-            final width = MediaQuery.sizeOf(context).width;
-            return SizedBox(
-              width: appContentMaxWidthFor(width),
-              child: Padding(
-                padding: EdgeInsets.only(bottom: navClearance),
-                child: Align(
-                  alignment: Alignment.bottomRight,
-                  child: FloatingActionButton.extended(
-                    onPressed: () => Zap.toNamed(AppRoutes.addFriend),
-                    backgroundColor: AppTheme.primaryColor,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    icon: const Icon(Icons.person_add_alt_1_rounded),
-                    label: const Text('Find People'),
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
+      );
+    });
   }
 }

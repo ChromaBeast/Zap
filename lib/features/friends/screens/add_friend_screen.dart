@@ -1,246 +1,158 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/shared/state/app_runtime.dart';
-import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_discovery_models.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
-import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
+import 'package:zap/core/widgets/zap_app_bar.dart';
+import 'package:zap/core/widgets/zap_chip.dart';
+import 'package:zap/core/widgets/zap_search_bar.dart';
+import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/widgets/zap_button.dart';
+import 'package:zap/core/widgets/zap_list_tile.dart';
+import 'package:zap/core/widgets/zap_avatar.dart';
+import 'package:zap/core/widgets/zap_snackbar.dart';
+import 'package:zap/core/theme/app_spacing.dart';
 
-part 'add_friend_screen_content.dart';
-
-class AddFriendScreen extends ConsumerWidget {
+class AddFriendScreen extends ConsumerStatefulWidget {
   const AddFriendScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AddFriendScreen> createState() => _AddFriendScreenState();
+}
+
+class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
+  String _mode = 'email'; // 'email', 'username', 'link', 'qr'
+
+  @override
+  Widget build(BuildContext context) {
     final controller = ref.watch(friendsStateProvider);
-    final theme = Theme.of(context);
     final qrManager = ref.watch(qrModuleManagerProvider);
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      appBar: const ZapAppBar(titleText: 'Find People'),
       body: SafeArea(
-        child: Column(
-          children: [
-            const CustomAppBar(
-              title: 'Find People',
-              implyLeading: true,
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Discovery Mode Chips
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
                   children: [
-                    _SurfaceCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Find People',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Use exact email, username-format handle, or a Zap invite link.',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurface
-                                  .withValues(alpha: 0.62),
-                              height: 1.4,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          AppSignalBuilder(
-                            () => Wrap(
-                              spacing: 8,
-                              children: [
-                                ChoiceChip(
-                                  label: const Text('Email'),
-                                  selected:
-                                      controller.discoveryMode.value == 'email',
-                                  onSelected: (_) =>
-                                      controller.discoveryMode.value = 'email',
-                                ),
-                                ChoiceChip(
-                                  label: const Text('Username'),
-                                  selected: controller.discoveryMode.value ==
-                                      'username',
-                                  onSelected: (_) => controller
-                                      .discoveryMode.value = 'username',
-                                ),
-                                ChoiceChip(
-                                  label: const Text('Invite Link'),
-                                  selected:
-                                      controller.discoveryMode.value == 'link',
-                                  onSelected: (_) =>
-                                      controller.discoveryMode.value = 'link',
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          AppSignalBuilder(
-                            () => TextField(
-                              controller: controller.emailController,
-                              keyboardType: TextInputType.emailAddress,
-                              textInputAction: TextInputAction.search,
-                              onSubmitted: (_) => controller.searchForPerson(),
-                              decoration: InputDecoration(
-                                hintText: controller.discoveryMode.value ==
-                                        'email'
-                                    ? 'friend@example.com'
-                                    : controller.discoveryMode.value ==
-                                            'username'
-                                        ? '@username or username@domain.com'
-                                        : 'Zap://person?uid=...&email=...',
-                                prefixIcon:
-                                    const Icon(Icons.alternate_email_rounded),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          AppSignalBuilder(
-                            () => FilledButton.icon(
-                              onPressed: controller.isSearching.value
-                                  ? null
-                                  : controller.searchForPerson,
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size(double.infinity, 52),
-                                backgroundColor: AppTheme.primaryColor,
-                              ),
-                              icon: controller.isSearching.value
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : const Icon(Icons.search_rounded),
-                              label: Text(
-                                controller.isSearching.value
-                                    ? 'Searching...'
-                                    : 'Find Person',
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    AppSignalBuilder(() {
-                      final results = controller.searchResults;
-                      if (results.isEmpty) {
-                        return const SizedBox.shrink();
-                      }
-                      return Column(
-                        children: results
-                            .map(
-                              (result) => Padding(
-                                padding: const EdgeInsets.only(bottom: 10),
-                                child: _SearchResultCard(
-                                  result: result,
-                                  onSendRequest: () => controller
-                                      .sendSearchResultRequest(result),
-                                  onInvite: controller.sendInvite,
-                                  onBlock: result.kind ==
-                                              FriendSearchKind.found &&
-                                          !result.isSelf &&
-                                          (result.userId?.isNotEmpty ?? false)
-                                      ? controller.blockSearchResult
-                                      : null,
-                                  isProcessing: controller.isProcessing.value ||
-                                      controller.isInviting.value,
-                                ),
-                              ),
-                            )
-                            .toList(growable: false),
-                      );
-                    }),
-                    const SizedBox(height: 18),
-                    _SurfaceCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Add by QR Code',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Scan a contact QR for a direct add flow, or let someone scan yours.',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurface
-                                  .withValues(alpha: 0.62),
-                              height: 1.4,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          AppSignalBuilder(
-                            () => OutlinedButton.icon(
-                              onPressed: controller.isProcessing.value
-                                  ? null
-                                  : controller.scanPersonQr,
-                              icon: const Icon(Icons.qr_code_scanner_rounded),
-                              label: const Text('Scan Contact QR'),
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size(double.infinity, 50),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          if (controller.contactQrPayload == null)
-                            Text(
-                              'Add an email to your account to generate a contact QR.',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurface
-                                    .withValues(alpha: 0.62),
-                              ),
-                            )
-                          else ...[
-                            Center(
-                              child: Container(
-                                padding: const EdgeInsets.all(18),
-                                decoration: BoxDecoration(
-                                  color: theme.scaffoldBackgroundColor,
-                                  borderRadius: BorderRadius.circular(24),
-                                ),
-                                child: qrManager.generateQRCode(
-                                  controller.contactQrPayload!,
-                                  size: 180,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              controller.contactQrLabel,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
+                    ZapChip(label: 'By Email', isSelected: _mode == 'email', onTap: () => _setMode(controller, 'email')),
+                    const SizedBox(width: AppSpacing.sm),
+                    ZapChip(label: 'By Username', isSelected: _mode == 'username', onTap: () => _setMode(controller, 'username')),
+                    const SizedBox(width: AppSpacing.sm),
+                    ZapChip(label: 'Invite Link', isSelected: _mode == 'link', onTap: () => _setMode(controller, 'link')),
+                    const SizedBox(width: AppSpacing.sm),
+                    ZapChip(label: 'QR Code', isSelected: _mode == 'qr', onTap: () => _setMode(controller, 'qr')),
                   ],
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.lg),
+
+              if (_mode == 'qr') ...[
+                // QR Code Mode Layout
+                ZapCard(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    children: [
+                      if (controller.contactQrPayload != null) ...[
+                        Center(
+                          child: Container(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(AppRadius.radiusMd),
+                            ),
+                            child: qrManager.generateQRCode(controller.contactQrPayload!, size: 200),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Text(controller.contactQrLabel, style: const TextStyle(fontWeight: FontWeight.bold), textAlign: TextAlign.center),
+                      ] else
+                        const Text('No QR payload found'),
+                      const SizedBox(height: AppSpacing.lg),
+                      ZapButton(
+                        label: 'Scan Friend\'s QR',
+                        icon: LucideIcons.scan,
+                        onTap: () => controller.scanPersonQr(),
+                        fullWidth: true,
+                      ),
+                    ],
+                  ),
+                ),
+              ] else ...[
+                // Search Layout
+                ZapSearchBar(
+                  controller: controller.emailController,
+                  hint: _mode == 'email'
+                      ? 'friend@example.com'
+                      : _mode == 'username'
+                          ? '@username'
+                          : 'Zap://person?uid=...',
+                  onChanged: (val) {
+                    // Trigger search debounce or validation
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                ZapButton(
+                  label: _mode == 'link' ? 'Copy Invite Link' : 'Search',
+                  icon: _mode == 'link' ? LucideIcons.copy : LucideIcons.search,
+                  isLoading: controller.isSearching.value,
+                  onTap: () {
+                    if (_mode == 'link') {
+                      Clipboard.setData(ClipboardData(text: controller.emailController.text));
+                      ZapSnackbar.show(context, 'Link copied!', type: ZapSnackbarType.success);
+                    } else {
+                      controller.searchForPerson();
+                    }
+                  },
+                  fullWidth: true,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                // Search Results
+                AppSignalBuilder(() {
+                  final results = controller.searchResults;
+                  if (results.isEmpty) return const SizedBox.shrink();
+                  return Column(
+                    children: results.map((result) {
+                      final name = result.primaryLabel;
+                      return ZapListTile(
+                        leading: ZapAvatar(initials: name.substring(0, 1), size: 40),
+                        title: name,
+                        subtitle: result.email,
+                        trailing: ZapButton(
+                          label: result.relationship == FriendRelationshipState.eligible ? 'Add' : 'Requested',
+                          variant: ZapButtonVariant.primary,
+                          compact: true,
+                          onTap: result.canSendRequest ? () => controller.sendSearchResultRequest(result) : null,
+                        ),
+                      );
+                    }).toList(),
+                  );
+                }),
+              ],
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  void _setMode(FriendsFeatureState controller, String mode) {
+    setState(() {
+      _mode = mode;
+    });
+    if (mode != 'qr') {
+      controller.discoveryMode.value = mode;
+    }
   }
 }

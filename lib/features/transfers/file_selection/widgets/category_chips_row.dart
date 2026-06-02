@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:zap/app/theme/app_theme.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
+import 'package:zap/core/widgets/zap_chip.dart';
+import 'package:zap/core/theme/app_spacing.dart';
 
 class CategoryChipsRow extends StatelessWidget {
   final RemoteShareWorkflow controller;
@@ -12,78 +14,42 @@ class CategoryChipsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       child: Row(
         children: [
-          _buildCategoryChip(context, 'Images', Icons.image, FileType.image),
-          _buildCategoryChip(context, 'Videos', Icons.videocam, FileType.video),
-          _buildCategoryChip(
-              context, 'Audio', Icons.audiotrack, FileType.audio),
-          _buildCategoryChip(
-            context,
-            'Docs',
-            Icons.description,
-            FileType.custom,
-            allowedExtensions: [
-              'pdf',
-              'doc',
-              'docx',
-              'xls',
-              'xlsx',
-              'ppt',
-              'pptx',
-              'txt',
-              'csv'
-            ],
+          ZapChip(
+            label: 'Images',
+            icon: LucideIcons.image,
+            onTap: () => controller.pickFiles(type: FileType.image),
           ),
-          _buildCategoryChip(context, 'Files', Icons.attach_file, FileType.any),
-          _buildFolderChip(context),
+          const SizedBox(width: AppSpacing.sm),
+          ZapChip(
+            label: 'Videos',
+            icon: LucideIcons.video,
+            onTap: () => controller.pickFiles(type: FileType.video),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          ZapChip(
+            label: 'Audio',
+            icon: LucideIcons.music,
+            onTap: () => controller.pickFiles(type: FileType.audio),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          ZapChip(
+            label: 'Docs',
+            icon: LucideIcons.fileText,
+            onTap: () => controller.pickFiles(
+              type: FileType.custom,
+              allowedExtensions: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt'],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          ZapChip(
+            label: 'Folders',
+            icon: LucideIcons.folder,
+            onTap: controller.pickFolder,
+          ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildCategoryChip(
-    BuildContext context,
-    String label,
-    IconData icon,
-    FileType type, {
-    List<String>? allowedExtensions,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 12),
-      child: ActionChip(
-        avatar: Icon(icon, size: 18, color: AppTheme.primaryColor),
-        label: Text(label),
-        backgroundColor: Theme.of(context).cardColor.withValues(alpha: 0.92),
-        side: BorderSide(color: Theme.of(context).dividerColor),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        labelStyle: TextStyle(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w700,
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        onPressed: () => controller.pickFiles(
-            type: type, allowedExtensions: allowedExtensions),
-      ),
-    );
-  }
-
-  Widget _buildFolderChip(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 12),
-      child: ActionChip(
-        avatar: Icon(Icons.folder_zip, size: 18, color: AppTheme.primaryColor),
-        label: const Text('Folders'),
-        backgroundColor: Theme.of(context).cardColor.withValues(alpha: 0.92),
-        side: BorderSide(color: Theme.of(context).dividerColor),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        labelStyle: TextStyle(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w700,
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        onPressed: controller.pickFolder,
       ),
     );
   }

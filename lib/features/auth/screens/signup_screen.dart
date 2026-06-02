@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/app_runtime.dart';
-
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
-import 'package:zap/shared/widgets/forms/custom_button.dart';
-import 'package:zap/shared/widgets/forms/custom_text_field.dart';
+import 'package:zap/core/widgets/zap_text_field.dart';
+import 'package:zap/core/widgets/zap_button.dart';
+import 'package:zap/core/widgets/zap_snackbar.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
+import 'package:zap/core/theme/app_colors.dart';
+import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/theme/app_text_styles.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -20,15 +22,16 @@ class _SignupScreenState extends State<SignupScreen> {
   final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _isLoading = false;
-  bool _obscurePassword = true;
 
   @override
   void dispose() {
     _usernameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
   }
 
@@ -41,15 +44,13 @@ class _SignupScreenState extends State<SignupScreen> {
           _emailController.text.trim(),
           _passwordController.text.trim(),
         );
-        // Fix #1: set display name BEFORE Firestore sync so the document
-        // is written with the correct name (not empty string).
         await authService.updateDisplayName(_usernameController.text.trim());
         try {
           await authService.sendEmailVerification();
-          AppToast.success(
-            'Account created',
-            detail:
-                'We sent a verification email. Check your inbox to continue.',
+          ZapSnackbar.show(
+            context,
+            'We sent a verification email. Check your inbox to continue.',
+            type: ZapSnackbarType.success,
           );
         } catch (error) {
           final feedback = authFeedbackMessage(
@@ -57,9 +58,12 @@ class _SignupScreenState extends State<SignupScreen> {
             fallbackTitle: 'Verification email not sent',
             fallbackDetail: 'Open the verification screen and try again.',
           );
-          AppToast.error(feedback.title, detail: feedback.detail);
+          ZapSnackbar.show(
+            context,
+            '${feedback.title}: ${feedback.detail}',
+            type: ZapSnackbarType.error,
+          );
         }
-
         await Zap.offAllNamed(AppRoutes.root);
       } catch (error) {
         final feedback = authFeedbackMessage(
@@ -67,7 +71,11 @@ class _SignupScreenState extends State<SignupScreen> {
           fallbackTitle: 'Signup failed',
           fallbackDetail: 'Please try again.',
         );
-        AppToast.error(feedback.title, detail: feedback.detail);
+        ZapSnackbar.show(
+          context,
+          '${feedback.title}: ${feedback.detail}',
+          type: ZapSnackbarType.error,
+        );
       } finally {
         if (mounted) {
           setState(() => _isLoading = false);
@@ -87,29 +95,23 @@ class _SignupScreenState extends State<SignupScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CustomTextField(
-                label: 'Username',
+              ZapTextField(
+                label: 'Display Name',
+                hint: 'John Doe',
                 controller: _usernameController,
-                prefixIcon: Icons.person_outline,
-                autofillHints: const [AutofillHints.nickname],
-                textInputAction: TextInputAction.next,
-                onFieldSubmitted: (_) => FocusScope.of(context).nextFocus(),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter a username';
+                    return 'Please enter a name';
                   }
                   return null;
                 },
               ),
-              const SizedBox(height: 20),
-              CustomTextField(
+              const SizedBox(height: AppSpacing.md),
+              ZapTextField(
                 label: 'Email Address',
+                hint: 'name@example.com',
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
-                prefixIcon: Icons.email_outlined,
-                autofillHints: const [AutofillHints.email],
-                textInputAction: TextInputAction.next,
-                onFieldSubmitted: (_) => FocusScope.of(context).nextFocus(),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter your email';
@@ -120,29 +122,12 @@ class _SignupScreenState extends State<SignupScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: 20),
-              CustomTextField(
+              const SizedBox(height: AppSpacing.md),
+              ZapTextField(
                 label: 'Password',
+                hint: '••••••••',
                 controller: _passwordController,
-                obscureText: _obscurePassword,
-                prefixIcon: Icons.lock_outline,
-                autofillHints: const [AutofillHints.newPassword],
-                textInputAction: TextInputAction.done,
-                enableSuggestions: false,
-                autocorrect: false,
-                onFieldSubmitted: (_) => _handleSignup(),
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _obscurePassword
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      _obscurePassword = !_obscurePassword;
-                    });
-                  },
-                ),
+                obscure: true,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter your password';
@@ -153,32 +138,57 @@ class _SignupScreenState extends State<SignupScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: 20),
-              CustomButton(
-                text: 'Sign Up',
+              const SizedBox(height: AppSpacing.md),
+              ZapTextField(
+                label: 'Confirm Password',
+                hint: '••••••••',
+                controller: _confirmPasswordController,
+                obscure: true,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please confirm your password';
+                  }
+                  if (value != _passwordController.text) {
+                    return 'Passwords do not match';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              ZapButton(
+                label: 'Sign Up',
+                variant: ZapButtonVariant.primary,
                 isLoading: _isLoading,
-                onPressed: _handleSignup,
+                onTap: _handleSignup,
+                fullWidth: true,
               ),
             ],
           ),
         ),
       ),
-      footer: Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      footer: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             "Already have an account? ",
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.55),
-                ),
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.getTextSecondary(context),
+            ),
           ),
           TextButton(
             onPressed: () => Zap.back(),
-            child: const Text('Login'),
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(
+              'Login',
+              style: AppTextStyles.labelLarge.copyWith(
+                color: AppColors.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),

@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
-import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
+import 'package:zap/core/widgets/zap_app_bar.dart';
+import 'package:zap/core/widgets/zap_button.dart';
+import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/theme/app_colors.dart';
+import 'package:zap/core/theme/app_text_styles.dart';
 
 class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key});
@@ -69,8 +75,7 @@ class _ScanScreenState extends State<ScanScreen> {
     if (!mounted) return;
     setState(() {
       _isProcessing = false;
-      _errorMessage =
-          'No files were sent. Scan again or enter the connection code manually.';
+      _errorMessage = 'No files were sent. Scan again or enter code manually.';
     });
   }
 
@@ -85,9 +90,7 @@ class _ScanScreenState extends State<ScanScreen> {
       final rawCode = await _qrManager.enterManualConnectionCode();
       if (rawCode == null || rawCode.isEmpty) {
         if (!mounted) return;
-        setState(() {
-          _isProcessing = false;
-        });
+        setState(() => _isProcessing = false);
         return;
       }
 
@@ -104,67 +107,67 @@ class _ScanScreenState extends State<ScanScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: const ZapAppBar(titleText: 'Scan QR Code'),
       body: SafeArea(
-        child: Column(
-          children: [
-            const CustomAppBar(
-              title: 'Scan QR Code',
-              implyLeading: true,
-            ),
-            Expanded(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: _isProcessing
-                      ? const Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            CircularProgressIndicator(),
-                            SizedBox(height: 16),
-                            Text('Scanning and preparing send...'),
-                          ],
-                        )
-                      : Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (_errorMessage != null) ...[
-                              Icon(
-                                Icons.error_outline,
-                                color: Theme.of(context).colorScheme.error,
-                                size: 48,
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                _errorMessage!,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: _isProcessing
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircularProgressIndicator(),
+                      const SizedBox(height: AppSpacing.md),
+                      Text('Scanning & preparing send...', style: AppTextStyles.titleMedium),
+                    ],
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_errorMessage != null) ...[
+                        ZapCard(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          color: AppColors.error.withValues(alpha: 0.1),
+                          borderColor: AppColors.error.withValues(alpha: 0.3),
+                          child: Row(
+                            children: [
+                              const Icon(LucideIcons.alertTriangle, color: AppColors.error),
+                              const SizedBox(width: AppSpacing.md),
+                              Expanded(
+                                child: Text(
+                                  _errorMessage!,
+                                  style: AppTextStyles.bodyMedium.copyWith(color: AppColors.error),
                                 ),
                               ),
-                              const SizedBox(height: 24),
                             ],
-                            FilledButton.icon(
-                              onPressed: _startScanning,
-                              icon: const Icon(Icons.qr_code_scanner),
-                              label: const Text('Scan Again'),
-                            ),
-                            const SizedBox(height: 12),
-                            TextButton.icon(
-                              onPressed: _enterManualConnectionCode,
-                              icon: const Icon(Icons.keyboard_alt_rounded),
-                              label: const Text('Enter Code Manually'),
-                            ),
-                            const SizedBox(height: 12),
-                            TextButton(
-                              onPressed: () => Zap.back(result: false),
-                              child: const Text('Cancel'),
-                            ),
-                          ],
+                          ),
                         ),
-                ),
-              ),
-            ),
-          ],
+                        const SizedBox(height: AppSpacing.lg),
+                      ],
+                      ZapButton(
+                        label: 'Scan Again',
+                        icon: LucideIcons.scan,
+                        onTap: _startScanning,
+                        fullWidth: true,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      ZapButton(
+                        label: 'Enter Code Manually',
+                        variant: ZapButtonVariant.secondary,
+                        icon: LucideIcons.keyboard,
+                        onTap: _enterManualConnectionCode,
+                        fullWidth: true,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      ZapButton(
+                        label: 'Cancel',
+                        variant: ZapButtonVariant.ghost,
+                        onTap: () => Zap.back(result: false),
+                        fullWidth: true,
+                      ),
+                    ],
+                  ),
+          ),
         ),
       ),
     );

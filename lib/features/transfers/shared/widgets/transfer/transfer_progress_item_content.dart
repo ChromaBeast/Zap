@@ -58,7 +58,7 @@ Widget _buildTransferProgressContent({
     fallbackSecondaryAction: recovery.secondaryAction,
   );
 
-  return AppCard(
+  return ZapCard(
     padding: const EdgeInsets.all(16),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,14 +133,10 @@ Widget _buildTransferProgressContent({
           ],
         ),
         const SizedBox(height: 12),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: LinearProgressIndicator(
-            value: showIndeterminate ? null : progress,
-            backgroundColor: subtleSurface,
-            valueColor: AlwaysStoppedAnimation<Color>(barColor),
-            minHeight: 6,
-          ),
+        ZapProgressBar(
+          value: showIndeterminate ? 0.15 : progress,
+          color: barColor,
+          height: 6,
         ),
         if (footer != null) footer,
       ],

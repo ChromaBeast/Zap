@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/core/widgets/zap_button.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
 import 'package:zap/features/transfers/file_selection/widgets/scheduled_queue_sheet.dart';
 import 'package:zap/features/transfers/file_selection/widgets/scheduled_send_sheet.dart';
+import 'package:zap/core/theme/app_colors.dart';
+import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/theme/app_text_styles.dart';
 
 class TransferActionButtons extends StatelessWidget {
   final RemoteShareWorkflow controller;
@@ -14,164 +18,97 @@ class TransferActionButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDark ? AppColors.darkSurface : Colors.white;
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor.withValues(alpha: 0.98),
+        color: bg,
         border: Border(
           top: BorderSide(
-            color: Theme.of(context).dividerColor.withValues(alpha: 0.72),
+            color: isDark ? AppColors.darkBorder : AppColors.border,
+            width: 0.5,
           ),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 24,
-            offset: const Offset(0, -8),
-          ),
-        ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+      child: SafeArea(
+        top: false,
         child: AppSignalBuilder(() {
           final summary = summarizeSelectedFiles(controller.selectedFiles);
-          final theme = Theme.of(context);
           final canSend = summary.canSend;
+          
           final primaryLabel = !summary.hasFiles
               ? 'Add Files'
               : summary.hasInvalidFiles
                   ? 'Remove Invalid Files'
                   : 'Choose Target';
-          final primaryIcon = !summary.hasFiles
-              ? Icons.add_rounded
-              : summary.hasInvalidFiles
-                  ? Icons.cleaning_services_rounded
-                  : Icons.send_rounded;
-          final helperText = !summary.hasFiles
-              ? 'Add at least one file before choosing a target.'
-              : summary.hasInvalidFiles
-                  ? 'Remove invalid files to continue.'
-                  : 'Files are ready to send.';
 
           return Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
                 summary.hasFiles
                     ? '${summary.countLabel} ready | ${summary.sizeLabel}'
                     : 'Pick files first, then choose a target.',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+                style: AppTextStyles.titleMedium,
               ),
-              if (summary.hasInvalidFiles) ...[
-                const SizedBox(height: 6),
-                Text(
-                  'Some selected files need attention before sending.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.error,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.md),
               Row(
                 children: [
                   Expanded(
-                    child: SizedBox(
-                      height: 56,
-                      child: ElevatedButton.icon(
-                        onPressed: !summary.hasFiles
-                            ? () => controller.pickFilesForSend(
-                                  replaceSelection: true,
-                                  allowRecentSuggestions: false,
-                                )
-                            : summary.hasInvalidFiles
-                                ? () => controller.selectedFiles
-                                    .removeWhere(isInvalidSelectionFile)
-                                : () => controller.showSendTargetPicker(
-                                      pickIfEmpty: false,
-                                      allowChangeFiles: false,
-                                    ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.primaryColor,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          elevation: 0,
-                        ),
-                        icon: Icon(primaryIcon, color: Colors.white),
-                        label: Text(
-                          primaryLabel,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
+                    child: ZapButton(
+                      label: primaryLabel,
+                      variant: ZapButtonVariant.primary,
+                      onTap: !summary.hasFiles
+                          ? () => controller.pickFilesForSend(
+                                replaceSelection: true,
+                                allowRecentSuggestions: false,
+                              )
+                          : summary.hasInvalidFiles
+                              ? () => controller.selectedFiles.removeWhere(isInvalidSelectionFile)
+                              : () => controller.showSendTargetPicker(
+                                    pickIfEmpty: false,
+                                    allowChangeFiles: false,
+                                  ),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Tooltip(
-                    message: canSend
-                        ? 'Scan a QR code'
-                        : 'Add valid files before scanning a QR code',
-                    child: SizedBox(
-                      height: 56,
-                      width: 56,
-                      child: ElevatedButton(
-                        onPressed: canSend
-                            ? () => Zap.toNamed(AppRoutes.scanQr)
-                            : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              AppTheme.primaryColor.withValues(alpha: 0.1),
-                          foregroundColor: AppTheme.primaryColor,
-                          disabledBackgroundColor:
-                              AppTheme.primaryColor.withValues(alpha: 0.08),
-                          disabledForegroundColor:
-                              AppTheme.primaryColor.withValues(alpha: 0.28),
-                          padding: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          elevation: 0,
-                        ),
-                        child: const Icon(Icons.qr_code_scanner_rounded),
+                  const SizedBox(width: AppSpacing.sm),
+                  IconButton(
+                    icon: const Icon(LucideIcons.qrCode),
+                    onPressed: canSend ? () => Zap.toNamed(AppRoutes.scanQr) : null,
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.primaryLight,
+                      foregroundColor: AppColors.primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.radiusFull),
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: canSend
-                          ? () => showScheduledSendSheet(context, controller)
-                          : null,
-                      icon: const Icon(Icons.schedule_send_rounded),
-                      label: const Text('Send Later'),
+                    child: ZapButton(
+                      label: 'Send Later',
+                      variant: ZapButtonVariant.ghost,
+                      compact: true,
+                      onTap: canSend ? () => showScheduledSendSheet(context, controller) : null,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => showScheduledQueueSheet(context),
-                      icon: const Icon(Icons.list_alt_rounded),
-                      label: const Text('Queue'),
+                    child: ZapButton(
+                      label: 'Queue',
+                      variant: ZapButtonVariant.ghost,
+                      compact: true,
+                      onTap: () => showScheduledQueueSheet(context),
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                helperText,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.68),
-                  height: 1.35,
-                ),
               ),
             ],
           );

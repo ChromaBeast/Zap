@@ -1,20 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
-import 'package:zap/features/friends/widgets/states/friends_empty_state.dart';
-import 'package:zap/features/friends/widgets/tiles/friend_list_tile.dart';
-import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
+import 'package:zap/core/widgets/zap_section_header.dart';
+import 'package:zap/core/widgets/zap_list_tile.dart';
+import 'package:zap/core/widgets/zap_avatar.dart';
+import 'package:zap/core/widgets/zap_button.dart';
+import 'package:zap/core/widgets/zap_empty_state.dart';
+import 'package:zap/core/widgets/zap_search_bar.dart';
+import 'package:zap/core/theme/app_colors.dart';
+import 'package:zap/core/theme/app_spacing.dart';
 
 class FriendsTab extends StatelessWidget {
   final FriendsFeatureState controller;
-  final double bottomPadding;
 
   const FriendsTab({
     super.key,
     required this.controller,
-    this.bottomPadding = 104,
   });
+
+  String _friendLabel(Friend friend) {
+    if (friend.friendDisplayName.trim().isNotEmpty) {
+      return friend.friendDisplayName.trim();
+    }
+    final email = friend.friendEmail.trim();
+    if (email.contains('@')) {
+      return email.split('@').first;
+    }
+    return email.isNotEmpty ? email : 'Friend';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,98 +40,103 @@ class FriendsTab extends StatelessWidget {
       }
 
       if (list.isEmpty) {
-        return const ResponsiveContent(
-          child: FriendsEmptyState(
-            icon: Icons.people_outline,
-            message: 'No friends yet',
-            hint: 'Add a friend to start sharing.',
-          ),
+        return const ZapEmptyState(
+          iconData: LucideIcons.users,
+          headline: 'No Friends Yet',
+          subtext: 'Add a friend to start sharing files directly.',
         );
       }
 
-      final friends = _sortFriends(
-        list,
-        query: controller.listQuery.value,
-      );
+      // Filter
+      final q = controller.listQuery.value.trim().toLowerCase();
+      final filtered = list.where((friend) {
+        if (q.isEmpty) return true;
+        final label = _friendLabel(friend);
+        return label.toLowerCase().contains(q) || friend.friendEmail.toLowerCase().contains(q);
+      }).toList();
 
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          return Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: appContentMaxWidth(constraints.maxWidth),
-              ),
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 6),
-                    child: TextField(
-                      onChanged: (value) => controller.listQuery.value = value,
-                      decoration: InputDecoration(
-                        hintText: 'Search friends',
-                        prefixIcon: const Icon(Icons.search_rounded),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: ListView.builder(
-                      padding: EdgeInsets.fromLTRB(20, 4, 20, bottomPadding),
-                      itemCount: friends.length,
-                      itemBuilder: (context, index) {
-                        final friend = friends[index];
-                        return FriendListTile(
-                          friend: friend,
-                          onRemove: () => controller.removeFriend(friend),
-                          onToggleFavorite: () =>
-                              controller.toggleFavorite(friend),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      );
-    });
-  }
-
-  List<Friend> _sortFriends(
-    Iterable<Friend> friends, {
-    required String query,
-  }) {
-    final sorted = friends.toList();
-    final q = query.trim().toLowerCase();
-    if (q.isNotEmpty) {
-      sorted.removeWhere((friend) {
-        final label = friend.friendDisplayName.trim().isNotEmpty
-            ? friend.friendDisplayName
-            : friend.friendEmail;
-        return !('$label ${friend.friendEmail}'.toLowerCase().contains(q));
-      });
-    }
-
-    sorted.sort((a, b) {
-      final favoriteCompare =
-          (b.isFavorite ? 1 : 0).compareTo(a.isFavorite ? 1 : 0);
-      if (favoriteCompare != 0) return favoriteCompare;
-
-      final onlineCompare =
-          (b.isOnline.value ? 1 : 0).compareTo(a.isOnline.value ? 1 : 0);
-      if (onlineCompare != 0) return onlineCompare;
-
-      final nameA = a.friendDisplayName.trim().toLowerCase();
-      final nameB = b.friendDisplayName.trim().toLowerCase();
-      if (nameA.isNotEmpty && nameB.isNotEmpty) {
-        return nameA.compareTo(nameB);
+      // Group alphabetically
+      final Map<String, List<Friend>> grouped = {};
+      for (final friend in filtered) {
+        final name = _friendLabel(friend);
+        final firstLetter = name.isNotEmpty ? name[0].toUpperCase() : '#';
+        grouped.putIfAbsent(firstLetter, () => []).add(friend);
       }
-      return a.friendEmail.toLowerCase().compareTo(b.friendEmail.toLowerCase());
+      final sortedLetters = grouped.keys.toList()..sort();
+
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: ZapSearchBar(
+              hint: 'Search friends...',
+              onChanged: (value) => controller.listQuery.value = value,
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.only(bottom: 80),
+              itemCount: sortedLetters.length,
+              itemBuilder: (context, sectionIndex) {
+                final letter = sortedLetters[sectionIndex];
+                final sectionFriends = grouped[letter]!;
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ZapSectionHeader(title: letter),
+                    ...sectionFriends.map((friend) {
+                      final name = _friendLabel(friend);
+                      return ZapListTile(
+                        leading: ZapAvatar(
+                          initials: name.substring(0, 1),
+                          size: 40,
+                          statusColor: friend.isOnline.value ? AppColors.success : null,
+                        ),
+                        title: name,
+                        subtitle: friend.friendEmail,
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ZapButton(
+                              label: 'Send',
+                              variant: ZapButtonVariant.ghost,
+                              compact: true,
+                              onTap: () {
+                                // Send files action
+                              },
+                            ),
+                            PopupMenuButton<String>(
+                              icon: const Icon(LucideIcons.moreVertical, size: 20),
+                              onSelected: (val) {
+                                if (val == 'remove') {
+                                  controller.removeFriend(friend);
+                                } else if (val == 'favorite') {
+                                  controller.toggleFavorite(friend);
+                                }
+                              },
+                              itemBuilder: (_) => [
+                                PopupMenuItem(
+                                  value: 'favorite',
+                                  child: Text(friend.isFavorite ? 'Unfavorite' : 'Favorite'),
+                                ),
+                                const PopupMenuItem(
+                                  value: 'remove',
+                                  child: Text('Remove Friend', style: TextStyle(color: AppColors.error)),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      );
     });
-    return sorted;
   }
 }

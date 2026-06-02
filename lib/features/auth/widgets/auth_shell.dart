@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
-import 'package:zap/shared/utils/asset_directory.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+import 'package:zap/core/theme/app_colors.dart';
+import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/widgets/zap_card.dart';
 import 'package:zap/features/profile/utils/support_actions.dart';
 
 class AuthShell extends StatelessWidget {
@@ -22,141 +24,121 @@ class AuthShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final isSuperDark = AppTheme.isSuperDarkTheme(theme);
-    final borderColor = theme.dividerColor.withValues(
-      alpha: isDark ? 0.5 : 0.82,
-    );
-    final cardGlow = Colors.black.withValues(
-      alpha: isDark ? 0.2 : 0.07,
-    );
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDark ? AppColors.darkSurfaceAlt : AppColors.surfaceAlt;
+    final textPrimary = AppColors.getTextPrimary(context);
+    final textSecondary = AppColors.getTextSecondary(context);
 
     return Scaffold(
-      body: AppScreenBackground(
-        child: SafeArea(
+      backgroundColor: bg,
+      body: SafeArea(
+        child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: theme.cardColor.withValues(alpha: 0.72),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: borderColor),
-                        ),
-                        child: Text(
-                          'DIRECT TRANSFER. NO PUBLIC LINK.',
-                          textAlign: TextAlign.center,
-                          style: AppTheme.uiTextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.1,
-                            color: AppTheme.primaryColor,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Center(
-                      child: Image.asset(
-                        AssetDirectory.logo,
-                        width: 62,
-                        height: 62,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: AppTheme.displayTextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.6,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      subtitle,
-                      textAlign: TextAlign.center,
-                      style: AppTheme.uiTextStyle(
-                        fontSize: 14.5,
-                        height: 1.4,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.6),
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-                    Container(
-                      padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.xl,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Logo + Tagline
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(AppSpacing.md),
                       decoration: BoxDecoration(
-                        color: theme.cardColor.withValues(alpha: 0.94),
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(color: borderColor),
-                        boxShadow: isSuperDark
-                            ? const []
-                            : [
-                                BoxShadow(
-                                  color: cardGlow,
-                                  blurRadius: 28,
-                                  offset: const Offset(0, 14),
-                                ),
-                              ],
-                      ),
-                      child: form,
-                    ),
-                    if (footer != null) ...[
-                      const SizedBox(height: 16),
-                      footer!,
-                    ],
-                    if (showLegalFooter) ...[
-                      const SizedBox(height: 20),
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            'By continuing, you acknowledge our ',
-                            style: AppTheme.uiTextStyle(
-                              fontSize: 12.5,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurface
-                                  .withValues(alpha: 0.55),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: SupportActions.openPrivacyPolicy,
-                            child: const Text('Privacy Policy'),
-                          ),
-                          Text(
-                            '.',
-                            style: AppTheme.uiTextStyle(
-                              fontSize: 12.5,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurface
-                                  .withValues(alpha: 0.55),
-                            ),
+                        color: AppColors.primaryLight,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primary.withValues(alpha: 0.2),
+                            blurRadius: 16,
+                            offset: const Offset(0, 4),
                           ),
                         ],
                       ),
-                    ],
+                      child: const Icon(
+                        LucideIcons.zap,
+                        size: 32,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    'Zap',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.displayLarge.copyWith(
+                      color: textPrimary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Fast, direct file sharing',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      color: textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  // Form Container
+                  ZapCard(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          title,
+                          style: AppTextStyles.titleLarge.copyWith(
+                            color: textPrimary,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          subtitle,
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            color: textSecondary,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        form,
+                      ],
+                    ),
+                  ),
+                  if (footer != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    footer!,
                   ],
-                ),
+                  if (showLegalFooter) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'By continuing, you accept our ',
+                          style: AppTextStyles.labelSmall.copyWith(
+                            color: textSecondary,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: SupportActions.openPrivacyPolicy,
+                          child: Text(
+                            'Privacy Policy',
+                            style: AppTextStyles.labelSmall.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
               ),
             ),
           ),

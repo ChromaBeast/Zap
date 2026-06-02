@@ -7,7 +7,9 @@ import 'package:zap/features/transfers/shared/services/nearby_native_transport_s
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/widgets/transfer/transfer_progress_item.dart';
 import 'package:zap/shared/models/active_transfer.dart';
-import 'package:zap/shared/widgets/surfaces/section_header.dart';
+import 'package:zap/core/widgets/zap_section_header.dart';
+import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/theme/app_spacing.dart';
 
 class ActiveTransfersSection extends StatefulWidget {
   const ActiveTransfersSection({
@@ -28,109 +30,72 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      setState(() {
-        _isActivated = true;
-      });
+      if (mounted) setState(() => _isActivated = true);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.isLoading) {
-      return _LoadingSection();
-    }
-    if (!_isActivated) {
-      return const SizedBox.shrink();
-    }
+    if (widget.isLoading) return const _LoadingSection();
+    if (!_isActivated) return const SizedBox.shrink();
 
-    final remoteController = Zap.maybeFind<RemoteShareWorkflow>(
-      from: 'ActiveTransfersSection.build.remoteController',
-    );
-    final friendController = Zap.maybeFind<FriendShareWorkflow>(
-      from: 'ActiveTransfersSection.build.friendController',
-    );
-    final offlineNearby = Zap.maybeFind<OfflineNearbyService>(
-      from: 'ActiveTransfersSection.build.offlineNearby',
-    );
-    final lanDirect = Zap.maybeFind<LanDirectTransportService>(
-      from: 'ActiveTransfersSection.build.lanDirect',
-    );
-    final nearbyNative = Zap.maybeFind<NearbyNativeTransportService>(
-      from: 'ActiveTransfersSection.build.nearbyNative',
-    );
+    final remote = Zap.maybeFind<RemoteShareWorkflow>();
+    final friend = Zap.maybeFind<FriendShareWorkflow>();
+    final offline = Zap.maybeFind<OfflineNearbyService>();
+    final lan = Zap.maybeFind<LanDirectTransportService>();
+    final native = Zap.maybeFind<NearbyNativeTransportService>();
 
-    if (remoteController == null ||
-        friendController == null ||
-        offlineNearby == null ||
-        lanDirect == null ||
-        nearbyNative == null) {
-      return _LoadingSection();
+    if (remote == null || friend == null || offline == null || lan == null || native == null) {
+      return const _LoadingSection();
     }
 
     return AppSignalBuilder(() {
       final combined = <ActiveTransfer>[
-        ...remoteController.activeRemoteTransfers,
-        ...friendController.transfers,
-        ...lanDirect.activeTransfers,
-        ...nearbyNative.activeTransfers,
-        ...offlineNearby.activeTransfers,
+        ...remote.activeRemoteTransfers,
+        ...friend.transfers,
+        ...lan.activeTransfers,
+        ...native.activeTransfers,
+        ...offline.activeTransfers,
       ];
 
-      if (combined.isEmpty) {
-        return const SizedBox.shrink();
-      }
+      if (combined.isEmpty) return const SizedBox.shrink();
 
       final attentionNeeded = combined
-          .where((item) =>
-              item.actionLabel != null || item.secondaryActionLabel != null)
-          .toList(growable: false);
+          .where((item) => item.actionLabel != null || item.secondaryActionLabel != null)
+          .toList();
       final activeOnly = combined
-          .where((item) =>
-              item.actionLabel == null && item.secondaryActionLabel == null)
-          .toList(growable: false);
+          .where((item) => item.actionLabel == null && item.secondaryActionLabel == null)
+          .toList();
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionHeader(
-            title: attentionNeeded.isNotEmpty
-                ? 'Needs Attention'
-                : 'Active Transfers',
-            icon: Icons.swap_horiz,
+          ZapSectionHeader(
+            title: attentionNeeded.isNotEmpty ? 'Needs Attention' : 'Active Transfers',
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.sm),
           if (attentionNeeded.isNotEmpty) ...[
-            Text(
-              'Incoming requests, retries, and other decisions stay here until you act on them.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.68),
-                    height: 1.35,
-                  ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Text(
+                'Incoming requests, retries, and other decisions require action.',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.grey[400]
+                          : Colors.grey[600],
+                    ),
+              ),
             ),
-            const SizedBox(height: 12),
-          ],
-          if (attentionNeeded.isNotEmpty)
+            const SizedBox(height: AppSpacing.md),
             _TransferGroupList(transfers: attentionNeeded),
+          ],
           if (attentionNeeded.isNotEmpty && activeOnly.isNotEmpty) ...[
-            const SizedBox(height: 18),
-            Text(
-              'In Progress',
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.7),
-                  ),
-            ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.lg),
+            const ZapSectionHeader(title: 'In Progress'),
+            const SizedBox(height: AppSpacing.sm),
           ],
           if (activeOnly.isNotEmpty) _TransferGroupList(transfers: activeOnly),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
         ],
       );
     });
@@ -139,7 +104,6 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
 
 class _TransferGroupList extends StatelessWidget {
   const _TransferGroupList({required this.transfers});
-
   final List<ActiveTransfer> transfers;
 
   @override
@@ -148,91 +112,44 @@ class _TransferGroupList extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: transfers.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        return TransferProgressItem(transfer: transfers[index]);
-      },
+      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
+      itemBuilder: (context, index) => TransferProgressItem(transfer: transfers[index]),
     );
   }
 }
 
 class _LoadingSection extends StatelessWidget {
+  const _LoadingSection();
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final dividerColor = theme.colorScheme.onSurface.withValues(alpha: 0.08);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeader(
-          title: 'Active Transfers',
-          icon: Icons.swap_horiz,
+        const ZapSectionHeader(title: 'Active Transfers'),
+        const SizedBox(height: AppSpacing.sm),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Column(
+            children: List.generate(
+              2,
+              (index) => Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: ZapCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(height: 12, width: 140, color: Colors.grey[300]),
+                      const SizedBox(height: 8),
+                      Container(height: 8, width: 220, color: Colors.grey[200]),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
-        const SizedBox(height: 16),
-        for (var index = 0; index < 3; index++) ...[
-          _LoadingTransferCard(
-            dividerColor: dividerColor,
-            theme: theme,
-          ),
-          if (index < 2) const SizedBox(height: 12),
-        ],
-        const SizedBox(height: 16),
       ],
-    );
-  }
-}
-
-class _LoadingTransferCard extends StatelessWidget {
-  const _LoadingTransferCard({
-    required this.dividerColor,
-    required this.theme,
-  });
-
-  final Color dividerColor;
-  final ThemeData theme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: dividerColor),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 12,
-            width: MediaQuery.sizeOf(context).width * 0.42,
-            decoration: BoxDecoration(
-              color: dividerColor,
-              borderRadius: BorderRadius.circular(999),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Container(
-            height: 10,
-            width: MediaQuery.sizeOf(context).width * 0.3,
-            decoration: BoxDecoration(
-              color: dividerColor,
-              borderRadius: BorderRadius.circular(999),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Container(
-            height: 10,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: dividerColor,
-              borderRadius: BorderRadius.circular(999),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

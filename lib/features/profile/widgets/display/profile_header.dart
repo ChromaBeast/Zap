@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:zap/shared/widgets/identity/deterministic_avatar.dart';
+import 'package:zap/core/theme/app_colors.dart';
+import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/widgets/zap_avatar.dart';
+import 'package:zap/core/widgets/zap_chip.dart';
+import 'package:zap/core/widgets/zap_button.dart';
 
 class ProfileHeader extends StatelessWidget {
   final String? uid;
@@ -19,136 +24,105 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final initials = name.trim().split(' ').map((e) => e.isNotEmpty ? e[0] : '').take(2).join();
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(
-          color: theme.dividerColor.withValues(alpha: 0.82),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 24,
-            offset: const Offset(0, 14),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              _Avatar(
-                uid: uid,
-                name: name,
-                email: email,
-                onEdit: onEdit,
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.4,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      email,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color:
-                            theme.colorScheme.onSurface.withValues(alpha: 0.58),
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          ActionChip(
-            avatar: const Icon(Icons.qr_code_rounded, size: 18),
-            label: const Text('Show My QR'),
-            onPressed: onShowQr,
-            side: BorderSide(color: theme.dividerColor),
-            backgroundColor: theme.cardColor,
-            labelStyle: theme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Avatar extends StatelessWidget {
-  const _Avatar({
-    required this.uid,
-    required this.name,
-    required this.email,
-    required this.onEdit,
-  });
-
-  final String? uid;
-  final String name;
-  final String email;
-  final VoidCallback onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Stack(
+    return Column(
       children: [
-        DeterministicAvatar(
-          uid: uid,
-          email: email,
-          displayName: name,
-          radius: 44,
-          iconSize: 34,
-        ),
-        Positioned(
-          bottom: 2,
-          right: 2,
-          child: Material(
-            color: Colors.transparent,
-            child: InkResponse(
-              onTap: onEdit,
-              radius: 24,
-              child: Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurface,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: theme.scaffoldBackgroundColor,
-                    width: 3,
-                  ),
+        // Full-bleed gradient banner
+        Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.bottomCenter,
+          children: [
+            Container(
+              height: 140,
+              width: double.infinity,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [AppColors.primary, AppColors.accent],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  stops: [0.0, 1.0],
+                  transform: GradientRotation(160 * 3.14159 / 180),
                 ),
-                child: const Icon(
-                  Icons.edit_rounded,
-                  color: Colors.white,
-                  size: 16,
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(AppRadius.radiusLg),
                 ),
               ),
             ),
+            // Centered ZapAvatar overlaying the banner
+            Positioned(
+              bottom: -40,
+              child: Stack(
+                children: [
+                  ZapAvatar(
+                    initials: initials.isNotEmpty ? initials : 'Z',
+                    size: 80,
+                  ),
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: GestureDetector(
+                      onTap: onEdit,
+                      child: Container(
+                        padding: const EdgeInsets.all(AppSpacing.xs),
+                        decoration: BoxDecoration(
+                          color: AppColors.getSurface(context),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.getBorder(context),
+                            width: 2,
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.edit_rounded,
+                          size: 14,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 50),
+        // Name, Username & Email
+        Text(
+          name,
+          style: AppTextStyles.titleLarge.copyWith(
+            color: AppColors.getTextPrimary(context),
+            fontSize: 22,
           ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          email,
+          style: AppTextStyles.bodyMedium.copyWith(
+            color: AppColors.getTextSecondary(context),
+          ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        // Online status Chip and Show QR row
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const ZapChip(
+              label: 'Online',
+              isSelected: true,
+              icon: Icons.circle,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            ZapButton(
+              label: 'Show My QR',
+              variant: ZapButtonVariant.secondary,
+              compact: true,
+              icon: Icons.qr_code_rounded,
+              onTap: onShowQr,
+            ),
+          ],
         ),
       ],
     );

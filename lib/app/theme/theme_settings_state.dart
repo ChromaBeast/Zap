@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/app/theme/app_color.dart';
-import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/core/theme/app_theme.dart';
 
 enum AppThemeSelection {
   light,
@@ -38,10 +38,10 @@ class ThemeSettingsState extends AppFeatureState {
   ThemeMode get materialThemeMode => isDark ? ThemeMode.dark : ThemeMode.light;
   ThemeData get activeDarkTheme =>
       isSuperDark
-          ? AppTheme.superDarkThemeFor(appColor)
-          : AppTheme.darkThemeFor(appColor);
+          ? AppTheme.superDarkThemeFor(appColor.primaryColor)
+          : AppTheme.darkThemeFor(appColor.primaryColor);
   ThemeData get activeTheme =>
-      isDark ? activeDarkTheme : AppTheme.lightThemeFor(appColor);
+      isDark ? activeDarkTheme : AppTheme.lightThemeFor(appColor.primaryColor);
 
   @override
   void onInit() {

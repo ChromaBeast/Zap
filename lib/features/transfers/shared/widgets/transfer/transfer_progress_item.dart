@@ -9,7 +9,8 @@ import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/utils/transfer_string_utils.dart';
-import 'package:zap/shared/widgets/surfaces/app_card.dart';
+import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/widgets/zap_progress_bar.dart';
 
 part 'transfer_progress_item_content.dart';
 part 'transfer_progress_item_footer.dart';

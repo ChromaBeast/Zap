@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
-import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/shared/services/device/device_service.dart';
-import 'package:zap/shared/widgets/accessibility/accessible_icon_button.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
-import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
-
-part 'show_qr_screen_content.dart';
+import 'package:zap/core/widgets/zap_app_bar.dart';
+import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/widgets/zap_button.dart';
+import 'package:zap/core/widgets/zap_snackbar.dart';
+import 'package:zap/core/theme/app_colors.dart';
+import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/theme/app_text_styles.dart';
 
 class ShowQrScreen extends StatefulWidget {
   const ShowQrScreen({super.key});
@@ -23,42 +25,93 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final qrData = _connectionData();
+
     return Scaffold(
+      appBar: const ZapAppBar(titleText: 'Connect via QR'),
       body: SafeArea(
-        child: Column(
-          children: [
-            CustomAppBar(
-              title: l10n?.qrMyCodeTitle ?? 'My QR Code',
-              implyLeading: true,
-              actions: [
-                if (qrData.data != null)
-                  AccessibleIconButton(
-                    label: l10n?.qrCopyConnectionCode ?? 'Copy code',
-                    icon: Icons.copy_rounded,
-                    onPressed: () => _copy(qrData.data!, l10n),
-                  ),
-              ],
-            ),
-            Expanded(
-              child: Center(
-                child: qrData.data == null
-                    ? _NotReadyState(l10n: l10n)
-                    : _QrReadyState(
-                        data: qrData.data!,
-                        deviceId: qrData.deviceId,
-                        displayName: qrData.displayName,
-                        showDetails: _showDetails,
-                        onCopy: () => _copy(qrData.data!, l10n),
-                        onToggleDetails: () {
-                          setState(() => _showDetails = !_showDetails);
-                        },
-                        l10n: l10n,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: qrData.data == null
+                ? const _QrNotReady()
+                : Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // White QR Card
+                      ZapCard(
+                        padding: const EdgeInsets.all(AppSpacing.xl),
+                        color: Colors.white,
+                        borderColor: Colors.white,
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 240, minHeight: 240),
+                          child: QRModuleManager.to.generateQRCode(qrData.data!, size: 240.0),
+                        ),
                       ),
-              ),
-            ),
-          ],
+                      const SizedBox(height: AppSpacing.lg),
+                      Text(
+                        qrData.displayName,
+                        style: AppTextStyles.titleMedium.copyWith(
+                          color: AppColors.getTextPrimary(context),
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'Device ID: ${qrData.deviceId}',
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          color: AppColors.getTextSecondary(context),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: ZapButton(
+                              label: 'Copy Code',
+                              variant: ZapButtonVariant.secondary,
+                              icon: LucideIcons.copy,
+                              onTap: () => _copy(qrData.data!),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: ZapButton(
+                              label: _showDetails ? 'Hide Details' : 'Show Details',
+                              variant: ZapButtonVariant.ghost,
+                              icon: _showDetails ? LucideIcons.eyeOff : LucideIcons.eye,
+                              onTap: () => setState(() => _showDetails = !_showDetails),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (_showDetails) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        ZapCard(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                'Raw Connection Data',
+                                style: AppTextStyles.labelSmall.copyWith(
+                                  color: AppColors.getTextSecondary(context),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              SelectableText(
+                                qrData.data!,
+                                style: AppTextStyles.bodyMedium,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+          ),
         ),
       ),
     );
@@ -76,15 +129,39 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
     final data = uid == null || deviceId == 'unknown'
         ? null
         : 'Zap://connect?id=$deviceId&name=${Uri.encodeComponent(displayName)}&uid=$uid';
-    return _ConnectionQrData(
-      data: data,
-      deviceId: deviceId,
-      displayName: displayName,
-    );
+    return _ConnectionQrData(data: data, deviceId: deviceId, displayName: displayName);
   }
 
-  Future<void> _copy(String data, AppLocalizations? l10n) async {
+  Future<void> _copy(String data) async {
     await Clipboard.setData(ClipboardData(text: data));
-    AppToast.success(l10n?.qrConnectionCodeCopied ?? 'Connection code copied');
+    if (mounted) {
+      ZapSnackbar.show(context, 'Connection code copied!', type: ZapSnackbarType.success);
+    }
   }
+}
+
+class _QrNotReady extends StatelessWidget {
+  const _QrNotReady();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const CircularProgressIndicator(),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          'Generating QR Code...',
+          style: AppTextStyles.titleMedium,
+        ),
+      ],
+    );
+  }
+}
+
+class _ConnectionQrData {
+  final String? data;
+  final String deviceId;
+  final String displayName;
+  const _ConnectionQrData({required this.data, required this.deviceId, required this.displayName});
 }

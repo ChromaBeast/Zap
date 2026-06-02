@@ -9,8 +9,13 @@ import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
-import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
-import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
+import 'package:zap/core/widgets/zap_app_bar.dart';
+import 'package:zap/core/widgets/zap_button.dart';
+import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/widgets/zap_progress_bar.dart';
+import 'package:zap/core/theme/app_colors.dart';
+import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/theme/app_text_styles.dart';
 
 class SetupChecklistScreen extends StatefulWidget {
   const SetupChecklistScreen({super.key});
@@ -39,14 +44,12 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
   }
 
   Future<void> _refresh() async {
-    final notificationState =
-        await _permissions.getNotificationPermissionState();
+    final notificationState = await _permissions.getNotificationPermissionState();
     final storageGranted = await _isStorageGrantedForPlatform();
-    final cameraGranted = _isGranted(await Permission.camera.status);
+    final cameraGranted = (await Permission.camera.status).isGranted;
     final locationGranted = await _permissions.isLocationPermissionGranted();
-    final notificationsGranted =
-        notificationState == NotificationPermissionState.granted ||
-            notificationState == NotificationPermissionState.notRequired;
+    final notificationsGranted = notificationState == NotificationPermissionState.granted ||
+        notificationState == NotificationPermissionState.notRequired;
     if (!mounted) return;
     setState(() {
       _storageGranted = storageGranted;
@@ -54,10 +57,12 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
       _locationGranted = locationGranted;
       _notificationsGranted = notificationsGranted;
       _networkReady = _checkNetworkReady();
-      _storageReady = _checkStorageReady();
-      _nearbyReady = _checkNearbyReady();
-      _webrtcReady = _checkWebrtcReady();
-      _notificationTokenReady = _checkNotificationTokenReady();
+      _storageReady = Zap.isRegistered<StorageHealthService>();
+      _nearbyReady = Zap.isRegistered<OfflineNearbyService>() &&
+          Zap.find<OfflineNearbyService>().availability.value.isReady;
+      _webrtcReady = Zap.isRegistered<WebRTCManager>();
+      _notificationTokenReady = Zap.isRegistered<NotificationService>() &&
+          Zap.find<NotificationService>().notificationPreferences.anyEnabled;
       _loading = false;
     });
   }
@@ -67,89 +72,71 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
     final storage = await Permission.storage.status;
     final videos = await Permission.videos.status;
     final audio = await Permission.audio.status;
-    return _isGranted(photos) ||
-        _isGranted(storage) ||
-        _isGranted(videos) ||
-        _isGranted(audio);
-  }
-
-  bool _isGranted(PermissionStatus status) {
-    return status.isGranted || status.isLimited;
+    return photos.isGranted || storage.isGranted || videos.isGranted || audio.isGranted;
   }
 
   bool _checkNetworkReady() {
     if (!Zap.isRegistered<DeviceService>()) return false;
     final service = Zap.find<DeviceService>();
-    final current = service.myDevices.firstWhereOrNull(
-      (device) => device.id == service.currentDeviceId,
-    );
+    final current = service.myDevices.firstWhereOrNull((d) => d.id == service.currentDeviceId);
     return current?.ipAddress?.trim().isNotEmpty == true;
-  }
-
-  bool _checkStorageReady() {
-    return Zap.isRegistered<StorageHealthService>();
-  }
-
-  bool _checkNearbyReady() {
-    if (!Zap.isRegistered<OfflineNearbyService>()) return false;
-    final availability = Zap.find<OfflineNearbyService>().availability.value;
-    return availability.isReady;
-  }
-
-  bool _checkWebrtcReady() => Zap.isRegistered<WebRTCManager>();
-
-  bool _checkNotificationTokenReady() {
-    if (!Zap.isRegistered<NotificationService>()) return false;
-    return Zap.find<NotificationService>().notificationPreferences.anyEnabled;
   }
 
   @override
   Widget build(BuildContext context) {
-    final readyCount = [
+    final coreGrantedCount = [
       _storageGranted,
       _cameraGranted,
       _locationGranted,
-      _notificationsGranted,
-      _networkReady,
-      _storageReady,
-      _nearbyReady,
       _webrtcReady,
-      _notificationTokenReady,
+      _notificationsGranted,
     ].where((item) => item).length;
-    final allReady = readyCount == 9;
+    final progressPercent = coreGrantedCount / 5.0;
+    final canContinue = _storageGranted && _locationGranted && _webrtcReady;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: AppColors.getSurfaceAlt(context),
+      appBar: const ZapAppBar(titleText: 'Setup Checklist'),
       body: AppScreenBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              const ResponsiveContent(
-                padding: EdgeInsets.zero,
-                child: CustomAppBar(
-                  title: 'Transfer Setup Checklist',
-                  implyLeading: true,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: ZapCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Permissions & Services', style: AppTextStyles.titleMedium),
+                        Text(
+                          '${(progressPercent * 100).toInt()}% Ready',
+                          style: AppTextStyles.labelLarge.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    ZapProgressBar(value: progressPercent),
+                  ],
                 ),
               ),
-              Expanded(
-                child: ResponsiveContent(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(0, 8, 0, 120),
-                    children: [
-                      SetupProgressCard(
-                        readyCount: readyCount,
-                        allReady: allReady,
-                      ),
-                      if (_loading)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 24),
-                          child: Center(child: CircularProgressIndicator()),
-                        )
-                      else ...[
+            ),
+            Expanded(
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : ListView(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                      children: [
                         SetupChecklistTile(
                           title: 'Storage access',
                           subtitle: 'Needed to pick files for sending.',
                           ready: _storageGranted,
+                          icon: Icons.folder_open_rounded,
+                          iconColor: AppColors.primary,
                           onPressed: () async {
                             await _permissions.requestStoragePermissions();
                             await _refresh();
@@ -159,6 +146,9 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
                           title: 'Camera access',
                           subtitle: 'Needed for QR pairing and quick connect.',
                           ready: _cameraGranted,
+                          icon: Icons.camera_alt_rounded,
+                          iconColor: AppColors.accent,
+                          isOptional: true,
                           onPressed: () async {
                             await _permissions.requestCameraPermission();
                             await _refresh();
@@ -168,6 +158,8 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
                           title: 'Location access',
                           subtitle: 'Needed for nearby discovery on mobile.',
                           ready: _locationGranted,
+                          icon: Icons.location_on_rounded,
+                          iconColor: AppColors.info,
                           onPressed: () async {
                             await _permissions.requestLocationPermission();
                             await _refresh();
@@ -175,9 +167,11 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
                         ),
                         SetupChecklistTile(
                           title: 'Notifications',
-                          subtitle:
-                              'Helps you track incoming requests and progress.',
+                          subtitle: 'Helps track incoming requests.',
                           ready: _notificationsGranted,
+                          icon: Icons.notifications_rounded,
+                          iconColor: AppColors.warning,
+                          isOptional: true,
                           onPressed: () async {
                             await _permissions.requestNotificationPermission();
                             await _refresh();
@@ -185,54 +179,82 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
                         ),
                         SetupChecklistTile(
                           title: 'Network context',
-                          subtitle:
-                              'Checks if a usable local network address exists.',
+                          subtitle: 'Checks if usable local network address exists.',
                           ready: _networkReady,
+                          icon: Icons.wifi_rounded,
+                          iconColor: AppColors.info,
                           onPressed: _refresh,
                         ),
                         SetupChecklistTile(
                           title: 'Storage health',
-                          subtitle:
-                              'Checks whether the storage layer is healthy.',
+                          subtitle: 'Checks whether storage layer is healthy.',
                           ready: _storageReady,
+                          icon: Icons.storage_rounded,
+                          iconColor: AppColors.success,
                           onPressed: _refresh,
                         ),
                         SetupChecklistTile(
                           title: 'Nearby discovery ready',
                           subtitle: 'Validates nearby transport availability.',
                           ready: _nearbyReady,
+                          icon: Icons.radar_rounded,
+                          iconColor: AppColors.accent,
                           onPressed: _refresh,
                         ),
                         SetupChecklistTile(
                           title: 'WebRTC service',
-                          subtitle:
-                              'Ensures direct-transfer engine is initialized.',
+                          subtitle: 'Ensures direct-transfer engine is initialized.',
                           ready: _webrtcReady,
+                          icon: Icons.swap_calls_rounded,
+                          iconColor: AppColors.primary,
                           onPressed: _refresh,
                         ),
                         SetupChecklistTile(
                           title: 'Notification preferences',
-                          subtitle:
-                              'Checks in-app notification pipeline settings.',
+                          subtitle: 'Checks notification pipeline settings.',
                           ready: _notificationTokenReady,
+                          icon: Icons.notifications_active_rounded,
+                          iconColor: AppColors.warning,
+                          isOptional: true,
                           onPressed: _refresh,
                         ),
-                        const SizedBox(height: 12),
-                        OutlinedButton.icon(
-                          onPressed: () async {
-                            await _permissions.openSystemSettings();
-                            await _refresh();
-                          },
-                          icon: const Icon(Icons.settings_outlined),
-                          label: const Text('Open System Settings'),
-                        ),
+                        const SizedBox(height: AppSpacing.xxl),
                       ],
-                    ],
-                  ),
+                    ),
+            ),
+            Container(
+              decoration: BoxDecoration(
+                color: AppColors.getSurface(context),
+                border: Border(top: BorderSide(color: AppColors.getBorder(context), width: 1)),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+              child: SafeArea(
+                top: false,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: ZapButton(
+                        label: 'Open Settings',
+                        variant: ZapButtonVariant.ghost,
+                        onTap: () async {
+                          await _permissions.openSystemSettings();
+                          await _refresh();
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: ZapButton(
+                        label: 'Continue to App',
+                        variant: ZapButtonVariant.primary,
+                        onTap: canContinue ? () => Navigator.of(context).pop() : null,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

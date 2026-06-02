@@ -9,8 +9,8 @@ import 'package:zap/features/transfers/file_selection/widgets/selected_files_lis
 import 'package:zap/features/transfers/file_selection/widgets/transfer_action_buttons.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
-import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
-import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
+import 'package:zap/core/widgets/zap_app_bar.dart';
+import 'package:zap/core/theme/app_spacing.dart';
 
 class FileSelectionScreen extends ConsumerWidget {
   const FileSelectionScreen({super.key});
@@ -56,62 +56,52 @@ class FileSelectionScreen extends ConsumerWidget {
           _closeSelectionScreen(context, controller);
         },
         child: Scaffold(
-          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          bottomNavigationBar: SafeArea(
-            top: false,
-            child: TransferActionButtons(controller: controller),
-          ),
-          body: AppScreenBackground(
-            child: SafeArea(
-              child: Column(
-                children: [
-                  CustomAppBar(
-                    title: 'Select Files',
-                    implyLeading: true,
-                    onBack: () => _closeSelectionScreen(context, controller),
+          bottomNavigationBar: TransferActionButtons(controller: controller),
+          body: SafeArea(
+            child: Column(
+              children: [
+                ZapAppBar(
+                  titleText: 'Select Files',
+                  leading: IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => _closeSelectionScreen(context, controller),
                   ),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        CategoryChipsRow(controller: controller),
-                        AddFilesZone(controller: controller),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
-                          child: FileSelectionComposerSummary(
-                            controller: controller,
-                          ),
-                        ),
-                        AppSignalBuilder(() {
-                          final summary =
-                              controller.selectionDedupeSummary.value;
-                          if (summary.skippedCount <= 0) {
-                            return const SizedBox.shrink();
-                          }
-                          return Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .surfaceContainerHighest
-                                    .withValues(alpha: 0.55),
-                              ),
-                              child: Text(
-                                '${summary.skippedCount} duplicate file(s) were skipped.',
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
+                ),
+                Expanded(
+                  child: Column(
+                    children: [
+                      CategoryChipsRow(controller: controller),
+                      AddFilesZone(controller: controller),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                        child: FileSelectionComposerSummary(controller: controller),
+                      ),
+                      AppSignalBuilder(() {
+                        final summary = controller.selectionDedupeSummary.value;
+                        if (summary.skippedCount <= 0) {
+                          return const SizedBox.shrink();
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(AppSpacing.sm),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(AppRadius.radiusSm),
+                              color: Theme.of(context).colorScheme.surfaceContainerHighest,
                             ),
-                          );
-                        }),
-                        SelectedFilesList(controller: controller),
-                      ],
-                    ),
+                            child: Text(
+                              '${summary.skippedCount} duplicate file(s) were skipped.',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ),
+                        );
+                      }),
+                      SelectedFilesList(controller: controller),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

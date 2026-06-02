@@ -6,45 +6,44 @@ import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
-import 'package:zap/features/transfers/shared/services/lan_discovery_service.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
-import 'package:zap/features/transfers/shared/widgets/sections/action_buttons_sheet.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/services/device/device_service.dart';
-import 'package:zap/shared/widgets/feedback/app_loading.dart';
-import 'package:zap/shared/widgets/feedback/empty_state_widget.dart';
-import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
-
-part 'device_picker_section_avatars.dart';
-part 'device_picker_section_support.dart';
-part 'device_picker_section_tiles.dart';
+import 'package:zap/core/widgets/zap_device_card.dart';
+import 'package:zap/core/widgets/zap_section_header.dart';
+import 'package:zap/core/theme/app_spacing.dart';
 
 class DevicePickerSection extends StatelessWidget {
   const DevicePickerSection({super.key});
 
+  List<DeviceModel> _orderedDevices(
+    List<DeviceModel> devices, {
+    required String? ownerUid,
+    required SendTargetPreferencesService targetPrefs,
+  }) {
+    if (devices.isEmpty) return const [];
+    final recentDevices = targetPrefs
+        .resolveRecents(devices: devices, friends: const <Friend>[])
+        .where((item) => item.device != null)
+        .map((item) => item.device!)
+        .toList(growable: false);
+    final recentIds = recentDevices.map((device) => device.id).toSet();
+    final remaining = targetPrefs.sortDevices(
+      devices.where((device) => !recentIds.contains(device.id)).toList(),
+      ownerUid: ownerUid,
+    );
+    return [...recentDevices, ...remaining];
+  }
+
   @override
   Widget build(BuildContext context) {
-    final authService = Zap.maybeFind<AuthService>(
-      from: 'DevicePickerSection.build.authService',
-    );
-    final friendsService = Zap.maybeFind<FriendsService>(
-      from: 'DevicePickerSection.build.friendsService',
-    );
-    final deviceService = Zap.maybeFind<DeviceService>(
-      from: 'DevicePickerSection.build.deviceService',
-    );
-    final discovery = Zap.maybeFind<OfflineNearbyService>(
-      from: 'DevicePickerSection.build.discovery',
-    );
-    final nativeDiscovery = Zap.maybeFind<NearbyNativeTransportService>(
-      from: 'DevicePickerSection.build.nativeDiscovery',
-    );
-    final targetPrefs = Zap.maybeFind<SendTargetPreferencesService>(
-      from: 'DevicePickerSection.build.targetPrefs',
-    );
-    final remoteWorkflow = Zap.maybeFind<RemoteShareWorkflow>(
-      from: 'DevicePickerSection.build.remoteWorkflow',
-    );
+    final authService = Zap.maybeFind<AuthService>();
+    final friendsService = Zap.maybeFind<FriendsService>();
+    final deviceService = Zap.maybeFind<DeviceService>();
+    final discovery = Zap.maybeFind<OfflineNearbyService>();
+    final nativeDiscovery = Zap.maybeFind<NearbyNativeTransportService>();
+    final targetPrefs = Zap.maybeFind<SendTargetPreferencesService>();
+    final remoteWorkflow = Zap.maybeFind<RemoteShareWorkflow>();
 
     if (authService == null ||
         friendsService == null ||
@@ -53,10 +52,7 @@ class DevicePickerSection extends StatelessWidget {
         nativeDiscovery == null ||
         targetPrefs == null ||
         remoteWorkflow == null) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 20),
-        child: AppLoading(message: 'Preparing your transfer targets...'),
-      );
+      return const SizedBox.shrink();
     }
 
     return AppSignalBuilder(() {
@@ -65,28 +61,9 @@ class DevicePickerSection extends StatelessWidget {
         ownerUid: authService.currentUser?.uid,
         targetPrefs: targetPrefs,
       );
-      final lanDiscovery = Zap.maybeFind<LanDiscoveryService>(
-        from: 'DevicePickerSection.build.lanDiscovery',
-      );
-      final ownerUid = authService.currentUser?.uid;
-      final trustedDevices = <DeviceModel>[];
-      final otherDevices = <DeviceModel>[];
-      for (final d in devices) {
-        try {
-          final cached = ownerUid != null && lanDiscovery != null
-              ? lanDiscovery.cachedEndpointForDevice(ownerUid, d.id)
-              : null;
-          if (cached != null) {
-            trustedDevices.add(d);
-          } else {
-            otherDevices.add(d);
-          }
-        } catch (_) {
-          otherDevices.add(d);
-        }
-      }
       final sortedFriends = targetPrefs.sortFriends(friendsService.friends);
       final deviceIds = devices.map((device) => device.id).toSet();
+      
       final mergedPeers = <String, LocalNearbyPeer>{};
       for (final peer in discovery.nearbyPeers) {
         mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
@@ -94,119 +71,131 @@ class DevicePickerSection extends StatelessWidget {
       for (final peer in nativeDiscovery.nearbyPeers) {
         mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
       }
+      
       final peers = mergedPeers.values
           .where((peer) => !(peer.uid == authService.currentUser?.uid &&
               deviceIds.contains(peer.deviceId)))
           .toList(growable: false);
-      final nearbyFriendIds = peers
-          .map((peer) => peer.uid)
-          .whereType<String>()
-          .where((uid) => uid.isNotEmpty)
-          .toSet();
-      final friends = sortedFriends
-          .where((friend) => !nearbyFriendIds.contains(friend.friendUserId))
-          .toList(growable: false);
-      final isEmpty = devices.isEmpty && friends.isEmpty && peers.isEmpty;
-      final availability = discovery.availability.value;
+
+      final nearbyFriendIds = peers.map((p) => p.uid).whereType<String>().toSet();
+      final friends = sortedFriends.where((f) => !nearbyFriendIds.contains(f.friendUserId)).toList();
+
+      final allTargets = <_PickerTarget>[];
+      
+      // 1. Nearby peers
+      for (final peer in peers) {
+        final lowerName = peer.displayName.toLowerCase();
+        final deviceType = lowerName.contains('windows') ||
+                lowerName.contains('mac') ||
+                lowerName.contains('pc') ||
+                lowerName.contains('laptop') ||
+                lowerName.contains('desktop') ||
+                lowerName.contains('computer')
+            ? 'laptop'
+            : 'phone';
+        allTargets.add(_PickerTarget(
+          name: peer.displayName,
+          type: deviceType,
+          signalStrength: 0.9,
+          onTap: () => remoteWorkflow.sendSelectedFilesToNearbyPeer(peer),
+        ));
+      }
+
+      // 2. My/Trusted devices
+      for (final dev in devices) {
+        allTargets.add(_PickerTarget(
+          name: dev.name,
+          type: dev.os.toLowerCase().contains('windows') || dev.os.toLowerCase().contains('mac') ? 'laptop' : 'phone',
+          signalStrength: 0.85,
+          onTap: () => remoteWorkflow.pickAndSendToDevice(dev),
+          onSendTap: () async {
+            final picked = await remoteWorkflow.pickFilesForSend(
+              replaceSelection: true,
+              allowRecentSuggestions: true,
+            );
+            if (picked) {
+              await remoteWorkflow.sendFilesToDeviceAndRemember(dev);
+            }
+          },
+        ));
+      }
+
+      // 3. Contacts
+      for (final friend in friends) {
+        final fName = friend.friendDisplayName.isNotEmpty
+            ? friend.friendDisplayName
+            : (friend.friendEmail.contains('@') ? friend.friendEmail.split('@').first : 'Friend');
+        allTargets.add(_PickerTarget(
+          name: fName,
+          type: 'phone',
+          signalStrength: 0.75,
+          initials: fName.characters.first.toUpperCase(),
+          onTap: () async {
+            final picked = await remoteWorkflow.pickFilesForSend(
+              replaceSelection: true,
+              allowRecentSuggestions: false,
+            );
+            if (picked && remoteWorkflow.selectedFiles.isNotEmpty) {
+              await remoteWorkflow.sendFilesToFriendAndRemember(friend);
+            }
+          },
+        ));
+      }
+
+      if (allTargets.isEmpty) {
+        return const SizedBox.shrink();
+      }
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (deviceService.isLoading && isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
-              child: AppLoading(message: 'Syncing your devices...'),
-            )
-          else if (isEmpty && !availability.isReady)
-            EmptyStateWidget(
-              title: nearbyAvailabilityTitle(
-                availability,
-                isDiscoverable: false,
-              ),
-              message: nearbyAvailabilitySubtitle(
-                availability,
-                isDiscoverable: false,
-              ),
-              icon: Icons.wifi_tethering_rounded,
-              actionLabel: nearbyAvailabilityActionLabel(
-                availability,
-                isDiscoverable: false,
-              ),
-              onAction: () => showReceiveOptionsSheet(discovery),
-            )
-          else if (isEmpty)
-            const _EmptyTargetState(
-              message:
-                  'No devices, friends, or nearby receivers are ready yet.',
-            )
-          else ...[
-            if (peers.isNotEmpty)
-              _TargetGridSection(
-                title: 'Nearby',
-                childCount: peers.length,
-                itemBuilder: (context, index) => _NearbyGridItem(
-                  peer: peers[index],
-                  onTap: () => remoteWorkflow
-                      .sendSelectedFilesToNearbyPeer(peers[index]),
-                ),
-              ),
-            if (trustedDevices.isNotEmpty)
-              _TargetGridSection(
-                title: 'Trusted Devices',
-                childCount: trustedDevices.length,
-                itemBuilder: (context, index) {
-                  final dev = trustedDevices[index];
-                  return _DeviceGridItem(
-                    device: dev,
-                    onTap: () => remoteWorkflow.pickAndSendToDevice(dev),
-                    onLongPress: () async {
-                      final picked = await remoteWorkflow.pickFilesForSend(
-                        replaceSelection: true,
-                        allowRecentSuggestions: true,
-                      );
-                      if (picked) {
-                        await remoteWorkflow.sendFilesToDeviceAndRemember(dev);
-                      }
-                    },
-                  );
-                },
-              ),
-            if (otherDevices.isNotEmpty)
-              _TargetGridSection(
-                title: 'My Devices',
-                childCount: otherDevices.length,
-                itemBuilder: (context, index) {
-                  final dev = otherDevices[index];
-                  return _DeviceGridItem(
-                    device: dev,
-                    onTap: () => remoteWorkflow.pickAndSendToDevice(dev),
-                    onLongPress: () async {
-                      final picked = await remoteWorkflow.pickFilesForSend(
-                        replaceSelection: true,
-                        allowRecentSuggestions: true,
-                      );
-                      if (picked) {
-                        await remoteWorkflow.sendFilesToDeviceAndRemember(dev);
-                      }
-                    },
-                  );
-                },
-              ),
-            if (friends.isNotEmpty)
-              _TargetGridSection(
-                title: 'Contacts',
-                childCount: friends.length,
-                itemBuilder: (context, index) => _FriendGridItem(
-                  friend: friends[index],
-                  onTap: () => _pickAndSendToFriend(
-                    remoteWorkflow,
-                    friends[index],
-                  ),
-                ),
-              ),
-          ],
+          ZapSectionHeader(
+            title: 'Nearby Devices',
+            actionLabel: 'See All',
+            onAction: () {
+              // Action triggers
+            },
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            height: 160,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              itemCount: allTargets.length,
+              itemBuilder: (context, index) {
+                final t = allTargets[index];
+                return ZapDeviceCard(
+                  name: t.name,
+                  type: t.type,
+                  signalStrength: t.signalStrength,
+                  avatarInitials: t.initials,
+                  onTap: t.onTap,
+                  onSendTap: t.onSendTap,
+                );
+              },
+            ),
+          ),
         ],
       );
     });
   }
+}
+
+class _PickerTarget {
+  final String name;
+  final String type;
+  final double signalStrength;
+  final String? initials;
+  final VoidCallback onTap;
+  final VoidCallback? onSendTap;
+
+  _PickerTarget({
+    required this.name,
+    required this.type,
+    required this.signalStrength,
+    this.initials,
+    required this.onTap,
+    this.onSendTap,
+  });
 }

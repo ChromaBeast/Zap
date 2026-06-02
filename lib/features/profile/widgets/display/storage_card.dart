@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/core/theme/app_colors.dart';
+import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/widgets/zap_progress_bar.dart';
+import 'package:zap/features/profile/widgets/sheets/data_storage_sheet.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 
 class StorageCard extends StatelessWidget {
@@ -14,65 +19,63 @@ class StorageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconBg = AppTheme.primaryColor.withValues(alpha: 0.1);
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: Theme.of(context).dividerColor.withValues(alpha: 0.82),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 22,
-            offset: const Offset(0, 14),
-          ),
-        ],
-      ),
-      child: Row(
+    // Mock device storage representation
+    const double totalStorage = 128.0 * 1024.0 * 1024.0 * 1024.0; // 128 GB
+    final double usedStorage = 64.0 * 1024.0 * 1024.0 * 1024.0 + totalBytes; // 64 GB + moved bytes
+    final double progress = usedStorage / totalStorage;
+    final double freeStorage = totalStorage - usedStorage;
+
+    return ZapCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Icon(Icons.storage_outlined,
-                color: AppTheme.primaryColor, size: 28),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Total Data Moved',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Device Storage',
+                style: AppTextStyles.titleMedium.copyWith(
+                  color: AppColors.getTextPrimary(context),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  FileSizeFormatter.format(totalBytes),
-                  style: TextStyle(
-                    fontSize: 22,
+              ),
+              GestureDetector(
+                onTap: () => DataStorageSheet.show(),
+                child: Text(
+                  'Manage Files',
+                  style: AppTextStyles.labelSmall.copyWith(
+                    color: AppColors.primary,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.primaryColor,
                   ),
                 ),
-                Text(
-                  'across $totalFiles transfer${totalFiles == 1 ? '' : 's'}',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.6),
-                        height: 1.35,
-                      ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ZapProgressBar(value: progress),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Used: ${FileSizeFormatter.format(usedStorage.toInt())}',
+                style: AppTextStyles.labelSmall.copyWith(
+                  color: AppColors.getTextSecondary(context),
                 ),
-              ],
+              ),
+              Text(
+                'Free: ${FileSizeFormatter.format(freeStorage.toInt())}',
+                style: AppTextStyles.labelSmall.copyWith(
+                  color: AppColors.getTextSecondary(context),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            'Zap moved ${FileSizeFormatter.format(totalBytes)} across $totalFiles transfers',
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.getTextSecondary(context),
+              fontSize: 12,
             ),
           ),
         ],
