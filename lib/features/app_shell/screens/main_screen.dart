@@ -5,7 +5,6 @@ import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/shared/state/app_runtime.dart';
-import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/app_shell/screens/home_screen.dart';
 import 'package:zap/features/app_shell/screens/radar_screen.dart';
@@ -13,6 +12,8 @@ import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/friends/screens/friends_screen.dart';
 import 'package:zap/features/transfers/history/screens/history_screen.dart';
 import 'package:zap/shared/services/device/device_service.dart';
+
+import 'package:zap/core/widgets/zap_nav_bar.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});
@@ -80,106 +81,22 @@ class _MainScreenState extends ConsumerState<MainScreen>
     return ListenableBuilder(
       listenable: themeState,
       builder: (context, _) {
-        final theme = Theme.of(context);
         return Scaffold(
           extendBody: true,
           body: AppSignalBuilder(() => pages[controller.selectedIndex]),
-          bottomNavigationBar: SafeArea(
-            minimum: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: theme.cardColor.withValues(alpha: 0.94),
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(
-                  color: theme.dividerColor.withValues(alpha: 0.86),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 28,
-                    offset: const Offset(0, 14),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(30),
-                child: AppSignalBuilder(
-                  () {
-                    final badges = controller.navBadges.value;
-                    return NavigationBar(
-                      height: 74,
-                      backgroundColor: Colors.transparent,
-                      selectedIndex: controller.selectedIndex,
-                      onDestinationSelected: controller.changeIndex,
-                      destinations: [
-                        NavigationDestination(
-                          icon: _badgeIcon(
-                            icon: Icons.home_outlined,
-                            count: badges.attentionTransfers,
-                          ),
-                          selectedIcon: _badgeIcon(
-                            icon: Icons.home_rounded,
-                            color: AppTheme.primaryColor,
-                            count: badges.attentionTransfers,
-                          ),
-                          label: 'Home',
-                        ),
-                        NavigationDestination(
-                          icon: const Icon(Icons.radar_outlined),
-                          selectedIcon: Icon(
-                            Icons.radar_rounded,
-                            color: AppTheme.primaryColor,
-                          ),
-                          label: 'Radar',
-                        ),
-                        NavigationDestination(
-                          icon: _badgeIcon(
-                            icon: Icons.people_outline_rounded,
-                            count: badges.friendsTabBadge,
-                          ),
-                          selectedIcon: _badgeIcon(
-                            icon: Icons.people_alt_rounded,
-                            color: AppTheme.primaryColor,
-                            count: badges.friendsTabBadge,
-                          ),
-                          label: 'Friends',
-                        ),
-                        NavigationDestination(
-                          icon: _badgeIcon(
-                            icon: Icons.history_outlined,
-                            count: badges.historyTabBadge,
-                          ),
-                          selectedIcon: _badgeIcon(
-                            icon: Icons.history_rounded,
-                            color: AppTheme.primaryColor,
-                            count: badges.historyTabBadge,
-                          ),
-                          label: 'History',
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ),
+          bottomNavigationBar: AppSignalBuilder(
+            () {
+              final badges = controller.navBadges.value;
+              return ZapNavBar(
+                currentIndex: controller.selectedIndex,
+                onTap: controller.changeIndex,
+                friendRequestCount: badges.friendsTabBadge,
+                unseenTransferCount: badges.historyTabBadge,
+              );
+            },
           ),
         );
       },
-    );
-  }
-
-  Widget _badgeIcon({
-    required IconData icon,
-    required int count,
-    Color? color,
-  }) {
-    final iconWidget = Icon(icon, color: color);
-    if (count <= 0) return iconWidget;
-    final label = count > 99 ? '99+' : '$count';
-    return Badge(
-      label: Text(label),
-      alignment: Alignment.topRight,
-      child: iconWidget,
     );
   }
 }

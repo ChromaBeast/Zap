@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/shared/state/app_runtime.dart';
-
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
-import 'package:zap/shared/widgets/forms/custom_button.dart';
-import 'package:zap/shared/widgets/forms/custom_text_field.dart';
+import 'package:zap/core/widgets/zap_text_field.dart';
+import 'package:zap/core/widgets/zap_button.dart';
+import 'package:zap/core/widgets/zap_empty_state.dart';
+import 'package:zap/core/widgets/zap_snackbar.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
+import 'package:zap/core/theme/app_spacing.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -20,6 +22,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _emailController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _isLoading = false;
+  bool _sentSuccess = false;
 
   @override
   void dispose() {
@@ -33,16 +36,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     try {
       await Zap.find<AuthService>()
           .sendPasswordResetEmail(_emailController.text.trim());
-      AppToast.success('Reset link sent',
-          detail: 'If that email is registered, check your inbox.');
-      Zap.offAllNamed(AppRoutes.login);
+      setState(() => _sentSuccess = true);
     } catch (error) {
       final feedback = authFeedbackMessage(
         error,
         fallbackTitle: 'Reset failed',
         fallbackDetail: 'Please try again.',
       );
-      AppToast.error(feedback.title, detail: feedback.detail);
+      ZapSnackbar.show(
+        context,
+        '${feedback.title}: ${feedback.detail}',
+        type: ZapSnackbarType.error,
+      );
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -50,23 +55,35 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_sentSuccess) {
+      return AuthShell(
+        title: 'Check your inbox',
+        subtitle: 'If that email is registered, you will receive a reset link.',
+        showLegalFooter: false,
+        form: ZapEmptyState(
+          iconData: LucideIcons.mail,
+          headline: 'Reset Link Sent',
+          subtext: 'We sent instructions to ${_emailController.text.trim()}',
+          actionLabel: 'Back to Login',
+          onAction: () => Zap.offAllNamed(AppRoutes.login),
+        ),
+      );
+    }
+
     return AuthShell(
       title: 'Reset your password',
-      subtitle: 'We will email you a secure reset link.',
+      subtitle: 'Enter your email and we\'ll send a reset link.',
       form: AutofillGroup(
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CustomTextField(
+              ZapTextField(
                 label: 'Email Address',
+                hint: 'name@example.com',
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
-                prefixIcon: Icons.email_outlined,
-                autofillHints: const [AutofillHints.email],
-                textInputAction: TextInputAction.done,
-                onFieldSubmitted: (_) => _handleReset(),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter your email';
@@ -77,20 +94,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: 20),
-              CustomButton(
-                text: 'Send Reset Link',
+              const SizedBox(height: AppSpacing.lg),
+              ZapButton(
+                label: 'Send Reset Link',
+                variant: ZapButtonVariant.primary,
                 isLoading: _isLoading,
-                onPressed: _handleReset,
+                onTap: _handleReset,
+                fullWidth: true,
               ),
             ],
           ),
         ),
       ),
       footer: Center(
-        child: TextButton(
-          onPressed: () => Zap.offNamed(AppRoutes.login),
-          child: const Text('Back to Login'),
+        child: ZapButton(
+          label: 'Back to Login',
+          variant: ZapButtonVariant.ghost,
+          onTap: () => Zap.offNamed(AppRoutes.login),
         ),
       ),
     );

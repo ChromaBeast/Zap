@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
-import 'package:zap/features/friends/widgets/states/friends_empty_state.dart';
-import 'package:zap/features/friends/widgets/tiles/friend_request_tile.dart';
-import 'package:zap/features/friends/widgets/tiles/outgoing_request_tile.dart';
-import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
+import 'package:zap/core/widgets/zap_section_header.dart';
+import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/widgets/zap_avatar.dart';
+import 'package:zap/core/widgets/zap_button.dart';
+import 'package:zap/core/widgets/zap_empty_state.dart';
+import 'package:zap/core/theme/app_colors.dart';
+import 'package:zap/core/theme/app_spacing.dart';
 
 class RequestsTab extends StatelessWidget {
   final FriendsFeatureState controller;
-  final double bottomPadding;
 
   const RequestsTab({
     super.key,
     required this.controller,
-    this.bottomPadding = 104,
   });
 
   @override
@@ -23,173 +25,104 @@ class RequestsTab extends StatelessWidget {
       final outgoing = controller.outgoingRequests;
 
       if (incoming.isEmpty && outgoing.isEmpty) {
-        return const ResponsiveContent(
-          child: FriendsEmptyState(
-            icon: Icons.inbox_outlined,
-            message: 'No pending requests',
-            hint: 'New requests will show up here.',
-          ),
+        return const ZapEmptyState(
+          iconData: LucideIcons.inbox,
+          headline: 'No Pending Requests',
+          subtext: 'You have no incoming or outgoing friend requests.',
         );
       }
 
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          return Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: appContentMaxWidth(constraints.maxWidth),
-              ),
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(20, 4, 20, bottomPadding),
-                children: [
-                  if (incoming.isNotEmpty) ...[
-                    _SectionHeader(
-                      title: 'Received',
-                      count: incoming.length,
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: controller.isProcessing.value
-                                ? null
-                                : () => _confirmBulkAction(
-                                      context,
-                                      title: 'Accept all requests?',
-                                      message:
-                                          'This will accept ${incoming.length} incoming requests.',
-                                      action:
-                                          controller.acceptAllIncomingRequests,
-                                    ),
-                            icon: const Icon(Icons.done_all_rounded),
-                            label: const Text('Accept All'),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: controller.isProcessing.value
-                                ? null
-                                : () => _confirmBulkAction(
-                                      context,
-                                      title: 'Decline all requests?',
-                                      message:
-                                          'This will decline ${incoming.length} incoming requests.',
-                                      action:
-                                          controller.declineAllIncomingRequests,
-                                    ),
-                            icon: const Icon(Icons.clear_all_rounded),
-                            label: const Text('Decline All'),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    ...incoming.map(
-                      (req) => FriendRequestTile(
-                        request: req,
-                        onAccept: () => controller.acceptRequest(req),
-                        onReject: () => controller.rejectRequest(req),
-                        onBlock: () => controller.blockRequester(req),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                  if (outgoing.isNotEmpty) ...[
-                    _SectionHeader(
-                      title: 'Sent',
-                      count: outgoing.length,
-                    ),
-                    const SizedBox(height: 10),
-                    ...outgoing.map(
-                      (req) => OutgoingRequestTile(
-                        request: req,
-                        onCancel: () => controller.cancelOutgoingRequest(req),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+      return ListView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        children: [
+          if (incoming.isNotEmpty) ...[
+            ZapSectionHeader(
+              title: 'Incoming Requests',
+              actionLabel: 'Accept All',
+              onAction: () => controller.acceptAllIncomingRequests(),
             ),
-          );
-        },
+            const SizedBox(height: AppSpacing.sm),
+            ...incoming.map((req) {
+              final name = req.fromDisplayName.isNotEmpty
+                  ? req.fromDisplayName
+                  : req.fromEmail.split('@').first;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: ZapCard(
+                  child: Row(
+                    children: [
+                      ZapAvatar(initials: name.substring(0, 1), size: 40),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                            Text(req.fromEmail, style: TextStyle(color: AppColors.getTextSecondary(context), fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          ZapButton(
+                            label: 'Accept',
+                            variant: ZapButtonVariant.primary,
+                            compact: true,
+                            onTap: () => controller.acceptRequest(req),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          ZapButton(
+                            label: 'Decline',
+                            variant: ZapButtonVariant.ghost,
+                            compact: true,
+                            onTap: () => controller.rejectRequest(req),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          if (outgoing.isNotEmpty) ...[
+            const ZapSectionHeader(title: 'Sent Requests'),
+            const SizedBox(height: AppSpacing.sm),
+            ...outgoing.map((req) {
+              final name = req.toEmail.isNotEmpty
+                  ? req.toEmail.split('@').first
+                  : 'Pending Friend';
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: ZapCard(
+                  child: Row(
+                    children: [
+                      ZapAvatar(initials: name.substring(0, 1), size: 40),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                            Text(req.toEmail, style: TextStyle(color: AppColors.getTextSecondary(context), fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                      ZapButton(
+                        label: 'Cancel',
+                        variant: ZapButtonVariant.ghost,
+                        compact: true,
+                        onTap: () => controller.cancelOutgoingRequest(req),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ],
+        ],
       );
     });
-  }
-}
-
-Future<void> _confirmBulkAction(
-  BuildContext context, {
-  required String title,
-  required String message,
-  required Future<void> Function() action,
-}) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (_) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Confirm'),
-        ),
-      ],
-    ),
-  );
-  if (confirmed == true) {
-    await action();
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  final int count;
-
-  const _SectionHeader({
-    required this.title,
-    required this.count,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.2,
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: theme.cardColor,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: theme.dividerColor.withValues(alpha: 0.75),
-            ),
-          ),
-          child: Text(
-            '$count',
-            style: theme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-      ],
-    );
   }
 }

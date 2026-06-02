@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/shared/widgets/surfaces/app_card.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
+import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/theme/app_colors.dart';
+import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/theme/app_text_styles.dart';
 
 class AddFilesZone extends StatelessWidget {
   final RemoteShareWorkflow controller;
@@ -11,56 +15,61 @@ class AddFilesZone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      child: AppCard(
-        borderRadius: 24,
-        onTap: () => controller.pickFiles(type: FileType.any),
-        padding: EdgeInsets.zero,
-        child: Container(
-          height: 160,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: AppTheme.primaryColor.withValues(alpha: 0.06),
-            borderRadius: BorderRadius.circular(24),
-          ),
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                alignment: Alignment.center,
-                child: Icon(
-                  Icons.add_circle_outline_rounded,
-                  size: 24,
-                  color: AppTheme.primaryColor,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'Add files or folders',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: AppTheme.primaryColor,
-                      fontWeight: FontWeight.w800,
-                    ),
-              ),
-              const SizedBox(height: 10),
-              TextButton.icon(
-                onPressed: controller.pickFolder,
-                icon: const Icon(Icons.folder_open_rounded),
-                label: const Text('Add a folder'),
-              ),
-            ],
+    return AppSignalBuilder(() {
+      final hasFiles = controller.selectedFiles.isNotEmpty;
+
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+        child: ZapCard(
+          onTap: () => controller.pickFiles(type: FileType.any),
+          padding: EdgeInsets.zero,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            height: hasFiles ? 80 : 160,
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: AppColors.primaryLight,
+              borderRadius: BorderRadius.circular(AppRadius.radiusMd),
+            ),
+            child: hasFiles
+                ? Row(
+                    children: [
+                      const Icon(LucideIcons.uploadCloud, color: AppColors.primary, size: 24),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Text(
+                          'Add more files or folders',
+                          style: AppTextStyles.titleMedium.copyWith(color: AppColors.primary),
+                        ),
+                      ),
+                      const Icon(LucideIcons.plus, color: AppColors.primary, size: 20),
+                    ],
+                  )
+                : Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(LucideIcons.uploadCloud, color: AppColors.primary, size: 36),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        'Tap to add files',
+                        style: AppTextStyles.titleMedium.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'Supports files, folders, and archives',
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          color: AppColors.getTextSecondary(context),
+                        ),
+                      ),
+                    ],
+                  ),
           ),
         ),
-      ),
-    );
+      );
+    });
   }
 }

@@ -53,6 +53,12 @@ class HistoryItemWidget extends StatelessWidget {
           }
           TransferProofSheet.showForEntry(item, controller);
         },
+        onLongPress: () {
+          if (!bulk.enabled) {
+            controller.toggleBulkSelectionMode(true);
+          }
+          controller.toggleBulkEntry(item.id);
+        },
         child: Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),

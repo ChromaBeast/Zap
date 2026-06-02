@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/app_runtime.dart';
-
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
-import 'package:zap/shared/widgets/forms/custom_button.dart';
-import 'package:zap/shared/widgets/forms/custom_text_field.dart';
+import 'package:zap/core/widgets/zap_text_field.dart';
+import 'package:zap/core/widgets/zap_button.dart';
+import 'package:zap/core/widgets/zap_snackbar.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
+import 'package:zap/core/theme/app_colors.dart';
+import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/theme/app_text_styles.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -21,7 +23,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _isLoading = false;
-  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -45,7 +46,11 @@ class _LoginScreenState extends State<LoginScreen> {
           fallbackTitle: 'Login failed',
           fallbackDetail: 'Please try again.',
         );
-        AppToast.error(feedback.title, detail: feedback.detail);
+        ZapSnackbar.show(
+          context,
+          '${feedback.title}: ${feedback.detail}',
+          type: ZapSnackbarType.error,
+        );
       } finally {
         if (mounted) {
           setState(() => _isLoading = false);
@@ -65,17 +70,11 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CustomTextField(
+              ZapTextField(
                 label: 'Email Address',
+                hint: 'name@example.com',
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
-                prefixIcon: Icons.email_outlined,
-                autofillHints: const [
-                  AutofillHints.email,
-                  AutofillHints.username
-                ],
-                textInputAction: TextInputAction.next,
-                onFieldSubmitted: (_) => FocusScope.of(context).nextFocus(),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter your email';
@@ -86,29 +85,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: 20),
-              CustomTextField(
+              const SizedBox(height: AppSpacing.md),
+              ZapTextField(
                 label: 'Password',
+                hint: '••••••••',
                 controller: _passwordController,
-                obscureText: _obscurePassword,
-                prefixIcon: Icons.lock_outline,
-                autofillHints: const [AutofillHints.password],
-                textInputAction: TextInputAction.done,
-                enableSuggestions: false,
-                autocorrect: false,
-                onFieldSubmitted: (_) => _handleLogin(),
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _obscurePassword
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      _obscurePassword = !_obscurePassword;
-                    });
-                  },
-                ),
+                obscure: true,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter your password';
@@ -119,40 +101,60 @@ class _LoginScreenState extends State<LoginScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpacing.sm),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => Zap.toNamed(AppRoutes.forgotPassword),
-                  child: const Text('Forgot Password?'),
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(
+                    'Forgot Password?',
+                    style: AppTextStyles.labelSmall.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: 20),
-              CustomButton(
-                text: 'Login',
+              const SizedBox(height: AppSpacing.lg),
+              ZapButton(
+                label: 'Sign In',
+                variant: ZapButtonVariant.primary,
                 isLoading: _isLoading,
-                onPressed: _handleLogin,
+                onTap: _handleLogin,
+                fullWidth: true,
               ),
             ],
           ),
         ),
       ),
-      footer: Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      footer: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             "Don't have an account? ",
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.55),
-                ),
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.getTextSecondary(context),
+            ),
           ),
           TextButton(
             onPressed: () => Zap.toNamed(AppRoutes.signup),
-            child: const Text('Sign Up'),
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(
+              'Create Account',
+              style: AppTextStyles.labelLarge.copyWith(
+                color: AppColors.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),

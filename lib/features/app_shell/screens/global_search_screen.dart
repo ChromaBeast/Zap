@@ -1,14 +1,20 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/app_shell/models/global_search_result.dart';
 import 'package:zap/features/app_shell/services/global_search_service.dart';
 import 'package:zap/shared/database/database.dart';
-import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
-import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
+import 'package:zap/core/widgets/zap_app_bar.dart';
+import 'package:zap/core/widgets/zap_search_bar.dart';
+import 'package:zap/core/widgets/zap_section_header.dart';
+import 'package:zap/core/widgets/zap_list_tile.dart';
+import 'package:zap/core/widgets/zap_avatar.dart';
+import 'package:zap/core/widgets/zap_empty_state.dart';
+import 'package:zap/core/theme/app_colors.dart';
+import 'package:zap/core/theme/app_spacing.dart';
 
 class GlobalSearchScreen extends StatefulWidget {
   const GlobalSearchScreen({super.key});
@@ -18,8 +24,8 @@ class GlobalSearchScreen extends StatefulWidget {
 }
 
 class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
-  final _queryController = TextEditingController();
   final _results = <GlobalSearchResult>[].signal;
+  String _query = '';
   Timer? _debounce;
   bool _loading = false;
 
@@ -28,7 +34,6 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
   @override
   void dispose() {
     _debounce?.cancel();
-    _queryController.dispose();
     super.dispose();
   }
 
@@ -36,6 +41,9 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 200), () async {
       final query = value.trim();
+      setState(() {
+        _query = query;
+      });
       if (query.isEmpty) {
         _results.clear();
         return;
@@ -73,85 +81,108 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      body: AppScreenBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              const CustomAppBar(
-                title: 'Search',
-                implyLeading: true,
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 6, 20, 12),
-                child: TextField(
-                  controller: _queryController,
-                  onChanged: _onQueryChanged,
-                  autofocus: true,
-                  decoration: InputDecoration(
-                    hintText: 'Search devices, friends, and history',
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: AppSignalBuilder(() {
-                  if (_loading) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  if (_results.isEmpty) {
-                    return Center(
-                      child: Text(
-                        'Start typing to search across your app.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.64),
-                        ),
-                      ),
-                    );
-                  }
-                  return ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                    itemBuilder: (context, index) {
-                      final result = _results[index];
-                      return ListTile(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        tileColor: theme.cardColor.withValues(alpha: 0.9),
-                        leading: Icon(_iconFor(result.type)),
-                        title: Text(result.title),
-                        subtitle: Text(result.subtitle),
-                        onTap: () => _openResult(result),
-                      );
-                    },
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemCount: _results.length,
-                  );
-                }),
-              ),
-            ],
+  Widget _buildRichTitle(String text, String query, BuildContext context) {
+    if (query.isEmpty) return Text(text);
+    final index = text.toLowerCase().indexOf(query.toLowerCase());
+    if (index == -1) return Text(text);
+
+    return RichText(
+      text: TextSpan(
+        style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+        children: [
+          TextSpan(text: text.substring(0, index)),
+          TextSpan(
+            text: text.substring(index, index + query.length),
+            style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
           ),
-        ),
+          TextSpan(text: text.substring(index + query.length)),
+        ],
       ),
     );
   }
 
-  IconData _iconFor(GlobalSearchResultType type) {
-    switch (type) {
-      case GlobalSearchResultType.device:
-        return Icons.devices_rounded;
-      case GlobalSearchResultType.friend:
-        return Icons.people_alt_rounded;
-      case GlobalSearchResultType.history:
-        return Icons.history_rounded;
-    }
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: const ZapAppBar(titleText: 'Search'),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: ZapSearchBar(
+                hint: 'Search devices, friends, and history...',
+                onChanged: _onQueryChanged,
+                autoFocus: true,
+              ),
+            ),
+            Expanded(
+              child: AppSignalBuilder(() {
+                if (_loading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (_results.isEmpty) {
+                  return ZapEmptyState(
+                    iconData: LucideIcons.search,
+                    headline: _query.isEmpty ? 'Start Typing to Search' : 'No Results Found',
+                    subtext: _query.isEmpty
+                        ? 'Search for nearby devices, contacts, or past file transfers.'
+                        : 'We couldn\'t find any match for "$_query".',
+                  );
+                }
+
+                // Group by type
+                final Map<GlobalSearchResultType, List<GlobalSearchResult>> grouped = {};
+                for (final res in _results) {
+                  grouped.putIfAbsent(res.type, () => []).add(res);
+                }
+
+                final sortedTypes = grouped.keys.toList();
+
+                return ListView.builder(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                  itemCount: sortedTypes.length,
+                  itemBuilder: (context, sectionIndex) {
+                    final type = sortedTypes[sectionIndex];
+                    final sectionResults = grouped[type]!;
+                    String sectionTitle;
+                    IconData fallbackIcon;
+                    switch (type) {
+                      case GlobalSearchResultType.device:
+                        sectionTitle = 'Devices';
+                        fallbackIcon = LucideIcons.smartphone;
+                        break;
+                      case GlobalSearchResultType.friend:
+                        sectionTitle = 'People';
+                        fallbackIcon = LucideIcons.user;
+                        break;
+                      case GlobalSearchResultType.history:
+                        sectionTitle = 'History';
+                        fallbackIcon = LucideIcons.history;
+                        break;
+                    }
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ZapSectionHeader(title: sectionTitle),
+                        ...sectionResults.map((result) {
+                          return ZapListTile(
+                            leading: ZapAvatar(size: 40, fallbackIcon: fallbackIcon),
+                            titleWidget: _buildRichTitle(result.title, _query, context),
+                            subtitle: result.subtitle,
+                            onTap: () => _openResult(result),
+                          );
+                        }),
+                      ],
+                    );
+                  },
+                );
+              }),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

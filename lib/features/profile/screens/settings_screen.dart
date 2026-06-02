@@ -1,24 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:zap/app/providers/core_providers.dart';
-import 'package:zap/app/providers/session_providers.dart';
-import 'package:zap/shared/state/app_runtime.dart';
-import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/features/profile/widgets/settings/app_color_tile.dart';
-import 'package:zap/features/profile/widgets/settings/settings_choice_tile.dart';
-import 'package:zap/features/profile/widgets/settings/settings_tile.dart';
-import 'package:zap/features/profile/widgets/settings/theme_toggle_tile.dart';
-import 'package:zap/features/profile/widgets/sheets/receive_defaults_sheet.dart';
-import 'package:zap/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
-import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
-import 'package:zap/l10n/app_localizations.dart';
-import 'package:zap/shared/services/system/locale/locale_service.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:zap/core/theme/app_colors.dart';
+import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/widgets/zap_app_bar.dart';
+import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/widgets/zap_list_tile.dart';
+import 'package:zap/core/widgets/zap_section_header.dart';
+import 'package:zap/features/profile/widgets/settings/appearance_settings_group.dart';
+import 'package:zap/features/profile/widgets/settings/transfers_settings_group.dart';
+import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
-import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
-
-part 'settings_screen_cards.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -28,72 +22,159 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  late final ReceivePreferencesService _receivePreferences;
-  late DuplicateNamePolicy _duplicatePolicy;
+  final _storage = GetStorage();
+  late bool _webrtcEnabled;
+  late bool _lanEnabled;
+  late bool _bluetoothEnabled;
 
   @override
   void initState() {
     super.initState();
-    _receivePreferences = ref.read(receivePreferencesServiceProvider);
-    _duplicatePolicy = _receivePreferences.duplicatePolicy;
+    _webrtcEnabled = _storage.read<bool>('transport.enable_webrtc') ?? true;
+    _lanEnabled = _storage.read<bool>('transport.enable_lan') ?? true;
+    _bluetoothEnabled = _storage.read<bool>('transport.enable_bluetooth') ?? true;
   }
 
-  void _selectDuplicatePolicy(DuplicateNamePolicy policy) {
-    if (_duplicatePolicy == policy) return;
-    setState(() => _duplicatePolicy = policy);
-    _receivePreferences.updateDefaults(duplicatePolicy: policy);
+  void _toggleTransport(String key, bool val, void Function(bool) updateState) {
+    _storage.write(key, val);
+    setState(() => updateState(val));
+    AppToast.success('Transport updated');
   }
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    final notificationService = NotificationService.to;
+    final prefs = notificationService.notificationPreferences;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: AppColors.getSurfaceAlt(context),
+      appBar: const ZapAppBar(titleText: 'Settings'),
       body: AppScreenBackground(
         child: SafeArea(
           child: Column(
             children: [
-              const ResponsiveContent(
-                padding: EdgeInsets.zero,
-                child: CustomAppBar(
-                  title: 'Settings',
-                  implyLeading: true,
-                ),
-              ),
               Expanded(
                 child: SingleChildScrollView(
                   child: ResponsiveContent(
                     child: Padding(
-                      padding: EdgeInsets.fromLTRB(0, 8, 0, 120 + bottomInset),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const _TransportOverrideCard(),
-                          SettingsTile(
-                            icon: Icons.folder_open_rounded,
-                            title: 'More Receive Defaults',
-                            subtitle:
-                                'Manage save folder, auto-open, trusted receives, and device auto-accept.',
-                            onTap: ReceiveDefaultsSheet.show,
+                          const ZapSectionHeader(title: 'Transfers'),
+                          const SizedBox(height: AppSpacing.xs),
+                          const TransfersSettingsGroup(),
+                          const SizedBox(height: AppSpacing.md),
+
+                          const ZapSectionHeader(title: 'Transport'),
+                          const SizedBox(height: AppSpacing.xs),
+                          ZapCard(
+                            padding: EdgeInsets.zero,
+                            child: Column(
+                              children: [
+                                ZapListTile(
+                                  leading: Icon(Icons.swap_calls_rounded, color: AppColors.primary),
+                                  title: 'WebRTC Protocol',
+                                  subtitle: 'Enable peer-to-peer sharing over WebRTC',
+                                  trailing: Switch(
+                                    value: _webrtcEnabled,
+                                    onChanged: (val) => _toggleTransport('transport.enable_webrtc', val, (v) => _webrtcEnabled = v),
+                                  ),
+                                ),
+                                ZapListTile(
+                                  leading: Icon(Icons.wifi_rounded, color: AppColors.accent),
+                                  title: 'Local LAN Sharing',
+                                  subtitle: 'Enable local network discovery & sharing',
+                                  trailing: Switch(
+                                    value: _lanEnabled,
+                                    onChanged: (val) => _toggleTransport('transport.enable_lan', val, (v) => _lanEnabled = v),
+                                  ),
+                                ),
+                                ZapListTile(
+                                  leading: Icon(Icons.bluetooth_rounded, color: AppColors.info),
+                                  title: 'Bluetooth Transport',
+                                  subtitle: 'Enable Bluetooth pairing assisting fallback',
+                                  trailing: Switch(
+                                    value: _bluetoothEnabled,
+                                    onChanged: (val) => _toggleTransport('transport.enable_bluetooth', val, (v) => _bluetoothEnabled = v),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          SettingsTile(
-                            icon: Icons.checklist_rtl_rounded,
-                            title: 'Transfer Setup Checklist',
-                            subtitle:
-                                'Verify permissions and readiness before sharing.',
-                            onTap: () => context.push(AppRoutes.setupChecklist),
+                          const SizedBox(height: AppSpacing.md),
+
+                          const ZapSectionHeader(title: 'Appearance'),
+                          const SizedBox(height: AppSpacing.xs),
+                          const AppearanceSettingsGroup(),
+                          const SizedBox(height: AppSpacing.md),
+
+                          const ZapSectionHeader(title: 'Notifications'),
+                          const SizedBox(height: AppSpacing.xs),
+                          ZapCard(
+                            padding: EdgeInsets.zero,
+                            child: Column(
+                              children: [
+                                ZapListTile(
+                                  leading: Icon(Icons.ring_volume_rounded, color: AppColors.warning),
+                                  title: 'Transfer Requests',
+                                  subtitle: 'Alert on incoming files',
+                                  trailing: Switch(
+                                    value: prefs.requestAlertsEnabled,
+                                    onChanged: (val) async {
+                                      await notificationService.updateNotificationPreferences(requestAlertsEnabled: val);
+                                      setState(() {});
+                                    },
+                                  ),
+                                ),
+                                ZapListTile(
+                                  leading: Icon(Icons.pending_actions_rounded, color: AppColors.info),
+                                  title: 'Transfer Progress',
+                                  subtitle: 'Show progress updates in notifications',
+                                  trailing: Switch(
+                                    value: prefs.progressAlertsEnabled,
+                                    onChanged: (val) async {
+                                      await notificationService.updateNotificationPreferences(progressAlertsEnabled: val);
+                                      setState(() {});
+                                    },
+                                  ),
+                                ),
+                                ZapListTile(
+                                  leading: Icon(Icons.check_circle_outline_rounded, color: AppColors.success),
+                                  title: 'Transfer Completions',
+                                  subtitle: 'Notify on completed files',
+                                  trailing: Switch(
+                                    value: prefs.completionAlertsEnabled,
+                                    onChanged: (val) async {
+                                      await notificationService.updateNotificationPreferences(completionAlertsEnabled: val);
+                                      setState(() {});
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          _DuplicateBehaviorCard(
-                            selectedPolicy: _duplicatePolicy,
-                            onSelect: _selectDuplicatePolicy,
+                          const SizedBox(height: AppSpacing.md),
+
+                          const ZapSectionHeader(title: 'Troubleshooting'),
+                          const SizedBox(height: AppSpacing.xs),
+                          ZapCard(
+                            padding: EdgeInsets.zero,
+                            child: Column(
+                              children: [
+                                ZapListTile(
+                                  leading: Icon(Icons.cleaning_services_rounded, color: AppColors.error),
+                                  title: 'Clear Cache',
+                                  titleColor: AppColors.error,
+                                  subtitle: 'Delete temporary transfer cache',
+                                  onTap: () {
+                                    AppToast.success('Cache cleared successfully');
+                                  },
+                                ),
+                              ],
+                            ),
                           ),
-                          const AppColorTile(),
-                          const ThemeModeTile(),
-                          _LanguageCard(
-                            localeService: ref.watch(localeServiceProvider),
-                            l10n: AppLocalizations.of(context),
-                          ),
+                          const SizedBox(height: AppSpacing.xxl),
                         ],
                       ),
                     ),

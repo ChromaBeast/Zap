@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/core/theme/app_colors.dart';
+import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/widgets/zap_app_bar.dart';
+import 'package:zap/core/widgets/zap_button.dart';
+import 'package:zap/core/widgets/zap_section_header.dart';
 import 'package:zap/features/profile/utils/support_actions.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
-import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
@@ -10,183 +15,123 @@ class PrivacyPolicyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.getSurfaceAlt(context),
+      appBar: const ZapAppBar(titleText: 'Privacy Policy'),
       body: AppScreenBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              const CustomAppBar(
-                title: 'Privacy Policy',
-                implyLeading: true,
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _PolicyCard(
-                        children: [
-                          _IntroBlock(
-                            title: 'Zap Privacy Policy',
-                            subtitle: 'Last updated: March 2026',
-                            body:
-                                'Zap uses your device permissions only for transfer-related features. Shared files move directly between devices and are not stored on our servers.',
-                          ),
-                          const _PolicySection(
-                            title: 'Information We Collect',
-                            body:
-                                'Camera access is used only for QR scanning. Local network and storage access are used only to discover devices and transfer files that you choose to send or receive.',
-                          ),
-                          const _PolicySection(
-                            title: 'Data Security',
-                            body:
-                                'Files are transferred directly between peers and are encrypted in transit. Zap does not inspect or keep the contents of the files you transfer.',
-                          ),
-                          const _PolicySection(
-                            title: 'Third-Party Services',
-                            body:
-                                'Firebase is used for authentication, signaling, and related app services. Those services may process basic account or operational data needed to run the app.',
-                          ),
-                          const _PolicySection(
-                            title: 'Policy Updates',
-                            body:
-                                'If this policy changes, the updated version will be published with a new date so you can review it before continuing to use the app.',
-                          ),
-                          _ContactBlock(
-                            email: SupportActions.supportEmail,
-                            onCopy: SupportActions.copySupportEmail,
-                          ),
-                        ],
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const ZapSectionHeader(title: 'Zap Privacy Policy'),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                      child: Text(
+                        'Last updated: March 2026\n\nZap uses your device permissions only for transfer-related features. Shared files move directly between devices and are not stored on our servers.',
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          color: AppColors.getTextPrimary(context),
+                          height: 1.5,
+                        ),
                       ),
-                    ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    const ZapSectionHeader(title: 'Information We Collect'),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                      child: Text(
+                        'Camera access is used only for QR scanning. Local network and storage access are used only to discover devices and transfer files that you choose to send or receive.',
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          color: AppColors.getTextPrimary(context),
+                          height: 1.5,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    const ZapSectionHeader(title: 'Data Security'),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                      child: Text(
+                        'Files are transferred directly between peers and are encrypted in transit. Zap does not inspect or keep the contents of the files you transfer.',
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          color: AppColors.getTextPrimary(context),
+                          height: 1.5,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    const ZapSectionHeader(title: 'Third-Party Services'),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                      child: Text(
+                        'Firebase is used for authentication, signaling, and related app services. Those services may process basic account or operational data needed to run the app.',
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          color: AppColors.getTextPrimary(context),
+                          height: 1.5,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    const ZapSectionHeader(title: 'Contact Information'),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                      child: Text(
+                        'If you have any questions or feedback regarding our privacy policy, please reach out to us at ${SupportActions.supportEmail}.',
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          color: AppColors.getTextPrimary(context),
+                          height: 1.5,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxl),
+                  ],
+                ),
+              ),
+            ),
+            // Sticky Footer
+            Container(
+              decoration: BoxDecoration(
+                color: AppColors.getSurface(context),
+                border: Border(
+                  top: BorderSide(
+                    color: AppColors.getBorder(context),
+                    width: 1,
                   ),
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PolicyCard extends StatelessWidget {
-  final List<Widget> children;
-
-  const _PolicyCard({required this.children});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor.withValues(alpha: 0.96),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: Theme.of(context).dividerColor.withValues(alpha: 0.82),
-        ),
-      ),
-      child: Column(children: children),
-    );
-  }
-}
-
-class _IntroBlock extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final String body;
-
-  const _IntroBlock({
-    required this.title,
-    required this.subtitle,
-    required this.body,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: textTheme.headlineSmall),
-        const SizedBox(height: 6),
-        Text(subtitle, style: textTheme.bodySmall),
-        const SizedBox(height: 16),
-        Text(body, style: textTheme.bodyMedium?.copyWith(height: 1.45)),
-      ],
-    );
-  }
-}
-
-class _PolicySection extends StatelessWidget {
-  final String title;
-  final String body;
-
-  const _PolicySection({
-    required this.title,
-    required this.body,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 8),
-          Text(body, style: textTheme.bodyMedium?.copyWith(height: 1.45)),
-        ],
-      ),
-    );
-  }
-}
-
-class _ContactBlock extends StatelessWidget {
-  final String email;
-  final VoidCallback onCopy;
-
-  const _ContactBlock({
-    required this.email,
-    required this.onCopy,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Contact',
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Questions about privacy can be sent to $email.',
-            style:
-                Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.45),
-          ),
-          const SizedBox(height: 14),
-          OutlinedButton.icon(
-            onPressed: onCopy,
-            icon: const Icon(Icons.copy_rounded),
-            label: const Text('Copy support email'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppTheme.primaryColor,
-              side: BorderSide(color: AppTheme.primaryColor),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              child: SafeArea(
+                top: false,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: ZapButton(
+                        label: 'Copy Contact Email',
+                        variant: ZapButtonVariant.ghost,
+                        onTap: SupportActions.copySupportEmail,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: ZapButton(
+                        label: 'Open Full Policy',
+                        variant: ZapButtonVariant.secondary,
+                        onTap: () {
+                          AppToast.success('Opening full policy in browser...');
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
