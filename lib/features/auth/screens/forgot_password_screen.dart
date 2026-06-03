@@ -9,7 +9,7 @@ import 'package:zap/core/widgets/zap_button.dart';
 import 'package:zap/core/widgets/zap_empty_state.dart';
 import 'package:zap/core/widgets/zap_snackbar.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
-import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -97,7 +97,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: ZapTokens.space24),
               ZapButton(
                 label: 'Send Reset Link',
                 variant: ZapButtonVariant.primary,

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 enum ZapSnackbarType { success, error, info, warning }
 
@@ -18,19 +16,19 @@ class ZapSnackbar {
 
     switch (type) {
       case ZapSnackbarType.success:
-        bg = AppColors.success;
+        bg = ZapTokens.signalGreen;
         icon = LucideIcons.checkCircle;
         break;
       case ZapSnackbarType.error:
-        bg = AppColors.error;
+        bg = ZapTokens.signalRose;
         icon = LucideIcons.alertTriangle;
         break;
       case ZapSnackbarType.warning:
-        bg = AppColors.warning;
+        bg = ZapTokens.signalAmber;
         icon = LucideIcons.alertCircle;
         break;
       case ZapSnackbarType.info:
-        bg = AppColors.info;
+        bg = ZapTokens.signalBlue;
         icon = LucideIcons.info;
         break;
     }
@@ -40,31 +38,25 @@ class ZapSnackbar {
       elevation: 0,
       behavior: SnackBarBehavior.floating,
       duration: duration,
-      margin: const EdgeInsets.all(AppSpacing.md),
+      margin: const EdgeInsets.all(ZapTokens.space16),
       content: Container(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm + 4,
+          horizontal: ZapTokens.space16,
+          vertical: ZapTokens.space12,
         ),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-          boxShadow: [
-            BoxShadow(
-              color: bg.withValues(alpha: 0.3),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            )
-          ],
+          borderRadius: BorderRadius.circular(ZapTokens.radiusMd),
+          boxShadow: ZapTokens.glow(bg, 18),
         ),
         child: Row(
           children: [
             Icon(icon, color: Colors.white, size: 20),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: ZapTokens.space16),
             Expanded(
               child: Text(
                 message,
-                style: AppTextStyles.bodyMedium.copyWith(
+                style: ZapTokens.bodyMd.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.w500,
                 ),
@@ -78,5 +70,21 @@ class ZapSnackbar {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(snackBar);
+  }
+}
+
+class ZapSnackBar {
+  const ZapSnackBar._();
+
+  static void showSuccess(BuildContext context, String message) {
+    ZapSnackbar.show(context, message, type: ZapSnackbarType.success);
+  }
+
+  static void showError(BuildContext context, String message) {
+    ZapSnackbar.show(context, message, type: ZapSnackbarType.error);
+  }
+
+  static void showInfo(BuildContext context, String message) {
+    ZapSnackbar.show(context, message, type: ZapSnackbarType.info);
   }
 }

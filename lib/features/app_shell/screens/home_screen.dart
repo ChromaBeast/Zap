@@ -20,8 +20,9 @@ import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/app_runtime.dart';
-import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 
 import 'package:zap/app/providers/core_providers.dart';
 
@@ -83,37 +84,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: AppScreenBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              const ResponsiveContent(
-                padding: EdgeInsets.zero,
-                child: HomeHeader(),
-              ),
-              Expanded(
-                child: CustomScrollView(
-                  physics: const BouncingScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics(),
-                  ),
-                  slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.only(bottom: 112),
-                      sliver: SliverToBoxAdapter(
-                        child: ResponsiveContent(
-                          child: _HomeBodyContent(
-                            warmupReady: _warmupReady,
-                          ),
+    return ZapScaffold(
+      ambient: AmbientMode.breathe,
+      ambientColor: ZapTokens.signalBlue,
+      padding: EdgeInsets.zero,
+      safeArea: false,
+      body: SafeArea(
+        child: Column(
+          children: [
+            const ResponsiveContent(
+              padding: EdgeInsets.zero,
+              child: HomeHeader(),
+            ),
+            Expanded(
+              child: CustomScrollView(
+                physics: const BouncingScrollPhysics(
+                  parent: AlwaysScrollableScrollPhysics(),
+                ),
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.only(bottom: 112),
+                    sliver: SliverToBoxAdapter(
+                      child: ResponsiveContent(
+                        child: _HomeBodyContent(
+                          warmupReady: _warmupReady,
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -149,7 +151,8 @@ class _HomeBodyContent extends StatelessWidget {
 
     final rightPane = Consumer(
       builder: (context, ref, child) {
-        final showDiagnostics = ref.watch(themeSettingsProvider).showDeveloperDiagnostics;
+        final showDiagnostics =
+            ref.watch(themeSettingsProvider).showDeveloperDiagnostics;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

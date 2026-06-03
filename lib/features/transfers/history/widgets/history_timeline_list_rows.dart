@@ -81,18 +81,18 @@ List<HistoryTimelineRow> buildHistoryTimelineRows({
   for (final item in history) {
     final date = item.timestamp;
     final day = DateTime(date.year, date.month, date.day);
-    final key = day == today
-        ? 'Today'
-        : (day == yesterday ? 'Yesterday' : 'Earlier');
+    final key =
+        day == today ? 'Today' : (day == yesterday ? 'Yesterday' : 'Earlier');
     grouped.putIfAbsent(key, () => []).add(item);
   }
 
-  final orderedKeys = ['Today', 'Yesterday', 'Earlier']
-      .where(grouped.containsKey)
-      .toList();
+  final orderedKeys =
+      ['Today', 'Yesterday', 'Earlier'].where(grouped.containsKey).toList();
 
   final rows = <HistoryTimelineRow>[];
-  for (var sectionIndex = 0; sectionIndex < orderedKeys.length; sectionIndex++) {
+  for (var sectionIndex = 0;
+      sectionIndex < orderedKeys.length;
+      sectionIndex++) {
     final key = orderedKeys[sectionIndex];
     final items = grouped[key]!;
     rows.add(HistoryTimelineHeaderRow(key));

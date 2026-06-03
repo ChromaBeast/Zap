@@ -1,27 +1,27 @@
 part of 'app_theme.dart';
 
-const _surfaceColor = Color(0xFFF6F4EF);
-const _surfaceColorRaised = Color(0xFFFCFBF8);
-const _cardColor = Color(0xFFFFFFFF);
-const _textPrimary = Color(0xFF111318);
-const _textSecondary = Color(0xFF5E6573);
-const _dividerColor = Color(0xFFD8D2C5);
+const _surfaceColor = ZapTokens.bg;
+const _surfaceColorRaised = ZapTokens.raised;
+const _cardColor = ZapTokens.surface;
+const _textPrimary = ZapTokens.inkPrimary;
+const _textSecondary = ZapTokens.inkSecondary;
+const _dividerColor = ZapTokens.lightBorder;
 
-const _darkBg = Color(0xFF0A0B0D);
-const _darkSurface = Color(0xFF111317);
-const _darkSurfaceRaised = Color(0xFF171A1F);
-const _darkCard = Color(0xFF15181D);
-const _darkTextPrimary = Color(0xFFF5F6F7);
-const _darkTextSecondary = Color(0xFFA1A7B3);
-const _darkDivider = Color(0xFF2A2E36);
+const _darkBg = ZapTokens.bgDark;
+const _darkSurface = ZapTokens.surfaceDark;
+const _darkSurfaceRaised = ZapTokens.raisedDark;
+const _darkCard = ZapTokens.surfaceDark;
+const _darkTextPrimary = ZapTokens.inkPrimaryDk;
+const _darkTextSecondary = ZapTokens.inkSecDk;
+const _darkDivider = ZapTokens.border;
 
-const _superDarkBg = Color(0xFF050607);
-const _superDarkSurface = Color(0xFF0C0E11);
-const _superDarkSurfaceRaised = Color(0xFF121519);
-const _superDarkCard = Color(0xFF101317);
-const _superDarkTextPrimary = Color(0xFFF7F8F8);
-const _superDarkTextSecondary = Color(0xFFA5ABB6);
-const _superDarkDivider = Color(0xFF20242B);
+const _superDarkBg = Color(0xFF080807);
+const _superDarkSurface = ZapTokens.bgDark;
+const _superDarkSurfaceRaised = ZapTokens.surfaceDark;
+const _superDarkCard = ZapTokens.raisedDark;
+const _superDarkTextPrimary = ZapTokens.inkPrimaryDk;
+const _superDarkTextSecondary = ZapTokens.inkSecDk;
+const _superDarkDivider = ZapTokens.border;
 
 const _darkPalette = _ThemePalette(
   background: _darkBg,

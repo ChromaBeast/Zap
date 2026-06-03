@@ -1,10 +1,13 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/features/app_shell/screens/global_search_screen.dart';
 import 'package:zap/features/app_shell/screens/main_screen.dart';
+import 'package:zap/features/app_shell/screens/notifications_screen.dart';
+import 'package:zap/core/theme/zap_motion.dart';
 import 'package:zap/features/auth/screens/forgot_password_screen.dart';
 import 'package:zap/features/auth/screens/login_screen.dart';
 import 'package:zap/features/auth/screens/signup_screen.dart';
@@ -20,7 +23,6 @@ import 'package:zap/features/transfers/history/screens/history_screen.dart';
 import 'package:zap/features/transfers/qr_share/screens/scan_screen.dart';
 import 'package:zap/features/transfers/qr_share/screens/show_qr_screen.dart';
 import 'package:zap/shared/state/app_runtime.dart';
-import 'package:zap/features/app_shell/screens/notifications_screen.dart';
 
 part 'app_router.g.dart';
 
@@ -30,30 +32,33 @@ GoRouter appRouter(Ref ref) {
     navigatorKey: appRootNavigatorKey,
     initialLocation: AppRoutes.root,
     routes: [
-      GoRoute(
-        path: AppRoutes.root,
-        builder: (_, __) => const AuthWrapper(),
+      _zapRoute(
+        AppRoutes.root,
+        const AuthWrapper(),
+        transition: _ZapRouteTransition.fade,
       ),
-      GoRoute(
-        path: AppRoutes.login,
-        builder: (_, __) => const LoginScreen(),
+      _zapRoute(
+        AppRoutes.login,
+        const LoginScreen(),
       ),
-      GoRoute(
-        path: AppRoutes.signup,
-        builder: (_, __) => const SignupScreen(),
+      _zapRoute(
+        AppRoutes.signup,
+        const SignupScreen(),
       ),
-      GoRoute(
-        path: AppRoutes.forgotPassword,
-        builder: (_, __) => const ForgotPasswordScreen(),
+      _zapRoute(
+        AppRoutes.forgotPassword,
+        const ForgotPasswordScreen(),
       ),
-      GoRoute(
-        path: AppRoutes.onboarding,
-        builder: (_, __) => const OnboardingScreen(),
+      _zapRoute(
+        AppRoutes.onboarding,
+        const OnboardingScreen(),
+        transition: _ZapRouteTransition.fade,
       ),
       _boundRoute(
         AppRoutes.navigation,
         const MainScreen(),
         () => ref.read(appShellServicesProvider),
+        transition: _ZapRouteTransition.fade,
       ),
       _boundRoute(
         AppRoutes.history,
@@ -64,11 +69,13 @@ GoRouter appRouter(Ref ref) {
         AppRoutes.scanQr,
         const ScanScreen(),
         () => ref.read(appShellServicesProvider),
+        transition: _ZapRouteTransition.modal,
       ),
       _boundRoute(
         AppRoutes.showQr,
         const ShowQrScreen(),
         () => ref.read(appShellServicesProvider),
+        transition: _ZapRouteTransition.modal,
       ),
       _boundRoute(
         AppRoutes.fileSelection,
@@ -79,11 +86,13 @@ GoRouter appRouter(Ref ref) {
         AppRoutes.profile,
         const ProfileScreen(),
         () => ref.read(profileServicesProvider),
+        transition: _ZapRouteTransition.modal,
       ),
       _boundRoute(
         AppRoutes.settings,
         const SettingsScreen(),
         () => ref.read(authenticatedSessionServicesProvider),
+        transition: _ZapRouteTransition.modal,
       ),
       _boundRoute(
         AppRoutes.setupChecklist,
@@ -95,7 +104,6 @@ GoRouter appRouter(Ref ref) {
         const AddFriendScreen(),
         () => ref.read(appShellServicesProvider),
       ),
-
       _boundRoute(
         AppRoutes.accountData,
         const AccountDataScreen(),
@@ -106,16 +114,97 @@ GoRouter appRouter(Ref ref) {
         const NotificationsScreen(),
         () => ref.read(appShellServicesProvider),
       ),
+      _boundRoute(
+        AppRoutes.globalSearch,
+        const GlobalSearchScreen(),
+        () => ref.read(appShellServicesProvider),
+      ),
     ],
   );
 }
 
-GoRoute _boundRoute(String path, Widget child, VoidCallback bind) {
+GoRoute _boundRoute(
+  String path,
+  Widget child,
+  VoidCallback bind, {
+  _ZapRouteTransition transition = _ZapRouteTransition.push,
+}) {
+  return _zapRoute(
+    path,
+    child,
+    bind: bind,
+    transition: transition,
+  );
+}
+
+GoRoute _zapRoute(
+  String path,
+  Widget child, {
+  VoidCallback? bind,
+  _ZapRouteTransition transition = _ZapRouteTransition.push,
+}) {
   return GoRoute(
     path: path,
-    builder: (_, __) {
-      bind();
-      return child;
+    pageBuilder: (_, state) {
+      bind?.call();
+      return CustomTransitionPage<void>(
+        key: state.pageKey,
+        transitionDuration: _transitionDuration(transition),
+        reverseTransitionDuration: _transitionDuration(transition),
+        child: child,
+        transitionsBuilder: (
+          context,
+          animation,
+          secondaryAnimation,
+          child,
+        ) {
+          return _buildTransition(transition, animation, child);
+        },
+      );
     },
   );
+}
+
+enum _ZapRouteTransition { push, modal, fade }
+
+Duration _transitionDuration(_ZapRouteTransition transition) {
+  return switch (transition) {
+    _ZapRouteTransition.fade => ZapMotion.slow,
+    _ZapRouteTransition.push || _ZapRouteTransition.modal => ZapMotion.normal,
+  };
+}
+
+Widget _buildTransition(
+  _ZapRouteTransition transition,
+  Animation<double> animation,
+  Widget child,
+) {
+  final curved = CurvedAnimation(
+    parent: animation,
+    curve: transition == _ZapRouteTransition.modal
+        ? ZapMotion.spring
+        : ZapMotion.ease,
+    reverseCurve: ZapMotion.ease,
+  );
+
+  return switch (transition) {
+    _ZapRouteTransition.fade => FadeTransition(
+        opacity: curved,
+        child: child,
+      ),
+    _ZapRouteTransition.push => SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(1, 0),
+          end: Offset.zero,
+        ).animate(curved),
+        child: child,
+      ),
+    _ZapRouteTransition.modal => SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 1),
+          end: Offset.zero,
+        ).animate(curved),
+        child: child,
+      ),
+  };
 }

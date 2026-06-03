@@ -1,21 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:zap/shared/state/app_runtime.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:zap/features/profile/widgets/settings/setup_checklist_tiles.dart';
-import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
-import 'package:zap/shared/services/device/device_service.dart';
-import 'package:zap/shared/services/system/storage/storage_health_service.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
-import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
-import 'package:zap/core/widgets/zap_app_bar.dart';
-import 'package:zap/core/widgets/zap_button.dart';
-import 'package:zap/core/widgets/zap_card.dart';
-import 'package:zap/core/widgets/zap_progress_bar.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 
 class SetupChecklistScreen extends StatefulWidget {
   const SetupChecklistScreen({super.key});
@@ -31,11 +21,8 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
   bool _cameraGranted = false;
   bool _locationGranted = false;
   bool _notificationsGranted = false;
-  bool _networkReady = false;
-  bool _storageReady = false;
-  bool _nearbyReady = false;
   bool _webrtcReady = false;
-  bool _notificationTokenReady = false;
+  bool _notificationPrefsReady = false;
 
   @override
   void initState() {
@@ -44,24 +31,23 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
   }
 
   Future<void> _refresh() async {
-    final notificationState = await _permissions.getNotificationPermissionState();
+    final notificationState =
+        await _permissions.getNotificationPermissionState();
     final storageGranted = await _isStorageGrantedForPlatform();
     final cameraGranted = (await Permission.camera.status).isGranted;
     final locationGranted = await _permissions.isLocationPermissionGranted();
-    final notificationsGranted = notificationState == NotificationPermissionState.granted ||
-        notificationState == NotificationPermissionState.notRequired;
+    final notificationsGranted =
+        notificationState == NotificationPermissionState.granted ||
+            notificationState == NotificationPermissionState.notRequired;
+
     if (!mounted) return;
     setState(() {
       _storageGranted = storageGranted;
       _cameraGranted = cameraGranted;
       _locationGranted = locationGranted;
       _notificationsGranted = notificationsGranted;
-      _networkReady = _checkNetworkReady();
-      _storageReady = Zap.isRegistered<StorageHealthService>();
-      _nearbyReady = Zap.isRegistered<OfflineNearbyService>() &&
-          Zap.find<OfflineNearbyService>().availability.value.isReady;
       _webrtcReady = Zap.isRegistered<WebRTCManager>();
-      _notificationTokenReady = Zap.isRegistered<NotificationService>() &&
+      _notificationPrefsReady = Zap.isRegistered<NotificationService>() &&
           Zap.find<NotificationService>().notificationPreferences.anyEnabled;
       _loading = false;
     });
@@ -72,191 +58,273 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
     final storage = await Permission.storage.status;
     final videos = await Permission.videos.status;
     final audio = await Permission.audio.status;
-    return photos.isGranted || storage.isGranted || videos.isGranted || audio.isGranted;
-  }
-
-  bool _checkNetworkReady() {
-    if (!Zap.isRegistered<DeviceService>()) return false;
-    final service = Zap.find<DeviceService>();
-    final current = service.myDevices.firstWhereOrNull((d) => d.id == service.currentDeviceId);
-    return current?.ipAddress?.trim().isNotEmpty == true;
+    return photos.isGranted ||
+        storage.isGranted ||
+        videos.isGranted ||
+        audio.isGranted;
   }
 
   @override
   Widget build(BuildContext context) {
-    final coreGrantedCount = [
-      _storageGranted,
-      _cameraGranted,
-      _locationGranted,
-      _webrtcReady,
-      _notificationsGranted,
-    ].where((item) => item).length;
-    final progressPercent = coreGrantedCount / 5.0;
-    final canContinue = _storageGranted && _locationGranted && _webrtcReady;
+    final items = [
+      _SetupItem(
+        title: 'Can access files',
+        subtitle: 'Pick files to send and save received ones.',
+        complete: _storageGranted,
+        icon: Icons.folder_open_rounded,
+        color: ZapTokens.signalBlue,
+        action: () async {
+          await _permissions.requestStoragePermissions();
+          await _refresh();
+        },
+      ),
+      _SetupItem(
+        title: 'Can scan QR',
+        subtitle: 'Pair devices by scanning Zap QR codes.',
+        complete: _cameraGranted,
+        icon: Icons.qr_code_scanner_rounded,
+        color: ZapTokens.signalPurple,
+        action: () async {
+          await _permissions.requestCameraPermission();
+          await _refresh();
+        },
+      ),
+      _SetupItem(
+        title: 'Can discover nearby',
+        subtitle: 'Find nearby devices automatically.',
+        complete: _locationGranted,
+        icon: Icons.radar_rounded,
+        color: ZapTokens.signalBlue,
+        action: () async {
+          await _permissions.requestLocationPermission();
+          await _refresh();
+        },
+      ),
+      _SetupItem(
+        title: 'Direct transfer ready',
+        subtitle: 'Peer-to-peer transfer engine is initialized.',
+        complete: _webrtcReady,
+        icon: Icons.swap_calls_rounded,
+        color: ZapTokens.signalAmber,
+        action: _refresh,
+      ),
+      _SetupItem(
+        title: 'Can alert you',
+        subtitle: _notificationPrefsReady
+            ? 'Transfer and friend alerts are configured.'
+            : 'Incoming transfer and friend request alerts.',
+        complete: _notificationsGranted,
+        icon: Icons.notifications_active_rounded,
+        color: ZapTokens.signalGreen,
+        action: () async {
+          await _permissions.requestNotificationPermission();
+          await _refresh();
+        },
+      ),
+    ];
+    final completeCount = items.where((item) => item.complete).length;
+    final completion = completeCount / items.length;
+    final activeIndex = items.indexWhere((item) => !item.complete);
 
-    return Scaffold(
-      backgroundColor: AppColors.getSurfaceAlt(context),
-      appBar: const ZapAppBar(titleText: 'Setup Checklist'),
-      body: AppScreenBackground(
+    return ZapScaffold(
+      ambient: AmbientMode.pulse,
+      ambientColor:
+          completion == 1 ? ZapTokens.signalGreen : ZapTokens.signalBlue,
+      padding: EdgeInsets.zero,
+      safeArea: false,
+      appBar: ZapAppBar(
+        titleText: 'Setup',
+        leading: IconButton(
+          icon: const Icon(Icons.close_rounded),
+          onPressed: () => Navigator.maybePop(context),
+        ),
+      ),
+      body: SafeArea(
+        top: false,
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: ZapCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text('Permissions & Services', style: AppTextStyles.titleMedium),
-                        Text(
-                          '${(progressPercent * 100).toInt()}% Ready',
-                          style: AppTextStyles.labelLarge.copyWith(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    ZapProgressBar(value: progressPercent),
-                  ],
-                ),
-              ),
+            _ProgressHero(
+              completion: completion,
+              completeCount: completeCount,
+              totalCount: items.length,
             ),
             Expanded(
               child: _loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : ListView(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                      children: [
-                        SetupChecklistTile(
-                          title: 'Can access files',
-                          subtitle: 'Needed to pick files to send and save received ones.',
-                          ready: _storageGranted,
-                          icon: Icons.folder_open_rounded,
-                          iconColor: AppColors.primary,
-                          onPressed: () async {
-                            await _permissions.requestStoragePermissions();
-                            await _refresh();
-                          },
-                        ),
-                        SetupChecklistTile(
-                          title: 'Can scan QR',
-                          subtitle: 'Allows pairing devices by scanning QR codes.',
-                          ready: _cameraGranted,
-                          icon: Icons.camera_alt_rounded,
-                          iconColor: AppColors.accent,
-                          isOptional: true,
-                          onPressed: () async {
-                            await _permissions.requestCameraPermission();
-                            await _refresh();
-                          },
-                        ),
-                        SetupChecklistTile(
-                          title: 'Can discover nearby',
-                          subtitle: 'Allows finding nearby devices automatically.',
-                          ready: _locationGranted,
-                          icon: Icons.location_on_rounded,
-                          iconColor: AppColors.info,
-                          onPressed: () async {
-                            await _permissions.requestLocationPermission();
-                            await _refresh();
-                          },
-                        ),
-                        SetupChecklistTile(
-                          title: 'Can alert you',
-                          subtitle: 'Keeps you updated on incoming transfers and friend requests.',
-                          ready: _notificationsGranted,
-                          icon: Icons.notifications_rounded,
-                          iconColor: AppColors.warning,
-                          isOptional: true,
-                          onPressed: () async {
-                            await _permissions.requestNotificationPermission();
-                            await _refresh();
-                          },
-                        ),
-                        SetupChecklistTile(
-                          title: 'Network ready',
-                          subtitle: 'Ensures your device has an active IP address.',
-                          ready: _networkReady,
-                          icon: Icons.wifi_rounded,
-                          iconColor: AppColors.info,
-                          onPressed: _refresh,
-                        ),
-                        SetupChecklistTile(
-                          title: 'Storage ready',
-                          subtitle: 'Ensures the database and saving layer are fully active.',
-                          ready: _storageReady,
-                          icon: Icons.storage_rounded,
-                          iconColor: AppColors.success,
-                          onPressed: _refresh,
-                        ),
-                        SetupChecklistTile(
-                          title: 'Nearby scan ready',
-                          subtitle: 'Validates nearby discoverability and radio services.',
-                          ready: _nearbyReady,
-                          icon: Icons.radar_rounded,
-                          iconColor: AppColors.accent,
-                          onPressed: _refresh,
-                        ),
-                        SetupChecklistTile(
-                          title: 'Direct transfer ready',
-                          subtitle: 'Ensures peer-to-peer connection engine is initialized.',
-                          ready: _webrtcReady,
-                          icon: Icons.swap_calls_rounded,
-                          iconColor: AppColors.primary,
-                          onPressed: _refresh,
-                        ),
-                        SetupChecklistTile(
-                          title: 'Alert preferences ready',
-                          subtitle: 'Checks notification configuration settings.',
-                          ready: _notificationTokenReady,
-                          icon: Icons.notifications_active_rounded,
-                          iconColor: AppColors.warning,
-                          isOptional: true,
-                          onPressed: _refresh,
-                        ),
-                        const SizedBox(height: AppSpacing.xxl),
-                      ],
-                    ),
-            ),
-            Container(
-              decoration: BoxDecoration(
-                color: AppColors.getSurface(context),
-                border: Border(top: BorderSide(color: AppColors.getBorder(context), width: 1)),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-              child: SafeArea(
-                top: false,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: ZapButton(
-                        label: 'Open Settings',
-                        variant: ZapButtonVariant.ghost,
-                        onTap: () async {
-                          await _permissions.openSystemSettings();
-                          await _refresh();
-                        },
+                  ? const Center(child: ZapRadarPulse(size: 72))
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(
+                        ZapTokens.space16,
+                        ZapTokens.space12,
+                        ZapTokens.space16,
+                        ZapTokens.space32,
                       ),
+                      itemBuilder: (context, index) {
+                        final item = items[index];
+                        return _ChecklistCard(
+                          item: item,
+                          active: index == activeIndex,
+                        );
+                      },
+                      separatorBuilder: (_, __) =>
+                          const SizedBox(height: ZapTokens.space12),
+                      itemCount: items.length,
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: ZapButton(
-                        label: 'Continue to App',
-                        variant: ZapButtonVariant.primary,
-                        onTap: canContinue ? () => Navigator.of(context).pop() : null,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+class _ProgressHero extends StatelessWidget {
+  final double completion;
+  final int completeCount;
+  final int totalCount;
+
+  const _ProgressHero({
+    required this.completion,
+    required this.completeCount,
+    required this.totalCount,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final complete = completion == 1;
+    final color = complete ? ZapTokens.signalGreen : ZapTokens.signalBlue;
+
+    return SizedBox(
+      height: 140,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (complete)
+            ZapRadarPulse(active: true, color: color, ringCount: 3, size: 124),
+          SizedBox(
+            width: 88,
+            height: 88,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                ZapProgressRing(value: completion, size: 88, color: color),
+                Text(
+                  '${(completion * 100).round()}%',
+                  style: ZapTokens.displayMd.copyWith(
+                    color: ZapTokens.textFor(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            bottom: ZapTokens.space12,
+            child: Text(
+              '$completeCount of $totalCount complete',
+              style: ZapTokens.bodyMd.copyWith(
+                color: ZapTokens.mutedTextFor(context),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChecklistCard extends StatelessWidget {
+  final _SetupItem item;
+  final bool active;
+
+  const _ChecklistCard({
+    required this.item,
+    required this.active,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: item.complete ? 0.58 : 1,
+      child: ZapCard(
+        elevated: !item.complete,
+        glow: active ? ZapTokens.signalBlue : null,
+        child: Row(
+          children: [
+            SizedBox(
+              width: 40,
+              height: 40,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  ZapProgressRing(
+                    value: item.complete ? 1 : 0,
+                    size: 36,
+                    color: item.complete
+                        ? ZapTokens.signalGreen
+                        : ZapTokens.signalBlue,
+                  ),
+                  Icon(
+                    item.complete ? Icons.check_rounded : item.icon,
+                    color: item.complete ? ZapTokens.signalGreen : item.color,
+                    size: 20,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: ZapTokens.space12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.title,
+                    style: ZapTokens.titleMd.copyWith(
+                      color: ZapTokens.textFor(context),
+                    ),
+                  ),
+                  const SizedBox(height: ZapTokens.space4),
+                  Text(
+                    item.subtitle,
+                    style: ZapTokens.bodyMd.copyWith(
+                      color: ZapTokens.mutedTextFor(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: ZapTokens.space12),
+            if (item.complete)
+              Icon(
+                Icons.check_circle_rounded,
+                color: ZapTokens.signalGreen,
+                size: 32,
+              )
+            else
+              ZapButton(
+                label: 'Allow',
+                size: ZapButtonSize.sm,
+                onTap: item.action,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SetupItem {
+  const _SetupItem({
+    required this.title,
+    required this.subtitle,
+    required this.complete,
+    required this.icon,
+    required this.color,
+    required this.action,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool complete;
+  final IconData icon;
+  final Color color;
+  final Future<void> Function() action;
 }

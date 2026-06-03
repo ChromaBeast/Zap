@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zap/app/theme/app_color.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 part 'app_theme_components.dart';
 part 'app_theme_button_styles.dart';
@@ -11,12 +12,12 @@ class AppTheme {
 
   static Color get primaryColor => _activeAppColor.primaryColor;
   static Color get secondaryColor => _activeAppColor.secondaryColor;
-  static const Color accentTeal = Color(0xFFD97706);
-  static const Color warningColor = Color(0xFFFFB84D);
-  static const Color errorColor = Color(0xFFFF4D67);
+  static const Color accentTeal = ZapTokens.signalGreen;
+  static const Color warningColor = ZapTokens.signalAmber;
+  static const Color errorColor = ZapTokens.signalRose;
 
   static TextTheme bodyTextTheme(TextTheme baseTheme) =>
-      GoogleFonts.latoTextTheme(baseTheme);
+      GoogleFonts.plusJakartaSansTextTheme(baseTheme);
 
   static TextStyle displayTextStyle({
     required Color color,
@@ -25,7 +26,7 @@ class AppTheme {
     double? letterSpacing,
     double? height,
   }) {
-    return GoogleFonts.playfairDisplay(
+    return GoogleFonts.plusJakartaSans(
       color: color,
       fontSize: fontSize,
       fontWeight: fontWeight,
@@ -41,7 +42,7 @@ class AppTheme {
     double? letterSpacing,
     double? height,
   }) {
-    return GoogleFonts.lato(
+    return GoogleFonts.plusJakartaSans(
       color: color,
       fontSize: fontSize,
       fontWeight: fontWeight,

@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:zap/shared/state/app_runtime.dart';
-import 'package:zap/features/friends/controllers/friends_feature_state.dart';
-import 'package:zap/features/friends/models/friend_model.dart';
-import 'package:zap/core/widgets/zap_section_header.dart';
-import 'package:zap/core/widgets/zap_list_tile.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/zap_avatar.dart';
 import 'package:zap/core/widgets/zap_button.dart';
 import 'package:zap/core/widgets/zap_empty_state.dart';
+import 'package:zap/core/widgets/zap_list_tile.dart';
 import 'package:zap/core/widgets/zap_search_bar.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/widgets/zap_section_header.dart';
+import 'package:zap/features/friends/controllers/friends_feature_state.dart';
+import 'package:zap/features/friends/models/friend_model.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 
 class FriendsTab extends StatelessWidget {
   final FriendsFeatureState controller;
@@ -47,16 +46,15 @@ class FriendsTab extends StatelessWidget {
         );
       }
 
-      // Filter
       final q = controller.listQuery.value.trim().toLowerCase();
       final filtered = list.where((friend) {
         if (q.isEmpty) return true;
         final label = _friendLabel(friend);
-        return label.toLowerCase().contains(q) || friend.friendEmail.toLowerCase().contains(q);
+        return label.toLowerCase().contains(q) ||
+            friend.friendEmail.toLowerCase().contains(q);
       }).toList();
 
-      // Group alphabetically
-      final Map<String, List<Friend>> grouped = {};
+      final grouped = <String, List<Friend>>{};
       for (final friend in filtered) {
         final name = _friendLabel(friend);
         final firstLetter = name.isNotEmpty ? name[0].toUpperCase() : '#';
@@ -67,7 +65,7 @@ class FriendsTab extends StatelessWidget {
       return Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(ZapTokens.space16),
             child: ZapSearchBar(
               hint: 'Search friends...',
               onChanged: (value) => controller.listQuery.value = value,
@@ -91,7 +89,9 @@ class FriendsTab extends StatelessWidget {
                         leading: ZapAvatar(
                           initials: name.substring(0, 1),
                           size: 40,
-                          statusColor: friend.isOnline.value ? AppColors.success : null,
+                          statusColor: friend.isOnline.value
+                              ? ZapTokens.signalGreen
+                              : null,
                         ),
                         title: name,
                         subtitle: friend.friendEmail,
@@ -103,11 +103,14 @@ class FriendsTab extends StatelessWidget {
                               variant: ZapButtonVariant.ghost,
                               compact: true,
                               onTap: () {
-                                // Send files action
+                                // Reserved for send-files shortcut.
                               },
                             ),
                             PopupMenuButton<String>(
-                              icon: const Icon(LucideIcons.moreVertical, size: 20),
+                              icon: const Icon(
+                                LucideIcons.moreVertical,
+                                size: 20,
+                              ),
                               onSelected: (val) {
                                 if (val == 'remove') {
                                   controller.removeFriend(friend);
@@ -118,11 +121,20 @@ class FriendsTab extends StatelessWidget {
                               itemBuilder: (_) => [
                                 PopupMenuItem(
                                   value: 'favorite',
-                                  child: Text(friend.isFavorite ? 'Unfavorite' : 'Favorite'),
+                                  child: Text(
+                                    friend.isFavorite
+                                        ? 'Unfavorite'
+                                        : 'Favorite',
+                                  ),
                                 ),
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: 'remove',
-                                  child: Text('Remove Friend', style: TextStyle(color: AppColors.error)),
+                                  child: Text(
+                                    'Remove Friend',
+                                    style: TextStyle(
+                                      color: ZapTokens.signalRose,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),

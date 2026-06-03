@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 class ZapAvatar extends StatelessWidget {
   final String? imageUrl;
@@ -20,53 +19,23 @@ class ZapAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget avatarChild;
-
-    if (imageUrl != null && imageUrl!.isNotEmpty) {
-      avatarChild = ClipRRect(
-        borderRadius: BorderRadius.circular(size / 2),
-        child: Image.network(
-          imageUrl!,
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => _buildFallback(context),
-        ),
-      );
-    } else if (initials != null && initials!.isNotEmpty) {
-      avatarChild = Center(
-        child: Text(
-          initials!.toUpperCase(),
-          style: AppTextStyles.labelLarge.copyWith(
-            color: AppColors.primary,
-            fontSize: size * 0.4,
-          ),
-        ),
-      );
-    } else {
-      avatarChild = _buildFallback(context);
-    }
-
     final avatarContainer = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppColors.primaryLight,
+        color: ZapTokens.elevatedFor(context),
         shape: BoxShape.circle,
-        border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.15),
-          width: 1,
-        ),
+        boxShadow:
+            statusColor == null ? null : ZapTokens.glow(statusColor!, 16),
       ),
-      child: avatarChild,
+      child: _avatarChild(context),
     );
 
-    if (statusColor == null) {
-      return avatarContainer;
-    }
+    if (statusColor == null) return avatarContainer;
 
     final badgeSize = size * 0.28;
     return Stack(
+      clipBehavior: Clip.none,
       children: [
         avatarContainer,
         Positioned(
@@ -78,10 +47,8 @@ class ZapAvatar extends StatelessWidget {
             decoration: BoxDecoration(
               color: statusColor,
               shape: BoxShape.circle,
-              border: Border.all(
-                color: Theme.of(context).cardColor,
-                width: 2,
-              ),
+              border: Border.all(color: ZapTokens.cardFor(context), width: 2),
+              boxShadow: ZapTokens.glow(statusColor!, 10),
             ),
           ),
         ),
@@ -89,12 +56,39 @@ class ZapAvatar extends StatelessWidget {
     );
   }
 
+  Widget _avatarChild(BuildContext context) {
+    if (imageUrl != null && imageUrl!.isNotEmpty) {
+      return ClipOval(
+        child: Image.network(
+          imageUrl!,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => _buildFallback(context),
+        ),
+      );
+    }
+    if (initials != null && initials!.isNotEmpty) {
+      return Center(
+        child: Text(
+          initials!.toUpperCase(),
+          style: ZapTokens.label.copyWith(
+            color: ZapTokens.textFor(context),
+            fontSize: size * 0.36,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      );
+    }
+    return _buildFallback(context);
+  }
+
   Widget _buildFallback(BuildContext context) {
     return Center(
       child: Icon(
         fallbackIcon ?? Icons.person_rounded,
         size: size * 0.5,
-        color: AppColors.primary,
+        color: ZapTokens.mutedTextFor(context),
       ),
     );
   }

@@ -3,7 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zap/core/theme/app_colors.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/zap_card.dart';
 import 'package:zap/core/widgets/zap_list_tile.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
@@ -13,10 +13,12 @@ class TransfersSettingsGroup extends ConsumerStatefulWidget {
   const TransfersSettingsGroup({super.key});
 
   @override
-  ConsumerState<TransfersSettingsGroup> createState() => _TransfersSettingsGroupState();
+  ConsumerState<TransfersSettingsGroup> createState() =>
+      _TransfersSettingsGroupState();
 }
 
-class _TransfersSettingsGroupState extends ConsumerState<TransfersSettingsGroup> {
+class _TransfersSettingsGroupState
+    extends ConsumerState<TransfersSettingsGroup> {
   late final ReceivePreferencesService _receivePreferences;
   String? _directory;
   bool _isPicking = false;
@@ -33,7 +35,8 @@ class _TransfersSettingsGroupState extends ConsumerState<TransfersSettingsGroup>
     }
   }
 
-  bool get _supportsDirectoryPicker => !kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
+  bool get _supportsDirectoryPicker =>
+      !kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
 
   Future<void> _pickDirectory() async {
     if (!_supportsDirectoryPicker || _isPicking) return;
@@ -62,7 +65,8 @@ class _TransfersSettingsGroupState extends ConsumerState<TransfersSettingsGroup>
       child: Column(
         children: [
           ZapListTile(
-            leading: Icon(Icons.folder_open_rounded, color: AppColors.primary),
+            leading: const Icon(Icons.folder_open_rounded,
+                color: ZapTokens.signalBlue),
             title: 'Default Save Location',
             subtitle: _directory ?? 'Loading...',
             trailing: TextButton(
@@ -71,7 +75,10 @@ class _TransfersSettingsGroupState extends ConsumerState<TransfersSettingsGroup>
             ),
           ),
           ZapListTile(
-            leading: Icon(Icons.verified_user_rounded, color: AppColors.success),
+            leading: const Icon(
+              Icons.verified_user_rounded,
+              color: ZapTokens.signalGreen,
+            ),
             title: 'Auto-accept from Friends',
             subtitle: 'Skip dialog for trusted friends',
             trailing: Switch(
@@ -83,12 +90,17 @@ class _TransfersSettingsGroupState extends ConsumerState<TransfersSettingsGroup>
             ),
           ),
           ZapListTile(
-            leading: Icon(Icons.file_copy_rounded, color: AppColors.info),
+            leading: const Icon(Icons.file_copy_rounded,
+                color: ZapTokens.signalBlue),
             title: 'Duplicate Handling',
             subtitle: 'Action on existing files',
             trailing: DropdownButtonHideUnderline(
               child: DropdownButton<DuplicateNamePolicy>(
                 value: policy,
+                dropdownColor: ZapTokens.cardFor(context),
+                style: ZapTokens.bodyMd.copyWith(
+                  color: ZapTokens.textFor(context),
+                ),
                 items: DuplicateNamePolicy.values.map((p) {
                   return DropdownMenuItem(
                     value: p,
@@ -97,7 +109,8 @@ class _TransfersSettingsGroupState extends ConsumerState<TransfersSettingsGroup>
                 }).toList(),
                 onChanged: (newPolicy) {
                   if (newPolicy != null) {
-                    _receivePreferences.updateDefaults(duplicatePolicy: newPolicy);
+                    _receivePreferences.updateDefaults(
+                        duplicatePolicy: newPolicy);
                     setState(() {});
                   }
                 },

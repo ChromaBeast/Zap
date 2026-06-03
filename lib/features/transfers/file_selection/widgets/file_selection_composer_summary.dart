@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/shared/state/app_runtime.dart';
-import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
-import 'package:zap/shared/widgets/surfaces/app_card.dart';
 
 class FileSelectionSummary {
   const FileSelectionSummary({
@@ -57,101 +58,91 @@ class FileSelectionComposerSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppSignalBuilder(() {
       final summary = summarizeSelectedFiles(controller.selectedFiles);
-      final theme = Theme.of(context);
       final message = summary.hasFiles
-          ? 'Selected ${summary.countLabel} | Total ${summary.sizeLabel}'
+          ? 'Selected ${summary.countLabel} - total ${summary.sizeLabel}'
           : 'Pick files first, then choose a target.';
 
-      return AppCard(
-        borderRadius: 24,
-        color: theme.cardColor.withValues(alpha: summary.hasFiles ? 1 : 0.96),
+      return ZapCard(
+        elevated: summary.hasFiles,
+        glow: summary.hasFiles ? ZapTokens.signalBlue : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    summary.hasFiles
-                        ? Icons.inventory_2_rounded
-                        : Icons.upload_file_rounded,
-                    color: AppTheme.primaryColor,
-                  ),
+                ZapFileGlyph(
+                  mimeType: summary.hasFiles
+                      ? 'application/octet-stream'
+                      : 'application/upload',
+                  size: 42,
+                  glow: summary.hasFiles,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: ZapTokens.space12),
                 Expanded(
                   child: Text(
                     summary.hasFiles
                         ? 'Ready for target selection'
                         : 'Build your send queue',
-                    style: theme.textTheme.titleMedium?.copyWith(
+                    style: ZapTokens.titleMd.copyWith(
+                      color: ZapTokens.textFor(context),
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
                 if (summary.hasFiles)
-                  _SummaryPill(
+                  ZapChip(
                     label: summary.countLabel,
-                    color: AppTheme.primaryColor.withValues(alpha: 0.12),
-                    textColor: AppTheme.primaryColor,
+                    isSelected: true,
                   ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: ZapTokens.space12),
             Text(
               message,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.76),
-                height: 1.35,
+              style: ZapTokens.bodyMd.copyWith(
+                color: ZapTokens.mutedTextFor(context),
               ),
             ),
             if (summary.hasInvalidFiles) ...[
-              const SizedBox(height: 12),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color:
-                      theme.colorScheme.errorContainer.withValues(alpha: 0.28),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
+              const SizedBox(height: ZapTokens.space12),
+              ZapCard(
+                glow: ZapTokens.signalRose,
+                elevated: false,
+                padding: const EdgeInsets.all(ZapTokens.space12),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.warning_rounded,
-                      color: theme.colorScheme.error,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        '${summary.invalidCount} file(s) are missing a path or are zero bytes. Remove them or replace them before sending.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.error,
-                          fontWeight: FontWeight.w600,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          LucideIcons.alertTriangle,
+                          color: ZapTokens.signalRose,
                         ),
-                      ),
+                        const SizedBox(width: ZapTokens.space8),
+                        Expanded(
+                          child: Text(
+                            '${summary.invalidCount} file(s) are missing a path or are zero bytes. Remove them or replace them before sending.',
+                            style: ZapTokens.bodyMd.copyWith(
+                              color: ZapTokens.signalRose,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: ZapTokens.space8),
+                    ZapButton(
+                      label: 'Remove invalid files',
+                      icon: LucideIcons.trash2,
+                      variant: ZapButtonVariant.ghost,
+                      size: ZapButtonSize.sm,
+                      onTap: () {
+                        controller.selectedFiles
+                            .removeWhere(isInvalidSelectionFile);
+                      },
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: () {
-                    controller.selectedFiles
-                        .removeWhere(isInvalidSelectionFile);
-                  },
-                  icon: const Icon(Icons.cleaning_services_rounded),
-                  label: const Text('Remove invalid files'),
                 ),
               ),
             ],
@@ -159,35 +150,5 @@ class FileSelectionComposerSummary extends StatelessWidget {
         ),
       );
     });
-  }
-}
-
-class _SummaryPill extends StatelessWidget {
-  const _SummaryPill({
-    required this.label,
-    required this.color,
-    required this.textColor,
-  });
-
-  final String label;
-  final Color color;
-  final Color textColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: textColor,
-              fontWeight: FontWeight.w800,
-            ),
-      ),
-    );
   }
 }

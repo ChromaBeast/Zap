@@ -4,9 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 class HistoryHeader extends ConsumerWidget {
   const HistoryHeader({super.key});
@@ -14,8 +12,6 @@ class HistoryHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.watch(historyStateProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.darkSurface : AppColors.primaryLight;
 
     return AppSignalBuilder(() {
       final analytics = controller.analytics;
@@ -23,11 +19,11 @@ class HistoryHeader extends ConsumerWidget {
       final totalVolume = FileSizeFormatter.format(analytics.totalBytes);
 
       return Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(ZapTokens.space16),
         decoration: BoxDecoration(
-          color: bg,
+          color: ZapTokens.cardFor(context),
           borderRadius: const BorderRadius.vertical(
-            bottom: Radius.circular(AppRadius.radiusLg),
+            bottom: Radius.circular(ZapTokens.radiusLg),
           ),
         ),
         child: Column(
@@ -37,15 +33,15 @@ class HistoryHeader extends ConsumerWidget {
               children: [
                 Text(
                   'Transfer Stats',
-                  style: AppTextStyles.titleMedium.copyWith(
-                    color: AppColors.getTextPrimary(context),
+                  style: ZapTokens.titleMd.copyWith(
+                    color: ZapTokens.textFor(context),
                   ),
                 ),
                 Row(
                   children: [
                     IconButton(
                       icon: const Icon(LucideIcons.trash2, size: 20),
-                      color: AppColors.error,
+                      color: ZapTokens.signalRose,
                       onPressed: () {
                         controller.clearHistory();
                       },
@@ -54,7 +50,7 @@ class HistoryHeader extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: ZapTokens.space16),
             // 3-Column stats row
             Row(
               children: [
@@ -64,14 +60,14 @@ class HistoryHeader extends ConsumerWidget {
                     label: 'Transfers',
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: ZapTokens.space8),
                 Expanded(
                   child: _ZapStatChip(
                     value: '${analytics.sentCount}',
                     label: 'Sent',
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: ZapTokens.space8),
                 Expanded(
                   child: _ZapStatChip(
                     value: totalVolume,
@@ -98,29 +94,32 @@ class _ZapStatChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.darkSurfaceAlt : Colors.white;
-
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        vertical: ZapTokens.space8,
+        horizontal: ZapTokens.space16,
+      ),
       decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-        border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.border,
-        ),
+        color: ZapTokens.elevatedFor(context),
+        borderRadius: BorderRadius.circular(ZapTokens.radiusMd),
+        border: Border.all(color: ZapTokens.borderFor(context)),
       ),
       child: Column(
         children: [
           Text(
             value,
-            style: AppTextStyles.titleLarge.copyWith(color: AppColors.primary, fontSize: 16),
+            style: ZapTokens.titleLg.copyWith(
+              color: ZapTokens.textFor(context),
+              fontSize: 16,
+            ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: ZapTokens.space2),
           Text(
             label,
-            style: AppTextStyles.labelSmall.copyWith(color: AppColors.getTextSecondary(context)),
+            style: ZapTokens.label.copyWith(
+              color: ZapTokens.mutedTextFor(context),
+            ),
             textAlign: TextAlign.center,
           ),
         ],

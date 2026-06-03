@@ -264,5 +264,4 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
             ),
     );
   }
-
 }

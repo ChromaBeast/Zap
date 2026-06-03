@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_motion.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 class ZapTextField extends StatefulWidget {
   final String? label;
@@ -35,33 +34,49 @@ class ZapTextField extends StatefulWidget {
 }
 
 class _ZapTextFieldState extends State<ZapTextField> {
+  final _focusNode = FocusNode();
   late bool _obscureText;
+  bool _focused = false;
 
   @override
   void initState() {
     super.initState();
     _obscureText = widget.obscure;
+    _focusNode.addListener(_onFocus);
+  }
+
+  @override
+  void dispose() {
+    _focusNode
+      ..removeListener(_onFocus)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onFocus() {
+    if (_focused != _focusNode.hasFocus) {
+      setState(() => _focused = _focusNode.hasFocus);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    Widget? suffix;
-    if (widget.obscure) {
-      suffix = IconButton(
-        icon: Icon(
-          _obscureText ? LucideIcons.eyeOff : LucideIcons.eye,
-          size: 20,
-          color: AppColors.getTextSecondary(context),
-        ),
-        onPressed: () {
-          setState(() {
-            _obscureText = !_obscureText;
-          });
-        },
-      );
-    } else {
-      suffix = widget.suffixIcon;
-    }
+    final signal = widget.errorText != null
+        ? ZapTokens.signalRose
+        : _focused
+            ? ZapTokens.signalBlue
+            : Colors.transparent;
+    final suffix = widget.obscure
+        ? IconButton(
+            tooltip: _obscureText ? 'Show password' : 'Hide password',
+            icon: Icon(
+              _obscureText ? LucideIcons.eyeOff : LucideIcons.eye,
+              size: 20,
+              color: ZapTokens.mutedTextFor(context),
+            ),
+            onPressed: () => setState(() => _obscureText = !_obscureText),
+          )
+        : widget.suffixIcon;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,29 +84,62 @@ class _ZapTextFieldState extends State<ZapTextField> {
         if (widget.label != null) ...[
           Text(
             widget.label!,
-            style: AppTextStyles.labelLarge.copyWith(
-              color: AppColors.getTextPrimary(context),
+            style: ZapTokens.label.copyWith(
+              color: ZapTokens.textFor(context),
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: ZapTokens.space8),
         ],
-        TextFormField(
-          controller: widget.controller,
-          obscureText: _obscureText,
-          keyboardType: widget.keyboardType,
-          onChanged: widget.onChanged,
-          validator: widget.validator,
-          style: AppTextStyles.bodyMedium.copyWith(
-            color: AppColors.getTextPrimary(context),
+        AnimatedContainer(
+          duration: ZapMotion.quick,
+          curve: ZapMotion.ease,
+          decoration: BoxDecoration(
+            color: ZapTokens.elevatedFor(context),
+            borderRadius: BorderRadius.circular(ZapTokens.r16),
+            boxShadow: signal == Colors.transparent
+                ? null
+                : ZapTokens.glow(signal, 16),
           ),
-          decoration: InputDecoration(
-            hintText: widget.hint,
-            errorText: widget.errorText,
-            prefixIcon: widget.prefixIcon,
-            suffixIcon: suffix,
+          child: TextFormField(
+            focusNode: _focusNode,
+            controller: widget.controller,
+            obscureText: _obscureText,
+            keyboardType: widget.keyboardType,
+            onChanged: widget.onChanged,
+            validator: widget.validator,
+            style: ZapTokens.bodyMd.copyWith(
+              color: ZapTokens.textFor(context),
+            ),
+            decoration: InputDecoration(
+              hintText: widget.hint,
+              hintStyle: ZapTokens.bodyMd.copyWith(
+                color: ZapTokens.mutedTextFor(context),
+              ),
+              errorText: widget.errorText,
+              prefixIcon: widget.prefixIcon,
+              suffixIcon: suffix,
+              filled: true,
+              fillColor: Colors.transparent,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: ZapTokens.space16,
+                vertical: ZapTokens.space12,
+              ),
+              border: _border(Colors.transparent),
+              enabledBorder: _border(Colors.transparent),
+              focusedBorder: _border(ZapTokens.signalBlue),
+              errorBorder: _border(ZapTokens.signalRose),
+              focusedErrorBorder: _border(ZapTokens.signalRose),
+            ),
           ),
         ),
       ],
+    );
+  }
+
+  OutlineInputBorder _border(Color color) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(ZapTokens.r16),
+      borderSide: BorderSide(color: color, width: 1.5),
     );
   }
 }

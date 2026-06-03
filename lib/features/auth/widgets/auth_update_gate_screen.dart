@@ -133,7 +133,9 @@ class _UpdateHeader extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           child: Icon(
-            state.isBlockingUpdate ? Icons.system_update_alt_rounded : Icons.sync,
+            state.isBlockingUpdate
+                ? Icons.system_update_alt_rounded
+                : Icons.sync,
             size: 38,
             color: iconColor,
           ),
@@ -165,11 +167,14 @@ class _VersionChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.65),
+          color:
+              theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.65),
           borderRadius: BorderRadius.circular(999),
         ),
         child: Text(
-          versionLabel.isEmpty ? 'Version unavailable' : 'Current version: $versionLabel',
+          versionLabel.isEmpty
+              ? 'Version unavailable'
+              : 'Current version: $versionLabel',
           style: theme.textTheme.labelMedium?.copyWith(
             fontWeight: FontWeight.w700,
           ),

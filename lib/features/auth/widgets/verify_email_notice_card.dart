@@ -63,8 +63,8 @@ class VerifyEmailNoticeCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color:
-                  theme.colorScheme.surfaceContainerLowest.withValues(alpha: 0.55),
+              color: theme.colorScheme.surfaceContainerLowest
+                  .withValues(alpha: 0.55),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: theme.dividerColor.withValues(alpha: 0.55),

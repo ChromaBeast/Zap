@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_motion.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 class ZapChip extends StatelessWidget {
   final String label;
@@ -19,52 +18,50 @@ class ZapChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    
     final bg = isSelected
-        ? AppColors.primary
-        : (isDark ? AppColors.darkSurfaceAlt : AppColors.surface);
-        
+        ? ZapTokens.signalBlue.withValues(alpha: 0.16)
+        : ZapTokens.elevatedFor(context);
     final fg = isSelected
-        ? Colors.white
-        : (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary);
-        
-    final border = isSelected
-        ? AppColors.primary
-        : (isDark ? AppColors.darkBorder : AppColors.border);
+        ? ZapTokens.textFor(context)
+        : ZapTokens.mutedTextFor(context);
 
-    final Widget chipContent = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (icon != null) ...[
-          Icon(icon, size: 14, color: fg),
-          const SizedBox(width: AppSpacing.xs),
-        ],
-        Text(
-          label,
-          style: AppTextStyles.labelSmall.copyWith(
-            color: fg,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+    return Semantics(
+      button: onTap != null,
+      selected: isSelected,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(ZapTokens.rFull),
+        child: AnimatedContainer(
+          duration: ZapMotion.quick,
+          curve: ZapMotion.spring,
+          padding: const EdgeInsets.symmetric(
+            horizontal: ZapTokens.space16,
+            vertical: ZapTokens.space8,
+          ),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(ZapTokens.rFull),
+            boxShadow:
+                isSelected ? ZapTokens.glow(ZapTokens.signalBlue, 16) : null,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 14, color: fg),
+                const SizedBox(width: ZapTokens.space4),
+              ],
+              Text(
+                label,
+                style: ZapTokens.label.copyWith(
+                  color: fg,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                ),
+              ),
+            ],
           ),
         ),
-      ],
-    );
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-          border: Border.all(color: border, width: 1),
-        ),
-        child: chipContent,
       ),
     );
   }

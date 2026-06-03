@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/zap_card.dart';
 import 'package:zap/core/widgets/zap_chip.dart';
 import 'package:zap/core/widgets/zap_button.dart';
@@ -28,13 +26,14 @@ class SetupChecklistTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = ready ? AppColors.getSurfaceAlt(context) : AppColors.getSurface(context);
+    final bg =
+        ready ? ZapTokens.elevatedFor(context) : ZapTokens.cardFor(context);
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.only(bottom: ZapTokens.space8),
       child: ZapCard(
         color: bg,
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(ZapTokens.space16),
         child: Row(
           children: [
             // 40 dp tinted circle with icon
@@ -51,7 +50,7 @@ class SetupChecklistTile extends StatelessWidget {
                 size: 20,
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: ZapTokens.space16),
             // Name + description
             Expanded(
               child: Column(
@@ -62,8 +61,8 @@ class SetupChecklistTile extends StatelessWidget {
                       Expanded(
                         child: Text(
                           title,
-                          style: AppTextStyles.titleMedium.copyWith(
-                            color: AppColors.getTextPrimary(context),
+                          style: ZapTokens.titleMd.copyWith(
+                            color: ZapTokens.textFor(context),
                             fontSize: 15,
                           ),
                           maxLines: 1,
@@ -71,7 +70,7 @@ class SetupChecklistTile extends StatelessWidget {
                         ),
                       ),
                       if (isOptional) ...[
-                        const SizedBox(width: AppSpacing.xs),
+                        const SizedBox(width: ZapTokens.space4),
                         const ZapChip(
                           label: 'Optional',
                           isSelected: false,
@@ -79,11 +78,11 @@ class SetupChecklistTile extends StatelessWidget {
                       ],
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: ZapTokens.space4),
                   Text(
                     subtitle,
-                    style: AppTextStyles.bodyMedium.copyWith(
-                      color: AppColors.getTextSecondary(context),
+                    style: ZapTokens.bodyMd.copyWith(
+                      color: ZapTokens.mutedTextFor(context),
                       fontSize: 13,
                     ),
                     maxLines: 2,
@@ -92,7 +91,7 @@ class SetupChecklistTile extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: ZapTokens.space16),
             // Trailing status
             if (ready)
               const ZapChip(

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/widgets/zap_section_header.dart';
 import 'package:zap/features/transfers/friend_share/controllers/friend_share_workflow.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
@@ -7,9 +9,7 @@ import 'package:zap/features/transfers/shared/services/nearby_native_transport_s
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/widgets/transfer/transfer_progress_item.dart';
 import 'package:zap/shared/models/active_transfer.dart';
-import 'package:zap/core/widgets/zap_section_header.dart';
-import 'package:zap/core/widgets/zap_card.dart';
-import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 
 class ActiveTransfersSection extends StatefulWidget {
   const ActiveTransfersSection({
@@ -45,7 +45,11 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
     final lan = Zap.maybeFind<LanDirectTransportService>();
     final native = Zap.maybeFind<NearbyNativeTransportService>();
 
-    if (remote == null || friend == null || offline == null || lan == null || native == null) {
+    if (remote == null ||
+        friend == null ||
+        offline == null ||
+        lan == null ||
+        native == null) {
       return const _LoadingSection();
     }
 
@@ -61,41 +65,48 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
       if (combined.isEmpty) return const SizedBox.shrink();
 
       final attentionNeeded = combined
-          .where((item) => item.actionLabel != null || item.secondaryActionLabel != null)
+          .where(
+            (item) =>
+                item.actionLabel != null || item.secondaryActionLabel != null,
+          )
           .toList();
       final activeOnly = combined
-          .where((item) => item.actionLabel == null && item.secondaryActionLabel == null)
+          .where(
+            (item) =>
+                item.actionLabel == null && item.secondaryActionLabel == null,
+          )
           .toList();
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ZapSectionHeader(
-            title: attentionNeeded.isNotEmpty ? 'Needs Attention' : 'Active Transfers',
+            title: attentionNeeded.isNotEmpty
+                ? 'Needs Attention'
+                : 'Active Transfers',
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: ZapTokens.space8),
           if (attentionNeeded.isNotEmpty) ...[
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: ZapTokens.space16),
               child: Text(
                 'Incoming requests, retries, and other decisions require action.',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).brightness == Brightness.dark
-                          ? Colors.grey[400]
-                          : Colors.grey[600],
-                    ),
+                style: ZapTokens.bodyMd.copyWith(
+                  color: ZapTokens.mutedTextFor(context),
+                ),
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: ZapTokens.space16),
             _TransferGroupList(transfers: attentionNeeded),
           ],
           if (attentionNeeded.isNotEmpty && activeOnly.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: ZapTokens.space24),
             const ZapSectionHeader(title: 'In Progress'),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: ZapTokens.space8),
           ],
           if (activeOnly.isNotEmpty) _TransferGroupList(transfers: activeOnly),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: ZapTokens.space16),
         ],
       );
     });
@@ -112,8 +123,9 @@ class _TransferGroupList extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: transfers.length,
-      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (context, index) => TransferProgressItem(transfer: transfers[index]),
+      separatorBuilder: (_, __) => const SizedBox(height: ZapTokens.space8),
+      itemBuilder: (context, index) =>
+          TransferProgressItem(transfer: transfers[index]),
     );
   }
 }
@@ -127,21 +139,30 @@ class _LoadingSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const ZapSectionHeader(title: 'Active Transfers'),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: ZapTokens.space8),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space16),
           child: Column(
             children: List.generate(
               2,
               (index) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                padding: const EdgeInsets.only(bottom: ZapTokens.space8),
                 child: ZapCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(height: 12, width: 140, color: Colors.grey[300]),
-                      const SizedBox(height: 8),
-                      Container(height: 8, width: 220, color: Colors.grey[200]),
+                      Container(
+                        height: 12,
+                        width: 140,
+                        color: ZapTokens.elevatedFor(context),
+                      ),
+                      const SizedBox(height: ZapTokens.space8),
+                      Container(
+                        height: 8,
+                        width: 220,
+                        color: ZapTokens.elevatedFor(context)
+                            .withValues(alpha: 0.72),
+                      ),
                     ],
                   ),
                 ),

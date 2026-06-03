@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_motion.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/zap_badge.dart';
+import 'package:zap/core/widgets/zap_card.dart';
 
 class ZapNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
+  final int nearbyBadgeCount;
   final int friendRequestCount;
   final int unseenTransferCount;
 
@@ -15,63 +16,64 @@ class ZapNavBar extends StatelessWidget {
     super.key,
     required this.currentIndex,
     required this.onTap,
+    this.nearbyBadgeCount = 0,
     this.friendRequestCount = 0,
     this.unseenTransferCount = 0,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.darkSurface : Colors.white;
-    final border = isDark ? AppColors.darkBorder : AppColors.border;
-
     final items = [
+      const _NavBarItem(icon: LucideIcons.home, label: 'Home'),
       _NavBarItem(
-        icon: LucideIcons.home,
-        label: 'Home',
+        icon: LucideIcons.radar,
+        label: 'Nearby',
+        badgeCount: nearbyBadgeCount,
       ),
       _NavBarItem(
         icon: LucideIcons.users,
-        label: 'People & Devices',
+        label: 'Friends',
         badgeCount: friendRequestCount,
       ),
       _NavBarItem(
-        icon: LucideIcons.clock,
+        icon: LucideIcons.history,
         label: 'History',
         badgeCount: unseenTransferCount,
       ),
     ];
 
-    return Container(
-      height: 74,
-      decoration: BoxDecoration(
-        color: bg,
-        border: Border(
-          top: BorderSide(
-            color: border,
-            width: 0.5,
-          ),
-        ),
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(
+        ZapTokens.space16,
+        0,
+        ZapTokens.space16,
+        ZapTokens.space16,
       ),
-      child: SafeArea(
-        top: false,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: List.generate(items.length, (index) {
-            final item = items[index];
-            final isSelected = index == currentIndex;
-
-            return Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onTap(index),
-                child: _ZapNavBarItemWidget(
-                  item: item,
-                  isSelected: isSelected,
-                ),
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 430),
+          child: ZapCard(
+            padding: const EdgeInsets.all(ZapTokens.space4),
+            elevated: true,
+            child: SizedBox(
+              height: 58,
+              child: Row(
+                children: List.generate(items.length, (index) {
+                  final item = items[index];
+                  final isSelected = index == currentIndex;
+                  return Expanded(
+                    child: _ZapNavBarItemWidget(
+                      item: item,
+                      isSelected: isSelected,
+                      onTap: () => onTap(index),
+                    ),
+                  );
+                }),
               ),
-            );
-          }),
+            ),
+          ),
         ),
       ),
     );
@@ -83,7 +85,7 @@ class _NavBarItem {
   final String label;
   final int badgeCount;
 
-  _NavBarItem({
+  const _NavBarItem({
     required this.icon,
     required this.label,
     this.badgeCount = 0,
@@ -93,10 +95,12 @@ class _NavBarItem {
 class _ZapNavBarItemWidget extends StatefulWidget {
   final _NavBarItem item;
   final bool isSelected;
+  final VoidCallback onTap;
 
   const _ZapNavBarItemWidget({
     required this.item,
     required this.isSelected,
+    required this.onTap,
   });
 
   @override
@@ -113,11 +117,13 @@ class _ZapNavBarItemWidgetState extends State<_ZapNavBarItemWidget>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 200),
+      duration: ZapMotion.quick,
     );
     _scaleAnimation = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween<double>(begin: 1.0, end: 1.15), weight: 50),
-      TweenSequenceItem(tween: Tween<double>(begin: 1.15, end: 1.0), weight: 50),
+      TweenSequenceItem(
+          tween: Tween<double>(begin: 1.0, end: 1.15), weight: 50),
+      TweenSequenceItem(
+          tween: Tween<double>(begin: 1.15, end: 1.0), weight: 50),
     ]).animate(_controller);
   }
 
@@ -137,13 +143,14 @@ class _ZapNavBarItemWidgetState extends State<_ZapNavBarItemWidget>
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = AppColors.primary;
-    final inactiveColor = AppColors.getTextSecondary(context);
+    final activeColor = ZapTokens.signalBlue;
+    final inactiveColor = ZapTokens.mutedTextFor(context);
+    final foregroundColor = widget.isSelected ? activeColor : inactiveColor;
 
     Widget iconWidget = Icon(
       widget.item.icon,
-      color: widget.isSelected ? activeColor : inactiveColor,
-      size: 24,
+      color: foregroundColor,
+      size: 22,
     );
 
     if (widget.item.badgeCount > 0) {
@@ -153,33 +160,59 @@ class _ZapNavBarItemWidgetState extends State<_ZapNavBarItemWidget>
       );
     }
 
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        ScaleTransition(
-          scale: _scaleAnimation,
-          child: iconWidget,
-        ),
-        const SizedBox(height: 4),
-        Text(
-          widget.item.label,
-          style: AppTextStyles.labelSmall.copyWith(
-            color: widget.isSelected ? activeColor : inactiveColor,
-            fontWeight: widget.isSelected ? FontWeight.w600 : FontWeight.w500,
-            fontSize: 11,
-          ),
-        ),
-        const SizedBox(height: 4),
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          width: widget.isSelected ? 16 : 0,
-          height: 2,
+    return Semantics(
+      button: true,
+      selected: widget.isSelected,
+      label: widget.item.label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: ZapMotion.quick,
+          curve: ZapMotion.ease,
+          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+          padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space4),
           decoration: BoxDecoration(
-            color: activeColor,
-            borderRadius: BorderRadius.circular(AppRadius.radiusFull),
+            borderRadius: BorderRadius.circular(ZapTokens.radiusFull),
+            color: widget.isSelected
+                ? ZapTokens.signalBlue.withValues(alpha: 0.10)
+                : null,
+            boxShadow: widget.isSelected
+                ? ZapTokens.glow(ZapTokens.signalBlue, 22)
+                : null,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ScaleTransition(scale: _scaleAnimation, child: iconWidget),
+              AnimatedSize(
+                duration: ZapMotion.quick,
+                curve: ZapMotion.ease,
+                child: widget.isSelected
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(height: ZapTokens.space2),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              widget.item.label,
+                              maxLines: 1,
+                              style: ZapTokens.label.copyWith(
+                                color: foregroundColor,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

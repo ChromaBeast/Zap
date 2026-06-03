@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
-import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/utils/support_actions.dart';
 
 class AuthShell extends StatelessWidget {
@@ -24,114 +22,65 @@ class AuthShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.darkSurfaceAlt : AppColors.surfaceAlt;
-    final textPrimary = AppColors.getTextPrimary(context);
-    final textSecondary = AppColors.getTextSecondary(context);
-
-    return Scaffold(
-      backgroundColor: bg,
+    return ZapScaffold(
+      ambient: AmbientMode.breathe,
+      padding: EdgeInsets.zero,
+      safeArea: false,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.xl,
+              horizontal: ZapTokens.space24,
+              vertical: ZapTokens.space32,
             ),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 400),
+              constraints: const BoxConstraints(maxWidth: 360),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Logo + Tagline
-                  Center(
-                    child: Container(
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.2),
-                            blurRadius: 16,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        LucideIcons.zap,
-                        size: 32,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: ZapTokens.space40),
+                  const _ZapWordmark(),
+                  const SizedBox(height: ZapTokens.space24),
                   Text(
-                    'Zap',
+                    title,
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.displayLarge.copyWith(
-                      color: textPrimary,
-                      fontWeight: FontWeight.w800,
+                    style: ZapTokens.displayMd.copyWith(
+                      color: ZapTokens.textFor(context),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: ZapTokens.space8),
                   Text(
-                    'Fast, direct file sharing',
+                    subtitle,
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.bodyMedium.copyWith(
-                      color: textSecondary,
+                    style: ZapTokens.bodyMd.copyWith(
+                      color: ZapTokens.mutedTextFor(context),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                  // Form Container
-                  ZapCard(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          title,
-                          style: AppTextStyles.titleLarge.copyWith(
-                            color: textPrimary,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          subtitle,
-                          style: AppTextStyles.bodyMedium.copyWith(
-                            color: textSecondary,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        form,
-                      ],
-                    ),
-                  ),
+                  const SizedBox(height: ZapTokens.space32),
+                  form,
                   if (footer != null) ...[
-                    const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: ZapTokens.space20),
                     footer!,
                   ],
                   if (showLegalFooter) ...[
-                    const SizedBox(height: AppSpacing.lg),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    const SizedBox(height: ZapTokens.space32),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           'By continuing, you accept our ',
-                          style: AppTextStyles.labelSmall.copyWith(
-                            color: textSecondary,
+                          style: ZapTokens.label.copyWith(
+                            color: ZapTokens.mutedTextFor(context),
                           ),
                         ),
                         GestureDetector(
                           onTap: SupportActions.openPrivacyPolicy,
                           child: Text(
                             'Privacy Policy',
-                            style: AppTextStyles.labelSmall.copyWith(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.bold,
+                            style: ZapTokens.label.copyWith(
+                              color: ZapTokens.signalBlue,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -144,6 +93,38 @@ class AuthShell extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ZapWordmark extends StatelessWidget {
+  const _ZapWordmark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            color: ZapTokens.signalBlue.withValues(alpha: 0.12),
+            shape: BoxShape.circle,
+            boxShadow: ZapTokens.glow(ZapTokens.signalBlue, 28),
+          ),
+          child: const Icon(
+            LucideIcons.zap,
+            size: 34,
+            color: ZapTokens.signalBlue,
+          ),
+        ),
+        const SizedBox(height: ZapTokens.space16),
+        Text(
+          'Zap',
+          textAlign: TextAlign.center,
+          style: ZapTokens.hero.copyWith(color: ZapTokens.textFor(context)),
+        ),
+      ],
     );
   }
 }

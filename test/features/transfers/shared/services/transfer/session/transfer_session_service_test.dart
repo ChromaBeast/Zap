@@ -35,6 +35,44 @@ void main() {
       expect(functions.calls.single.name, 'CreateTransferSession');
     });
 
+    test(
+        'refreshes auth and retries once when session creation is unauthenticated',
+        () async {
+      final functions = _FakeFirebaseFunctions();
+      final authService = _FakeAuthService();
+      var authGuardCalls = 0;
+      functions
+        ..enqueueError(
+          FirebaseFunctionsException(
+            code: 'unauthenticated',
+            message: 'missing auth token',
+          ),
+        )
+        ..enqueueResult({
+          'transferId': 'session-2',
+          'expiresAt': DateTime(2026, 4, 12, 18).millisecondsSinceEpoch,
+          'authorizationMode': 'friends',
+        });
+
+      final service = TransferSessionService(
+        functions: functions,
+        authService: authService,
+        authGuard: ({bool requireVerifiedEmail = false}) async {
+          authGuardCalls += 1;
+        },
+      );
+
+      final result = await service.createSessionResult(
+        recipientUid: 'user-2',
+        recipientDeviceId: 'device-2',
+        senderDeviceId: 'device-1',
+      );
+
+      expect(result.transferId, 'session-2');
+      expect(functions.calls, hasLength(2));
+      expect(authGuardCalls, 2);
+    });
+
     test('throttles keepalive calls while a transfer stays active', () async {
       final functions = _FakeFirebaseFunctions();
       final authService = _FakeAuthService();
@@ -84,11 +122,15 @@ class _RecordedCallableCall {
 
 class _FakeFirebaseFunctions extends Fake implements FirebaseFunctions {
   final calls = <_RecordedCallableCall>[];
-  final _queuedResults = <Object?>[];
+  final _queuedOutcomes = <Object?>[];
   FirebaseFunctionsException? throwOnCall;
 
   void enqueueResult(Object? data) {
-    _queuedResults.add(data);
+    _queuedOutcomes.add(data);
+  }
+
+  void enqueueError(FirebaseFunctionsException error) {
+    _queuedOutcomes.add(error);
   }
 
   @override
@@ -104,7 +146,11 @@ class _FakeFirebaseFunctions extends Fake implements FirebaseFunctions {
           throw error;
         }
 
-        final data = _queuedResults.isEmpty ? null : _queuedResults.removeAt(0);
+        final data =
+            _queuedOutcomes.isEmpty ? null : _queuedOutcomes.removeAt(0);
+        if (data is FirebaseFunctionsException) {
+          throw data;
+        }
         return _FakeHttpsCallableResult<Object?>(data);
       },
     );

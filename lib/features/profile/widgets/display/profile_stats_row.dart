@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/zap_card.dart';
 import 'package:zap/core/widgets/zap_stat_card.dart';
 
@@ -18,7 +18,7 @@ class ProfileStatsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ZapCard(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(vertical: ZapTokens.space16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
@@ -31,7 +31,7 @@ class ProfileStatsRow extends StatelessWidget {
           Container(
             width: 1,
             height: 40,
-            color: Theme.of(context).dividerColor.withValues(alpha: 0.5),
+            color: ZapTokens.borderFor(context).withValues(alpha: 0.5),
           ),
           Expanded(
             child: ZapStatCard(
@@ -42,7 +42,7 @@ class ProfileStatsRow extends StatelessWidget {
           Container(
             width: 1,
             height: 40,
-            color: Theme.of(context).dividerColor.withValues(alpha: 0.5),
+            color: ZapTokens.borderFor(context).withValues(alpha: 0.5),
           ),
           Expanded(
             child: ZapStatCard(

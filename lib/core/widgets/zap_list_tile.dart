@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_motion.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
-class ZapListTile extends StatelessWidget {
+class ZapListTile extends StatefulWidget {
   final Widget? leading;
   final String? title;
   final Widget? titleWidget;
@@ -23,86 +22,107 @@ class ZapListTile extends StatelessWidget {
     this.onTap,
     this.showDivider = false,
     this.titleColor,
-  }) : assert(title != null || titleWidget != null, 'Either title or titleWidget must be provided');
+  }) : assert(
+          title != null || titleWidget != null,
+          'Either title or titleWidget must be provided',
+        );
+
+  @override
+  State<ZapListTile> createState() => _ZapListTileState();
+}
+
+class _ZapListTileState extends State<ZapListTile> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (widget.onTap == null || _pressed == value) return;
+    setState(() => _pressed = value);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final defaultTitleColor = AppColors.getTextPrimary(context);
-    final subtitleColor = AppColors.getTextSecondary(context);
-
-    Widget content = Row(
-      children: [
-        if (leading != null) ...[
-          leading!,
-          const SizedBox(width: AppSpacing.md),
-        ],
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              titleWidget ?? Text(
-                title ?? '',
-                style: AppTextStyles.titleMedium.copyWith(
-                  color: titleColor ?? defaultTitleColor,
-                ),
-              ),
-              if (subtitle != null) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  subtitle!,
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: subtitleColor,
-                  ),
-                ),
-              ],
-            ],
-          ),
+    Widget content = AnimatedScale(
+      scale: _pressed ? 0.98 : 1,
+      duration: ZapMotion.quick,
+      curve: ZapMotion.spring,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          vertical: ZapTokens.space12,
+          horizontal: ZapTokens.space16,
         ),
-        if (trailing != null) ...[
-          const SizedBox(width: AppSpacing.md),
-          trailing!,
-        ],
-      ],
+        child: Row(
+          children: [
+            if (widget.leading != null) ...[
+              widget.leading!,
+              const SizedBox(width: ZapTokens.space16),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  widget.titleWidget ??
+                      Text(
+                        widget.title ?? '',
+                        style: ZapTokens.titleMd.copyWith(
+                          color:
+                              widget.titleColor ?? ZapTokens.textFor(context),
+                        ),
+                      ),
+                  if (widget.subtitle != null) ...[
+                    const SizedBox(height: ZapTokens.space4),
+                    Text(
+                      widget.subtitle!,
+                      style: ZapTokens.bodyMd.copyWith(
+                        color: ZapTokens.mutedTextFor(context),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (widget.trailing != null) ...[
+              const SizedBox(width: ZapTokens.space16),
+              widget.trailing!,
+            ],
+          ],
+        ),
+      ),
     );
 
-    if (onTap != null) {
-      content = InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: AppSpacing.md,
-            horizontal: AppSpacing.md,
-          ),
+    if (widget.onTap != null) {
+      content = Semantics(
+        button: true,
+        label: widget.title,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => _setPressed(true),
+          onTapUp: (_) => _setPressed(false),
+          onTapCancel: () => _setPressed(false),
+          onTap: widget.onTap,
           child: content,
         ),
       );
-    } else {
-      content = Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.md,
-          horizontal: AppSpacing.md,
-        ),
-        child: content,
-      );
     }
 
-    if (showDivider) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          content,
-          Divider(
-            height: 1,
-            thickness: 1,
-            color: AppColors.getBorder(context),
-            indent: leading != null ? AppSpacing.xl * 1.5 : AppSpacing.md,
-            endIndent: AppSpacing.md,
+    if (!widget.showDivider) return content;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        content,
+        Padding(
+          padding: EdgeInsets.only(
+            left:
+                widget.leading != null ? ZapTokens.space64 : ZapTokens.space16,
+            right: ZapTokens.space16,
           ),
-        ],
-      );
-    }
-
-    return content;
+          child: Container(
+            height: 1,
+            color: ZapTokens.elevatedFor(context).withValues(alpha: 0.7),
+          ),
+        ),
+      ],
+    );
   }
 }

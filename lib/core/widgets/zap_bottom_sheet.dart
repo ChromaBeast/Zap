@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_motion.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 class ZapBottomSheet extends StatelessWidget {
   final String? title;
   final Widget child;
   final List<Widget>? actions;
+  final bool handle;
 
   const ZapBottomSheet({
     super.key,
     this.title,
     required this.child,
     this.actions,
+    this.handle = true,
   });
 
   static Future<T?> show<T>({
@@ -22,94 +23,92 @@ class ZapBottomSheet extends StatelessWidget {
     required Widget child,
     List<Widget>? actions,
     bool isScrollControlled = false,
+    bool handle = true,
   }) {
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: isScrollControlled,
       backgroundColor: Colors.transparent,
-      builder: (context) => ZapBottomSheet(
-        title: title,
-        actions: actions,
-        child: child,
+      builder: (context) => TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: ZapMotion.normal,
+        curve: ZapMotion.spring,
+        builder: (context, value, child) => Transform.translate(
+          offset: Offset(0, 28 * (1 - value)),
+          child: Opacity(opacity: value.clamp(0, 1), child: child),
+        ),
+        child: ZapBottomSheet(
+          title: title,
+          actions: actions,
+          handle: handle,
+          child: child,
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.darkSurfaceAlt : AppColors.surface;
-
     return Container(
       decoration: BoxDecoration(
-        color: bg,
+        color: ZapTokens.cardFor(context),
         borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppRadius.radiusXl),
+          top: Radius.circular(ZapTokens.r32),
         ),
-        border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.border,
-          width: 1,
-        ),
+        boxShadow: ZapTokens.shadowMd,
       ),
       padding: EdgeInsets.only(
-        top: AppSpacing.md,
-        left: AppSpacing.md,
-        right: AppSpacing.md,
-        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.lg,
+        top: ZapTokens.space16,
+        left: ZapTokens.space16,
+        right: ZapTokens.space16,
+        bottom: MediaQuery.of(context).viewInsets.bottom + ZapTokens.space24,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Drag Handle
-          Center(
-            child: Container(
-              width: 48,
-              height: 4,
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.darkBorder : AppColors.border,
-                borderRadius: BorderRadius.circular(AppRadius.radiusFull),
+          if (handle) ...[
+            Center(
+              child: Container(
+                width: 48,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: ZapTokens.elevatedFor(context),
+                  borderRadius: BorderRadius.circular(ZapTokens.rFull),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          // Title Row
+            const SizedBox(height: ZapTokens.space16),
+          ],
           if (title != null) ...[
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   title!,
-                  style: AppTextStyles.titleLarge.copyWith(
-                    color: AppColors.getTextPrimary(context),
+                  style: ZapTokens.titleLg.copyWith(
+                    color: ZapTokens.textFor(context),
                   ),
                 ),
                 IconButton(
+                  tooltip: 'Close',
                   icon: const Icon(LucideIcons.x, size: 20),
+                  color: ZapTokens.mutedTextFor(context),
                   onPressed: () => Navigator.pop(context),
                   visualDensity: VisualDensity.compact,
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: ZapTokens.space16),
           ],
-          // Content
-          Flexible(
-            child: SingleChildScrollView(
-              child: child,
-            ),
-          ),
-          // Actions
+          Flexible(child: SingleChildScrollView(child: child)),
           if (actions != null && actions!.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.lg),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: actions!
-                  .map((action) => Padding(
-                        padding: const EdgeInsets.only(left: AppSpacing.md),
-                        child: action,
-                      ))
-                  .toList(),
+            const SizedBox(height: ZapTokens.space24),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: ZapTokens.space12,
+              runSpacing: ZapTokens.space8,
+              children: actions!,
             ),
           ],
         ],

@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/zap_button.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
 
 class TransferActionButtons extends StatelessWidget {
   final RemoteShareWorkflow controller;
@@ -16,16 +14,13 @@ class TransferActionButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.darkSurface : Colors.white;
-
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(ZapTokens.space16),
       decoration: BoxDecoration(
-        color: bg,
+        color: ZapTokens.cardFor(context),
         border: Border(
           top: BorderSide(
-            color: isDark ? AppColors.darkBorder : AppColors.border,
+            color: ZapTokens.borderFor(context),
             width: 0.5,
           ),
         ),
@@ -35,7 +30,7 @@ class TransferActionButtons extends StatelessWidget {
         child: AppSignalBuilder(() {
           final summary = summarizeSelectedFiles(controller.selectedFiles);
           final canSend = summary.canSend;
-          
+
           final primaryLabel = !summary.hasFiles
               ? 'Add Files'
               : summary.hasInvalidFiles
@@ -50,9 +45,11 @@ class TransferActionButtons extends StatelessWidget {
                 summary.hasFiles
                     ? '${summary.countLabel} ready | ${summary.sizeLabel}'
                     : 'Pick files first, then choose a target.',
-                style: AppTextStyles.titleMedium,
+                style: ZapTokens.titleMd.copyWith(
+                  color: ZapTokens.textFor(context),
+                ),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: ZapTokens.space16),
               Row(
                 children: [
                   Expanded(
@@ -65,22 +62,25 @@ class TransferActionButtons extends StatelessWidget {
                                 allowRecentSuggestions: false,
                               )
                           : summary.hasInvalidFiles
-                              ? () => controller.selectedFiles.removeWhere(isInvalidSelectionFile)
+                              ? () => controller.selectedFiles
+                                  .removeWhere(isInvalidSelectionFile)
                               : () => controller.showSendTargetPicker(
                                     pickIfEmpty: false,
                                     allowChangeFiles: false,
                                   ),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: ZapTokens.space8),
                   IconButton(
                     icon: const Icon(LucideIcons.qrCode),
-                    onPressed: canSend ? () => Zap.toNamed(AppRoutes.scanQr) : null,
+                    onPressed:
+                        canSend ? () => Zap.toNamed(AppRoutes.scanQr) : null,
                     style: IconButton.styleFrom(
-                      backgroundColor: AppColors.primaryLight,
-                      foregroundColor: AppColors.primary,
+                      backgroundColor: ZapTokens.elevatedFor(context),
+                      foregroundColor: ZapTokens.textFor(context),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.radiusFull),
+                        borderRadius:
+                            BorderRadius.circular(ZapTokens.radiusFull),
                       ),
                     ),
                   ),

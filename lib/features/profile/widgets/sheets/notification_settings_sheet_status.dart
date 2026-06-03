@@ -68,36 +68,40 @@ class _StatusCard extends StatelessWidget {
   }
 }
 
-({Color color, IconData icon, String title, String subtitle})
-    _notificationStatusCardData(NotificationPermissionState state) =>
-        switch (state) {
-          NotificationPermissionState.notRequired => (
-              color: AppTheme.primaryColor,
-              icon: Icons.notifications_active_outlined,
-              title: 'No extra permission needed',
-              subtitle:
-                  'This device can show Zap alerts without a separate notification prompt.',
-            ),
-          NotificationPermissionState.granted => (
-              color: const Color(0xFF2E7D32),
-              icon: Icons.check_circle_outline_rounded,
-              title: 'Notifications are on',
-              subtitle: 'Transfer alerts are enabled for this device.',
-            ),
-          NotificationPermissionState.denied => (
-              color: const Color(0xFFEF6C00),
-              icon: Icons.notifications_off_outlined,
-              title: 'Notifications are off',
-              subtitle:
-                  'Turn them on to receive transfer requests and progress alerts.',
-            ),
-          NotificationPermissionState.permanentlyDenied => (
-              color: AppTheme.errorColor,
-              icon: Icons.settings_outlined,
-              title: 'Blocked in system settings',
-              subtitle: 'Open system settings to enable notifications again.',
-            ),
-        };
+({
+  Color color,
+  IconData icon,
+  String title,
+  String subtitle
+}) _notificationStatusCardData(NotificationPermissionState state) =>
+    switch (state) {
+      NotificationPermissionState.notRequired => (
+          color: AppTheme.primaryColor,
+          icon: Icons.notifications_active_outlined,
+          title: 'No extra permission needed',
+          subtitle:
+              'This device can show Zap alerts without a separate notification prompt.',
+        ),
+      NotificationPermissionState.granted => (
+          color: const Color(0xFF2E7D32),
+          icon: Icons.check_circle_outline_rounded,
+          title: 'Notifications are on',
+          subtitle: 'Transfer alerts are enabled for this device.',
+        ),
+      NotificationPermissionState.denied => (
+          color: const Color(0xFFEF6C00),
+          icon: Icons.notifications_off_outlined,
+          title: 'Notifications are off',
+          subtitle:
+              'Turn them on to receive transfer requests and progress alerts.',
+        ),
+      NotificationPermissionState.permanentlyDenied => (
+          color: AppTheme.errorColor,
+          icon: Icons.settings_outlined,
+          title: 'Blocked in system settings',
+          subtitle: 'Open system settings to enable notifications again.',
+        ),
+    };
 
 String _preferencesSummary(NotificationPreferencesSnapshot preferences) {
   final chips = <String>[
@@ -107,4 +111,3 @@ String _preferencesSummary(NotificationPreferencesSnapshot preferences) {
   ];
   return chips.join(' | ');
 }
-

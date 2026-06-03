@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 class ZapStatCard extends StatelessWidget {
   final String value;
@@ -20,15 +18,15 @@ class ZapStatCard extends StatelessWidget {
       children: [
         Text(
           value,
-          style: AppTextStyles.displayLarge.copyWith(
-            color: AppColors.primary,
+          style: ZapTokens.displayLg.copyWith(
+            color: ZapTokens.signalBlue,
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: ZapTokens.space4),
         Text(
           label,
-          style: AppTextStyles.labelSmall.copyWith(
-            color: AppColors.getTextSecondary(context),
+          style: ZapTokens.label.copyWith(
+            color: ZapTokens.mutedTextFor(context),
           ),
         ),
       ],

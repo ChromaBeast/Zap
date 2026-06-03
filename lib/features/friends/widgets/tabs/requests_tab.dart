@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:zap/shared/state/app_runtime.dart';
-import 'package:zap/features/friends/controllers/friends_feature_state.dart';
-import 'package:zap/core/widgets/zap_section_header.dart';
-import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/zap_avatar.dart';
 import 'package:zap/core/widgets/zap_button.dart';
+import 'package:zap/core/widgets/zap_card.dart';
 import 'package:zap/core/widgets/zap_empty_state.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/widgets/zap_section_header.dart';
+import 'package:zap/features/friends/controllers/friends_feature_state.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 
 class RequestsTab extends StatelessWidget {
   final FriendsFeatureState controller;
@@ -33,32 +32,44 @@ class RequestsTab extends StatelessWidget {
       }
 
       return ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(ZapTokens.space16),
         children: [
           if (incoming.isNotEmpty) ...[
             ZapSectionHeader(
               title: 'Incoming Requests',
               actionLabel: 'Accept All',
-              onAction: () => controller.acceptAllIncomingRequests(),
+              onAction: controller.acceptAllIncomingRequests,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: ZapTokens.space8),
             ...incoming.map((req) {
               final name = req.fromDisplayName.isNotEmpty
                   ? req.fromDisplayName
                   : req.fromEmail.split('@').first;
               return Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                padding: const EdgeInsets.only(bottom: ZapTokens.space8),
                 child: ZapCard(
                   child: Row(
                     children: [
                       ZapAvatar(initials: name.substring(0, 1), size: 40),
-                      const SizedBox(width: AppSpacing.md),
+                      const SizedBox(width: ZapTokens.space16),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                            Text(req.fromEmail, style: TextStyle(color: AppColors.getTextSecondary(context), fontSize: 12)),
+                            Text(
+                              name,
+                              style: ZapTokens.titleMd.copyWith(
+                                color: ZapTokens.textFor(context),
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              req.fromEmail,
+                              style: ZapTokens.bodyMd.copyWith(
+                                color: ZapTokens.mutedTextFor(context),
+                                fontSize: 12,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -70,7 +81,7 @@ class RequestsTab extends StatelessWidget {
                             compact: true,
                             onTap: () => controller.acceptRequest(req),
                           ),
-                          const SizedBox(width: AppSpacing.xs),
+                          const SizedBox(width: ZapTokens.space4),
                           ZapButton(
                             label: 'Decline',
                             variant: ZapButtonVariant.ghost,
@@ -84,28 +95,40 @@ class RequestsTab extends StatelessWidget {
                 ),
               );
             }),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: ZapTokens.space16),
           ],
           if (outgoing.isNotEmpty) ...[
             const ZapSectionHeader(title: 'Sent Requests'),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: ZapTokens.space8),
             ...outgoing.map((req) {
               final name = req.toEmail.isNotEmpty
                   ? req.toEmail.split('@').first
                   : 'Pending Friend';
               return Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                padding: const EdgeInsets.only(bottom: ZapTokens.space8),
                 child: ZapCard(
                   child: Row(
                     children: [
                       ZapAvatar(initials: name.substring(0, 1), size: 40),
-                      const SizedBox(width: AppSpacing.md),
+                      const SizedBox(width: ZapTokens.space16),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                            Text(req.toEmail, style: TextStyle(color: AppColors.getTextSecondary(context), fontSize: 12)),
+                            Text(
+                              name,
+                              style: ZapTokens.titleMd.copyWith(
+                                color: ZapTokens.textFor(context),
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              req.toEmail,
+                              style: ZapTokens.bodyMd.copyWith(
+                                color: ZapTokens.mutedTextFor(context),
+                                fontSize: 12,
+                              ),
+                            ),
                           ],
                         ),
                       ),
