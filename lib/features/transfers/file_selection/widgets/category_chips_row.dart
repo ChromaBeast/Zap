@@ -3,7 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/core/widgets/zap_chip.dart';
-import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 class CategoryChipsRow extends StatelessWidget {
   final RemoteShareWorkflow controller;
@@ -14,7 +14,10 @@ class CategoryChipsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(
+        horizontal: ZapTokens.space16,
+        vertical: ZapTokens.space8,
+      ),
       child: Row(
         children: [
           ZapChip(
@@ -22,19 +25,19 @@ class CategoryChipsRow extends StatelessWidget {
             icon: LucideIcons.image,
             onTap: () => controller.pickFiles(type: FileType.image),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: ZapTokens.space8),
           ZapChip(
             label: 'Videos',
             icon: LucideIcons.video,
             onTap: () => controller.pickFiles(type: FileType.video),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: ZapTokens.space8),
           ZapChip(
             label: 'Audio',
             icon: LucideIcons.music,
             onTap: () => controller.pickFiles(type: FileType.audio),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: ZapTokens.space8),
           ZapChip(
             label: 'Docs',
             icon: LucideIcons.fileText,
@@ -43,7 +46,7 @@ class CategoryChipsRow extends StatelessWidget {
               allowedExtensions: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt'],
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: ZapTokens.space8),
           ZapChip(
             label: 'Folders',
             icon: LucideIcons.folder,

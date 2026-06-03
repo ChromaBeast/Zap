@@ -1,23 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 class AppShadows {
-  static const BoxShadow cardShadow = BoxShadow(
-    color: Color(0x0A000000),
-    blurRadius: 12,
-    offset: Offset(0, 4),
-  );
-
-  static const BoxShadow cardShadowDark = BoxShadow(
-    color: Color(0x22000000),
+  static const BoxShadow premiumCardShadow = BoxShadow(
+    color: Color(0x0F111827),
     blurRadius: 16,
     offset: Offset(0, 6),
   );
 
+  static const BoxShadow premiumCardShadowDark = BoxShadow(
+    color: Color(0x1A000000),
+    blurRadius: 20,
+    offset: Offset(0, 8),
+  );
+
   static List<BoxShadow> getCardShadow(BuildContext context) {
-    return [
-      Theme.of(context).brightness == Brightness.dark
-          ? cardShadowDark
-          : cardShadow
-    ];
+    return Theme.of(context).brightness == Brightness.dark
+        ? ZapTokens.shadowSm
+        : [premiumCardShadow];
   }
+
+  static List<BoxShadow> getGlowPrimary() => ZapTokens.glowPrimary;
 }

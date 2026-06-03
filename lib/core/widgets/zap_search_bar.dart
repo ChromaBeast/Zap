@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_motion.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 class ZapSearchBar extends StatefulWidget {
   final TextEditingController? controller;
@@ -25,33 +24,40 @@ class ZapSearchBar extends StatefulWidget {
 }
 
 class _ZapSearchBarState extends State<ZapSearchBar> {
-  late TextEditingController _controller;
+  late final TextEditingController _controller;
+  late final FocusNode _focusNode;
   bool _showClearButton = false;
+  bool _focused = false;
 
   @override
   void initState() {
     super.initState();
     _controller = widget.controller ?? TextEditingController();
+    _focusNode = FocusNode()..addListener(_onFocusChanged);
     _controller.addListener(_onTextChanged);
     _showClearButton = _controller.text.isNotEmpty;
   }
 
   @override
   void dispose() {
-    if (widget.controller == null) {
-      _controller.dispose();
-    } else {
-      _controller.removeListener(_onTextChanged);
-    }
+    _focusNode
+      ..removeListener(_onFocusChanged)
+      ..dispose();
+    _controller.removeListener(_onTextChanged);
+    if (widget.controller == null) _controller.dispose();
     super.dispose();
+  }
+
+  void _onFocusChanged() {
+    if (_focused != _focusNode.hasFocus) {
+      setState(() => _focused = _focusNode.hasFocus);
+    }
   }
 
   void _onTextChanged() {
     final show = _controller.text.isNotEmpty;
     if (show != _showClearButton) {
-      setState(() {
-        _showClearButton = show;
-      });
+      setState(() => _showClearButton = show);
     }
   }
 
@@ -63,49 +69,64 @@ class _ZapSearchBarState extends State<ZapSearchBar> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final border = isDark ? AppColors.darkBorder : AppColors.border;
+    final fill = ZapTokens.elevatedFor(context);
+    final signal = _focused ? ZapTokens.signalBlue : Colors.transparent;
 
-    return TextField(
-      controller: _controller,
-      autofocus: widget.autoFocus,
-      onChanged: widget.onChanged,
-      style: AppTextStyles.bodyMedium.copyWith(
-        color: AppColors.getTextPrimary(context),
+    return Semantics(
+      textField: true,
+      label: widget.hint,
+      child: AnimatedContainer(
+        duration: ZapMotion.quick,
+        curve: ZapMotion.ease,
+        constraints: const BoxConstraints(minHeight: 44),
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(ZapTokens.r32),
+          boxShadow: _focused ? ZapTokens.glow(ZapTokens.signalBlue, 18) : null,
+        ),
+        child: TextField(
+          controller: _controller,
+          focusNode: _focusNode,
+          autofocus: widget.autoFocus,
+          onChanged: widget.onChanged,
+          style: ZapTokens.bodyMd.copyWith(color: ZapTokens.textFor(context)),
+          decoration: InputDecoration(
+            hintText: widget.hint,
+            hintStyle: ZapTokens.bodyMd.copyWith(
+              color: ZapTokens.mutedTextFor(context),
+            ),
+            prefixIcon: Icon(
+              LucideIcons.search,
+              size: 18,
+              color: ZapTokens.mutedTextFor(context),
+            ),
+            suffixIcon: _showClearButton
+                ? IconButton(
+                    tooltip: 'Clear search',
+                    icon: const Icon(LucideIcons.x, size: 18),
+                    onPressed: _handleClear,
+                    color: ZapTokens.mutedTextFor(context),
+                  )
+                : null,
+            filled: true,
+            fillColor: Colors.transparent,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: ZapTokens.space16,
+              vertical: ZapTokens.space12,
+            ),
+            border: _border(signal),
+            enabledBorder: _border(Colors.transparent),
+            focusedBorder: _border(signal),
+          ),
+        ),
       ),
-      decoration: InputDecoration(
-        hintText: widget.hint,
-        prefixIcon: Icon(
-          LucideIcons.search,
-          size: 18,
-          color: AppColors.getTextSecondary(context),
-        ),
-        suffixIcon: _showClearButton
-            ? IconButton(
-                icon: const Icon(LucideIcons.x, size: 18),
-                onPressed: _handleClear,
-                color: AppColors.getTextSecondary(context),
-              )
-            : null,
-        filled: true,
-        fillColor: isDark ? AppColors.darkSurface : AppColors.surface,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-          borderSide: BorderSide(color: border, width: 1),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-          borderSide: BorderSide(color: border, width: 1),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-        ),
-      ),
+    );
+  }
+
+  OutlineInputBorder _border(Color color) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(ZapTokens.r32),
+      borderSide: BorderSide(color: color, width: 1.5),
     );
   }
 }

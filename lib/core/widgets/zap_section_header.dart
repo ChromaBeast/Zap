@@ -1,53 +1,58 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 class ZapSectionHeader extends StatelessWidget {
   final String title;
   final String? actionLabel;
+  final String? action;
   final VoidCallback? onAction;
+  final bool dim;
+  final Color? color;
 
   const ZapSectionHeader({
     super.key,
     required this.title,
     this.actionLabel,
+    this.action,
     this.onAction,
+    this.dim = false,
+    this.color,
   });
 
   @override
   Widget build(BuildContext context) {
+    final resolvedAction = actionLabel ?? action;
+    final textColor = color ?? ZapTokens.textFor(context);
+
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
+        horizontal: ZapTokens.space16,
+        vertical: ZapTokens.space8,
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title,
-            style: AppTextStyles.titleMedium.copyWith(
-              color: AppColors.getTextPrimary(context),
+      child: Opacity(
+        opacity: dim ? 0.4 : 1,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              title.toUpperCase(),
+              style: ZapTokens.label.copyWith(color: textColor),
             ),
-          ),
-          if (actionLabel != null && onAction != null)
-            TextButton(
-              onPressed: onAction,
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.zero,
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: Text(
-                actionLabel!,
-                style: AppTextStyles.labelSmall.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.bold,
+            if (resolvedAction != null && onAction != null)
+              TextButton(
+                onPressed: onAction,
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(
+                  resolvedAction,
+                  style: ZapTokens.label.copyWith(color: ZapTokens.signalBlue),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

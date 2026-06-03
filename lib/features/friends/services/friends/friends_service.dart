@@ -192,9 +192,12 @@ class FriendsService extends AppResource {
         if (Zap.isRegistered<SystemNoticeService>()) {
           final noticeService = Zap.find<SystemNoticeService>();
           for (final req in reqs) {
-            final exists = await noticeService.noticeExists('friend_request', req.id);
+            final exists =
+                await noticeService.noticeExists('friend_request', req.id);
             if (!exists) {
-              final senderName = req.fromDisplayName.isNotEmpty ? req.fromDisplayName : req.fromEmail;
+              final senderName = req.fromDisplayName.isNotEmpty
+                  ? req.fromDisplayName
+                  : req.fromEmail;
               await noticeService.addNotice(
                 title: 'New Friend Request',
                 message: '$senderName sent you a friend request.',

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/zap_avatar.dart';
 import 'package:zap/core/widgets/zap_card.dart';
 import 'package:zap/core/widgets/zap_chip.dart';
@@ -57,12 +55,15 @@ class ZapDeviceCard extends StatelessWidget {
               Icon(
                 LucideIcons.signal,
                 size: 12,
-                color: AppColors.primary.withValues(alpha: signalStrength),
+                color: ZapTokens.signalBlue.withValues(alpha: signalStrength),
               ),
-              const SizedBox(width: 2),
+              const SizedBox(width: ZapTokens.space2),
               Text(
                 '${(signalStrength * 100).toInt()}%',
-                style: AppTextStyles.labelSmall.copyWith(fontSize: 9),
+                style: ZapTokens.label.copyWith(
+                  color: ZapTokens.mutedTextFor(context),
+                  fontSize: 9,
+                ),
               ),
             ],
           ),
@@ -73,29 +74,32 @@ class ZapDeviceCard extends StatelessWidget {
           size: 48,
           fallbackIcon: deviceIcon,
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: ZapTokens.space8),
         Text(
           name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.titleMedium.copyWith(fontSize: 14),
+          style: ZapTokens.titleMd.copyWith(
+            color: ZapTokens.textFor(context),
+            fontSize: 14,
+          ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: ZapTokens.space4),
         ZapChip(
           label: type.toUpperCase(),
           isSelected: false,
         ),
         if (onSendTap != null) ...[
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: ZapTokens.space8),
           Material(
-            color: AppColors.primary,
+            color: ZapTokens.signalBlue,
             shape: const CircleBorder(),
             child: InkWell(
               onTap: onSendTap,
               customBorder: const CircleBorder(),
               child: const Padding(
-                padding: EdgeInsets.all(AppSpacing.sm),
+                padding: EdgeInsets.all(ZapTokens.space8),
                 child: Icon(
                   LucideIcons.send,
                   size: 16,
@@ -110,10 +114,10 @@ class ZapDeviceCard extends StatelessWidget {
 
     return Container(
       width: 130,
-      margin: const EdgeInsets.only(right: AppSpacing.md),
+      margin: const EdgeInsets.only(right: ZapTokens.space16),
       child: ZapCard(
         onTap: onTap,
-        padding: const EdgeInsets.all(AppSpacing.sm),
+        padding: const EdgeInsets.all(ZapTokens.space8),
         child: cardContent,
       ),
     );

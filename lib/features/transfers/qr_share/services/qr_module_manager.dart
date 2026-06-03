@@ -72,8 +72,7 @@ class QRModuleManager extends AppResource {
   ///
   QRConnectionTarget? parseConnectionTarget(String uriString) {
     if (!uriString.startsWith('Zap://connect')) {
-      AppToast.error(
-          'The connection code must start with "Zap://connect"');
+      AppToast.error('The connection code must start with "Zap://connect"');
       return null;
     }
 
@@ -135,8 +134,7 @@ class QRModuleManager extends AppResource {
   Future<bool> processConnectionUri(String uriString) async {
     try {
       if (!uriString.startsWith('Zap://connect')) {
-        AppToast.error(
-            'The connection code must start with "Zap://connect"');
+        AppToast.error('The connection code must start with "Zap://connect"');
         return false;
       }
 

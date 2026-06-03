@@ -33,7 +33,10 @@ extension FriendsFeatureStateRequests on FriendsFeatureState {
 
     final userId = result.userId;
     final lookupToken = result.lookupToken;
-    if ((userId == null || userId.isEmpty) && (lookupToken == null || lookupToken.isEmpty)) return;
+    if ((userId == null || userId.isEmpty) &&
+        (lookupToken == null || lookupToken.isEmpty)) {
+      return;
+    }
 
     try {
       isProcessing.value = true;

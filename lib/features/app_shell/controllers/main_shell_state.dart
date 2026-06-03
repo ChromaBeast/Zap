@@ -6,9 +6,11 @@ import 'package:zap/features/transfers/shared/services/transfer/requests/transfe
 
 class MainShellState extends AppFeatureState {
   static const homeIndex = 0;
-  static const discoveryIndex = 1;
-  static const historyIndex = 2;
-  static final NullableAppSignal<MainShellState> _readyController = NullableAppSignal<MainShellState>();
+  static const radarIndex = 1;
+  static const friendsIndex = 2;
+  static const historyIndex = 3;
+  static final NullableAppSignal<MainShellState> _readyController =
+      NullableAppSignal<MainShellState>();
 
   final _selectedIndex = 0.signal;
   final navBadges = const NavBadgeState().signal;
@@ -58,9 +60,9 @@ class MainShellState extends AppFeatureState {
 
   void showHome() => changeIndex(homeIndex);
 
-  void showRadar() => changeIndex(discoveryIndex);
+  void showRadar() => changeIndex(radarIndex);
 
-  void showFriends() => changeIndex(discoveryIndex);
+  void showFriends() => changeIndex(friendsIndex);
 
   void showHistory() => changeIndex(historyIndex);
 
@@ -68,19 +70,26 @@ class MainShellState extends AppFeatureState {
     if (Zap.isRegistered<FriendsService>()) {
       final service = Zap.find<FriendsService>();
       _badgeAppSubscriptions.add(
-        listenSignal<List<dynamic>>(service.incomingRequests, (_) => _refreshBadges()),
+        listenSignal<List<dynamic>>(
+          service.incomingRequests,
+          (_) => _refreshBadges(),
+        ),
       );
     }
     if (Zap.isRegistered<TransferRequestService>()) {
       final service = Zap.find<TransferRequestService>();
       _badgeAppSubscriptions.add(
-        listenSignal<List<dynamic>>(service.incomingRequests, (_) => _refreshBadges()),
+        listenSignal<List<dynamic>>(
+          service.incomingRequests,
+          (_) => _refreshBadges(),
+        ),
       );
     }
     if (Zap.isRegistered<LocalNearbyService>()) {
       final service = Zap.find<LocalNearbyService>();
       _badgeAppSubscriptions.add(
-        listenSignal<List<dynamic>>(service.activeTransfers, (_) => _refreshBadges()),
+        listenSignal<List<dynamic>>(
+            service.activeTransfers, (_) => _refreshBadges()),
       );
     }
     _refreshBadges();
@@ -96,17 +105,15 @@ class MainShellState extends AppFeatureState {
 
     int attentionTransfers = 0;
     if (Zap.isRegistered<LocalNearbyService>()) {
-      attentionTransfers += Zap.find<LocalNearbyService>()
-          .activeTransfers
-          .where((transfer) {
-            final status = transfer.status.toLowerCase();
-            return (status.contains('failed') ||
-                    status.contains('cancelled') ||
-                    status.contains('timed out') ||
-                    status.contains('timeout')) &&
-                transfer.progress < 1;
-          })
-          .length;
+      attentionTransfers +=
+          Zap.find<LocalNearbyService>().activeTransfers.where((transfer) {
+        final status = transfer.status.toLowerCase();
+        return (status.contains('failed') ||
+                status.contains('cancelled') ||
+                status.contains('timed out') ||
+                status.contains('timeout')) &&
+            transfer.progress < 1;
+      }).length;
     }
 
     navBadges.value = NavBadgeState(

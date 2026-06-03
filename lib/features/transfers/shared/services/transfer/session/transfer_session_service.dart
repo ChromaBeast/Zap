@@ -43,11 +43,13 @@ class TransferSessionService extends AppResource {
   }) async {
     await _authGuard(requireVerifiedEmail: true);
     final callable = _functions.httpsCallable('CreateTransferSession');
-    final result = await callable.call({
-      'recipientUid': recipientUid,
-      'recipientDeviceId': recipientDeviceId,
-      'senderDeviceId': senderDeviceId,
-      if (transferId != null) 'transferId': transferId,
+    final result = await _callWithAuthRetry(() {
+      return callable.call({
+        'recipientUid': recipientUid,
+        'recipientDeviceId': recipientDeviceId,
+        'senderDeviceId': senderDeviceId,
+        if (transferId != null) 'transferId': transferId,
+      });
     });
 
     final sessionId = (result.data as Map?)?['transferId'] as String?;
@@ -99,7 +101,9 @@ class TransferSessionService extends AppResource {
     try {
       await _authGuard(requireVerifiedEmail: true);
       final callable = _functions.httpsCallable('KeepTransferSessionAlive');
-      await callable.call({'transferId': transferId});
+      await _callWithAuthRetry(() {
+        return callable.call({'transferId': transferId});
+      });
     } catch (error) {
       _lastKeepAliveAt.remove(transferId);
       Zap.log(
@@ -110,5 +114,21 @@ class TransferSessionService extends AppResource {
 
   void clearKeepAliveState(String transferId) {
     _lastKeepAliveAt.remove(transferId);
+  }
+
+  Future<T> _callWithAuthRetry<T>(
+    Future<T> Function() action,
+  ) async {
+    try {
+      return await action();
+    } on FirebaseFunctionsException catch (error) {
+      if (error.code != 'unauthenticated') rethrow;
+      Zap.log(
+        'TransferSessionService callable returned unauthenticated; '
+        'refreshing auth token and retrying once.',
+      );
+      await _authGuard(requireVerifiedEmail: true);
+      return await action();
+    }
   }
 }

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/zap_card.dart';
 import 'package:zap/core/widgets/zap_progress_bar.dart';
 import 'package:zap/features/profile/widgets/sheets/data_storage_sheet.dart';
@@ -21,7 +19,8 @@ class StorageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // Mock device storage representation
     const double totalStorage = 128.0 * 1024.0 * 1024.0 * 1024.0; // 128 GB
-    final double usedStorage = 64.0 * 1024.0 * 1024.0 * 1024.0 + totalBytes; // 64 GB + moved bytes
+    final double usedStorage =
+        64.0 * 1024.0 * 1024.0 * 1024.0 + totalBytes; // 64 GB + moved bytes
     final double progress = usedStorage / totalStorage;
     final double freeStorage = totalStorage - usedStorage;
 
@@ -34,47 +33,47 @@ class StorageCard extends StatelessWidget {
             children: [
               Text(
                 'Device Storage',
-                style: AppTextStyles.titleMedium.copyWith(
-                  color: AppColors.getTextPrimary(context),
+                style: ZapTokens.titleMd.copyWith(
+                  color: ZapTokens.textFor(context),
                 ),
               ),
               GestureDetector(
                 onTap: () => DataStorageSheet.show(),
                 child: Text(
                   'Manage Files',
-                  style: AppTextStyles.labelSmall.copyWith(
-                    color: AppColors.primary,
+                  style: ZapTokens.label.copyWith(
+                    color: ZapTokens.signalBlue,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: ZapTokens.space8),
           ZapProgressBar(value: progress),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: ZapTokens.space8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 'Used: ${FileSizeFormatter.format(usedStorage.toInt())}',
-                style: AppTextStyles.labelSmall.copyWith(
-                  color: AppColors.getTextSecondary(context),
+                style: ZapTokens.label.copyWith(
+                  color: ZapTokens.mutedTextFor(context),
                 ),
               ),
               Text(
                 'Free: ${FileSizeFormatter.format(freeStorage.toInt())}',
-                style: AppTextStyles.labelSmall.copyWith(
-                  color: AppColors.getTextSecondary(context),
+                style: ZapTokens.label.copyWith(
+                  color: ZapTokens.mutedTextFor(context),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: ZapTokens.space16),
           Text(
             'Zap moved ${FileSizeFormatter.format(totalBytes)} across $totalFiles transfers',
-            style: AppTextStyles.bodyMedium.copyWith(
-              color: AppColors.getTextSecondary(context),
+            style: ZapTokens.bodyMd.copyWith(
+              color: ZapTokens.mutedTextFor(context),
               fontSize: 12,
             ),
           ),

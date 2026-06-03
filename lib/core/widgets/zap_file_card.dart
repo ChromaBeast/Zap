@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 class ZapFileCard extends StatelessWidget {
   final String name;
@@ -20,19 +18,15 @@ class ZapFileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.darkSurfaceAlt : AppColors.surfaceAlt;
-    final textPrimary = AppColors.getTextPrimary(context);
-    final textSecondary = AppColors.getTextSecondary(context);
+    final textPrimary = ZapTokens.textFor(context);
+    final textSecondary = ZapTokens.mutedTextFor(context);
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.sm),
+      padding: const EdgeInsets.all(ZapTokens.space8),
       decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-        border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.border,
-        ),
+        color: ZapTokens.elevatedFor(context),
+        borderRadius: BorderRadius.circular(ZapTokens.radiusMd),
+        border: Border.all(color: ZapTokens.borderFor(context)),
       ),
       child: Row(
         children: [
@@ -41,17 +35,17 @@ class ZapFileCard extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: AppColors.primaryLight,
-              borderRadius: BorderRadius.circular(AppRadius.radiusSm),
+              color: ZapTokens.cardFor(context),
+              borderRadius: BorderRadius.circular(ZapTokens.radiusSm),
             ),
             child: thumbnail ??
                 const Icon(
                   LucideIcons.file,
-                  color: AppColors.primary,
+                  color: ZapTokens.signalPurple,
                   size: 20,
                 ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: ZapTokens.space8),
           // File Details
           Expanded(
             child: Column(
@@ -62,15 +56,15 @@ class ZapFileCard extends StatelessWidget {
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.titleMedium.copyWith(
+                  style: ZapTokens.titleMd.copyWith(
                     fontSize: 13,
                     color: textPrimary,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: ZapTokens.space2),
                 Text(
                   size,
-                  style: AppTextStyles.labelSmall.copyWith(
+                  style: ZapTokens.label.copyWith(
                     color: textSecondary,
                   ),
                 ),
@@ -79,7 +73,7 @@ class ZapFileCard extends StatelessWidget {
           ),
           // Remove Button
           if (onRemove != null) ...[
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: ZapTokens.space8),
             IconButton(
               icon: const Icon(LucideIcons.x, size: 16),
               onPressed: onRemove,

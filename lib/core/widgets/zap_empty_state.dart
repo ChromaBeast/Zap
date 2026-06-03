@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/zap_button.dart';
 
 class ZapEmptyState extends StatelessWidget {
   final Widget? icon;
   final IconData? iconData;
-  final String headline;
-  final String subtext;
+  final String? headline;
+  final String? subtext;
+  final String? title;
+  final String? subtitle;
+  final Widget? action;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -16,34 +17,43 @@ class ZapEmptyState extends StatelessWidget {
     super.key,
     this.icon,
     this.iconData,
-    required this.headline,
-    required this.subtext,
+    this.headline,
+    this.subtext,
+    this.title,
+    this.subtitle,
+    this.action,
     this.actionLabel,
     this.onAction,
-  });
+  }) : assert(
+          headline != null || title != null,
+          'Provide headline or title.',
+        );
 
   @override
   Widget build(BuildContext context) {
     Widget? iconWidget = icon;
+    final resolvedTitle = headline ?? title ?? '';
+    final resolvedSubtitle = subtext ?? subtitle ?? '';
     if (iconWidget == null && iconData != null) {
       iconWidget = Container(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(ZapTokens.space24),
         decoration: BoxDecoration(
-          color: AppColors.primaryLight,
+          color: ZapTokens.elevatedFor(context),
           shape: BoxShape.circle,
+          boxShadow: ZapTokens.glow(ZapTokens.signalBlue, 18),
         ),
         child: Icon(
           iconData,
           size: 48,
-          color: AppColors.primary,
+          color: ZapTokens.signalBlue,
         ),
       );
     }
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xl,
-        vertical: AppSpacing.xxl,
+        horizontal: ZapTokens.space32,
+        vertical: ZapTokens.space48,
       ),
       child: Center(
         child: Column(
@@ -52,25 +62,31 @@ class ZapEmptyState extends StatelessWidget {
           children: [
             if (iconWidget != null) ...[
               iconWidget,
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: ZapTokens.space24),
             ],
             Text(
-              headline,
-              style: AppTextStyles.titleMedium.copyWith(
-                color: AppColors.getTextPrimary(context),
+              resolvedTitle,
+              style: ZapTokens.titleLg.copyWith(
+                color: ZapTokens.textFor(context),
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              subtext,
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.getTextSecondary(context),
+            if (resolvedSubtitle.isNotEmpty) ...[
+              const SizedBox(height: ZapTokens.space8),
+              Text(
+                resolvedSubtitle,
+                style: ZapTokens.body.copyWith(
+                  color: ZapTokens.mutedTextFor(context),
+                ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
-            ),
+            ],
+            if (action != null) ...[
+              const SizedBox(height: ZapTokens.space32),
+              action!,
+            ],
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: ZapTokens.space32),
               ZapButton(
                 label: actionLabel!,
                 onTap: onAction,

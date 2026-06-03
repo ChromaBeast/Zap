@@ -87,7 +87,8 @@ class _NearbyReceiveRecoveryCard extends StatelessWidget {
                       await discovery.disable();
                       AppToast.info(
                         'Nearby receive stopped',
-                        detail: 'This device is no longer visible on the local network.',
+                        detail:
+                            'This device is no longer visible on the local network.',
                       );
                       return;
                     }

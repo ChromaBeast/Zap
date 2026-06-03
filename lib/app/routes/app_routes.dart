@@ -15,4 +15,5 @@ abstract class AppRoutes {
   static const addFriend = '/add-friend';
   static const accountData = '/account-data';
   static const notifications = '/notifications';
+  static const globalSearch = '/global-search';
 }

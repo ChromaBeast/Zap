@@ -3,12 +3,13 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/core/widgets/zap_chip.dart';
 import 'package:zap/core/widgets/zap_file_card.dart';
+import 'package:zap/core/widgets/zap_file_glyph.dart';
 import 'package:zap/core/widgets/zap_empty_state.dart';
 import 'package:zap/features/transfers/file_selection/models/selection_models.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
-import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 class SelectedFilesList extends StatelessWidget {
   const SelectedFilesList({super.key, required this.controller});
@@ -46,15 +47,19 @@ class SelectedFilesList extends StatelessWidget {
           _SelectionControls(controller: controller),
         ];
 
-        final showGroupHeader = controller.selectionGroupMode.value != SelectionGroupMode.none;
+        final showGroupHeader =
+            controller.selectionGroupMode.value != SelectionGroupMode.none;
         for (final group in groupedFiles) {
           if (showGroupHeader) {
             items.add(
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                padding: const EdgeInsets.symmetric(vertical: ZapTokens.space8),
                 child: Text(
                   '${group.label} (${group.files.length})',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 14),
+                  style: ZapTokens.titleMd.copyWith(
+                    color: ZapTokens.textFor(context),
+                    fontSize: 14,
+                  ),
                 ),
               ),
             );
@@ -65,7 +70,7 @@ class SelectedFilesList extends StatelessWidget {
               GestureDetector(
                 onTap: () => _openPreview(context, file),
                 child: Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  padding: const EdgeInsets.only(bottom: ZapTokens.space8),
                   child: ZapFileCard(
                     name: file.name,
                     size: sizeLabel,
@@ -78,7 +83,7 @@ class SelectedFilesList extends StatelessWidget {
         }
 
         return ListView.builder(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space16),
           itemCount: items.length,
           itemBuilder: (_, index) => items[index],
         );
@@ -95,10 +100,10 @@ class SelectedFilesList extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(LucideIcons.file, size: 48, color: Colors.blue),
-            const SizedBox(height: AppSpacing.md),
+            const ZapFileGlyph(size: 48),
+            const SizedBox(height: ZapTokens.space16),
             Text('Path: ${file.path ?? 'Unavailable'}'),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: ZapTokens.space8),
             Text('Size: ${FileSizeFormatter.format(file.size)}'),
           ],
         ),
@@ -121,33 +126,41 @@ class _SelectionControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.only(bottom: ZapTokens.space16),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
             ZapChip(
               label: 'Sort: Name',
-              isSelected: controller.selectionSortMode.value == SelectionSortMode.name,
-              onTap: () => controller.selectionSortMode.value = SelectionSortMode.name,
+              isSelected:
+                  controller.selectionSortMode.value == SelectionSortMode.name,
+              onTap: () =>
+                  controller.selectionSortMode.value = SelectionSortMode.name,
             ),
-            const SizedBox(width: AppSpacing.xs),
+            const SizedBox(width: ZapTokens.space4),
             ZapChip(
               label: 'Sort: Size',
-              isSelected: controller.selectionSortMode.value == SelectionSortMode.size,
-              onTap: () => controller.selectionSortMode.value = SelectionSortMode.size,
+              isSelected:
+                  controller.selectionSortMode.value == SelectionSortMode.size,
+              onTap: () =>
+                  controller.selectionSortMode.value = SelectionSortMode.size,
             ),
-            const SizedBox(width: AppSpacing.xs),
+            const SizedBox(width: ZapTokens.space4),
             ZapChip(
               label: 'Group: Type',
-              isSelected: controller.selectionGroupMode.value == SelectionGroupMode.type,
-              onTap: () => controller.selectionGroupMode.value = SelectionGroupMode.type,
+              isSelected: controller.selectionGroupMode.value ==
+                  SelectionGroupMode.type,
+              onTap: () =>
+                  controller.selectionGroupMode.value = SelectionGroupMode.type,
             ),
-            const SizedBox(width: AppSpacing.xs),
+            const SizedBox(width: ZapTokens.space4),
             ZapChip(
               label: 'Group: None',
-              isSelected: controller.selectionGroupMode.value == SelectionGroupMode.none,
-              onTap: () => controller.selectionGroupMode.value = SelectionGroupMode.none,
+              isSelected: controller.selectionGroupMode.value ==
+                  SelectionGroupMode.none,
+              onTap: () =>
+                  controller.selectionGroupMode.value = SelectionGroupMode.none,
             ),
           ],
         ),

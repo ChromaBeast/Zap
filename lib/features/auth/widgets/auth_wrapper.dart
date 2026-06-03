@@ -138,7 +138,8 @@ class _ShellRouteRedirect extends StatelessWidget {
       Zap.log('Auth lifecycle: app-shell services confirmed before redirect');
       return true;
     } catch (error) {
-      Zap.log('Auth lifecycle: app-shell bootstrap failed before redirect: $error');
+      Zap.log(
+          'Auth lifecycle: app-shell bootstrap failed before redirect: $error');
       return false;
     }
   }

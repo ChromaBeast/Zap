@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/widgets/zap_app_bar.dart';
+import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/widgets/zap_empty_state.dart';
+import 'package:zap/core/widgets/zap_scaffold.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 
@@ -16,9 +18,13 @@ class NotificationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final notificationService = ref.watch(systemNoticeServiceProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Notification Center'),
+    return ZapScaffold(
+      ambient: AmbientMode.none,
+      padding: EdgeInsets.zero,
+      appBar: ZapAppBar(
+        titleText: 'Notification Center',
+        showDivider: true,
+        blur: true,
         actions: [
           IconButton(
             icon: const Icon(LucideIcons.checkSquare),
@@ -46,31 +52,21 @@ class NotificationsScreen extends ConsumerWidget {
           final notices = snapshot.data ?? [];
 
           if (notices.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    LucideIcons.bellOff,
-                    size: 64,
-                    color: Theme.of(context).hintColor.withValues(alpha: 0.5),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    'No notifications yet',
-                    style: AppTextStyles.titleMedium.copyWith(
-                      color: Theme.of(context).hintColor,
-                    ),
-                  ),
-                ],
+            return const Center(
+              child: ZapEmptyState(
+                iconData: LucideIcons.bellOff,
+                headline: 'No notifications yet',
+                subtext:
+                    'Transfer updates and friend requests will appear here.',
               ),
             );
           }
 
           return ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(ZapTokens.space16),
             itemCount: notices.length,
-            separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
+            separatorBuilder: (_, __) =>
+                const SizedBox(height: ZapTokens.space8),
             itemBuilder: (context, index) {
               final notice = notices[index];
               return _NotificationTile(notice: notice);
@@ -107,31 +103,28 @@ class _NotificationTile extends ConsumerWidget {
     Color getIconColor(BuildContext context) {
       switch (notice.type) {
         case 'friend_request':
-          return AppColors.primary;
+          return ZapTokens.signalBlue;
         case 'transfer_failed':
-          return AppColors.error;
+          return ZapTokens.signalRose;
         case 'transfer_completed':
-          return AppColors.success;
+          return ZapTokens.signalGreen;
         default:
-          return Theme.of(context).hintColor;
+          return ZapTokens.mutedTextFor(context);
       }
     }
 
-    return Card(
-      elevation: 0,
+    final iconColor = getIconColor(context);
+
+    return ZapCard(
       color: notice.isRead
-          ? Theme.of(context).cardColor.withValues(alpha: 0.6)
-          : Theme.of(context).cardColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-        side: BorderSide(
-          color: notice.isRead
-              ? Colors.transparent
-              : AppColors.primary.withValues(alpha: 0.15),
-        ),
-      ),
+          ? ZapTokens.cardFor(context).withValues(alpha: 0.72)
+          : ZapTokens.cardFor(context),
+      borderColor: notice.isRead
+          ? ZapTokens.borderFor(context).withValues(alpha: 0.45)
+          : ZapTokens.signalBlue.withValues(alpha: 0.22),
+      padding: EdgeInsets.zero,
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.radiusMd),
+        borderRadius: BorderRadius.circular(ZapTokens.radiusLg),
         onTap: () async {
           await notificationService.markAsRead(notice.id);
 
@@ -146,23 +139,25 @@ class _NotificationTile extends ConsumerWidget {
           }
         },
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(ZapTokens.space16),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
+                padding: const EdgeInsets.all(ZapTokens.space8),
                 decoration: BoxDecoration(
-                  color: getIconColor(context).withValues(alpha: 0.1),
+                  color: iconColor.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
+                  boxShadow:
+                      notice.isRead ? null : ZapTokens.glow(iconColor, 14),
                 ),
                 child: Icon(
                   getIcon(),
-                  color: getIconColor(context),
+                  color: iconColor,
                   size: 20,
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: ZapTokens.space16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,7 +168,8 @@ class _NotificationTile extends ConsumerWidget {
                         Expanded(
                           child: Text(
                             notice.title,
-                            style: AppTextStyles.titleMedium.copyWith(
+                            style: ZapTokens.titleMd.copyWith(
+                              color: ZapTokens.textFor(context),
                               fontWeight: notice.isRead
                                   ? FontWeight.w500
                                   : FontWeight.w700,
@@ -185,24 +181,24 @@ class _NotificationTile extends ConsumerWidget {
                             width: 8,
                             height: 8,
                             decoration: const BoxDecoration(
-                              color: AppColors.primary,
+                              color: ZapTokens.signalBlue,
                               shape: BoxShape.circle,
                             ),
                           ),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.xs),
+                    const SizedBox(height: ZapTokens.space4),
                     Text(
                       notice.message,
-                      style: AppTextStyles.bodyMedium.copyWith(
-                        color: Theme.of(context).hintColor,
+                      style: ZapTokens.bodyMd.copyWith(
+                        color: ZapTokens.mutedTextFor(context),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: ZapTokens.space8),
                     Text(
                       _formatTime(notice.timestamp),
-                      style: AppTextStyles.labelSmall.copyWith(
-                        color: Theme.of(context).hintColor.withValues(alpha: 0.7),
+                      style: ZapTokens.label.copyWith(
+                        color: ZapTokens.tertiaryTextFor(context),
                       ),
                     ),
                   ],

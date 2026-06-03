@@ -31,7 +31,8 @@ extension FriendsServiceRequests on FriendsService {
 
     final userId = result.userId;
     final lookupToken = result.lookupToken;
-    if ((userId == null || userId.isEmpty) && (lookupToken == null || lookupToken.isEmpty)) {
+    if ((userId == null || userId.isEmpty) &&
+        (lookupToken == null || lookupToken.isEmpty)) {
       throw Exception('User profile is missing a valid identifier.');
     }
 

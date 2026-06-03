@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 enum AppColor {
   blue,
@@ -8,29 +9,27 @@ enum AppColor {
 
 extension AppColorX on AppColor {
   String get label => switch (this) {
-        AppColor.blue => 'Voltage',
-        AppColor.indigo => 'Circuit',
-        AppColor.violet => 'Afterburn',
+        AppColor.blue => 'Signal',
+        AppColor.indigo => 'Pulse',
+        AppColor.violet => 'Bloom',
       };
 
   String get description => switch (this) {
-        AppColor.blue =>
-          'Electric cyan with hot magenta accents. Neon-bright on dark surfaces.',
-        AppColor.indigo =>
-          'Vibrant purple with cyan accents. Bold cyberpunk aesthetic.',
+        AppColor.blue => 'Electric blue with warm amber transfer accents.',
+        AppColor.indigo => 'Purple social glow with blue connection accents.',
         AppColor.violet =>
-          'Hot pink with bright orange accents. High-energy retro-futuristic vibe.',
+          'Amber movement with living green completion accents.',
       };
 
   Color get primaryColor => switch (this) {
-        AppColor.blue => const Color(0xFF00D9FF),
-        AppColor.indigo => const Color(0xFF7F00FF),
-        AppColor.violet => const Color(0xFFFF0080),
+        AppColor.blue => ZapTokens.signalBlue,
+        AppColor.indigo => ZapTokens.signalPurple,
+        AppColor.violet => ZapTokens.signalAmber,
       };
 
   Color get secondaryColor => switch (this) {
-        AppColor.blue => const Color(0xFFFF006E),
-        AppColor.indigo => const Color(0xFF00FFFF),
-        AppColor.violet => const Color(0xFFFFA500),
+        AppColor.blue => ZapTokens.signalAmber,
+        AppColor.indigo => ZapTokens.signalBlue,
+        AppColor.violet => ZapTokens.signalGreen,
       };
 }

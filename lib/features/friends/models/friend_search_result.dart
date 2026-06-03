@@ -80,7 +80,8 @@ class FriendSearchResult {
   }
 
   factory FriendSearchResult.fromCallable(Map data) {
-    final kindRaw = (data['status'] ?? data['kind'])?.toString().trim().toLowerCase();
+    final kindRaw =
+        (data['status'] ?? data['kind'])?.toString().trim().toLowerCase();
     final relationshipRaw =
         data['relationship']?.toString().trim().toLowerCase();
 

@@ -42,12 +42,22 @@ extension TransferRequestServiceUtils on TransferRequestService {
     };
     var attempt = 0;
     var delayMs = 400;
+    var didRefreshAfterUnauthenticated = false;
 
     while (true) {
       try {
         return await action();
       } on FirebaseFunctionsException catch (e) {
         attempt += 1;
+        if (e.code == 'unauthenticated' && !didRefreshAfterUnauthenticated) {
+          didRefreshAfterUnauthenticated = true;
+          Zap.log(
+            'TransferRequestService callable returned unauthenticated; '
+            'refreshing auth token and retrying once.',
+          );
+          await _authGuard(requireVerifiedEmail: true);
+          continue;
+        }
         if (!retryable.contains(e.code) || attempt >= 3) rethrow;
         await Future.delayed(Duration(milliseconds: delayMs));
         delayMs *= 2;

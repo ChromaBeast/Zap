@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 class ZapBadge extends StatelessWidget {
   final Widget child;
@@ -13,7 +12,7 @@ class ZapBadge extends StatelessWidget {
     required this.child,
     required this.count,
     this.showZero = false,
-    this.color = AppColors.error,
+    this.color = ZapTokens.signalRose,
   });
 
   @override
@@ -44,7 +43,7 @@ class ZapBadge extends StatelessWidget {
             child: Center(
               child: Text(
                 countStr,
-                style: AppTextStyles.labelSmall.copyWith(
+                style: ZapTokens.label.copyWith(
                   color: Colors.white,
                   fontSize: 9,
                   fontWeight: FontWeight.bold,

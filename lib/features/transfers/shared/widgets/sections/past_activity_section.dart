@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:zap/shared/state/app_runtime.dart';
 import 'package:intl/intl.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/widgets/zap_chip.dart';
+import 'package:zap/core/widgets/zap_list_tile.dart';
+import 'package:zap/core/widgets/zap_section_header.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/history/widgets/transfer_proof_sheet.dart';
 import 'package:zap/shared/services/system/history/history_presentation.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
-import 'package:zap/core/widgets/zap_section_header.dart';
-import 'package:zap/core/widgets/zap_list_tile.dart';
-import 'package:zap/core/widgets/zap_chip.dart';
 
 class PastActivitySection extends StatefulWidget {
   const PastActivitySection({super.key});
@@ -52,7 +51,7 @@ class _PastActivitySectionState extends State<PastActivitySection> {
             actionLabel: 'See All',
             onAction: mainController.showHistory,
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: ZapTokens.space8),
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -60,7 +59,7 @@ class _PastActivitySectionState extends State<PastActivitySection> {
             separatorBuilder: (_, __) => Divider(
               height: 1,
               thickness: 1,
-              color: AppColors.getBorder(context),
+              color: ZapTokens.borderFor(context),
             ),
             itemBuilder: (context, index) {
               final entry = entries[index];
@@ -76,21 +75,23 @@ class _PastActivitySectionState extends State<PastActivitySection> {
                 leading: Container(
                   width: 40,
                   height: 40,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primaryLight,
+                  decoration: BoxDecoration(
+                    color: ZapTokens.elevatedFor(context),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.file_present_rounded,
-                    color: AppColors.primary,
+                    color: ZapTokens.mutedTextFor(context),
                     size: 20,
                   ),
                 ),
                 title: entry.title,
-                subtitle: '${entry.peerLabel} • $totalSize • $timestamp',
+                subtitle: '${entry.peerLabel} - $totalSize - $timestamp',
                 trailing: ZapChip(
                   label: presentation.label,
-                  isSelected: presentation.label.toLowerCase().contains('sent') ||
+                  isSelected: presentation.label
+                          .toLowerCase()
+                          .contains('sent') ||
                       presentation.label.toLowerCase().contains('received') ||
                       presentation.label.toLowerCase().contains('success'),
                 ),
@@ -102,13 +103,16 @@ class _PastActivitySectionState extends State<PastActivitySection> {
                       entry.metadata,
                     );
                   } else {
-                    TransferProofSheet.showForEntry(entry.primaryItem, historyController);
+                    TransferProofSheet.showForEntry(
+                      entry.primaryItem,
+                      historyController,
+                    );
                   }
                 },
               );
             },
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: ZapTokens.space16),
         ],
       );
     });

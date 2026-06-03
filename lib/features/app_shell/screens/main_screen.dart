@@ -8,11 +8,12 @@ import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/app_shell/screens/home_screen.dart';
 import 'package:zap/features/app_shell/screens/radar_screen.dart';
+import 'package:zap/features/friends/screens/friends_screen.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/history/screens/history_screen.dart';
 import 'package:zap/shared/services/device/device_service.dart';
-
-import 'package:zap/core/widgets/zap_nav_bar.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});
@@ -73,13 +74,17 @@ class _MainScreenState extends ConsumerState<MainScreen>
     final List<Widget> pages = [
       const HomeScreen(),
       const RadarScreen(),
+      const FriendsScreen(),
       const HistoryScreen(),
     ];
 
     return ListenableBuilder(
       listenable: themeState,
       builder: (context, _) {
-        return Scaffold(
+        return ZapScaffold(
+          ambient: AmbientMode.none,
+          padding: EdgeInsets.zero,
+          safeArea: false,
           extendBody: true,
           body: AppSignalBuilder(() => pages[controller.selectedIndex]),
           bottomNavigationBar: AppSignalBuilder(
@@ -88,7 +93,8 @@ class _MainScreenState extends ConsumerState<MainScreen>
               return ZapNavBar(
                 currentIndex: controller.selectedIndex,
                 onTap: controller.changeIndex,
-                friendRequestCount: badges.friendsTabBadge,
+                nearbyBadgeCount: badges.transferRequests,
+                friendRequestCount: badges.friendsRequests,
                 unseenTransferCount: badges.historyTabBadge,
               );
             },

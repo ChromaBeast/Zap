@@ -7,9 +7,7 @@ import 'package:zap/core/widgets/zap_text_field.dart';
 import 'package:zap/core/widgets/zap_button.dart';
 import 'package:zap/core/widgets/zap_snackbar.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -86,10 +84,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: ZapTokens.space16),
               ZapTextField(
                 label: 'Password',
-                hint: '••••••••',
+                hint: 'Enter password',
                 controller: _passwordController,
                 obscure: true,
                 validator: (value) {
@@ -102,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: ZapTokens.space8),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
@@ -114,14 +112,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   child: Text(
                     'Forgot Password?',
-                    style: AppTextStyles.labelSmall.copyWith(
-                      color: AppColors.primary,
+                    style: ZapTokens.label.copyWith(
+                      color: ZapTokens.signalBlue,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: ZapTokens.space24),
               ZapButton(
                 label: 'Sign In',
                 variant: ZapButtonVariant.primary,
@@ -138,8 +136,8 @@ class _LoginScreenState extends State<LoginScreen> {
         children: [
           Text(
             "Don't have an account? ",
-            style: AppTextStyles.bodyMedium.copyWith(
-              color: AppColors.getTextSecondary(context),
+            style: ZapTokens.bodyMd.copyWith(
+              color: ZapTokens.mutedTextFor(context),
             ),
           ),
           TextButton(
@@ -151,8 +149,8 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             child: Text(
               'Create Account',
-              style: AppTextStyles.labelLarge.copyWith(
-                color: AppColors.primary,
+              style: ZapTokens.label.copyWith(
+                color: ZapTokens.signalBlue,
                 fontWeight: FontWeight.bold,
               ),
             ),

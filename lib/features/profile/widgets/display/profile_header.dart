@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/zap_avatar.dart';
 import 'package:zap/core/widgets/zap_chip.dart';
 import 'package:zap/core/widgets/zap_button.dart';
@@ -24,7 +22,12 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initials = name.trim().split(' ').map((e) => e.isNotEmpty ? e[0] : '').take(2).join();
+    final initials = name
+        .trim()
+        .split(' ')
+        .map((e) => e.isNotEmpty ? e[0] : '')
+        .take(2)
+        .join();
 
     return Column(
       children: [
@@ -38,14 +41,14 @@ class ProfileHeader extends StatelessWidget {
               width: double.infinity,
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [AppColors.primary, AppColors.accent],
+                  colors: [ZapTokens.signalBlue, ZapTokens.signalPurple],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   stops: [0.0, 1.0],
                   transform: GradientRotation(160 * 3.14159 / 180),
                 ),
                 borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(AppRadius.radiusLg),
+                  bottom: Radius.circular(ZapTokens.radiusLg),
                 ),
               ),
             ),
@@ -64,19 +67,19 @@ class ProfileHeader extends StatelessWidget {
                     child: GestureDetector(
                       onTap: onEdit,
                       child: Container(
-                        padding: const EdgeInsets.all(AppSpacing.xs),
+                        padding: const EdgeInsets.all(ZapTokens.space4),
                         decoration: BoxDecoration(
-                          color: AppColors.getSurface(context),
+                          color: ZapTokens.cardFor(context),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: AppColors.getBorder(context),
+                            color: ZapTokens.borderFor(context),
                             width: 2,
                           ),
                         ),
                         child: const Icon(
                           Icons.edit_rounded,
                           size: 14,
-                          color: AppColors.primary,
+                          color: ZapTokens.signalBlue,
                         ),
                       ),
                     ),
@@ -90,21 +93,21 @@ class ProfileHeader extends StatelessWidget {
         // Name, Username & Email
         Text(
           name,
-          style: AppTextStyles.titleLarge.copyWith(
-            color: AppColors.getTextPrimary(context),
+          style: ZapTokens.displayMd.copyWith(
+            color: ZapTokens.textFor(context),
             fontSize: 22,
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: ZapTokens.space4),
         Text(
           email,
-          style: AppTextStyles.bodyMedium.copyWith(
-            color: AppColors.getTextSecondary(context),
+          style: ZapTokens.bodyMd.copyWith(
+            color: ZapTokens.mutedTextFor(context),
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: ZapTokens.space16),
         // Online status Chip and Show QR row
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -114,7 +117,7 @@ class ProfileHeader extends StatelessWidget {
               isSelected: true,
               icon: Icons.circle,
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: ZapTokens.space8),
             ZapButton(
               label: 'Show My QR',
               variant: ZapButtonVariant.secondary,

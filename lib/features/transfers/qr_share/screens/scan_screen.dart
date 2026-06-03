@@ -6,9 +6,8 @@ import 'package:zap/features/transfers/remote_share/controllers/remote_share_wor
 import 'package:zap/core/widgets/zap_app_bar.dart';
 import 'package:zap/core/widgets/zap_button.dart';
 import 'package:zap/core/widgets/zap_card.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/widgets/zap_scaffold.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key});
@@ -106,68 +105,79 @@ class _ScanScreenState extends State<ScanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ZapScaffold(
+      ambient: AmbientMode.pulse,
+      padding: EdgeInsets.zero,
       appBar: const ZapAppBar(titleText: 'Scan QR Code'),
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: _isProcessing
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const CircularProgressIndicator(),
-                      const SizedBox(height: AppSpacing.md),
-                      Text('Scanning & preparing send...', style: AppTextStyles.titleMedium),
-                    ],
-                  )
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (_errorMessage != null) ...[
-                        ZapCard(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          color: AppColors.error.withValues(alpha: 0.1),
-                          borderColor: AppColors.error.withValues(alpha: 0.3),
-                          child: Row(
-                            children: [
-                              const Icon(LucideIcons.alertTriangle, color: AppColors.error),
-                              const SizedBox(width: AppSpacing.md),
-                              Expanded(
-                                child: Text(
-                                  _errorMessage!,
-                                  style: AppTextStyles.bodyMedium.copyWith(color: AppColors.error),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(ZapTokens.space24),
+          child: _isProcessing
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: ZapTokens.space16),
+                    Text(
+                      'Scanning & preparing send...',
+                      style: ZapTokens.titleMd.copyWith(
+                        color: ZapTokens.textFor(context),
+                      ),
+                    ),
+                  ],
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_errorMessage != null) ...[
+                      ZapCard(
+                        padding: const EdgeInsets.all(ZapTokens.space16),
+                        color: ZapTokens.signalRose.withValues(alpha: 0.1),
+                        borderColor:
+                            ZapTokens.signalRose.withValues(alpha: 0.3),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              LucideIcons.alertTriangle,
+                              color: ZapTokens.signalRose,
+                            ),
+                            const SizedBox(width: ZapTokens.space16),
+                            Expanded(
+                              child: Text(
+                                _errorMessage!,
+                                style: ZapTokens.bodyMd.copyWith(
+                                  color: ZapTokens.signalRose,
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: AppSpacing.lg),
-                      ],
-                      ZapButton(
-                        label: 'Scan Again',
-                        icon: LucideIcons.scan,
-                        onTap: _startScanning,
-                        fullWidth: true,
                       ),
-                      const SizedBox(height: AppSpacing.md),
-                      ZapButton(
-                        label: 'Enter Code Manually',
-                        variant: ZapButtonVariant.secondary,
-                        icon: LucideIcons.keyboard,
-                        onTap: _enterManualConnectionCode,
-                        fullWidth: true,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      ZapButton(
-                        label: 'Cancel',
-                        variant: ZapButtonVariant.ghost,
-                        onTap: () => Zap.back(result: false),
-                        fullWidth: true,
-                      ),
+                      const SizedBox(height: ZapTokens.space24),
                     ],
-                  ),
-          ),
+                    ZapButton(
+                      label: 'Scan Again',
+                      icon: LucideIcons.scan,
+                      onTap: _startScanning,
+                      fullWidth: true,
+                    ),
+                    const SizedBox(height: ZapTokens.space16),
+                    ZapButton(
+                      label: 'Enter Code Manually',
+                      variant: ZapButtonVariant.secondary,
+                      icon: LucideIcons.keyboard,
+                      onTap: _enterManualConnectionCode,
+                      fullWidth: true,
+                    ),
+                    const SizedBox(height: ZapTokens.space16),
+                    ZapButton(
+                      label: 'Cancel',
+                      variant: ZapButtonVariant.ghost,
+                      onTap: () => Zap.back(result: false),
+                      fullWidth: true,
+                    ),
+                  ],
+                ),
         ),
       ),
     );

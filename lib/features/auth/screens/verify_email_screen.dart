@@ -9,9 +9,7 @@ import 'package:zap/features/auth/widgets/auth_shell.dart';
 import 'package:zap/core/widgets/zap_button.dart';
 import 'package:zap/core/widgets/zap_card.dart';
 import 'package:zap/core/widgets/zap_snackbar.dart';
-import 'package:zap/core/theme/app_colors.dart';
-import 'package:zap/core/theme/app_spacing.dart';
-import 'package:zap/core/theme/app_text_styles.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 class VerifyEmailScreen extends StatefulWidget {
   const VerifyEmailScreen({super.key});
@@ -20,7 +18,8 @@ class VerifyEmailScreen extends StatefulWidget {
   State<VerifyEmailScreen> createState() => _VerifyEmailScreenState();
 }
 
-class _VerifyEmailScreenState extends State<VerifyEmailScreen> with WidgetsBindingObserver {
+class _VerifyEmailScreenState extends State<VerifyEmailScreen>
+    with WidgetsBindingObserver {
   final AuthService _authService = Zap.find<AuthService>();
   bool _isChecking = false;
   int _cooldownSeconds = 0;
@@ -97,7 +96,11 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> with WidgetsBindi
       if (!mounted) return;
       if (user?.emailVerified == true) {
         if (showSuccessToast) {
-          ZapSnackbar.show(context, 'Email verified. Opening Zap...', type: ZapSnackbarType.success);
+          ZapSnackbar.show(
+            context,
+            'Email verified. Opening Zap...',
+            type: ZapSnackbarType.success,
+          );
         }
         await Zap.offAllNamed(AppRoutes.root);
         return;
@@ -142,40 +145,45 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> with WidgetsBindi
         children: [
           Center(
             child: Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: const BoxDecoration(
-                color: AppColors.primaryLight,
+              padding: const EdgeInsets.all(ZapTokens.space16),
+              decoration: BoxDecoration(
+                color: ZapTokens.signalBlue.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
+                boxShadow: ZapTokens.glow(ZapTokens.signalBlue, 28),
               ),
-              child: const Icon(
+              child: Icon(
                 LucideIcons.mailOpen,
                 size: 48,
-                color: AppColors.primary,
+                color: ZapTokens.signalBlue,
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: ZapTokens.space24),
           ZapCard(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-            color: AppColors.primaryLight,
-            borderColor: AppColors.primary.withValues(alpha: 0.1),
+            padding: const EdgeInsets.symmetric(
+              horizontal: ZapTokens.space16,
+              vertical: ZapTokens.space8,
+            ),
+            color: ZapTokens.signalPurple.withValues(alpha: 0.10),
+            borderColor: ZapTokens.signalPurple.withValues(alpha: 0.18),
+            borderRadius: ZapTokens.radiusFull,
             child: Center(
               child: Text(
                 email,
-                style: AppTextStyles.titleMedium.copyWith(
-                  color: AppColors.primary,
+                style: ZapTokens.titleMd.copyWith(
+                  color: ZapTokens.signalPurple,
                 ),
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: ZapTokens.space24),
           ZapButton(
             label: 'Check Verification Status',
             variant: ZapButtonVariant.primary,
             isLoading: _isChecking,
             onTap: () => _checkVerification(showSuccessToast: true),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: ZapTokens.space16),
           ZapButton(
             label: _cooldownSeconds > 0
                 ? 'Resend Email (${_cooldownSeconds}s)'
@@ -193,8 +201,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> with WidgetsBindi
           },
           child: Text(
             'Sign Out',
-            style: AppTextStyles.labelLarge.copyWith(
-              color: AppColors.error,
+            style: ZapTokens.label.copyWith(
+              color: ZapTokens.signalRose,
               fontWeight: FontWeight.bold,
             ),
           ),

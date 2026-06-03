@@ -57,8 +57,9 @@ class SettingsChoiceTile extends StatelessWidget {
                   alignment: Alignment.center,
                   child: Icon(
                     icon,
-                    color:
-                        selected ? accentColor : titleColor.withValues(alpha: 0.8),
+                    color: selected
+                        ? accentColor
+                        : titleColor.withValues(alpha: 0.8),
                   ),
                 ),
                 const SizedBox(width: 12),

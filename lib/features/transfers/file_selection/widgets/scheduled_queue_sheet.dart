@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_schedule_preset_service.dart';
+import 'package:zap/shared/state/app_runtime.dart';
 
 void showScheduledQueueSheet(BuildContext context) {
   if (!Zap.isRegistered<SendSchedulePresetService>()) return;
-  Zap.bottomSheet(
-    const ScheduledQueueSheet(),
+  ZapBottomSheet.show<void>(
+    context: context,
+    title: 'Scheduled Queue',
+    child: const ScheduledQueueSheet(),
     isScrollControlled: true,
-    backgroundColor: Colors.transparent,
   );
 }
 
@@ -17,61 +21,45 @@ class ScheduledQueueSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final service = Zap.find<SendSchedulePresetService>();
-    final theme = Theme.of(context);
-    return SafeArea(
-      top: false,
-      child: Container(
-        constraints: BoxConstraints(maxHeight: Zap.height * 0.75),
-        decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        padding: const EdgeInsets.all(16),
-        child: AppSignalBuilder(() {
-          if (service.scheduled.isEmpty) {
-            return const SizedBox(
-              height: 140,
-              child: Center(child: Text('No scheduled sends')),
-            );
-          }
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Scheduled Queue',
-                      style: theme.textTheme.titleLarge,
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: service.clearTerminalScheduled,
-                    child: const Text('Clear done'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Flexible(
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: service.scheduled.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1),
-                  itemBuilder: (context, index) {
-                    final item = service.scheduled[index];
-                    return ListTile(
-                      leading: const Icon(Icons.schedule_send_rounded),
-                      title: Text(item.label),
-                      subtitle: Text(_queueSubtitle(item)),
-                      trailing: Wrap(children: _actions(service, item)),
-                    );
-                  },
-                ),
-              ),
-            ],
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: Zap.height * 0.62),
+      child: AppSignalBuilder(() {
+        if (service.scheduled.isEmpty) {
+          return const SizedBox(
+            height: 180,
+            child: ZapEmptyState(
+              iconData: LucideIcons.calendarClock,
+              headline: 'No scheduled sends',
+              subtext: 'Scheduled transfers will appear here.',
+            ),
           );
-        }),
-      ),
+        }
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+              alignment: Alignment.centerRight,
+              child: ZapButton(
+                label: 'Clear done',
+                icon: LucideIcons.checkCheck,
+                variant: ZapButtonVariant.ghost,
+                size: ZapButtonSize.sm,
+                onTap: service.clearTerminalScheduled,
+              ),
+            ),
+            const SizedBox(height: ZapTokens.space8),
+            for (final item in service.scheduled) ...[
+              _ScheduledQueueCard(
+                item: item,
+                actions: _actions(service, item),
+              ),
+              const SizedBox(height: ZapTokens.space8),
+            ],
+          ],
+        );
+      }),
     );
   }
 
@@ -81,20 +69,22 @@ class ScheduledQueueSheet extends StatelessWidget {
   ) {
     if (item.canRetry) {
       return [
-        IconButton(
+        ZapIconButton(
           tooltip: 'Retry',
-          icon: const Icon(Icons.refresh_rounded),
-          onPressed: () => service.retryScheduled(item.id),
+          icon: LucideIcons.refreshCcw,
+          onTap: () => service.retryScheduled(item.id),
+          size: 40,
         ),
         _deleteButton(service, item),
       ];
     }
     if (item.canCancel) {
       return [
-        IconButton(
+        ZapIconButton(
           tooltip: 'Cancel',
-          icon: const Icon(Icons.close_rounded),
-          onPressed: () => service.cancelScheduled(item.id),
+          icon: LucideIcons.x,
+          onTap: () => service.cancelScheduled(item.id),
+          size: 40,
         ),
       ];
     }
@@ -105,10 +95,59 @@ class ScheduledQueueSheet extends StatelessWidget {
     SendSchedulePresetService service,
     ScheduledSendItem item,
   ) {
-    return IconButton(
+    return ZapIconButton(
       tooltip: 'Delete',
-      icon: const Icon(Icons.delete_outline_rounded),
-      onPressed: () => service.deleteScheduled(item.id),
+      icon: LucideIcons.trash2,
+      onTap: () => service.deleteScheduled(item.id),
+      size: 40,
+    );
+  }
+}
+
+class _ScheduledQueueCard extends StatelessWidget {
+  const _ScheduledQueueCard({
+    required this.item,
+    required this.actions,
+  });
+
+  final ScheduledSendItem item;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return ZapCard(
+      elevated: true,
+      padding: const EdgeInsets.all(ZapTokens.space12),
+      child: Row(
+        children: [
+          ZapFileGlyph(size: 38, glow: item.canRetry),
+          const SizedBox(width: ZapTokens.space12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ZapTokens.titleMd.copyWith(
+                    color: ZapTokens.textFor(context),
+                  ),
+                ),
+                const SizedBox(height: ZapTokens.space4),
+                Text(
+                  _queueSubtitle(item),
+                  style: ZapTokens.bodyMd.copyWith(
+                    color: ZapTokens.mutedTextFor(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: ZapTokens.space8),
+          Wrap(children: actions),
+        ],
+      ),
     );
   }
 }
