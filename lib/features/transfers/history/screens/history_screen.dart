@@ -4,205 +4,217 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/core/theme/zap_motion.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_app_bar.dart';
-import 'package:zap/core/widgets/zap_button.dart';
-import 'package:zap/core/widgets/zap_card.dart';
-import 'package:zap/core/widgets/zap_empty_state.dart';
-import 'package:zap/core/widgets/zap_scaffold.dart';
-import 'package:zap/features/transfers/history/widgets/history_analytics_chart.dart';
-import 'package:zap/features/transfers/history/widgets/history_header.dart';
+import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/features/transfers/history/widgets/analytics_card.dart';
 import 'package:zap/features/transfers/history/widgets/history_timeline_list.dart';
+import 'package:zap/features/transfers/history/models/history_filter_models.dart';
 import 'package:zap/shared/state/app_runtime.dart';
-import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
-class HistoryScreen extends ConsumerWidget {
+class HistoryScreen extends ConsumerStatefulWidget {
   const HistoryScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HistoryScreen> createState() => _HistoryScreenState();
+}
+
+class _HistoryScreenState extends ConsumerState<HistoryScreen> with SingleTickerProviderStateMixin {
+  late final TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 4, vsync: this);
+    _tabController.addListener(_handleTabChanged);
+  }
+
+  @override
+  void dispose() {
+    _tabController.removeListener(_handleTabChanged);
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  void _handleTabChanged() {
+    if (_tabController.indexIsChanging) return;
+    final controller = ref.read(historyStateProvider);
+    final nextFilter = switch (_tabController.index) {
+      1 => controller.filterState.value.copyWith(
+          direction: HistoryDirectionFilter.sent,
+          status: HistoryStatusFilter.all,
+        ),
+      2 => controller.filterState.value.copyWith(
+          direction: HistoryDirectionFilter.received,
+          status: HistoryStatusFilter.all,
+        ),
+      3 => controller.filterState.value.copyWith(
+          direction: HistoryDirectionFilter.all,
+          status: HistoryStatusFilter.failed,
+        ),
+      _ => controller.filterState.value.copyWith(
+          direction: HistoryDirectionFilter.all,
+          status: HistoryStatusFilter.all,
+        ),
+    };
+    controller.updateFilters(nextFilter);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final controller = ref.watch(historyStateProvider);
-    final args = Zap.arguments;
-    if (args is Map && args['historySearch'] is String) {
-      final incoming = (args['historySearch'] as String).trim();
-      if (incoming.isNotEmpty && controller.searchQuery.value != incoming) {
-        controller.searchQuery.value = incoming;
-      }
-    }
 
-    return ZapScaffold(
-      ambient: AmbientMode.none,
-      padding: EdgeInsets.zero,
-      appBar: ZapAppBar(
-        titleText: 'Transfer History',
-        showDivider: true,
-        actions: [
-          IconButton(
-            icon: const Icon(LucideIcons.trash2, size: 20),
-            color: ZapTokens.signalRose,
-            onPressed: () => controller.clearHistory(),
-          ),
-        ],
-      ),
-      body: AppSignalBuilder(() {
-        final historyList = controller.filteredHistory;
-        final bulk = controller.bulkState.value;
-        final showBulk = bulk.enabled && bulk.ids.isNotEmpty;
+    return AppSignalBuilder(() {
+      final historyList = controller.filteredHistory;
+      final bulk = controller.bulkState.value;
+      final showBulk = bulk.enabled && bulk.ids.isNotEmpty;
 
-        if (historyList.isEmpty) {
-          return const ZapEmptyState(
-            iconData: LucideIcons.history,
-            headline: 'No transfers yet',
-            subtext:
-                'Completed, failed, timed-out, and cancelled transfers will show up here.',
-          );
-        }
-
-        return Stack(
-          children: [
-            Column(
-              children: [
-                const ResponsiveContent(
-                  padding: EdgeInsets.zero,
-                  child: HistoryHeader(),
-                ),
-                Expanded(
-                  child: ResponsiveContent(
-                    padding: EdgeInsets.zero,
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(ZapTokens.space16),
-                          child: ZapCard(
-                            child: HistoryAnalyticsChart(history: historyList),
-                          ),
-                        ),
-                        Expanded(
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                              bottom: showBulk ? 90.0 : 0.0,
-                            ),
-                            child: HistoryTimelineList(
-                              history: historyList,
-                            ),
-                          ),
-                        ),
-                      ],
+      return ZapScaffold(
+        ambient: AmbientMode.breathe,
+        ambientColor: ZapTokens.signalGreen,
+        padding: EdgeInsets.zero,
+        safeArea: false,
+        appBar: ZapAppBar(
+          titleText: 'History',
+          actions: [
+            ZapIconButton(
+              icon: LucideIcons.trash2,
+              onTap: controller.clearHistory,
+            ),
+            const SizedBox(width: ZapTokens.space12),
+          ],
+        ),
+        body: SafeArea(
+          child: Stack(
+            children: [
+              CustomScrollView(
+                physics: const BouncingScrollPhysics(),
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: ZapEntranceStagger(
+                      delay: Duration.zero,
+                      child: AnalyticsCard(history: historyList),
                     ),
                   ),
-                ),
-              ],
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: AnimatedSlide(
-                offset: showBulk ? Offset.zero : const Offset(0, 1.5),
-                duration: ZapMotion.normal,
-                curve: ZapMotion.ease,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: ZapTokens.cardFor(context),
-                    border: Border(
-                      top: BorderSide(
-                        color: ZapTokens.borderFor(context),
-                        width: 1,
+                  SliverPersistentHeader(
+                    pinned: true,
+                    delegate: _SliverTabBarDelegate(
+                      child: ZapTabBar(
+                        controller: _tabController,
+                        tabs: const ['All', 'Sent', 'Received', 'Failed'],
                       ),
                     ),
-                    boxShadow: ZapTokens.shadowSm,
                   ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ZapTokens.space16,
-                    vertical: ZapTokens.space8,
-                  ),
-                  child: SafeArea(
-                    top: false,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: ZapButton(
-                            label: 'Resend (${bulk.ids.length})',
-                            variant: ZapButtonVariant.primary,
-                            onTap: controller.resendSelectedEntries,
-                          ),
-                        ),
-                        const SizedBox(width: ZapTokens.space8),
-                        Expanded(
-                          child: ZapButton(
-                            label: 'Remove',
-                            variant: ZapButtonVariant.secondary,
-                            onTap: () => _confirmBulkRemove(
-                              context,
-                              count: bulk.ids.length,
-                              deleteFile: false,
-                              onConfirm: () => controller.removeSelectedEntries(
-                                deleteFile: false,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: ZapTokens.space8),
-                        Expanded(
-                          child: ZapButton(
-                            label: 'Delete Files',
-                            variant: ZapButtonVariant.destructive,
-                            onTap: () => _confirmBulkRemove(
-                              context,
-                              count: bulk.ids.length,
-                              deleteFile: true,
-                              onConfirm: () => controller.removeSelectedEntries(
-                                deleteFile: true,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                  if (historyList.isEmpty)
+                    const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: ZapEmptyState(
+                        title: 'No transfers found',
+                        subtitle: 'No items match your filter criteria.',
+                      ),
+                    )
+                  else
+                    SliverFillRemaining(
+                      child: HistoryTimelineList(history: historyList),
                     ),
-                  ),
+                ],
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: _BulkActionBar(
+                  count: bulk.ids.length,
+                  visible: showBulk,
+                  onResend: controller.resendSelectedEntries,
+                  onRemove: () => controller.removeSelectedEntries(deleteFile: false),
+                  onDelete: () => controller.removeSelectedEntries(deleteFile: true),
                 ),
               ),
-            ),
-          ],
-        );
-      }),
-    );
+            ],
+          ),
+        ),
+      );
+    });
   }
 }
 
-Future<void> _confirmBulkRemove(
-  BuildContext context, {
-  required int count,
-  required bool deleteFile,
-  required Future<void> Function() onConfirm,
-}) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (_) => AlertDialog(
-      title: Text(deleteFile ? 'Delete Files' : 'Remove History Entries'),
-      content: Text(
-        deleteFile
-            ? 'Delete $count selected file entries and their files from disk? This cannot be undone.'
-            : 'Remove $count selected entries from history?',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(
-            'Confirm',
-            style: TextStyle(
-              color: deleteFile ? ZapTokens.signalRose : ZapTokens.signalBlue,
-              fontWeight: FontWeight.bold,
-            ),
+class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+  final Widget child;
+
+  _SliverTabBarDelegate({required this.child});
+
+  @override
+  double get minExtent => 64.0;
+  @override
+  double get maxExtent => 64.0;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Container(
+      color: ZapTokens.backgroundFor(context),
+      padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space20, vertical: ZapTokens.space8),
+      alignment: Alignment.center,
+      child: child,
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _SliverTabBarDelegate oldDelegate) => false;
+}
+
+class _BulkActionBar extends StatelessWidget {
+  final int count;
+  final bool visible;
+  final VoidCallback onResend;
+  final VoidCallback onRemove;
+  final VoidCallback onDelete;
+
+  const _BulkActionBar({
+    required this.count,
+    required this.visible,
+    required this.onResend,
+    required this.onRemove,
+    required this.onDelete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSlide(
+      offset: visible ? Offset.zero : const Offset(0, 1.5),
+      duration: ZapMotion.normal,
+      curve: ZapMotion.spring,
+      child: Padding(
+        padding: const EdgeInsets.all(ZapTokens.space16),
+        child: ZapCard(
+          elevated: true,
+          borderRadius: ZapTokens.r20,
+          child: Row(
+            children: [
+              Text(
+                '$count selected',
+                style: ZapTokens.titleMd.copyWith(
+                  color: ZapTokens.textFor(context),
+                ),
+              ),
+              const Spacer(),
+              ZapIconButton(
+                icon: LucideIcons.rotateCcw,
+                onTap: onResend,
+              ),
+              const SizedBox(width: ZapTokens.space8),
+              ZapIconButton(
+                icon: LucideIcons.trash2,
+                onTap: onRemove,
+              ),
+              const SizedBox(width: ZapTokens.space8),
+              ZapIconButton(
+                icon: LucideIcons.fileX2,
+                onTap: onDelete,
+                glow: true,
+              ),
+            ],
           ),
         ),
-      ],
-    ),
-  );
-  if (confirmed == true) {
-    await onConfirm();
+      ),
+    );
   }
 }

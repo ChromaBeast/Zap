@@ -18,8 +18,7 @@ class VerifyEmailScreen extends StatefulWidget {
   State<VerifyEmailScreen> createState() => _VerifyEmailScreenState();
 }
 
-class _VerifyEmailScreenState extends State<VerifyEmailScreen>
-    with WidgetsBindingObserver {
+class _VerifyEmailScreenState extends State<VerifyEmailScreen> with WidgetsBindingObserver {
   final AuthService _authService = Zap.find<AuthService>();
   bool _isChecking = false;
   int _cooldownSeconds = 0;
@@ -47,15 +46,11 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
   }
 
   void _startCooldown() {
-    setState(() {
-      _cooldownSeconds = 30;
-    });
+    setState(() => _cooldownSeconds = 30);
     _cooldownTimer?.cancel();
     _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_cooldownSeconds > 0) {
-        setState(() {
-          _cooldownSeconds--;
-        });
+        setState(() => _cooldownSeconds--);
       } else {
         timer.cancel();
       }
@@ -68,23 +63,11 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
       await _authService.sendEmailVerification();
       if (!mounted) return;
       _startCooldown();
-      ZapSnackbar.show(
-        context,
-        'Verification email sent. Please check your inbox.',
-        type: ZapSnackbarType.success,
-      );
+      ZapSnackbar.show(context, 'Verification email sent.', type: ZapSnackbarType.success);
     } catch (error) {
       if (!mounted) return;
-      final feedback = authFeedbackMessage(
-        error,
-        fallbackTitle: 'Could not resend email',
-        fallbackDetail: 'Try again in a moment.',
-      );
-      ZapSnackbar.show(
-        context,
-        '${feedback.title}: ${feedback.detail}',
-        type: ZapSnackbarType.error,
-      );
+      final f = authFeedbackMessage(error, fallbackTitle: 'Resend failed', fallbackDetail: 'Try again soon.');
+      ZapSnackbar.show(context, '${f.title}: ${f.detail}', type: ZapSnackbarType.error);
     }
   }
 
@@ -96,39 +79,21 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
       if (!mounted) return;
       if (user?.emailVerified == true) {
         if (showSuccessToast) {
-          ZapSnackbar.show(
-            context,
-            'Email verified. Opening Zap...',
-            type: ZapSnackbarType.success,
-          );
+          ZapSnackbar.show(context, 'Email verified. Opening Zap...', type: ZapSnackbarType.success);
         }
         await Zap.offAllNamed(AppRoutes.root);
         return;
       }
       if (showSuccessToast) {
-        ZapSnackbar.show(
-          context,
-          'Still waiting for verification. Check your email.',
-          type: ZapSnackbarType.info,
-        );
+        ZapSnackbar.show(context, 'Still waiting for verification.', type: ZapSnackbarType.info);
       }
     } catch (error) {
-      final feedback = authFeedbackMessage(
-        error,
-        fallbackTitle: 'Could not refresh status',
-        fallbackDetail: 'Try again in a moment.',
-      );
+      final f = authFeedbackMessage(error, fallbackTitle: 'Refresh failed', fallbackDetail: 'Try again soon.');
       if (showSuccessToast && mounted) {
-        ZapSnackbar.show(
-          context,
-          '${feedback.title}: ${feedback.detail}',
-          type: ZapSnackbarType.error,
-        );
+        ZapSnackbar.show(context, '${f.title}: ${f.detail}', type: ZapSnackbarType.error);
       }
     } finally {
-      if (mounted) {
-        setState(() => _isChecking = false);
-      }
+      if (mounted) setState(() => _isChecking = false);
     }
   }
 
@@ -151,29 +116,17 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
                 shape: BoxShape.circle,
                 boxShadow: ZapTokens.glow(ZapTokens.signalBlue, 28),
               ),
-              child: Icon(
-                LucideIcons.mailOpen,
-                size: 48,
-                color: ZapTokens.signalBlue,
-              ),
+              child: const Icon(LucideIcons.mailOpen, size: 48, color: ZapTokens.signalBlue),
             ),
           ),
           const SizedBox(height: ZapTokens.space24),
           ZapCard(
-            padding: const EdgeInsets.symmetric(
-              horizontal: ZapTokens.space16,
-              vertical: ZapTokens.space8,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space16, vertical: ZapTokens.space8),
             color: ZapTokens.signalPurple.withValues(alpha: 0.10),
             borderColor: ZapTokens.signalPurple.withValues(alpha: 0.18),
             borderRadius: ZapTokens.radiusFull,
             child: Center(
-              child: Text(
-                email,
-                style: ZapTokens.titleMd.copyWith(
-                  color: ZapTokens.signalPurple,
-                ),
-              ),
+              child: Text(email, style: ZapTokens.titleMd.copyWith(color: ZapTokens.signalPurple)),
             ),
           ),
           const SizedBox(height: ZapTokens.space24),
@@ -185,9 +138,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
           ),
           const SizedBox(height: ZapTokens.space16),
           ZapButton(
-            label: _cooldownSeconds > 0
-                ? 'Resend Email (${_cooldownSeconds}s)'
-                : 'Resend Email',
+            label: _cooldownSeconds > 0 ? 'Resend Email (${_cooldownSeconds}s)' : 'Resend Email',
             variant: ZapButtonVariant.ghost,
             onTap: _cooldownSeconds > 0 ? null : _resendVerificationEmail,
           ),
@@ -199,15 +150,10 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
             await _authService.signOut();
             Zap.offAllNamed(AppRoutes.login);
           },
-          child: Text(
-            'Sign Out',
-            style: ZapTokens.label.copyWith(
-              color: ZapTokens.signalRose,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          child: const Text('Sign Out', style: TextStyle(fontWeight: FontWeight.bold, color: ZapTokens.signalRose)),
         ),
       ),
     );
   }
 }
+

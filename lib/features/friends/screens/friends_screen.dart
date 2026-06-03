@@ -44,28 +44,33 @@ class FriendsScreen extends ConsumerWidget {
                 tooltip: 'Add friend',
                 onTap: () => Zap.toNamed(AppRoutes.addFriend),
               ),
-              const SizedBox(width: ZapTokens.space8),
+              const SizedBox(width: ZapTokens.space12),
             ],
           ),
           body: SafeArea(
-            top: false,
             child: Column(
               children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    ZapTokens.space16,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    ZapTokens.space20,
                     ZapTokens.space8,
-                    ZapTokens.space16,
+                    ZapTokens.space20,
                     ZapTokens.space12,
                   ),
-                  child: ZapTabBar(tabs: ['Friends', 'Requests']),
+                  child: ZapEntranceStagger(
+                    delay: const Duration(milliseconds: 100),
+                    child: const ZapTabBar(tabs: ['Friends', 'Requests']),
+                  ),
                 ),
                 Expanded(
-                  child: TabBarView(
-                    children: [
-                      FriendsTab(controller: controller),
-                      RequestsTab(controller: controller),
-                    ],
+                  child: ZapEntranceStagger(
+                    delay: const Duration(milliseconds: 200),
+                    child: TabBarView(
+                      children: [
+                        FriendsTab(controller: controller),
+                        RequestsTab(controller: controller),
+                      ],
+                    ),
                   ),
                 ),
               ],

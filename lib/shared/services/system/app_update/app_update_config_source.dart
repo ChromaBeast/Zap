@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:zap/shared/state/app_runtime.dart';
@@ -19,8 +21,14 @@ class FirebaseRemoteConfigAppUpdateConfigSource
     await _configureIfNeeded();
     if (refreshRemote) {
       try {
-        await _remoteConfig.fetch();
-        await _remoteConfig.activate();
+        await _remoteConfig.fetch().timeout(
+          const Duration(seconds: 4),
+          onTimeout: () => throw TimeoutException('Remote Config fetch timed out'),
+        );
+        await _remoteConfig.activate().timeout(
+          const Duration(seconds: 2),
+          onTimeout: () => throw TimeoutException('Remote Config activate timed out'),
+        );
       } catch (e) {
         Zap.log('AppUpdate: remote config fetch failed: $e');
       }
@@ -41,22 +49,36 @@ class FirebaseRemoteConfigAppUpdateConfigSource
   Future<void> _configureIfNeeded() async {
     if (_configured) return;
 
-    await _remoteConfig.ensureInitialized();
-    await _remoteConfig.setConfigSettings(
-      RemoteConfigSettings(
-        fetchTimeout: const Duration(seconds: 15),
-        minimumFetchInterval:
-            kDebugMode ? Duration.zero : const Duration(hours: 1),
-      ),
-    );
-    await _remoteConfig.setDefaults(const {
-      AppUpdateRemoteConfigKeys.androidMinimumVersion: '',
-      AppUpdateRemoteConfigKeys.iosMinimumVersion: '',
-      AppUpdateRemoteConfigKeys.androidStoreUrl: '',
-      AppUpdateRemoteConfigKeys.iosStoreUrl: '',
-    });
+    try {
+      await _remoteConfig.ensureInitialized().timeout(
+        const Duration(seconds: 4),
+        onTimeout: () => throw TimeoutException('Remote Config initialization timed out'),
+      );
+      await _remoteConfig.setConfigSettings(
+        RemoteConfigSettings(
+          fetchTimeout: const Duration(seconds: 4),
+          minimumFetchInterval:
+              kDebugMode ? Duration.zero : const Duration(hours: 1),
+        ),
+      ).timeout(
+        const Duration(seconds: 2),
+        onTimeout: () => throw TimeoutException('Remote Config settings update timed out'),
+      );
+      await _remoteConfig.setDefaults(const {
+        AppUpdateRemoteConfigKeys.androidMinimumVersion: '',
+        AppUpdateRemoteConfigKeys.iosMinimumVersion: '',
+        AppUpdateRemoteConfigKeys.androidStoreUrl: '',
+        AppUpdateRemoteConfigKeys.iosStoreUrl: '',
+      }).timeout(
+        const Duration(seconds: 2),
+        onTimeout: () => throw TimeoutException('Remote Config defaults update timed out'),
+      );
+    } catch (e) {
+      Zap.log('AppUpdate: Remote Config configuration failed/timed out: $e');
+    } finally {
+      _configured = true;
+    }
     _logExperimentSupportNoteOnce();
-    _configured = true;
   }
 
   void _logExperimentSupportNoteOnce() {

@@ -2,77 +2,96 @@ import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
-import 'package:zap/shared/state/app_runtime.dart';
-import 'package:zap/core/theme/zap_motion.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/widgets/widgets.dart';
 
-class AddFilesZone extends StatelessWidget {
+class AddFilesZone extends StatefulWidget {
   final RemoteShareWorkflow controller;
 
   const AddFilesZone({super.key, required this.controller});
 
   @override
-  Widget build(BuildContext context) {
-    return AppSignalBuilder(() {
-      final hasFiles = controller.selectedFiles.isNotEmpty;
+  State<AddFilesZone> createState() => _AddFilesZoneState();
+}
 
-      return Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: ZapTokens.space16,
-          vertical: ZapTokens.space8,
-        ),
-        child: ZapCard(
-          onTap: () => controller.pickFiles(type: FileType.any),
-          padding: EdgeInsets.zero,
-          child: AnimatedContainer(
-            duration: ZapMotion.normal,
-            curve: ZapMotion.ease,
-            height: hasFiles ? 80 : 160,
-            width: double.infinity,
-            padding: const EdgeInsets.all(ZapTokens.space16),
-            decoration: BoxDecoration(
-              color: ZapTokens.elevatedFor(context),
-              borderRadius: BorderRadius.circular(ZapTokens.radiusMd),
-            ),
-            child: hasFiles
-                ? Row(
-                    children: [
-                      const Icon(
-                        LucideIcons.uploadCloud,
-                        color: ZapTokens.signalPurple,
-                        size: 24,
-                      ),
-                      const SizedBox(width: ZapTokens.space16),
-                      Expanded(
-                        child: Text(
-                          'Add more files or folders',
-                          style: ZapTokens.titleMd.copyWith(
-                            color: ZapTokens.textFor(context),
-                          ),
-                        ),
-                      ),
-                      Icon(
-                        LucideIcons.plus,
-                        color: ZapTokens.mutedTextFor(context),
-                        size: 20,
-                      ),
-                    ],
-                  )
-                : Column(
+class _AddFilesZoneState extends State<AddFilesZone> with SingleTickerProviderStateMixin {
+  late final AnimationController _borderController;
+  bool _isDragOver = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _borderController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 4),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _borderController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ZapTokens.space20,
+        vertical: ZapTokens.space12,
+      ),
+      child: GestureDetector(
+        onTap: () => widget.controller.pickFiles(type: FileType.any),
+        child: DragTarget<Object>(
+          onWillAcceptWithDetails: (_) {
+            setState(() {
+              _isDragOver = true;
+              _borderController.stop();
+            });
+            return true;
+          },
+          onLeave: (_) {
+            setState(() {
+              _isDragOver = false;
+              _borderController.repeat();
+            });
+          },
+          onAcceptWithDetails: (_) {
+            setState(() {
+              _isDragOver = false;
+              _borderController.repeat();
+            });
+          },
+          builder: (context, _, __) {
+            return ZapCard(
+              glow: _isDragOver ? ZapTokens.signalBlue : null,
+              padding: EdgeInsets.zero,
+              color: _isDragOver
+                  ? ZapTokens.signalBlue.withValues(alpha: 0.08)
+                  : ZapTokens.cardFor(context),
+              child: CustomPaint(
+                painter: _DashedBorderPainter(
+                  animationValue: _borderController.value,
+                  color: _isDragOver ? ZapTokens.signalBlue : ZapTokens.tertiaryTextFor(context),
+                  solid: _isDragOver,
+                ),
+                child: Container(
+                  height: 140,
+                  width: double.infinity,
+                  alignment: Alignment.center,
+                  child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        LucideIcons.uploadCloud,
-                        color: ZapTokens.signalPurple,
-                        size: 36,
+                      Icon(
+                        LucideIcons.plus,
+                        color: ZapTokens.tertiaryTextFor(context),
+                        size: 32,
                       ),
-                      const SizedBox(height: ZapTokens.space8),
+                      const SizedBox(height: ZapTokens.space12),
                       Text(
-                        'Tap to add files',
-                        style: ZapTokens.titleMd.copyWith(
+                        'Browse files',
+                        style: ZapTokens.titleLg.copyWith(
                           color: ZapTokens.textFor(context),
-                          fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: ZapTokens.space4),
@@ -84,9 +103,65 @@ class AddFilesZone extends StatelessWidget {
                       ),
                     ],
                   ),
-          ),
+                ),
+              ),
+            );
+          },
         ),
-      );
-    });
+      ),
+    );
   }
+}
+
+class _DashedBorderPainter extends CustomPainter {
+  final double animationValue;
+  final Color color;
+  final bool solid;
+
+  _DashedBorderPainter({
+    required this.animationValue,
+    required this.color,
+    required this.solid,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+
+    final path = Path()
+      ..addRRect(RRect.fromRectAndRadius(
+        Rect.fromLTWH(0, 0, size.width, size.height),
+        const Radius.circular(ZapTokens.r16),
+      ));
+
+    if (solid) {
+      canvas.drawPath(path, paint);
+      return;
+    }
+
+    const dashWidth = 8.0;
+    const dashSpace = 4.0;
+    const totalLength = dashWidth + dashSpace;
+
+    for (final metric in path.computeMetrics()) {
+      final length = metric.length;
+      final startOffset = (animationValue * totalLength) % totalLength;
+      var distance = startOffset;
+      while (distance < length) {
+        final start = distance;
+        final end = (distance + dashWidth).clamp(0.0, length);
+        canvas.drawPath(metric.extractPath(start, end), paint);
+        distance += totalLength;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedBorderPainter oldDelegate) =>
+      oldDelegate.animationValue != animationValue ||
+      oldDelegate.color != color ||
+      oldDelegate.solid != solid;
 }

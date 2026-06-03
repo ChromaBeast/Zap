@@ -7,6 +7,7 @@ import 'package:zap/features/profile/services/account_deletion_service.dart';
 import 'package:zap/features/profile/services/user_data_export_service.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'account_data_widgets.dart';
 
 class AccountDataScreen extends StatefulWidget {
   const AccountDataScreen({super.key});
@@ -27,10 +28,10 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
     super.dispose();
   }
 
-  Future<void> _requestExport(UserDataExportService service) async {
+  Future<void> _requestExport(UserDataExportService s) async {
     setState(() => _isBusy = true);
     try {
-      await service.requestExport();
+      await s.requestExport();
       AppToast.success('Export generated');
     } catch (e) {
       AppToast.error('Could not generate export', detail: e.toString());
@@ -64,8 +65,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
       isScrollControlled: true,
       child: StatefulBuilder(
         builder: (context, setSheetState) {
-          final phraseMatches =
-              _deletePhraseController.text.trim().toUpperCase() == 'DELETE';
+          final phraseMatches = _deletePhraseController.text.trim().toUpperCase() == 'DELETE';
           final hasPassword = _passwordController.text.trim().isNotEmpty;
           final canDelete = phraseMatches && hasPassword && !_isBusy;
 
@@ -74,9 +74,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
             children: [
               Text(
                 'This permanently deletes your account, profile, and transfer metadata. Type DELETE to unlock the final action.',
-                style: ZapTokens.body.copyWith(
-                  color: ZapTokens.mutedTextFor(context),
-                ),
+                style: ZapTokens.body.copyWith(color: ZapTokens.mutedTextFor(context)),
               ),
               const SizedBox(height: ZapTokens.space16),
               ZapTextField(
@@ -102,10 +100,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                 onTap: canDelete
                     ? () async {
                         Navigator.pop(context);
-                        await _deleteAccount(
-                          email,
-                          _passwordController.text.trim(),
-                        );
+                        await _deleteAccount(email, _passwordController.text.trim());
                       }
                     : null,
               ),
@@ -149,154 +144,27 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                   ZapTokens.space16,
                   ZapTokens.space32,
                 ),
-                sliver: SliverList.list(
-                  children: [
-                    _ExportCard(
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    ExportCard(
                       isBusy: _isBusy,
-                      lastExportLabel:
-                          export == null ? null : _exportTimeLabel(export),
-                      onRequest:
-                          _isBusy ? null : () => _requestExport(exportService),
+                      lastExportLabel: export == null ? null : exportTimeLabel(export),
+                      onRequest: _isBusy ? null : () => _requestExport(exportService),
                     ),
                     if (exportReady) ...[
                       const SizedBox(height: ZapTokens.space12),
-                      _DownloadCard(
-                          onDownload: exportService.downloadLatestExport),
+                      DownloadCard(onDownload: exportService.downloadLatestExport),
                     ],
                     const SizedBox(height: ZapTokens.space24),
-                    const ZapSectionHeader(
-                      title: 'Danger Zone',
-                      color: ZapTokens.signalRose,
-                    ),
-                    _DeleteCard(
-                        onDelete: () => _showDeleteBottomSheet(context, email)),
-                  ],
+                    const ZapSectionHeader(title: 'Danger Zone', color: ZapTokens.signalRose),
+                    const SizedBox(height: ZapTokens.space8),
+                    DeleteCard(onDelete: () => _showDeleteBottomSheet(context, email)),
+                  ]),
                 ),
               ),
             ],
           );
         }),
-      ),
-    );
-  }
-}
-
-String? _exportTimeLabel(Map<String, dynamic> export) {
-  final raw =
-      export['createdAt'] ?? export['generatedAt'] ?? export['timestamp'];
-  if (raw == null) return 'recently';
-  final parsed = DateTime.tryParse(raw.toString());
-  if (parsed == null) return raw.toString();
-  return '${parsed.year}-${parsed.month.toString().padLeft(2, '0')}-${parsed.day.toString().padLeft(2, '0')}';
-}
-
-class _ExportCard extends StatelessWidget {
-  final bool isBusy;
-  final String? lastExportLabel;
-  final VoidCallback? onRequest;
-
-  const _ExportCard({
-    required this.isBusy,
-    required this.lastExportLabel,
-    required this.onRequest,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ZapCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Your Data',
-            style:
-                ZapTokens.titleMd.copyWith(color: ZapTokens.textFor(context)),
-          ),
-          const SizedBox(height: ZapTokens.space8),
-          Text(
-            'Generate a package containing your account settings and transfer metadata statistics.',
-            style: ZapTokens.bodyMd.copyWith(
-              color: ZapTokens.mutedTextFor(context),
-            ),
-          ),
-          if (lastExportLabel != null) ...[
-            const SizedBox(height: ZapTokens.space12),
-            Text(
-              'Last requested $lastExportLabel',
-              style: ZapTokens.label.copyWith(
-                color: ZapTokens.tertiaryTextFor(context),
-              ),
-            ),
-          ],
-          const SizedBox(height: ZapTokens.space16),
-          ZapButton(
-            label: 'Request Export',
-            variant: ZapButtonVariant.secondary,
-            isLoading: isBusy,
-            onTap: onRequest,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DownloadCard extends StatelessWidget {
-  final VoidCallback onDownload;
-
-  const _DownloadCard({required this.onDownload});
-
-  @override
-  Widget build(BuildContext context) {
-    return ZapCard(
-      glow: ZapTokens.signalGreen,
-      child: Row(
-        children: [
-          const ZapStatusBadge(
-              status: ZapStatus.success, label: 'Export Ready'),
-          const Spacer(),
-          ZapButton(
-            label: 'Download',
-            icon: Icons.download_rounded,
-            onTap: onDownload,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DeleteCard extends StatelessWidget {
-  final VoidCallback onDelete;
-
-  const _DeleteCard({required this.onDelete});
-
-  @override
-  Widget build(BuildContext context) {
-    return ZapCard(
-      glow: ZapTokens.signalRose,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Delete Account',
-            style:
-                ZapTokens.titleMd.copyWith(color: ZapTokens.textFor(context)),
-          ),
-          const SizedBox(height: ZapTokens.space8),
-          Text(
-            'Once you delete your account, there is no going back.',
-            style: ZapTokens.bodyMd.copyWith(
-              color: ZapTokens.mutedTextFor(context),
-            ),
-          ),
-          const SizedBox(height: ZapTokens.space16),
-          ZapButton(
-            label: 'Delete Account',
-            variant: ZapButtonVariant.destructive,
-            onTap: onDelete,
-          ),
-        ],
       ),
     );
   }
