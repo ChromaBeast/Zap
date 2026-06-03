@@ -2,27 +2,25 @@
 description: Build and Distribute Optimized APK to Testers
 ---
 
-# Distribute Optimized APK
+# Build and Distribute APK Workflow
 
-This workflow builds the optimized split APK (arm64-v8a) and distributes it to the "testers" group.
-**Prerequisite:** Run `/config-distribute-apk` once to set up the testers group.
+When the user invokes the `/build-apk` command, follow these exact steps to build the Flutter app and upload it to Firebase App Distribution.
 
-## Steps
-
-### 1. Build Optimized Split APKs
-
-// turbo
+## Step 1: Build the APK
+Run the following command in the terminal to build the arm64-v8a (often referred to as v8s) release APK:
 ```bash
-flutter build apk --split-per-abi --release
+flutter build apk --release --target-platform android-arm64
 ```
 
-### 2. Distribute to Firebase
+## Step 2: Verify the Build
+Check that the APK was successfully generated at the expected location:
+`build/app/outputs/flutter-apk/app-release.apk`
 
-Uploads the **arm64-v8a** APK (compatible with most modern Android devices) to the "testers" group.
-
-// turbo
+## Step 3: Upload to Firebase App Distribution
+Use the Firebase CLI to upload the APK. (Ensure that the user is logged into Firebase CLI and has the correct project selected).
+Run the following command:
 ```bash
-firebase appdistribution:distribute build/app/outputs/flutter-apk/app-arm64-v8a-release.apk --app 1:648089645835:android:960bf9c75131957105e80e --groups "testers" --release-notes "New build distributed via Zap Agent"
+firebase appdistribution:distribute build/app/outputs/flutter-apk/app-release.apk --app 1:906800143103:android:cc53fcac28bb5f97e68aca --groups "testers" --release-notes "New build distributed via Zap Agent"
 ```
 
 > [!NOTE]

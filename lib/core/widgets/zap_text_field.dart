@@ -10,6 +10,8 @@ class ZapTextField extends StatefulWidget {
   final Widget? suffixIcon;
   final String? errorText;
   final bool obscure;
+  final bool readOnly;
+  final VoidCallback? onTap;
   final TextEditingController? controller;
   final TextInputType? keyboardType;
   final ValueChanged<String>? onChanged;
@@ -23,6 +25,8 @@ class ZapTextField extends StatefulWidget {
     this.suffixIcon,
     this.errorText,
     this.obscure = false,
+    this.readOnly = false,
+    this.onTap,
     this.controller,
     this.keyboardType,
     this.onChanged,
@@ -32,6 +36,7 @@ class ZapTextField extends StatefulWidget {
   @override
   State<ZapTextField> createState() => _ZapTextFieldState();
 }
+
 
 class _ZapTextFieldState extends State<ZapTextField> {
   final _focusNode = FocusNode();
@@ -107,6 +112,8 @@ class _ZapTextFieldState extends State<ZapTextField> {
             keyboardType: widget.keyboardType,
             onChanged: widget.onChanged,
             validator: widget.validator,
+            readOnly: widget.readOnly,
+            onTap: widget.onTap,
             style: ZapTokens.bodyMd.copyWith(
               color: ZapTokens.textFor(context),
             ),

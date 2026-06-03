@@ -6,6 +6,7 @@ import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
 import 'package:zap/core/widgets/zap_text_field.dart';
 import 'package:zap/core/widgets/zap_button.dart';
 import 'package:zap/core/widgets/zap_snackbar.dart';
+import 'package:zap/core/widgets/zap_progress_bar.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 
@@ -25,7 +26,14 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _isLoading = false;
 
   @override
+  void initState() {
+    super.initState();
+    _passwordController.addListener(_onPasswordChanged);
+  }
+
+  @override
   void dispose() {
+    _passwordController.removeListener(_onPasswordChanged);
     _usernameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
@@ -33,62 +41,64 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
+  void _onPasswordChanged() => setState(() {});
+
+  double _getPasswordStrength() {
+    final p = _passwordController.text;
+    if (p.isEmpty) return 0.0;
+    int score = 0;
+    if (p.length >= 6) score++;
+    if (p.length >= 10) score++;
+    if (p.contains(RegExp(r'[0-9]'))) score++;
+    if (p.contains(RegExp(r'[A-Z]')) || p.contains(RegExp(r'[!@#\$&*~]'))) score++;
+    return score / 4.0;
+  }
+
   Future<void> _handleSignup() async {
-    if (_formKey.currentState?.validate() ?? false) {
-      setState(() => _isLoading = true);
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    setState(() => _isLoading = true);
+    try {
+      final auth = Zap.find<AuthService>();
+      await auth.createUserWithEmailAndPassword(
+        _emailController.text.trim(),
+        _passwordController.text.trim(),
+      );
+      await auth.updateDisplayName(_usernameController.text.trim());
       try {
-        final authService = Zap.find<AuthService>();
-        await authService.createUserWithEmailAndPassword(
-          _emailController.text.trim(),
-          _passwordController.text.trim(),
-        );
-        await authService.updateDisplayName(_usernameController.text.trim());
-        try {
-          await authService.sendEmailVerification();
-          if (mounted) {
-            ZapSnackbar.show(
-              context,
-              'We sent a verification email. Check your inbox to continue.',
-              type: ZapSnackbarType.success,
-            );
-          }
-        } catch (error) {
-          if (mounted) {
-            final feedback = authFeedbackMessage(
-              error,
-              fallbackTitle: 'Verification email not sent',
-              fallbackDetail: 'Open the verification screen and try again.',
-            );
-            ZapSnackbar.show(
-              context,
-              '${feedback.title}: ${feedback.detail}',
-              type: ZapSnackbarType.error,
-            );
-          }
-        }
-        await Zap.offAllNamed(AppRoutes.root);
-      } catch (error) {
-        if (!mounted) return;
-        final feedback = authFeedbackMessage(
-          error,
-          fallbackTitle: 'Signup failed',
-          fallbackDetail: 'Please try again.',
-        );
-        ZapSnackbar.show(
-          context,
-          '${feedback.title}: ${feedback.detail}',
-          type: ZapSnackbarType.error,
-        );
-      } finally {
+        await auth.sendEmailVerification();
         if (mounted) {
-          setState(() => _isLoading = false);
+          ZapSnackbar.show(
+            context,
+            'We sent a verification email. Check your inbox to continue.',
+            type: ZapSnackbarType.success,
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          final f = authFeedbackMessage(e, fallbackTitle: 'Verification fail', fallbackDetail: 'Please try again.');
+          ZapSnackbar.show(context, '${f.title}: ${f.detail}', type: ZapSnackbarType.error);
         }
       }
+      await Zap.offAllNamed(AppRoutes.root);
+    } catch (e) {
+      if (mounted) {
+        final f = authFeedbackMessage(e, fallbackTitle: 'Signup failed', fallbackDetail: 'Please try again.');
+        ZapSnackbar.show(context, '${f.title}: ${f.detail}', type: ZapSnackbarType.error);
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final strength = _getPasswordStrength();
+    final barColor = strength <= 0.25
+        ? ZapTokens.signalRose
+        : strength <= 0.75
+            ? ZapTokens.signalAmber
+            : ZapTokens.signalGreen;
+
     return AuthShell(
       title: 'Create your account',
       subtitle: 'Start sharing files with friends in seconds.',
@@ -102,12 +112,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 label: 'Display Name',
                 hint: 'John Doe',
                 controller: _usernameController,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter a name';
-                  }
-                  return null;
-                },
+                validator: (v) => (v == null || v.isEmpty) ? 'Please enter a name' : null,
               ),
               const SizedBox(height: ZapTokens.space16),
               ZapTextField(
@@ -115,15 +120,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 hint: 'name@example.com',
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your email';
-                  }
-                  if (!value.contains('@')) {
-                    return 'Please enter a valid email';
-                  }
-                  return null;
-                },
+                validator: (v) => (v == null || !v.contains('@')) ? 'Please enter a valid email' : null,
               ),
               const SizedBox(height: ZapTokens.space16),
               ZapTextField(
@@ -131,31 +128,19 @@ class _SignupScreenState extends State<SignupScreen> {
                 hint: 'Enter password',
                 controller: _passwordController,
                 obscure: true,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your password';
-                  }
-                  if (value.length < 6) {
-                    return 'Password must be at least 6 characters';
-                  }
-                  return null;
-                },
+                validator: (v) => (v == null || v.length < 6) ? 'Password must be at least 6 characters' : null,
               ),
+              if (_passwordController.text.isNotEmpty) ...[
+                const SizedBox(height: ZapTokens.space8),
+                ZapProgressBar(value: strength, color: barColor),
+              ],
               const SizedBox(height: ZapTokens.space16),
               ZapTextField(
                 label: 'Confirm Password',
                 hint: 'Confirm password',
                 controller: _confirmPasswordController,
                 obscure: true,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please confirm your password';
-                  }
-                  if (value != _passwordController.text) {
-                    return 'Passwords do not match';
-                  }
-                  return null;
-                },
+                validator: (v) => (v != _passwordController.text) ? 'Passwords do not match' : null,
               ),
               const SizedBox(height: ZapTokens.space24),
               ZapButton(
@@ -172,29 +157,14 @@ class _SignupScreenState extends State<SignupScreen> {
       footer: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            "Already have an account? ",
-            style: ZapTokens.bodyMd.copyWith(
-              color: ZapTokens.mutedTextFor(context),
-            ),
-          ),
+          Text("Already have an account? ", style: ZapTokens.bodyMd.copyWith(color: ZapTokens.mutedTextFor(context))),
           TextButton(
             onPressed: () => Zap.back(),
-            style: TextButton.styleFrom(
-              padding: EdgeInsets.zero,
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: Text(
-              'Login',
-              style: ZapTokens.label.copyWith(
-                color: ZapTokens.signalBlue,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            child: const Text('Login', style: TextStyle(fontWeight: FontWeight.bold, color: ZapTokens.signalBlue)),
           ),
         ],
       ),
     );
   }
 }
+

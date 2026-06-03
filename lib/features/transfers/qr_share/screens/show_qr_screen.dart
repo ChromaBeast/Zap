@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/core/theme/zap_motion.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
-import 'package:zap/core/widgets/zap_app_bar.dart';
-import 'package:zap/core/widgets/zap_card.dart';
-import 'package:zap/core/widgets/zap_button.dart';
-import 'package:zap/core/widgets/zap_qr_card.dart';
-import 'package:zap/core/widgets/zap_scaffold.dart';
-import 'package:zap/core/widgets/zap_snackbar.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
 class ShowQrScreen extends StatefulWidget {
   const ShowQrScreen({super.key});
@@ -21,96 +18,147 @@ class ShowQrScreen extends StatefulWidget {
 
 class _ShowQrScreenState extends State<ShowQrScreen> {
   bool _showDetails = false;
+  bool _copied = false;
 
   @override
   Widget build(BuildContext context) {
     final qrData = _connectionData();
 
     return ZapScaffold(
-      ambient: AmbientMode.breathe,
+      ambient: AmbientMode.pulse,
+      ambientColor: ZapTokens.signalBlue,
       padding: EdgeInsets.zero,
-      appBar: const ZapAppBar(titleText: 'My QR Code'),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(ZapTokens.space24),
-          child: qrData.data == null
-              ? const _QrNotReady()
-              : Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ZapQRCard(
-                      data: qrData.data!,
-                      onCopy: () => _copy(qrData.data!),
-                    ),
-                    const SizedBox(height: ZapTokens.space24),
-                    Text(
-                      qrData.displayName,
-                      style: ZapTokens.titleMd.copyWith(
-                        color: ZapTokens.textFor(context),
+      safeArea: false,
+      appBar: ZapAppBar(
+        titleText: 'My Code',
+        actions: [
+          ZapIconButton(
+            icon: LucideIcons.share2,
+            onTap: () {
+              if (qrData.data != null) {
+                Clipboard.setData(ClipboardData(text: qrData.data!));
+                AppToast.success('Link copied to clipboard');
+              }
+            },
+          ),
+          const SizedBox(width: ZapTokens.space12),
+        ],
+      ),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space24, vertical: ZapTokens.space12),
+            child: qrData.data == null
+                ? _buildNotReadyState()
+                : Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      ZapEntranceStagger(
+                        delay: Duration.zero,
+                        child: ZapQRDisplay(data: qrData.data!, branded: true),
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: ZapTokens.space4),
-                    Text(
-                      'Device ID: ${qrData.deviceId}',
-                      style: ZapTokens.bodyMd.copyWith(
-                        color: ZapTokens.mutedTextFor(context),
+                      const SizedBox(height: ZapTokens.space32),
+                      ZapEntranceStagger(
+                        delay: const Duration(milliseconds: 100),
+                        child: _buildConnectionCodeRow(qrData.deviceId),
                       ),
-                    ),
-                    const SizedBox(height: ZapTokens.space24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          child: ZapButton(
-                            label: 'Copy Code',
-                            variant: ZapButtonVariant.secondary,
-                            icon: LucideIcons.copy,
-                            onTap: () => _copy(qrData.data!),
-                          ),
-                        ),
-                        const SizedBox(width: ZapTokens.space8),
-                        Expanded(
-                          child: ZapButton(
-                            label:
-                                _showDetails ? 'Hide Details' : 'Show Details',
-                            variant: ZapButtonVariant.ghost,
-                            icon: _showDetails
-                                ? LucideIcons.eyeOff
-                                : LucideIcons.eye,
-                            onTap: () =>
-                                setState(() => _showDetails = !_showDetails),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (_showDetails) ...[
-                      const SizedBox(height: ZapTokens.space16),
-                      ZapCard(
-                        padding: const EdgeInsets.all(ZapTokens.space16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(
-                              'Raw Connection Data',
-                              style: ZapTokens.label.copyWith(
-                                color: ZapTokens.mutedTextFor(context),
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: ZapTokens.space4),
-                            SelectableText(
-                              qrData.data!,
-                              style: ZapTokens.bodyMd.copyWith(
-                                color: ZapTokens.textFor(context),
-                              ),
-                            ),
-                          ],
-                        ),
+                      const SizedBox(height: ZapTokens.space24),
+                      ZapEntranceStagger(
+                        delay: const Duration(milliseconds: 200),
+                        child: _buildDetailsExpandable(qrData.data!),
                       ),
                     ],
-                  ],
-                ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildConnectionCodeRow(String deviceId) {
+    final code = deviceId.length > 8 ? deviceId.substring(0, 8).toUpperCase() : deviceId.toUpperCase();
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          code,
+          style: ZapTokens.titleMd.copyWith(
+            fontFamily: 'monospace',
+            letterSpacing: 4,
+            fontWeight: FontWeight.w800,
+            color: ZapTokens.textFor(context),
+          ),
+        ),
+        const SizedBox(width: ZapTokens.space12),
+        AnimatedSwitcher(
+          duration: ZapMotion.quick,
+          child: ZapIconButton(
+            key: ValueKey(_copied),
+            icon: _copied ? LucideIcons.check : LucideIcons.copy,
+            onTap: () => _copy(deviceId),
+            glow: false,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDetailsExpandable(String data) {
+    return Column(
+      children: [
+        ZapButton(
+          variant: ZapButtonVariant.ghost,
+          label: _showDetails ? 'Hide details' : 'Show details',
+          onTap: () => setState(() => _showDetails = !_showDetails),
+        ),
+        AnimatedSize(
+          duration: ZapMotion.quick,
+          curve: ZapMotion.ease,
+          child: _showDetails
+              ? Padding(
+                  padding: const EdgeInsets.only(top: ZapTokens.space16),
+                  child: ZapCard(
+                    child: SelectableText(
+                      data,
+                      style: ZapTokens.bodyMd.copyWith(
+                        color: ZapTokens.textFor(context),
+                      ),
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildNotReadyState() {
+    return ZapCard(
+      glow: ZapTokens.signalAmber,
+      child: Padding(
+        padding: const EdgeInsets.all(ZapTokens.space16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(LucideIcons.alertTriangle, size: 48, color: ZapTokens.signalAmber),
+            const SizedBox(height: ZapTokens.space16),
+            Text(
+              'Connection Not Ready',
+              style: ZapTokens.titleLg.copyWith(color: ZapTokens.textFor(context)),
+            ),
+            const SizedBox(height: ZapTokens.space8),
+            Text(
+              'Sign in to build your broadcast credentials.',
+              textAlign: TextAlign.center,
+              style: ZapTokens.bodyMd.copyWith(color: ZapTokens.mutedTextFor(context)),
+            ),
+            const SizedBox(height: ZapTokens.space20),
+            ZapButton(
+              label: 'Retry',
+              variant: ZapButtonVariant.secondary,
+              onTap: () => setState(() {}),
+            ),
+          ],
         ),
       ),
     );
@@ -137,32 +185,13 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
 
   Future<void> _copy(String data) async {
     await Clipboard.setData(ClipboardData(text: data));
+    HapticFeedback.lightImpact();
+    setState(() => _copied = true);
+    AppToast.success('Connection code copied');
+    await Future.delayed(const Duration(seconds: 2));
     if (mounted) {
-      ZapSnackbar.show(
-        context,
-        'Connection code copied!',
-        type: ZapSnackbarType.success,
-      );
+      setState(() => _copied = false);
     }
-  }
-}
-
-class _QrNotReady extends StatelessWidget {
-  const _QrNotReady();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const CircularProgressIndicator(),
-        const SizedBox(height: ZapTokens.space16),
-        Text(
-          'Generating QR Code...',
-          style: ZapTokens.titleMd.copyWith(color: ZapTokens.textFor(context)),
-        ),
-      ],
-    );
   }
 }
 

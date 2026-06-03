@@ -77,11 +77,22 @@ class AppUpdateCoordinator extends AppResource {
   }) async {
     final service = _shorebirdService;
     if (service == null) return null;
-    final result = await service.refreshStatus(
-      showLoadingState: showLoadingState,
-    );
-    lastShorebirdResult.value = result;
-    return result;
+    try {
+      final result = await service
+          .refreshStatus(
+            showLoadingState: showLoadingState,
+          )
+          .timeout(
+            const Duration(seconds: 4),
+            onTimeout: () =>
+                throw TimeoutException('Shorebird status check timed out'),
+          );
+      lastShorebirdResult.value = result;
+      return result;
+    } catch (e) {
+      Zap.log('AppUpdate: shorebird status check failed/timed out: $e');
+      return ShorebirdUpdateResult.unavailable();
+    }
   }
 
   Future<AppUpdateEvaluation> refresh({

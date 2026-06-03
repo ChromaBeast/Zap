@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/core/theme/zap_motion.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
-import 'package:zap/features/friends/controllers/friends_feature_state.dart';
-import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
-import 'package:zap/features/friends/widgets/tabs/friends_tab.dart';
-import 'package:zap/features/friends/widgets/tabs/requests_tab.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
@@ -16,7 +12,7 @@ import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 
-enum RadarFilterSegment { all, myDevices, people, guests }
+enum RadarFilter { all, devices, people, guests }
 
 class RadarScreen extends StatefulWidget {
   const RadarScreen({super.key});
@@ -25,9 +21,37 @@ class RadarScreen extends StatefulWidget {
   State<RadarScreen> createState() => _RadarScreenState();
 }
 
-class _RadarScreenState extends State<RadarScreen> {
+class _RadarScreenState extends State<RadarScreen> with SingleTickerProviderStateMixin {
+  late final AnimationController _refreshController;
+  RadarFilter _selectedFilter = RadarFilter.all;
   String _query = '';
-  RadarFilterSegment _segment = RadarFilterSegment.all;
+  String? _selectedDeviceId;
+  bool _isScanning = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshController = AnimationController(
+      vsync: this,
+      duration: ZapMotion.glacial,
+    );
+  }
+
+  @override
+  void dispose() {
+    _refreshController.dispose();
+    super.dispose();
+  }
+
+  void _triggerRefresh() {
+    if (_refreshController.isAnimating) return;
+    setState(() => _isScanning = true);
+    _refreshController.forward(from: 0).then((_) {
+      if (mounted) setState(() => _isScanning = false);
+    });
+    final discovery = Zap.find<OfflineNearbyService>();
+    discovery.startWatchingNearby();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,441 +61,160 @@ class _RadarScreenState extends State<RadarScreen> {
     final discovery = Zap.find<OfflineNearbyService>();
     final nativeDiscovery = Zap.find<NearbyNativeTransportService>();
     final remoteShare = Zap.find<RemoteShareWorkflow>();
-    final friendsController = Zap.find<FriendsFeatureState>();
 
     return AppSignalBuilder(() {
-      final incomingCount = friendsController.incomingRequests.length;
       final myUid = authService.currentUser?.uid;
+      final devices = deviceService.myDevices;
+      final friends = friendsService.friends;
+      final deviceIds = devices.map((d) => d.id).toSet();
 
-      return DefaultTabController(
-        length: 3,
-        child: ZapScaffold(
-          ambient: AmbientMode.pulse,
-          ambientColor: ZapTokens.signalBlue,
-          padding: EdgeInsets.zero,
-          safeArea: false,
-          appBar: ZapAppBar(
-            titleText: 'Nearby',
-            actions: [
-              if (incomingCount > 0)
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: ZapTokens.space8),
-                    child: ZapStatusBadge(
-                      status: ZapStatus.pending,
-                      label: '$incomingCount requests',
-                    ),
-                  ),
-                ),
-              ZapIconButton(
-                icon: LucideIcons.userPlus,
-                tooltip: 'Add friend',
-                onTap: () => Zap.toNamed(AppRoutes.addFriend),
+      final mergedPeers = <String, LocalNearbyPeer>{};
+      for (final peer in discovery.nearbyPeers) {
+        mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
+      }
+      for (final peer in nativeDiscovery.nearbyPeers) {
+        mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
+      }
+
+      final peers = mergedPeers.values
+          .where((peer) => !(peer.uid == myUid && deviceIds.contains(peer.deviceId)))
+          .toList(growable: false);
+
+      final filteredDevices = _selectedFilter == RadarFilter.all || _selectedFilter == RadarFilter.devices
+          ? devices.where((d) => d.name.toLowerCase().contains(_query.toLowerCase())).toList()
+          : <DeviceModel>[];
+
+      final filteredFriends = _selectedFilter == RadarFilter.all || _selectedFilter == RadarFilter.people
+          ? friends.where((f) => f.friendDisplayName.toLowerCase().contains(_query.toLowerCase())).toList()
+          : [];
+
+      final filteredGuests = _selectedFilter == RadarFilter.all || _selectedFilter == RadarFilter.guests
+          ? peers.where((p) => p.displayName.toLowerCase().contains(_query.toLowerCase())).toList()
+          : <LocalNearbyPeer>[];
+
+      final isEmpty = filteredDevices.isEmpty && filteredFriends.isEmpty && filteredGuests.isEmpty;
+
+      return ZapScaffold(
+        ambient: AmbientMode.pulse,
+        ambientColor: ZapTokens.signalBlue,
+        padding: EdgeInsets.zero,
+        safeArea: false,
+        appBar: ZapAppBar(
+          titleText: 'Radar',
+          blur: true,
+          actions: [
+            RotationTransition(
+              turns: _refreshController,
+              child: ZapIconButton(
+                icon: LucideIcons.refreshCw,
+                onTap: _triggerRefresh,
               ),
-              const SizedBox(width: ZapTokens.space8),
-            ],
-          ),
-          floatingActionButton: FloatingActionButton(
-            onPressed: () => Zap.toNamed(AppRoutes.addFriend),
-            backgroundColor: ZapTokens.signalBlue,
-            foregroundColor: Colors.white,
-            child: const Icon(LucideIcons.plus),
-          ),
-          body: SafeArea(
-            top: false,
-            child: Column(
-              children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    ZapTokens.space16,
-                    ZapTokens.space8,
-                    ZapTokens.space16,
-                    ZapTokens.space12,
-                  ),
-                  child: ZapTabBar(tabs: ['Nearby', 'Friends', 'Requests']),
-                ),
-                Expanded(
-                  child: TabBarView(
-                    children: [
-                      _buildNearbyTab(
-                        authService: authService,
-                        friendsService: friendsService,
-                        deviceService: deviceService,
-                        discovery: discovery,
-                        nativeDiscovery: nativeDiscovery,
-                        remoteShare: remoteShare,
-                        myUid: myUid,
-                      ),
-                      FriendsTab(controller: friendsController),
-                      RequestsTab(controller: friendsController),
-                    ],
-                  ),
-                ),
-              ],
             ),
+            const SizedBox(width: ZapTokens.space12),
+          ],
+        ),
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space20, vertical: ZapTokens.space8),
+                child: ZapSearchBar(
+                  hint: 'Filter by name...',
+                  onChanged: (val) => setState(() => _query = val),
+                ),
+              ),
+              const SizedBox(height: ZapTokens.space8),
+              _buildFilterChips(),
+              const SizedBox(height: ZapTokens.space16),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: ZapMotion.normal,
+                  child: isEmpty
+                      ? ZapEmptyState(
+                          icon: ZapRadarPulse(active: _isScanning, ringCount: 3, size: 64),
+                          title: 'Scanning...',
+                          subtitle: 'Make sure nearby devices have Zap open',
+                        )
+                      : ListView(
+                          padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space20),
+                          children: [
+                            if (filteredDevices.isNotEmpty) ...[
+                              ZapSectionHeader(title: 'Devices (${filteredDevices.length})', dim: true),
+                              const SizedBox(height: ZapTokens.space8),
+                              ...filteredDevices.map((d) => Padding(
+                                    padding: const EdgeInsets.only(bottom: ZapTokens.space8),
+                                    child: ZapDeviceTile(
+                                      name: d.name,
+                                      os: d.os,
+                                      selected: _selectedDeviceId == d.id,
+                                      onTap: () => setState(() => _selectedDeviceId = d.id),
+                                      onSend: () => remoteShare.pickAndSendToDevice(d),
+                                    ),
+                                  )),
+                              const SizedBox(height: ZapTokens.space16),
+                            ],
+                            if (filteredFriends.isNotEmpty) ...[
+                              ZapSectionHeader(title: 'Friends (${filteredFriends.length})', dim: true),
+                              const SizedBox(height: ZapTokens.space8),
+                              ...filteredFriends.map((f) => Padding(
+                                    padding: const EdgeInsets.only(bottom: ZapTokens.space8),
+                                    child: ZapFriendTile(
+                                      name: f.friendDisplayName.isNotEmpty ? f.friendDisplayName : f.friendEmail.split('@').first,
+                                      subtitle: f.friendEmail,
+                                      isOnline: f.isOnline.value,
+                                      onSend: () async {
+                                        final picked = await remoteShare.pickFilesForSend(replaceSelection: true);
+                                        if (picked) {
+                                          await remoteShare.sendFilesToFriendAndRemember(f);
+                                        }
+                                      },
+                                    ),
+                                  )),
+                              const SizedBox(height: ZapTokens.space16),
+                            ],
+                            if (filteredGuests.isNotEmpty) ...[
+                              ZapSectionHeader(title: 'Guests (${filteredGuests.length})', dim: true),
+                              const SizedBox(height: ZapTokens.space8),
+                              ...filteredGuests.map((p) => Padding(
+                                    padding: const EdgeInsets.only(bottom: ZapTokens.space8),
+                                    child: ZapDeviceTile(
+                                      name: p.displayName,
+                                      os: p.displayName.toLowerCase().contains('mac') || p.displayName.toLowerCase().contains('windows') ? 'Desktop' : 'Android',
+                                      onSend: () => remoteShare.sendSelectedFilesToNearbyPeer(p),
+                                    ),
+                                  )),
+                              const SizedBox(height: ZapTokens.space16),
+                            ],
+                          ],
+                        ),
+                ),
+              ),
+            ],
           ),
         ),
       );
     });
   }
 
-  Widget _buildNearbyTab({
-    required AuthService authService,
-    required FriendsService friendsService,
-    required DeviceService deviceService,
-    required OfflineNearbyService discovery,
-    required NearbyNativeTransportService nativeDiscovery,
-    required RemoteShareWorkflow remoteShare,
-    required String? myUid,
-  }) {
-    final deviceById = {
-      for (final device in deviceService.myDevices) device.id: device,
-    };
-    final friendByUid = {
-      for (final friend in friendsService.friends) friend.friendUserId: friend,
-    };
-
-    final mergedPeers = <String, LocalNearbyPeer>{};
-    for (final peer in discovery.nearbyPeers) {
-      mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
-    }
-    for (final peer in nativeDiscovery.nearbyPeers) {
-      mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
-    }
-
-    final nearbyDevices = <_RadarTarget>[];
-    final nearbyContacts = <_RadarTarget>[];
-    final nearbyGuests = <_RadarTarget>[];
-
-    for (final peer in mergedPeers.values) {
-      final matchedDevice =
-          peer.uid == myUid ? deviceById[peer.deviceId] : null;
-      final matchedFriend = friendByUid[peer.uid];
-      if (matchedDevice != null) {
-        nearbyDevices.add(
-          _RadarTarget(
-            kind: RadarFilterSegment.myDevices,
-            label: matchedDevice.name,
-            subtitle: 'My device',
-            peer: peer,
-            device: matchedDevice,
-          ),
-        );
-        continue;
-      }
-      if (matchedFriend != null) {
-        final name = matchedFriend.friendDisplayName.isNotEmpty
-            ? matchedFriend.friendDisplayName
-            : matchedFriend.friendEmail.split('@').first;
-        nearbyContacts.add(
-          _RadarTarget(
-            kind: RadarFilterSegment.people,
-            label: name,
-            subtitle: 'Friend nearby',
-            peer: peer,
-            friend: matchedFriend,
-          ),
-        );
-        continue;
-      }
-      nearbyGuests.add(
-        _RadarTarget(
-          kind: RadarFilterSegment.guests,
-          label: peer.displayName,
-          subtitle: 'Guest device',
-          peer: peer,
-        ),
-      );
-    }
-
-    final filteredDevices = _applyFilters(nearbyDevices);
-    final filteredContacts = _applyFilters(nearbyContacts);
-    final filteredGuests = _applyFilters(nearbyGuests);
-    final totalCount = filteredDevices.length +
-        filteredContacts.length +
-        filteredGuests.length;
-    final showEmpty = totalCount == 0;
-
-    return RefreshIndicator(
-      onRefresh: () async {
-        discovery.startWatchingNearby();
-        await Future<void>.delayed(const Duration(milliseconds: 800));
-      },
-      child: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                ZapTokens.space16,
-                ZapTokens.space8,
-                ZapTokens.space16,
-                ZapTokens.space16,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _RadarHero(count: totalCount),
-                  const SizedBox(height: ZapTokens.space16),
-                  ZapSearchBar(
-                    hint: 'Filter by name or device',
-                    onChanged: (value) => setState(() => _query = value),
-                  ),
-                  const SizedBox(height: ZapTokens.space12),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        _FilterChip(
-                          label: 'All',
-                          selected: _segment == RadarFilterSegment.all,
-                          onTap: () =>
-                              setState(() => _segment = RadarFilterSegment.all),
-                        ),
-                        _FilterChip(
-                          label: 'My Devices',
-                          selected: _segment == RadarFilterSegment.myDevices,
-                          onTap: () => setState(
-                            () => _segment = RadarFilterSegment.myDevices,
-                          ),
-                        ),
-                        _FilterChip(
-                          label: 'People',
-                          selected: _segment == RadarFilterSegment.people,
-                          onTap: () => setState(
-                            () => _segment = RadarFilterSegment.people,
-                          ),
-                        ),
-                        _FilterChip(
-                          label: 'Guests',
-                          selected: _segment == RadarFilterSegment.guests,
-                          onTap: () => setState(
-                            () => _segment = RadarFilterSegment.guests,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (showEmpty)
-            const SliverFillRemaining(
-              hasScrollBody: false,
-              child: ZapEmptyState(
-                iconData: LucideIcons.radar,
-                headline: 'No Devices Found',
-                subtext:
-                    'Keep Zap open nearby and make sure discovery is active.',
-              ),
-            )
-          else ...[
-            if (filteredDevices.isNotEmpty &&
-                _showsSegment(RadarFilterSegment.myDevices))
-              _buildSliverSection(
-                'My Devices Nearby',
-                filteredDevices,
-                (target) => remoteShare.pickAndSendToDevice(target.device!),
-              ),
-            if (filteredContacts.isNotEmpty &&
-                _showsSegment(RadarFilterSegment.people))
-              _buildSliverSection(
-                'People Nearby',
-                filteredContacts,
-                (target) => remoteShare.sendSelectedFilesToNearbyPeer(
-                  target.peer,
-                ),
-              ),
-            if (filteredGuests.isNotEmpty &&
-                _showsSegment(RadarFilterSegment.guests))
-              _buildSliverSection(
-                'Guests Nearby',
-                filteredGuests,
-                (target) => remoteShare.sendSelectedFilesToNearbyPeer(
-                  target.peer,
-                ),
-              ),
-          ],
-          const SliverToBoxAdapter(child: SizedBox(height: ZapTokens.space40)),
-        ],
-      ),
-    );
-  }
-
-  bool _showsSegment(RadarFilterSegment segment) =>
-      _segment == RadarFilterSegment.all || _segment == segment;
-
-  List<_RadarTarget> _applyFilters(List<_RadarTarget> targets) {
-    return targets.where((target) {
-      if (!_showsSegment(target.kind)) return false;
-      final q = _query.trim().toLowerCase();
-      if (q.isEmpty) return true;
-      return target.label.toLowerCase().contains(q) ||
-          target.subtitle.toLowerCase().contains(q);
-    }).toList(growable: false);
-  }
-
-  Widget _buildSliverSection(
-    String title,
-    List<_RadarTarget> targets,
-    Future<void> Function(_RadarTarget) onTap,
-  ) {
-    return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space16),
-      sliver: SliverList(
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            if (index == 0) return ZapSectionHeader(title: title, dim: true);
-            final target = targets[index - 1];
-            return Padding(
-              padding: const EdgeInsets.only(bottom: ZapTokens.space12),
-              child: _RadarTargetCard(
-                target: target,
-                onSend: () => onTap(target),
-              ),
-            );
-          },
-          childCount: targets.length + 1,
-        ),
-      ),
-    );
-  }
-}
-
-class _RadarHero extends StatelessWidget {
-  final int count;
-
-  const _RadarHero({required this.count});
-
-  @override
-  Widget build(BuildContext context) {
-    return ZapCard(
-      glow: ZapTokens.signalBlue,
-      child: SizedBox(
-        height: 136,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            const ZapRadarPulse(size: 126, ringCount: 4),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '$count',
-                  style: ZapTokens.hero.copyWith(
-                    color: ZapTokens.textFor(context),
-                  ),
-                ),
-                const SizedBox(height: ZapTokens.space4),
-                Text(
-                  count == 1 ? 'SIGNAL NEARBY' : 'SIGNALS NEARBY',
-                  style: ZapTokens.label.copyWith(
-                    color: ZapTokens.mutedTextFor(context),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FilterChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _FilterChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: ZapTokens.space8),
-      child: ZapChip(label: label, isSelected: selected, onTap: onTap),
-    );
-  }
-}
-
-class _RadarTargetCard extends StatelessWidget {
-  final _RadarTarget target;
-  final VoidCallback onSend;
-
-  const _RadarTargetCard({
-    required this.target,
-    required this.onSend,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final color = switch (target.kind) {
-      RadarFilterSegment.myDevices => ZapTokens.signalBlue,
-      RadarFilterSegment.people => ZapTokens.signalPurple,
-      RadarFilterSegment.guests => ZapTokens.signalAmber,
-      RadarFilterSegment.all => ZapTokens.signalBlue,
-    };
-
-    return ZapCard(
-      glow: color,
+  Widget _buildFilterChips() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space20),
       child: Row(
-        children: [
-          ZapAvatar(size: 44, fallbackIcon: _iconFor(target)),
-          const SizedBox(width: ZapTokens.space12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  target.label,
-                  style: ZapTokens.titleMd.copyWith(
-                    color: ZapTokens.textFor(context),
-                  ),
-                ),
-                const SizedBox(height: ZapTokens.space4),
-                ZapStatusBadge(
-                    status: ZapStatus.pending, label: target.subtitle),
-              ],
+        children: RadarFilter.values.map((filter) {
+          final label = filter.name[0].toUpperCase() + filter.name.substring(1);
+          return Padding(
+            key: ValueKey(filter),
+            padding: const EdgeInsets.only(right: ZapTokens.space8),
+            child: ZapChip(
+              label: label,
+              isSelected: _selectedFilter == filter,
+              onTap: () => setState(() => _selectedFilter = filter),
             ),
-          ),
-          ZapButton(
-            label: 'Send',
-            variant: ZapButtonVariant.secondary,
-            size: ZapButtonSize.sm,
-            onTap: onSend,
-          ),
-        ],
+          );
+        }).toList(),
       ),
     );
   }
-
-  IconData _iconFor(_RadarTarget target) {
-    if (target.kind == RadarFilterSegment.people) return LucideIcons.user;
-    if (target.kind == RadarFilterSegment.guests) return LucideIcons.smartphone;
-    final os = target.device?.os.toLowerCase() ?? '';
-    if (os.contains('windows') || os.contains('mac')) return LucideIcons.laptop;
-    return LucideIcons.smartphone;
-  }
-}
-
-class _RadarTarget {
-  final RadarFilterSegment kind;
-  final String label;
-  final String subtitle;
-  final LocalNearbyPeer peer;
-  final DeviceModel? device;
-  final Friend? friend;
-
-  const _RadarTarget({
-    required this.kind,
-    required this.label,
-    required this.subtitle,
-    required this.peer,
-    this.device,
-    this.friend,
-  });
 }

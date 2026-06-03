@@ -3,20 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:zap/app/providers/feature_providers.dart';
+import 'package:zap/core/theme/zap_motion.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_app_bar.dart';
-import 'package:zap/core/widgets/zap_avatar.dart';
-import 'package:zap/core/widgets/zap_button.dart';
-import 'package:zap/core/widgets/zap_card.dart';
-import 'package:zap/core/widgets/zap_chip.dart';
-import 'package:zap/core/widgets/zap_list_tile.dart';
-import 'package:zap/core/widgets/zap_qr_display.dart';
-import 'package:zap/core/widgets/zap_scaffold.dart';
-import 'package:zap/core/widgets/zap_search_bar.dart';
-import 'package:zap/core/widgets/zap_snackbar.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_discovery_models.dart';
 import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
 class AddFriendScreen extends ConsumerStatefulWidget {
   const AddFriendScreen({super.key});
@@ -26,7 +19,7 @@ class AddFriendScreen extends ConsumerStatefulWidget {
 }
 
 class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
-  String _mode = 'email';
+  String _activeTab = 'search'; // 'search', 'qr', 'invite'
 
   @override
   Widget build(BuildContext context) {
@@ -34,153 +27,213 @@ class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
 
     return ZapScaffold(
       ambient: AmbientMode.breathe,
-      padding: EdgeInsets.zero,
+      ambientColor: ZapTokens.signalPurple,
       appBar: const ZapAppBar(titleText: 'Find People'),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(ZapTokens.space16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  ZapChip(
-                    label: 'By Email',
-                    isSelected: _mode == 'email',
-                    onTap: () => _setMode(controller, 'email'),
+      body: Column(
+        children: [
+          _buildModeChipsRow(),
+          const SizedBox(height: ZapTokens.space16),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: ZapMotion.normal,
+              transitionBuilder: (child, animation) {
+                return FadeTransition(
+                  opacity: animation,
+                  child: ScaleTransition(
+                    scale: Tween<double>(begin: 0.95, end: 1.0).animate(animation),
+                    child: child,
                   ),
-                  const SizedBox(width: ZapTokens.space8),
-                  ZapChip(
-                    label: 'By Username',
-                    isSelected: _mode == 'username',
-                    onTap: () => _setMode(controller, 'username'),
-                  ),
-                  const SizedBox(width: ZapTokens.space8),
-                  ZapChip(
-                    label: 'Invite Link',
-                    isSelected: _mode == 'link',
-                    onTap: () => _setMode(controller, 'link'),
-                  ),
-                  const SizedBox(width: ZapTokens.space8),
-                  ZapChip(
-                    label: 'QR Code',
-                    isSelected: _mode == 'qr',
-                    onTap: () => _setMode(controller, 'qr'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: ZapTokens.space24),
-            if (_mode == 'qr')
-              ZapCard(
-                padding: const EdgeInsets.all(ZapTokens.space24),
-                child: Column(
-                  children: [
-                    if (controller.contactQrPayload != null) ...[
-                      ZapQRDisplay(
-                        data: controller.contactQrPayload!,
-                        size: 200,
-                      ),
-                      const SizedBox(height: ZapTokens.space16),
-                      Text(
-                        controller.contactQrLabel,
-                        style: ZapTokens.titleMd.copyWith(
-                          color: ZapTokens.textFor(context),
-                          fontWeight: FontWeight.bold,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ] else
-                      Text(
-                        'No QR payload found',
-                        style: ZapTokens.bodyMd.copyWith(
-                          color: ZapTokens.mutedTextFor(context),
-                        ),
-                      ),
-                    const SizedBox(height: ZapTokens.space24),
-                    ZapButton(
-                      label: 'Scan Friend\'s QR',
-                      icon: LucideIcons.scan,
-                      onTap: controller.scanPersonQr,
-                      fullWidth: true,
-                    ),
-                  ],
-                ),
-              )
-            else ...[
-              ZapSearchBar(
-                controller: controller.emailController,
-                hint: _mode == 'email'
-                    ? 'friend@example.com'
-                    : _mode == 'username'
-                        ? '@username'
-                        : 'Zap://person?uid=...',
-                onChanged: (_) {},
-              ),
-              const SizedBox(height: ZapTokens.space16),
-              ZapButton(
-                label: _mode == 'link' ? 'Copy Invite Link' : 'Search',
-                icon: _mode == 'link' ? LucideIcons.copy : LucideIcons.search,
-                isLoading: controller.isSearching.value,
-                onTap: () {
-                  if (_mode == 'link') {
-                    Clipboard.setData(
-                      ClipboardData(text: controller.emailController.text),
-                    );
-                    ZapSnackbar.show(
-                      context,
-                      'Link copied!',
-                      type: ZapSnackbarType.success,
-                    );
-                  } else {
-                    controller.searchForPerson();
-                  }
-                },
-                fullWidth: true,
-              ),
-              const SizedBox(height: ZapTokens.space24),
-              AppSignalBuilder(() {
-                final results = controller.searchResults;
-                if (results.isEmpty) return const SizedBox.shrink();
-                return Column(
-                  children: results.map((result) {
-                    final name = result.primaryLabel;
-                    return ZapListTile(
-                      leading: ZapAvatar(
-                        initials: name.substring(0, 1),
-                        size: 40,
-                      ),
-                      title: name,
-                      subtitle: result.email,
-                      trailing: ZapButton(
-                        label: result.relationship ==
-                                FriendRelationshipState.eligible
-                            ? 'Add'
-                            : 'Requested',
-                        variant: ZapButtonVariant.primary,
-                        compact: true,
-                        onTap: result.canSendRequest
-                            ? () => controller.sendSearchResultRequest(result)
-                            : null,
-                      ),
-                    );
-                  }).toList(),
                 );
-              }),
-            ],
+              },
+              child: _buildActiveView(controller),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildModeChipsRow() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space20),
+      child: Row(
+        children: [
+          ZapChip(
+            label: 'Search',
+            isSelected: _activeTab == 'search',
+            onTap: () => setState(() => _activeTab = 'search'),
+          ),
+          const SizedBox(width: ZapTokens.space8),
+          ZapChip(
+            label: 'QR Code',
+            isSelected: _activeTab == 'qr',
+            onTap: () => setState(() => _activeTab = 'qr'),
+          ),
+          const SizedBox(width: ZapTokens.space8),
+          ZapChip(
+            label: 'Invite Link',
+            isSelected: _activeTab == 'invite',
+            onTap: () => setState(() => _activeTab = 'invite'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActiveView(FriendsFeatureState controller) {
+    switch (_activeTab) {
+      case 'qr':
+        return _buildQrView(controller);
+      case 'invite':
+        return _buildInviteView(controller);
+      case 'search':
+      default:
+        return _buildSearchView(controller);
+    }
+  }
+
+  Widget _buildSearchView(FriendsFeatureState controller) {
+    return AppSignalBuilder(() {
+      final results = controller.searchResults;
+      return Column(
+        key: const ValueKey('searchView'),
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space20, vertical: ZapTokens.space8),
+            child: ZapSearchBar(
+              controller: controller.emailController,
+              hint: 'friend@example.com or @username',
+              onChanged: (_) {},
+            ),
+          ),
+          const SizedBox(height: ZapTokens.space8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space20),
+            child: ZapButton(
+              label: 'Search',
+              icon: LucideIcons.search,
+              isLoading: controller.isSearching.value,
+              fullWidth: true,
+              onTap: controller.searchForPerson,
+            ),
+          ),
+          const SizedBox(height: ZapTokens.space16),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space20),
+              itemCount: results.length,
+              itemBuilder: (context, index) {
+                final result = results[index];
+                final name = result.primaryLabel;
+                final eligible = result.relationship == FriendRelationshipState.eligible;
+
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: ZapTokens.space8),
+                  child: ZapCard(
+                    child: Row(
+                      children: [
+                        ZapAvatar(initials: name.substring(0, 1), size: 40),
+                        const SizedBox(width: ZapTokens.space16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                name,
+                                style: ZapTokens.titleMd.copyWith(color: ZapTokens.textFor(context)),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                result.email,
+                                style: ZapTokens.bodyMd.copyWith(color: ZapTokens.tertiaryTextFor(context)),
+                              ),
+                            ],
+                          ),
+                        ),
+                        ZapButton(
+                          label: eligible ? 'Add' : 'Pending',
+                          variant: eligible ? ZapButtonVariant.primary : ZapButtonVariant.secondary,
+                          compact: true,
+                          onTap: result.canSendRequest ? () => controller.sendSearchResultRequest(result) : null,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      );
+    });
+  }
+
+  Widget _buildQrView(FriendsFeatureState controller) {
+    final payload = controller.contactQrPayload ?? 'Zap://person?uid=unknown';
+    return Center(
+      key: const ValueKey('qrView'),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(ZapTokens.space24),
+        child: Column(
+          children: [
+            ZapQRDisplay(data: payload, size: 220),
+            const SizedBox(height: ZapTokens.space24),
+            ZapButton(
+              label: 'Scan Their QR',
+              variant: ZapButtonVariant.secondary,
+              icon: LucideIcons.scan,
+              onTap: controller.scanPersonQr,
+            ),
           ],
         ),
       ),
     );
   }
 
-  void _setMode(FriendsFeatureState controller, String mode) {
-    setState(() {
-      _mode = mode;
-    });
-    if (mode != 'qr') {
-      controller.discoveryMode.value = mode;
-    }
+  Widget _buildInviteView(FriendsFeatureState controller) {
+    final payload = controller.contactQrPayload ?? 'unknown';
+    final inviteLink = 'Zap://person?uid=$payload';
+
+    return Center(
+      key: const ValueKey('inviteView'),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(ZapTokens.space24),
+        child: ZapCard(
+          glow: ZapTokens.signalPurple,
+          child: Column(
+            children: [
+              Text(
+                'Share Invite Link',
+                style: ZapTokens.titleLg.copyWith(color: ZapTokens.textFor(context)),
+              ),
+              const SizedBox(height: ZapTokens.space12),
+              ZapTextField(
+                label: 'Your Invite Link',
+                controller: TextEditingController(text: inviteLink),
+                readOnly: true,
+                suffixIcon: IconButton(
+                  icon: const Icon(LucideIcons.copy),
+                  onPressed: () {
+                    Clipboard.setData(ClipboardData(text: inviteLink));
+                    AppToast.success('Invite link copied');
+                  },
+                ),
+              ),
+              const SizedBox(height: ZapTokens.space20),
+              ZapButton(
+                label: 'Share Link',
+                variant: ZapButtonVariant.primary,
+                fullWidth: true,
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: inviteLink));
+                  AppToast.success('Invite link copied');
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

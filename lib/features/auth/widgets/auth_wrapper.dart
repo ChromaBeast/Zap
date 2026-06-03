@@ -4,10 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
-import 'package:zap/shared/services/system/app_update/app_update_service.dart';
-import 'package:zap/shared/services/system/shorebird/shorebird_service.dart';
 import 'package:zap/shared/services/system/onboarding/onboarding_service.dart';
 import 'package:zap/shared/widgets/feedback/app_loading.dart';
 import 'package:zap/features/auth/screens/login_screen.dart';
@@ -18,76 +17,70 @@ import 'package:zap/features/auth/widgets/auth_update_gate_state.dart';
 
 bool _shellRouteRedirectInFlight = false;
 
-class AuthWrapper extends StatefulWidget {
+class AuthWrapper extends ConsumerStatefulWidget {
   const AuthWrapper({super.key});
 
   @override
-  State<AuthWrapper> createState() => _AuthWrapperState();
+  ConsumerState<AuthWrapper> createState() => _AuthWrapperState();
 }
 
-class _AuthWrapperState extends State<AuthWrapper> {
+class _AuthWrapperState extends ConsumerState<AuthWrapper> {
   @override
   Widget build(BuildContext context) {
     return AppSignalBuilder(() {
       final controller = Zap.find<AuthService>();
-      final appUpdate =
-          Zap.isRegistered<AppUpdateService>() ? AppUpdateService.to : null;
-      final shorebird =
-          Zap.isRegistered<ShorebirdService>() ? ShorebirdService.to : null;
+      final appUpdate = ref.watch(appUpdateServiceProvider);
+      final shorebird = ref.watch(shorebirdServiceProvider);
 
-      final mandatoryUpdateState = appUpdate == null
-          ? null
-          : resolveAuthUpdateGateState(
-              isVisible: appUpdate.showGate,
-              isChecking: appUpdate.isChecking ||
-                  !appUpdate.hasCompletedInitialCheck.value,
-              isBlockingUpdate: appUpdate.isBlockingUpdateRequired,
-              currentVersionLabel: appUpdate.currentVersionLabel,
-              title: appUpdate.title,
-              message: appUpdate.message,
-              primaryActionLabel: appUpdate.primaryActionLabel,
-              canDismiss: false,
-              primaryActionEnabled: appUpdate.primaryActionEnabled,
-              onPrimaryAction: () {
-                unawaited(appUpdate.runPrimaryAction());
-              },
-            );
+      final mandatoryUpdateState = resolveAuthUpdateGateState(
+        isVisible: appUpdate.showGate,
+        isChecking: appUpdate.isChecking ||
+            !appUpdate.hasCompletedInitialCheck.value,
+        isBlockingUpdate: appUpdate.isBlockingUpdateRequired,
+        currentVersionLabel: appUpdate.currentVersionLabel,
+        title: appUpdate.title,
+        message: appUpdate.message,
+        primaryActionLabel: appUpdate.primaryActionLabel,
+        canDismiss: false,
+        primaryActionEnabled: appUpdate.primaryActionEnabled,
+        onPrimaryAction: () {
+          unawaited(appUpdate.runPrimaryAction());
+        },
+      );
       if (mandatoryUpdateState != null) {
         return AuthUpdateGateScreen(state: mandatoryUpdateState);
       }
 
-      final shorebirdRestartState =
-          shorebird == null || !shorebird.showRestartPrompt.value
-              ? null
-              : resolveAuthUpdateGateState(
-                  isVisible: true,
-                  isChecking: false,
-                  isBlockingUpdate: false,
-                  currentVersionLabel: appUpdate?.currentVersionLabel ?? '',
-                  title: 'Update installed',
-                  message: shorebird.nextPatchVersion.value > 0
-                      ? 'Patch ${shorebird.nextPatchVersion.value} has been downloaded. Restart Zap to finish applying the update.'
-                      : 'A new update has been downloaded. Restart Zap to finish applying it.',
-                  primaryActionLabel: 'Restart app',
-                  canDismiss: true,
-                  primaryActionEnabled: true,
-                  onPrimaryAction: () {
-                    unawaited(shorebird.restartApp());
-                  },
-                  secondaryActionLabel: 'Later',
-                  onSecondaryAction: shorebird.dismissRestartPrompt,
-                );
+      final shorebirdRestartState = !shorebird.showRestartPrompt.value
+          ? null
+          : resolveAuthUpdateGateState(
+              isVisible: true,
+              isChecking: false,
+              isBlockingUpdate: false,
+              currentVersionLabel: appUpdate.currentVersionLabel,
+              title: 'Update installed',
+              message: shorebird.nextPatchVersion.value > 0
+                  ? 'Patch ${shorebird.nextPatchVersion.value} has been downloaded. Restart Zap to finish applying the update.'
+                  : 'A new update has been downloaded. Restart Zap to finish applying it.',
+              primaryActionLabel: 'Restart app',
+              canDismiss: true,
+              primaryActionEnabled: true,
+              onPrimaryAction: () {
+                unawaited(shorebird.restartApp());
+              },
+              secondaryActionLabel: 'Later',
+              onSecondaryAction: shorebird.dismissRestartPrompt,
+            );
       if (shorebirdRestartState != null) {
         return AuthUpdateGateScreen(state: shorebirdRestartState);
       }
 
-      if (shorebird != null &&
-          (shorebird.isDownloading.value || shorebird.isChecking.value)) {
+      if (shorebird.isDownloading.value || shorebird.isChecking.value) {
         return AuthUpdateGateScreen(
           state: AuthUpdateGateState(
             isBlockingUpdate: false,
             isChecking: true,
-            currentVersionLabel: appUpdate?.currentVersionLabel ?? '',
+            currentVersionLabel: appUpdate.currentVersionLabel,
             title: shorebird.isDownloading.value
                 ? 'Downloading update'
                 : 'Checking for updates',

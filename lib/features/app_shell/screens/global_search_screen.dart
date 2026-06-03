@@ -11,6 +11,7 @@ import 'package:zap/features/transfers/history/controllers/history_feature_state
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/app_runtime.dart';
+import 'global_search_widgets.dart';
 
 class GlobalSearchScreen extends ConsumerStatefulWidget {
   const GlobalSearchScreen({super.key});
@@ -39,8 +40,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
       final friends = _matchingFriends();
       final history = _matchingHistory();
       final hasQuery = _query.trim().isNotEmpty;
-      final hasResults =
-          devices.isNotEmpty || friends.isNotEmpty || history.isNotEmpty;
+      final hasResults = devices.isNotEmpty || friends.isNotEmpty || history.isNotEmpty;
       final ambientColor = devices.isNotEmpty
           ? ZapTokens.signalBlue
           : friends.isNotEmpty
@@ -58,7 +58,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
         body: SafeArea(
           child: Column(
             children: [
-              _SearchHeader(
+              SearchHeader(
                 controller: _queryController,
                 onChanged: (value) => setState(() => _query = value),
                 onBack: () => Navigator.maybePop(context),
@@ -69,7 +69,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                   switchInCurve: ZapMotion.ease,
                   switchOutCurve: ZapMotion.ease,
                   child: !hasQuery
-                      ? _EmptyQueryState(
+                      ? EmptyQueryState(
                           key: const ValueKey('empty-query'),
                           recentSearches: _recentSearches,
                           onSelect: _setQuery,
@@ -91,7 +91,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                               ),
                               children: [
                                 if (devices.isNotEmpty)
-                                  _SearchSection(
+                                  SearchSection(
                                     title: 'Devices',
                                     count: devices.length,
                                     children: [
@@ -99,19 +99,14 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                                         ZapDeviceTile(
                                           name: device.name,
                                           os: device.os,
-                                          subtitle: device.isRecentlyActive
-                                              ? 'Active now'
-                                              : 'Last seen device',
-                                          signalStrength:
-                                              device.isRecentlyActive
-                                                  ? 1
-                                                  : 0.35,
+                                          subtitle: device.isRecentlyActive ? 'Active now' : 'Last seen device',
+                                          signalStrength: device.isRecentlyActive ? 1.0 : 0.35,
                                           onSend: () => _sendToDevice(device),
                                         ),
                                     ],
                                   ),
                                 if (friends.isNotEmpty)
-                                  _SearchSection(
+                                  SearchSection(
                                     title: 'Friends',
                                     count: friends.length,
                                     children: [
@@ -125,7 +120,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                                     ],
                                   ),
                                 if (history.isNotEmpty)
-                                  _SearchSection(
+                                  SearchSection(
                                     title: 'History',
                                     count: history.length,
                                     children: [
@@ -171,11 +166,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
     if (q.isEmpty) return const [];
     return Zap.find<DeviceService>()
         .myDevices
-        .where(
-          (device) =>
-              device.name.toLowerCase().contains(q) ||
-              device.os.toLowerCase().contains(q),
-        )
+        .where((device) => device.name.toLowerCase().contains(q) || device.os.toLowerCase().contains(q))
         .take(6)
         .toList(growable: false);
   }
@@ -186,11 +177,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
     if (q.isEmpty) return const [];
     return Zap.find<FriendsService>()
         .friends
-        .where(
-          (friend) =>
-              _friendName(friend).toLowerCase().contains(q) ||
-              friend.friendEmail.toLowerCase().contains(q),
-        )
+        .where((friend) => _friendName(friend).toLowerCase().contains(q) || friend.friendEmail.toLowerCase().contains(q))
         .take(6)
         .toList(growable: false);
   }
@@ -201,11 +188,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
     if (q.isEmpty) return const [];
     return Zap.find<HistoryFeatureState>()
         .history
-        .where(
-          (entry) =>
-              entry.fileName.toLowerCase().contains(q) ||
-              entry.userOrDeviceName.toLowerCase().contains(q),
-        )
+        .where((entry) => entry.fileName.toLowerCase().contains(q) || entry.userOrDeviceName.toLowerCase().contains(q))
         .take(8)
         .toList(growable: false);
   }
@@ -219,32 +202,22 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
   }
 
   Future<void> _sendToDevice(dynamic device) async {
-    final workflow = Zap.maybeFind<RemoteShareWorkflow>(
-      from: 'GlobalSearchScreen._sendToDevice',
-    );
+    final workflow = Zap.maybeFind<RemoteShareWorkflow>(from: 'GlobalSearchScreen._sendToDevice');
     if (workflow == null) return;
     await workflow.pickAndSendToDevice(device);
   }
 
   Future<void> _sendToFriend() async {
-    final workflow = Zap.maybeFind<RemoteShareWorkflow>(
-      from: 'GlobalSearchScreen._sendToFriend',
-    );
+    final workflow = Zap.maybeFind<RemoteShareWorkflow>(from: 'GlobalSearchScreen._sendToFriend');
     if (workflow == null) return;
     await workflow.beginUnifiedSendFlow();
   }
 
   ZapStatus _statusFor(String status) {
-    final normalized = status.toLowerCase();
-    if (normalized.contains('fail') ||
-        normalized.contains('cancel') ||
-        normalized.contains('timeout')) {
-      return ZapStatus.error;
-    }
-    if (normalized.contains('partial')) return ZapStatus.warning;
-    if (normalized.contains('pending') || normalized.contains('progress')) {
-      return ZapStatus.pending;
-    }
+    final n = status.toLowerCase();
+    if (n.contains('fail') || n.contains('cancel') || n.contains('timeout')) return ZapStatus.error;
+    if (n.contains('partial')) return ZapStatus.warning;
+    if (n.contains('pending') || n.contains('progress')) return ZapStatus.pending;
     return ZapStatus.success;
   }
 
@@ -255,151 +228,5 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
     final mb = kb / 1024;
     if (mb < 1024) return '${mb.toStringAsFixed(1)} MB';
     return '${(mb / 1024).toStringAsFixed(1)} GB';
-  }
-}
-
-class _SearchHeader extends StatelessWidget {
-  final TextEditingController controller;
-  final ValueChanged<String> onChanged;
-  final VoidCallback onBack;
-
-  const _SearchHeader({
-    required this.controller,
-    required this.onChanged,
-    required this.onBack,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        ZapTokens.space8,
-        ZapTokens.space8,
-        ZapTokens.space16,
-        ZapTokens.space8,
-      ),
-      child: Row(
-        children: [
-          ZapIconButton(
-            icon: LucideIcons.chevronLeft,
-            tooltip: 'Back',
-            onTap: onBack,
-          ),
-          const SizedBox(width: ZapTokens.space8),
-          Expanded(
-            child: Hero(
-              tag: 'global-search',
-              child: ZapSearchBar(
-                controller: controller,
-                autoFocus: true,
-                hint: 'Search devices, friends, history',
-                onChanged: onChanged,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmptyQueryState extends StatelessWidget {
-  final List<String> recentSearches;
-  final ValueChanged<String> onSelect;
-
-  const _EmptyQueryState({
-    super.key,
-    required this.recentSearches,
-    required this.onSelect,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        ZapTokens.space16,
-        ZapTokens.space16,
-        ZapTokens.space16,
-        ZapTokens.space40,
-      ),
-      children: [
-        const ZapEmptyState(
-          iconData: LucideIcons.search,
-          headline: 'Search Zap',
-          subtext: 'Find nearby devices, friends, and previous transfers.',
-        ),
-        const SizedBox(height: ZapTokens.space24),
-        const ZapSectionHeader(title: 'Recent Searches', dim: true),
-        for (final item in recentSearches)
-          ZapSettingsTile(
-            icon: LucideIcons.history,
-            title: item,
-            onTap: () => onSelect(item),
-            trailing: const Icon(LucideIcons.arrowUpRight, size: 18),
-          ),
-      ],
-    );
-  }
-}
-
-class _SearchSection extends StatelessWidget {
-  final String title;
-  final int count;
-  final List<Widget> children;
-
-  const _SearchSection({
-    required this.title,
-    required this.count,
-    required this.children,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: ZapTokens.space20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ZapSectionHeader(title: '$title ($count)', dim: true),
-          const SizedBox(height: ZapTokens.space4),
-          for (var i = 0; i < children.length; i++)
-            _StaggeredResult(index: i, child: children[i]),
-          if (count > children.length)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: ZapButton(
-                label: 'See all $count',
-                variant: ZapButtonVariant.ghost,
-                size: ZapButtonSize.sm,
-                onTap: () {},
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StaggeredResult extends StatelessWidget {
-  final int index;
-  final Widget child;
-
-  const _StaggeredResult({required this.index, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: ZapMotion.normal + Duration(milliseconds: index * 30),
-      curve: ZapMotion.ease,
-      builder: (context, value, child) => Opacity(
-        opacity: value,
-        child: Transform.translate(
-          offset: Offset(0, 16 * (1 - value)),
-          child: child,
-        ),
-      ),
-      child: child,
-    );
   }
 }
