@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/zap_motion.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/widgets.dart';
-import 'package:zap/features/friends/controllers/friends_feature_state.dart';
-import 'package:zap/features/friends/models/friend_request_model.dart';
 import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/features/friends/controllers/friends_feature_state.dart';
+import 'package:zap/features/friends/widgets/states/friends_empty_state.dart';
+import 'package:zap/features/friends/widgets/tiles/friend_request_tile.dart';
+import 'package:zap/features/friends/widgets/tiles/outgoing_request_tile.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 class RequestsTab extends StatelessWidget {
   final FriendsFeatureState controller;
+  final double bottomPadding;
 
-  const RequestsTab({super.key, required this.controller});
+  const RequestsTab({
+    super.key,
+    required this.controller,
+    this.bottomPadding = 104.0,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -18,224 +24,178 @@ class RequestsTab extends StatelessWidget {
       final outgoing = controller.outgoingRequests;
 
       if (incoming.isEmpty && outgoing.isEmpty) {
-        return const ZapEmptyState(
-          title: 'No Pending Requests',
-          subtitle: 'You have no incoming or outgoing friend requests.',
+        return const ResponsiveContent(
+          child: FriendsEmptyState(
+            icon: Icons.inbox_outlined,
+            message: 'No pending requests',
+            hint: 'New requests will show up here.',
+          ),
         );
       }
 
-      return ListView(
-        padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space20, vertical: ZapTokens.space12),
-        children: [
-          if (incoming.isNotEmpty) ...[
-            ZapSectionHeader(
-              title: 'Incoming Requests',
-              actionLabel: 'Accept All',
-              onAction: controller.acceptAllIncomingRequests,
-            ),
-            const SizedBox(height: ZapTokens.space12),
-            ...incoming.map((req) => _IncomingRequestItem(
-                  key: ValueKey(req.id),
-                  req: req,
-                  onAccept: () => controller.acceptRequest(req),
-                  onDecline: () => controller.rejectRequest(req),
-                )),
-            const SizedBox(height: ZapTokens.space24),
-          ],
-          if (outgoing.isNotEmpty) ...[
-            const ZapSectionHeader(title: 'Sent Requests'),
-            const SizedBox(height: ZapTokens.space12),
-            ...outgoing.map((req) {
-              final name = req.toEmail.isNotEmpty ? req.toEmail.split('@').first : 'Pending Friend';
-              return Padding(
-                padding: const EdgeInsets.only(bottom: ZapTokens.space8),
-                child: ZapCard(
-                  child: Row(
-                    children: [
-                      ZapAvatar(initials: name.substring(0, 1), size: 40),
-                      const SizedBox(width: ZapTokens.space16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              name,
-                              style: ZapTokens.titleMd.copyWith(
-                                color: ZapTokens.textFor(context),
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              req.toEmail,
-                              style: ZapTokens.bodyMd.copyWith(
-                                color: ZapTokens.tertiaryTextFor(context),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      ZapButton(
-                        label: 'Cancel',
-                        variant: ZapButtonVariant.ghost,
-                        compact: true,
-                        onTap: () => controller.cancelOutgoingRequest(req),
-                      ),
-                    ],
-                  ),
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          return Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: appContentMaxWidth(constraints.maxWidth),
+              ),
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                  ZapTokens.space20,
+                  ZapTokens.space12,
+                  ZapTokens.space20,
+                  bottomPadding,
                 ),
-              );
-            }),
-          ],
-        ],
+                children: [
+                  if (incoming.isNotEmpty) ...[
+                    _SectionHeader(
+                      title: 'Received',
+                      count: incoming.length,
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: controller.isProcessing.value
+                                ? null
+                                : () => _confirmBulkAction(
+                                      context,
+                                      title: 'Accept all requests?',
+                                      message:
+                                          'This will accept ${incoming.length} incoming requests.',
+                                      action:
+                                          controller.acceptAllIncomingRequests,
+                                    ),
+                            icon: const Icon(Icons.done_all_rounded),
+                            label: const Text('Accept All'),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: controller.isProcessing.value
+                                ? null
+                                : () => _confirmBulkAction(
+                                      context,
+                                      title: 'Decline all requests?',
+                                      message:
+                                          'This will decline ${incoming.length} incoming requests.',
+                                      action:
+                                          controller.declineAllIncomingRequests,
+                                    ),
+                            icon: const Icon(Icons.clear_all_rounded),
+                            label: const Text('Decline All'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    ...incoming.map(
+                      (req) => FriendRequestTile(
+                        request: req,
+                        onAccept: () => controller.acceptRequest(req),
+                        onReject: () => controller.rejectRequest(req),
+                        onBlock: () => controller.blockRequester(req),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  if (outgoing.isNotEmpty) ...[
+                    _SectionHeader(
+                      title: 'Sent',
+                      count: outgoing.length,
+                    ),
+                    const SizedBox(height: 10),
+                    ...outgoing.map(
+                      (req) => OutgoingRequestTile(
+                        request: req,
+                        onCancel: () => controller.cancelOutgoingRequest(req),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+        },
       );
     });
   }
 }
 
-class _IncomingRequestItem extends StatefulWidget {
-  final FriendRequest req;
-  final VoidCallback onAccept;
-  final VoidCallback onDecline;
+Future<void> _confirmBulkAction(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required Future<void> Function() action,
+}) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (_) => AlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Confirm'),
+        ),
+      ],
+    ),
+  );
+  if (confirmed == true) {
+    await action();
+  }
+}
 
-  const _IncomingRequestItem({
-    super.key,
-    required this.req,
-    required this.onAccept,
-    required this.onDecline,
+class _SectionHeader extends StatelessWidget {
+  final String title;
+  final int count;
+
+  const _SectionHeader({
+    required this.title,
+    required this.count,
   });
 
   @override
-  State<_IncomingRequestItem> createState() => _IncomingRequestItemState();
-}
-
-class _IncomingRequestItemState extends State<_IncomingRequestItem> with TickerProviderStateMixin {
-  late final AnimationController _acceptController;
-  late final AnimationController _declineController;
-  late final Animation<Offset> _slideAnimation;
-  late final Animation<double> _scaleAnimation;
-  late final Animation<double> _fadeAnimation;
-
-  bool _isAccepting = false;
-  bool _isDeclining = false;
-  bool _isCollapsed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _acceptController = AnimationController(vsync: this, duration: ZapMotion.normal);
-    _slideAnimation = Tween<Offset>(begin: Offset.zero, end: const Offset(1.5, 0.0)).animate(
-      CurvedAnimation(parent: _acceptController, curve: ZapMotion.spring),
-    );
-
-    _declineController = AnimationController(vsync: this, duration: ZapMotion.quick);
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
-      CurvedAnimation(parent: _declineController, curve: ZapMotion.ease),
-    );
-    _fadeAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
-      CurvedAnimation(parent: _declineController, curve: Curves.easeOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _acceptController.dispose();
-    _declineController.dispose();
-    super.dispose();
-  }
-
-  void _handleAccept() {
-    if (_isAccepting || _isDeclining) return;
-    setState(() => _isAccepting = true);
-    _acceptController.forward().then((_) {
-      if (mounted) {
-        setState(() => _isCollapsed = true);
-        Future.delayed(const Duration(milliseconds: 150), widget.onAccept);
-      }
-    });
-  }
-
-  void _handleDecline() {
-    if (_isAccepting || _isDeclining) return;
-    setState(() => _isDeclining = true);
-    _declineController.forward().then((_) {
-      if (mounted) {
-        setState(() => _isCollapsed = true);
-        Future.delayed(const Duration(milliseconds: 150), widget.onDecline);
-      }
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    if (_isCollapsed) return const SizedBox.shrink();
+    final theme = Theme.of(context);
 
-    final name = widget.req.fromDisplayName.isNotEmpty
-        ? widget.req.fromDisplayName
-        : widget.req.fromEmail.split('@').first;
-
-    Widget cardContent = ZapCard(
-      elevated: true,
-      glow: _isAccepting ? ZapTokens.signalGreen : null,
-      padding: const EdgeInsets.all(ZapTokens.space16),
-      child: Column(
-        children: [
-          ZapAvatar(
-            initials: name.substring(0, 1),
-            size: 64, // Large avatar
-          ),
-          const SizedBox(height: ZapTokens.space12),
-          Text(
-            name,
-            style: ZapTokens.titleLg.copyWith(
-              color: ZapTokens.textFor(context),
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.2,
             ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            'Mutual friends: 3',
-            style: ZapTokens.bodyMd.copyWith(
-              color: ZapTokens.mutedTextFor(context),
+        ),
+        const SizedBox(width: 12),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: theme.dividerColor.withValues(alpha: 0.75),
             ),
           ),
-          const SizedBox(height: ZapTokens.space16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              ZapButton(
-                label: 'Accept',
-                variant: ZapButtonVariant.primary,
-                compact: true,
-                onTap: _handleAccept,
-              ),
-              const SizedBox(width: ZapTokens.space12),
-              ZapButton(
-                label: 'Decline',
-                variant: ZapButtonVariant.ghost,
-                compact: true,
-                onTap: _handleDecline,
-              ),
-            ],
+          child: Text(
+            '$count',
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
           ),
-        ],
-      ),
-    );
-
-    if (_isAccepting) {
-      cardContent = SlideTransition(position: _slideAnimation, child: cardContent);
-    } else if (_isDeclining) {
-      cardContent = ScaleTransition(
-        scale: _scaleAnimation,
-        child: FadeTransition(opacity: _fadeAnimation, child: cardContent),
-      );
-    }
-
-    return AnimatedSize(
-      duration: ZapMotion.quick,
-      curve: ZapMotion.ease,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: ZapTokens.space12),
-        child: cardContent,
-      ),
+        ),
+      ],
     );
   }
 }

@@ -65,6 +65,8 @@ class TransferProofSheet extends StatelessWidget {
     final effectiveMetadata = metadata ??
         (entries.isEmpty ? null : controller.metadataFor(entries.first));
     final proof = effectiveMetadata?.proof;
+    final primaryEntry = entries.first;
+    final duration = _proofDuration(effectiveMetadata, primaryEntry);
 
     return SafeArea(
       top: false,
@@ -90,14 +92,16 @@ class TransferProofSheet extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             Text(
-              batchMode ? '$title batch' : title,
+              'Digital Receipt',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
             ),
             const SizedBox(height: 6),
             Text(
-              '${entries.length} file(s) - ${FileSizeFormatter.format(totalBytes)}',
+              batchMode
+                  ? '$title batch - ${entries.length} file(s) - ${FileSizeFormatter.format(totalBytes)}'
+                  : '$title - ${FileSizeFormatter.format(totalBytes)}',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context)
                         .colorScheme
@@ -147,7 +151,35 @@ class TransferProofSheet extends StatelessWidget {
             _ProofRow(
               label: 'Completed',
               value: proof?.completedAt?.toLocal().toString() ??
-                  entries.first.timestamp.toLocal().toString(),
+                  primaryEntry.timestamp.toLocal().toString(),
+            ),
+            _ProofRow(
+              label: 'Transfer ID',
+              value: effectiveMetadata?.transferId ??
+                  effectiveMetadata?.historyId ??
+                  primaryEntry.id,
+            ),
+            _ProofRow(
+              label: 'Checksum',
+              value: proof?.verificationState.label ??
+                  effectiveMetadata?.verificationState.label ??
+                  'Not recorded',
+            ),
+            _ProofRow(
+              label: 'Speed',
+              value: duration == null
+                  ? 'Not recorded'
+                  : _proofSpeed(totalBytes, duration),
+            ),
+            _ProofRow(
+              label: 'Duration',
+              value: duration == null
+                  ? 'Not recorded'
+                  : _proofDurationLabel(duration),
+            ),
+            _ProofRow(
+              label: 'Devices',
+              value: _proofDevices(effectiveMetadata, primaryEntry),
             ),
             const SizedBox(height: 18),
             Text(
@@ -187,4 +219,48 @@ class TransferProofSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+Duration? _proofDuration(
+  TransferHistoryMetadata? metadata,
+  TransferHistoryTableData entry,
+) {
+  final started = metadata?.startedAt;
+  final completed = metadata?.completedAt ?? entry.timestamp;
+  if (started == null || completed.isBefore(started)) return null;
+  final duration = completed.difference(started);
+  return duration.inMilliseconds <= 0 ? null : duration;
+}
+
+String _proofSpeed(int bytes, Duration duration) {
+  final seconds = duration.inMilliseconds / 1000;
+  if (seconds <= 0) return 'Not recorded';
+  final bytesPerSecond = bytes / seconds;
+  if (bytesPerSecond >= 1024 * 1024) {
+    return '${(bytesPerSecond / (1024 * 1024)).toStringAsFixed(1)} MB/s';
+  }
+  if (bytesPerSecond >= 1024) {
+    return '${(bytesPerSecond / 1024).toStringAsFixed(0)} KB/s';
+  }
+  return '${bytesPerSecond.toStringAsFixed(0)} B/s';
+}
+
+String _proofDurationLabel(Duration duration) {
+  final minutes = duration.inMinutes;
+  final seconds = duration.inSeconds % 60;
+  if (minutes > 0) return '${minutes}m ${seconds}s';
+  if (duration.inSeconds > 0) return '${duration.inSeconds}s';
+  return '${duration.inMilliseconds}ms';
+}
+
+String _proofDevices(
+  TransferHistoryMetadata? metadata,
+  TransferHistoryTableData entry,
+) {
+  final source = metadata?.sourceDeviceId ?? metadata?.senderLabel;
+  final target = metadata?.targetDeviceId ?? metadata?.receiverLabel;
+  if ((source ?? '').isNotEmpty && (target ?? '').isNotEmpty) {
+    return '$source -> $target';
+  }
+  return entry.userOrDeviceName;
 }

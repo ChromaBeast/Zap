@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:zap/core/theme/zap_motion.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -14,9 +15,11 @@ class AddFilesZone extends StatefulWidget {
   State<AddFilesZone> createState() => _AddFilesZoneState();
 }
 
-class _AddFilesZoneState extends State<AddFilesZone> with SingleTickerProviderStateMixin {
+class _AddFilesZoneState extends State<AddFilesZone>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _borderController;
   bool _isDragOver = false;
+  bool _isHovering = false;
 
   @override
   void initState() {
@@ -35,82 +38,171 @@ class _AddFilesZoneState extends State<AddFilesZone> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
+    final active = _isDragOver || _isHovering;
+
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: ZapTokens.space20,
         vertical: ZapTokens.space12,
       ),
-      child: GestureDetector(
-        onTap: () => widget.controller.pickFiles(type: FileType.any),
-        child: DragTarget<Object>(
-          onWillAcceptWithDetails: (_) {
-            setState(() {
-              _isDragOver = true;
-              _borderController.stop();
-            });
-            return true;
-          },
-          onLeave: (_) {
-            setState(() {
-              _isDragOver = false;
-              _borderController.repeat();
-            });
-          },
-          onAcceptWithDetails: (_) {
-            setState(() {
-              _isDragOver = false;
-              _borderController.repeat();
-            });
-          },
-          builder: (context, _, __) {
-            return ZapCard(
-              glow: _isDragOver ? ZapTokens.signalBlue : null,
-              padding: EdgeInsets.zero,
-              color: _isDragOver
-                  ? ZapTokens.signalBlue.withValues(alpha: 0.08)
-                  : ZapTokens.cardFor(context),
-              child: CustomPaint(
-                painter: _DashedBorderPainter(
-                  animationValue: _borderController.value,
-                  color: _isDragOver ? ZapTokens.signalBlue : ZapTokens.tertiaryTextFor(context),
-                  solid: _isDragOver,
-                ),
-                child: Container(
-                  height: 140,
-                  width: double.infinity,
-                  alignment: Alignment.center,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        LucideIcons.plus,
-                        color: ZapTokens.tertiaryTextFor(context),
-                        size: 32,
-                      ),
-                      const SizedBox(height: ZapTokens.space12),
-                      Text(
-                        'Browse files',
-                        style: ZapTokens.titleLg.copyWith(
-                          color: ZapTokens.textFor(context),
-                        ),
-                      ),
-                      const SizedBox(height: ZapTokens.space4),
-                      Text(
-                        'Supports files, folders, and archives',
-                        style: ZapTokens.bodyMd.copyWith(
-                          color: ZapTokens.mutedTextFor(context),
-                        ),
-                      ),
-                    ],
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _isHovering = true),
+        onExit: (_) => setState(() => _isHovering = false),
+        child: GestureDetector(
+          onTap: () => widget.controller.pickFiles(type: FileType.any),
+          child: DragTarget<Object>(
+            onWillAcceptWithDetails: (_) {
+              setState(() {
+                _isDragOver = true;
+                _borderController.stop();
+              });
+              return true;
+            },
+            onLeave: (_) {
+              setState(() {
+                _isDragOver = false;
+                _borderController.repeat();
+              });
+            },
+            onAcceptWithDetails: (_) {
+              setState(() {
+                _isDragOver = false;
+                _borderController.repeat();
+              });
+            },
+            builder: (context, _, __) {
+              return AnimatedSlide(
+                offset: Offset(0, active ? -0.018 : 0),
+                duration: ZapMotion.hoverDuration,
+                curve: ZapMotion.ease,
+                child: AnimatedScale(
+                  scale: active ? 1.01 : 1,
+                  duration: ZapMotion.hoverDuration,
+                  curve: ZapMotion.spring,
+                  child: ZapCard(
+                    glow: active ? ZapTokens.signalBlue : null,
+                    elevated: active,
+                    padding: EdgeInsets.zero,
+                    color: active
+                        ? ZapTokens.signalBlue.withValues(alpha: 0.08)
+                        : ZapTokens.cardFor(context),
+                    child: AnimatedBuilder(
+                      animation: _borderController,
+                      builder: (context, _) {
+                        return CustomPaint(
+                          painter: _DashedBorderPainter(
+                            animationValue: _borderController.value,
+                            color: active
+                                ? ZapTokens.signalBlue
+                                : ZapTokens.tertiaryTextFor(context),
+                            solid: active,
+                          ),
+                          child: SizedBox(
+                            height: 148,
+                            width: double.infinity,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                if (active)
+                                  Positioned.fill(
+                                    child: CustomPaint(
+                                      painter: _TrayMagnetPainter(
+                                        color: ZapTokens.signalBlue.withValues(
+                                          alpha: 0.16,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    AnimatedSlide(
+                                      offset: Offset(0, active ? -0.08 : 0),
+                                      duration: ZapMotion.hoverDuration,
+                                      curve: ZapMotion.ease,
+                                      child: ZapCard(
+                                        elevated: true,
+                                        borderRadius: ZapTokens.r12,
+                                        padding: const EdgeInsets.all(
+                                          ZapTokens.space12,
+                                        ),
+                                        color: ZapTokens.elevatedFor(context),
+                                        glow: active
+                                            ? ZapTokens.signalAmber
+                                            : null,
+                                        child: Icon(
+                                          active
+                                              ? LucideIcons.uploadCloud
+                                              : LucideIcons.folderUp,
+                                          color: active
+                                              ? ZapTokens.signalBlue
+                                              : ZapTokens.textFor(context),
+                                          size: 30,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: ZapTokens.space12),
+                                    Text(
+                                      active
+                                          ? 'Release to add files'
+                                          : 'Browse or drop files',
+                                      style: ZapTokens.titleLg.copyWith(
+                                        color: ZapTokens.textFor(context),
+                                      ),
+                                    ),
+                                    const SizedBox(height: ZapTokens.space4),
+                                    Text(
+                                      'Supports files, folders, and archives',
+                                      style: ZapTokens.bodyMd.copyWith(
+                                        color: ZapTokens.mutedTextFor(context),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
   }
+}
+
+class _TrayMagnetPainter extends CustomPainter {
+  const _TrayMagnetPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    final center = Offset(size.width / 2, size.height / 2 - 8);
+    for (final radius in const [34.0, 56.0, 78.0]) {
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: center,
+          width: radius * 2.6,
+          height: radius,
+        ),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TrayMagnetPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class _DashedBorderPainter extends CustomPainter {

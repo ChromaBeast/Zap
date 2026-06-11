@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 
 /// Provides haptic and audio feedback for transfer events.
-/// 
+///
 /// This service enhances the user experience by providing
 /// tactile and audio feedback during transfer operations,
 /// making the app feel more responsive and native-like.
@@ -16,7 +16,7 @@ class TransferFeedbackService extends AppResource {
 
   /// Whether haptic feedback is enabled.
   final bool enableHaptics;
-  
+
   /// Whether sound feedback is enabled.
   final bool enableSounds;
 
@@ -25,6 +25,7 @@ class TransferFeedbackService extends AppResource {
     if (enableHaptics) {
       HapticFeedback.lightImpact();
     }
+    _playClick();
   }
 
   /// Called when a transfer makes progress (throttled).
@@ -38,6 +39,7 @@ class TransferFeedbackService extends AppResource {
     if (enableHaptics) {
       HapticFeedback.mediumImpact();
     }
+    _playClick();
   }
 
   /// Called when a transfer fails.
@@ -45,6 +47,7 @@ class TransferFeedbackService extends AppResource {
     if (enableHaptics) {
       HapticFeedback.heavyImpact();
     }
+    _playAlert();
   }
 
   /// Called when a transfer is cancelled.
@@ -52,6 +55,7 @@ class TransferFeedbackService extends AppResource {
     if (enableHaptics) {
       HapticFeedback.lightImpact();
     }
+    _playAlert();
   }
 
   /// Called when a file is received.
@@ -59,6 +63,7 @@ class TransferFeedbackService extends AppResource {
     if (enableHaptics) {
       HapticFeedback.selectionClick();
     }
+    _playClick();
   }
 
   /// Called when a batch transfer completes.
@@ -70,6 +75,7 @@ class TransferFeedbackService extends AppResource {
         HapticFeedback.mediumImpact();
       });
     }
+    _playClick();
   }
 
   /// Called when a peer is discovered.
@@ -77,6 +83,7 @@ class TransferFeedbackService extends AppResource {
     if (enableHaptics) {
       HapticFeedback.selectionClick();
     }
+    _playClick();
   }
 
   /// Called when a connection is established.
@@ -84,6 +91,7 @@ class TransferFeedbackService extends AppResource {
     if (enableHaptics) {
       HapticFeedback.lightImpact();
     }
+    _playClick();
   }
 
   /// Called when a connection is lost.
@@ -91,6 +99,7 @@ class TransferFeedbackService extends AppResource {
     if (enableHaptics) {
       HapticFeedback.heavyImpact();
     }
+    _playAlert();
   }
 
   /// Called when an error occurs (non-transfer).
@@ -98,6 +107,7 @@ class TransferFeedbackService extends AppResource {
     if (enableHaptics) {
       HapticFeedback.vibrate();
     }
+    _playAlert();
   }
 
   /// Called for a successful action (e.g., file saved).
@@ -105,5 +115,16 @@ class TransferFeedbackService extends AppResource {
     if (enableHaptics) {
       HapticFeedback.mediumImpact();
     }
+    _playClick();
+  }
+
+  void _playClick() {
+    if (!enableSounds) return;
+    unawaited(SystemSound.play(SystemSoundType.click));
+  }
+
+  void _playAlert() {
+    if (!enableSounds) return;
+    unawaited(SystemSound.play(SystemSoundType.alert));
   }
 }

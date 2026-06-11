@@ -8,11 +8,6 @@ import 'package:zap/firebase_options.dart';
 import '../../utils/capability_detector.dart';
 import '../../utils/platform_detector.dart';
 
-const bool _enableDebugAppCheck = bool.fromEnvironment(
-  'UNISHARE_ENABLE_DEBUG_APP_CHECK',
-  defaultValue: false,
-);
-
 /// Manages Firebase service initialization with platform-specific configuration.
 ///
 /// This service handles:
@@ -75,16 +70,11 @@ class FirebaseServiceManager {
   /// Initializes Firebase App Check for security.
   ///
   /// App Check is only supported on Android, iOS, and macOS platforms.
-  /// Uses debug provider in debug mode, production providers otherwise.
+  /// Always activates — uses debug provider in debug mode, production
+  /// providers otherwise. Skipping activation in debug left the native
+  /// Android SDK without an AppCheckProvider, causing its
+  /// LocalRequestInterceptor to corrupt auth headers on callable requests.
   Future<void> _initializeAppCheck() async {
-    if (kDebugMode && !_enableDebugAppCheck) {
-      Zap.log(
-        'Firebase App Check skipped in debug. Set '
-        '--dart-define=UNISHARE_ENABLE_DEBUG_APP_CHECK=true to test it.',
-      );
-      return;
-    }
-
     try {
       final androidProvider =
           kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity;

@@ -53,6 +53,19 @@ void main() {
         ['beta.jpg', 'alpha.txt', 'zeta.jpg']);
   });
 
+  test('sortSelectionFiles preserves manual ordering', () {
+    final files = [
+      directFile(name: 'zeta.jpg', size: 100),
+      directFile(name: 'alpha.txt', size: 200),
+      directFile(name: 'beta.jpg', size: 150),
+    ];
+
+    final manual = sortSelectionFiles(files, mode: SelectionSortMode.manual);
+
+    expect(
+        manual.map((file) => file.name), ['zeta.jpg', 'alpha.txt', 'beta.jpg']);
+  });
+
   test('groupSelectionFiles groups by type', () {
     final files = [
       directFile(name: 'a.jpg', size: 10),

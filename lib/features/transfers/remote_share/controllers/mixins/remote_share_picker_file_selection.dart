@@ -120,6 +120,12 @@ mixin _RemoteSharePickerFileSelectionMixin
 
   void removeSelectedFile(ShareableFile file) => selectedFiles.remove(file);
   void clearSelectedFiles() => selectedFiles.clear();
+  void reorderSelectedFiles(List<ShareableFile> files) {
+    selectionSortMode.value = SelectionSortMode.manual;
+    selectedFiles
+      ..clear()
+      ..addAll(files);
+  }
 
   @override
   Future<void> sendSelectedFilesToDevice(DeviceModel device) async {

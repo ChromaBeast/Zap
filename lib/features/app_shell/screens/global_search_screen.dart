@@ -6,11 +6,9 @@ import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/zap_motion.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
-import 'package:zap/features/friends/services/friends/friends_service.dart';
-import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
-import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/app_runtime.dart';
+import '../utils/global_search_utils.dart';
 import 'global_search_widgets.dart';
 
 class GlobalSearchScreen extends ConsumerStatefulWidget {
@@ -36,9 +34,9 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
     ref.watch(appShellServicesProvider);
 
     return AppSignalBuilder(() {
-      final devices = _matchingDevices();
-      final friends = _matchingFriends();
-      final history = _matchingHistory();
+      final devices = GlobalSearchUtils.matchingDevices(_query);
+      final friends = GlobalSearchUtils.matchingFriends(_query);
+      final history = GlobalSearchUtils.matchingHistory(_query);
       final hasQuery = _query.trim().isNotEmpty;
       final hasResults = devices.isNotEmpty || friends.isNotEmpty || history.isNotEmpty;
       final ambientColor = devices.isNotEmpty
@@ -112,7 +110,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                                     children: [
                                       for (final friend in friends.take(3))
                                         ZapFriendTile(
-                                          name: _friendName(friend),
+                                          name: GlobalSearchUtils.friendName(friend),
                                           subtitle: friend.friendEmail,
                                           isOnline: friend.isOnline.value,
                                           onSend: _sendToFriend,
@@ -127,13 +125,13 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                                       for (final entry in history.take(3))
                                         ZapTransferTile(
                                           fileName: entry.fileName,
-                                          sizeLabel: _sizeLabel(entry.fileSize),
+                                          sizeLabel: GlobalSearchUtils.sizeLabel(entry.fileSize),
                                           peerName: entry.userOrDeviceName,
                                           timestamp: entry.timestamp,
                                           direction: entry.isSender
                                               ? ZapTransferDirection.sent
                                               : ZapTransferDirection.received,
-                                          status: _statusFor(entry.status),
+                                          status: GlobalSearchUtils.statusFor(entry.status),
                                           onTap: () => Zap.toNamed(
                                             AppRoutes.history,
                                             arguments: {
@@ -160,47 +158,6 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
     setState(() => _query = value);
   }
 
-  List<dynamic> _matchingDevices() {
-    if (!Zap.isRegistered<DeviceService>()) return const [];
-    final q = _query.trim().toLowerCase();
-    if (q.isEmpty) return const [];
-    return Zap.find<DeviceService>()
-        .myDevices
-        .where((device) => device.name.toLowerCase().contains(q) || device.os.toLowerCase().contains(q))
-        .take(6)
-        .toList(growable: false);
-  }
-
-  List<dynamic> _matchingFriends() {
-    if (!Zap.isRegistered<FriendsService>()) return const [];
-    final q = _query.trim().toLowerCase();
-    if (q.isEmpty) return const [];
-    return Zap.find<FriendsService>()
-        .friends
-        .where((friend) => _friendName(friend).toLowerCase().contains(q) || friend.friendEmail.toLowerCase().contains(q))
-        .take(6)
-        .toList(growable: false);
-  }
-
-  List<dynamic> _matchingHistory() {
-    if (!Zap.isRegistered<HistoryFeatureState>()) return const [];
-    final q = _query.trim().toLowerCase();
-    if (q.isEmpty) return const [];
-    return Zap.find<HistoryFeatureState>()
-        .history
-        .where((entry) => entry.fileName.toLowerCase().contains(q) || entry.userOrDeviceName.toLowerCase().contains(q))
-        .take(8)
-        .toList(growable: false);
-  }
-
-  String _friendName(dynamic friend) {
-    final displayName = friend.friendDisplayName.trim();
-    if (displayName.isNotEmpty) return displayName;
-    final email = friend.friendEmail.trim();
-    if (email.contains('@')) return email.split('@').first;
-    return email.isEmpty ? 'Friend' : email;
-  }
-
   Future<void> _sendToDevice(dynamic device) async {
     final workflow = Zap.maybeFind<RemoteShareWorkflow>(from: 'GlobalSearchScreen._sendToDevice');
     if (workflow == null) return;
@@ -211,22 +168,5 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
     final workflow = Zap.maybeFind<RemoteShareWorkflow>(from: 'GlobalSearchScreen._sendToFriend');
     if (workflow == null) return;
     await workflow.beginUnifiedSendFlow();
-  }
-
-  ZapStatus _statusFor(String status) {
-    final n = status.toLowerCase();
-    if (n.contains('fail') || n.contains('cancel') || n.contains('timeout')) return ZapStatus.error;
-    if (n.contains('partial')) return ZapStatus.warning;
-    if (n.contains('pending') || n.contains('progress')) return ZapStatus.pending;
-    return ZapStatus.success;
-  }
-
-  String _sizeLabel(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    final kb = bytes / 1024;
-    if (kb < 1024) return '${kb.toStringAsFixed(1)} KB';
-    final mb = kb / 1024;
-    if (mb < 1024) return '${mb.toStringAsFixed(1)} MB';
-    return '${(mb / 1024).toStringAsFixed(1)} GB';
   }
 }

@@ -10,9 +10,24 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
 
   String _requestSummaryName(TransferRequest request) {
     final files = request.files;
-    if (files.length > 1) return '${files.length} files';
+    if (files.length > 1) {
+      final folderName = _commonFolderPrefix(files);
+      if (folderName != null) return '${files.length} files from $folderName/';
+      return '${files.length} files';
+    }
     if (files.isNotEmpty) return files.first.fileName;
     return request.fileName ?? 'Incoming file';
+  }
+
+  static String? _commonFolderPrefix(List<TransferRequestFile> files) {
+    final topDirs = <String>{};
+    for (final file in files) {
+      final rel = file.relativePath;
+      if (rel == null || !rel.contains('/')) return null;
+      topDirs.add(rel.split('/').first);
+    }
+    if (topDirs.length == 1) return topDirs.first;
+    return null;
   }
 
   String _requestDetail(TransferRequest request) {

@@ -24,6 +24,18 @@ class FileSelectionSummary {
   int get validCount => fileCount - invalidCount;
   String get countLabel => fileCount == 1 ? '1 file' : '$fileCount files';
   String get sizeLabel => FileSizeFormatter.format(totalBytes);
+  String get estimatedTimeLabel {
+    if (!hasFiles) return '--';
+    const estimatedBytesPerSecond = 24 * 1024 * 1024;
+    final seconds =
+        (totalBytes / estimatedBytesPerSecond).ceil().clamp(1, 3599);
+    if (seconds < 60) return '${seconds}s';
+    final minutes = seconds ~/ 60;
+    final remainingSeconds = seconds % 60;
+    return remainingSeconds == 0
+        ? '${minutes}m'
+        : '${minutes}m ${remainingSeconds}s';
+  }
 }
 
 FileSelectionSummary summarizeSelectedFiles(Iterable<ShareableFile> files) {
@@ -103,6 +115,32 @@ class FileSelectionComposerSummary extends StatelessWidget {
                 color: ZapTokens.mutedTextFor(context),
               ),
             ),
+            const SizedBox(height: ZapTokens.space12),
+            Row(
+              children: [
+                Expanded(
+                  child: _SummaryMetric(
+                    label: 'Files',
+                    value:
+                        summary.hasFiles ? summary.validCount.toString() : '0',
+                  ),
+                ),
+                const SizedBox(width: ZapTokens.space8),
+                Expanded(
+                  child: _SummaryMetric(
+                    label: 'Size',
+                    value: summary.hasFiles ? summary.sizeLabel : '0 KB',
+                  ),
+                ),
+                const SizedBox(width: ZapTokens.space8),
+                Expanded(
+                  child: _SummaryMetric(
+                    label: 'Estimated',
+                    value: summary.estimatedTimeLabel,
+                  ),
+                ),
+              ],
+            ),
             if (summary.hasInvalidFiles) ...[
               const SizedBox(height: ZapTokens.space12),
               ZapCard(
@@ -150,5 +188,53 @@ class FileSelectionComposerSummary extends StatelessWidget {
         ),
       );
     });
+  }
+}
+
+class _SummaryMetric extends StatelessWidget {
+  const _SummaryMetric({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: ZapTokens.elevatedFor(context).withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(ZapTokens.r12),
+        border: Border.all(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? ZapTokens.border.withValues(alpha: 0.72)
+              : ZapTokens.lightBorder.withValues(alpha: 0.72),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(ZapTokens.space8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ZapTokens.label.copyWith(
+                color: ZapTokens.mutedTextFor(context),
+              ),
+            ),
+            const SizedBox(height: ZapTokens.space4),
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ZapTokens.titleMd.copyWith(
+                color: ZapTokens.textFor(context),
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

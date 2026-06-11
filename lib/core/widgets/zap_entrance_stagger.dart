@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/zap_motion.dart';
 
@@ -23,6 +25,7 @@ class _ZapEntranceStaggerState extends State<ZapEntranceStagger>
   late final AnimationController _controller;
   late final Animation<double> _slideAnimation;
   late final Animation<double> _opacityAnimation;
+  Timer? _visibilityFallbackTimer;
 
   @override
   void initState() {
@@ -46,19 +49,33 @@ class _ZapEntranceStaggerState extends State<ZapEntranceStagger>
       ),
     );
 
+    _startAnimation();
+  }
+
+  void _startAnimation() {
+    final totalDuration = widget.delay + ZapMotion.normal;
+    _visibilityFallbackTimer =
+        Timer(totalDuration + const Duration(milliseconds: 120), () {
+      if (mounted && !_controller.isCompleted) {
+        _controller.value = 1.0;
+      }
+    });
+
     if (widget.delay == Duration.zero) {
       _controller.forward();
-    } else {
-      Future.delayed(widget.delay, () {
-        if (mounted) {
-          _controller.forward();
-        }
-      });
+      return;
     }
+
+    Future<void>.delayed(widget.delay, () {
+      if (mounted) {
+        _controller.forward();
+      }
+    });
   }
 
   @override
   void dispose() {
+    _visibilityFallbackTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }

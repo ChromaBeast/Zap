@@ -2,6 +2,7 @@ import 'package:zap/shared/models/shareable_file.dart';
 import 'package:path/path.dart' as p;
 
 enum SelectionSortMode {
+  manual,
   name,
   size,
   type,
@@ -60,6 +61,8 @@ List<ShareableFile> sortSelectionFiles(
   final sorted = files.toList(growable: false);
   sorted.sort((left, right) {
     switch (mode) {
+      case SelectionSortMode.manual:
+        return 0;
       case SelectionSortMode.name:
         return left.name.toLowerCase().compareTo(right.name.toLowerCase());
       case SelectionSortMode.size:

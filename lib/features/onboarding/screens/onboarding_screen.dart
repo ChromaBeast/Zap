@@ -51,29 +51,33 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final pages = [
-      OnboardingPageData(
-        title: l10n?.onboardingSendTitle ?? 'Lightning Fast',
-        description: l10n?.onboardingSendDescription ??
-            'Pick files, choose a target, and send without public links.',
+      const OnboardingPageData(
+        title: 'Discover Devices',
+        description: 'Find nearby devices instantly.',
         color: ZapTokens.signalBlue,
         accent: ZapTokens.signalAmber,
-        painter: OnboardingIllustrationKind.arcs,
+        painter: OnboardingIllustrationKind.radar,
       ),
-      OnboardingPageData(
-        title: l10n?.onboardingPrivacyTitle ?? 'Works Everywhere',
-        description: l10n?.onboardingPrivacyDescription ??
-            'Discover devices, friends, and guests across local and remote paths.',
+      const OnboardingPageData(
+        title: 'Select Files',
+        description: 'Lift files from folders and build a transfer stack.',
         color: ZapTokens.signalAmber,
         accent: ZapTokens.signalPurple,
-        painter: OnboardingIllustrationKind.nodes,
+        painter: OnboardingIllustrationKind.fileStack,
       ),
-      OnboardingPageData(
-        title: l10n?.onboardingTrackTitle ?? 'Your Files, Your Control',
-        description: l10n?.onboardingTrackDescription ??
-            'Keep permissions, progress, and privacy under your control.',
+      const OnboardingPageData(
+        title: 'Transfer',
+        description: 'Watch files move from this device to the receiver.',
         color: ZapTokens.signalGreen,
         accent: ZapTokens.signalBlue,
-        painter: OnboardingIllustrationKind.shield,
+        painter: OnboardingIllustrationKind.transfer,
+      ),
+      const OnboardingPageData(
+        title: 'Verify',
+        description: 'Every transfer verified.',
+        color: ZapTokens.signalPurple,
+        accent: ZapTokens.signalGreen,
+        painter: OnboardingIllustrationKind.proof,
       ),
     ];
     final isLastPage = _pageIndex == pages.length - 1;
@@ -146,10 +150,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   if (isLastPage) ...[
                     const SizedBox(height: ZapTokens.space8),
                     ZapButton(
-                      label: 'Run Setup Checklist',
+                      label: l10n?.onboardingSetupChecklist ??
+                          'Run Setup Checklist',
                       variant: ZapButtonVariant.ghost,
                       size: ZapButtonSize.sm,
                       fullWidth: true,
+                      foregroundColor: ZapTokens.signalBlue,
                       onTap: _runSetupChecklist,
                     ),
                   ],
@@ -182,7 +188,8 @@ class _PageIndicators extends StatelessWidget {
             width: index == activeIndex ? 32.0 : 8.0,
             height: 8,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: index == activeIndex ? 1.0 : 0.4),
+              color: Colors.white
+                  .withValues(alpha: index == activeIndex ? 1.0 : 0.4),
               borderRadius: BorderRadius.circular(ZapTokens.rFull),
             ),
           ),

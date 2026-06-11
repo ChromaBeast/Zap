@@ -24,7 +24,7 @@ extension FriendsFeatureStateSharing on FriendsFeatureState {
       AppToast.success('Invite is ready to share');
     } catch (e) {
       AppToast.error('Could not prepare invite',
-          detail: _friendErrorMessage(e));
+          detail: FriendsSearchHelper.friendErrorMessage(e));
     } finally {
       isInviting.value = false;
     }
@@ -57,7 +57,7 @@ extension FriendsFeatureStateSharing on FriendsFeatureState {
         relationship: FriendRelationshipState.outgoingRequest,
       );
     } catch (e) {
-      AppToast.error(_friendErrorMessage(e));
+      AppToast.error(FriendsSearchHelper.friendErrorMessage(e));
     } finally {
       isProcessing.value = false;
     }
