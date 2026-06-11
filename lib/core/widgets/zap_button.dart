@@ -7,9 +7,12 @@ enum ZapButtonVariant { primary, secondary, ghost, destructive }
 
 enum ZapButtonSize { sm, md, lg }
 
+enum ButtonState { idle, success, error }
+
 class ZapButton extends StatefulWidget {
   final String label;
   final ZapButtonVariant variant;
+  final ButtonState state;
   final bool isLoading;
   final bool? loading;
   final VoidCallback? onTap;
@@ -18,12 +21,15 @@ class ZapButton extends StatefulWidget {
   final ZapButtonSize? size;
   final IconData? icon;
   final String? semanticLabel;
+  final Color? foregroundColor;
+  final Color? backgroundColor;
 
   /// Primary buttons pair with a medium impact haptic before invoking `onTap`.
   const ZapButton({
     super.key,
     required this.label,
     this.variant = ZapButtonVariant.primary,
+    this.state = ButtonState.idle,
     this.isLoading = false,
     this.loading,
     this.onTap,
@@ -32,6 +38,8 @@ class ZapButton extends StatefulWidget {
     this.size,
     this.icon,
     this.semanticLabel,
+    this.foregroundColor,
+    this.backgroundColor,
   });
 
   @override
@@ -40,6 +48,7 @@ class ZapButton extends StatefulWidget {
 
 class _ZapButtonState extends State<ZapButton> {
   bool _pressed = false;
+  bool _hovered = false;
 
   bool get _loading => widget.loading ?? widget.isLoading;
 
@@ -56,15 +65,24 @@ class _ZapButtonState extends State<ZapButton> {
     widget.onTap!();
   }
 
+  void _setHovered(bool value) {
+    if (widget.onTap == null || _loading || _hovered == value) return;
+    setState(() => _hovered = value);
+  }
+
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onTap != null && !_loading;
     final resolvedSize =
         widget.size ?? (widget.compact ? ZapButtonSize.sm : ZapButtonSize.md);
-    final colors = _ZapButtonColors.resolve(
+    final resolvedColors = _ZapButtonColors.resolve(
       context,
       widget.variant,
       enabled,
+    );
+    final colors = resolvedColors.copyWith(
+      background: widget.backgroundColor,
+      foreground: widget.foregroundColor,
     );
     final minimumHeight = switch (resolvedSize) {
       ZapButtonSize.sm => 40.0,
@@ -79,53 +97,104 @@ class _ZapButtonState extends State<ZapButton> {
     final radius = widget.compact || resolvedSize == ZapButtonSize.sm
         ? ZapTokens.r12
         : ZapTokens.r16;
+    final lift = _pressed
+        ? 2.0
+        : _hovered
+            ? -4.0
+            : 0.0;
+    final visualScale = _pressed ? 0.98 : 1.0;
+    final success = widget.state == ButtonState.success;
+    final error = widget.state == ButtonState.error;
+    final stateBackground = success
+        ? ZapTokens.signalGreen
+        : error
+            ? ZapTokens.signalRose
+            : colors.background;
 
-    Widget button = Semantics(
-      button: true,
-      enabled: enabled,
-      label: widget.semanticLabel ?? widget.label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _setPressed(true),
-        onTapUp: (_) => _setPressed(false),
-        onTapCancel: () => _setPressed(false),
-        onTap: enabled ? _handleTap : null,
-        child: AnimatedScale(
-          scale: _pressed ? 0.95 : 1,
-          duration: ZapMotion.quick,
-          curve: ZapMotion.spring,
-          child: AnimatedContainer(
-            duration: ZapMotion.quick,
-            curve: ZapMotion.ease,
-            constraints: BoxConstraints(
-              minWidth: resolvedSize == ZapButtonSize.sm ? 64 : 88,
-              minHeight: minimumHeight,
-            ),
-            padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-            decoration: BoxDecoration(
-              color: colors.background,
-              borderRadius: BorderRadius.circular(radius),
-              border: colors.border,
-              boxShadow: [
-                if (widget.variant == ZapButtonVariant.primary && enabled)
-                  BoxShadow(
-                    color: ZapTokens.signalBlue.withValues(alpha: 0.24),
-                    blurRadius: 24,
+    Widget button = TweenAnimationBuilder<double>(
+      key: ValueKey<ButtonState>(widget.state),
+      tween: Tween(begin: 0, end: error ? 1 : 0),
+      duration: ZapMotion.verificationDuration,
+      curve: Curves.easeOutCubic,
+      builder: (context, shake, child) {
+        final shakeOffset =
+            error ? (1 - shake) * 5 * (shake < 0.5 ? 1 : -1) : 0.0;
+        return Transform.translate(
+          offset: Offset(shakeOffset, 0),
+          child: child,
+        );
+      },
+      child: Semantics(
+        button: true,
+        enabled: enabled,
+        label: widget.semanticLabel ?? widget.label,
+        child: MouseRegion(
+          onEnter: (_) => _setHovered(true),
+          onExit: (_) => _setHovered(false),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (_) => _setPressed(true),
+            onTapUp: (_) => _setPressed(false),
+            onTapCancel: () => _setPressed(false),
+            onTap: enabled ? _handleTap : null,
+            child: AnimatedSlide(
+              offset: Offset(0, lift / minimumHeight),
+              duration: ZapMotion.hoverDuration,
+              curve: ZapMotion.ease,
+              child: AnimatedScale(
+                scale: visualScale,
+                duration: ZapMotion.hoverDuration,
+                curve: ZapMotion.spring,
+                child: AnimatedContainer(
+                  duration: ZapMotion.hoverDuration,
+                  curve: ZapMotion.ease,
+                  constraints: BoxConstraints(
+                    minWidth: resolvedSize == ZapButtonSize.sm ? 64 : 88,
+                    minHeight: minimumHeight,
                   ),
-              ],
-            ),
-            child: Center(
-              widthFactor: widget.fullWidth ? 1 : null,
-              child: AnimatedSwitcher(
-                duration: ZapMotion.quick,
-                child: _loading
-                    ? _ButtonShimmer(color: colors.foreground)
-                    : _ButtonLabel(
-                        label: widget.label,
-                        icon: widget.icon,
-                        color: colors.foreground,
-                        small: resolvedSize == ZapButtonSize.sm,
+                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                  decoration: BoxDecoration(
+                    color: stateBackground,
+                    borderRadius: BorderRadius.circular(radius),
+                    border: colors.border,
+                    boxShadow: [
+                      if (enabled)
+                        BoxShadow(
+                          color: (success
+                                  ? ZapTokens.signalGreen
+                                  : error
+                                      ? ZapTokens.signalRose
+                                      : ZapTokens.signalBlue)
+                              .withValues(alpha: success ? 0.36 : 0.24),
+                          blurRadius: success ? 30 : 24,
+                          offset: Offset(0, _pressed ? 2 : 8),
+                        ),
+                    ],
+                  ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      if (success)
+                        const Positioned.fill(child: _SuccessPulse()),
+                      Center(
+                        widthFactor: widget.fullWidth ? 1 : null,
+                        child: AnimatedSwitcher(
+                          duration: ZapMotion.quick,
+                          child: _loading
+                              ? _ButtonShimmer(color: colors.foreground)
+                              : _ButtonLabel(
+                                  label: widget.label,
+                                  icon: widget.icon,
+                                  color: success || error
+                                      ? Colors.white
+                                      : colors.foreground,
+                                  small: resolvedSize == ZapButtonSize.sm,
+                                ),
+                        ),
                       ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -138,6 +207,31 @@ class _ZapButtonState extends State<ZapButton> {
     }
 
     return button;
+  }
+}
+
+class _SuccessPulse extends StatelessWidget {
+  const _SuccessPulse();
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      key: const ValueKey('success-pulse'),
+      tween: Tween(begin: 0, end: 1),
+      duration: ZapMotion.verificationDuration,
+      curve: ZapMotion.spring,
+      builder: (context, value, _) {
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(ZapTokens.r16),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: (1 - value) * 0.55),
+              width: 1 + value * 5,
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -248,6 +342,18 @@ class _ZapButtonColors {
   final Color background;
   final Color foreground;
   final Border? border;
+
+  _ZapButtonColors copyWith({
+    Color? background,
+    Color? foreground,
+    Border? border,
+  }) {
+    return _ZapButtonColors(
+      background: background ?? this.background,
+      foreground: foreground ?? this.foreground,
+      border: border ?? this.border,
+    );
+  }
 
   static _ZapButtonColors resolve(
     BuildContext context,

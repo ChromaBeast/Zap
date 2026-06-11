@@ -10,6 +10,8 @@ import 'package:zap/features/transfers/shared/services/targets/send_target_prefe
 import 'package:zap/features/transfers/shared/services/targets/send_schedule_preset_service.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/shared/models/device_model.dart';
+import 'package:zap/core/theme/zap_motion.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 
 part 'send_target_picker_sheet_tiles.dart';
 part 'send_target_picker_sheet_avatars.dart';
@@ -149,12 +151,12 @@ Future<void> showSendTargetPickerSheet(
                         childCount: recent.length,
                         itemBuilder: (context, index) => recent[index],
                       ),
-                    if (filteredDevices.isNotEmpty)
+                    if (filteredPeers.isNotEmpty)
                       _TargetGridSection(
-                        title: 'My Devices',
-                        childCount: filteredDevices.length,
-                        itemBuilder: (context, index) => _DeviceTargetGridItem(
-                          device: filteredDevices[index],
+                        title: 'Nearby',
+                        childCount: filteredPeers.length,
+                        itemBuilder: (context, index) => _NearbyTargetGridItem(
+                          peer: filteredPeers[index],
                           controller: controller,
                         ),
                       ),
@@ -167,14 +169,10 @@ Future<void> showSendTargetPickerSheet(
                           controller: controller,
                         ),
                       ),
-                    if (filteredPeers.isNotEmpty)
-                      _TargetGridSection(
-                        title: 'Nearby',
-                        childCount: filteredPeers.length,
-                        itemBuilder: (context, index) => _NearbyTargetGridItem(
-                          peer: filteredPeers[index],
-                          controller: controller,
-                        ),
+                    if (filteredDevices.isNotEmpty)
+                      _RemoteDeviceListSection(
+                        devices: filteredDevices,
+                        controller: controller,
                       ),
                     const SliverToBoxAdapter(child: SizedBox(height: 8)),
                   ],

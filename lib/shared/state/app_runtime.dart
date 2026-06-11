@@ -102,11 +102,7 @@ class Zap {
   }
 
   static void log(String message) {
-    const logsEnabled = bool.fromEnvironment('ZAP_ENABLE_LOGS');
-    if (!testMode && !diagnosticsEnabled && !logsEnabled) {
-      return;
-    }
-    debugPrint(message);
+    debugPrint('[ZapLog] $message');
   }
 
   static Future<T?> dialog<T>(
@@ -385,6 +381,60 @@ class _AppSignalBuilderState extends State<AppSignalBuilder> {
         ..clear()
         ..addAll(captured);
       return built;
+    } catch (e, stack) {
+      debugPrint('[AppSignalBuilder] Catch error during build: $e\n$stack');
+      return Material(
+        color: const Color(0xFF1E1E24),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.error_outline, color: Colors.redAccent, size: 48),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Render Error in AppSignalBuilder:',
+                    style: TextStyle(
+                      color: Colors.redAccent.shade100,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SelectableText(
+                    '$e',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontFamily: 'monospace',
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Stack Trace:',
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SelectableText(
+                    '$stack',
+                    style: const TextStyle(
+                      color: Colors.grey,
+                      fontFamily: 'monospace',
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
     } finally {
       _ReactiveTracker.current = previous;
     }

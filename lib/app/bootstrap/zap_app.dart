@@ -4,7 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/app/providers/app_router.dart';
 import 'package:zap/app/providers/core_providers.dart';
-import 'package:zap/core/theme/app_theme.dart';
+import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 
 class ZapApp extends ConsumerWidget {

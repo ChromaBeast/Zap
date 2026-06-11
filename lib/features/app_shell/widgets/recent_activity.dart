@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
@@ -8,16 +10,66 @@ import 'package:zap/shared/services/system/history/history_presentation.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 
-class RecentActivity extends StatelessWidget {
-  const RecentActivity({super.key});
+/// Skeleton section shown while the history service is initialising.
+class _RecentActivitySkeleton extends StatelessWidget {
+  const _RecentActivitySkeleton();
 
   @override
   Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: ZapTokens.space20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ZapLoadingSkeleton(height: 16, width: 80),
+          SizedBox(height: ZapTokens.space12),
+          _SkeletonTile(),
+          SizedBox(height: ZapTokens.space8),
+          _SkeletonTile(),
+          SizedBox(height: ZapTokens.space8),
+          _SkeletonTile(),
+        ],
+      ),
+    );
+  }
+}
+
+class _SkeletonTile extends StatelessWidget {
+  const _SkeletonTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        ZapLoadingSkeleton(width: 40, height: 40, radius: 12),
+        const SizedBox(width: ZapTokens.space12),
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ZapLoadingSkeleton(height: 13),
+              SizedBox(height: ZapTokens.space8),
+              ZapLoadingSkeleton(height: 11, width: 120),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class RecentActivity extends ConsumerWidget {
+  const RecentActivity({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(historyStateProvider);
+    ref.watch(mainShellStateProvider);
     final historyController = Zap.maybeFind<HistoryFeatureState>();
     final mainController = Zap.maybeFind<MainShellState>();
 
     if (historyController == null || mainController == null) {
-      return const SizedBox.shrink();
+      return const _RecentActivitySkeleton();
     }
 
     return AppSignalBuilder(() {

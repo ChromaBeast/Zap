@@ -18,7 +18,7 @@ extension FriendsFeatureStateRequests on FriendsFeatureState {
         relationship: FriendRelationshipState.outgoingRequest,
       );
     } catch (e) {
-      AppToast.error(_friendErrorMessage(e));
+      AppToast.error(FriendsSearchHelper.friendErrorMessage(e));
     } finally {
       isProcessing.value = false;
     }
@@ -50,7 +50,7 @@ extension FriendsFeatureStateRequests on FriendsFeatureState {
         relationship: FriendRelationshipState.outgoingRequest,
       );
     } catch (e) {
-      AppToast.error(_friendErrorMessage(e));
+      AppToast.error(FriendsSearchHelper.friendErrorMessage(e));
     } finally {
       isProcessing.value = false;
     }
@@ -61,7 +61,7 @@ extension FriendsFeatureStateRequests on FriendsFeatureState {
       isProcessing.value = true;
       await _friendsService.acceptFriendRequest(request);
     } catch (e) {
-      AppToast.error(_friendErrorMessage(e));
+      AppToast.error(FriendsSearchHelper.friendErrorMessage(e));
     } finally {
       isProcessing.value = false;
     }
@@ -72,7 +72,7 @@ extension FriendsFeatureStateRequests on FriendsFeatureState {
       isProcessing.value = true;
       await _friendsService.rejectFriendRequest(request);
     } catch (e) {
-      AppToast.error(_friendErrorMessage(e));
+      AppToast.error(FriendsSearchHelper.friendErrorMessage(e));
     } finally {
       isProcessing.value = false;
     }
@@ -83,7 +83,7 @@ extension FriendsFeatureStateRequests on FriendsFeatureState {
       isProcessing.value = true;
       await _friendsService.cancelFriendRequest(request);
     } catch (e) {
-      AppToast.error(_friendErrorMessage(e));
+      AppToast.error(FriendsSearchHelper.friendErrorMessage(e));
     } finally {
       isProcessing.value = false;
     }

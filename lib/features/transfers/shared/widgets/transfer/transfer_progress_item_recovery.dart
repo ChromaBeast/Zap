@@ -2,11 +2,12 @@ part of 'transfer_progress_item.dart';
 
 String _buildTransferTrustLabel(ActiveTransfer transfer) {
   if (transfer.phase == TransferUiPhase.verifying) {
-    return 'Verifying';
+    return 'Verifying checksum';
   }
   if (transfer.phase == TransferUiPhase.completed) {
-    return 'Checksum verified';
+    return 'Transfer verified';
   }
+  if (transfer.progress >= 1.0 && transfer.phase.isTerminal) return 'Delivered';
   return 'Encrypted';
 }
 

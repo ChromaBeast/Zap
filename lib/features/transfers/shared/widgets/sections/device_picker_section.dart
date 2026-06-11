@@ -169,7 +169,7 @@ class DevicePickerSection extends StatelessWidget {
           ),
           const SizedBox(height: ZapTokens.space8),
           SizedBox(
-            height: 160,
+            height: 210,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
               padding:

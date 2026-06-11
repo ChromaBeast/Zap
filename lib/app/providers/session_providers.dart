@@ -18,6 +18,7 @@ import 'package:zap/features/transfers/shared/services/targets/send_target_prefe
 import 'package:zap/features/transfers/shared/services/transfer/automation/transfer_automation_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/feedback/transfer_feedback_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/orchestration/transfer_orchestration_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';
@@ -52,8 +53,8 @@ DeviceService deviceService(Ref ref) {
 
 @Riverpod(keepAlive: true)
 TransferSessionService transferSessionService(Ref ref) {
-  final service =
-      registeredAppResource<TransferSessionService>(ref, TransferSessionService.new);
+  final service = registeredAppResource<TransferSessionService>(
+      ref, TransferSessionService.new);
   return service;
 }
 
@@ -80,6 +81,15 @@ TransferFeatureFlagsService transferFeatureFlagsService(Ref ref) {
   final service = registeredAppResource<TransferFeatureFlagsService>(
     ref,
     TransferFeatureFlagsService.new,
+  );
+  return service;
+}
+
+@Riverpod(keepAlive: true)
+TransferFeedbackService transferFeedbackService(Ref ref) {
+  final service = registeredAppResource<TransferFeedbackService>(
+    ref,
+    TransferFeedbackService.new,
   );
   return service;
 }
@@ -133,15 +143,15 @@ TransferRecoveryService transferRecoveryService(Ref ref) {
 
 @Riverpod(keepAlive: true)
 StorageHealthService storageHealthService(Ref ref) {
-  final service =
-      registeredAppResource<StorageHealthService>(ref, StorageHealthService.new);
+  final service = registeredAppResource<StorageHealthService>(
+      ref, StorageHealthService.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 TransferLogFileService transferLogFileService(Ref ref) {
-  final service =
-      registeredAppResource<TransferLogFileService>(ref, TransferLogFileService.new);
+  final service = registeredAppResource<TransferLogFileService>(
+      ref, TransferLogFileService.new);
   return service;
 }
 
@@ -167,8 +177,8 @@ TransferOrchestrationService transferOrchestrationService(Ref ref) {
 
 @Riverpod(keepAlive: true)
 DirectTransferService directTransferService(Ref ref) {
-  final service =
-      registeredAppResource<DirectTransferService>(ref, DirectTransferService.new);
+  final service = registeredAppResource<DirectTransferService>(
+      ref, DirectTransferService.new);
   return service;
 }
 
@@ -203,7 +213,8 @@ SmartTransferRoutePlanner smartTransferRoutePlanner(Ref ref) {
   final deviceService = ref.watch(deviceServiceProvider);
   final localNearbyService = ref.watch(localNearbyServiceProvider);
   final lanDiscoveryService = ref.watch(lanDiscoveryServiceProvider);
-  final lanDirectTransportService = ref.watch(lanDirectTransportServiceProvider);
+  final lanDirectTransportService =
+      ref.watch(lanDirectTransportServiceProvider);
   final nearbyNativeTransportService =
       ref.watch(nearbyNativeTransportServiceProvider);
   final service = registeredAppResource<SmartTransferRoutePlanner>(
@@ -222,8 +233,8 @@ SmartTransferRoutePlanner smartTransferRoutePlanner(Ref ref) {
 
 @Riverpod(keepAlive: true)
 TransferRequestService transferRequestService(Ref ref) {
-  final service =
-      registeredAppResource<TransferRequestService>(ref, TransferRequestService.new);
+  final service = registeredAppResource<TransferRequestService>(
+      ref, TransferRequestService.new);
   return service;
 }
 
@@ -258,7 +269,8 @@ RemoteSendWorkflowService remoteSendWorkflowService(Ref ref) {
 
 @Riverpod(keepAlive: true)
 QRModuleManager qrModuleManager(Ref ref) {
-  final service = registeredAppResource<QRModuleManager>(ref, QRModuleManager.new);
+  final service =
+      registeredAppResource<QRModuleManager>(ref, QRModuleManager.new);
   return service;
 }
 
@@ -296,6 +308,7 @@ void authenticatedSessionServices(Ref ref) {
     ..watch(transferSessionReservationServiceProvider)
     ..watch(transferTransportOverrideServiceProvider)
     ..watch(transferFeatureFlagsServiceProvider)
+    ..watch(transferFeedbackServiceProvider)
     ..watch(receivePreferencesServiceProvider)
     ..watch(sendTargetPreferencesServiceProvider)
     ..watch(sendSchedulePresetServiceProvider)

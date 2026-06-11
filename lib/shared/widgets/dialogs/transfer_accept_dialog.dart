@@ -7,6 +7,7 @@ import 'package:zap/shared/state/app_runtime.dart';
 
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
+import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_file_grouping.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_models.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_sections.dart';
 
@@ -127,6 +128,23 @@ class _TransferAcceptDialogState extends State<TransferAcceptDialog> {
     });
   }
 
+  void _toggleGroup(AcceptDialogFileGroup group) {
+    setState(() {
+      final allSelected = group.files.every(
+        (f) => _selectedFileIds.contains(f.id),
+      );
+      if (allSelected) {
+        for (final file in group.files) {
+          _selectedFileIds.remove(file.id);
+        }
+      } else {
+        for (final file in group.files) {
+          _selectedFileIds.add(file.id);
+        }
+      }
+    });
+  }
+
   void _submit() {
     if (_selectedFileIds.isEmpty) return;
     Zap.back(
@@ -161,6 +179,7 @@ class _TransferAcceptDialogState extends State<TransferAcceptDialog> {
         onPickDirectory: _pickDirectory,
         onSelectPolicy: (policy) => setState(() => _duplicatePolicy = policy),
         onToggleFile: _toggleFile,
+        onToggleGroup: _toggleGroup,
         onToggleRememberSender: (value) =>
             setState(() => _rememberSender = value),
       ),

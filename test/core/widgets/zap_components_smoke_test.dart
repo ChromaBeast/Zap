@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 
 void main() {
@@ -59,7 +60,6 @@ void main() {
                   const ZapRadarPulse(active: false),
                   const ZapColorSwatch(color: Colors.blue, selected: true),
                   const ZapWaveform(progress: 0.5),
-                  const ZapSkeleton(height: 24),
                   const ZapLoadingSkeleton(height: 24),
                   const ZapQRDisplay(data: 'zap-test', size: 120),
                 ],
@@ -69,6 +69,7 @@ void main() {
         ),
       ),
     );
+    await tester.pump(const Duration(milliseconds: 250));
 
     expect(find.text('Components'), findsOneWidget);
     expect(find.text('Action'), findsOneWidget);
@@ -111,5 +112,30 @@ void main() {
 
     expect(selectedIndex, 2);
     expect(find.text('Friends'), findsOneWidget);
+  });
+
+  testWidgets('ZapScaffold lays out scrollable body content', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ZapScaffold(
+          ambient: AmbientMode.none,
+          padding: EdgeInsets.zero,
+          body: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 120,
+                  child: Text('Visible home content'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final content = find.text('Visible home content');
+    expect(content, findsOneWidget);
+    expect(tester.getSize(content).height, greaterThan(0));
   });
 }

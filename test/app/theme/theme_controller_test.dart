@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/app/theme/app_color.dart';
-import 'package:zap/core/theme/app_theme.dart';
+import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/app/theme/theme_settings_state.dart';
 
 import '../../shared/get_storage_test_support.dart';

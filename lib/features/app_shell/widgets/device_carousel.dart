@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:zap/app/providers/core_providers.dart';
+import 'package:zap/app/providers/feature_providers.dart';
+import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
@@ -10,12 +14,21 @@ import 'package:zap/features/transfers/shared/services/networking/offline_nearby
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/app_runtime.dart';
+import 'device_carousel_skeleton.dart';
 
-class DeviceCarousel extends StatelessWidget {
+class DeviceCarousel extends ConsumerWidget {
   const DeviceCarousel({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(authServiceProvider);
+    ref.watch(friendsServiceProvider);
+    ref.watch(deviceServiceProvider);
+    ref.watch(localNearbyServiceProvider);
+    ref.watch(nearbyNativeTransportServiceProvider);
+    ref.watch(sendTargetPreferencesServiceProvider);
+    ref.watch(remoteShareWorkflowProvider);
+
     final authService = Zap.maybeFind<AuthService>();
     final friendsService = Zap.maybeFind<FriendsService>();
     final deviceService = Zap.maybeFind<DeviceService>();
@@ -31,7 +44,7 @@ class DeviceCarousel extends StatelessWidget {
         nativeDiscovery == null ||
         targetPrefs == null ||
         remoteWorkflow == null) {
-      return const SizedBox.shrink();
+      return const DeviceCarouselSkeleton();
     }
 
     return AppSignalBuilder(() {
@@ -63,20 +76,16 @@ class DeviceCarousel extends StatelessWidget {
           _CarouselTarget(
             name: peer.displayName,
             os: isPc ? 'Windows/Mac' : 'Android',
-            icon: isPc ? LucideIcons.laptop : LucideIcons.smartphone,
             onTap: () => remoteWorkflow.sendSelectedFilesToNearbyPeer(peer),
           ),
         );
       }
 
       for (final dev in devices) {
-        final isPc = dev.os.toLowerCase().contains('windows') ||
-            dev.os.toLowerCase().contains('mac');
         allTargets.add(
           _CarouselTarget(
             name: dev.name,
             os: dev.os,
-            icon: isPc ? LucideIcons.laptop : LucideIcons.smartphone,
             onTap: () => remoteWorkflow.pickAndSendToDevice(dev),
           ),
         );
@@ -106,51 +115,14 @@ class DeviceCarousel extends StatelessWidget {
               padding: EdgeInsets.only(
                 right: index == allTargets.length - 1 ? 0 : 12,
               ),
-              child: SizedBox(
-                width: 140,
-                child: ZapCard(
-                  elevated: true,
-                  padding: const EdgeInsets.all(ZapTokens.space12),
-                  onTap: target.onTap,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Center(
-                        child: ZapRadarPulse(active: true, ringCount: 2, size: 40),
-                      ),
-                      Text(
-                        target.name,
-                        style: ZapTokens.titleMd.copyWith(
-                          color: ZapTokens.textFor(context),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            target.icon,
-                            size: 14,
-                            color: ZapTokens.mutedTextFor(context),
-                          ),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              target.os,
-                              style: ZapTokens.bodyMd.copyWith(
-                                color: ZapTokens.mutedTextFor(context),
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+              child: ZapDeviceCard(
+                name: target.name,
+                type: target.os,
+                distance: 'Nearby',
+                availability: 'Ready',
+                signalStrength: 0.86,
+                state: ZapDeviceCardState.available,
+                onTap: target.onTap,
               ),
             );
           },
@@ -163,13 +135,11 @@ class DeviceCarousel extends StatelessWidget {
 class _CarouselTarget {
   final String name;
   final String os;
-  final IconData icon;
   final VoidCallback onTap;
 
   const _CarouselTarget({
     required this.name,
     required this.os,
-    required this.icon,
     required this.onTap,
   });
 }

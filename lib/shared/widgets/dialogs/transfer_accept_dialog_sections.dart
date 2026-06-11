@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_destination_card.dart';
+import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_file_grouping.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_file_tile.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_models.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_summary_card.dart';
+import 'package:zap/shared/widgets/dialogs/transfer_accept_folder_group.dart';
 
 class TransferAcceptContent extends StatelessWidget {
   const TransferAcceptContent({
@@ -28,6 +30,7 @@ class TransferAcceptContent extends StatelessWidget {
     required this.onToggleFile,
     required this.onToggleRememberSender,
     this.rememberSenderLabel,
+    this.onToggleGroup,
   });
 
   final String titleText;
@@ -48,6 +51,7 @@ class TransferAcceptContent extends StatelessWidget {
   final ValueChanged<TransferAcceptFileOption> onToggleFile;
   final ValueChanged<bool> onToggleRememberSender;
   final String? rememberSenderLabel;
+  final ValueChanged<AcceptDialogFileGroup>? onToggleGroup;
 
   @override
   Widget build(BuildContext context) {
@@ -107,32 +111,13 @@ class TransferAcceptContent extends StatelessWidget {
             ],
             if (fileOptions.isNotEmpty) ...[
               const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Files to receive',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    '${selectedFileIds.length}/${fileOptions.length} selected',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: subtitleColor,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
+              _FileListHeader(
+                selectedCount: selectedFileIds.length,
+                totalCount: fileOptions.length,
+                subtitleColor: subtitleColor,
               ),
               const SizedBox(height: 10),
-              for (final file in fileOptions)
-                TransferAcceptFileTile(
-                  file: file,
-                  selected: selectedFileIds.contains(file.id),
-                  onChanged: () => onToggleFile(file),
-                ),
+              _buildFileList(),
               const SizedBox(height: 6),
               Text(
                 'Selected size: ${FileSizeFormatter.format(selectedBytes)}',
@@ -145,6 +130,81 @@ class TransferAcceptContent extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildFileList() {
+    final groups = buildAcceptDialogFileGroups(fileOptions);
+    final hasFolders = groups.any((g) => g.isFolder);
+    if (!hasFolders) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final file in fileOptions)
+            TransferAcceptFileTile(
+              file: file,
+              selected: selectedFileIds.contains(file.id),
+              onChanged: () => onToggleFile(file),
+            ),
+        ],
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final group in groups)
+          if (group.isFolder)
+            TransferAcceptFolderGroup(
+              group: group,
+              selectedFileIds: selectedFileIds,
+              onToggleFile: onToggleFile,
+              onToggleGroup: onToggleGroup ?? (_) {},
+            )
+          else
+            for (final file in group.files)
+              TransferAcceptFileTile(
+                file: file,
+                selected: selectedFileIds.contains(file.id),
+                onChanged: () => onToggleFile(file),
+              ),
+      ],
+    );
+  }
+}
+
+class _FileListHeader extends StatelessWidget {
+  const _FileListHeader({
+    required this.selectedCount,
+    required this.totalCount,
+    required this.subtitleColor,
+  });
+
+  final int selectedCount;
+  final int totalCount;
+  final Color subtitleColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            'Files to receive',
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        Text(
+          '$selectedCount/$totalCount selected',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: subtitleColor,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
     );
   }
 }

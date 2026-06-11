@@ -273,6 +273,50 @@ final class TransferFeatureFlagsServiceProvider extends $FunctionalProvider<
 String _$transferFeatureFlagsServiceHash() =>
     r'01d158c020e5d0f34cf1fb54255d2df5fdd2dd0b';
 
+@ProviderFor(transferFeedbackService)
+final transferFeedbackServiceProvider = TransferFeedbackServiceProvider._();
+
+final class TransferFeedbackServiceProvider extends $FunctionalProvider<
+    TransferFeedbackService,
+    TransferFeedbackService,
+    TransferFeedbackService> with $Provider<TransferFeedbackService> {
+  TransferFeedbackServiceProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'transferFeedbackServiceProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$transferFeedbackServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<TransferFeedbackService> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  TransferFeedbackService create(Ref ref) {
+    return transferFeedbackService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(TransferFeedbackService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<TransferFeedbackService>(value),
+    );
+  }
+}
+
+String _$transferFeedbackServiceHash() =>
+    r'c2e424660fa8be74dc648ef6ce442ae5f10c1364';
+
 @ProviderFor(receivePreferencesService)
 final receivePreferencesServiceProvider = ReceivePreferencesServiceProvider._();
 
@@ -1327,4 +1371,4 @@ final class AuthenticatedSessionServicesProvider
 }
 
 String _$authenticatedSessionServicesHash() =>
-    r'ccfdf2481eaa41f146a8186bab565e6bbada3932';
+    r'7f838de180d56458041dd046b3bf2a38c4dfca6f';

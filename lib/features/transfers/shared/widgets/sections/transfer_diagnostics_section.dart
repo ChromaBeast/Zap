@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/transfers/friend_share/controllers/friend_share_workflow.dart';
@@ -16,7 +15,6 @@ import 'package:zap/features/transfers/shared/services/transfer/transport/transf
 import 'package:zap/features/transfers/shared/services/transfer/transfer_feature_flags_service.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/widgets/surfaces/section_header.dart';
-
 part 'transfer_diagnostics_section_parts.dart';
 part 'transfer_diagnostics_section_lan_parts.dart';
 
@@ -49,7 +47,6 @@ class TransferDiagnosticsSection extends StatelessWidget {
     final featureFlags = Zap.maybeFind<TransferFeatureFlagsService>(
       from: 'TransferDiagnosticsSection.build.featureFlags',
     );
-
     if (remoteController == null ||
         friendController == null ||
         offlineNearby == null ||
@@ -64,7 +61,6 @@ class TransferDiagnosticsSection extends StatelessWidget {
         ? Zap.find<SmartTransferCoordinator>()
         : null;
     final theme = Theme.of(context);
-
     return AppSignalBuilder(() {
       final transfers = <ActiveTransfer>[
         ...remoteController.activeRemoteTransfers,
@@ -75,7 +71,6 @@ class TransferDiagnosticsSection extends StatelessWidget {
       ].where((item) => (item.detail?.trim().isNotEmpty ?? false)).toList(
             growable: false,
           );
-
       final resolvedEndpoints = lanDiscovery.resolvedEndpoints.values.toList(
         growable: false,
       );
@@ -88,7 +83,6 @@ class TransferDiagnosticsSection extends StatelessWidget {
           (routeQualityEntries.isNotEmpty || lastRouteDecision != null);
       final showLanDiagnostics =
           lanDirect.hostingPort != null || resolvedEndpoints.isNotEmpty;
-
       if (transfers.isEmpty && !showLanDiagnostics && !showRouteDiagnostics) {
         return const SizedBox.shrink();
       }
