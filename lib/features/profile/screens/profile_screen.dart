@@ -10,6 +10,7 @@ import 'package:zap/features/profile/utils/support_actions.dart';
 import 'package:zap/features/profile/widgets/dialogs/edit_name_dialog.dart';
 import 'package:zap/features/profile/widgets/profile_device_card.dart';
 import 'package:zap/features/profile/widgets/profile_widgets.dart';
+import 'package:zap/features/profile/widgets/display/storage_card.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';

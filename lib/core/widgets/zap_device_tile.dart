@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/zap_motion.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/zap_avatar.dart';

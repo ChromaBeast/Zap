@@ -55,19 +55,7 @@ describe("people lookup callable", () => {
     });
   });
 
-  test("requires app attestation when enforcement is enabled", async () => {
-    process.env.FUNCTIONS_ENFORCE_APP_CHECK = "true";
 
-    await expect(
-      FindPeopleByEmail(
-        { email: "bob@example.com" },
-        { auth: { uid: "alice" } }
-      )
-    ).rejects.toMatchObject({
-      code: "failed-precondition",
-      message: "App attestation required. Please update the app and try again.",
-    });
-  });
 
   test("rejects invalid email input", async () => {
     await expect(

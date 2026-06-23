@@ -76,6 +76,23 @@ class MainActivity : FlutterActivity() {
         ).setMethodCallHandler { call, result ->
             liveUpdateNotificationManager.handle(call, result)
         }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "zap/foreground_service"
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "start" -> {
+                    ZapForegroundService.start(applicationContext)
+                    result.success(true)
+                }
+                "stop" -> {
+                    ZapForegroundService.stop(applicationContext)
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
     }
 
     override fun onDestroy() {

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 
 /// File thumbnail with MIME/extension fallback icon.
@@ -72,7 +72,7 @@ class ZapFileThumb extends StatelessWidget {
     if (lowered.endsWith('.pdf') ||
         lowered.endsWith('.doc') ||
         lowered.endsWith('.docx')) {
-      return LucideIcons.fileText;
+      return LucideIcons.file_text;
     }
     if (lowered.endsWith('.zip') || lowered.endsWith('.rar')) {
       return LucideIcons.archive;

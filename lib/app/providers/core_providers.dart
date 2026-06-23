@@ -136,17 +136,19 @@ void coreServices(Ref ref) {
     ..watch(authServiceProvider)
     ..watch(themeSettingsProvider)
     ..watch(localeServiceProvider)
-    ..watch(onboardingServiceProvider);
+    ..watch(onboardingServiceProvider)
+    ..watch(secureStorageServiceProvider)
+    ..watch(sensitiveDataCipherServiceProvider)
+    ..watch(encryptedLocalStorageServiceProvider)
+    ..watch(permissionServiceProvider);
 }
 
 @Riverpod(keepAlive: true)
 void deferredCoreServices(Ref ref) {
   ref
     ..watch(firebaseDatabaseProvider)
-    ..watch(secureStorageServiceProvider)
-    ..watch(sensitiveDataCipherServiceProvider)
-    ..watch(encryptedLocalStorageServiceProvider)
-    ..watch(permissionServiceProvider)
     ..watch(shorebirdServiceProvider)
     ..watch(appUpdateServiceProvider);
 }
+
+

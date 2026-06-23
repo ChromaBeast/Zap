@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -63,7 +63,7 @@ class FirstTransferCard extends StatelessWidget {
               ),
               ZapButton(
                 label: 'Setup Checklist',
-                icon: LucideIcons.listChecks,
+                icon: LucideIcons.list_checks,
                 variant: ZapButtonVariant.secondary,
                 onTap: () => Zap.toNamed(AppRoutes.setupChecklist),
                 size: ZapButtonSize.sm,

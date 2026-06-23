@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 
 class ZapAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -35,7 +35,7 @@ class ZapAppBar extends StatelessWidget implements PreferredSizeWidget {
     if (leadingWidget == null && canPop) {
       leadingWidget = IconButton(
         tooltip: 'Back',
-        icon: const Icon(LucideIcons.chevronLeft, size: 24),
+        icon: const Icon(LucideIcons.chevron_left, size: 24),
         onPressed: () => Navigator.maybePop(context),
       );
     }

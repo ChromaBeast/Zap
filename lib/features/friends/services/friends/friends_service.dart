@@ -74,6 +74,7 @@ class FriendsService extends AppResource {
   static const int _stalePresenceMs = DeviceModel.staleTTLSeconds * 1000;
   String? _currentUserId;
   String? _protectedCacheUserId;
+  bool _cacheLoaded = false;
 
   CollectionReference<Map<String, dynamic>> _incomingCol(String uid) =>
       _firestore.collection('users').doc(uid).collection('incomingRequests');
@@ -155,10 +156,11 @@ class FriendsService extends AppResource {
         }
       }
 
+      final oldFriends = List<Friend>.from(_friends);
       final newFriends = newFriendsByUserId.values.toList();
 
       _friends.value = newFriends;
-      // Await mirror sync before setting up presence listeners â€” the RTDB
+      // Await mirror sync before setting up presence listeners — the RTDB
       // security rules require users/{currentUserId}/friends/{friendId}==true,
       // which is exactly what this write sets. Firing listeners before the
       // write completes causes an immediate permission-denied on every friend.
@@ -166,8 +168,15 @@ class FriendsService extends AppResource {
       _updateProfileListeners(newFriends);
       _updatePresenceListeners(newFriends);
 
-      for (final f in _friends) {
-        await _upsertLocalFriend(f);
+      for (final f in newFriends) {
+        final existing = oldFriends.firstWhereOrNull((o) => o.friendUserId == f.friendUserId);
+        if (existing == null ||
+            existing.friendEmail != f.friendEmail ||
+            existing.friendDisplayName != f.friendDisplayName ||
+            existing.isFavorite != f.isFavorite ||
+            existing.addedAt != f.addedAt) {
+          await _upsertLocalFriend(f);
+        }
       }
     });
   }

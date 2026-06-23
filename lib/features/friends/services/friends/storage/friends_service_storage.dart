@@ -15,7 +15,10 @@ extension FriendsServiceStorage on FriendsService {
     if (_protectedCacheUserId == userId) return;
     _protectedCacheUserId = userId;
     final rows = await (_localDb.select(_localDb.friendsTable)
-          ..where((tbl) => tbl.userId.equals(userId)))
+          ..where((tbl) =>
+              tbl.userId.equals(userId) &
+              (tbl.friendEmail.like('enc:v1:%').not() |
+                  tbl.friendDisplayName.like('enc:v1:%').not())))
         .get();
     final updates = <FriendsTableData>[];
     for (final row in rows) {

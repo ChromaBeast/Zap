@@ -83,28 +83,31 @@ class TransferAcceptContent extends StatelessWidget {
             if (rememberSenderLabel != null &&
                 rememberSenderLabel!.trim().isNotEmpty) ...[
               const SizedBox(height: 14),
-              CheckboxListTile.adaptive(
-                value: rememberSender,
-                onChanged: (value) => onToggleRememberSender(value ?? false),
-                controlAffinity: ListTileControlAffinity.leading,
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(
-                    color: theme.dividerColor.withValues(alpha: 0.72),
+              Material(
+                color: Colors.transparent,
+                child: CheckboxListTile.adaptive(
+                  value: rememberSender,
+                  onChanged: (value) => onToggleRememberSender(value ?? false),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(
+                      color: theme.dividerColor.withValues(alpha: 0.72),
+                    ),
                   ),
-                ),
-                title: Text(
-                  rememberSenderLabel!,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                  title: Text(
+                    rememberSenderLabel!,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                subtitle: Text(
-                  'Future requests will use your saved folder and duplicate policy.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: subtitleColor,
+                  subtitle: Text(
+                    'Future requests will use your saved folder and duplicate policy.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: subtitleColor,
+                    ),
                   ),
                 ),
               ),

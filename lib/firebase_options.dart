@@ -15,22 +15,24 @@ import 'package:flutter/foundation.dart'
 /// );
 /// ```
 class DefaultFirebaseOptions {
+  static const bool isDev = String.fromEnvironment('FLAVOR') == 'dev';
+
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      return web;
+      return isDev ? webDev : webProd;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
-        return android;
+        return isDev ? androidDev : androidProd;
       case TargetPlatform.iOS:
-        return ios;
+        return isDev ? iosDev : iosProd;
       case TargetPlatform.macOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for macos - '
           'you can reconfigure this by running the FlutterFire CLI again.',
         );
       case TargetPlatform.windows:
-        return windows;
+        return isDev ? windowsDev : windowsProd;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -43,7 +45,7 @@ class DefaultFirebaseOptions {
     }
   }
 
-  static const FirebaseOptions web = FirebaseOptions(
+  static const FirebaseOptions webProd = FirebaseOptions(
     apiKey: 'AIzaSyDNxrHF8u_AGQ1ClaPvVZ8qRpL-GqbcLzU',
     appId: '1:906800143103:web:2ce3513736e2168ce68aca',
     messagingSenderId: '906800143103',
@@ -54,7 +56,18 @@ class DefaultFirebaseOptions {
     measurementId: 'G-VHCVZEZX0D',
   );
 
-  static const FirebaseOptions android = FirebaseOptions(
+  static const FirebaseOptions webDev = FirebaseOptions(
+    apiKey: 'AIzaSyDNxrHF8u_AGQ1ClaPvVZ8qRpL-GqbcLzU',
+    appId: '1:906800143103:web:dc3ffef0a4616806e68aca',
+    messagingSenderId: '906800143103',
+    projectId: 'zap-by-sheersh',
+    authDomain: 'zap-by-sheersh.firebaseapp.com',
+    databaseURL: 'https://zap-by-sheersh-default-rtdb.firebaseio.com',
+    storageBucket: 'zap-by-sheersh.firebasestorage.app',
+    measurementId: 'G-VHCVZEZX0D',
+  );
+
+  static const FirebaseOptions androidProd = FirebaseOptions(
     apiKey: 'AIzaSyBOHUfqOA65EOlm2xhK6HtEfttNE9UVXg4',
     appId: '1:906800143103:android:cc53fcac28bb5f97e68aca',
     messagingSenderId: '906800143103',
@@ -63,7 +76,16 @@ class DefaultFirebaseOptions {
     storageBucket: 'zap-by-sheersh.firebasestorage.app',
   );
 
-  static const FirebaseOptions ios = FirebaseOptions(
+  static const FirebaseOptions androidDev = FirebaseOptions(
+    apiKey: 'AIzaSyBOHUfqOA65EOlm2xhK6HtEfttNE9UVXg4',
+    appId: '1:906800143103:android:ef40dc40ac7b5c79e68aca',
+    messagingSenderId: '906800143103',
+    projectId: 'zap-by-sheersh',
+    databaseURL: 'https://zap-by-sheersh-default-rtdb.firebaseio.com',
+    storageBucket: 'zap-by-sheersh.firebasestorage.app',
+  );
+
+  static const FirebaseOptions iosProd = FirebaseOptions(
     apiKey: 'AIzaSyAkJZKUM09w7dbDfhBXWVR_JZbDmHdAbuU',
     appId: '1:906800143103:ios:7a9223648bf416a8e68aca',
     messagingSenderId: '906800143103',
@@ -73,7 +95,17 @@ class DefaultFirebaseOptions {
     iosBundleId: 'com.sheersh.zap',
   );
 
-  static const FirebaseOptions windows = FirebaseOptions(
+  static const FirebaseOptions iosDev = FirebaseOptions(
+    apiKey: 'AIzaSyAkJZKUM09w7dbDfhBXWVR_JZbDmHdAbuU',
+    appId: '1:906800143103:ios:dbae064b55125d2ee68aca',
+    messagingSenderId: '906800143103',
+    projectId: 'zap-by-sheersh',
+    databaseURL: 'https://zap-by-sheersh-default-rtdb.firebaseio.com',
+    storageBucket: 'zap-by-sheersh.firebasestorage.app',
+    iosBundleId: 'com.sheersh.zap.dev',
+  );
+
+  static const FirebaseOptions windowsProd = FirebaseOptions(
     apiKey: 'AIzaSyDNxrHF8u_AGQ1ClaPvVZ8qRpL-GqbcLzU',
     appId: '1:906800143103:web:ab805be24d6710f6e68aca',
     messagingSenderId: '906800143103',
@@ -84,4 +116,14 @@ class DefaultFirebaseOptions {
     measurementId: 'G-5K6KWMVQ4X',
   );
 
+  static const FirebaseOptions windowsDev = FirebaseOptions(
+    apiKey: 'AIzaSyDNxrHF8u_AGQ1ClaPvVZ8qRpL-GqbcLzU',
+    appId: '1:906800143103:web:da5f962dc99ed2f5e68aca',
+    messagingSenderId: '906800143103',
+    projectId: 'zap-by-sheersh',
+    authDomain: 'zap-by-sheersh.firebaseapp.com',
+    databaseURL: 'https://zap-by-sheersh-default-rtdb.firebaseio.com',
+    storageBucket: 'zap-by-sheersh.firebasestorage.app',
+    measurementId: 'G-5K6KWMVQ4X',
+  );
 }

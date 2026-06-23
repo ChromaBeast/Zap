@@ -25,5 +25,4 @@ abstract class ZapRoutes {
   static const addFriend = AppRoutes.addFriend;
   static const accountData = AppRoutes.accountData;
   static const notifications = AppRoutes.notifications;
-  static const globalSearch = AppRoutes.globalSearch;
 }

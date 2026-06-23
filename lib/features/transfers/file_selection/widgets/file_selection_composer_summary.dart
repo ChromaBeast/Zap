@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -154,7 +154,7 @@ class FileSelectionComposerSummary extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Icon(
-                          LucideIcons.alertTriangle,
+                          LucideIcons.triangle_alert,
                           color: ZapTokens.signalRose,
                         ),
                         const SizedBox(width: ZapTokens.space8),
@@ -172,7 +172,7 @@ class FileSelectionComposerSummary extends StatelessWidget {
                     const SizedBox(height: ZapTokens.space8),
                     ZapButton(
                       label: 'Remove invalid files',
-                      icon: LucideIcons.trash2,
+                      icon: LucideIcons.trash_2,
                       variant: ZapButtonVariant.ghost,
                       size: ZapButtonSize.sm,
                       onTap: () {

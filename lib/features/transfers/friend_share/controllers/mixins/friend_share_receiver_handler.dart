@@ -83,7 +83,9 @@ extension FriendShareReceiverHandler on FriendShareWorkflow {
               batchCount: batchCount,
               phase: TransferUiPhase.cancelled);
           _setActions(transferId);
-          _requestService.rejectRequest(req.id).whenComplete(() {
+          _requestService.rejectRequest(req.id).catchError((Object error) {
+            Zap.log('FriendShareReceiverHandler: Failed to reject request: $error');
+          }).whenComplete(() {
             _requestActionsInFlight.remove(req.id);
             _transfers.remove(transferId);
           });

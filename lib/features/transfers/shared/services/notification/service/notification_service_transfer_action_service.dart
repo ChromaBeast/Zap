@@ -33,6 +33,8 @@ Future<void> _handleNotificationBackgroundAction(
     return;
   }
 
+  await GetStorage.init();
+
   final accept = actionId == NotificationService.acceptTransferActionId;
   final result = await _executeTransferRequestAction(
     payload: payload,
@@ -41,10 +43,40 @@ Future<void> _handleNotificationBackgroundAction(
   );
 
   if (result.requiresFallback) {
+    if (accept && payload is TransferRequestNotificationPayload) {
+      final receivePrefs = ReceivePreferencesService();
+      final isTrusted = receivePrefs.trustedFriendIds.contains(payload.senderId);
+      final bgReceiveEnabled = receivePrefs.backgroundReceiveEnabled;
+      if (bgReceiveEnabled && isTrusted) {
+        await _scheduleBackgroundAccept(payload);
+        return;
+      }
+    }
     await _showTransferActionFallbackNotification(
       payload: payload,
       accept: accept,
     );
+  }
+}
+
+Future<void> _scheduleBackgroundAccept(
+  TransferRequestNotificationPayload payload,
+) async {
+  final job = BackgroundAcceptJob(
+    requestId: payload.requestId ?? '',
+    senderId: payload.senderId,
+    filename: payload.filename,
+    timestampMs: DateTime.now().millisecondsSinceEpoch,
+  );
+  BackgroundTransferJobStore().addPendingAccept(job);
+
+  await _postBackgroundPreparingLiveUpdate(payload);
+
+  try {
+    final service = FlutterBackgroundService();
+    await service.startService();
+  } catch (e) {
+    Zap.log('NotificationService: Failed to start background transfer service: $e');
   }
 }
 

@@ -15,14 +15,18 @@ class TransferHistoryMetadataService extends AppResource {
     GetStorage? storage,
     EncryptedLocalStorageService? encryptedStorage,
   })  : _storage = storage ?? GetStorage(),
-        _encryptedStorage =
-            encryptedStorage ?? Zap.find<EncryptedLocalStorageService>();
+        _encryptedStorageOverride = encryptedStorage;
 
   static const _entriesKey = 'history.metadata.entries';
   static const _stagedKey = 'history.metadata.staged';
 
   final GetStorage _storage;
-  final EncryptedLocalStorageService _encryptedStorage;
+  final EncryptedLocalStorageService? _encryptedStorageOverride;
+  EncryptedLocalStorageService get _encryptedStorage =>
+      _encryptedStorageOverride ??
+      (Zap.maybeFind<EncryptedLocalStorageService>() ??
+          Zap.put(EncryptedLocalStorageService(), permanent: true));
+
   final Map<String, TransferHistoryMetadata> _entryMetadata = {};
   final Map<String, TransferHistoryMetadata> _stagedMetadata = {};
 

@@ -27,6 +27,8 @@ import 'package:zap/shared/utils/transfer_string_utils.dart';
 
 part 'lan_direct_transport_service_receive.dart';
 part 'lan_direct_transport_service_transfers.dart';
+part 'lan_direct_transport_service_transfer_support.dart';
+part 'lan_direct_transport_service_receive_io.dart';
 part 'lan_direct_transport_service_socket.dart';
 
 class LanDirectTransportService extends AppResource {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 
@@ -102,7 +102,7 @@ void main() {
       ),
     );
 
-    expect(find.byIcon(LucideIcons.home), findsOneWidget);
+    expect(find.byIcon(LucideIcons.house), findsOneWidget);
     expect(find.byIcon(LucideIcons.radar), findsOneWidget);
     expect(find.byIcon(LucideIcons.users), findsOneWidget);
     expect(find.byIcon(LucideIcons.history), findsOneWidget);

@@ -6,9 +6,11 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart';
 import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
+import 'package:zap/shared/services/device/foreground_service_manager.dart';
 
 part 'transfer_progress_service_watch.dart';
 part 'transfer_progress_service_lifecycle.dart';
+part 'transfer_progress_service_lifecycle_receiver.dart';
 part 'transfer_progress_service_runtime_watch.dart';
 part 'transfer_progress_service_runtime_persistence.dart';
 
@@ -27,6 +29,22 @@ class TransferProgressService extends AppResource {
       _snapshotControllers = {};
   final Map<String, TransferProgressWindowSampler> _snapshotSamplers = {};
   final Map<String, int> _lastSnapshotEmitMs = {};
+  final Set<String> _activeTransferIds = {};
+
+  void _markTransferActive(String transferId) {
+    final wasEmpty = _activeTransferIds.isEmpty;
+    _activeTransferIds.add(transferId);
+    if (wasEmpty) {
+      ForegroundServiceManager.start();
+    }
+  }
+
+  void _markTransferInactive(String transferId) {
+    _activeTransferIds.remove(transferId);
+    if (_activeTransferIds.isEmpty) {
+      ForegroundServiceManager.stop();
+    }
+  }
 
   TransferProgressService({
     FirebaseDatabase? db,
@@ -108,6 +126,7 @@ class TransferProgressService extends AppResource {
       'startedAt': ServerValue.timestamp,
       'updatedAt': ServerValue.timestamp,
     });
+    _markTransferActive(transferId);
     _scheduleSessionKeepAlive(transferId);
   }
 
@@ -116,6 +135,8 @@ class TransferProgressService extends AppResource {
     _knownFileSizes.clear();
     _snapshotSamplers.clear();
     _lastSnapshotEmitMs.clear();
+    _activeTransferIds.clear();
+    ForegroundServiceManager.stop();
     for (final controller in _snapshotControllers.values) {
       unawaited(controller.close());
     }

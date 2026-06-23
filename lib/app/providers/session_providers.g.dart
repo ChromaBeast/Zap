@@ -406,50 +406,6 @@ final class SendTargetPreferencesServiceProvider extends $FunctionalProvider<
 String _$sendTargetPreferencesServiceHash() =>
     r'984ba7f4f2db512343e149634160ea3d66060622';
 
-@ProviderFor(sendSchedulePresetService)
-final sendSchedulePresetServiceProvider = SendSchedulePresetServiceProvider._();
-
-final class SendSchedulePresetServiceProvider extends $FunctionalProvider<
-    SendSchedulePresetService,
-    SendSchedulePresetService,
-    SendSchedulePresetService> with $Provider<SendSchedulePresetService> {
-  SendSchedulePresetServiceProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'sendSchedulePresetServiceProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
-
-  @override
-  String debugGetCreateSourceHash() => _$sendSchedulePresetServiceHash();
-
-  @$internal
-  @override
-  $ProviderElement<SendSchedulePresetService> $createElement(
-          $ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  SendSchedulePresetService create(Ref ref) {
-    return sendSchedulePresetService(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(SendSchedulePresetService value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<SendSchedulePresetService>(value),
-    );
-  }
-}
-
-String _$sendSchedulePresetServiceHash() =>
-    r'4e96b53e6cc59e0535f0b717daba18598b90fd74';
-
 @ProviderFor(transferAutomationService)
 final transferAutomationServiceProvider = TransferAutomationServiceProvider._();
 
@@ -1371,4 +1327,4 @@ final class AuthenticatedSessionServicesProvider
 }
 
 String _$authenticatedSessionServicesHash() =>
-    r'7f838de180d56458041dd046b3bf2a38c4dfca6f';
+    r'f90af9e037872691afb166afeb571b77a0ac5027';

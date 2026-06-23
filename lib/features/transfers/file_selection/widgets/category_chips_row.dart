@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/core/widgets/zap_chip.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
@@ -40,7 +40,7 @@ class CategoryChipsRow extends StatelessWidget {
           const SizedBox(width: ZapTokens.space8),
           ZapChip(
             label: 'Docs',
-            icon: LucideIcons.fileText,
+            icon: LucideIcons.file_text,
             onTap: () => controller.pickFiles(
               type: FileType.custom,
               allowedExtensions: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt'],

@@ -20,6 +20,7 @@ import 'package:zap/features/transfers/shared/services/transfer/requests/transfe
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 part 'friend_share_receive_test_helpers.dart';
+part 'friend_share_receive_firebase_fakes.dart';
 
 void main() {
   late _FakeFirebaseDatabase firebaseDatabase;
@@ -58,6 +59,17 @@ void main() {
     );
     Zap.put<TransferRecoveryService>(recoveryService);
   });
+  FriendShareWorkflow buildController() => _buildController(
+        webRTCManager: webRTCManager,
+        requestService: requestService,
+        progressService: progressService,
+        deviceService: deviceService,
+        authService: authService,
+        friendsService: friendsService,
+        telemetryService: telemetryService,
+        directTransferService: directTransferService,
+      );
+
   tearDown(() {
     webRTCManager.dispose();
     firebaseDatabase.dispose();
@@ -71,16 +83,7 @@ void main() {
     'accepts a single-file request with request-scoped admission and 45s progress timeout',
     (tester) async {
       await _pumpShell(tester);
-      final controller = _buildController(
-        webRTCManager: webRTCManager,
-        requestService: requestService,
-        progressService: progressService,
-        deviceService: deviceService,
-        authService: authService,
-        friendsService: friendsService,
-        telemetryService: telemetryService,
-        directTransferService: directTransferService,
-      );
+      final controller = buildController();
       controller.onInit();
       addTearDown(controller.onClose);
       final request = _singleRequest();
@@ -124,16 +127,7 @@ void main() {
     'keeps the receive slot while batch files are still finalizing locally',
     (tester) async {
       await _pumpShell(tester);
-      final controller = _buildController(
-        webRTCManager: webRTCManager,
-        requestService: requestService,
-        progressService: progressService,
-        deviceService: deviceService,
-        authService: authService,
-        friendsService: friendsService,
-        telemetryService: telemetryService,
-        directTransferService: directTransferService,
-      );
+      final controller = buildController();
       controller.onInit();
       addTearDown(controller.onClose);
       final request = _batchRequest();
@@ -190,16 +184,7 @@ void main() {
     'releases the receive slot only after the final batch file is saved',
     (tester) async {
       await _pumpShell(tester);
-      final controller = _buildController(
-        webRTCManager: webRTCManager,
-        requestService: requestService,
-        progressService: progressService,
-        deviceService: deviceService,
-        authService: authService,
-        friendsService: friendsService,
-        telemetryService: telemetryService,
-        directTransferService: directTransferService,
-      );
+      final controller = buildController();
       controller.onInit();
       addTearDown(controller.onClose);
       final request = _batchRequest();
@@ -251,16 +236,7 @@ void main() {
     (tester) async {
       await _pumpShell(tester);
       requestFunctions.failRespondCalls = true;
-      final controller = _buildController(
-        webRTCManager: webRTCManager,
-        requestService: requestService,
-        progressService: progressService,
-        deviceService: deviceService,
-        authService: authService,
-        friendsService: friendsService,
-        telemetryService: telemetryService,
-        directTransferService: directTransferService,
-      );
+      final controller = buildController();
       controller.onInit();
       addTearDown(controller.onClose);
       final request = _singleRequest(id: 'request-failure');

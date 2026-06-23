@@ -10,56 +10,8 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:get_storage/get_storage.dart';
 
-class LanDiscoveredEndpoint {
-  const LanDiscoveredEndpoint({
-    required this.serviceName,
-    required this.host,
-    required this.port,
-    required this.deviceId,
-    required this.ownerUid,
-    required this.version,
-    required this.displayName,
-    required this.discoveredAt,
-  });
-
-  final String serviceName;
-  final String host;
-  final int port;
-  final String deviceId;
-  final String ownerUid;
-  final int version;
-  final String displayName;
-  final DateTime discoveredAt;
-
-  String get cacheKey => '$ownerUid::$deviceId';
-
-  Map<String, dynamic> toJson() {
-    return {
-      'serviceName': serviceName,
-      'host': host,
-      'port': port,
-      'deviceId': deviceId,
-      'ownerUid': ownerUid,
-      'version': version,
-      'displayName': displayName,
-      'discoveredAt': discoveredAt.millisecondsSinceEpoch,
-    };
-  }
-
-  factory LanDiscoveredEndpoint.fromJson(Map<dynamic, dynamic> json) {
-    return LanDiscoveredEndpoint(
-      serviceName: json['serviceName'] as String? ?? 'Zap LAN',
-      host: json['host'] as String? ?? '',
-      port: json['port'] as int? ?? 0,
-      deviceId: json['deviceId'] as String? ?? '',
-      ownerUid: json['ownerUid'] as String? ?? '',
-      version: json['version'] as int? ?? 1,
-      displayName: json['displayName'] as String? ?? 'Zap LAN',
-      discoveredAt: DateTime.fromMillisecondsSinceEpoch(
-          json['discoveredAt'] as int? ?? 0),
-    );
-  }
-}
+part 'lan_discovery_endpoint.dart';
+part 'lan_discovery_cache.dart';
 
 class LanDiscoveryService extends AppResource {
   LanDiscoveryService({
@@ -253,67 +205,6 @@ class LanDiscoveryService extends AppResource {
       unawaited(_saveEndpointToCache(endpoint));
     }
     resolvedEndpoints.assignAll(next);
-  }
-
-  Future<void> _saveEndpointToCache(LanDiscoveredEndpoint endpoint) async {
-    try {
-      final raw = _storage.read(_cacheKey) as Map<dynamic, dynamic>?;
-      final map =
-          raw != null ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
-      map[endpoint.cacheKey] = endpoint.toJson();
-      await _storage.write(_cacheKey, map);
-    } catch (error) {
-      Zap.log('LanDiscovery: cache save failed: $error');
-    }
-  }
-
-  void _loadCachedEndpoints() {
-    try {
-      final raw = _storage.read(_cacheKey) as Map<dynamic, dynamic>?;
-      if (raw == null || raw.isEmpty) return;
-      final now = DateTime.now();
-      final loaded = <String, LanDiscoveredEndpoint>{};
-      raw.forEach((key, value) {
-        try {
-          final endpoint =
-              LanDiscoveredEndpoint.fromJson(Map<dynamic, dynamic>.from(value));
-          if (now.difference(endpoint.discoveredAt) <= endpointCacheTtl) {
-            loaded[key as String] = endpoint;
-          }
-        } catch (_) {}
-      });
-      if (loaded.isNotEmpty) {
-        resolvedEndpoints.assignAll(loaded);
-      }
-    } catch (error) {
-      Zap.log('LanDiscovery: load cache failed: $error');
-    }
-  }
-
-  LanDiscoveredEndpoint? cachedEndpointForDevice(
-    String ownerUid,
-    String deviceId, {
-    Duration maxAge = endpointCacheTtl,
-  }) {
-    final live = resolvedEndpointForDevice(ownerUid, deviceId);
-    if (live != null) return live;
-    try {
-      final raw = _storage.read(_cacheKey) as Map<dynamic, dynamic>?;
-      if (raw == null) return null;
-      final entry = raw['$ownerUid::$deviceId'];
-      if (entry == null) return null;
-      final endpoint =
-          LanDiscoveredEndpoint.fromJson(Map<dynamic, dynamic>.from(entry));
-      if (DateTime.now().difference(endpoint.discoveredAt) > maxAge) {
-        raw.remove('$ownerUid::$deviceId');
-        unawaited(_storage.write(_cacheKey, raw));
-        return null;
-      }
-      return endpoint;
-    } catch (error) {
-      Zap.log('LanDiscovery: cachedEndpoint lookup failed: $error');
-      return null;
-    }
   }
 
   Future<bool> pingEndpoint(LanDiscoveredEndpoint endpoint,

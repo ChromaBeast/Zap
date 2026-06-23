@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
@@ -20,11 +20,11 @@ class NotificationTile extends ConsumerWidget {
     IconData getIcon() {
       switch (notice.type) {
         case 'friend_request':
-          return LucideIcons.userCheck;
+          return LucideIcons.user_check;
         case 'transfer_failed':
-          return LucideIcons.alertCircle;
+          return LucideIcons.circle_alert;
         case 'transfer_completed':
-          return LucideIcons.checkCircle2;
+          return LucideIcons.circle_check;
         default:
           return LucideIcons.info;
       }

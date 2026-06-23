@@ -20,6 +20,9 @@ import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 part 'radar_screen_components.dart';
 part 'radar_screen_filtering.dart';
+part 'radar_screen_quick_transfer.dart';
+part 'radar_screen_state_helpers.dart';
+part 'radar_screen_targets.dart';
 
 class RadarScreen extends StatefulWidget {
   const RadarScreen({super.key});
@@ -30,13 +33,6 @@ class RadarScreen extends StatefulWidget {
 
 class _RadarScreenState extends State<RadarScreen> {
   RadarFilterState _filterState = RadarFilterState.initial();
-
-  void _refreshRadar(LocalNearbyService discovery) {
-    discovery.startWatchingNearby();
-    setState(() {
-      _filterState = _filterState.copyWith(refreshedAt: DateTime.now());
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -111,19 +107,6 @@ class _RadarScreenState extends State<RadarScreen> {
               final filteredDevices = _applyFilters(nearbyDevices);
               final filteredContacts = _applyFilters(nearbyContacts);
               final filteredGuests = _applyFilters(nearbyGuests);
-
-              if (nearbyDevices.isEmpty &&
-                  nearbyContacts.isEmpty &&
-                  nearbyGuests.isEmpty) {
-                return Center(
-                  child: EmptyStateWidget(
-                    title: 'Radar is quiet',
-                    message: 'Nearby people and devices will appear here when '
-                        'local discovery finds them.',
-                    icon: Icons.radar_rounded,
-                  ),
-                );
-              }
 
               return CustomScrollView(
                 physics: const BouncingScrollPhysics(
@@ -260,6 +243,12 @@ class _RadarScreenState extends State<RadarScreen> {
                     ),
                   ),
                   const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                  if (nearbyDevices.isEmpty &&
+                      nearbyContacts.isEmpty &&
+                      nearbyGuests.isEmpty)
+                    SliverToBoxAdapter(
+                      child: _buildQuietRadarState(),
+                    ),
                   if (filteredDevices.isNotEmpty &&
                       (_filterState.segment == RadarFilterSegment.all ||
                           _filterState.segment == RadarFilterSegment.myDevices))

@@ -75,27 +75,6 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
         return AuthUpdateGateScreen(state: shorebirdRestartState);
       }
 
-      if (shorebird.isDownloading.value || shorebird.isChecking.value) {
-        return AuthUpdateGateScreen(
-          state: AuthUpdateGateState(
-            isBlockingUpdate: false,
-            isChecking: true,
-            currentVersionLabel: appUpdate.currentVersionLabel,
-            title: shorebird.isDownloading.value
-                ? 'Downloading update'
-                : 'Checking for updates',
-            message: shorebird.isDownloading.value
-                ? 'The latest Zap patch is downloading in the background.'
-                : 'Please wait while Zap checks for the latest Shorebird patch.',
-            primaryActionLabel: shorebird.isDownloading.value
-                ? 'Downloading...'
-                : 'Checking...',
-            canDismiss: false,
-            primaryActionEnabled: false,
-            onPrimaryAction: () {},
-          ),
-        );
-      }
 
       if (!controller.isReady) {
         return const AppLoading(

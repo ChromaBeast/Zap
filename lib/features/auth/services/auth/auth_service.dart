@@ -12,6 +12,8 @@ import 'package:zap/features/app_shell/bindings/app_shell_binding.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 
+part 'auth_service_session_invalidation.dart';
+
 class AuthService extends AppResource implements SmartTransferAuthGateway {
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
@@ -44,13 +46,18 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     _sessionChanges.first.then((_) {
       _isReady.value = true;
     });
-    // Fix #9: removed listenSignal(_user, ...) â€” it was syncing Firestore on every
+
+    _user.addListener(notifyListeners);
+    _isReady.addListener(notifyListeners);
+    // Fix #9: removed listenSignal(_user, ...) — it was syncing Firestore on every
     // auth state event (including token refresh). Explicit calls in
     // signIn/signup/updateDisplayName handle the sync instead.
   }
 
   @override
   void onClose() {
+    _user.removeListener(notifyListeners);
+    _isReady.removeListener(notifyListeners);
     _authSyncSub?.cancel();
     super.onClose();
   }
@@ -255,63 +262,5 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     await AuthenticatedSessionBinding.disposeDependencies();
     _invalidateSessionProviders();
     Zap.log('Auth lifecycle: sign-out completed');
-  }
-
-  void _invalidateSessionProviders() {
-    final ctx = Zap.context;
-    if (ctx == null) return;
-
-    final container = ProviderScope.containerOf(ctx, listen: false);
-
-    // Force a clean rebuild of authenticated and shell-scoped providers
-    // after explicit Zap dependency teardown during sign-out.
-    container.invalidate(appShellServicesProvider);
-    container.invalidate(authenticatedSessionServicesProvider);
-
-    container.invalidate(friendsServiceProvider);
-    container.invalidate(friendsStateProvider);
-    container.invalidate(historyServiceProvider);
-    container.invalidate(historyStateProvider);
-    container.invalidate(friendShareRuntimeServiceProvider);
-    container.invalidate(friendShareWorkflowProvider);
-    container.invalidate(remoteShareWorkflowProvider);
-    container.invalidate(localShareWorkflowProvider);
-    container.invalidate(mainShellStateProvider);
-    container.invalidate(smartTransferCoordinatorProvider);
-    container.invalidate(transferWorkflowWarmupServiceProvider);
-    container.invalidate(profileStateProvider);
-    container.invalidate(accountDeletionServiceProvider);
-    container.invalidate(userDataExportServiceProvider);
-    container.invalidate(profileServicesProvider);
-
-    container.invalidate(webRtcManagerProvider);
-    container.invalidate(localNearbyServiceProvider);
-    container.invalidate(lanDirectTransportServiceProvider);
-    container.invalidate(lanDiscoveryServiceProvider);
-    container.invalidate(nearbyNativeTransportServiceProvider);
-    container.invalidate(deviceServiceProvider);
-    container.invalidate(transferAutomationServiceProvider);
-    container.invalidate(transferFeatureFlagsServiceProvider);
-    container.invalidate(receivePreferencesServiceProvider);
-    container.invalidate(sendTargetPreferencesServiceProvider);
-    container.invalidate(sendSchedulePresetServiceProvider);
-    container.invalidate(storageHealthServiceProvider);
-    container.invalidate(transferRecoveryServiceProvider);
-    container.invalidate(transferHistoryMetadataServiceProvider);
-    container.invalidate(transferLogFileServiceProvider);
-    container.invalidate(transferTelemetryServiceProvider);
-    container.invalidate(transferOrchestrationServiceProvider);
-    container.invalidate(directTransferServiceProvider);
-    container.invalidate(transferTransportOverrideServiceProvider);
-    container.invalidate(transferSessionReservationServiceProvider);
-    container.invalidate(notificationServiceProvider);
-    container.invalidate(systemNoticeServiceProvider);
-    container.invalidate(shareServiceProvider);
-    container.invalidate(transferSessionServiceProvider);
-    container.invalidate(transferRequestServiceProvider);
-    container.invalidate(transferProgressServiceProvider);
-    container.invalidate(incomingTransferWorkflowServiceProvider);
-    container.invalidate(remoteSendWorkflowServiceProvider);
-    container.invalidate(qrModuleManagerProvider);
   }
 }

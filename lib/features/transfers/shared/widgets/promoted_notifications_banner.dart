@@ -1,0 +1,129 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
+import 'package:zap/shared/state/app_runtime.dart';
+
+class PromotedNotificationsBanner extends StatefulWidget {
+  const PromotedNotificationsBanner({super.key});
+
+  @override
+  State<PromotedNotificationsBanner> createState() => _PromotedNotificationsBannerState();
+}
+
+class _PromotedNotificationsBannerState extends State<PromotedNotificationsBanner> {
+  bool _shouldShow = false;
+  final _storage = GetStorage();
+  static const _storageKey = 'prefs.promoted_notif_prompted.v1';
+  static const _liveChannel = MethodChannel('zap/live_updates');
+
+  @override
+  void initState() {
+    super.initState();
+    _checkEligibility();
+  }
+
+  Future<void> _checkEligibility() async {
+    if (!Platform.isAndroid) return;
+    
+    final prompted = _storage.read<bool>(_storageKey) ?? false;
+    if (prompted) return;
+
+    try {
+      final supported = await _liveChannel.invokeMethod<bool>('canPostPromotedNotifications') ?? false;
+      if (supported && mounted) {
+        setState(() {
+          _shouldShow = true;
+        });
+      }
+    } catch (_) {
+      // Ignored
+    }
+  }
+
+  void _dismiss() {
+    _storage.write(_storageKey, true);
+    setState(() {
+      _shouldShow = false;
+    });
+  }
+
+  Future<void> _enable() async {
+    if (Zap.isRegistered<NotificationService>()) {
+      await Zap.find<NotificationService>().openPromotedNotificationSettings();
+    }
+    _dismiss();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_shouldShow) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space16, vertical: ZapTokens.space8),
+      child: ZapCard(
+        glow: ZapTokens.signalBlue,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  LucideIcons.zap,
+                  color: ZapTokens.signalBlue,
+                  size: 20,
+                ),
+                const SizedBox(width: ZapTokens.space12),
+                Expanded(
+                  child: Text(
+                    'Enable Status Bar Updates',
+                    style: ZapTokens.titleMd.copyWith(
+                      color: ZapTokens.textFor(context),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(LucideIcons.x, size: 16),
+                  onPressed: _dismiss,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  splashRadius: 16,
+                ),
+              ],
+            ),
+            const SizedBox(height: ZapTokens.space8),
+            Text(
+              'See real-time file transfer progress directly in your status bar chip and ongoing notifications.',
+              style: ZapTokens.body.copyWith(
+                color: ZapTokens.mutedTextFor(context),
+              ),
+            ),
+            const SizedBox(height: ZapTokens.space12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                ZapButton(
+                  label: 'Later',
+                  variant: ZapButtonVariant.secondary,
+                  onTap: _dismiss,
+                  size: ZapButtonSize.sm,
+                ),
+                const SizedBox(width: ZapTokens.space8),
+                ZapButton(
+                  label: 'Enable',
+                  onTap: _enable,
+                  size: ZapButtonSize.sm,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

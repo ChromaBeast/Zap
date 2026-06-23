@@ -205,3 +205,47 @@ class _MockFirebaseFunctions extends Mock implements FirebaseFunctions {}
 class _MockFirebaseAuth extends Mock implements FirebaseAuth {}
 
 class _MockFirebaseFirestore extends Mock implements FirebaseFirestore {}
+
+void registerTransferProgressKeepaliveTests() {
+  group('TransferProgressService keepalive integration', () {
+    test('uses progress writes as session keepalive heartbeats', () async {
+      final db = _WriteTrackingFirebaseDatabase();
+      final sessionService = _FakeTransferSessionService();
+      final service = TransferProgressService(
+        db: db,
+        sessionService: sessionService,
+        authService: _FakeAuthService(),
+      );
+
+      await service.createProgressNode(
+        transferId: 'transfer-1',
+        recipientUid: 'recipient-1',
+        fileName: 'sample.txt',
+        fileSize: 42,
+      );
+      await service.updateProgress('transfer-1', 0.25);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(sessionService.keepAliveCalls, ['transfer-1', 'transfer-1']);
+      expect(
+        db.writes['transfers/sender-1/transfer-1'],
+        containsPair('progress', 0.25),
+      );
+    });
+
+    test('clears the session keepalive state on terminal updates', () async {
+      final db = _WriteTrackingFirebaseDatabase();
+      final sessionService = _FakeTransferSessionService();
+      final service = TransferProgressService(
+        db: db,
+        sessionService: sessionService,
+        authService: _FakeAuthService(),
+      );
+
+      await service.markDone('transfer-1');
+      await service.markCancelled('transfer-2');
+
+      expect(sessionService.clearedTransferIds, ['transfer-1', 'transfer-2']);
+    });
+  });
+}

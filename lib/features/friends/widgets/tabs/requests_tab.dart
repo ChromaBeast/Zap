@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
-import 'package:zap/features/friends/widgets/states/friends_empty_state.dart';
+import 'package:zap/core/widgets/zap_empty_state.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_request_tile.dart';
 import 'package:zap/features/friends/widgets/tiles/outgoing_request_tile.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
+import 'requests_tab_helpers.dart';
 
 class RequestsTab extends StatelessWidget {
   final FriendsFeatureState controller;
@@ -25,10 +26,10 @@ class RequestsTab extends StatelessWidget {
 
       if (incoming.isEmpty && outgoing.isEmpty) {
         return const ResponsiveContent(
-          child: FriendsEmptyState(
-            icon: Icons.inbox_outlined,
-            message: 'No pending requests',
-            hint: 'New requests will show up here.',
+          child: ZapEmptyState(
+            iconData: Icons.inbox_outlined,
+            headline: 'No pending requests',
+            subtext: 'New requests will show up here.',
           ),
         );
       }
@@ -50,7 +51,7 @@ class RequestsTab extends StatelessWidget {
                 ),
                 children: [
                   if (incoming.isNotEmpty) ...[
-                    _SectionHeader(
+                    SectionHeader(
                       title: 'Received',
                       count: incoming.length,
                     ),
@@ -61,7 +62,7 @@ class RequestsTab extends StatelessWidget {
                           child: OutlinedButton.icon(
                             onPressed: controller.isProcessing.value
                                 ? null
-                                : () => _confirmBulkAction(
+                                : () => confirmBulkAction(
                                       context,
                                       title: 'Accept all requests?',
                                       message:
@@ -78,7 +79,7 @@ class RequestsTab extends StatelessWidget {
                           child: OutlinedButton.icon(
                             onPressed: controller.isProcessing.value
                                 ? null
-                                : () => _confirmBulkAction(
+                                : () => confirmBulkAction(
                                       context,
                                       title: 'Decline all requests?',
                                       message:
@@ -104,7 +105,7 @@ class RequestsTab extends StatelessWidget {
                     const SizedBox(height: 10),
                   ],
                   if (outgoing.isNotEmpty) ...[
-                    _SectionHeader(
+                    SectionHeader(
                       title: 'Sent',
                       count: outgoing.length,
                     ),
@@ -123,79 +124,5 @@ class RequestsTab extends StatelessWidget {
         },
       );
     });
-  }
-}
-
-Future<void> _confirmBulkAction(
-  BuildContext context, {
-  required String title,
-  required String message,
-  required Future<void> Function() action,
-}) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (_) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Confirm'),
-        ),
-      ],
-    ),
-  );
-  if (confirmed == true) {
-    await action();
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  final int count;
-
-  const _SectionHeader({
-    required this.title,
-    required this.count,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.2,
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: theme.cardColor,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: theme.dividerColor.withValues(alpha: 0.75),
-            ),
-          ),
-          child: Text(
-            '$count',
-            style: theme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-      ],
-    );
   }
 }

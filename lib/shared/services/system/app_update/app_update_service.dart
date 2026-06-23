@@ -41,18 +41,10 @@ class AppUpdateService extends AppResource with WidgetsBindingObserver {
   }
 
   String get title {
-    if (!hasCompletedInitialCheck.value) {
-      return 'Checking for updates';
-    }
-    if (isBlockingUpdateRequired) {
-      return 'Update required';
-    }
-    if (isRestartRequired) {
-      return 'Restart to update';
-    }
-    if (isPatchAvailable) {
-      return 'Update available';
-    }
+    if (!hasCompletedInitialCheck.value) return 'Checking for updates';
+    if (isBlockingUpdateRequired) return 'Update required';
+    if (isRestartRequired) return 'Restart to update';
+    if (isPatchAvailable) return 'Update available';
     return 'Checking for updates';
   }
 
@@ -60,7 +52,6 @@ class AppUpdateService extends AppResource with WidgetsBindingObserver {
     if (!hasCompletedInitialCheck.value) {
       return 'Please wait while Zap checks whether this version is still supported.';
     }
-
     final current = currentVersionLabel;
     final minVersion = evaluation?.minimumSupportedVersion?.toString();
     if (isBlockingUpdateRequired) {
@@ -70,17 +61,12 @@ class AppUpdateService extends AppResource with WidgetsBindingObserver {
       }
       return 'This version of Zap is no longer supported. Update to continue.';
     }
-
     return evaluation?.message ?? 'Please wait while Zap checks for updates.';
   }
 
   String get primaryActionLabel {
-    if (isRunningPrimaryAction.value) {
-      return 'Starting update...';
-    }
-    if (!hasCompletedInitialCheck.value) {
-      return 'Checking...';
-    }
+    if (isRunningPrimaryAction.value) return 'Starting update...';
+    if (!hasCompletedInitialCheck.value) return 'Checking...';
 
     return switch (evaluation?.actionIntent?.kind) {
       AppUpdateActionKind.androidImmediateUpdate => 'Update now',
@@ -92,8 +78,7 @@ class AppUpdateService extends AppResource with WidgetsBindingObserver {
     };
   }
 
-  bool get showGate =>
-      isBlockingUpdateRequired || !hasCompletedInitialCheck.value;
+  bool get showGate => isBlockingUpdateRequired;
 
   bool get primaryActionEnabled =>
       !isRunningPrimaryAction.value &&

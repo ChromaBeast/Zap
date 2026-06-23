@@ -6,8 +6,8 @@ class ZapMotion {
 
   static const Duration instant = Duration(milliseconds: 100);
   static const Duration quick = Duration(milliseconds: 200);
-  static const Duration normal = Duration(milliseconds: 350);
-  static const Duration slow = Duration(milliseconds: 500);
+  static const Duration normal = Duration(milliseconds: 200);
+  static const Duration slow = Duration(milliseconds: 220);
   static const Duration glacial = Duration(milliseconds: 800);
 
   static const Duration fast = quick;
@@ -17,7 +17,7 @@ class ZapMotion {
   static const Duration transferDuration = Duration(milliseconds: 900);
   static const Duration verificationDuration = Duration(milliseconds: 650);
 
-  static const Curve spring = Curves.elasticOut;
+  static const Curve spring = Curves.easeOutCubic;
   static const Curve ease = Curves.easeInOutCubic;
   static const Curve easeIn = Curves.easeIn;
   static const Curve easeOut = Curves.easeOut;

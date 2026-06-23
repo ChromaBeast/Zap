@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/zap_motion.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -41,17 +41,17 @@ class BulkActionBar extends StatelessWidget {
               ),
               const Spacer(),
               ZapIconButton(
-                icon: LucideIcons.rotateCcw,
+                icon: LucideIcons.rotate_ccw,
                 onTap: onResend,
               ),
               const SizedBox(width: ZapTokens.space8),
               ZapIconButton(
-                icon: LucideIcons.trash2,
+                icon: LucideIcons.trash_2,
                 onTap: onRemove,
               ),
               const SizedBox(width: ZapTokens.space8),
               ZapIconButton(
-                icon: LucideIcons.fileX2,
+                icon: LucideIcons.file_x,
                 onTap: onDelete,
                 glow: true,
               ),

@@ -16,6 +16,7 @@ const firestoreOutgoingRequestDocs = new Set<string>();
 
 const mockSendEachForMulticast = jest.fn();
 const mockGetUser = jest.fn();
+const mockDeleteUser = jest.fn().mockResolvedValue(undefined);
 
 const batchOperations: BatchOperation[] = [];
 
@@ -234,12 +235,31 @@ class MockFirestoreDocument {
       subcollection === "friends" ||
       subcollection === "blockedUsers" ||
       subcollection === "incomingRequests" ||
-      subcollection === "outgoingRequests"
+      subcollection === "outgoingRequests" ||
+      subcollection === "inviteRecords" ||
+      subcollection === "public"
     ) {
-      return {
+      const subPath = `${this.path}/${subcollection}`;
+      const queryObj = {
         doc: (childUid: string) =>
-          new MockFirestoreDocument(`${this.path}/${subcollection}/${childUid}`),
+          new MockFirestoreDocument(`${subPath}/${childUid}`),
+        limit: (limitValue: number) => queryObj,
+        get: async () => {
+          const subData = getAtPath(firestoreState, subPath) ?? {};
+          const docs = Object.entries(subData)
+            .filter(([, value]) => value !== undefined && value !== null)
+            .map(([id, value]) => ({
+              id,
+              ref: new MockFirestoreDocument(`${subPath}/${id}`),
+              data: () => value as JsonMap,
+            }));
+          return {
+            empty: docs.length === 0,
+            docs: docs,
+          };
+        },
       };
+      return queryObj;
     }
 
     throw new Error(`Unexpected subcollection ${subcollection}`);
@@ -341,6 +361,7 @@ jest.mock("firebase-admin", () => ({
   })),
   auth: jest.fn(() => ({
     getUser: mockGetUser,
+    deleteUser: mockDeleteUser,
   })),
   database: Object.assign(
     jest.fn(() => ({
@@ -431,6 +452,8 @@ function resetHarness(): void {
   secretValues.clear();
   mockSendEachForMulticast.mockReset();
   mockGetUser.mockReset();
+  mockDeleteUser.mockReset();
+  mockDeleteUser.mockResolvedValue(undefined);
 }
 
 function setSecretValue(name: string, value: string): void {
@@ -557,6 +580,7 @@ export {
   getBatchOperations,
   getFirestoreValue,
   getRtdbValue,
+  mockDeleteUser,
   mockGetUser,
   mockSendEachForMulticast,
   resetHarness,

@@ -13,7 +13,6 @@ import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart'
 import 'package:zap/features/transfers/shared/services/share/share_service.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_route_planner.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
-import 'package:zap/features/transfers/shared/services/targets/send_schedule_preset_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/automation/transfer_automation_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart';
@@ -48,7 +47,6 @@ class AuthenticatedSessionBinding extends AppModule {
     _lazyPutIfMissing(() => TransferFeatureFlagsService());
     _lazyPutIfMissing(() => ReceivePreferencesService());
     _lazyPutIfMissing(() => SendTargetPreferencesService());
-    _lazyPutIfMissing(() => SendSchedulePresetService());
     _lazyPutIfMissing(() => TransferAdmissionService());
     _lazyPutIfMissing(() => TransferAutomationService());
     _lazyPutIfMissing(() => TransferHistoryMetadataService());
@@ -148,7 +146,6 @@ class AuthenticatedSessionBinding extends AppModule {
     await _deleteIfRegistered<TransferAutomationService>();
     await _deleteIfRegistered<TransferAdmissionService>();
     await _deleteIfRegistered<SendTargetPreferencesService>();
-    await _deleteIfRegistered<SendSchedulePresetService>();
     await _deleteIfRegistered<ReceivePreferencesService>();
     await _deleteIfRegistered<TransferTransportOverrideService>();
     await _deleteIfRegistered<TransferFeatureFlagsService>();

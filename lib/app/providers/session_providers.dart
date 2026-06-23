@@ -13,7 +13,6 @@ import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/features/transfers/shared/services/share/share_service.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_route_planner.dart';
-import 'package:zap/features/transfers/shared/services/targets/send_schedule_preset_service.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/automation/transfer_automation_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart';
@@ -37,6 +36,7 @@ import 'package:zap/shared/services/system/storage/storage_health_service.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 
 part 'session_providers.g.dart';
+part 'session_providers_session_bootstrap.dart';
 
 @Riverpod(keepAlive: true)
 WebRTCManager webRtcManager(Ref ref) {
@@ -107,13 +107,6 @@ SendTargetPreferencesService sendTargetPreferencesService(Ref ref) {
     ref,
     SendTargetPreferencesService.new,
   );
-  return service;
-}
-
-@Riverpod(keepAlive: true)
-SendSchedulePresetService sendSchedulePresetService(Ref ref) {
-  final service = registeredAppResource<SendSchedulePresetService>(
-      ref, SendSchedulePresetService.new);
   return service;
 }
 
@@ -285,73 +278,4 @@ NotificationService notificationService(Ref ref) {
 ShareService shareService(Ref ref) {
   final service = registeredAppResource<ShareService>(ref, ShareService.new);
   return service;
-}
-
-@Riverpod(keepAlive: true)
-LocalNearbyService localNearbyService(Ref ref) {
-  ref
-    ..watch(authServiceProvider)
-    ..watch(deviceServiceProvider)
-    ..watch(secureStorageServiceProvider);
-  final service =
-      registeredAppResource<LocalNearbyService>(ref, LocalNearbyService.new);
-  return service;
-}
-
-@Riverpod(keepAlive: true)
-void authenticatedSessionServices(Ref ref) {
-  Zap.log('Auth lifecycle: authenticated-session services bootstrap');
-  ref
-    ..watch(webRtcManagerProvider)
-    ..watch(deviceServiceProvider)
-    ..watch(transferSessionServiceProvider)
-    ..watch(transferSessionReservationServiceProvider)
-    ..watch(transferTransportOverrideServiceProvider)
-    ..watch(transferFeatureFlagsServiceProvider)
-    ..watch(transferFeedbackServiceProvider)
-    ..watch(receivePreferencesServiceProvider)
-    ..watch(sendTargetPreferencesServiceProvider)
-    ..watch(sendSchedulePresetServiceProvider)
-    ..watch(transferAutomationServiceProvider)
-    ..watch(transferHistoryMetadataServiceProvider)
-    ..watch(transferRecoveryServiceProvider)
-    ..watch(storageHealthServiceProvider)
-    ..watch(transferLogFileServiceProvider)
-    ..watch(transferTelemetryServiceProvider)
-    ..watch(transferOrchestrationServiceProvider)
-    ..watch(directTransferServiceProvider)
-    ..watch(lanDirectTransportServiceProvider)
-    ..watch(lanDiscoveryServiceProvider)
-    ..watch(nearbyNativeTransportServiceProvider)
-    ..watch(localNearbyServiceProvider)
-    ..watch(smartTransferRoutePlannerProvider)
-    ..watch(transferRequestServiceProvider)
-    ..watch(transferProgressServiceProvider)
-    ..watch(incomingTransferWorkflowServiceProvider)
-    ..watch(remoteSendWorkflowServiceProvider)
-    ..watch(qrModuleManagerProvider)
-    ..watch(notificationServiceProvider)
-    ..watch(shareServiceProvider);
-
-  _scheduleSessionDeferredTasks(ref);
-}
-
-void _scheduleSessionDeferredTasks(Ref ref) {
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    Future<void>.delayed(const Duration(milliseconds: 800), () {
-      final logFile = ref.read(transferLogFileServiceProvider);
-      unawaited(logFile.init().catchError((Object error) {
-        Zap.log('TransferLogFileService init error: $error');
-        return logFile;
-      }));
-
-      final notificationService = ref.read(notificationServiceProvider);
-      unawaited(notificationService.init().catchError((Object error) {
-        Zap.log('NotificationService init error: $error');
-        return notificationService;
-      }));
-
-      ref.read(shareServiceProvider);
-    });
-  });
 }

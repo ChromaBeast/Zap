@@ -6,6 +6,14 @@ import 'dart:collection';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
+
+part 'app_runtime_lifecycle.dart';
+part 'app_runtime_signals.dart';
+part 'app_runtime_utils.dart';
+part 'app_runtime_ui.dart';
 
 final appRootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -101,83 +109,63 @@ class Zap {
     if (existing is AppLifecycle) existing.onClose();
   }
 
-  static void log(String message) {
+  static void log(String message, {Object? error, StackTrace? stackTrace}) {
     debugPrint('[ZapLog] $message');
+    try {
+      if (CapabilityDetector.hasFirebaseCrashlyticsSupport() && Firebase.apps.isNotEmpty) {
+        FirebaseCrashlytics.instance.log(message);
+        if (error != null) {
+          FirebaseCrashlytics.instance.recordError(error, stackTrace, reason: message);
+        }
+      }
+    } catch (_) {}
   }
 
   static Future<T?> dialog<T>(
     Widget widget, {
     bool barrierDismissible = true,
-  }) {
-    final ctx = context;
-    if (ctx == null) return Future<T?>.value();
-    return showDialog<T>(
-      context: ctx,
-      barrierDismissible: barrierDismissible,
-      builder: (_) => widget,
-    );
-  }
+  }) =>
+      _showZapDialog<T>(widget, barrierDismissible: barrierDismissible);
 
   static Future<T?> bottomSheet<T>(
     Widget widget, {
     bool isScrollControlled = true,
     bool ignoreSafeArea = false,
     Color? backgroundColor,
-  }) {
-    return showModalBottomSheet<T>(
-      context: context!,
-      isScrollControlled: isScrollControlled,
-      useSafeArea: !ignoreSafeArea,
-      backgroundColor: backgroundColor,
-      builder: (_) => widget,
-    );
-  }
+  }) =>
+      _showZapBottomSheet<T>(
+        widget,
+        isScrollControlled: isScrollControlled,
+        ignoreSafeArea: ignoreSafeArea,
+        backgroundColor: backgroundColor,
+      );
 
-  static void back<T>({T? result, bool closeOverlays = false}) {
-    final nav = appRootNavigatorKey.currentState;
-    if (nav != null && nav.canPop()) {
-      nav.pop<T>(result);
-    }
-  }
+  static void back<T>({T? result, bool closeOverlays = false}) =>
+      _zapBack<T>(result: result, closeOverlays: closeOverlays);
 
   static Future<T?> to<T>(
     Object page, {
     Transition? transition,
-  }) {
-    final Widget child = page is Widget Function() ? page() : page as Widget;
-    return appRootNavigatorKey.currentState!.push<T>(
-      MaterialPageRoute<T>(builder: (_) => child),
-    );
-  }
+  }) =>
+      _zapTo<T>(page, transition: transition);
 
-  static Future<T?> toNamed<T>(String location, {Object? arguments}) async {
-    _arguments = arguments;
-    context!.push(location);
-    return null;
-  }
+  static Future<T?> toNamed<T>(String location, {Object? arguments}) =>
+      _zapToNamed<T>(location, arguments: arguments);
 
-  static Future<void> offAllNamed(String location, {Object? arguments}) async {
-    _arguments = arguments;
-    context!.go(location);
-  }
+  static Future<void> offAllNamed(String location, {Object? arguments}) =>
+      _zapOffAllNamed(location, arguments: arguments);
 
-  static Future<void> offNamed(String location, {Object? arguments}) async {
-    _arguments = arguments;
-    context!.go(location);
-  }
+  static Future<void> offNamed(String location, {Object? arguments}) =>
+      _zapOffNamed(location, arguments: arguments);
 
   static Object? get arguments => _arguments;
 
   static Future<T?>? snackbar<T>(
     String title,
     String message, {
-    SnackPosition snackPosition = SnackPosition.TOP,
-  }) {
-    return rawSnackbar<T>(
-      messageText: Text('$title\n$message'),
-      snackPosition: snackPosition,
-    );
-  }
+    SnackPosition snackPosition = SnackPosition.top,
+  }) =>
+      _zapSnackbar<T>(title, message, snackPosition: snackPosition);
 
   static Future<T?> defaultDialog<T>({
     String? title,
@@ -190,39 +178,23 @@ class Zap {
     Color? confirmTextColor,
     Color? buttonColor,
     VoidCallback? onConfirm,
-  }) {
-    return dialog<T>(
-      AlertDialog(
-        title: title == null ? null : Text(title),
-        content: content ?? (middleText == null ? null : Text(middleText)),
-        actions: [
-          if (cancel != null)
-            cancel
-          else if (textCancel != null)
-            TextButton(onPressed: back, child: Text(textCancel)),
-          if (confirm != null)
-            confirm
-          else if (textConfirm != null)
-            FilledButton(
-              style: buttonColor == null
-                  ? null
-                  : FilledButton.styleFrom(backgroundColor: buttonColor),
-              onPressed: onConfirm,
-              child: Text(
-                textConfirm,
-                style: confirmTextColor == null
-                    ? null
-                    : TextStyle(color: confirmTextColor),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  }) =>
+      _zapDefaultDialog<T>(
+        title: title,
+        middleText: middleText,
+        content: content,
+        confirm: confirm,
+        cancel: cancel,
+        textConfirm: textConfirm,
+        textCancel: textCancel,
+        confirmTextColor: confirmTextColor,
+        buttonColor: buttonColor,
+        onConfirm: onConfirm,
+      );
 
   static Future<T?>? rawSnackbar<T>({
-    SnackStyle snackStyle = SnackStyle.FLOATING,
-    SnackPosition snackPosition = SnackPosition.BOTTOM,
+    SnackStyle snackStyle = SnackStyle.floating,
+    SnackPosition snackPosition = SnackPosition.bottom,
     EdgeInsets margin = EdgeInsets.zero,
     double borderRadius = 0,
     EdgeInsets padding = const EdgeInsets.all(16),
@@ -237,40 +209,32 @@ class Zap {
     Curve forwardAnimationCurve = Curves.easeOut,
     Curve reverseAnimationCurve = Curves.easeIn,
     Widget? messageText,
-  }) {
-    final ctx = context;
-    if (ctx == null) return null;
-    ScaffoldMessenger.of(ctx).showSnackBar(
-      SnackBar(
-        content: messageText ?? const SizedBox.shrink(),
-        duration: duration,
-        behavior: SnackBarBehavior.floating,
+  }) =>
+      _zapRawSnackbar<T>(
+        snackStyle: snackStyle,
+        snackPosition: snackPosition,
         margin: margin,
+        borderRadius: borderRadius,
         padding: padding,
         backgroundColor: backgroundColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(borderRadius),
-          side: borderColor == null
-              ? BorderSide.none
-              : BorderSide(color: borderColor, width: borderWidth),
-        ),
-      ),
-    );
-    return null;
-  }
+        borderColor: borderColor,
+        borderWidth: borderWidth,
+        duration: duration,
+        animationDuration: animationDuration,
+        boxShadows: boxShadows,
+        shouldIconPulse: shouldIconPulse,
+        isDismissible: isDismissible,
+        forwardAnimationCurve: forwardAnimationCurve,
+        reverseAnimationCurve: reverseAnimationCurve,
+        messageText: messageText,
+      );
 
   static bool get isSnackbarOpen => false;
   static bool get isDarkMode => theme.brightness == Brightness.dark;
 
-  static void closeCurrentSnackbar() {
-    final ctx = context;
-    if (ctx != null) ScaffoldMessenger.of(ctx).hideCurrentSnackBar();
-  }
+  static void closeCurrentSnackbar() => _zapCloseCurrentSnackbar();
 
-  static void closeAllSnackbars() {
-    final ctx = context;
-    if (ctx != null) ScaffoldMessenger.of(ctx).clearSnackBars();
-  }
+  static void closeAllSnackbars() => _zapCloseAllSnackbars();
 
   static void updateLocale(Locale locale) {}
 
@@ -288,484 +252,5 @@ class Zap {
     diagnosticsEnabled = false;
   }
 
-  static bool? get isDialogOpen {
-    final nav = appRootNavigatorKey.currentState;
-    return nav == null ? false : nav.canPop();
-  }
-}
-
-class AppTestMaterialApp extends MaterialApp {
-  const AppTestMaterialApp({
-    super.key,
-    super.home,
-    super.title,
-    super.theme,
-    super.darkTheme,
-    super.themeMode,
-    super.locale,
-    super.supportedLocales,
-    super.localizationsDelegates,
-    super.debugShowCheckedModeBanner,
-  });
-}
-
-abstract class AppLifecycle {
-  void onInit() {}
-  void onClose() {}
-}
-
-class AppFeatureState extends ChangeNotifier implements AppLifecycle {
-  @override
-  void onInit() {}
-
-  @override
-  void onClose() {
-    dispose();
-  }
-
-  void update() => notifyListeners();
-}
-
-class AppResource extends ChangeNotifier implements AppLifecycle {
-  @override
-  void onInit() {}
-
-  @override
-  void onClose() {
-    dispose();
-  }
-}
-
-abstract class AppModule {
-  void dependencies();
-}
-
-class AppSignalBuilder extends StatefulWidget {
-  const AppSignalBuilder(this.builder, {super.key});
-
-  final Widget Function() builder;
-
-  @override
-  State<AppSignalBuilder> createState() => _AppSignalBuilderState();
-}
-
-class _AppSignalBuilderState extends State<AppSignalBuilder> {
-  final Set<Listenable> _subscriptions = <Listenable>{};
-
-  @override
-  void dispose() {
-    for (final listenable in _subscriptions) {
-      listenable.removeListener(_changed);
-    }
-    super.dispose();
-  }
-
-  void _changed() {
-    if (mounted) setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final previous = _ReactiveTracker.current;
-    final captured = <Listenable>{};
-    _ReactiveTracker.current = captured;
-    try {
-      final built = widget.builder();
-      for (final old in _subscriptions.difference(captured)) {
-        old.removeListener(_changed);
-      }
-      for (final next in captured.difference(_subscriptions)) {
-        next.addListener(_changed);
-      }
-      _subscriptions
-        ..clear()
-        ..addAll(captured);
-      return built;
-    } catch (e, stack) {
-      debugPrint('[AppSignalBuilder] Catch error during build: $e\n$stack');
-      return Material(
-        color: const Color(0xFF1E1E24),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(Icons.error_outline, color: Colors.redAccent, size: 48),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Render Error in AppSignalBuilder:',
-                    style: TextStyle(
-                      color: Colors.redAccent.shade100,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SelectableText(
-                    '$e',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontFamily: 'monospace',
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Stack Trace:',
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SelectableText(
-                    '$stack',
-                    style: const TextStyle(
-                      color: Colors.grey,
-                      fontFamily: 'monospace',
-                      fontSize: 11,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    } finally {
-      _ReactiveTracker.current = previous;
-    }
-  }
-}
-
-class _ReactiveTracker {
-  static Set<Listenable>? current;
-}
-
-class AppSubscription {
-  AppSubscription(this._dispose);
-
-  final VoidCallback _dispose;
-
-  void dispose() => _dispose();
-}
-
-AppSubscription listenSignal<T>(
-    Listenable rx, void Function(T value) callback) {
-  T currentValue() {
-    final dynamic dynamicReactive = rx;
-    return dynamicReactive.value as T;
-  }
-
-  void listener() => callback(currentValue());
-  rx.addListener(listener);
-  return AppSubscription(() => rx.removeListener(listener));
-}
-
-class AppSignal<T> extends ChangeNotifier {
-  AppSignal(this._value);
-
-  T _value;
-  final StreamController<T> _streamController = StreamController<T>.broadcast();
-  final List<StreamSubscription<T>> _subscriptions = [];
-
-  T get value {
-    _ReactiveTracker.current?.add(this);
-    return _value;
-  }
-
-  set value(T next) {
-    if (identical(_value, next) || _value == next) return;
-    _value = next;
-    _streamController.add(next);
-    notifyListeners();
-  }
-
-  Stream<T> get stream => _streamController.stream;
-
-  void bindStream(Stream<T> stream) {
-    final sub = stream.listen((next) => value = next);
-    _subscriptions.add(sub);
-  }
-
-  @override
-  void dispose() {
-    for (final sub in _subscriptions) {
-      sub.cancel();
-    }
-    _subscriptions.clear();
-    _streamController.close();
-    super.dispose();
-  }
-}
-
-class NullableAppSignal<T> extends AppSignal<T?> {
-  NullableAppSignal([super.value]);
-}
-
-class AppSignalList<E> extends ListBase<E> with ChangeNotifier {
-  AppSignalList([Iterable<E> values = const []]) : _items = List<E>.of(values);
-
-  final List<E> _items;
-  final StreamController<List<E>> _streamController =
-      StreamController<List<E>>.broadcast();
-
-  @override
-  void dispose() {
-    _streamController.close();
-    super.dispose();
-  }
-
-  List<E> get value {
-    _ReactiveTracker.current?.add(this);
-    return List<E>.unmodifiable(_items);
-  }
-
-  set value(List<E> next) {
-    _items
-      ..clear()
-      ..addAll(next);
-    _changed();
-  }
-
-  Stream<List<E>> get stream => _streamController.stream;
-
-  StreamSubscription<List<E>> listen(
-    void Function(List<E> event) onData, {
-    Function? onError,
-    void Function()? onDone,
-    bool? cancelOnError,
-  }) {
-    return stream.listen(
-      onData,
-      onError: onError,
-      onDone: onDone,
-      cancelOnError: cancelOnError,
-    );
-  }
-
-  @override
-  int get length {
-    _ReactiveTracker.current?.add(this);
-    return _items.length;
-  }
-
-  @override
-  set length(int newLength) {
-    _items.length = newLength;
-    _changed();
-  }
-
-  @override
-  E operator [](int index) {
-    _ReactiveTracker.current?.add(this);
-    return _items[index];
-  }
-
-  @override
-  void operator []=(int index, E value) {
-    _items[index] = value;
-    _changed();
-  }
-
-  @override
-  void add(E element) {
-    _items.add(element);
-    _changed();
-  }
-
-  @override
-  void addAll(Iterable<E> iterable) {
-    _items.addAll(iterable);
-    _changed();
-  }
-
-  @override
-  void clear() {
-    _items.clear();
-    _changed();
-  }
-
-  void assignAll(Iterable<E> values) {
-    _items
-      ..clear()
-      ..addAll(values);
-    _changed();
-  }
-
-  void refresh() => _changed();
-
-  void _changed() {
-    _streamController.add(value);
-    notifyListeners();
-  }
-}
-
-class AppSignalMap<K, V> extends MapBase<K, V> with ChangeNotifier {
-  AppSignalMap([Map<K, V> values = const {}]) : _items = Map<K, V>.of(values);
-
-  final Map<K, V> _items;
-
-  @override
-  V? operator [](Object? key) {
-    _ReactiveTracker.current?.add(this);
-    return _items[key];
-  }
-
-  @override
-  void operator []=(K key, V value) {
-    _items[key] = value;
-    notifyListeners();
-  }
-
-  @override
-  void clear() {
-    _items.clear();
-    notifyListeners();
-  }
-
-  @override
-  Iterable<K> get keys {
-    _ReactiveTracker.current?.add(this);
-    return _items.keys;
-  }
-
-  void assignAll(Map<K, V> values) {
-    _items
-      ..clear()
-      ..addAll(values);
-    notifyListeners();
-  }
-
-  @override
-  V? remove(Object? key) {
-    final removed = _items.remove(key);
-    notifyListeners();
-    return removed;
-  }
-}
-
-class AppSignalSet<E> extends SetBase<E> with ChangeNotifier {
-  AppSignalSet([Iterable<E> values = const {}]) : _items = Set<E>.of(values);
-
-  final Set<E> _items;
-
-  @override
-  bool add(E value) {
-    final changed = _items.add(value);
-    if (changed) notifyListeners();
-    return changed;
-  }
-
-  @override
-  bool contains(Object? element) {
-    _ReactiveTracker.current?.add(this);
-    return _items.contains(element);
-  }
-
-  @override
-  Iterator<E> get iterator {
-    _ReactiveTracker.current?.add(this);
-    return _items.iterator;
-  }
-
-  @override
-  int get length {
-    _ReactiveTracker.current?.add(this);
-    return _items.length;
-  }
-
-  @override
-  E? lookup(Object? element) => _items.lookup(element);
-
-  @override
-  bool remove(Object? value) {
-    final changed = _items.remove(value);
-    if (changed) notifyListeners();
-    return changed;
-  }
-
-  @override
-  Set<E> toSet() => Set<E>.of(_items);
-}
-
-typedef AppSignalBool = AppSignal<bool>;
-typedef AppSignalInt = AppSignal<int>;
-typedef AppSignalDouble = AppSignal<double>;
-typedef AppSignalString = AppSignal<String>;
-
-NullableAppSignal<String> nullableAppSignalString([String? value]) =>
-    NullableAppSignal<String>(value);
-
-class AppUtils {
-  static bool isEmail(String value) {
-    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value);
-  }
-
-  static bool isNullOrBlank(String? value) =>
-      value == null || value.trim().isEmpty;
-}
-
-class AppPlatform {
-  static bool get isWeb => kIsWeb;
-  static bool get isAndroid =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
-  static bool get isIOS =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
-  static bool get isMacOS =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
-  static bool get isWindows =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
-  static bool get isLinux =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.linux;
-  static bool get isMobile => isAndroid || isIOS;
-  static bool get isDesktop => isMacOS || isWindows || isLinux;
-}
-
-enum SnackStyle { FLOATING }
-
-enum SnackPosition { TOP, BOTTOM }
-
-enum Transition {
-  rightToLeft,
-  leftToRight,
-  upToDown,
-  downToUp,
-  fade,
-  cupertino
-}
-
-extension AppStringX on String {
-  String? get capitalize {
-    if (isEmpty) return this;
-    return '${this[0].toUpperCase()}${substring(1)}';
-  }
-}
-
-extension FirstWhereOrNullIterableX<E> on Iterable<E> {
-  E? firstWhereOrNull(bool Function(E element) test) {
-    for (final element in this) {
-      if (test(element)) return element;
-    }
-    return null;
-  }
-}
-
-extension AppSignalObjectX<T> on T {
-  AppSignal<T> get signal => AppSignal<T>(this);
-}
-
-extension AppAppSignalListX<E> on List<E> {
-  AppSignalList<E> get signal => AppSignalList<E>(this);
-}
-
-extension AppAppSignalSetX<E> on Set<E> {
-  AppSignalSet<E> get signal => AppSignalSet<E>(this);
-}
-
-extension AppAppSignalMapX<K, V> on Map<K, V> {
-  AppSignalMap<K, V> get signal => AppSignalMap<K, V>(this);
+  static bool? get isDialogOpen => _zapIsDialogOpen();
 }

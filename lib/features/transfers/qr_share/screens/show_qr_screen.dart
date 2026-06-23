@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/zap_motion.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -33,7 +33,7 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
         titleText: 'My Code',
         actions: [
           ZapIconButton(
-            icon: LucideIcons.share2,
+            icon: LucideIcons.share_2,
             onTap: () {
               if (qrData.data != null) {
                 Clipboard.setData(ClipboardData(text: qrData.data!));
@@ -140,7 +140,7 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(LucideIcons.alertTriangle, size: 48, color: ZapTokens.signalAmber),
+            const Icon(LucideIcons.triangle_alert, size: 48, color: ZapTokens.signalAmber),
             const SizedBox(height: ZapTokens.space16),
             Text(
               'Connection Not Ready',

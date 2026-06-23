@@ -1,7 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/firebase_options.dart';
 
@@ -12,7 +10,6 @@ import '../../utils/platform_detector.dart';
 ///
 /// This service handles:
 /// - Platform-specific Firebase initialization
-/// - App Check initialization for supported platforms (Android, iOS, macOS)
 /// - RTDB persistence configuration for mobile platforms
 /// - Graceful error handling for initialization failures
 class FirebaseServiceManager {
@@ -40,13 +37,6 @@ class FirebaseServiceManager {
         Zap.log('Firebase already initialized (hot restart)');
       }
 
-      // App Check — safe to call multiple times (idempotent)
-      if (CapabilityDetector.hasFirebaseAppCheckSupport()) {
-        await _initializeAppCheck();
-      } else {
-        Zap.log('Firebase App Check not supported on this platform');
-      }
-
       // Persistence must be set before any RTDB usage — skip if already live
       if (!alreadyInitialized &&
           CapabilityDetector.hasFirebasePersistenceSupport()) {
@@ -64,39 +54,6 @@ class FirebaseServiceManager {
       Zap.log('Firebase initialization error: $e');
       Zap.log('Stack trace: $stackTrace');
       return false;
-    }
-  }
-
-  /// Initializes Firebase App Check for security.
-  ///
-  /// App Check is only supported on Android, iOS, and macOS platforms.
-  /// Always activates — uses debug provider in debug mode, production
-  /// providers otherwise. Skipping activation in debug left the native
-  /// Android SDK without an AppCheckProvider, causing its
-  /// LocalRequestInterceptor to corrupt auth headers on callable requests.
-  Future<void> _initializeAppCheck() async {
-    try {
-      final androidProvider =
-          kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity;
-      final appleProvider =
-          kDebugMode ? AppleProvider.debug : AppleProvider.appAttest;
-      Zap.log(
-        'Firebase App Check activation mode: '
-        'debug=$kDebugMode, android=$androidProvider, apple=$appleProvider',
-      );
-      await FirebaseAppCheck.instance.activate(
-        // Default provider for Android is Play Integrity
-        // ignore: deprecated_member_use
-        androidProvider: androidProvider,
-        // Default provider for iOS/macOS is DeviceCheck or AppAttest
-        // ignore: deprecated_member_use
-        appleProvider: appleProvider,
-      );
-      Zap.log('Firebase App Check activated successfully');
-    } catch (e, stackTrace) {
-      Zap.log('Firebase App Check activation error: $e');
-      Zap.log('Stack trace: $stackTrace');
-      // Non-fatal error - app can continue without App Check
     }
   }
 

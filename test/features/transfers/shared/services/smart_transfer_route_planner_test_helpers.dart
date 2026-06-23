@@ -62,7 +62,6 @@ class _FakeLanDiscoveryService extends Fake implements LanDiscoveryService {
     return endpoint;
   }
 
-  @override
   LanDiscoveredEndpoint? cachedEndpointForDevice(
     String ownerUid,
     String deviceId, {
@@ -190,3 +189,59 @@ LanDiscoveredEndpoint _sampleEndpoint() => LanDiscoveredEndpoint(
       displayName: 'Pixel Tablet',
       discoveredAt: DateTime.now(),
     );
+
+void _registerSmartTransferFriendRouteTests({
+  required SmartTransferRoutePlanner Function() planner,
+  required _FakeLocalNearbyService Function() localNearbyService,
+  required _FakeNearbyNativeTransportService Function()
+      nearbyNativeTransportService,
+}) {
+  test('plans friend route as native nearby before remote', () async {
+    final friend = _sampleFriend();
+    nearbyNativeTransportService().available = true;
+    nearbyNativeTransportService().userPeer = _samplePeer(
+      uid: friend.friendUserId,
+      deviceId: 'friend-device',
+      publicKey: 'nearby-native',
+    );
+
+    final route = await planner().planForFriend(friend);
+
+    expect(route.selectedRoute, SmartTransferRouteKind.nearby);
+    expect(
+      route.connectionSubtype,
+      SmartTransferConnectionSubtype.nearbyNative,
+    );
+    expect(route.autoAcceptPolicy, SmartTransferAutoAcceptPolicy.manual);
+    expect(route.sameAccount, isFalse);
+    expect(route.sameLocalNetwork, isFalse);
+    expect(route.matchedNearbyPeer, isTrue);
+    expect(route.matchedUserId, friend.friendUserId);
+    expect(
+      route.fallbackChain,
+      const <String>[SmartTransferRouteKind.remote],
+    );
+    expect(route.notes, contains('nearby_native_peer_matched'));
+  });
+
+  test('plans friend route as remote when no nearby peers exist', () async {
+    final friend = _sampleFriend();
+    nearbyNativeTransportService().available = false;
+    localNearbyService().userPeer = null;
+
+    final route = await planner().planForFriend(friend);
+
+    expect(route.selectedRoute, SmartTransferRouteKind.remote);
+    expect(
+      route.connectionSubtype,
+      SmartTransferConnectionSubtype.webrtcDirect,
+    );
+    expect(route.autoAcceptPolicy, SmartTransferAutoAcceptPolicy.manual);
+    expect(route.sameAccount, isFalse);
+    expect(route.sameLocalNetwork, isFalse);
+    expect(route.matchedNearbyPeer, isFalse);
+    expect(route.matchedUserId, friend.friendUserId);
+    expect(route.fallbackChain, isEmpty);
+    expect(route.notes, contains('remote_fallback'));
+  });
+}

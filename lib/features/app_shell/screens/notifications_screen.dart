@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/zap_app_bar.dart';
@@ -25,14 +25,14 @@ class NotificationsScreen extends ConsumerWidget {
         blur: true,
         actions: [
           IconButton(
-            icon: const Icon(LucideIcons.checkSquare),
+            icon: const Icon(LucideIcons.square_check),
             tooltip: 'Mark all as read',
             onPressed: () async {
               await notificationService.markAllAsRead();
             },
           ),
           IconButton(
-            icon: const Icon(LucideIcons.trash2),
+            icon: const Icon(LucideIcons.trash_2),
             tooltip: 'Clear all',
             onPressed: () async {
               await notificationService.clearAll();
@@ -52,7 +52,7 @@ class NotificationsScreen extends ConsumerWidget {
           if (notices.isEmpty) {
             return const Center(
               child: ZapEmptyState(
-                iconData: LucideIcons.bellOff,
+                iconData: LucideIcons.bell_off,
                 headline: 'No notifications yet',
                 subtext:
                     'Transfer updates and friend requests will appear here.',

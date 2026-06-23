@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "906800143103",
+    "firebase_url": "https://zap-by-sheersh-default-rtdb.firebaseio.com",
+    "project_id": "zap-by-sheersh",
+    "storage_bucket": "zap-by-sheersh.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:906800143103:android:cc53fcac28bb5f97e68aca",
+        "android_client_info": {
+          "package_name": "com.sheersh.zap"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBOHUfqOA65EOlm2xhK6HtEfttNE9UVXg4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

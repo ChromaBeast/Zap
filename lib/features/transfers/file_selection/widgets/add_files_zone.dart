@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/zap_motion.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
@@ -132,8 +132,8 @@ class _AddFilesZoneState extends State<AddFilesZone>
                                             : null,
                                         child: Icon(
                                           active
-                                              ? LucideIcons.uploadCloud
-                                              : LucideIcons.folderUp,
+                                              ? LucideIcons.cloud_upload
+                                              : LucideIcons.folder_up,
                                           color: active
                                               ? ZapTokens.signalBlue
                                               : ZapTokens.textFor(context),

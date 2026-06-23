@@ -7,6 +7,8 @@ import 'package:zap/shared/database/database.dart';
 /// Manages system notifications (e.g. incoming friend requests, transfer completions/failures).
 class SystemNoticeService extends AppResource {
   AppDatabase? _db;
+  final Set<String> _noticeExistsCache = {};
+  bool _cacheInitialized = false;
 
   SystemNoticeService({AppDatabase? db}) : _db = db;
 
@@ -37,6 +39,18 @@ class SystemNoticeService extends AppResource {
 
   static SystemNoticeService get to => Zap.find<SystemNoticeService>();
 
+  Future<void> _ensureCacheInitialized() async {
+    if (_cacheInitialized) return;
+    final db = await _ensureDatabase();
+    final list = await db.select(db.systemNoticesTable).get();
+    for (final row in list) {
+      if (row.metadata != null) {
+        _noticeExistsCache.add('${row.type}_${row.metadata}');
+      }
+    }
+    _cacheInitialized = true;
+  }
+
   /// Watch all system notices, sorted newest first.
   Stream<List<SystemNoticesTableData>> watchNotices() async* {
     final db = await _ensureDatabase();
@@ -50,9 +64,14 @@ class SystemNoticeService extends AppResource {
   /// Watch only the count of unread notices.
   Stream<int> watchUnreadCount() async* {
     final db = await _ensureDatabase();
-    final query = db.select(db.systemNoticesTable)
-      ..where((tbl) => tbl.isRead.equals(false));
-    yield* query.watch().map((list) => list.length);
+    final countAmount = db.systemNoticesTable.id.count();
+    final query = db.selectOnly(db.systemNoticesTable)
+      ..addColumns([countAmount])
+      ..where(db.systemNoticesTable.isRead.equals(false));
+    yield* query.watch().map((rows) {
+      if (rows.isEmpty) return 0;
+      return rows.first.read(countAmount) ?? 0;
+    });
   }
 
   /// Get all notices.
@@ -67,11 +86,8 @@ class SystemNoticeService extends AppResource {
 
   /// Check if a notice exists by type and metadata.
   Future<bool> noticeExists(String type, String metadata) async {
-    final db = await _ensureDatabase();
-    final query = db.select(db.systemNoticesTable)
-      ..where((tbl) => tbl.type.equals(type) & tbl.metadata.equals(metadata));
-    final list = await query.get();
-    return list.isNotEmpty;
+    await _ensureCacheInitialized();
+    return _noticeExistsCache.contains('${type}_$metadata');
   }
 
   /// Add a notice.
@@ -83,6 +99,10 @@ class SystemNoticeService extends AppResource {
   }) async {
     final db = await _ensureDatabase();
     final id = const Uuid().v4();
+    if (metadata != null) {
+      await _ensureCacheInitialized();
+      _noticeExistsCache.add('${type}_$metadata');
+    }
     await db.into(db.systemNoticesTable).insertOnConflictUpdate(
           SystemNoticesTableCompanion.insert(
             id: id,
@@ -119,12 +139,16 @@ class SystemNoticeService extends AppResource {
   /// Delete a notice by ID.
   Future<void> deleteNotice(String id) async {
     final db = await _ensureDatabase();
+    _cacheInitialized = false;
+    _noticeExistsCache.clear();
     await (db.delete(db.systemNoticesTable)..where((tbl) => tbl.id.equals(id))).go();
   }
 
   /// Clear all notices.
   Future<void> clearAll() async {
     final db = await _ensureDatabase();
+    _noticeExistsCache.clear();
+    _cacheInitialized = true;
     await db.delete(db.systemNoticesTable).go();
   }
 }

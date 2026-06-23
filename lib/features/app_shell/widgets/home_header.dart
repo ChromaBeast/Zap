@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/zap_motion.dart';
@@ -53,15 +53,6 @@ class HomeHeader extends ConsumerWidget {
                   ),
                 ),
                 const Spacer(),
-                Hero(
-                  tag: 'global-search',
-                  child: ZapIconButton(
-                    icon: LucideIcons.search,
-                    tooltip: 'Search',
-                    onTap: () => Zap.toNamed(AppRoutes.globalSearch),
-                  ),
-                ),
-                const SizedBox(width: ZapTokens.space8),
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
@@ -117,13 +108,6 @@ class HomeHeader extends ConsumerWidget {
                 ZapStatusBadge(
                   status: ZapStatus.pending,
                   label: '$nearbyCount devices nearby',
-                ),
-                const SizedBox(width: ZapTokens.space12),
-                Text(
-                  '4 GB free',
-                  style: ZapTokens.bodyMd.copyWith(
-                    color: ZapTokens.mutedTextFor(context),
-                  ),
                 ),
               ],
             ),
