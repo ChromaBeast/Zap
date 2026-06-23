@@ -27,8 +27,6 @@ class TransferFeatureFlagsService extends AppResource {
       TransferFeatureFlagKeys.anomalyDetection;
   static const String advancedHistoryKey =
       TransferFeatureFlagKeys.advancedHistory;
-  static const String scheduledSendV2Key =
-      TransferFeatureFlagKeys.scheduledSendV2;
   static const String friendInsightsKey =
       TransferFeatureFlagKeys.friendInsights;
 
@@ -49,7 +47,6 @@ class TransferFeatureFlagsService extends AppResource {
   bool get strictRemoteE2eeEnabled => snapshot.strictRemoteE2eeEnabled;
   bool get anomalyDetectionEnabled => snapshot.anomalyDetectionEnabled;
   bool get advancedHistoryEnabled => snapshot.advancedHistoryEnabled;
-  bool get scheduledSendV2Enabled => snapshot.scheduledSendV2Enabled;
   bool get friendInsightsEnabled => snapshot.friendInsightsEnabled;
 
   @override
@@ -73,7 +70,6 @@ class TransferFeatureFlagsService extends AppResource {
       strictRemoteE2eeKey => strictRemoteE2eeEnabled,
       anomalyDetectionKey => anomalyDetectionEnabled,
       advancedHistoryKey => advancedHistoryEnabled,
-      scheduledSendV2Key => scheduledSendV2Enabled,
       friendInsightsKey => friendInsightsEnabled,
       _ => false,
     };
@@ -93,7 +89,6 @@ class TransferFeatureFlagsService extends AppResource {
     bool? strictRemoteE2eeEnabled,
     bool? anomalyDetectionEnabled,
     bool? advancedHistoryEnabled,
-    bool? scheduledSendV2Enabled,
     bool? friendInsightsEnabled,
   }) {
     return _persist(
@@ -107,7 +102,6 @@ class TransferFeatureFlagsService extends AppResource {
         strictRemoteE2eeEnabled: strictRemoteE2eeEnabled,
         anomalyDetectionEnabled: anomalyDetectionEnabled,
         advancedHistoryEnabled: advancedHistoryEnabled,
-        scheduledSendV2Enabled: scheduledSendV2Enabled,
         friendInsightsEnabled: friendInsightsEnabled,
       ),
     );
@@ -131,8 +125,6 @@ class TransferFeatureFlagsService extends AppResource {
       update(anomalyDetectionEnabled: value);
   Future<void> setAdvancedHistoryEnabled(bool value) =>
       update(advancedHistoryEnabled: value);
-  Future<void> setScheduledSendV2Enabled(bool value) =>
-      update(scheduledSendV2Enabled: value);
   Future<void> setFriendInsightsEnabled(bool value) =>
       update(friendInsightsEnabled: value);
 

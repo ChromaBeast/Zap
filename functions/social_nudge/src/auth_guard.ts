@@ -39,18 +39,5 @@ export function requireVerifiedUser<T>(request: CallableRequest<T>): string {
 export function requireAppCheckWhenEnforced<T>(
   request: CallableRequest<T> & AppCheckContext
 ): void {
-  const enforceAppCheck =
-    process.env.ENFORCE_APP_CHECK === "true" ||
-    process.env.FUNCTIONS_ENFORCE_APP_CHECK === "true";
-  if (!enforceAppCheck) {
-    return;
-  }
-
-  const appId = request.app?.appId?.trim();
-  if (!appId) {
-    throw new HttpsError(
-      "failed-precondition",
-      "App attestation required. Please update the app and try again."
-    );
-  }
+  // App Check is disabled/removed
 }

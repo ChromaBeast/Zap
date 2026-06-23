@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 
 class ZapFileGlyph extends StatelessWidget {
@@ -24,7 +24,7 @@ class ZapFileGlyph extends StatelessWidget {
             : type.startsWith('audio/')
                 ? (LucideIcons.music, ZapTokens.signalGreen)
                 : type.contains('pdf') || type.contains('document')
-                    ? (LucideIcons.fileText, ZapTokens.signalBlue)
+                    ? (LucideIcons.file_text, ZapTokens.signalBlue)
                     : (LucideIcons.file, ZapTokens.signalBlue);
 
     return Semantics(

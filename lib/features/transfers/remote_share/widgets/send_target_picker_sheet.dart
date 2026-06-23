@@ -7,16 +7,14 @@ import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
-import 'package:zap/features/transfers/shared/services/targets/send_schedule_preset_service.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/core/theme/zap_motion.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 
 part 'send_target_picker_sheet_tiles.dart';
 part 'send_target_picker_sheet_avatars.dart';
+part 'send_target_picker_sheet_avatar_button.dart';
 part 'send_target_picker_sheet_target_tiles.dart';
-part 'send_target_picker_sheet_presets.dart';
 
 Future<void> showSendTargetPickerSheet(
   RemoteShareWorkflow controller, {
@@ -25,7 +23,6 @@ Future<void> showSendTargetPickerSheet(
   final discovery = Zap.find<OfflineNearbyService>();
   final friendsService = Zap.find<FriendsService>();
   final targetPrefs = Zap.find<SendTargetPreferencesService>();
-  final presets = Zap.find<SendSchedulePresetService>();
   final currentUid = Zap.find<AuthService>().currentUser?.uid;
 
   final query = ''.signal;
@@ -82,15 +79,6 @@ Future<void> showSendTargetPickerSheet(
                     Zap.toNamed(AppRoutes.scanQr);
                   },
                 ),
-                _HeaderActionChip(
-                  icon: Icons.star_rounded,
-                  label: 'Presets',
-                  onTap: () => _showPresetsSheet(
-                    controller: controller,
-                    presets: presets,
-                    friendsService: friendsService,
-                  ),
-                ),
               ],
             ),
             const SizedBox(height: 18),
@@ -130,27 +118,14 @@ Future<void> showSendTargetPickerSheet(
                   titleFor: (peer) => peer.displayName,
                 );
 
-                final recent = _resolveRecentTargets(
-                  targetPrefs,
-                  devices: devices,
-                  friends: friends,
-                );
-
                 if (filteredDevices.isEmpty &&
                     filteredFriends.isEmpty &&
-                    filteredPeers.isEmpty &&
-                    recent.isEmpty) {
+                    filteredPeers.isEmpty) {
                   return const _EmptyTargetState();
                 }
 
                 return CustomScrollView(
                   slivers: [
-                    if (recent.isNotEmpty)
-                      _TargetGridSection(
-                        title: 'Recent Recipients',
-                        childCount: recent.length,
-                        itemBuilder: (context, index) => recent[index],
-                      ),
                     if (filteredPeers.isNotEmpty)
                       _TargetGridSection(
                         title: 'Nearby',

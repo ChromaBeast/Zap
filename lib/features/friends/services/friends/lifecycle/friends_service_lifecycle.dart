@@ -21,6 +21,7 @@ extension FriendsServiceLifecycle on FriendsService {
       _incomingRequests.clear();
       _outgoingRequests.clear();
       _protectedCacheUserId = null;
+      _cacheLoaded = false;
     }
 
     if (_friendsSub == null) {
@@ -35,6 +36,7 @@ extension FriendsServiceLifecycle on FriendsService {
   }
 
   Future<void> loadCachedFriends() async {
+    if (_cacheLoaded) return;
     final userId = _auth.currentUser?.uid;
     if (userId == null) return;
     await _ensureLocalCacheProtected(userId);
@@ -51,6 +53,7 @@ extension FriendsServiceLifecycle on FriendsService {
     }).toList();
 
     _friends.value = newFriends;
+    _cacheLoaded = true;
   }
 
   void stopListening() {

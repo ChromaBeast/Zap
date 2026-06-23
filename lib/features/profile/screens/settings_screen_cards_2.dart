@@ -15,24 +15,8 @@ import 'package:zap/shared/services/system/permission/service/permission_service
 import 'package:zap/shared/state/app_runtime.dart';
 import 'settings_screen_cards.dart' show HairlineDivider;
 
-class ConnectionSettingsCard extends StatefulWidget {
+class ConnectionSettingsCard extends StatelessWidget {
   const ConnectionSettingsCard({super.key});
-
-  @override
-  State<ConnectionSettingsCard> createState() => _ConnectionSettingsCardState();
-}
-
-class _ConnectionSettingsCardState extends State<ConnectionSettingsCard> {
-  final _box = GetStorage();
-
-  bool get _webRTC => _box.read<bool>('zap_override_webrtc') ?? true;
-  bool get _wifiDirect => _box.read<bool>('zap_override_wifidirect') ?? false;
-  bool get _bluetooth => _box.read<bool>('zap_override_bluetooth') ?? false;
-
-  void _toggle(String key, bool value) {
-    _box.write(key, value);
-    setState(() {});
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,34 +24,11 @@ class _ConnectionSettingsCardState extends State<ConnectionSettingsCard> {
       padding: EdgeInsets.zero,
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space16, vertical: ZapTokens.space12),
-            child: ZapToggle(
-              value: _webRTC,
-              onChanged: (val) => _toggle('zap_override_webrtc', val),
-              label: 'WebRTC',
-              subtitle: 'Lower latency, needs relay server',
-            ),
-          ),
-          const HairlineDivider(),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space16, vertical: ZapTokens.space12),
-            child: ZapToggle(
-              value: _wifiDirect,
-              onChanged: (val) => _toggle('zap_override_wifidirect', val),
-              label: 'WiFi Direct',
-              subtitle: 'High speed peer-to-peer transfer',
-            ),
-          ),
-          const HairlineDivider(),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space16, vertical: ZapTokens.space12),
-            child: ZapToggle(
-              value: _bluetooth,
-              onChanged: (val) => _toggle('zap_override_bluetooth', val),
-              label: 'Bluetooth',
-              subtitle: 'Low power discovery & handshake',
-            ),
+          ZapSettingsTile(
+            icon: Icons.route_rounded,
+            title: 'Connection Routing',
+            subtitle: 'Zap automatically picks the fastest available route.',
+            trailing: const Icon(Icons.auto_awesome_rounded),
           ),
         ],
       ),

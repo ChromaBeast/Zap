@@ -38,6 +38,19 @@ android {
         multiDexEnabled = true
     }
 
+    flavorDimensions.add("environment")
+    productFlavors {
+        create("dev") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            resValue("string", "app_name", "Zap Dev")
+        }
+        create("prod") {
+            dimension = "environment"
+            resValue("string", "app_name", "Zap")
+        }
+    }
+
     packaging {
         dex {
             useLegacyPackaging = true

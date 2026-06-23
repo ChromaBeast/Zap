@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/zap_motion.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 
@@ -75,7 +75,7 @@ class _ZapTextFieldState extends State<ZapTextField> {
         ? IconButton(
             tooltip: _obscureText ? 'Show password' : 'Hide password',
             icon: Icon(
-              _obscureText ? LucideIcons.eyeOff : LucideIcons.eye,
+              _obscureText ? LucideIcons.eye_off : LucideIcons.eye,
               size: 20,
               color: ZapTokens.mutedTextFor(context),
             ),

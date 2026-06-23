@@ -1,16 +1,74 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:zap/app/bootstrap/zap_app.dart';
 import 'package:zap/shared/services/firebase/firebase_service_manager.dart';
 import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
+import 'package:zap/app/background/background_service_initializer.dart';
 
 Future<void> bootstrapZapApp() async {
   final startupStopwatch = Stopwatch()..start();
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Set framework error handler
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+    if (CapabilityDetector.hasFirebaseCrashlyticsSupport() && Firebase.apps.isNotEmpty) {
+      FirebaseCrashlytics.instance.recordFlutterError(details);
+    }
+  };
+
+  // Set platform error handler
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    if (CapabilityDetector.hasFirebaseCrashlyticsSupport() && Firebase.apps.isNotEmpty) {
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    }
+    return true;
+  };
+
+  // Override ErrorWidget.builder with a graceful UI
+  ErrorWidget.builder = (FlutterErrorDetails details) {
+    if (CapabilityDetector.hasFirebaseCrashlyticsSupport() && Firebase.apps.isNotEmpty) {
+      FirebaseCrashlytics.instance.recordFlutterError(details);
+    }
+    return Scaffold(
+      body: Center(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 64),
+                const SizedBox(height: 16),
+                const Text(
+                  'Something went wrong',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  kDebugMode
+                      ? details.exceptionAsString()
+                      : 'An unexpected error occurred. The team has been notified.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.grey),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  };
+
   await GetStorage.init();
+  await initBackgroundTransferService();
 
   final firebaseManager = FirebaseServiceManager();
   final firebaseInitialized = await firebaseManager.initialize();

@@ -125,6 +125,7 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       offset: offset,
     );
     var written = offset;
+    var lastProgressWrite = offset;
     var receiveCompleted = false;
     try {
       while (written < size) {
@@ -136,7 +137,10 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         );
         await output.writeFrom(chunk);
         written += chunk.length;
-        await _writeReceiveProgress(progressFile, written);
+        if (written == size || written - lastProgressWrite >= 1024 * 1024) {
+          await _writeReceiveProgress(progressFile, written);
+          lastProgressWrite = written;
+        }
         await _updateProgress(
           transferId: transferId,
           fileName: fileName,
@@ -151,6 +155,7 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       if (!receiveCompleted && written < size) {
         try {
           await output.truncate(written);
+          await _writeReceiveProgress(progressFile, written);
         } catch (_) {}
       }
       await output.close();
@@ -184,20 +189,6 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         'detail': error.toString(),
       });
     }
-  }
-
-  Future<RandomAccessFile> _openPreallocatedReceiveFile({
-    required File tempFile,
-    required int size,
-    required int offset,
-  }) async {
-    if (offset > 0) {
-      return tempFile.open(mode: FileMode.append);
-    }
-    final output = await tempFile.open(mode: FileMode.write);
-    await output.truncate(size);
-    await output.setPosition(offset);
-    return output;
   }
 
   Future<int?> _readReceiveProgress(File progressFile) async {

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 
 enum ZapStatus { success, warning, error, pending }
@@ -36,17 +36,17 @@ class ZapStatusChip extends StatelessWidget {
     final (color, fallbackIcon, fallbackLabel) = switch (status) {
       ZapStatus.success => (
           ZapTokens.signalGreen,
-          LucideIcons.checkCircle,
+          LucideIcons.circle_check,
           'Completed'
         ),
       ZapStatus.warning => (
           ZapTokens.signalAmber,
-          LucideIcons.alertCircle,
+          LucideIcons.circle_alert,
           'Partial'
         ),
       ZapStatus.error => (
           ZapTokens.signalRose,
-          LucideIcons.alertTriangle,
+          LucideIcons.triangle_alert,
           'Failed'
         ),
       ZapStatus.pending => (ZapTokens.signalBlue, LucideIcons.clock, 'Pending'),

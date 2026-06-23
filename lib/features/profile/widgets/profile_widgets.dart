@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
-import 'package:zap/features/profile/widgets/sheets/data_storage_sheet.dart';
-import 'package:zap/shared/utils/file_size_formatter.dart';
 
 class ProfileHero extends StatelessWidget {
   final String name;
@@ -117,84 +115,6 @@ class StatsRow extends StatelessWidget {
   }
 }
 
-class StorageCard extends StatelessWidget {
-  final int totalBytes;
-  final int totalFiles;
-
-  const StorageCard({
-    super.key,
-    required this.totalBytes,
-    required this.totalFiles,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    const totalStorage = 128.0 * 1024.0 * 1024.0 * 1024.0;
-    final usedStorage = 64.0 * 1024.0 * 1024.0 * 1024.0 + totalBytes;
-    final progress = (usedStorage / totalStorage).clamp(0.0, 1.0);
-    final freeStorage = totalStorage - usedStorage;
-    final isAmber = progress > 0.8;
-    final signal = progress > 0.9
-        ? ZapTokens.signalRose
-        : progress > 0.8
-            ? ZapTokens.signalAmber
-            : ZapTokens.signalBlue;
-
-    return ZapCard(
-      glow: isAmber ? ZapTokens.signalAmber : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Storage',
-                  style: ZapTokens.titleMd.copyWith(
-                    color: ZapTokens.textFor(context),
-                  ),
-                ),
-              ),
-              ZapButton(
-                label: 'Manage Files',
-                variant: ZapButtonVariant.ghost,
-                size: ZapButtonSize.sm,
-                onTap: () => DataStorageSheet.show(),
-              ),
-            ],
-          ),
-          const SizedBox(height: ZapTokens.space12),
-          ZapProgressBar(value: progress, color: signal),
-          const SizedBox(height: ZapTokens.space12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Used ${FileSizeFormatter.format(usedStorage.toInt())}',
-                style: ZapTokens.label.copyWith(
-                  color: ZapTokens.mutedTextFor(context),
-                ),
-              ),
-              Text(
-                'Free ${FileSizeFormatter.format(freeStorage.toInt())}',
-                style: ZapTokens.label.copyWith(
-                  color: ZapTokens.mutedTextFor(context),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: ZapTokens.space12),
-          Text(
-            'Zap moved ${FileSizeFormatter.format(totalBytes)} across $totalFiles transfers.',
-            style: ZapTokens.bodyMd.copyWith(
-              color: ZapTokens.mutedTextFor(context),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 String initialsFor(String name) {
   final parts = name

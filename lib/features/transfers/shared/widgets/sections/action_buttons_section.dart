@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
@@ -21,72 +21,75 @@ class ActionButtonsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = [
       _ActionTileData(
-        icon: LucideIcons.uploadCloud,
+        icon: LucideIcons.cloud_upload,
         label: 'Send Files',
         onTap: _beginSendFlow,
+        color: ZapTokens.signalPurple,
       ),
       _ActionTileData(
-        icon: LucideIcons.downloadCloud,
+        icon: LucideIcons.cloud_download,
         label: 'Receive',
         onTap: () => Zap.toNamed(AppRoutes.showQr),
-      ),
-      _ActionTileData(
-        icon: LucideIcons.qrCode,
-        label: 'Share via QR',
-        onTap: () => Zap.toNamed(AppRoutes.showQr),
+        color: ZapTokens.signalBlue,
       ),
       _ActionTileData(
         icon: LucideIcons.scan,
         label: 'Scan QR',
         onTap: () => Zap.toNamed(AppRoutes.scanQr),
+        color: ZapTokens.signalGreen,
       ),
     ];
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: ZapTokens.space16,
-        crossAxisSpacing: ZapTokens.space16,
-        childAspectRatio: 1.3,
-      ),
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        final item = items[index];
-        return ZapCard(
-          onTap: item.onTap,
-          padding: const EdgeInsets.all(ZapTokens.space16),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: ZapTokens.elevatedFor(context),
-                  shape: BoxShape.circle,
-                  boxShadow: ZapTokens.glow(ZapTokens.signalPurple, 16),
-                ),
-                child: Icon(
-                  item.icon,
-                  color: ZapTokens.signalPurple,
-                  size: 28,
-                ),
+    return Row(
+      children: items.asMap().entries.map((entry) {
+        final index = entry.key;
+        final item = entry.value;
+        return Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: index == 0 ? 0 : 6,
+              right: index == items.length - 1 ? 0 : 6,
+            ),
+            child: ZapCard(
+              onTap: item.onTap,
+              padding: const EdgeInsets.symmetric(
+                vertical: ZapTokens.space12,
+                horizontal: ZapTokens.space4,
               ),
-              const SizedBox(height: ZapTokens.space8),
-              Text(
-                item.label,
-                style: ZapTokens.titleMd.copyWith(
-                  color: ZapTokens.textFor(context),
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: ZapTokens.elevatedFor(context),
+                      shape: BoxShape.circle,
+                      boxShadow: ZapTokens.glow(item.color, 12),
+                    ),
+                    child: Icon(
+                      item.icon,
+                      color: item.color,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(height: ZapTokens.space8),
+                  Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ZapTokens.titleMd.copyWith(
+                      color: ZapTokens.textFor(context),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         );
-      },
+      }).toList(),
     );
   }
 }
@@ -95,10 +98,12 @@ class _ActionTileData {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final Color color;
 
   _ActionTileData({
     required this.icon,
     required this.label,
     required this.onTap,
+    required this.color,
   });
 }

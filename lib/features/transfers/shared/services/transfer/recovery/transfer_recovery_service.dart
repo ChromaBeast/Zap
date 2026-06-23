@@ -10,12 +10,16 @@ class TransferRecoveryService extends AppResource {
     GetStorage? storage,
     EncryptedLocalStorageService? encryptedStorage,
   })  : _storage = storage ?? GetStorage(),
-        _encryptedStorage =
-            encryptedStorage ?? Zap.find<EncryptedLocalStorageService>();
+        _encryptedStorageOverride = encryptedStorage;
 
   static const _storageKey = 'transfer.recovery.jobs';
   final GetStorage _storage;
-  final EncryptedLocalStorageService _encryptedStorage;
+  final EncryptedLocalStorageService? _encryptedStorageOverride;
+  EncryptedLocalStorageService get _encryptedStorage =>
+      _encryptedStorageOverride ??
+      (Zap.maybeFind<EncryptedLocalStorageService>() ??
+          Zap.put(EncryptedLocalStorageService(), permanent: true));
+
   final jobs = <TransferRecoveryJob>[].signal;
 
   @override

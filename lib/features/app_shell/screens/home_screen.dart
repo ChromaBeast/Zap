@@ -10,13 +10,10 @@ import 'package:zap/features/app_shell/widgets/first_transfer_card.dart';
 import 'package:zap/features/app_shell/screens/home_screen_warmup_placeholders.dart';
 import 'package:zap/features/transfers/shared/services/transfer_workflow_warmup_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
-import 'package:zap/features/transfers/shared/widgets/discovery/discovery_mode_banner.dart';
-import 'package:zap/features/transfers/shared/widgets/discovery/discovery_mode_selector.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/action_buttons_section.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_section.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/device_picker_section.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/past_activity_section.dart';
-import 'package:zap/features/transfers/shared/widgets/sections/transfer_diagnostics_section.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
@@ -24,6 +21,7 @@ import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
+import 'package:zap/core/widgets/zap_entrance_stagger.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -134,22 +132,40 @@ class _HomeBodyContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
+    final historyController = Zap.maybeFind<HistoryFeatureState>();
+    final showFirstTransferCard = historyController == null ||
+        historyController.recentActivityEntries(limit: 1).isEmpty;
+
     final leftPane = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FirstTransferCard(),
+        if (showFirstTransferCard) ...[
+          const ZapEntranceStagger(
+            delay: Duration.zero,
+            child: FirstTransferCard(),
+          ),
+          const SizedBox(height: 14),
+        ],
+        ZapEntranceStagger(
+          delay: const Duration(milliseconds: 50),
+          child: DiscoveryCard(onTap: onRadarTap),
+        ),
         const SizedBox(height: 14),
-        DiscoveryCard(onTap: onRadarTap),
-        const SizedBox(height: 14),
-        const ActionButtonsSection(),
-        const SizedBox(height: 18),
-        const DiscoveryModeSelector(),
-        const DiscoveryModeBanner(),
+        const ZapEntranceStagger(
+          delay: Duration(milliseconds: 100),
+          child: ActionButtonsSection(),
+        ),
         const SizedBox(height: 22),
         if (warmupReady) ...[
-          const DevicePickerSection(),
+          const ZapEntranceStagger(
+            delay: Duration(milliseconds: 150),
+            child: DevicePickerSection(),
+          ),
         ] else ...[
-          const HomeWarmupSectionStack(),
+          const ZapEntranceStagger(
+            delay: Duration(milliseconds: 150),
+            child: HomeWarmupSectionStack(),
+          ),
           const SizedBox(height: 22),
         ],
       ],
@@ -158,12 +174,17 @@ class _HomeBodyContent extends StatelessWidget {
     final rightPane = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        warmupReady
-            ? const ActiveTransfersSection()
-            : const ActiveTransfersSection(isLoading: true),
-        const TransferDiagnosticsSection(),
+        ZapEntranceStagger(
+          delay: const Duration(milliseconds: 200),
+          child: warmupReady
+              ? const ActiveTransfersSection()
+              : const ActiveTransfersSection(isLoading: true),
+        ),
         const SizedBox(height: 24),
-        const PastActivitySection(),
+        const ZapEntranceStagger(
+          delay: Duration(milliseconds: 250),
+          child: PastActivitySection(),
+        ),
       ],
     );
 

@@ -27,7 +27,6 @@ void main() {
       expect(service.snapshot.strictRemoteE2eeEnabled, isFalse);
       expect(service.snapshot.anomalyDetectionEnabled, isFalse);
       expect(service.snapshot.advancedHistoryEnabled, isFalse);
-      expect(service.snapshot.scheduledSendV2Enabled, isFalse);
       expect(service.snapshot.friendInsightsEnabled, isFalse);
     });
 
@@ -43,7 +42,6 @@ void main() {
         strictRemoteE2eeEnabled: true,
         anomalyDetectionEnabled: true,
         advancedHistoryEnabled: true,
-        scheduledSendV2Enabled: true,
         friendInsightsEnabled: true,
       );
 
@@ -59,7 +57,6 @@ void main() {
       expect(restored.snapshot.strictRemoteE2eeEnabled, isTrue);
       expect(restored.snapshot.anomalyDetectionEnabled, isTrue);
       expect(restored.snapshot.advancedHistoryEnabled, isTrue);
-      expect(restored.snapshot.scheduledSendV2Enabled, isTrue);
       expect(restored.snapshot.friendInsightsEnabled, isTrue);
     });
 
@@ -78,7 +75,6 @@ void main() {
       expect(service.snapshot.authenticatedLanHandshakeEnabled, isFalse);
       expect(service.snapshot.anomalyDetectionEnabled, isFalse);
       expect(service.snapshot.advancedHistoryEnabled, isFalse);
-      expect(service.snapshot.scheduledSendV2Enabled, isFalse);
       expect(service.snapshot.friendInsightsEnabled, isFalse);
 
       await service.update(
@@ -95,7 +91,6 @@ void main() {
       expect(service.snapshot.authenticatedLanHandshakeEnabled, isFalse);
       expect(service.snapshot.anomalyDetectionEnabled, isFalse);
       expect(service.snapshot.advancedHistoryEnabled, isFalse);
-      expect(service.snapshot.scheduledSendV2Enabled, isFalse);
       expect(service.snapshot.friendInsightsEnabled, isFalse);
     });
 
@@ -110,7 +105,6 @@ void main() {
         strictRemoteE2eeEnabled: true,
         anomalyDetectionEnabled: true,
         advancedHistoryEnabled: true,
-        scheduledSendV2Enabled: true,
         friendInsightsEnabled: true,
       );
 
@@ -125,7 +119,6 @@ void main() {
       expect(service.snapshot.strictRemoteE2eeEnabled, isFalse);
       expect(service.snapshot.anomalyDetectionEnabled, isFalse);
       expect(service.snapshot.advancedHistoryEnabled, isFalse);
-      expect(service.snapshot.scheduledSendV2Enabled, isFalse);
       expect(service.snapshot.friendInsightsEnabled, isFalse);
 
       final restored = TransferFeatureFlagsService(storage: storage);
@@ -140,7 +133,6 @@ void main() {
       expect(restored.snapshot.strictRemoteE2eeEnabled, isFalse);
       expect(restored.snapshot.anomalyDetectionEnabled, isFalse);
       expect(restored.snapshot.advancedHistoryEnabled, isFalse);
-      expect(restored.snapshot.scheduledSendV2Enabled, isFalse);
       expect(restored.snapshot.friendInsightsEnabled, isFalse);
     });
 
@@ -161,7 +153,6 @@ void main() {
         'strictRemoteE2eeEnabled': true,
         'anomalyDetectionEnabled': false,
         'advancedHistoryEnabled': false,
-        'scheduledSendV2Enabled': false,
         'friendInsightsEnabled': false,
       });
     });
@@ -169,18 +160,14 @@ void main() {
     test('recognizes roadmap feature flag keys', () async {
       await service.update(
         advancedHistoryEnabled: true,
-        scheduledSendV2Enabled: true,
         friendInsightsEnabled: true,
       );
 
       expect(service.isEnabled(TransferFeatureFlagsService.advancedHistoryKey),
           isTrue);
-      expect(service.isEnabled(TransferFeatureFlagsService.scheduledSendV2Key),
-          isTrue);
       expect(service.isEnabled(TransferFeatureFlagsService.friendInsightsKey),
           isTrue);
       expect(service.enabledKeys, contains('advancedHistoryEnabled'));
-      expect(service.enabledKeys, contains('scheduledSendV2Enabled'));
       expect(service.enabledKeys, contains('friendInsightsEnabled'));
     });
   });

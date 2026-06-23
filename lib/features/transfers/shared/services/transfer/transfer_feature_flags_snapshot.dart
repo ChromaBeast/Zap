@@ -9,7 +9,6 @@ class TransferFeatureFlagKeys {
   static const String strictRemoteE2ee = 'strictRemoteE2eeEnabled';
   static const String anomalyDetection = 'anomalyDetectionEnabled';
   static const String advancedHistory = 'advancedHistoryEnabled';
-  static const String scheduledSendV2 = 'scheduledSendV2Enabled';
   static const String friendInsights = 'friendInsightsEnabled';
 }
 
@@ -24,7 +23,6 @@ class TransferFeatureFlagsSnapshot {
     this.strictRemoteE2eeEnabled = false,
     this.anomalyDetectionEnabled = false,
     this.advancedHistoryEnabled = false,
-    this.scheduledSendV2Enabled = false,
     this.friendInsightsEnabled = false,
   });
 
@@ -37,7 +35,6 @@ class TransferFeatureFlagsSnapshot {
   final bool strictRemoteE2eeEnabled;
   final bool anomalyDetectionEnabled;
   final bool advancedHistoryEnabled;
-  final bool scheduledSendV2Enabled;
   final bool friendInsightsEnabled;
 
   factory TransferFeatureFlagsSnapshot.defaults() {
@@ -74,9 +71,6 @@ class TransferFeatureFlagsSnapshot {
       advancedHistoryEnabled:
           data[TransferFeatureFlagKeys.advancedHistory] as bool? ??
               defaults.advancedHistoryEnabled,
-      scheduledSendV2Enabled:
-          data[TransferFeatureFlagKeys.scheduledSendV2] as bool? ??
-              defaults.scheduledSendV2Enabled,
       friendInsightsEnabled:
           data[TransferFeatureFlagKeys.friendInsights] as bool? ??
               defaults.friendInsightsEnabled,
@@ -94,7 +88,6 @@ class TransferFeatureFlagsSnapshot {
         TransferFeatureFlagKeys.strictRemoteE2ee: strictRemoteE2eeEnabled,
         TransferFeatureFlagKeys.anomalyDetection: anomalyDetectionEnabled,
         TransferFeatureFlagKeys.advancedHistory: advancedHistoryEnabled,
-        TransferFeatureFlagKeys.scheduledSendV2: scheduledSendV2Enabled,
         TransferFeatureFlagKeys.friendInsights: friendInsightsEnabled,
       };
 
@@ -108,7 +101,6 @@ class TransferFeatureFlagsSnapshot {
     bool? strictRemoteE2eeEnabled,
     bool? anomalyDetectionEnabled,
     bool? advancedHistoryEnabled,
-    bool? scheduledSendV2Enabled,
     bool? friendInsightsEnabled,
   }) {
     return TransferFeatureFlagsSnapshot(
@@ -129,8 +121,6 @@ class TransferFeatureFlagsSnapshot {
           anomalyDetectionEnabled ?? this.anomalyDetectionEnabled,
       advancedHistoryEnabled:
           advancedHistoryEnabled ?? this.advancedHistoryEnabled,
-      scheduledSendV2Enabled:
-          scheduledSendV2Enabled ?? this.scheduledSendV2Enabled,
       friendInsightsEnabled:
           friendInsightsEnabled ?? this.friendInsightsEnabled,
     );
@@ -150,7 +140,6 @@ class TransferFeatureFlagsSnapshot {
         if (strictRemoteE2eeEnabled) TransferFeatureFlagKeys.strictRemoteE2ee,
         if (anomalyDetectionEnabled) TransferFeatureFlagKeys.anomalyDetection,
         if (advancedHistoryEnabled) TransferFeatureFlagKeys.advancedHistory,
-        if (scheduledSendV2Enabled) TransferFeatureFlagKeys.scheduledSendV2,
         if (friendInsightsEnabled) TransferFeatureFlagKeys.friendInsights,
       ];
 }

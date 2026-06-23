@@ -44,6 +44,7 @@ part 'mixins/friend_share_sender_batch_failure.dart';
 part 'mixins/friend_share_sender_batch_support.dart';
 part 'mixins/friend_share_sender_logic.dart';
 part 'mixins/friend_share_sender_connection.dart';
+part 'mixins/friend_share_sender_connection_setup.dart';
 part 'mixins/friend_share_queue.dart';
 part 'mixins/friend_share_preflight.dart';
 part 'mixins/friend_share_recovery.dart';

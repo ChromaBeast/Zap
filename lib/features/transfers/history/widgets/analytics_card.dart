@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/zap_motion.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -100,7 +100,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> with SingleTickerProvider
                 RotationTransition(
                   turns: Tween<double>(begin: 0, end: 0.5).animate(_expandAnimation),
                   child: ZapIconButton(
-                    icon: LucideIcons.chevronDown,
+                    icon: LucideIcons.chevron_down,
                     onTap: _toggleCollapse,
                     size: 32,
                   ),

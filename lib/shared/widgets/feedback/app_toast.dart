@@ -60,8 +60,8 @@ class AppToast {
     final hasDetail = detail != null && detail.isNotEmpty;
 
     Zap.rawSnackbar(
-      snackStyle: SnackStyle.FLOATING,
-      snackPosition: SnackPosition.BOTTOM,
+      snackStyle: SnackStyle.floating,
+      snackPosition: SnackPosition.bottom,
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 28),
       borderRadius: 12,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),

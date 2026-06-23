@@ -34,6 +34,7 @@ export const account_delete_v1 = onCall(async (request) => {
     userRef.delete().catch(() => undefined),
     admin.database().ref(`users/${uid}`).remove().catch(() => undefined),
     admin.database().ref(`transferRequests/${uid}`).remove().catch(() => undefined),
+    admin.auth().deleteUser(uid).catch(() => undefined),
   ]);
 
   return { ok: true };

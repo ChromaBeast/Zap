@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
-import 'package:zap/features/friends/widgets/states/friends_empty_state.dart';
+import 'package:zap/core/widgets/zap_empty_state.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_list_tile.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
@@ -25,11 +27,13 @@ class FriendsTab extends StatelessWidget {
       }
 
       if (list.isEmpty) {
-        return const ResponsiveContent(
-          child: FriendsEmptyState(
-            icon: Icons.people_outline,
-            message: 'No friends yet',
-            hint: 'Add a friend to start sharing.',
+        return ResponsiveContent(
+          child: ZapEmptyState(
+            iconData: Icons.people_outline,
+            headline: 'No friends yet',
+            subtext: 'Add a friend to start sharing.',
+            actionLabel: 'Add Friend',
+            onAction: () => context.push(AppRoutes.addFriend),
           ),
         );
       }

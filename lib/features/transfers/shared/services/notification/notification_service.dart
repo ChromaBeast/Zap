@@ -21,6 +21,9 @@ import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:local_notifier/local_notifier.dart';
 import 'package:zap/features/transfers/shared/services/transfer/workflow/incoming_transfer_workflow_service.dart';
 import 'package:zap/firebase_options.dart';
+import 'package:flutter_background_service/flutter_background_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/background/background_transfer_job_store.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 
 part 'service/notification_service_init.dart';
 part 'service/notification_service_token.dart';

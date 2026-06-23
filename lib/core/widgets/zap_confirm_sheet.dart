@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/zap_bottom_sheet.dart';
 import 'package:zap/core/widgets/zap_button.dart';
@@ -59,7 +59,7 @@ class ZapConfirmSheet extends StatelessWidget {
               boxShadow: ZapTokens.glow(signal, 24),
             ),
             child: Icon(
-              destructive ? LucideIcons.alertTriangle : LucideIcons.info,
+              destructive ? LucideIcons.triangle_alert : LucideIcons.info,
               color: signal,
             ),
           ),

@@ -2,6 +2,7 @@ part of 'transfer_progress_service.dart';
 
 extension TransferProgressServiceLifecycle on TransferProgressService {
   Future<void> markAccepted(String transferId) {
+    _markTransferActive(transferId);
     return _updateOwnRuntime(transferId, {
       'stage': TransferRuntimeStage.accepted,
       'status': TransferProgressStatus.pending,
@@ -23,6 +24,7 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
     String? encryptionMode,
     String? tuningProfile,
   }) {
+    _markTransferActive(transferId);
     return _updateOwnRuntime(transferId, {
       'stage': TransferRuntimeStage.connecting,
       'status': TransferProgressStatus.pending,
@@ -121,49 +123,17 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
     });
     _scheduleSessionKeepAlive(transferId);
     if (progress >= 1.0) {
+      _markTransferInactive(transferId);
       _throttleGate.clear(transferId);
       _transferSessionService.clearKeepAliveState(transferId);
       clearProgressSnapshot(transferId);
     }
   }
 
-  Future<void> markReceiverAccepted({
-    required String senderUid,
-    required String transferId,
-  }) {
-    return _updateRuntimeForSender(senderUid, transferId, {
-      'receiverState': TransferRuntimeEndpointState.accepted,
-      'stage': TransferRuntimeStage.accepted,
-      'updatedAt': ServerValue.timestamp,
-    });
-  }
-
-  Future<void> markReceiverReceiving({
-    required String senderUid,
-    required String transferId,
-  }) {
-    return _updateRuntimeForSender(senderUid, transferId, {
-      'receiverState': TransferRuntimeEndpointState.transferring,
-      'updatedAt': ServerValue.timestamp,
-    });
-  }
-
-  Future<void> markReceiverFinalizing({
-    required String senderUid,
-    required String transferId,
-  }) {
-    return _updateRuntimeForSender(senderUid, transferId, {
-      'progress': 0.99,
-      'status': TransferProgressStatus.done,
-      'stage': TransferRuntimeStage.finalizing,
-      'receiverState': TransferRuntimeEndpointState.finalizing,
-      'updatedAt': ServerValue.timestamp,
-    });
-  }
-
   Future<void> markDone(String transferId) async {
     final uid = _resolvedAuthService.currentUser?.uid;
     if (uid == null) return;
+    _markTransferInactive(transferId);
     await _markCompleted(
       senderUid: uid,
       transferId: transferId,
@@ -179,6 +149,7 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
   }) async {
     final uid = _resolvedAuthService.currentUser?.uid;
     if (uid == null) return;
+    _markTransferInactive(transferId);
     await _markCompleted(
       senderUid: uid,
       transferId: transferId,
@@ -190,32 +161,13 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
     _scheduleCleanup(uid, transferId);
   }
 
-  Future<void> markReceiverCompleted({
-    required String senderUid,
-    required String transferId,
-  }) {
-    return _markCompleted(senderUid: senderUid, transferId: transferId);
-  }
-
-  Future<void> markReceiverSkipped({
-    required String senderUid,
-    required String transferId,
-    String? detail,
-  }) {
-    return _markCompleted(
-      senderUid: senderUid,
-      transferId: transferId,
-      completionReason: 'skipped',
-      terminalDetail: detail,
-    );
-  }
-
   Future<void> markCancelled(
     String transferId, {
     String actor = 'sender',
   }) async {
     final uid = _resolvedAuthService.currentUser?.uid;
     if (uid == null) return;
+    _markTransferInactive(transferId);
     await _markTerminalState(
       senderUid: uid,
       transferId: transferId,
@@ -230,22 +182,6 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
     _scheduleCleanup(uid, transferId);
   }
 
-  Future<void> markReceiverCancelled({
-    required String senderUid,
-    required String transferId,
-    required String actor,
-  }) {
-    return _markTerminalState(
-      senderUid: senderUid,
-      transferId: transferId,
-      status: TransferProgressStatus.cancelled,
-      stage: TransferRuntimeStage.cancelled,
-      senderState: TransferRuntimeEndpointState.cancelled,
-      receiverState: TransferRuntimeEndpointState.cancelled,
-      cancelledBy: actor,
-    );
-  }
-
   Future<void> markFailed(
     String transferId,
     String reason, {
@@ -253,6 +189,7 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
   }) async {
     final uid = _resolvedAuthService.currentUser?.uid;
     if (uid == null) return;
+    _markTransferInactive(transferId);
     await _markFailure(
       senderUid: uid,
       transferId: transferId,
@@ -263,18 +200,5 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
     _throttleGate.clear(transferId);
     _transferSessionService.clearKeepAliveState(transferId);
     _scheduleCleanup(uid, transferId);
-  }
-
-  Future<void> markReceiverFailed({
-    required String senderUid,
-    required String transferId,
-    required String reason,
-  }) {
-    return _markFailure(
-      senderUid: senderUid,
-      transferId: transferId,
-      failureReason: reason,
-      failedState: TransferRuntimeEndpointState.failed,
-    );
   }
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/zap_file_thumb.dart';
 import 'package:zap/core/widgets/zap_status_chip.dart';
@@ -68,8 +68,8 @@ class ZapTransferTile extends StatelessWidget {
                     children: [
                       Icon(
                         direction == ZapTransferDirection.sent
-                            ? LucideIcons.arrowUpRight
-                            : LucideIcons.arrowDownLeft,
+                            ? LucideIcons.arrow_up_right
+                            : LucideIcons.arrow_down_left,
                         size: 13,
                         color: ZapTokens.mutedTextFor(context),
                       ),

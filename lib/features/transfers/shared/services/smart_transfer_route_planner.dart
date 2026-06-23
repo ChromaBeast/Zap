@@ -11,6 +11,9 @@ import 'package:zap/features/transfers/shared/services/smart_transfer_route_mode
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 
+part 'smart_transfer_route_planner_friend.dart';
+part 'smart_transfer_route_planner_fallback.dart';
+
 class SmartTransferRoutePlanner extends AppResource {
   SmartTransferRoutePlanner({
     AuthService? authService,
@@ -254,63 +257,5 @@ class SmartTransferRoutePlanner extends AppResource {
         'remote_fallback',
       ],
     );
-  }
-
-  Future<SmartTransferRouteResult> planForFriend(Friend friend) async {
-    if (_nearbyNativeTransportService.isAvailable) {
-      final nativePeer = await _nearbyNativeTransportService.waitForUserPeer(
-        friend.friendUserId,
-      );
-      if (nativePeer != null) {
-        return SmartTransferRouteResult(
-          selectedRoute: SmartTransferRouteKind.nearby,
-          connectionSubtype: SmartTransferConnectionSubtype.nearbyNative,
-          fallbackChain: const <String>[SmartTransferRouteKind.remote],
-          autoAcceptPolicy: SmartTransferAutoAcceptPolicy.manual,
-          sameAccount: false,
-          sameLocalNetwork: false,
-          matchedNearbyPeer: true,
-          matchedUserId: friend.friendUserId,
-          notes: const <String>['nearby_native_peer_matched'],
-        );
-      }
-    }
-
-    final nearbyPeer =
-        await _localNearbyService.waitForUserPeer(friend.friendUserId);
-    if (nearbyPeer != null) {
-      return SmartTransferRouteResult(
-        selectedRoute: SmartTransferRouteKind.nearby,
-        connectionSubtype: SmartTransferConnectionSubtype.nearbyCompat,
-        fallbackChain: <String>[SmartTransferRouteKind.remote],
-        autoAcceptPolicy: SmartTransferAutoAcceptPolicy.manual,
-        sameAccount: false,
-        sameLocalNetwork: false,
-        matchedNearbyPeer: true,
-        matchedUserId: friend.friendUserId,
-        notes: const <String>['nearby_compat_peer_matched'],
-      );
-    }
-
-    return SmartTransferRouteResult(
-      selectedRoute: SmartTransferRouteKind.remote,
-      connectionSubtype: SmartTransferConnectionSubtype.webrtcDirect,
-      fallbackChain: <String>[],
-      autoAcceptPolicy: SmartTransferAutoAcceptPolicy.manual,
-      sameAccount: false,
-      sameLocalNetwork: false,
-      matchedUserId: friend.friendUserId,
-      notes: const <String>['remote_fallback'],
-    );
-  }
-
-  List<String> _deviceFallbackChain() {
-    if (_nearbyNativeTransportService.isAvailable) {
-      return const <String>[
-        SmartTransferRouteKind.nearby,
-        SmartTransferRouteKind.remote,
-      ];
-    }
-    return const <String>[SmartTransferRouteKind.remote];
   }
 }

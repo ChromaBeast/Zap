@@ -105,7 +105,9 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
           );
           _setTransferActions(transferId);
           _telemetry.event(req.id, 'incoming_request_rejected');
-          _requestService.rejectRequest(req.id).whenComplete(() {
+          _requestService.rejectRequest(req.id).catchError((Object error) {
+            Zap.log('RemoteShareRequestMixin: Failed to reject request: $error');
+          }).whenComplete(() {
             _requestActionsInFlight.remove(req.id);
             _activeRemoteTransfers.removeWhere((t) => t.id == transferId);
           });

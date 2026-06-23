@@ -21,6 +21,7 @@ class ReceivePreferencesService extends AppResource {
   static const _pendingPlanKey = 'receive.pendingPlan';
   static const _noApprovalDefaultsMigrationKey =
       'receive.noApprovalDefaults.v1';
+  static const _backgroundReceiveEnabledKey = 'receive.backgroundReceive.v1';
   static const defaultDesktopFallbackDirectory = 'Zap';
 
   final GetStorage _storage;
@@ -47,6 +48,12 @@ class ReceivePreferencesService extends AppResource {
 
   bool get silentReceiveTrusted =>
       _storage.read<bool>(_silentReceiveTrustedKey) ?? false;
+
+  bool get backgroundReceiveEnabled =>
+      _storage.read<bool>(_backgroundReceiveEnabledKey) ?? true;
+
+  void setBackgroundReceive(bool value) =>
+      _storage.write(_backgroundReceiveEnabledKey, value);
 
   List<String> get trustedFriendIds {
     final raw = _storage.read<List<dynamic>>(_trustedFriendIdsKey) ?? const [];

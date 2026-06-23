@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/file_selection/models/selection_models.dart';
@@ -54,9 +54,8 @@ class SelectedFilesList extends StatelessWidget {
               },
             );
           },
-          onReorder: (oldIndex, newIndex) {
+          onReorderItem: (oldIndex, newIndex) {
             final reordered = sortedFiles.toList(growable: true);
-            if (newIndex > oldIndex) newIndex -= 1;
             final moved = reordered.removeAt(oldIndex);
             reordered.insert(newIndex, moved);
             controller.reorderSelectedFiles(reordered);
@@ -84,7 +83,7 @@ class SelectedFilesList extends StatelessWidget {
                     borderRadius: BorderRadius.circular(ZapTokens.r16),
                   ),
                   child: const Icon(
-                    LucideIcons.trash2,
+                    LucideIcons.trash_2,
                     color: ZapTokens.signalRose,
                   ),
                 ),

@@ -1,3 +1,5 @@
+import 'dart:ffi';
+import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -52,6 +54,23 @@ class _InMemoryFlutterSecureStorage extends FlutterSecureStorage {
 }
 
 void main() {
+  setUpAll(() {
+    if (Platform.isWindows) {
+      final dartToolDir = Directory('.dart_tool');
+      if (dartToolDir.existsSync()) {
+        try {
+          final dllFiles = dartToolDir
+              .listSync(recursive: true)
+              .whereType<File>()
+              .where((file) => file.path.endsWith('sqlite3.dll'));
+          if (dllFiles.isNotEmpty) {
+            DynamicLibrary.open(dllFiles.first.path);
+          }
+        } catch (_) {}
+      }
+    }
+  });
+
   late AppDatabase database;
   late HistoryService service;
 

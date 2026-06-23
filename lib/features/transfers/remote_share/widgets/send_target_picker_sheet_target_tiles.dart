@@ -1,39 +1,5 @@
 part of 'send_target_picker_sheet.dart';
 
-class _DeviceTargetGridItem extends StatelessWidget {
-  const _DeviceTargetGridItem({
-    required this.device,
-    required this.controller,
-  });
-
-  final DeviceModel device;
-  final RemoteShareWorkflow controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return _TargetAvatarButton(
-      avatar: _DeviceAvatar(device: device),
-      label: device.name,
-      onTap: () async {
-        Zap.back();
-        await controller.sendFilesToDeviceAndRemember(device);
-      },
-      onLongPress: () {
-        if (!Zap.isRegistered<SendSchedulePresetService>()) return;
-        final auth = Zap.find<AuthService>();
-        final uid = auth.currentUser?.uid;
-        if (uid == null || uid.isEmpty) return;
-        Zap.find<SendSchedulePresetService>().addPreset(
-          label: device.name,
-          targetUserId: uid,
-          targetDeviceId: device.id,
-        );
-        AppToast.success('Preset saved for ${device.name}');
-      },
-    );
-  }
-}
-
 class _FriendTargetGridItem extends StatelessWidget {
   const _FriendTargetGridItem({
     required this.friend,
@@ -51,14 +17,6 @@ class _FriendTargetGridItem extends StatelessWidget {
       onTap: () async {
         Zap.back();
         await controller.sendFilesToFriendAndRemember(friend);
-      },
-      onLongPress: () {
-        if (!Zap.isRegistered<SendSchedulePresetService>()) return;
-        Zap.find<SendSchedulePresetService>().addPreset(
-          label: _friendLabel(friend),
-          targetUserId: friend.friendUserId,
-        );
-        AppToast.success('Preset saved for ${_friendLabel(friend)}');
       },
     );
   }

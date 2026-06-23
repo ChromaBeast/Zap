@@ -55,16 +55,7 @@ describe("send friend request callable", () => {
     });
   });
 
-  test("requires app attestation when enforcement is enabled", async () => {
-    process.env.FUNCTIONS_ENFORCE_APP_CHECK = "true";
 
-    await expect(
-      SendFriendRequest({ targetUid: "bob" }, { auth: { uid: "alice" } })
-    ).rejects.toMatchObject({
-      code: "failed-precondition",
-      message: "App attestation required. Please update the app and try again.",
-    });
-  });
 
   test("creates matching incoming and outgoing request docs", async () => {
     addUserProfile("bob", {

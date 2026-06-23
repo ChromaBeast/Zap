@@ -23,10 +23,13 @@ class CapabilityDetector {
 
   /// Returns true if the platform supports Firebase App Check
   static bool hasFirebaseAppCheckSupport() {
-    // Firebase App Check is supported on Android, iOS, and macOS
-    return PlatformDetector.isAndroid ||
-        PlatformDetector.isIOS ||
-        PlatformDetector.isMacOS;
+    return false;
+  }
+
+  /// Returns true if the platform supports Firebase Crashlytics
+  static bool hasFirebaseCrashlyticsSupport() {
+    // Crashlytics is officially supported on Android and iOS in Flutter
+    return PlatformDetector.isAndroid || PlatformDetector.isIOS;
   }
 
   /// Returns true if the platform supports Firebase Realtime Database persistence

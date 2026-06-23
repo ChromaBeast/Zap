@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
@@ -116,7 +116,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> with WidgetsBindi
                 shape: BoxShape.circle,
                 boxShadow: ZapTokens.glow(ZapTokens.signalBlue, 28),
               ),
-              child: const Icon(LucideIcons.mailOpen, size: 48, color: ZapTokens.signalBlue),
+              child: const Icon(LucideIcons.mail_open, size: 48, color: ZapTokens.signalBlue),
             ),
           ),
           const SizedBox(height: ZapTokens.space24),

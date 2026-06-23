@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/features/app_shell/screens/global_search_screen.dart';
 import 'package:zap/features/app_shell/screens/main_screen.dart';
 import 'package:zap/features/app_shell/screens/notifications_screen.dart';
 import 'package:zap/core/theme/zap_motion.dart';
@@ -28,9 +28,45 @@ part 'app_router.g.dart';
 
 @riverpod
 GoRouter appRouter(Ref ref) {
+  final authService = ref.read(authServiceProvider);
   return GoRouter(
     navigatorKey: appRootNavigatorKey,
     initialLocation: AppRoutes.root,
+    refreshListenable: authService,
+    redirect: (context, state) {
+      final matchedLocation = state.uri.path;
+
+      if (!authService.isReady) {
+        return null;
+      }
+
+      final hasSession = authService.hasVerifiedSession;
+      final isAuthRoute = matchedLocation == AppRoutes.login ||
+          matchedLocation == AppRoutes.signup ||
+          matchedLocation == AppRoutes.forgotPassword;
+
+      final isProtectedRoute = matchedLocation == AppRoutes.navigation ||
+          matchedLocation == AppRoutes.history ||
+          matchedLocation == AppRoutes.scanQr ||
+          matchedLocation == AppRoutes.showQr ||
+          matchedLocation == AppRoutes.fileSelection ||
+          matchedLocation == AppRoutes.profile ||
+          matchedLocation == AppRoutes.settings ||
+          matchedLocation == AppRoutes.setupChecklist ||
+          matchedLocation == AppRoutes.addFriend ||
+          matchedLocation == AppRoutes.accountData ||
+          matchedLocation == AppRoutes.notifications;
+
+      if (!hasSession && isProtectedRoute) {
+        return AppRoutes.login;
+      }
+
+      if (hasSession && (isAuthRoute || matchedLocation == AppRoutes.root)) {
+        return AppRoutes.navigation;
+      }
+
+      return null;
+    },
     routes: [
       _zapRoute(
         AppRoutes.root,
@@ -112,11 +148,6 @@ GoRouter appRouter(Ref ref) {
       _boundRoute(
         AppRoutes.notifications,
         const NotificationsScreen(),
-        () => ref.read(appShellServicesProvider),
-      ),
-      _boundRoute(
-        AppRoutes.globalSearch,
-        const GlobalSearchScreen(),
         () => ref.read(appShellServicesProvider),
       ),
     ],

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
@@ -72,7 +72,7 @@ class TransferActionButtons extends StatelessWidget {
                   ),
                   const SizedBox(width: ZapTokens.space8),
                   IconButton(
-                    icon: const Icon(LucideIcons.qrCode),
+                    icon: const Icon(LucideIcons.qr_code),
                     onPressed:
                         canSend ? () => Zap.toNamed(AppRoutes.scanQr) : null,
                     style: IconButton.styleFrom(

@@ -20,6 +20,7 @@ import 'package:zap/features/transfers/remote_share/controllers/remote_share_wor
 
 part 'history_feature_state_resend.dart';
 part 'history_feature_state_activity.dart';
+part 'history_feature_state_bulk.dart';
 
 class HistoryFeatureState extends AppFeatureState {
   static const int _historyLimit = 50;
@@ -100,8 +101,6 @@ class HistoryFeatureState extends AppFeatureState {
   void onInit() {
     super.onInit();
     _bindHistoryStreams();
-    unawaited(loadHistory());
-    unawaited(loadRecentTerminalHistory());
   }
 
   Future<void> loadHistory() async {
@@ -138,70 +137,7 @@ class HistoryFeatureState extends AppFeatureState {
     filterState.value = const HistoryFilterState();
   }
 
-  void toggleBulkSelectionMode([bool? enabled]) {
-    final nextEnabled = enabled ?? !bulkState.value.enabled;
-    bulkState.value = HistoryBulkSelectionState(enabled: nextEnabled, ids: {});
-  }
 
-  void toggleBulkEntry(String id) {
-    final ids = bulkState.value.ids.toSet();
-    if (ids.contains(id)) {
-      ids.remove(id);
-    } else {
-      ids.add(id);
-    }
-    bulkState.value = bulkState.value.copyWith(ids: ids);
-  }
-
-  Future<void> removeSelectedEntries({bool deleteFile = false}) async {
-    final selectedIds = bulkState.value.ids.toList(growable: false);
-    if (selectedIds.isEmpty) return;
-
-    for (final id in selectedIds) {
-      final entry = history.firstWhereOrNull((item) => item.id == id);
-      if (entry != null) {
-        await removeEntry(entry, deleteFile: deleteFile);
-      }
-    }
-    toggleBulkSelectionMode(false);
-  }
-
-  Future<void> resendSelectedEntries() async {
-    final selectedIds = bulkState.value.ids.toList(growable: false);
-    if (selectedIds.isEmpty) return;
-
-    final selectedEntries = history
-        .where((entry) => selectedIds.contains(entry.id))
-        .toList(growable: false);
-    if (selectedEntries.isEmpty) return;
-
-    final platformFiles = <PlatformFile>[];
-    for (final entry in selectedEntries) {
-      final path = entry.filePath;
-      if (path == null || path.isEmpty) continue;
-      if (!await _fileActions.exists(path)) continue;
-      final file = File(path);
-      platformFiles.add(
-        PlatformFile(
-          name: p.basename(path),
-          path: path,
-          size: await file.length(),
-        ),
-      );
-    }
-
-    if (platformFiles.isEmpty) {
-      AppToast.info('Selected files are no longer available');
-      return;
-    }
-
-    await _remoteShareController().prepareFilesForPicker(platformFiles);
-    toggleBulkSelectionMode(false);
-    if (Zap.currentRoute != AppRoutes.fileSelection) {
-      Zap.toNamed(AppRoutes.fileSelection);
-    }
-    AppToast.success('Prepared ${platformFiles.length} files for resend');
-  }
 
   void refreshHistory() {
     unawaited(loadHistory());

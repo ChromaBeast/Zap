@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/zap_card.dart';
 import 'zap_nav_bar_item.dart';
@@ -23,7 +23,7 @@ class ZapNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      (icon: LucideIcons.home, label: 'Home', badge: 0),
+      (icon: LucideIcons.house, label: 'Home', badge: 0),
       (icon: LucideIcons.radar, label: 'Nearby', badge: nearbyBadgeCount),
       (icon: LucideIcons.users, label: 'Friends', badge: friendRequestCount),
       (icon: LucideIcons.history, label: 'History', badge: unseenTransferCount),

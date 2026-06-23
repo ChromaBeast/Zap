@@ -67,10 +67,6 @@ class _DeferredStartupBootstrapState extends State<_DeferredStartupBootstrap> {
       final ref = widget.ref;
       ref
         ..read(firebaseDatabaseProvider)
-        ..read(secureStorageServiceProvider)
-        ..read(sensitiveDataCipherServiceProvider)
-        ..read(encryptedLocalStorageServiceProvider)
-        ..read(permissionServiceProvider)
         ..read(shorebirdServiceProvider)
         ..read(appUpdateServiceProvider);
       stopwatch.stop();

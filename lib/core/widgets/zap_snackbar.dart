@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 
 enum ZapSnackbarType { success, error, info, warning }
@@ -17,15 +17,15 @@ class ZapSnackbar {
     switch (type) {
       case ZapSnackbarType.success:
         bg = ZapTokens.signalGreen;
-        icon = LucideIcons.checkCircle;
+        icon = LucideIcons.circle_check;
         break;
       case ZapSnackbarType.error:
         bg = ZapTokens.signalRose;
-        icon = LucideIcons.alertTriangle;
+        icon = LucideIcons.triangle_alert;
         break;
       case ZapSnackbarType.warning:
         bg = ZapTokens.signalAmber;
-        icon = LucideIcons.alertCircle;
+        icon = LucideIcons.circle_alert;
         break;
       case ZapSnackbarType.info:
         bg = ZapTokens.signalBlue;
