@@ -39,10 +39,10 @@ extension WebRTCTransferSenderFlowControl on WebRTCManager {
 
       while (channel.state == RTCDataChannelState.RTCDataChannelOpen &&
           (channel.bufferedAmount ?? 0) > highWaterMark) {
-        await Future.any([
-          completer.future,
-          Future<void>.delayed(const Duration(milliseconds: 10)),
-        ]);
+        await completer.future.timeout(
+          const Duration(milliseconds: 100),
+          onTimeout: () {},
+        );
         completeIfReady();
       }
     } finally {

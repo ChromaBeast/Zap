@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io' show File;
 import 'dart:isolate';
 import 'dart:typed_data';
@@ -91,25 +90,43 @@ class TransferChecksum {
     ChecksumProgressCallback? onProgress,
   ) async {
     try {
-      final result = await Isolate.run(() async {
+      final result = await Isolate.run(() {
         final file = File(path);
-        if (!await file.exists()) return null;
-        
-        final digest = await sha256.bind(file.openRead()).first;
-        return digest.toString();
+        if (!file.existsSync()) return null;
+
+        final digestSink = _DigestSink();
+        final inputSink = sha256.startChunkedConversion(digestSink);
+        final accessFile = file.openSync();
+
+        try {
+          final buffer = Uint8List(64 * 1024);
+          while (true) {
+            final bytesRead = accessFile.readIntoSync(buffer);
+            if (bytesRead <= 0) break;
+            if (bytesRead < buffer.length) {
+              inputSink.add(buffer.sublist(0, bytesRead));
+            } else {
+              inputSink.add(buffer);
+            }
+          }
+        } finally {
+          inputSink.close();
+          accessFile.closeSync();
+        }
+
+        return digestSink.value?.toString();
       });
-      
-      // Report completion
+
       onProgress?.call(1.0);
       return result;
     } catch (error) {
       Zap.log('TransferChecksum: isolate calculation failed: $error');
-      // Fallback to main thread with progress if available
       if (onProgress != null) {
         return _sha256WithProgress(path, fileSize, onProgress);
       }
-      // No progress callback, just calculate directly
-      final digest = await sha256.bind(File(path).openRead()).first;
+      final file = File(path);
+      if (!await file.exists()) return null;
+      final digest = await sha256.bind(file.openRead()).first;
       return digest.toString();
     }
   }
@@ -123,22 +140,20 @@ class TransferChecksum {
     final file = File(path);
     if (!await file.exists()) return null;
 
+    final digestSink = _DigestSink();
+    final inputSink = sha256.startChunkedConversion(digestSink);
     var bytesRead = 0;
-    final sink = sha256.startChunkedConversion(
-      ChunkedConversionSink.withCallback((digest) {
-        // Final digest available at end
-      }),
-    );
 
     await for (final chunk in file.openRead()) {
-      sink.add(chunk);
+      inputSink.add(chunk);
       bytesRead += chunk.length;
-      onProgress(bytesRead / fileSize);
+      if (fileSize > 0) {
+        onProgress(bytesRead / fileSize);
+      }
     }
 
-    sink.close();
-    final digest = sha256.bind(file.openRead()).first;
-    return (await digest).toString();
+    inputSink.close();
+    return digestSink.value?.toString();
   }
 
   /// Calculates SHA256 for bytes in memory.
@@ -154,3 +169,16 @@ class TransferChecksum {
     return sha256.convert(bytes).toString();
   }
 }
+
+class _DigestSink implements Sink<Digest> {
+  Digest? value;
+
+  @override
+  void add(Digest data) {
+    value = data;
+  }
+
+  @override
+  void close() {}
+}
+
