@@ -12,27 +12,59 @@ class _ResolvedIncoming {
   final bool skip;
 }
 
+class _PendingRead {
+  _PendingRead(this.length, this.completer);
+  final int length;
+  final Completer<List<int>> completer;
+}
+
 class _SocketReader {
   _SocketReader(Socket socket) {
-    socket.listen((List<int> data) {
+    _subscription = socket.listen((List<int> data) {
       _buffer.add(data);
-      _waiter?.complete();
-      _waiter = null;
+      _checkBuffer();
     }, onDone: () {
       _closed = true;
-      _waiter?.complete();
-      _waiter = null;
+      _checkBuffer();
     }, onError: (Object error, StackTrace _) {
       _error = error;
-      _waiter?.complete();
-      _waiter = null;
+      _checkBuffer();
     });
   }
 
+  late final StreamSubscription<List<int>> _subscription;
   final BytesBuilder _buffer = BytesBuilder(copy: false);
-  Completer<void>? _waiter;
+  final List<_PendingRead> _pendingReads = [];
   bool _closed = false;
   Object? _error;
+
+  void _checkBuffer() {
+    while (_pendingReads.isNotEmpty) {
+      final read = _pendingReads.first;
+      if (_error != null) {
+        if (!read.completer.isCompleted) {
+          read.completer.completeError(_error!);
+        }
+        _pendingReads.removeAt(0);
+      } else if (_buffer.length >= read.length) {
+        final bytes = _buffer.takeBytes();
+        final wanted = bytes.sublist(0, read.length);
+        final rest = bytes.sublist(read.length);
+        if (rest.isNotEmpty) _buffer.add(rest);
+        if (!read.completer.isCompleted) {
+          read.completer.complete(wanted);
+        }
+        _pendingReads.removeAt(0);
+      } else if (_closed) {
+        if (!read.completer.isCompleted) {
+          read.completer.completeError(StateError('Socket closed.'));
+        }
+        _pendingReads.removeAt(0);
+      } else {
+        break;
+      }
+    }
+  }
 
   Future<Map<String, dynamic>> readFrame({
     Duration timeout = const Duration(seconds: 8),
@@ -49,18 +81,28 @@ class _SocketReader {
   Future<List<int>> readBytes(
     int length, {
     Duration timeout = const Duration(seconds: 8),
-  }) async {
-    while (_buffer.length < length) {
-      if (_error != null) throw _error!;
-      if (_closed) throw StateError('Socket closed.');
-      _waiter ??= Completer<void>();
-      await _waiter!.future.timeout(timeout);
+  }) {
+    final completer = Completer<List<int>>();
+    final pending = _PendingRead(length, completer);
+    _pendingReads.add(pending);
+
+    _checkBuffer();
+
+    if (completer.isCompleted) {
+      return completer.future;
     }
-    final bytes = _buffer.takeBytes();
-    final wanted = bytes.sublist(0, length);
-    final rest = bytes.sublist(length);
-    if (rest.isNotEmpty) _buffer.add(rest);
-    return wanted;
+
+    return completer.future.timeout(timeout, onTimeout: () {
+      _pendingReads.remove(pending);
+      throw TimeoutException('Socket read timeout.');
+    });
+  }
+
+  void close() {
+    _subscription.cancel();
+    _closed = true;
+    _error = StateError('Reader closed.');
+    _checkBuffer();
   }
 }
 

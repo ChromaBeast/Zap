@@ -60,10 +60,10 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
       })));
     }
 
-    _flushBufferedIncomingChunks(transferSessionId: transferSessionId);
-    unawaited(_finalizeIncomingTransferIfReady(
+    await _flushBufferedIncomingChunks(transferSessionId: transferSessionId);
+    await _finalizeIncomingTransferIfReady(
       transferSessionId: transferSessionId,
-    ));
+    );
   }
 
   void rejectIncomingTransfer({String? transferSessionId}) {

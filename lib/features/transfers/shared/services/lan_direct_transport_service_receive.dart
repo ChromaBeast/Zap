@@ -16,6 +16,7 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       if (!admission.shouldAutoAccept) {
         await _writeFrame(socket, {
           'accepted': false,
+          'senderDeviceId': _deviceService.currentDeviceId,
           'reason': admission.reason,
         });
         return;
@@ -23,6 +24,7 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       final queuePosition = _incomingQueuePosition();
       await _writeFrame(socket, {
         'accepted': true,
+        'senderDeviceId': _deviceService.currentDeviceId,
         if (queuePosition > 0) 'queuePosition': queuePosition,
       });
 
@@ -41,6 +43,7 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
     } catch (error) {
       Zap.log('LanDirectTransport: incoming socket failed: $error');
     } finally {
+      reader.close();
       await socket.flush();
       await socket.close();
     }
@@ -129,11 +132,13 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
     var receiveCompleted = false;
     try {
       while (written < size) {
+        final remaining = size - written;
+        final readSize = remaining < LanDirectTransportService._fastChunkSize
+            ? remaining
+            : LanDirectTransportService._fastChunkSize;
         final chunk = await reader.readBytes(
-          (size - written) < LanDirectTransportService._defaultChunkSize
-              ? (size - written)
-              : LanDirectTransportService._defaultChunkSize,
-          timeout: LanDirectTransportService._frameTimeout,
+          readSize,
+          timeout: const Duration(seconds: 30),
         );
         await output.writeFrom(chunk);
         written += chunk.length;
@@ -189,110 +194,5 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         'detail': error.toString(),
       });
     }
-  }
-
-  Future<int?> _readReceiveProgress(File progressFile) async {
-    try {
-      if (!await progressFile.exists()) return null;
-      return int.tryParse((await progressFile.readAsString()).trim());
-    } catch (_) {
-      return null;
-    }
-  }
-
-  int _incomingQueuePosition() {
-    if (_activeIncomingSockets <
-        LanDirectTransportService.maxConcurrentIncoming) {
-      return 0;
-    }
-    return _incomingQueue.length + 1;
-  }
-
-  Future<void> _acquireIncomingSlot() async {
-    if (_activeIncomingSockets <
-        LanDirectTransportService.maxConcurrentIncoming) {
-      _activeIncomingSockets += 1;
-      return;
-    }
-    final waiter = Completer<void>();
-    _incomingQueue.addLast(waiter);
-    await waiter.future;
-  }
-
-  void _releaseIncomingSlot() {
-    if (_incomingQueue.isNotEmpty) {
-      final next = _incomingQueue.removeFirst();
-      if (!next.isCompleted) {
-        next.complete();
-      }
-      return;
-    }
-    if (_activeIncomingSockets > 0) {
-      _activeIncomingSockets -= 1;
-    }
-  }
-
-  Future<void> _writeReceiveProgress(File progressFile, int written) async {
-    try {
-      await progressFile.writeAsString(written.toString(), flush: false);
-    } catch (_) {}
-  }
-
-  Future<_ResolvedIncoming> _resolveIncomingPaths({
-    required String destinationDirectory,
-    required String transferId,
-    required String fileName,
-    required String? relativePath,
-    required DuplicateNamePolicy duplicatePolicy,
-  }) async {
-    final safeRelative = TransportTransferSupport.buildSafeRelativePath(
-      fileName: fileName,
-      relativePath: relativePath,
-    );
-    final basePath =
-        p.join(destinationDirectory, p.joinAll(p.posix.split(safeRelative)));
-    final tempPath = p.join(
-      destinationDirectory,
-      '.zap-temp',
-      '${TransferStringUtils.sanitizeFilename(transferId)}.part',
-    );
-    if (!await File(basePath).exists()) {
-      return _ResolvedIncoming(finalPath: basePath, tempPath: tempPath);
-    }
-    if (duplicatePolicy == DuplicateNamePolicy.skip) {
-      return _ResolvedIncoming(
-          finalPath: basePath, tempPath: tempPath, skip: true);
-    }
-    if (duplicatePolicy == DuplicateNamePolicy.replace) {
-      return _ResolvedIncoming(finalPath: basePath, tempPath: tempPath);
-    }
-    final candidate = await TransportTransferSupport.resolveAvailablePath(
-      basePath,
-    );
-    return _ResolvedIncoming(finalPath: candidate, tempPath: tempPath);
-  }
-
-  Future<String> _finalizeIncoming({
-    required _ResolvedIncoming resolved,
-    required String? expectedSha256,
-  }) async {
-    final tempFile = File(resolved.tempPath);
-    final finalFile = File(resolved.finalPath);
-    await finalFile.parent.create(recursive: true);
-    if (await finalFile.exists()) await finalFile.delete();
-    try {
-      await tempFile.rename(finalFile.path);
-    } on FileSystemException {
-      await tempFile.copy(finalFile.path);
-      if (await tempFile.exists()) await tempFile.delete();
-    }
-    if (expectedSha256 != null && expectedSha256.isNotEmpty) {
-      final actual = await TransferChecksum.sha256ForFilePath(finalFile.path);
-      if (actual != expectedSha256) {
-        if (await finalFile.exists()) await finalFile.delete();
-        throw StateError('Checksum verification failed after saving.');
-      }
-    }
-    return finalFile.path;
   }
 }

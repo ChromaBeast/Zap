@@ -76,6 +76,6 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
       return true;
     }
     final actualSha256 = await TransferChecksum.sha256ForFilePath(filePath);
-    return actualSha256 == expectedSha256;
+    return actualSha256?.toLowerCase() == expectedSha256.toLowerCase();
   }
 }

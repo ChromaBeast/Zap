@@ -65,4 +65,18 @@ extension LanDiscoveryCache on LanDiscoveryService {
       return null;
     }
   }
+
+  Future<void> purgeCachedEndpoint(String ownerUid, String deviceId) async {
+    resolvedEndpoints.remove('$ownerUid::$deviceId');
+    try {
+      final raw = _storage.read(LanDiscoveryService._cacheKey)
+          as Map<dynamic, dynamic>?;
+      if (raw != null) {
+        raw.remove('$ownerUid::$deviceId');
+        await _storage.write(LanDiscoveryService._cacheKey, raw);
+      }
+    } catch (error) {
+      Zap.log('LanDiscovery: purgeCachedEndpoint failed: $error');
+    }
+  }
 }
