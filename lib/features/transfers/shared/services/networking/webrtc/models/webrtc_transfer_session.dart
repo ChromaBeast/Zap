@@ -73,6 +73,9 @@ class WebRTCTransferSession {
   bool isSenderPaused = false;
   bool isPausedByRemote = false;
   Completer<void>? flowControlCompleter;
+
+  // FIFO queue for sequential incoming message processing
+  Future<void> incomingProcessingQueue = Future.value();
 }
 
 class WebRTCAppLayerCryptoState {
