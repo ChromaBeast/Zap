@@ -182,6 +182,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
 
         if (inFlightChunks >= LanDirectTransportService._slidingWindowChunks) {
           await socket.flush();
+          await Future<void>.delayed(Duration.zero);
           inFlightChunks = 0;
         }
 

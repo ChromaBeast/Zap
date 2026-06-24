@@ -321,6 +321,15 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
         }
       }).catchError((e) {
         Zap.log('Error in incomingProcessingQueue sequence: $e');
+        final transferId = session.incomingTransferId;
+        if (transferId != null) {
+          unawaited(cancelActiveTransfer(
+            transferId: transferId,
+            transferSessionId: transferSessionId,
+            actor: 'receiver',
+            reason: 'write_error',
+          ));
+        }
       });
     };
   }
