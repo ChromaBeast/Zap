@@ -74,5 +74,9 @@ extension WebRTCConnectionHandlerInit on WebRTCManager {
     _logTransferState('signaling_listening', data: {
       'listenDeviceId': myDeviceId,
     });
+    Zap.log('WebRTC: Proactive TURN configuration refresh triggered on device init');
+    unawaited(_refreshTurnConfiguration().catchError((e) {
+      Zap.log('WebRTC: Proactive TURN refresh failed on device init: $e');
+    }));
   }
 }

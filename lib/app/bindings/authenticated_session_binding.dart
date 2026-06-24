@@ -30,6 +30,7 @@ import 'package:zap/features/transfers/shared/services/transfer/telemetry/transf
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/workflow/incoming_transfer_workflow_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/workflow/remote_send_workflow_service.dart';
+import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';
 
@@ -38,6 +39,7 @@ class AuthenticatedSessionBinding extends AppModule {
 
   @override
   void dependencies() {
+    _putIfMissing(AppDatabase(), permanent: true);
     _lazyPutIfMissing(() => WebRTCManager());
     _putIfMissing(DeviceService(), permanent: true);
 
@@ -151,6 +153,7 @@ class AuthenticatedSessionBinding extends AppModule {
     await _deleteIfRegistered<TransferFeatureFlagsService>();
     await _deleteIfRegistered<TransferSessionReservationService>();
     await _deleteIfRegistered<TransferSessionService>();
+    await _deleteIfRegistered<AppDatabase>();
     await _deleteIfRegistered<DeviceService>();
     await _deleteIfRegistered<WebRTCManager>();
   }

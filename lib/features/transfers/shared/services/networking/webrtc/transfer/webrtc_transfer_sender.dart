@@ -129,6 +129,85 @@ extension WebRTCTransferSender on WebRTCManager {
           (currentProgress >= 0.75 && previousProgress < 0.75);
     }
 
+    final chunkBuffer = BytesBuilder(copy: false);
+
+    Future<void> sendProcessedChunk(Uint8List plainChunk) async {
+      if (transferSessionId != null) {
+        _throwIfTransferCancelled(
+          transferSessionId,
+          transferId: transferId ?? transferSessionId,
+        );
+      }
+
+      // Flow control check (receiver backpressure)
+      if (session.isPausedByRemote) {
+        Zap.log('FlowControl: Sender paused by remote. Waiting for resume...');
+        session.flowControlCompleter ??= Completer<void>();
+        await session.flowControlCompleter!.future;
+        Zap.log('FlowControl: Sender resumed by remote.');
+      }
+
+      await _waitForBufferedAmountBelow(
+        channel,
+        highWaterMark: highWaterMark,
+        lowWaterMark: lowWaterMark,
+      );
+
+      if (transferSessionId != null) {
+        _throwIfTransferCancelled(
+          transferSessionId,
+          transferId: transferId ?? transferSessionId,
+        );
+      }
+
+      final outgoingBinaryChunk = await _buildOutgoingBinaryChunk(
+        session,
+        plainChunk: plainChunk,
+        transferId: effectiveTransferId,
+        fileSize: size,
+      );
+
+      await channel.send(
+        RTCDataChannelMessage.fromBinary(outgoingBinaryChunk),
+      );
+
+      sent += plainChunk.length;
+
+      if (!firstChunkLogged) {
+        firstChunkLogged = true;
+        session.outgoingFirstByteAt = DateTime.now();
+        _logTransferState('send_first_binary_chunk',
+            transferId: transferId,
+            data: {
+              'chunkBytes': plainChunk.length,
+              'sentBytes': sent,
+              'fileSize': size,
+              if (session.outgoingStartedAt != null)
+                'elapsedMs': session.outgoingFirstByteAt!
+                    .difference(session.outgoingStartedAt!)
+                    .inMilliseconds,
+            });
+      }
+
+      if (shouldLogProgress()) {
+        _logTransferState('send_progress', transferId: transferId, data: {
+          'sentBytes': sent,
+          'fileSize': size,
+          'bufferedAmount': channel.bufferedAmount,
+        });
+        lastLoggedSent = sent;
+      }
+
+      if (size > 0) {
+        final progressId = transferId ?? transferSessionId;
+        if (progressId != null) {
+          for (final listener in List.of(_progressListeners)) {
+            listener(progressId, sent / size);
+          }
+        }
+      }
+    }
+
     await for (final chunk in stream) {
       if (transferSessionId != null) {
         _throwIfTransferCancelled(
@@ -136,67 +215,25 @@ extension WebRTCTransferSender on WebRTCManager {
           transferId: transferId ?? transferSessionId,
         );
       }
-      final processedChunk = Uint8List.fromList(chunk);
-      int chunkOffset = 0;
-      while (chunkOffset < processedChunk.length) {
-        final end = (chunkOffset + chunkSize < processedChunk.length)
-            ? chunkOffset + chunkSize
-            : processedChunk.length;
-        final subChunk = processedChunk.sublist(chunkOffset, end);
-        await _waitForBufferedAmountBelow(
-          channel,
-          highWaterMark: highWaterMark,
-          lowWaterMark: lowWaterMark,
-        );
-        if (transferSessionId != null) {
-          _throwIfTransferCancelled(
-            transferSessionId,
-            transferId: transferId ?? transferSessionId,
-          );
-        }
-        final outgoingBinaryChunk = await _buildOutgoingBinaryChunk(
-          session,
-          plainChunk: Uint8List.fromList(subChunk),
-          transferId: effectiveTransferId,
-          fileSize: size,
-        );
-        await channel.send(
-          RTCDataChannelMessage.fromBinary(outgoingBinaryChunk),
-        );
-        chunkOffset = end;
-        sent += subChunk.length;
-        if (!firstChunkLogged) {
-          firstChunkLogged = true;
-          session.outgoingFirstByteAt = DateTime.now();
-          _logTransferState('send_first_binary_chunk',
-              transferId: transferId,
-              data: {
-                'chunkBytes': subChunk.length,
-                'sentBytes': sent,
-                'fileSize': size,
-                if (session.outgoingStartedAt != null)
-                  'elapsedMs': session.outgoingFirstByteAt!
-                      .difference(session.outgoingStartedAt!)
-                      .inMilliseconds,
-              });
-        }
-        if (shouldLogProgress()) {
-          _logTransferState('send_progress', transferId: transferId, data: {
-            'sentBytes': sent,
-            'fileSize': size,
-            'bufferedAmount': channel.bufferedAmount,
-          });
-          lastLoggedSent = sent;
-        }
-        if (size > 0) {
-          final progressId = transferId ?? transferSessionId;
-          if (progressId != null) {
-            for (final listener in List.of(_progressListeners)) {
-              listener(progressId, sent / size);
-            }
-          }
+
+      chunkBuffer.add(chunk);
+
+      while (chunkBuffer.length >= chunkSize) {
+        final fullChunk = chunkBuffer.takeBytes();
+        final toSend = Uint8List.sublistView(fullChunk, 0, chunkSize);
+        final remainder = Uint8List.sublistView(fullChunk, chunkSize);
+
+        await sendProcessedChunk(toSend);
+
+        if (remainder.isNotEmpty) {
+          chunkBuffer.add(remainder);
         }
       }
+    }
+
+    // Send any remaining bytes in the buffer
+    if (chunkBuffer.length > 0) {
+      await sendProcessedChunk(chunkBuffer.takeBytes());
     }
     while ((channel.bufferedAmount ?? 0) > 0) {
       if (transferSessionId != null) {

@@ -109,7 +109,7 @@ void main() {
       expect(controller.transfers.single.id, request.senderTransferId);
       expect(controller.transfers.single.status, 'Waiting for sender...');
       expect(_eventsFor(webRTCManager, 'transfer_admission_released'), isEmpty);
-      await tester.pump(const Duration(seconds: 44));
+      await tester.pump(const Duration(seconds: 119));
       expect(controller.transfers.single.status, 'Waiting for sender...');
       expect(_eventsFor(webRTCManager, 'transfer_admission_released'), isEmpty);
       await tester.pump(const Duration(seconds: 1));

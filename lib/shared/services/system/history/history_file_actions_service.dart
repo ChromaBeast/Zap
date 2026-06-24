@@ -14,6 +14,7 @@ class HistoryFileActionsService {
 
   Future<bool> openPath(String path) async {
     if (!await exists(path)) return false;
+    if (kIsWeb) return false;
     if (Platform.isWindows) {
       return _run('explorer.exe', [path]);
     }
@@ -23,11 +24,15 @@ class HistoryFileActionsService {
     if (Platform.isLinux) {
       return _run('xdg-open', [path]);
     }
+    if (Platform.isAndroid || Platform.isIOS) {
+      return sharePath(path);
+    }
     return false;
   }
 
   Future<bool> revealPath(String path) async {
     if (!await exists(path)) return false;
+    if (kIsWeb) return false;
     if (Platform.isWindows) {
       return _run('explorer.exe', ['/select,$path']);
     }
@@ -36,6 +41,9 @@ class HistoryFileActionsService {
     }
     if (Platform.isLinux) {
       return _run('xdg-open', [p.dirname(path)]);
+    }
+    if (Platform.isAndroid || Platform.isIOS) {
+      return sharePath(path);
     }
     return false;
   }

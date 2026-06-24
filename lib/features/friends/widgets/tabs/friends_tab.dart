@@ -6,6 +6,7 @@ import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/core/widgets/zap_empty_state.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_list_tile.dart';
+import 'package:zap/features/friends/widgets/sheets/friend_detail_sheet.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class FriendsTab extends StatelessWidget {
@@ -74,6 +75,11 @@ class FriendsTab extends StatelessWidget {
                         final friend = friends[index];
                         return FriendListTile(
                           friend: friend,
+                          onTap: () => FriendDetailSheet.show(
+                            context,
+                            friend,
+                            controller,
+                          ),
                           onRemove: () => controller.removeFriend(friend),
                           onToggleFavorite: () =>
                               controller.toggleFavorite(friend),

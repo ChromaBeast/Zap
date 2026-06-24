@@ -31,11 +31,13 @@ Future<void> confirmBulkAction(
 class SectionHeader extends StatelessWidget {
   final String title;
   final int count;
+  final Widget? trailing;
 
   const SectionHeader({
     super.key,
     required this.title,
     required this.count,
+    this.trailing,
   });
 
   @override
@@ -70,6 +72,10 @@ class SectionHeader extends StatelessWidget {
             ),
           ),
         ),
+        if (trailing != null) ...[
+          const SizedBox(width: 8),
+          trailing!,
+        ],
       ],
     );
   }

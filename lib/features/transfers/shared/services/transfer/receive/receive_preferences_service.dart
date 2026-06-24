@@ -22,6 +22,7 @@ class ReceivePreferencesService extends AppResource {
   static const _noApprovalDefaultsMigrationKey =
       'receive.noApprovalDefaults.v1';
   static const _backgroundReceiveEnabledKey = 'receive.backgroundReceive.v1';
+  static const _quickAcceptKey = 'receive.quickAccept';
   static const defaultDesktopFallbackDirectory = 'Zap';
 
   final GetStorage _storage;
@@ -48,6 +49,9 @@ class ReceivePreferencesService extends AppResource {
 
   bool get silentReceiveTrusted =>
       _storage.read<bool>(_silentReceiveTrustedKey) ?? false;
+
+  bool get quickAccept =>
+      _storage.read<bool>(_quickAcceptKey) ?? true;
 
   bool get backgroundReceiveEnabled =>
       _storage.read<bool>(_backgroundReceiveEnabledKey) ?? true;
@@ -102,6 +106,7 @@ class ReceivePreferencesService extends AppResource {
     bool? autoOpenOnReceive,
     bool? autoAcceptSameAccount,
     bool? silentReceiveTrusted,
+    bool? quickAccept,
   }) {
     if (destinationDirectory != null &&
         destinationDirectory.trim().isNotEmpty) {
@@ -119,6 +124,9 @@ class ReceivePreferencesService extends AppResource {
     }
     if (silentReceiveTrusted != null) {
       _storage.write(_silentReceiveTrustedKey, silentReceiveTrusted);
+    }
+    if (quickAccept != null) {
+      _storage.write(_quickAcceptKey, quickAccept);
     }
   }
 

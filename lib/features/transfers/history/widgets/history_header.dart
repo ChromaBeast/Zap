@@ -19,111 +19,45 @@ class HistoryHeader extends ConsumerWidget {
       final totalVolume = FileSizeFormatter.format(analytics.totalBytes);
 
       return Container(
-        padding: const EdgeInsets.all(ZapTokens.space16),
+        padding: const EdgeInsets.symmetric(
+          horizontal: ZapTokens.space20,
+          vertical: ZapTokens.space12,
+        ),
         decoration: BoxDecoration(
           color: ZapTokens.cardFor(context),
           borderRadius: const BorderRadius.vertical(
             bottom: Radius.circular(ZapTokens.radiusLg),
           ),
-        ),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Transfer Stats',
-                  style: ZapTokens.titleMd.copyWith(
-                    color: ZapTokens.textFor(context),
-                  ),
-                ),
-                Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(LucideIcons.trash_2, size: 20),
-                      color: ZapTokens.signalRose,
-                      onPressed: () {
-                        controller.clearHistory();
-                      },
-                    ),
-                  ],
-                ),
-              ],
+          border: Border(
+            bottom: BorderSide(
+              color: ZapTokens.borderFor(context),
+              width: 1,
             ),
-            const SizedBox(height: ZapTokens.space16),
-            // 3-Column stats row
-            Row(
-              children: [
-                Expanded(
-                  child: _ZapStatChip(
-                    value: '$totalFiles',
-                    label: 'Transfers',
-                  ),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                '$totalFiles transfers  •  ${analytics.sentCount} sent  •  $totalVolume volume',
+                style: ZapTokens.bodyMd.copyWith(
+                  color: ZapTokens.mutedTextFor(context),
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
                 ),
-                const SizedBox(width: ZapTokens.space8),
-                Expanded(
-                  child: _ZapStatChip(
-                    value: '${analytics.sentCount}',
-                    label: 'Sent',
-                  ),
-                ),
-                const SizedBox(width: ZapTokens.space8),
-                Expanded(
-                  child: _ZapStatChip(
-                    value: totalVolume,
-                    label: 'Volume',
-                  ),
-                ),
-              ],
+              ),
+            ),
+            IconButton(
+              icon: const Icon(LucideIcons.trash_2, size: 18),
+              color: ZapTokens.signalRose,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+              onPressed: () => controller.clearHistory(),
+              tooltip: 'Clear History',
             ),
           ],
         ),
       );
     });
-  }
-}
-
-class _ZapStatChip extends StatelessWidget {
-  final String value;
-  final String label;
-
-  const _ZapStatChip({
-    required this.value,
-    required this.label,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: ZapTokens.space8,
-        horizontal: ZapTokens.space16,
-      ),
-      decoration: BoxDecoration(
-        color: ZapTokens.elevatedFor(context),
-        borderRadius: BorderRadius.circular(ZapTokens.radiusMd),
-        border: Border.all(color: ZapTokens.borderFor(context)),
-      ),
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: ZapTokens.titleLg.copyWith(
-              color: ZapTokens.textFor(context),
-              fontSize: 16,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: ZapTokens.space2),
-          Text(
-            label,
-            style: ZapTokens.label.copyWith(
-              color: ZapTokens.mutedTextFor(context),
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
   }
 }

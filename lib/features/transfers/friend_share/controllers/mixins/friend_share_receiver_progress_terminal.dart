@@ -61,6 +61,29 @@ void _handleFriendShareProgressWatchError(
   required String remoteTransferId,
   required Object error,
 }) {
+  if (error is TimeoutException) {
+    final hasActiveTransfer = controller._transfers.values.any(
+      (t) =>
+          t.phase == TransferUiPhase.transferring ||
+          t.phase == TransferUiPhase.verifying,
+    );
+    if (hasActiveTransfer) {
+      final senderUid = controller._transferRuntimeOwners[localTransferId];
+      if (senderUid != null) {
+        final fileName =
+            controller._transfers[localTransferId]?.fileName ?? '';
+        _watchFriendShareProgress(
+          controller,
+          senderUid: senderUid,
+          localTransferId: localTransferId,
+          remoteTransferId: remoteTransferId,
+          fileName: fileName,
+        );
+        return;
+      }
+    }
+  }
+
   if (Zap.isRegistered<NotificationService>()) {
     final fileName =
         controller._transfers[localTransferId]?.fileName ?? 'Transfer';

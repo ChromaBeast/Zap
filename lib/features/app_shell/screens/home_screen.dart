@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zap/features/app_shell/widgets/clipboard_send_card.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/app_shell/widgets/discovery_card.dart';
@@ -34,6 +36,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     with WidgetsBindingObserver {
   late final TransferWorkflowWarmupService _warmupService;
   late bool _warmupReady;
+  String? _clipboardText;
+  String? _dismissedText;
 
   @override
   void initState() {
@@ -43,6 +47,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     _warmupReady = _warmupService.hasWarmControllers;
     _logCriticalHomeDependencies();
     unawaited(_warmupService.warmConnectivity());
+    unawaited(_checkClipboard());
     if (!_warmupReady) {
       unawaited(
         _warmupService.warmControllers().whenComplete(() {
@@ -65,6 +70,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(_warmupService.warmConnectivity());
+      unawaited(_checkClipboard());
+    }
+  }
+
+  Future<void> _checkClipboard() async {
+    try {
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      final text = data?.text;
+      if (text != null && text.trim().isNotEmpty) {
+        if (text != _dismissedText && mounted) {
+          setState(() {
+            _clipboardText = text;
+          });
+        }
+      } else {
+        if (mounted) {
+          setState(() {
+            _clipboardText = null;
+          });
+        }
+      }
+    } catch (e) {
+      Zap.log('Silent catch: Clipboard access failed => $e');
     }
   }
 
@@ -105,6 +133,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                             warmupReady: _warmupReady,
                             onRadarTap: () =>
                                 Zap.maybeFind<MainShellState>()?.showRadar(),
+                            clipboardText: _clipboardText,
+                            onDismissClipboard: () {
+                              setState(() {
+                                _dismissedText = _clipboardText;
+                                _clipboardText = null;
+                              });
+                            },
                           ),
                         ),
                       ),
@@ -123,10 +158,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 class _HomeBodyContent extends StatelessWidget {
   final bool warmupReady;
   final VoidCallback onRadarTap;
+  final String? clipboardText;
+  final VoidCallback onDismissClipboard;
 
   const _HomeBodyContent({
     required this.warmupReady,
     required this.onRadarTap,
+    required this.clipboardText,
+    required this.onDismissClipboard,
   });
 
   @override
@@ -151,6 +190,16 @@ class _HomeBodyContent extends StatelessWidget {
           child: DiscoveryCard(onTap: onRadarTap),
         ),
         const SizedBox(height: 14),
+        if (clipboardText != null) ...[
+          ZapEntranceStagger(
+            delay: const Duration(milliseconds: 75),
+            child: ClipboardSendCard(
+              text: clipboardText!,
+              onDismiss: onDismissClipboard,
+            ),
+          ),
+          const SizedBox(height: 14),
+        ],
         const ZapEntranceStagger(
           delay: Duration(milliseconds: 100),
           child: ActionButtonsSection(),

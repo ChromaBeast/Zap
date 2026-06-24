@@ -209,6 +209,18 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
               reason: reason,
               notifyRemote: false,
             );
+          } else if (messageType == 'pause_transfer') {
+            session.isPausedByRemote = true;
+            session.flowControlCompleter ??= Completer<void>();
+            Zap.log('FlowControl: Received pause_transfer from remote.');
+          } else if (messageType == 'resume_transfer') {
+            session.isPausedByRemote = false;
+            final completer = session.flowControlCompleter;
+            session.flowControlCompleter = null;
+            if (completer != null && !completer.isCompleted) {
+              completer.complete();
+            }
+            Zap.log('FlowControl: Received resume_transfer from remote.');
           }
         } on FormatException catch (e) {
           Zap.log('Ignoring malformed data channel message: $e');
@@ -260,10 +272,50 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
                       .inMilliseconds,
               });
         }
-        _handleIncomingChunk(
-          await _decodeIncomingBinaryChunk(session, message.binary),
-          transferSessionId: transferSessionId,
-        );
+
+        final chunkBytesCount = message.binary.length;
+        session.pendingWriteBytes += chunkBytesCount;
+
+        final tuning = _sendTuningForProfile(session.connectionProfile);
+        final rxHighWaterMark = tuning.highWaterMark ~/ 2;
+        final rxLowWaterMark = tuning.lowWaterMark ~/ 2;
+
+        if (session.pendingWriteBytes > rxHighWaterMark && !session.isSenderPaused) {
+          session.isSenderPaused = true;
+          channel.send(RTCDataChannelMessage(jsonEncode({
+            'type': 'pause_transfer',
+            'id': session.incomingTransferId,
+          })));
+          Zap.log(
+            'FlowControl: Receiver buffer high (${session.pendingWriteBytes} bytes > $rxHighWaterMark). '
+            'Sent pause_transfer for ${session.incomingTransferId}.',
+          );
+        }
+
+        try {
+          final decrypted = await _decodeIncomingBinaryChunk(session, message.binary);
+          await _handleIncomingChunk(
+            decrypted,
+            transferSessionId: transferSessionId,
+          );
+        } finally {
+          session.pendingWriteBytes -= chunkBytesCount;
+          if (session.pendingWriteBytes < 0) {
+            session.pendingWriteBytes = 0;
+          }
+
+          if (session.isSenderPaused && session.pendingWriteBytes <= rxLowWaterMark) {
+            session.isSenderPaused = false;
+            channel.send(RTCDataChannelMessage(jsonEncode({
+              'type': 'resume_transfer',
+              'id': session.incomingTransferId,
+            })));
+            Zap.log(
+              'FlowControl: Receiver buffer low (${session.pendingWriteBytes} bytes <= $rxLowWaterMark). '
+              'Sent resume_transfer for ${session.incomingTransferId}.',
+            );
+          }
+        }
       }
     };
   }

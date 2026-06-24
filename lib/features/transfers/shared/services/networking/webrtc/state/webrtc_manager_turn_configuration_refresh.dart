@@ -84,13 +84,21 @@ mixin _WebRTCManagerTurnConfigurationRefresh {
         _lastTurnConfigFetchAt == null ||
         now.difference(_lastTurnConfigFetchAt!) >= _turnConfigCacheTtl;
     final refresh = () async {
+      final sw = Stopwatch()..start();
       try {
-        if (refreshRemoteConfig) {
-          await _refreshRemoteTurnConfiguration();
-        }
-        await _refreshTurnCredentials(
-          force: force || shouldRefreshCredentials,
+        await Future.wait([
+          if (refreshRemoteConfig) _refreshRemoteTurnConfiguration(),
+          _refreshTurnCredentials(
+            force: force || shouldRefreshCredentials,
+          ),
+        ]);
+        Zap.log(
+          'WebRTC: TURN configuration and credentials refreshed in ${sw.elapsedMilliseconds}ms '
+          '(remoteConfigRefreshed: $refreshRemoteConfig, force: $force, credentialsForced: ${force || shouldRefreshCredentials})',
         );
+      } catch (e) {
+        Zap.log('WebRTC: Error refreshing TURN configuration/credentials: $e');
+        rethrow;
       } finally {
         _lastTurnConfigFetchAt = DateTime.now();
         _turnConfigRefresh = null;

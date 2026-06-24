@@ -148,8 +148,8 @@ extension WebRTCTransferReceiver on WebRTCManager {
     }
   }
 
-  void _handleIncomingChunk(Uint8List chunk,
-      {String? transferSessionId, bool finalizeIfReady = true}) {
+  Future<void> _handleIncomingChunk(Uint8List chunk,
+      {String? transferSessionId, bool finalizeIfReady = true}) async {
     final session = transferSessionId == null
         ? _session
         : _existingSessionForTransfer(transferSessionId);
@@ -164,7 +164,12 @@ extension WebRTCTransferReceiver on WebRTCManager {
     if (kIsWeb) {
       session.webReceivedChunks.addAll(chunk);
     } else {
-      (session.fileSink as IOSink).add(chunk);
+      final sink = session.fileSink;
+      if (sink is RandomAccessFile) {
+        await sink.writeFrom(chunk);
+      } else if (sink is IOSink) {
+        sink.add(chunk);
+      }
     }
     session.receivedBytes += chunk.length;
     if (session.expectedSize > 0 && session.incomingTransferId != null) {
@@ -194,12 +199,12 @@ extension WebRTCTransferReceiver on WebRTCManager {
     if (finalizeIfReady &&
         session.endSignalPending &&
         session.receivedBytes >= session.expectedSize) {
-      unawaited(_finalizeIncomingTransferIfReady(
-          transferSessionId: transferSessionId));
+      await _finalizeIncomingTransferIfReady(
+          transferSessionId: transferSessionId);
     }
   }
 
-  void _flushBufferedIncomingChunks({String? transferSessionId}) {
+  Future<void> _flushBufferedIncomingChunks({String? transferSessionId}) async {
     final session = transferSessionId == null
         ? _session
         : _existingSessionForTransfer(transferSessionId);
@@ -210,11 +215,10 @@ extension WebRTCTransferReceiver on WebRTCManager {
         transferId: session.incomingTransferId,
         data: {'chunkCount': bufferedChunks.length});
     for (final chunk in bufferedChunks) {
-      _handleIncomingChunk(chunk,
+      await _handleIncomingChunk(chunk,
           transferSessionId: transferSessionId, finalizeIfReady: false);
     }
-    unawaited(
-        _finalizeIncomingTransferIfReady(transferSessionId: transferSessionId));
+    await _finalizeIncomingTransferIfReady(transferSessionId: transferSessionId);
   }
 
   bool _incomingTransferReadyToFinalize({String? transferSessionId}) {

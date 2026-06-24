@@ -55,6 +55,13 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
     return Map<String, dynamic>.from(jsonDecode(utf8.decode(decrypted)) as Map);
   }
 
+  Uint8List _generateCounterNonce(int chunkIndex) {
+    final nonce = Uint8List(12);
+    final bd = ByteData.sublistView(nonce);
+    bd.setUint64(4, chunkIndex, Endian.big);
+    return nonce;
+  }
+
   Future<_WebRTCEncryptedPayload> _encryptChunk(
     WebRTCAppLayerCryptoState cryptoState, {
     required String transferId,
@@ -64,7 +71,7 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
   }) async {
     _throwIfNonceCounterUnsafe(chunkIndex);
     final aad = '$transferId|$chunkIndex|${bytes.length}|$fileSize';
-    final nonce = _digest(cryptoState.authKey, 'chunk:$aad').sublist(0, 12);
+    final nonce = _generateCounterNonce(chunkIndex);
     return _encryptBytes(
       cryptoState,
       bytes,
@@ -83,7 +90,7 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
   }) {
     _throwIfNonceCounterUnsafe(chunkIndex);
     final aad = '$transferId|$chunkIndex|$plainSize|$fileSize';
-    final nonce = _digest(cryptoState.authKey, 'chunk:$aad').sublist(0, 12);
+    final nonce = _generateCounterNonce(chunkIndex);
     return AesGcm.with256bits().decrypt(
       SecretBox(
         encrypted.cipherText,

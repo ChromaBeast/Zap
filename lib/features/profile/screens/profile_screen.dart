@@ -11,6 +11,8 @@ import 'package:zap/features/profile/widgets/dialogs/edit_name_dialog.dart';
 import 'package:zap/features/profile/widgets/profile_device_card.dart';
 import 'package:zap/features/profile/widgets/profile_widgets.dart';
 import 'package:zap/features/profile/widgets/display/storage_card.dart';
+import 'package:zap/features/profile/widgets/sheets/device_pairing_sheet.dart';
+import 'package:zap/features/profile/widgets/sheets/all_devices_sheet.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
@@ -92,15 +94,11 @@ class ProfileScreen extends ConsumerWidget {
                     onSettings: () => Zap.toNamed(AppRoutes.settings),
                   ),
                   const SizedBox(height: ZapTokens.space24),
-                  StatsRow(
-                    transfers: ctrl.totalFiles.value,
-                    friends: ctrl.friendCount,
-                    devices: ctrl.deviceCount,
-                  ),
-                  const SizedBox(height: ZapTokens.space20),
                   StorageCard(
                     totalBytes: ctrl.totalBytes,
                     totalFiles: ctrl.totalFiles.value,
+                    friendCount: ctrl.friendCount,
+                    deviceCount: ctrl.deviceCount,
                   ),
                   const SizedBox(height: ZapTokens.space24),
                   AppSignalBuilder(() {
@@ -111,16 +109,19 @@ class ProfileScreen extends ConsumerWidget {
                     final devices = service.myDevices;
                     if (devices.isEmpty) return const SizedBox.shrink();
 
+                    final displayedDevices = devices.take(2).toList();
+                    final hasMore = devices.length > 2;
+
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         ZapSectionHeader(
                           title: 'My Devices',
                           action: 'Add',
-                          onAction: () => Zap.toNamed(AppRoutes.showQr),
+                          onAction: () => DevicePairingSheet.show(context),
                         ),
                         const SizedBox(height: ZapTokens.space8),
-                        for (final device in devices) ...[
+                        for (final device in displayedDevices) ...[
                           ProfileDeviceCard(
                             name: device.name,
                             os: device.os,
@@ -134,7 +135,22 @@ class ProfileScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: ZapTokens.space12),
                         ],
-                        const SizedBox(height: ZapTokens.space12),
+                        if (hasMore) ...[
+                          const SizedBox(height: ZapTokens.space4),
+                          Center(
+                            child: TextButton.icon(
+                              onPressed: () => AllDevicesSheet.show(
+                                context,
+                                devices,
+                                service,
+                                _confirmRemoveDevice,
+                              ),
+                              icon: const Icon(Icons.devices_other_rounded, size: 16),
+                              label: Text('View All Devices (${devices.length})'),
+                            ),
+                          ),
+                          const SizedBox(height: ZapTokens.space12),
+                        ],
                       ],
                     );
                   }),

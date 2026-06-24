@@ -1,34 +1,133 @@
 import 'package:flutter/material.dart';
-import 'package:zap/shared/state/app_runtime.dart';
-import 'package:intl/intl.dart';
-import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 
-class HistoryDirectionIcon extends StatelessWidget {
-  const HistoryDirectionIcon({
+IconData _getFileTypeIcon(String fileName) {
+  final ext = fileName.split('.').last.toLowerCase();
+  switch (ext) {
+    case 'jpg':
+    case 'jpeg':
+    case 'png':
+    case 'gif':
+    case 'webp':
+    case 'bmp':
+    case 'heic':
+      return Icons.image_outlined;
+    case 'mp4':
+    case 'mkv':
+    case 'mov':
+    case 'avi':
+    case 'webm':
+      return Icons.movie_outlined;
+    case 'mp3':
+    case 'wav':
+    case 'm4a':
+    case 'aac':
+    case 'flac':
+      return Icons.audiotrack_outlined;
+    case 'pdf':
+      return Icons.picture_as_pdf_outlined;
+    case 'doc':
+    case 'docx':
+    case 'txt':
+    case 'csv':
+    case 'xls':
+    case 'xlsx':
+    case 'ppt':
+    case 'pptx':
+    case 'md':
+      return Icons.description_outlined;
+    case 'zip':
+    case 'rar':
+    case '7z':
+    case 'tar':
+    case 'gz':
+      return Icons.inventory_2_outlined;
+    case 'apk':
+      return Icons.android_outlined;
+    default:
+      return Icons.insert_drive_file_outlined;
+  }
+}
+
+class HistoryFileIcon extends StatelessWidget {
+  const HistoryFileIcon({
     super.key,
     required this.item,
-    required this.iconBg,
   });
 
   final TransferHistoryTableData item;
-  final Color iconBg;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(9),
-      decoration: BoxDecoration(
-        color: item.isSender ? iconBg : Colors.green.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Icon(
-        item.isSender ? Icons.arrow_upward : Icons.arrow_downward,
-        color: item.isSender ? AppTheme.primaryColor : Colors.green,
-        size: 20,
-      ),
+    final iconData = _getFileTypeIcon(item.fileName);
+    final theme = Theme.of(context);
+    
+    Color bgTint;
+    Color iconColor;
+    final ext = item.fileName.split('.').last.toLowerCase();
+    
+    if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic'].contains(ext)) {
+      bgTint = ZapTokens.signalPurple.withValues(alpha: 0.08);
+      iconColor = ZapTokens.signalPurple;
+    } else if (['mp4', 'mkv', 'mov', 'avi', 'webm'].contains(ext)) {
+      bgTint = ZapTokens.signalRose.withValues(alpha: 0.08);
+      iconColor = ZapTokens.signalRose;
+    } else if (['mp3', 'wav', 'm4a', 'aac', 'flac'].contains(ext)) {
+      bgTint = ZapTokens.signalAmber.withValues(alpha: 0.08);
+      iconColor = ZapTokens.signalAmber;
+    } else if (['pdf', 'doc', 'docx', 'txt', 'csv', 'xls', 'xlsx', 'ppt', 'pptx', 'md'].contains(ext)) {
+      bgTint = ZapTokens.signalBlue.withValues(alpha: 0.08);
+      iconColor = ZapTokens.signalBlue;
+    } else if (['zip', 'rar', '7z', 'tar', 'gz'].contains(ext)) {
+      bgTint = ZapTokens.signalAmber.withValues(alpha: 0.12);
+      iconColor = ZapTokens.signalAmber;
+    } else if (ext == 'apk') {
+      bgTint = ZapTokens.signalGreen.withValues(alpha: 0.08);
+      iconColor = ZapTokens.signalGreen;
+    } else {
+      bgTint = ZapTokens.mutedTextFor(context).withValues(alpha: 0.08);
+      iconColor = ZapTokens.mutedTextFor(context);
+    }
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: bgTint,
+            borderRadius: BorderRadius.circular(ZapTokens.r12),
+          ),
+          child: Icon(
+            iconData,
+            color: iconColor,
+            size: 22,
+          ),
+        ),
+        Positioned(
+          bottom: -2,
+          right: -2,
+          child: Container(
+            padding: const EdgeInsets.all(2.5),
+            decoration: BoxDecoration(
+              color: item.isSender ? ZapTokens.signalBlue : ZapTokens.signalGreen,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: theme.cardColor,
+                width: 1.5,
+              ),
+            ),
+            child: Icon(
+              item.isSender ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+              color: Colors.white,
+              size: 9,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -37,66 +136,49 @@ class HistoryItemText extends StatelessWidget {
   const HistoryItemText({
     super.key,
     required this.item,
-    required this.subtitleColor,
   });
 
   final TransferHistoryTableData item;
-  final Color subtitleColor;
 
   @override
   Widget build(BuildContext context) {
-    final directionLabel = item.isSender ? 'Sent' : 'Received';
-    final controller = Zap.find<HistoryFeatureState>();
-    final metadata = controller.metadataFor(item);
-    final proof = metadata?.proof;
+    final peerName = item.userOrDeviceName.trim();
+    final direction = item.isSender ? 'Sent' : 'Received';
+    final peerPart = peerName.isNotEmpty
+        ? (item.isSender ? 'Sent to $peerName' : 'Received from $peerName')
+        : direction;
+    final sizeLabel = FileSizeFormatter.format(item.fileSize);
+    
+    final rawStatus = item.status.toLowerCase();
+    final statusText = (rawStatus == 'completed' || rawStatus == 'success')
+        ? 'Success'
+        : (rawStatus == 'failed' ? 'Failed' : (rawStatus == 'cancelled' ? 'Cancelled' : item.status));
+
+    final subtitle = '$peerPart  •  $sizeLabel  •  $statusText';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           item.fileName,
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+          style: ZapTokens.bodyLg.copyWith(
+            fontWeight: FontWeight.w700,
+            color: ZapTokens.textFor(context),
+          ),
           overflow: TextOverflow.ellipsis,
+          maxLines: 1,
         ),
-        const SizedBox(height: 6),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: AppTheme.primaryColor.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Text(
-            directionLabel,
-            style: TextStyle(
-              color: AppTheme.primaryColor,
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         Text(
-          item.userOrDeviceName,
-          style: TextStyle(color: subtitleColor, fontSize: 12),
-          overflow: TextOverflow.ellipsis,
-        ),
-        if (metadata != null) ...[
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              _HistoryBadge(
-                label: proof?.routeLabel ?? metadata.routeLabel,
-              ),
-              _HistoryBadge(
-                label: proof?.encrypted == true ? 'Encrypted' : 'Open',
-              ),
-              if (proof?.isVerified ?? metadata.isVerified)
-                const _HistoryBadge(label: 'Verified'),
-            ],
+          subtitle,
+          style: ZapTokens.bodyMd.copyWith(
+            color: ZapTokens.mutedTextFor(context),
+            fontSize: 12,
           ),
-        ],
+          overflow: TextOverflow.ellipsis,
+          maxLines: 1,
+        ),
       ],
     );
   }
@@ -116,65 +198,6 @@ class HistoryItemMeta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subtitleColor =
-        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: statusColor.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Text(
-            statusText,
-            style: TextStyle(
-              color: statusColor,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.1,
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          DateFormat('MMM d, j.m').format(item.timestamp),
-          style: TextStyle(color: subtitleColor, fontSize: 12),
-          textAlign: TextAlign.end,
-        ),
-        const SizedBox(height: 2),
-        Text(
-          FileSizeFormatter.format(item.fileSize),
-          style: TextStyle(color: subtitleColor, fontSize: 11.5),
-        ),
-      ],
-    );
-  }
-}
-
-class _HistoryBadge extends StatelessWidget {
-  const _HistoryBadge({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: AppTheme.primaryColor.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: AppTheme.primaryColor,
-          fontSize: 10.5,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
+    return const SizedBox.shrink();
   }
 }

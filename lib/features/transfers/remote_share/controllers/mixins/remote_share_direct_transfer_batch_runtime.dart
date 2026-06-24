@@ -62,6 +62,12 @@ class _DirectTransferBatchRuntime {
       if (controller._transferSessionIds.containsKey(transferId)) {
         controller._setLiveCancelAction(transferId);
       }
+      final index =
+          controller._activeRemoteTransfers.indexWhere((t) => t.id == transferId);
+      if (index != -1 &&
+          !controller._activeRemoteTransfers[index].phase.isTerminal) {
+        unawaited(controller._progressService.markConnecting(transferId));
+      }
     }
   }
 

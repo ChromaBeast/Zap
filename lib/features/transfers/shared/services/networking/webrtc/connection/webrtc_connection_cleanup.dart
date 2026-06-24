@@ -129,6 +129,17 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     targetSession.cryptoTransferId = null;
     targetSession.outgoingChunkIndex = 0;
     targetSession.incomingChunkIndex = 0;
+    
+    // Clean up flow control fields
+    final flowCompleter = targetSession.flowControlCompleter;
+    targetSession.flowControlCompleter = null;
+    if (flowCompleter != null && !flowCompleter.isCompleted) {
+      flowCompleter.complete();
+    }
+    targetSession.isPausedByRemote = false;
+    targetSession.isSenderPaused = false;
+    targetSession.pendingWriteBytes = 0;
+
     targetSession.fileSink = null;
     targetSession.receivedBytes = 0;
     targetSession.expectedSize = 0;

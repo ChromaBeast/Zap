@@ -219,6 +219,20 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
         if (index == -1 || _activeRemoteTransfers[index].phase.isTerminal) {
           return;
         }
+        if (error is TimeoutException) {
+          final hasActiveTransfer = _activeRemoteTransfers.any(
+            (t) =>
+                t.phase == TransferUiPhase.transferring ||
+                t.phase == TransferUiPhase.verifying,
+          );
+          if (hasActiveTransfer) {
+            _watchTransferRuntime(
+              transferId: transferId,
+              senderUid: senderUid,
+            );
+            return;
+          }
+        }
         _updateTransfer(
           transferId,
           status: 'Transfer unavailable',
