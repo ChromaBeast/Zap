@@ -244,7 +244,7 @@ extension WebRTCTransferSender on WebRTCManager {
       }
       await _waitForBufferedAmountBelow(
         channel,
-        highWaterMark: lowWaterMark,
+        highWaterMark: 0,
         lowWaterMark: 0,
       );
     }
