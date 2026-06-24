@@ -217,6 +217,20 @@ extension FriendShareHelpers on FriendShareWorkflow {
         if (transfer == null || transfer.phase.isTerminal) {
           return;
         }
+        if (error is TimeoutException) {
+          final hasActiveTransfer = _transfers.values.any(
+            (t) =>
+                t.phase == TransferUiPhase.transferring ||
+                t.phase == TransferUiPhase.verifying,
+          );
+          if (hasActiveTransfer) {
+            _watchTransferRuntime(
+              transferId: transferId,
+              senderUid: senderUid,
+            );
+            return;
+          }
+        }
         _update(
           transferId,
           status: 'Transfer unavailable',

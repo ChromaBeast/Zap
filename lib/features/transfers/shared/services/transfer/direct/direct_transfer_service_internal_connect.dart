@@ -156,7 +156,7 @@ extension DirectTransferServiceInternalConnect on DirectTransferService {
     );
     final connectStopwatch = Stopwatch()..start();
     await _webRTCClient.waitUntilConnected(
-      timeoutSeconds: 45,
+      timeoutSeconds: 30,
       transferSessionId: sessionResult.transferId,
     );
     connectStopwatch.stop();

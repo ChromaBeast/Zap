@@ -31,6 +31,7 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
   late bool _autoOpenOnReceive;
   late bool _autoAcceptSameAccount;
   late bool _silentReceiveTrusted;
+  late bool _quickAccept;
   String? _directory;
   bool _isPicking = false;
 
@@ -42,6 +43,7 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
     _autoOpenOnReceive = _preferences.autoOpenOnReceive;
     _autoAcceptSameAccount = _preferences.autoAcceptSameAccount;
     _silentReceiveTrusted = _preferences.silentReceiveTrusted;
+    _quickAccept = _preferences.quickAccept;
     _directory = _preferences.defaultDirectory;
     if (_directory == null || _directory!.isEmpty) {
       _preferences.initialDirectory().then((value) {
@@ -80,6 +82,7 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
       autoOpenOnReceive: _autoOpenOnReceive,
       autoAcceptSameAccount: _autoAcceptSameAccount,
       silentReceiveTrusted: _silentReceiveTrusted,
+      quickAccept: _quickAccept,
     );
   }
 
@@ -130,6 +133,17 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
             value: _autoAcceptSameAccount,
             onChanged: (value) {
               setState(() => _autoAcceptSameAccount = value);
+              _save();
+            },
+          ),
+          const SizedBox(height: 12),
+          _ReceiveToggleCard(
+            title: 'Quick Accept',
+            subtitle:
+                'Skip the folder and settings prompt and immediately accept transfers using your defaults.',
+            value: _quickAccept,
+            onChanged: (value) {
+              setState(() => _quickAccept = value);
               _save();
             },
           ),

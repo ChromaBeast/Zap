@@ -25,7 +25,7 @@ class FriendListTile extends StatelessWidget {
     return AppSignalBuilder(() {
       final label = _friendLabel(friend);
       final email = friend.friendEmail.trim();
-      final showEmail = email.isNotEmpty && email.toLowerCase() != label;
+      final showEmail = friend.friendDisplayName.trim().isEmpty;
 
       return Material(
         color: Colors.transparent,

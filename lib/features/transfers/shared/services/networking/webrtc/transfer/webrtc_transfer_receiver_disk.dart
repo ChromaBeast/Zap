@@ -54,9 +54,14 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
             'path': savedPath,
           });
     } else {
-      final sink = session.fileSink as IOSink?;
-      await sink?.flush();
-      await sink?.close();
+      final sink = session.fileSink;
+      if (sink is RandomAccessFile) {
+        await sink.flush();
+        await sink.close();
+      } else if (sink is IOSink) {
+        await sink.flush();
+        await sink.close();
+      }
       session.fileSink = null;
       final resolution = await _resolveIncomingReceiveResolution(
         this,

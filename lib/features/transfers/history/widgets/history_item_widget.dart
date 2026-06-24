@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/database/database.dart';
-import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/history/widgets/history_item_widget_parts.dart';
 import 'package:zap/features/transfers/history/widgets/transfer_proof_sheet.dart';
@@ -36,7 +35,6 @@ class HistoryItemWidget extends StatelessWidget {
         Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08);
     final subtitleColor =
         Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
-    final iconBg = AppTheme.primaryColor.withValues(alpha: 0.12);
     final statusColor = presentation.color;
     final statusText = presentation.label;
     final bulk = controller.bulkState.value;
@@ -75,28 +73,28 @@ class HistoryItemWidget extends StatelessWidget {
             ],
           ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              HistoryDirectionIcon(item: item, iconBg: iconBg),
-              const SizedBox(width: 12),
+              HistoryFileIcon(item: item),
+              const SizedBox(width: 14),
               Expanded(
                 child: HistoryItemText(
                   item: item,
-                  subtitleColor: subtitleColor,
                 ),
               ),
-              if (bulk.enabled)
-                Checkbox(
-                  value: selected,
-                  onChanged: (_) => controller.toggleBulkEntry(item.id),
-                ),
+              const SizedBox(width: 12),
               HistoryItemMeta(
                 item: item,
                 statusColor: statusColor,
                 statusText: statusText,
               ),
-              const SizedBox(width: 2),
-              if (!bulk.enabled)
+              const SizedBox(width: 4),
+              if (bulk.enabled)
+                Checkbox(
+                  value: selected,
+                  onChanged: (_) => controller.toggleBulkEntry(item.id),
+                )
+              else
                 PopupMenuButton<_HistoryItemAction>(
                   icon: Icon(
                     Icons.more_horiz_rounded,

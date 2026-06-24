@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/zap_motion.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:zap/core/widgets/zap_card.dart';
 import 'package:zap/core/widgets/zap_section_header.dart';
@@ -12,6 +11,7 @@ import 'package:zap/features/transfers/shared/services/nearby_native_transport_s
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/widgets/transfer/transfer_progress_item.dart';
 import 'package:zap/shared/models/active_transfer.dart';
+import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/transfers/shared/widgets/promoted_notifications_banner.dart';
 
@@ -82,6 +82,8 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
                 item.actionLabel == null && item.secondaryActionLabel == null,
           )
           .toList();
+      final activeMovingCount =
+          activeOnly.where((item) => !item.phase.isTerminal).length;
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,15 +111,19 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
           ],
           if (attentionNeeded.isNotEmpty && activeOnly.isNotEmpty) ...[
             const SizedBox(height: ZapTokens.space24),
-            const ZapSectionHeader(title: 'In Progress'),
+            ZapSectionHeader(
+              title: activeMovingCount > 0 ? 'In Progress' : 'Transfers',
+            ),
             const SizedBox(height: ZapTokens.space8),
           ],
           if (activeOnly.isNotEmpty) ...[
-            _ConveyorBelt(
-              transferCount: activeOnly.length,
-              attentionCount: attentionNeeded.length,
-            ),
-            const SizedBox(height: ZapTokens.space12),
+            if (activeMovingCount > 0) ...[
+              _ConveyorBelt(
+                transferCount: activeMovingCount,
+                attentionCount: attentionNeeded.length,
+              ),
+              const SizedBox(height: ZapTokens.space12),
+            ],
             _TransferGroupList(transfers: activeOnly),
           ],
           const SizedBox(height: ZapTokens.space16),

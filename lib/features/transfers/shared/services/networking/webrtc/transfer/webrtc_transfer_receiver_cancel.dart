@@ -95,13 +95,22 @@ extension WebRTCTransferReceiverCancel on WebRTCManager {
   ) async {
     final sink = session.fileSink;
     session.fileSink = null;
-    if (!kIsWeb && sink is IOSink) {
-      try {
-        await sink.flush();
-      } catch (_) {}
-      try {
-        await sink.close();
-      } catch (_) {}
+    if (!kIsWeb) {
+      if (sink is RandomAccessFile) {
+        try {
+          await sink.flush();
+        } catch (_) {}
+        try {
+          await sink.close();
+        } catch (_) {}
+      } else if (sink is IOSink) {
+        try {
+          await sink.flush();
+        } catch (_) {}
+        try {
+          await sink.close();
+        } catch (_) {}
+      }
     }
     session.webReceivedChunks.clear();
     session.bufferedIncomingChunks.clear();

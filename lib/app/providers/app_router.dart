@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:zap/app/providers/core_providers.dart';
+import 'package:zap/features/friends/services/friends/friends_service.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -55,7 +57,8 @@ GoRouter appRouter(Ref ref) {
           matchedLocation == AppRoutes.setupChecklist ||
           matchedLocation == AppRoutes.addFriend ||
           matchedLocation == AppRoutes.accountData ||
-          matchedLocation == AppRoutes.notifications;
+          matchedLocation == AppRoutes.notifications ||
+          matchedLocation == '/person';
 
       if (!hasSession && isProtectedRoute) {
         return AppRoutes.login;
@@ -149,6 +152,29 @@ GoRouter appRouter(Ref ref) {
         AppRoutes.notifications,
         const NotificationsScreen(),
         () => ref.read(appShellServicesProvider),
+      ),
+      GoRoute(
+        path: '/person',
+        redirect: (context, state) async {
+          final uid = state.uri.queryParameters['uid'];
+          final email = state.uri.queryParameters['email'];
+          final name = state.uri.queryParameters['name'];
+
+          if (uid != null && uid.isNotEmpty && email != null && email.isNotEmpty) {
+            try {
+              final friendsService = Zap.find<FriendsService>();
+              await friendsService.sendFriendRequestToIdentity(
+                targetUserId: uid,
+                email: Uri.decodeComponent(email),
+                displayName: name != null ? Uri.decodeComponent(name) : 'Zap Friend',
+              );
+              AppToast.success('Friend request sent to ${Uri.decodeComponent(email)}');
+            } catch (e) {
+              AppToast.error('Could not add friend from link', detail: e.toString());
+            }
+          }
+          return AppRoutes.navigation;
+        },
       ),
     ],
   );

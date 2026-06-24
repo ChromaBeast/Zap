@@ -13,6 +13,8 @@ import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/features/profile/widgets/settings/connection_routing_sheet.dart';
+import 'package:zap/features/profile/widgets/settings/appearance_pickers.dart';
 import 'settings_screen_cards.dart' show HairlineDivider;
 
 class ConnectionSettingsCard extends StatelessWidget {
@@ -20,17 +22,22 @@ class ConnectionSettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final box = GetStorage();
+    final routingMode = box.read<String>('connection_routing_mode') ?? 'automatic';
+    final routingLabel = switch (routingMode) {
+      'local_lan' => 'Force Local Network (LAN)',
+      'privacy_relay' => 'Privacy Relay (TURN Only)',
+      'automatic' || _ => 'Automatic (Best Route)',
+    };
+
     return ZapCard(
       padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          ZapSettingsTile(
-            icon: Icons.route_rounded,
-            title: 'Connection Routing',
-            subtitle: 'Zap automatically picks the fastest available route.',
-            trailing: const Icon(Icons.auto_awesome_rounded),
-          ),
-        ],
+      child: ZapSettingsTile(
+        icon: Icons.route_rounded,
+        title: 'Connection Routing',
+        subtitle: routingLabel,
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: () => ConnectionRoutingSheet.show(context),
       ),
     );
   }
@@ -55,62 +62,56 @@ class AppearanceSettingsCard extends ConsumerWidget {
 
     final box = GetStorage();
     final activeSwatchIndex = box.read<int>('zap_accent_color_index') ?? 0;
+    final swatchIndex = activeSwatchIndex.clamp(0, swatches.length - 1);
+    final activeSwatch = swatches[swatchIndex];
+
+    final currentLang = localeService.locale.value.languageCode;
+    final activeLangName = currentLang == 'hi' ? 'Hindi' : 'English';
 
     return ZapCard(
+      padding: EdgeInsets.zero,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ZapDropdown<AppThemeSelection>(
-            label: 'Theme Mode',
-            value: ctrl.selection,
-            items: AppThemeSelection.values.map((selection) {
-              return DropdownMenuItem(
-                value: selection,
-                child: Text(selection.label),
-              );
-            }).toList(),
-            onChanged: (val) {
-              if (val != null) ctrl.setSelection(val);
-            },
-          ),
-          const SizedBox(height: ZapTokens.space16),
-          Text(
-            'Accent Color',
-            style: ZapTokens.titleMd.copyWith(color: ZapTokens.textFor(context)),
-          ),
-          const SizedBox(height: ZapTokens.space8),
-          AppSignalBuilder(() {
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: List.generate(swatches.length, (index) {
-                final swatch = swatches[index];
-                final isSelected = activeSwatchIndex == index;
-                return ZapColorSwatch(
-                  color: swatch.color,
-                  selected: isSelected,
-                  label: swatch.label,
-                  onTap: () {
-                    box.write('zap_accent_color_index', index);
-                    ctrl.setAppColor(swatch.appColor);
-                  },
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space16, vertical: ZapTokens.space8),
+            child: ZapDropdown<AppThemeSelection>(
+              label: 'Theme Mode',
+              value: ctrl.selection,
+              items: AppThemeSelection.values.map((selection) {
+                return DropdownMenuItem(
+                  value: selection,
+                  child: Text(selection.label),
                 );
-              }),
-            );
-          }),
-          const SizedBox(height: ZapTokens.space16),
-          AppSignalBuilder(() {
-            return ZapDropdown<String>(
-              label: 'Language',
-              value: localeService.locale.value.languageCode,
-              items: const [
-                DropdownMenuItem(value: 'en', child: Text('English')),
-                DropdownMenuItem(value: 'hi', child: Text('Hindi')),
-              ],
-              onChanged: (lang) {
-                if (lang != null) localeService.setLocale(Locale(lang));
+              }).toList(),
+              onChanged: (val) {
+                if (val != null) ctrl.setSelection(val);
               },
-            );
-          }),
+            ),
+          ),
+          const HairlineDivider(),
+          ZapSettingsTile(
+            icon: Icons.color_lens_outlined,
+            title: 'Accent Color',
+            subtitle: 'Current: ${activeSwatch.label}',
+            trailing: Container(
+              width: 18,
+              height: 18,
+              decoration: BoxDecoration(
+                color: activeSwatch.color,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 1),
+              ),
+            ),
+            onTap: () => AccentColorPickerSheet.show(context),
+          ),
+          const HairlineDivider(),
+          ZapSettingsTile(
+            icon: Icons.language_rounded,
+            title: 'Language',
+            subtitle: 'Current: $activeLangName',
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => LanguagePickerSheet.show(context),
+          ),
         ],
       ),
     );

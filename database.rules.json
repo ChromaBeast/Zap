@@ -101,7 +101,7 @@
       "$senderUid": {
         "$transferId": {
           ".read": "auth != null && (auth.uid == $senderUid || data.child('recipientUid').val() == auth.uid)",
-          ".write": "auth != null && auth.uid == $senderUid"
+          ".write": "auth != null && (auth.uid == $senderUid || (data.exists() && data.child('recipientUid').val() == auth.uid))"
         }
       }
     },

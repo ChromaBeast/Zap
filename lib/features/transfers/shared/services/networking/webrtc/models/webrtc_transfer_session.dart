@@ -67,6 +67,12 @@ class WebRTCTransferSession {
   int outgoingChunkIndex = 0;
   int incomingChunkIndex = 0;
   PlatformFile? hostedFile;
+
+  // Flow control & backpressure fields
+  int pendingWriteBytes = 0;
+  bool isSenderPaused = false;
+  bool isPausedByRemote = false;
+  Completer<void>? flowControlCompleter;
 }
 
 class WebRTCAppLayerCryptoState {

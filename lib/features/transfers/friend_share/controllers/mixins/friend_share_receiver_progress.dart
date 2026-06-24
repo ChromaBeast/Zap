@@ -145,6 +145,6 @@ void _watchFriendShareProgress(
       remoteTransferId: remoteTransferId,
       error: error,
     ),
-    timeout: const Duration(seconds: 45),
+    timeout: const Duration(seconds: 120),
   );
 }

@@ -89,34 +89,66 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
         WebRTCConnectionProfile.balanced,
     bool forceRelay = false,
   }) {
-    final iceServers = <Map<String, dynamic>>[
-      ..._defaultStunUrls.map((url) => <String, dynamic>{'urls': url}),
-    ];
-    final turnUrls = _prioritizeTurnUrls(
-      _resolveRegionalTurnUrls(),
-      connectionProfile: connectionProfile,
-    );
-    final turnUsername = _callableTurnUsername?.trim() ?? '';
-    final turnCredential = _callableTurnCredential?.trim() ?? '';
+    final box = GetStorage();
+    final routingMode = box.read<String>('connection_routing_mode') ?? 'automatic';
+    final customIceText = box.read<String>('custom_ice_servers') ?? '';
 
-    if (turnUrls.isNotEmpty) {
-      if (turnUsername.isNotEmpty && turnCredential.isNotEmpty) {
+    final actualForceRelay = forceRelay || (routingMode == 'privacy_relay');
+    final iceServers = <Map<String, dynamic>>[];
+
+    final customUrls = customIceText
+        .split(RegExp(r'[\n,]+'))
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+
+    if (customUrls.isNotEmpty) {
+      final customStuns = customUrls.where((u) => u.startsWith('stun:')).toList();
+      final customTurns = customUrls.where((u) => u.startsWith('turn:') || u.startsWith('turns:')).toList();
+
+      for (final stun in customStuns) {
+        iceServers.add({'urls': stun});
+      }
+      if (customTurns.isNotEmpty) {
+        final turnUsername = _callableTurnUsername?.trim() ?? '';
+        final turnCredential = _callableTurnCredential?.trim() ?? '';
         iceServers.add({
-          'urls': turnUrls,
-          'username': turnUsername,
-          'credential': turnCredential,
+          'urls': customTurns,
+          if (turnUsername.isNotEmpty) 'username': turnUsername,
+          if (turnCredential.isNotEmpty) 'credential': turnCredential,
         });
-      } else {
-        Zap.log(
-          'WebRTC: TURN urls configured but no credentials are available. '
-          'Skipping TURN servers for this attempt.',
-        );
+      }
+    } else {
+      iceServers.addAll(_defaultStunUrls.map((url) => <String, dynamic>{'urls': url}));
+    }
+
+    if (routingMode != 'local_lan') {
+      final turnUrls = _prioritizeTurnUrls(
+        _resolveRegionalTurnUrls(),
+        connectionProfile: connectionProfile,
+      );
+      final turnUsername = _callableTurnUsername?.trim() ?? '';
+      final turnCredential = _callableTurnCredential?.trim() ?? '';
+
+      if (turnUrls.isNotEmpty) {
+        if (turnUsername.isNotEmpty && turnCredential.isNotEmpty) {
+          iceServers.add({
+            'urls': turnUrls,
+            'username': turnUsername,
+            'credential': turnCredential,
+          });
+        } else {
+          Zap.log(
+            'WebRTC: TURN urls configured but no credentials are available. '
+            'Skipping TURN servers for this attempt.',
+          );
+        }
       }
     }
 
     return {
       'iceServers': iceServers,
-      'iceTransportPolicy': forceRelay ? 'relay' : 'all',
+      'iceTransportPolicy': actualForceRelay ? 'relay' : 'all',
       'iceCandidatePoolSize': _iceCandidatePoolSizeFor(connectionProfile),
     };
   }

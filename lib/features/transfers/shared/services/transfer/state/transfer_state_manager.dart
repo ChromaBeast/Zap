@@ -33,6 +33,9 @@ class TransferStateManager extends AppResource {
   /// Map of transfer ID to cancellation callback.
   final Map<String, Future<void> Function()> _cancelCallbacks = {};
 
+  /// Map of transfer ID to auto-dismiss timers.
+  final Map<String, Timer> _dismissTimers = {};
+
   /// Stream controller for transfer events.
   final _eventsController = StreamController<TransferEvent>.broadcast();
 
@@ -86,6 +89,15 @@ class TransferStateManager extends AppResource {
 
     activeTransfers[index] = updated;
 
+    if (phase == TransferUiPhase.completed) {
+      _dismissTimers[transferId]?.cancel();
+      _dismissTimers[transferId] = Timer(const Duration(seconds: 3), () {
+        removeTransfer(transferId);
+      });
+    } else if (phase != null && phase != TransferUiPhase.completed) {
+      _dismissTimers.remove(transferId)?.cancel();
+    }
+
     _eventsController.add(TransferEvent(
       type: TransferEventType.updated,
       transferId: transferId,
@@ -95,6 +107,7 @@ class TransferStateManager extends AppResource {
 
   /// Removes a transfer from the manager.
   void removeTransfer(String transferId) {
+    _dismissTimers.remove(transferId)?.cancel();
     final index = activeTransfers.indexWhere((t) => t.id == transferId);
     if (index < 0) return;
 
@@ -174,6 +187,10 @@ class TransferStateManager extends AppResource {
 
   /// Clears all transfers.
   void clearAll() {
+    for (final timer in _dismissTimers.values) {
+      timer.cancel();
+    }
+    _dismissTimers.clear();
     activeTransfers.clear();
     _transferSources.clear();
     _cancelCallbacks.clear();

@@ -90,23 +90,34 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       );
       return;
     }
-    final sizeMb = (size / (1024 * 1024)).toStringAsFixed(2);
-    final decision = await TransferAcceptDialog.show(
-      titleText: 'Incoming File',
-      senderLabel: 'Device: ${senderDevice?.name ?? deviceId}',
-      summaryName: fileName,
-      sizeLabel: '$sizeMb MB',
-      fileOptions: [
-        TransferAcceptFileOption(
-          id: transferId,
-          name: fileName,
-          size: size,
-        ),
-      ],
-      initialDirectory: effectiveInitialDirectory,
-      initialDuplicatePolicy: receivePrefs.duplicatePolicy,
-      availableBytes: initialHealth.availableBytes,
-    );
+    final quickAccept = receivePrefs.quickAccept;
+    final TransferAcceptDecision? decision;
+    if (quickAccept) {
+      decision = TransferAcceptDecision(
+        acceptedFileIds: [transferId],
+        destinationDirectory: effectiveInitialDirectory,
+        duplicatePolicy: receivePrefs.duplicatePolicy,
+        rememberSenderTrust: false,
+      );
+    } else {
+      final sizeMb = (size / (1024 * 1024)).toStringAsFixed(2);
+      decision = await TransferAcceptDialog.show(
+        titleText: 'Incoming File',
+        senderLabel: 'Device: ${senderDevice?.name ?? deviceId}',
+        summaryName: fileName,
+        sizeLabel: '$sizeMb MB',
+        fileOptions: [
+          TransferAcceptFileOption(
+            id: transferId,
+            name: fileName,
+            size: size,
+          ),
+        ],
+        initialDirectory: effectiveInitialDirectory,
+        initialDuplicatePolicy: receivePrefs.duplicatePolicy,
+        availableBytes: initialHealth.availableBytes,
+      );
+    }
     if (decision == null) {
       _webRTCManager.rejectIncomingTransfer();
       _update(

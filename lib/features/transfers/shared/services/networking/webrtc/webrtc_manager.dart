@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io'
-    show File, Directory, IOSink, Platform, FileMode, FileSystemException;
+    show File, Directory, IOSink, Platform, FileMode, FileSystemException, RandomAccessFile;
 import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
@@ -33,6 +33,7 @@ import 'package:zap/shared/services/system/history/history_service.dart';
 import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
 import 'package:zap/shared/database/database.dart';
 
+import 'package:get_storage/get_storage.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
@@ -114,11 +115,17 @@ class WebRTCManager extends AppResource
     final auth = _auth ?? Zap.find<AuthService>();
 
     _authSub = auth.userChanges.listen((user) {
-      if (user != null && _signaling == null) {
-        _signaling = WebRTCSignalingService(user.uid, db: _db);
-        if (_myDeviceId != null) {
-          unawaited(_signaling!.listen(_myDeviceId!));
+      if (user != null) {
+        if (_signaling == null) {
+          _signaling = WebRTCSignalingService(user.uid, db: _db);
+          if (_myDeviceId != null) {
+            unawaited(_signaling!.listen(_myDeviceId!));
+          }
         }
+        Zap.log('WebRTC: Proactive TURN configuration refresh triggered on user login');
+        unawaited(_refreshTurnConfiguration().catchError((e) {
+          Zap.log('WebRTC: Proactive TURN refresh failed on login: $e');
+        }));
       } else if (user == null) {
         _turnCredentialsService?.clearCache();
         _clearResolvedTurnCredentials();
@@ -130,6 +137,10 @@ class WebRTCManager extends AppResource
     final user = auth.currentUser;
     if (user != null) {
       _signaling = WebRTCSignalingService(user.uid, db: _db);
+      Zap.log('WebRTC: Proactive TURN configuration refresh triggered on onInit');
+      unawaited(_refreshTurnConfiguration().catchError((e) {
+        Zap.log('WebRTC: Proactive TURN refresh failed on onInit: $e');
+      }));
     }
   }
 

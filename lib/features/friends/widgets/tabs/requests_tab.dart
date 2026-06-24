@@ -54,44 +54,40 @@ class RequestsTab extends StatelessWidget {
                     SectionHeader(
                       title: 'Received',
                       count: incoming.length,
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: controller.isProcessing.value
-                                ? null
-                                : () => confirmBulkAction(
-                                      context,
-                                      title: 'Accept all requests?',
-                                      message:
-                                          'This will accept ${incoming.length} incoming requests.',
-                                      action:
-                                          controller.acceptAllIncomingRequests,
-                                    ),
-                            icon: const Icon(Icons.done_all_rounded),
-                            label: const Text('Accept All'),
-                          ),
+                      trailing: PopupMenuButton<String>(
+                        icon: const Icon(Icons.more_horiz_rounded),
+                        tooltip: 'Bulk Actions',
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: controller.isProcessing.value
-                                ? null
-                                : () => confirmBulkAction(
-                                      context,
-                                      title: 'Decline all requests?',
-                                      message:
-                                          'This will decline ${incoming.length} incoming requests.',
-                                      action:
-                                          controller.declineAllIncomingRequests,
-                                    ),
-                            icon: const Icon(Icons.clear_all_rounded),
-                            label: const Text('Decline All'),
+                        onSelected: (val) {
+                          if (val == 'accept_all') {
+                            confirmBulkAction(
+                              context,
+                              title: 'Accept all requests?',
+                              message: 'This will accept ${incoming.length} incoming requests.',
+                              action: controller.acceptAllIncomingRequests,
+                            );
+                          } else if (val == 'decline_all') {
+                            confirmBulkAction(
+                              context,
+                              title: 'Decline all requests?',
+                              message: 'This will decline ${incoming.length} incoming requests.',
+                              action: controller.declineAllIncomingRequests,
+                            );
+                          }
+                        },
+                        itemBuilder: (_) => [
+                          const PopupMenuItem(
+                            value: 'accept_all',
+                            child: Text('Accept All'),
                           ),
-                        ),
-                      ],
+                          const PopupMenuItem(
+                            value: 'decline_all',
+                            child: Text('Decline All'),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 10),
                     ...incoming.map(

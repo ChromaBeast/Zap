@@ -63,30 +63,43 @@ Future<void> _promptFriendShareRequestAcceptance(
     await controller._acceptRequest(request, acceptedFiles: files);
     return;
   }
-  final decision = await TransferAcceptDialog.show(
-    titleText: files.length > 1 ? 'Incoming Files' : 'Incoming File',
-    senderLabel: 'From ${request.senderName ?? 'Someone'}',
-    summaryName: controller._requestSummaryName(request),
-    sizeLabel: FileSizeFormatter.format(totalSize),
-    fileOptions: files
-        .map(
-          (file) => TransferAcceptFileOption(
-            id: file.senderTransferId ?? file.fileName,
-            name: file.fileName,
-            size: file.fileSize,
-            relativePath: file.relativePath,
-            sha256: file.sha256,
-          ),
-        )
-        .toList(growable: false),
-    initialDirectory: initialDirectory,
-    initialDuplicatePolicy: receivePrefs.duplicatePolicy,
-    availableBytes: initialHealth.availableBytes,
-    rememberSenderLabel: request.senderId == null
-        ? null
-        : 'Always accept from ${request.senderName ?? 'this friend'}',
-    initialRememberSender: receivePrefs.isFriendTrusted(request.senderId),
-  );
+  final quickAccept = receivePrefs.quickAccept;
+  final TransferAcceptDecision? decision;
+  if (quickAccept) {
+    decision = TransferAcceptDecision(
+      acceptedFileIds: files
+          .map((file) => file.senderTransferId ?? file.fileName)
+          .toList(growable: false),
+      destinationDirectory: initialDirectory,
+      duplicatePolicy: receivePrefs.duplicatePolicy,
+      rememberSenderTrust: false,
+    );
+  } else {
+    decision = await TransferAcceptDialog.show(
+      titleText: files.length > 1 ? 'Incoming Files' : 'Incoming File',
+      senderLabel: 'From ${request.senderName ?? 'Someone'}',
+      summaryName: controller._requestSummaryName(request),
+      sizeLabel: FileSizeFormatter.format(totalSize),
+      fileOptions: files
+          .map(
+            (file) => TransferAcceptFileOption(
+              id: file.senderTransferId ?? file.fileName,
+              name: file.fileName,
+              size: file.fileSize,
+              relativePath: file.relativePath,
+              sha256: file.sha256,
+            ),
+          )
+          .toList(growable: false),
+      initialDirectory: initialDirectory,
+      initialDuplicatePolicy: receivePrefs.duplicatePolicy,
+      availableBytes: initialHealth.availableBytes,
+      rememberSenderLabel: request.senderId == null
+          ? null
+          : 'Always accept from ${request.senderName ?? 'this friend'}',
+      initialRememberSender: receivePrefs.isFriendTrusted(request.senderId),
+    );
+  }
   if (decision == null) {
     if (!controller._requestActionsInFlight.add(request.id)) {
       return;
@@ -106,24 +119,26 @@ Future<void> _promptFriendShareRequestAcceptance(
     return;
   }
 
+  final actualDecision = decision;
+
   if (request.senderId != null) {
     receivePrefs.setFriendAutoAccept(
       request.senderId!,
-      decision.rememberSenderTrust,
+      actualDecision.rememberSenderTrust,
     );
-    if (decision.rememberSenderTrust && !receivePrefs.silentReceiveTrusted) {
+    if (actualDecision.rememberSenderTrust && !receivePrefs.silentReceiveTrusted) {
       receivePrefs.updateDefaults(silentReceiveTrusted: true);
     }
   }
 
   final selectedFiles = files.where((file) {
     final id = file.senderTransferId ?? file.fileName;
-    return decision.acceptedFileIds.contains(id);
+    return actualDecision.acceptedFileIds.contains(id);
   }).toList(growable: false);
   final selectedBytes =
       selectedFiles.fold<int>(0, (sum, file) => sum + file.fileSize);
   final storageResult = await storageHealth.checkIncomingCapacity(
-    directoryPath: decision.destinationDirectory,
+    directoryPath: actualDecision.destinationDirectory,
     bytesNeeded: selectedBytes,
   );
   if (!storageResult.writable || !storageResult.enoughSpace) {
@@ -138,8 +153,8 @@ Future<void> _promptFriendShareRequestAcceptance(
 
   receivePrefs.setPendingPlan(
     PendingReceivePlan(
-      destinationDirectory: decision.destinationDirectory,
-      duplicatePolicy: decision.duplicatePolicy,
+      destinationDirectory: actualDecision.destinationDirectory,
+      duplicatePolicy: actualDecision.duplicatePolicy,
       files: selectedFiles
           .map(
             (file) => ReceiveFilePlan(

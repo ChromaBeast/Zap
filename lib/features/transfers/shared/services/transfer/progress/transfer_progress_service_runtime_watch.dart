@@ -6,7 +6,7 @@ extension TransferProgressServiceRuntimeWatch on TransferProgressService {
     required String transferId,
     required void Function(TransferRuntimeSnapshot snapshot) onSnapshot,
     void Function(Object error)? onError,
-    Duration timeout = const Duration(seconds: 45),
+    Duration timeout = const Duration(seconds: 120),
   }) {
     final path = 'transfers/$senderUid/$transferId';
     final ref = _db.ref(path);

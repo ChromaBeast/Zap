@@ -41,6 +41,10 @@ extension FriendShareSenderConnectionSetup on FriendShareWorkflow {
           if (_transferSessionIds.containsKey(desc.transferId)) {
             _setLiveCancelAction(desc.transferId);
           }
+          final transfer = _transfers[desc.transferId];
+          if (transfer != null && !transfer.phase.isTerminal) {
+            unawaited(_progressService.markConnecting(desc.transferId));
+          }
         }
       },
       onEvent: (event, {data}) {

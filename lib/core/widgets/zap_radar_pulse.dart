@@ -126,32 +126,23 @@ class _ZapRadarPulseState extends State<ZapRadarPulse>
     return widget.deviceMarkers.map((marker) {
       final dx = radius + marker.position.dx.clamp(-1.0, 1.0) * radius * 0.72;
       final dy = radius + marker.position.dy.clamp(-1.0, 1.0) * radius * 0.72;
-      final appear = widget.active
-          ? Curves.easeOutBack.transform(
-              ((_controller.value + marker.position.distance / 2) % 1)
-                  .clamp(0.0, 1.0),
-            )
-          : 1.0;
       final markerSize = (widget.size * 0.13).clamp(8.0, 18.0);
       return Positioned(
         left: dx - markerSize / 2,
         top: dy - markerSize / 2,
-        child: Transform.scale(
-          scale: 0.8 + (appear * 0.2),
-          child: Semantics(
-            label: marker.label,
-            child: Container(
-              width: markerSize,
-              height: markerSize,
-              decoration: BoxDecoration(
-                color: marker.color,
-                shape: BoxShape.circle,
-                boxShadow: ZapTokens.glow(marker.color, markerSize),
-              ),
-              child: marker.avatar == null
-                  ? null
-                  : ClipOval(child: FittedBox(child: marker.avatar)),
+        child: Semantics(
+          label: marker.label,
+          child: Container(
+            width: markerSize,
+            height: markerSize,
+            decoration: BoxDecoration(
+              color: marker.color,
+              shape: BoxShape.circle,
+              boxShadow: ZapTokens.glow(marker.color, markerSize),
             ),
+            child: marker.avatar == null
+                ? null
+                : ClipOval(child: FittedBox(child: marker.avatar)),
           ),
         ),
       );
