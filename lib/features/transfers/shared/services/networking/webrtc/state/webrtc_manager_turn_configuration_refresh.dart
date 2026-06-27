@@ -1,8 +1,6 @@
 part of '../webrtc_manager.dart';
 
 mixin _WebRTCManagerTurnConfigurationRefresh {
-  static const String _turnConfigCollection = 'app_config';
-  static const String _turnConfigDocument = 'webrtc_turn';
   static const Duration _turnConfigCacheTtl = Duration(minutes: 5);
   static const Duration _turnCredentialRefreshWindow = Duration(minutes: 2);
 
@@ -11,13 +9,12 @@ mixin _WebRTCManagerTurnConfigurationRefresh {
 
   Future<void>? _turnConfigRefresh;
   DateTime? _lastTurnConfigFetchAt;
-  List<String> _remotePrimaryTurnUrls = const [];
-  List<String> _remoteAsiaTurnUrls = const [];
-  List<String> _remoteEuropeTurnUrls = const [];
-  List<String> _remoteAmericasTurnUrls = const [];
-  String? _remoteTurnRegion;
+  
+  // Stored credentials and URLs fetched from the Firebase Function
   String? _callableTurnUsername;
   String? _callableTurnCredential;
+  List<String> _callableTurnUrls = const [];
+  
   final Map<String, String> _preferredTurnTransportByNetworkHint = {};
 
   List<String> _parseIceUrlList(String raw) => raw
@@ -26,37 +23,10 @@ mixin _WebRTCManagerTurnConfigurationRefresh {
       .where((value) => value.isNotEmpty)
       .toList(growable: false);
 
-  String? _readOptionalString(dynamic value) {
-    if (value is! String) return null;
-    final trimmed = value.trim();
-    return trimmed.isEmpty ? null : trimmed;
-  }
-
-  List<String> _readIceUrlConfig(dynamic value) {
-    if (value is String) {
-      return _parseIceUrlList(value);
-    }
-    if (value is Iterable) {
-      return value
-          .whereType<String>()
-          .map((item) => item.trim())
-          .where((item) => item.isNotEmpty)
-          .toList(growable: false);
-    }
-    return const [];
-  }
-
-  void _clearRemoteTurnConfiguration() {
-    _remotePrimaryTurnUrls = const [];
-    _remoteAsiaTurnUrls = const [];
-    _remoteEuropeTurnUrls = const [];
-    _remoteAmericasTurnUrls = const [];
-    _remoteTurnRegion = null;
-  }
-
   void _clearResolvedTurnCredentials() {
     _callableTurnUsername = null;
     _callableTurnCredential = null;
+    _callableTurnUrls = const [];
   }
 
   Future<void> _refreshTurnConfiguration({bool force = false}) async {
@@ -80,21 +50,17 @@ mixin _WebRTCManagerTurnConfigurationRefresh {
       }
     }
 
-    final refreshRemoteConfig = force ||
-        _lastTurnConfigFetchAt == null ||
-        now.difference(_lastTurnConfigFetchAt!) >= _turnConfigCacheTtl;
     final refresh = () async {
       final sw = Stopwatch()..start();
       try {
-        await Future.wait([
-          if (refreshRemoteConfig) _refreshRemoteTurnConfiguration(),
-          _refreshTurnCredentials(
-            force: force || shouldRefreshCredentials,
-          ),
-        ]);
+        // Only call the Firebase Function to get both credentials and URLs.
+        // This avoids the Firestore lookup entirely, resolving the startup timeout.
+        await _refreshTurnCredentials(
+          force: force || shouldRefreshCredentials,
+        );
         Zap.log(
           'WebRTC: TURN configuration and credentials refreshed in ${sw.elapsedMilliseconds}ms '
-          '(remoteConfigRefreshed: $refreshRemoteConfig, force: $force, credentialsForced: ${force || shouldRefreshCredentials})',
+          '(force: $force, credentialsForced: ${force || shouldRefreshCredentials})',
         );
       } catch (e) {
         Zap.log('WebRTC: Error refreshing TURN configuration/credentials: $e');
@@ -109,30 +75,6 @@ mixin _WebRTCManagerTurnConfigurationRefresh {
     return refresh;
   }
 
-  Future<void> _refreshRemoteTurnConfiguration() async {
-    try {
-      final snapshot = await FirebaseFirestore.instance
-          .collection(_turnConfigCollection)
-          .doc(_turnConfigDocument)
-          .get()
-          .timeout(const Duration(seconds: 2));
-      final data = snapshot.data();
-      if (data == null) {
-        _clearRemoteTurnConfiguration();
-        return;
-      }
-
-      _remotePrimaryTurnUrls =
-          _readIceUrlConfig(data['primaryUrls'] ?? data['urls']);
-      _remoteAsiaTurnUrls = _readIceUrlConfig(data['asiaUrls']);
-      _remoteEuropeTurnUrls = _readIceUrlConfig(data['europeUrls']);
-      _remoteAmericasTurnUrls = _readIceUrlConfig(data['americasUrls']);
-      _remoteTurnRegion = _readOptionalString(data['region']);
-    } catch (error) {
-      Zap.log('WebRTC: Failed to refresh TURN configuration: $error');
-    }
-  }
-
   Future<void> _refreshTurnCredentials({bool force = false}) async {
     _turnCredentialsService ??= TurnCredentialsService();
     final credentials = await _turnCredentialsService!.getCredentials(
@@ -142,6 +84,7 @@ mixin _WebRTCManagerTurnConfigurationRefresh {
     );
     _callableTurnUsername = credentials?.username;
     _callableTurnCredential = credentials?.credential;
+    _callableTurnUrls = credentials?.urls ?? const [];
   }
 
   String? _currentNetworkHintHash() {
@@ -172,9 +115,6 @@ mixin _WebRTCManagerTurnConfigurationRefresh {
   }
 
   String _resolveTurnRegion() {
-    final remoteRegion = _remoteTurnRegion?.trim().toLowerCase() ?? '';
-    if (remoteRegion.isNotEmpty) return remoteRegion;
-
     final configured =
         _WebRTCManagerRtcConfiguration._envTurnRegion.trim().toLowerCase();
     if (configured.isNotEmpty) return configured;
@@ -186,31 +126,32 @@ mixin _WebRTCManagerTurnConfigurationRefresh {
   }
 
   List<String> _resolveRegionalTurnUrls() {
+    // If the Firebase Function returned TURN URLs, prioritize them.
+    if (_callableTurnUrls.isNotEmpty) {
+      return _callableTurnUrls;
+    }
+
+    // Fallback to local default / environment variable URLs.
     final envPrimaryUrls = _parseIceUrlList(
       _WebRTCManagerRtcConfiguration._envTurnUrlsPrimary,
     );
-    final fallbackUrls = _remotePrimaryTurnUrls.isNotEmpty
-        ? _remotePrimaryTurnUrls
-        : envPrimaryUrls.isEmpty
-            ? _WebRTCManagerRtcConfiguration._defaultTurnUrls
-            : envPrimaryUrls;
+    final fallbackUrls = envPrimaryUrls.isEmpty
+        ? _WebRTCManagerRtcConfiguration._defaultTurnUrls
+        : envPrimaryUrls;
 
     switch (_resolveTurnRegion()) {
       case 'asia':
         return _regionalTurnUrls(
-          remoteUrls: _remoteAsiaTurnUrls,
           envRawUrls: _WebRTCManagerRtcConfiguration._envTurnUrlsAsia,
           fallbackUrls: fallbackUrls,
         );
       case 'europe':
         return _regionalTurnUrls(
-          remoteUrls: _remoteEuropeTurnUrls,
           envRawUrls: _WebRTCManagerRtcConfiguration._envTurnUrlsEurope,
           fallbackUrls: fallbackUrls,
         );
       case 'americas':
         return _regionalTurnUrls(
-          remoteUrls: _remoteAmericasTurnUrls,
           envRawUrls: _WebRTCManagerRtcConfiguration._envTurnUrlsAmericas,
           fallbackUrls: fallbackUrls,
         );
@@ -220,12 +161,9 @@ mixin _WebRTCManagerTurnConfigurationRefresh {
   }
 
   List<String> _regionalTurnUrls({
-    required List<String> remoteUrls,
     required String envRawUrls,
     required List<String> fallbackUrls,
   }) {
-    if (remoteUrls.isNotEmpty) return remoteUrls;
-
     final regionUrls = _parseIceUrlList(envRawUrls);
     return regionUrls.isEmpty ? fallbackUrls : regionUrls;
   }

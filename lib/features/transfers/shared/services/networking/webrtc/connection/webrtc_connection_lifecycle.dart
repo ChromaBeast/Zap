@@ -8,7 +8,10 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
   }
 
   void _bindPeerConnectionHandlers({String? transferSessionId}) {
-    final peerConnection = _peerConnection;
+    final session = transferSessionId == null
+        ? _session
+        : _sessionStore.sessionFor(transferSessionId);
+    final peerConnection = session?.peerConnection;
     if (peerConnection == null) return;
     final sessionId =
         transferSessionId ?? _sessionIdForPeerConnection(peerConnection);

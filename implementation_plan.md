@@ -1,4 +1,9 @@
-# Zap Feature Implementation Plan
+# Zap Feature Implementation Plan: Dynamic TURN Configuration via Firebase Functions
+
+Consolidate TURN server URLs and time-windowed credentials into a single Firebase Function response. This eliminates the Firestore lookup at startup, resolves timeout issues, and enables zero-client-update TURN migrations.
+
+> [!NOTE]
+> **Codebase Search Confirmation**: We searched the codebase for references to `webrtc_turn`, `primaryUrls`, and `TurnCredentialsService`. All references are completely isolated within the WebRTC transfer module, meaning this change carries zero risk of breaking other features.
 
 > [!NOTE]
 > **Platform Update**: as of Phase 3, Web support is dropped. Focus is now exclusively on Android and Windows.

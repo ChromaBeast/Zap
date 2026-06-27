@@ -44,6 +44,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
           : session.webReceivedChunks;
       WebFileSaver.saveFile(finalData, session.incomingFileName ?? 'file');
       session.webReceivedChunks.clear();
+      session.fileSink = null;
       for (final listener in List.of(_fileReceivedListeners)) {
         listener(session.incomingTransferId ?? '', 'Browser Downloads');
       }

@@ -104,14 +104,24 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     final previousDataChannel = targetSession.dataChannel;
     final previousPeerConnection = targetSession.peerConnection;
 
-    if (previousDataChannel != null &&
-        previousDataChannel.state != RTCDataChannelState.RTCDataChannelClosed) {
-      unawaited(previousDataChannel.close());
-    }
-    previousPeerConnection?.close();
+    if (previousDataChannel != null) {
+       previousDataChannel.onMessage = null;
+       previousDataChannel.onDataChannelState = null;
+       if (previousDataChannel.state != RTCDataChannelState.RTCDataChannelClosed) {
+         unawaited(previousDataChannel.close());
+       }
+     }
+     if (previousPeerConnection != null) {
+       previousPeerConnection.onConnectionState = null;
+       previousPeerConnection.onIceConnectionState = null;
+       previousPeerConnection.onIceGatheringState = null;
+       previousPeerConnection.onDataChannel = null;
+       previousPeerConnection.onIceCandidate = null;
+       previousPeerConnection.close();
+     }
 
-    targetSession.peerConnection = null;
-    targetSession.dataChannel = null;
+     targetSession.peerConnection = null;
+     targetSession.dataChannel = null;
     if (!preserveSignalingContext) {
       targetSession.activeTransferSessionId = null;
       targetSession.remoteDeviceId = null;
@@ -119,8 +129,30 @@ extension WebRTCConnectionCleanup on WebRTCManager {
       targetSession.remoteDisplayName = null;
       targetSession.lastReceivedOfferSdp = null;
       targetSession.remoteSupportsCandidateBatching = false;
+
+      targetSession.incomingTransferId = null;
+      targetSession.incomingFileName = null;
+      targetSession.incomingRelativePath = null;
+      targetSession.incomingSha256 = null;
+      targetSession.incomingTempPath = null;
+      targetSession.expectedSize = 0;
+      targetSession.receivedBytes = 0;
+      targetSession.fileSink = null;
+      targetSession.isCompressed = false;
+      targetSession.webReceivedChunks.clear();
+
+      targetSession.outgoingTransferId = null;
+      targetSession.outgoingFileName = null;
+      targetSession.outgoingFileSize = 0;
+      targetSession.outgoingRelativePath = null;
+      targetSession.outgoingSourcePath = null;
+      targetSession.outgoingSha256 = null;
+
+      targetSession.cancelRequested = false;
+      targetSession.cancelActor = null;
+      targetSession.cancelReason = null;
+      targetSession.cancelTransferId = null;
     }
-    targetSession.incomingTransferId = null;
     targetSession.bufferedIncomingRequest = null;
     targetSession.transferAcceptanceCompleter = null;
     targetSession.cryptoHandshakeCompleter = null;
@@ -140,34 +172,13 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     targetSession.isSenderPaused = false;
     targetSession.pendingWriteBytes = 0;
 
-    targetSession.fileSink = null;
-    targetSession.receivedBytes = 0;
-    targetSession.expectedSize = 0;
-    targetSession.incomingFileName = null;
-    targetSession.incomingRelativePath = null;
-    targetSession.incomingSha256 = null;
-    targetSession.incomingTempPath = null;
-    targetSession.isCompressed = false;
-    targetSession.webReceivedChunks.clear();
     targetSession.endSignalPending = false;
     targetSession.bufferedIncomingChunks.clear();
-    targetSession.outgoingTransferId = null;
-    targetSession.outgoingFileName = null;
-    targetSession.outgoingFileSize = 0;
-    targetSession.outgoingRelativePath = null;
-    targetSession.outgoingSourcePath = null;
-    targetSession.outgoingSha256 = null;
     targetSession.queuedCandidates.clear();
     targetSession.preSessionCandidates.clear();
     targetSession.pendingOfferTransferIds.clear();
     targetSession.lastSelectedIcePairLogKey = null;
     targetSession.allowPrivateHostCandidates = true;
-    if (!preserveSignalingContext) {
-      targetSession.cancelRequested = false;
-      targetSession.cancelActor = null;
-      targetSession.cancelReason = null;
-      targetSession.cancelTransferId = null;
-    }
     _clearSessionConnectionSnapshot(targetSession);
 
     if (!preserveTransferSlot) {

@@ -38,19 +38,21 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
           'resumeOffset': session.receivedBytes,
         });
 
-    if (kIsWeb) {
-      session.webReceivedChunks.clear();
-      session.fileSink = true;
-    } else {
-      final resolution = await _resolveIncomingReceiveResolution(
-        this,
-        session: session,
-      );
-      final file = File(resolution.tempPath);
-      await file.parent.create(recursive: true);
-      session.incomingTempPath = resolution.tempPath;
-      session.fileSink = await file.open(
-          mode: session.receivedBytes > 0 ? FileMode.append : FileMode.write);
+    if (session.fileSink == null) {
+      if (kIsWeb) {
+        session.webReceivedChunks.clear();
+        session.fileSink = true;
+      } else {
+        final resolution = await _resolveIncomingReceiveResolution(
+          this,
+          session: session,
+        );
+        final file = File(resolution.tempPath);
+        await file.parent.create(recursive: true);
+        session.incomingTempPath = resolution.tempPath;
+        session.fileSink = await file.open(
+            mode: session.receivedBytes > 0 ? FileMode.append : FileMode.write);
+      }
     }
 
     if (session.dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {

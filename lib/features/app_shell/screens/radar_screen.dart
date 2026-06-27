@@ -19,6 +19,7 @@ import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 part 'radar_screen_components.dart';
+part 'radar_discovery_center.dart';
 part 'radar_screen_filtering.dart';
 part 'radar_screen_quick_transfer.dart';
 part 'radar_screen_state_helpers.dart';
