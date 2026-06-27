@@ -94,6 +94,14 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
       if (session == null) {
         return;
       }
+      if (transferSessionId != null && !identical(session.dataChannel, channel)) {
+        Zap.log('WebRTC: Ignoring state change from stale data channel');
+        return;
+      }
+      if (transferSessionId == null && !identical(_dataChannel, channel)) {
+        Zap.log('WebRTC: Ignoring state change from stale data channel');
+        return;
+      }
       Zap.log('Data channel state changed: $state');
       if (transferSessionId != null) {
         _updateSessionConnectionSnapshot(
@@ -115,6 +123,14 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
     channel.onMessage = (RTCDataChannelMessage message) {
       final session = existingSession();
       if (session == null) {
+        return;
+      }
+      if (transferSessionId != null && !identical(session.dataChannel, channel)) {
+        Zap.log('WebRTC: Ignoring message from stale data channel');
+        return;
+      }
+      if (transferSessionId == null && !identical(_dataChannel, channel)) {
+        Zap.log('WebRTC: Ignoring message from stale data channel');
         return;
       }
 

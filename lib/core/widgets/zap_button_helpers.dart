@@ -1,5 +1,11 @@
 part of 'zap_button.dart';
 
+enum ZapButtonVariant { primary, secondary, ghost, destructive }
+
+enum ZapButtonSize { sm, md, lg }
+
+enum ButtonState { idle, success, error }
+
 class _ButtonShimmer extends StatefulWidget {
   const _ButtonShimmer({required this.color});
 
@@ -112,5 +118,70 @@ class _ZapButtonColors {
           border: null,
         ),
     };
+  }
+}
+
+class _SuccessPulse extends StatelessWidget {
+  const _SuccessPulse();
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      key: const ValueKey('success-pulse'),
+      tween: Tween(begin: 0, end: 1),
+      duration: ZapMotion.verificationDuration,
+      curve: ZapMotion.spring,
+      builder: (context, value, _) {
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(ZapTokens.r16),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: (1 - value) * 0.55),
+              width: 1 + value * 5,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ButtonLabel extends StatelessWidget {
+  const _ButtonLabel({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.small,
+  });
+
+  final String label;
+  final IconData? icon;
+  final Color color;
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      key: const ValueKey('label'),
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: small ? 16 : 18, color: color),
+          const SizedBox(width: ZapTokens.space8),
+        ],
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: ZapTokens.label.copyWith(
+              color: color,
+              fontSize: small ? 12 : 13,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }

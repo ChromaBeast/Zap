@@ -43,7 +43,6 @@ class LanDirectTransportService extends AppResource {
   static const _defaultChunkSize = 256 * 1024;
   static const _fastChunkSize = 1024 * 1024;
   static const _throughputUpgradeThresholdBps = 100 * 1024 * 1024;
-  static const _slidingWindowChunks = 8;
   static const maxConcurrentIncoming = 3;
   static const _frameTimeout = Duration(seconds: 5);
 

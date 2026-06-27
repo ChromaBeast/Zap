@@ -13,6 +13,18 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
     if (host == null || host.isEmpty || port == null || port <= 0) {
       return false;
     }
+
+    // Pre-compute checksums before opening the socket so we don't hold an
+    // idle connection open while hashing potentially multi-gigabyte files.
+    final checksums = <String?>[];
+    for (final file in files) {
+      if (file.path == null || file.path!.isEmpty) {
+        checksums.add(null);
+      } else {
+        checksums.add(await TransferChecksum.sha256ForShareableFile(file));
+      }
+    }
+
     final socket = await Socket.connect(
       host,
       port,
@@ -43,7 +55,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
         _putTransfer(ActiveTransfer(
           id: transferId,
           fileName: file.name,
-          status: 'Preparing LAN transfer...',
+          status: 'Sending over local network...',
           progress: 0,
           isDownload: false,
           phase: TransferUiPhase.preparing,
@@ -54,9 +66,10 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
         ));
         started = true;
         await _notifyStart(transferId, file.name, false, 'Route: LAN socket');
-        
-        final checksum = await TransferChecksum.sha256ForShareableFile(file);
-        
+
+        // Use the pre-computed checksum (computed before the socket was opened).
+        final checksum = checksums[index];
+
         await _writeFrame(socket, {
           'type': 'file_offer',
           'transferId': transferId,
@@ -164,7 +177,8 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
     final reader = await file.open();
     var chunkSize = LanDirectTransportService._defaultChunkSize;
     var sent = offset;
-    var inFlightChunks = 0;
+    // Throttle: track when we last updated progress to avoid per-chunk async stalls.
+    var lastProgressMs = DateTime.now().millisecondsSinceEpoch;
 
     try {
       await reader.setPosition(offset);
@@ -176,33 +190,33 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
           throw StateError('File ended before all bytes were sent.');
         }
 
+        // Queue chunk into the kernel TCP buffer without flushing — the OS
+        // handles pacing. No flush or yield inside the hot loop.
         socket.add(chunk);
         sent += chunk.length;
-        inFlightChunks += 1;
 
-        if (inFlightChunks >= LanDirectTransportService._slidingWindowChunks) {
-          await socket.flush();
-          await Future<void>.delayed(Duration.zero);
-          inFlightChunks = 0;
-        }
-
-        final snapshot = await _updateProgress(
-          transferId: transferId,
-          fileName: fileName,
-          isDownload: false,
-          bytesDone: sent,
-          bytesTotal: fileSize,
-          startedAt: startedAt,
-        );
-        if (snapshot.currentSpeedBps >
-            LanDirectTransportService._throughputUpgradeThresholdBps) {
-          chunkSize = LanDirectTransportService._fastChunkSize;
+        // Only update progress at most every 100 ms (or on final byte) to avoid
+        // serialising every chunk write through the notification system.
+        final nowMs = DateTime.now().millisecondsSinceEpoch;
+        if (sent >= fileSize || nowMs - lastProgressMs >= 100) {
+          lastProgressMs = nowMs;
+          final snapshot = await _updateProgress(
+            transferId: transferId,
+            fileName: fileName,
+            isDownload: false,
+            bytesDone: sent,
+            bytesTotal: fileSize,
+            startedAt: startedAt,
+          );
+          if (snapshot.currentSpeedBps >
+              LanDirectTransportService._throughputUpgradeThresholdBps) {
+            chunkSize = LanDirectTransportService._fastChunkSize;
+          }
         }
       }
 
-      if (inFlightChunks > 0) {
-        await socket.flush();
-      }
+      // Single flush at end — ensures all buffered data reaches the OS.
+      await socket.flush();
     } finally {
       await reader.close();
     }

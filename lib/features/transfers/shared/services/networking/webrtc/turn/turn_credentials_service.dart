@@ -10,6 +10,7 @@ class TurnCredentials {
     required this.username,
     required this.credential,
     required this.expiresAt,
+    required this.urls,
   });
 
   factory TurnCredentials.fromCallableData(
@@ -34,10 +35,21 @@ class TurnCredentials {
       throw const FormatException('TURN credentials are already expired');
     }
 
+    final urlsRaw = data['urls'];
+    final urls = <String>[];
+    if (urlsRaw is List) {
+      for (final url in urlsRaw) {
+        if (url is String && url.trim().isNotEmpty) {
+          urls.add(url.trim());
+        }
+      }
+    }
+
     return TurnCredentials(
       username: username,
       credential: credential,
       expiresAt: expiresAt,
+      urls: urls,
     );
   }
 
@@ -46,6 +58,7 @@ class TurnCredentials {
   final String username;
   final String credential;
   final DateTime expiresAt;
+  final List<String> urls;
 
   bool needsRefreshAt(
     DateTime now, {

@@ -12,6 +12,10 @@ extension WebRTCTransferReceiver on WebRTCManager {
           transferId: metadata.transferId);
       return;
     }
+    session.cancelRequested = false;
+    session.cancelActor = null;
+    session.cancelReason = null;
+    session.cancelTransferId = null;
     session.incomingFileName =
         TransferStringUtils.sanitizeFilename(metadata.fileName);
     session.incomingRelativePath = metadata.relativePath;
@@ -90,10 +94,10 @@ extension WebRTCTransferReceiver on WebRTCManager {
       'Incoming file metadata received '
       '(compressed: ${session.isCompressed})',
     );
-    if (session.isInitiator || _autoAcceptRemaining > 0) {
+    if (session.isInitiator || _autoAcceptRemaining > 0 || session.fileSink != null) {
       if (_autoAcceptRemaining > 0) _autoAcceptRemaining -= 1;
-      Zap.log('Auto-accepting requested file (pre-authorized)');
-      _logTransferState('receive_auto_accept',
+      Zap.log('Auto-accepting/resuming already accepted transfer');
+      _logTransferState('receive_auto_accept_resume',
           transferId: session.incomingTransferId);
       acceptIncomingTransfer(transferSessionId: transferSessionId);
       return;
@@ -168,7 +172,9 @@ extension WebRTCTransferReceiver on WebRTCManager {
       if (sink is RandomAccessFile) {
         await sink.writeFrom(chunk);
       } else if (sink is IOSink) {
-        sink.add(chunk);
+        // await the stream to respect backpressure; fire-and-forget causes
+        // all deferred I/O to pile up and block at finalization flush.
+        await sink.addStream(Stream.value(chunk));
       }
     }
     session.receivedBytes += chunk.length;
