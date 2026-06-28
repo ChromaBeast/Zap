@@ -22,8 +22,9 @@ class ZapQRCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primaryColor = Theme.of(context).colorScheme.primary;
     return ZapCard(
-      glow: ZapTokens.signalBlue,
+      glow: primaryColor,
       padding: const EdgeInsets.all(ZapTokens.space16),
       child: Stack(
         alignment: Alignment.center,
@@ -49,19 +50,19 @@ class ZapQRCard extends StatelessWidget {
               ),
             ),
           ),
-          CustomPaint(size: Size(size, size), painter: _QrCornersPainter()),
+          CustomPaint(size: Size(size, size), painter: _QrCornersPainter(color: primaryColor)),
           Container(
             width: 44,
             height: 44,
             decoration: BoxDecoration(
               color: ZapTokens.bgDark,
               borderRadius: BorderRadius.circular(ZapTokens.r12),
-              boxShadow: ZapTokens.glow(ZapTokens.signalBlue, 18),
+              boxShadow: ZapTokens.glow(primaryColor, 18),
             ),
             child: center ??
-                const Icon(
+                Icon(
                   LucideIcons.zap,
-                  color: ZapTokens.signalBlue,
+                  color: primaryColor,
                   size: 24,
                 ),
           ),
@@ -84,10 +85,14 @@ class ZapQRCard extends StatelessWidget {
 }
 
 class _QrCornersPainter extends CustomPainter {
+  final Color color;
+
+  _QrCornersPainter({required this.color});
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = ZapTokens.signalBlue
+      ..color = color
       ..strokeWidth = 4
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;

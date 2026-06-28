@@ -117,11 +117,12 @@ class DeviceCarousel extends ConsumerWidget {
               ),
               child: ZapDeviceCard(
                 name: target.name,
-                type: target.os,
-                distance: 'Nearby',
-                availability: 'Ready',
-                signalStrength: 0.86,
-                state: ZapDeviceCardState.available,
+                meta: target.os,
+                deviceIcon: target.os.toLowerCase().contains('windows') ||
+                        target.os.toLowerCase().contains('mac')
+                    ? Icons.laptop_mac
+                    : Icons.phone_android,
+                isReady: true,
                 onTap: target.onTap,
               ),
             );

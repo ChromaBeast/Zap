@@ -57,7 +57,7 @@ class DevicePickerSection extends StatelessWidget {
 
     return AppSignalBuilder(() {
       final devices = _orderedDevices(
-        deviceService.myDevices,
+        deviceService.myDevices.where((d) => d.isOnline).toList(),
         ownerUid: authService.currentUser?.uid,
         targetPrefs: targetPrefs,
       );
@@ -162,28 +162,28 @@ class DevicePickerSection extends StatelessWidget {
         children: [
           ZapSectionHeader(
             title: 'Nearby Devices',
-            actionLabel: 'See All',
+            action: 'See All',
             onAction: () {
               // Reserved for the expanded target picker.
             },
           ),
           const SizedBox(height: ZapTokens.space8),
-          SizedBox(
-            height: 210,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding:
-                  const EdgeInsets.symmetric(horizontal: ZapTokens.space16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space20),
+            child: ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
               itemCount: allTargets.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
                 final t = allTargets[index];
+                final deviceIcon = t.type == 'laptop' ? Icons.laptop_mac : Icons.phone_android;
                 return ZapDeviceCard(
                   name: t.name,
-                  type: t.type,
-                  signalStrength: t.signalStrength,
-                  avatarInitials: t.initials,
+                  meta: t.type == 'laptop' ? 'Computer' : 'Phone',
+                  deviceIcon: deviceIcon,
+                  isReady: true,
                   onTap: t.onTap,
-                  onSendTap: t.onSendTap,
                 );
               },
             ),

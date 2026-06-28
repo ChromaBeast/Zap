@@ -61,8 +61,10 @@ class ClipboardSendCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
+    final primaryColor = theme.colorScheme.primary;
+
     return ZapCard(
-      glow: ZapTokens.signalPurple,
+      glow: primaryColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -73,12 +75,12 @@ class ClipboardSendCard extends StatelessWidget {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: ZapTokens.signalPurple.withValues(alpha: isDark ? 0.15 : 0.08),
+                  color: primaryColor.withValues(alpha: isDark ? 0.15 : 0.08),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   _isUrl ? LucideIcons.link : LucideIcons.clipboard_paste,
-                  color: ZapTokens.signalPurple,
+                  color: primaryColor,
                   size: 20,
                 ),
               ),

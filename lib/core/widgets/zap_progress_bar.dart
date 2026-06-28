@@ -61,7 +61,7 @@ class _ZapProgressBarState extends State<ZapProgressBar>
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = widget.color ?? ZapTokens.signalAmber;
+    final activeColor = widget.color ?? Theme.of(context).colorScheme.primary;
     final inactiveColor =
         widget.backgroundColor ?? ZapTokens.elevatedFor(context);
     final clamped = widget.value.clamp(0.0, 1.0);

@@ -13,10 +13,10 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      onSelected: (_) => onTap(),
+    return ZapChip(
+      label: label,
+      isSelected: selected,
+      onTap: onTap,
     );
   }
 }
@@ -36,24 +36,21 @@ class _RadarSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return SliverToBoxAdapter(
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 26),
+        padding: const EdgeInsets.only(bottom: ZapTokens.space24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               title,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.8),
-                  ),
+              style: ZapTokens.titleLg.copyWith(
+                fontWeight: FontWeight.w800,
+                color: ZapTokens.textFor(context),
+              ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: ZapTokens.space12),
             Wrap(
-              spacing: 14,
-              runSpacing: 14,
+              spacing: ZapTokens.space12,
+              runSpacing: ZapTokens.space12,
               children: targets
                   .map(
                     (target) => _RadarTargetCard(
@@ -82,67 +79,63 @@ class _RadarTargetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final accentColor = _radarAccent(target.kind);
     return SizedBox(
       width: 156,
-      child: Material(
-        color: theme.cardColor.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(24),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(24),
-          onTap: () {
-            unawaited(onTap());
-          },
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: _RadarAvatar(target: target),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  target.label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  target.subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.64),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _radarAccent(target.kind).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    target.peer.publicKey == 'nearby-native'
-                        ? 'Native Nearby'
-                        : 'Nearby',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: _radarAccent(target.kind),
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ],
+      child: ZapCard(
+        borderRadius: ZapTokens.r24,
+        glow: accentColor,
+        onTap: () {
+          unawaited(onTap());
+        },
+        padding: const EdgeInsets.all(ZapTokens.space16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: _RadarAvatar(target: target),
             ),
-          ),
+            const SizedBox(height: ZapTokens.space12),
+            Text(
+              target.label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: ZapTokens.titleMd.copyWith(
+                fontWeight: FontWeight.w800,
+                color: ZapTokens.textFor(context),
+              ),
+            ),
+            const SizedBox(height: ZapTokens.space4),
+            Text(
+              target.subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ZapTokens.bodyMd.copyWith(
+                color: ZapTokens.mutedTextFor(context),
+              ),
+            ),
+            const SizedBox(height: ZapTokens.space12),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 6,
+              ),
+              decoration: BoxDecoration(
+                color: accentColor.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(ZapTokens.rFull),
+              ),
+              child: Text(
+                target.peer.publicKey == 'nearby-native'
+                    ? 'Native Nearby'
+                    : 'Nearby',
+                style: ZapTokens.label.copyWith(
+                  color: accentColor,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -59,7 +59,7 @@ class _ZapNavBarItemState extends State<ZapNavBarItem>
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = ZapTokens.signalBlue;
+    final activeColor = Theme.of(context).colorScheme.primary;
     final inactiveColor = ZapTokens.mutedTextFor(context);
     final foregroundColor = widget.isSelected ? activeColor : inactiveColor;
 
@@ -91,10 +91,10 @@ class _ZapNavBarItemState extends State<ZapNavBarItem>
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(ZapTokens.radiusFull),
             color: widget.isSelected
-                ? ZapTokens.signalBlue.withValues(alpha: 0.10)
+                ? activeColor.withValues(alpha: 0.10)
                 : null,
             boxShadow: widget.isSelected
-                ? ZapTokens.glow(ZapTokens.signalBlue, 22)
+                ? ZapTokens.glow(activeColor, 22)
                 : null,
           ),
           child: Column(

@@ -22,7 +22,7 @@ class ZapProgressRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = color ?? ZapTokens.signalAmber;
+    final activeColor = color ?? Theme.of(context).colorScheme.primary;
     final inactiveColor = backgroundColor ?? ZapTokens.elevatedFor(context);
     final clamped = value.clamp(0.0, 1.0);
 

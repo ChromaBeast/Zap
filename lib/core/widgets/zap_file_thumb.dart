@@ -39,18 +39,19 @@ class ZapFileThumb extends StatelessWidget {
     }
 
     final icon = _iconFor(fileName, mimeType);
+    final primaryColor = Theme.of(context).colorScheme.primary;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: ZapTokens.signalBlue.withValues(alpha: 0.12),
+        color: primaryColor.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(ZapTokens.radiusMd),
         border: Border.all(
-          color: ZapTokens.signalBlue.withValues(alpha: 0.22),
+          color: primaryColor.withValues(alpha: 0.22),
         ),
-        boxShadow: ZapTokens.glow(ZapTokens.signalBlue, 12),
+        boxShadow: ZapTokens.glow(primaryColor, 12),
       ),
-      child: Icon(icon, color: ZapTokens.signalBlue, size: size * 0.45),
+      child: Icon(icon, color: primaryColor, size: size * 0.45),
     );
   }
 

@@ -35,9 +35,9 @@ class ZapRadarPulse extends StatefulWidget {
     this.ringCount = 3,
     this.size = 48,
     this.deviceMarkers = const [],
-    this.showGrid = true,
+    this.showGrid = false,
     this.showSweep = true,
-    this.showParticles = true,
+    this.showParticles = false,
   });
 
   @override

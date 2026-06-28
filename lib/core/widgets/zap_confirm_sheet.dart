@@ -43,7 +43,7 @@ class ZapConfirmSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final signal = destructive ? ZapTokens.signalRose : ZapTokens.signalBlue;
+    final signal = destructive ? ZapTokens.signalRose : Theme.of(context).colorScheme.primary;
 
     return Column(
       mainAxisSize: MainAxisSize.min,

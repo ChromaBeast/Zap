@@ -64,7 +64,8 @@ class _ZapQRDisplayState extends State<ZapQRDisplay> with TickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
-    final innerQrSize = widget.size - 32;
+    final primaryColor = Theme.of(context).colorScheme.primary;
+    final innerQrSize = widget.size - ZapTokens.space32;
 
     return ScaleTransition(
       scale: _scaleAnimation,
@@ -76,7 +77,7 @@ class _ZapQRDisplayState extends State<ZapQRDisplay> with TickerProviderStateMix
             alignment: Alignment.center,
             children: [
               ZapCard(
-                glow: ZapTokens.signalBlue,
+                glow: primaryColor,
                 padding: const EdgeInsets.all(ZapTokens.space16),
                 child: Container(
                   width: innerQrSize,
@@ -107,6 +108,7 @@ class _ZapQRDisplayState extends State<ZapQRDisplay> with TickerProviderStateMix
                     size: Size(widget.size, widget.size),
                     painter: _AnimatableCornersPainter(
                       progress: _bracketsAnimation.value,
+                      color: primaryColor,
                     ),
                   ),
                 ),
@@ -118,11 +120,11 @@ class _ZapQRDisplayState extends State<ZapQRDisplay> with TickerProviderStateMix
                   decoration: BoxDecoration(
                     color: ZapTokens.bgDark,
                     borderRadius: BorderRadius.circular(ZapTokens.r12),
-                    boxShadow: ZapTokens.glow(ZapTokens.signalBlue, 18),
+                    boxShadow: ZapTokens.glow(primaryColor, 18),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     LucideIcons.zap,
-                    color: ZapTokens.signalBlue,
+                    color: primaryColor,
                     size: 24,
                   ),
                 ),
@@ -136,13 +138,14 @@ class _ZapQRDisplayState extends State<ZapQRDisplay> with TickerProviderStateMix
 
 class _AnimatableCornersPainter extends CustomPainter {
   final double progress;
+  final Color color;
 
-  const _AnimatableCornersPainter({required this.progress});
+  const _AnimatableCornersPainter({required this.progress, required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = ZapTokens.signalBlue
+      ..color = color
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;

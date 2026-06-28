@@ -110,25 +110,15 @@ class _RadarAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = _radarAccent(target.kind);
-    return CircleAvatar(
-      radius: 28,
-      backgroundColor: accent.withValues(alpha: 0.14),
-      child: target.kind == _RadarTargetKind.friend
-          ? Text(
-              target.label.characters.first.toUpperCase(),
-              style: TextStyle(
-                color: accent,
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-              ),
-            )
-          : Icon(
-              target.kind == _RadarTargetKind.device
-                  ? _deviceIcon(target.device?.os ?? '')
-                  : Icons.wifi_tethering_rounded,
-              size: 28,
-              color: accent,
-            ),
+    return ZapAvatar(
+      size: 56,
+      initials: target.kind == _RadarTargetKind.friend
+          ? target.label.characters.first.toUpperCase()
+          : null,
+      fallbackIcon: target.kind == _RadarTargetKind.device
+          ? _deviceIcon(target.device?.os ?? '')
+          : Icons.wifi_tethering_rounded,
+      statusColor: accent,
     );
   }
 }

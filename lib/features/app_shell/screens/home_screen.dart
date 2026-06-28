@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:zap/core/theme/zap_tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/features/app_shell/widgets/clipboard_send_card.dart';
 import 'package:zap/app/providers/feature_providers.dart';
@@ -183,13 +184,13 @@ class _HomeBodyContent extends StatelessWidget {
             delay: Duration.zero,
             child: FirstTransferCard(),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: ZapTokens.space16),
         ],
         ZapEntranceStagger(
           delay: const Duration(milliseconds: 50),
           child: DiscoveryCard(onTap: onRadarTap),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: ZapTokens.space16),
         if (clipboardText != null) ...[
           ZapEntranceStagger(
             delay: const Duration(milliseconds: 75),
@@ -198,13 +199,13 @@ class _HomeBodyContent extends StatelessWidget {
               onDismiss: onDismissClipboard,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: ZapTokens.space16),
         ],
         const ZapEntranceStagger(
           delay: Duration(milliseconds: 100),
           child: ActionButtonsSection(),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: ZapTokens.space24),
         if (warmupReady) ...[
           const ZapEntranceStagger(
             delay: Duration(milliseconds: 150),
@@ -215,7 +216,7 @@ class _HomeBodyContent extends StatelessWidget {
             delay: Duration(milliseconds: 150),
             child: HomeWarmupSectionStack(),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: ZapTokens.space24),
         ],
       ],
     );
@@ -229,7 +230,7 @@ class _HomeBodyContent extends StatelessWidget {
               ? const ActiveTransfersSection()
               : const ActiveTransfersSection(isLoading: true),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: ZapTokens.space24),
         const ZapEntranceStagger(
           delay: Duration(milliseconds: 250),
           child: PastActivitySection(),
@@ -238,17 +239,17 @@ class _HomeBodyContent extends StatelessWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 6, 0, 0),
+      padding: const EdgeInsets.fromLTRB(0, ZapTokens.space8, 0, 0),
       child: appUsesTwoPaneLayout(width)
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(flex: 11, child: leftPane),
-                const SizedBox(width: 24),
+                const SizedBox(width: ZapTokens.space24),
                 Expanded(
                   flex: 9,
                   child: Padding(
-                    padding: const EdgeInsets.only(top: 22),
+                    padding: const EdgeInsets.only(top: ZapTokens.space24),
                     child: rightPane,
                   ),
                 ),
@@ -258,9 +259,9 @@ class _HomeBodyContent extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 leftPane,
-                const SizedBox(height: 20),
+                const SizedBox(height: ZapTokens.space20),
                 Padding(
-                  padding: const EdgeInsets.only(top: 22),
+                  padding: const EdgeInsets.only(top: ZapTokens.space24),
                   child: rightPane,
                 ),
               ],

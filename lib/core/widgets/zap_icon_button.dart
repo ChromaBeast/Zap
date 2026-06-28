@@ -57,7 +57,7 @@ class _ZapIconButtonState extends State<ZapIconButton> {
               color: ZapTokens.elevatedFor(context).withValues(alpha: 0.92),
               shape: BoxShape.circle,
               boxShadow: widget.glow
-                  ? ZapTokens.glow(ZapTokens.signalBlue, 18)
+                  ? ZapTokens.glow(Theme.of(context).colorScheme.primary, 18)
                   : ZapTokens.shadowSm,
             ),
             child: Icon(
