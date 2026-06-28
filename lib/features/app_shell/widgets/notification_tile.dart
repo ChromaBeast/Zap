@@ -33,7 +33,7 @@ class NotificationTile extends ConsumerWidget {
     Color getIconColor(BuildContext context) {
       switch (notice.type) {
         case 'friend_request':
-          return ZapTokens.signalBlue;
+          return Theme.of(context).colorScheme.primary;
         case 'transfer_failed':
           return ZapTokens.signalRose;
         case 'transfer_completed':
@@ -44,6 +44,7 @@ class NotificationTile extends ConsumerWidget {
     }
 
     final iconColor = getIconColor(context);
+    final primaryColor = Theme.of(context).colorScheme.primary;
 
     return ZapCard(
       color: notice.isRead
@@ -51,7 +52,7 @@ class NotificationTile extends ConsumerWidget {
           : ZapTokens.cardFor(context),
       borderColor: notice.isRead
           ? ZapTokens.borderFor(context).withValues(alpha: 0.45)
-          : ZapTokens.signalBlue.withValues(alpha: 0.22),
+          : primaryColor.withValues(alpha: 0.22),
       padding: EdgeInsets.zero,
       child: InkWell(
         borderRadius: BorderRadius.circular(ZapTokens.radiusLg),
@@ -107,8 +108,8 @@ class NotificationTile extends ConsumerWidget {
                           Container(
                             width: 8,
                             height: 8,
-                            decoration: const BoxDecoration(
-                                color: ZapTokens.signalBlue,
+                            decoration: BoxDecoration(
+                                color: primaryColor,
                                 shape: BoxShape.circle),
                           ),
                       ],

@@ -1,14 +1,5 @@
 part of 'transfer_progress_item.dart';
 
-String _buildTransferRouteLabel(ActiveTransfer transfer) {
-  final detail = (transfer.detail ?? transfer.status).toLowerCase();
-  if (detail.contains('lan')) return 'LAN Direct';
-  if (detail.contains('nearby') || detail.contains('local')) return 'Nearby';
-  if (detail.contains('friend')) return 'Friend Relay';
-  if (detail.contains('remote') || detail.contains('web')) return 'Remote';
-  return transfer.isDownload ? 'Incoming' : 'Direct';
-}
-
 String _formatBytes(int bytes) {
   final abs = bytes.abs();
   if (abs >= 1024 * 1024 * 1024) {
@@ -23,16 +14,48 @@ String _formatBytes(int bytes) {
   return '$bytes B';
 }
 
-
 String _buildTransferSubtitle(ActiveTransfer transfer) {
-  final target = transfer.targetLabel ?? 'device';
-  final direction = transfer.isDownload ? 'Receiving from' : 'Sending to';
+  final direction = transfer.isDownload ? 'Receiving' : 'Sending';
+  
+  final speed = transfer.currentSpeedBps ?? transfer.averageSpeedBps;
+  final transferred = transfer.transferredBytes;
+  final total = transfer.totalBytes;
+  final phase = transfer.phase;
+  
+  // Resolve connection type (LAN, WebRTC, etc)
+  final detail = (transfer.detail ?? transfer.status).toLowerCase();
+  final String route;
+  if (detail.contains('lan')) {
+    route = 'LAN';
+  } else if (detail.contains('nearby') || detail.contains('local')) {
+    route = 'Nearby';
+  } else if (detail.contains('friend')) {
+    route = 'Relay';
+  } else if (detail.contains('remote') || detail.contains('web')) {
+    route = 'Remote';
+  } else {
+    route = transfer.isDownload ? 'Incoming' : 'Direct';
+  }
+
   final parts = <String>[
-    '$direction $target',
-    if (transfer.batchCount != null && transfer.batchCount! > 1)
-      'Item ${transfer.batchIndex ?? 1} of ${transfer.batchCount}',
-    if (transfer.queuePosition != null && transfer.queuePosition! > 0)
-      'Queue position ${transfer.queuePosition}',
+    '$direction • $route',
   ];
+  
+  if (transferred != null && total != null) {
+    if (phase == TransferUiPhase.completed) {
+      parts.add(_formatBytes(total));
+    } else {
+      parts.add('${_formatBytes(transferred)} / ${_formatBytes(total)}');
+    }
+  }
+  
+  if (phase == TransferUiPhase.transferring && speed != null && speed > 0) {
+    parts.add(TransferProgressFormatting.speed(speed));
+  }
+  
+  if (phase == TransferUiPhase.transferring && transfer.etaRemaining != null) {
+    parts.add('${TransferProgressFormatting.eta(transfer.etaRemaining!.inSeconds)} left');
+  }
+
   return parts.join('  •  ');
 }

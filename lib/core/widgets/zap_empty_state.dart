@@ -35,17 +35,18 @@ class ZapEmptyState extends StatelessWidget {
     final resolvedTitle = headline ?? title ?? '';
     final resolvedSubtitle = subtext ?? subtitle ?? '';
     if (iconWidget == null && iconData != null) {
+      final primaryColor = Theme.of(context).colorScheme.primary;
       iconWidget = Container(
         padding: const EdgeInsets.all(ZapTokens.space24),
         decoration: BoxDecoration(
           color: ZapTokens.elevatedFor(context),
           shape: BoxShape.circle,
-          boxShadow: ZapTokens.glow(ZapTokens.signalBlue, 18),
+          boxShadow: ZapTokens.glow(primaryColor, 18),
         ),
         child: Icon(
           iconData,
           size: 48,
-          color: ZapTokens.signalBlue,
+          color: primaryColor,
         ),
       );
     }

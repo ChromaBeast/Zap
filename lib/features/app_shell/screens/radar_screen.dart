@@ -52,7 +52,8 @@ class _RadarScreenState extends State<RadarScreen> {
             child: AppSignalBuilder(() {
               final myUid = authService.currentUser?.uid;
               final deviceById = {
-                for (final device in deviceService.myDevices) device.id: device,
+                for (final device in deviceService.myDevices)
+                  if (device.isOnline) device.id: device,
               };
               final friendByUid = {
                 for (final friend in friendsService.friends)

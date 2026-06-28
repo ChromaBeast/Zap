@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
 
 class ZapSectionHeader extends StatelessWidget {
   final String title;
-  final String? actionLabel;
   final String? action;
+  final String? actionLabel;
   final VoidCallback? onAction;
   final bool dim;
   final Color? color;
@@ -12,8 +11,8 @@ class ZapSectionHeader extends StatelessWidget {
   const ZapSectionHeader({
     super.key,
     required this.title,
-    this.actionLabel,
     this.action,
+    this.actionLabel,
     this.onAction,
     this.dim = false,
     this.color,
@@ -21,38 +20,36 @@ class ZapSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolvedAction = actionLabel ?? action;
-    final textColor = color ?? ZapTokens.textFor(context);
+    final cs = Theme.of(context).colorScheme;
+    final resolvedAction = action ?? actionLabel;
+    final textColor = color ?? cs.onSurface;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: ZapTokens.space16,
-        vertical: ZapTokens.space8,
-      ),
-      child: Opacity(
-        opacity: dim ? 0.4 : 1,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              title.toUpperCase(),
-              style: ZapTokens.label.copyWith(color: textColor),
-            ),
-            if (resolvedAction != null && onAction != null)
-              TextButton(
-                onPressed: onAction,
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                child: Text(
-                  resolvedAction,
-                  style: ZapTokens.label.copyWith(color: ZapTokens.signalBlue),
-                ),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+      child: Row(
+        children: [
+          Opacity(
+            opacity: dim ? 0.6 : 1,
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: textColor,
               ),
+            ),
+          ),
+          if (resolvedAction != null) ...[
+            const Spacer(),
+            GestureDetector(
+              onTap: onAction,
+              child: Text(
+                resolvedAction,
+                style: TextStyle(fontSize: 12, color: cs.primary),
+              ),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

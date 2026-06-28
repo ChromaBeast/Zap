@@ -18,8 +18,9 @@ class ZapChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primaryColor = Theme.of(context).colorScheme.primary;
     final bg = isSelected
-        ? ZapTokens.signalBlue.withValues(alpha: 0.16)
+        ? primaryColor.withValues(alpha: 0.16)
         : ZapTokens.elevatedFor(context);
     final fg = isSelected
         ? ZapTokens.textFor(context)
@@ -43,7 +44,7 @@ class ZapChip extends StatelessWidget {
             color: bg,
             borderRadius: BorderRadius.circular(ZapTokens.rFull),
             boxShadow:
-                isSelected ? ZapTokens.glow(ZapTokens.signalBlue, 16) : null,
+                isSelected ? ZapTokens.glow(primaryColor, 16) : null,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

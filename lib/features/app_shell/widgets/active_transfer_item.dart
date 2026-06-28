@@ -116,7 +116,7 @@ class _ActiveTransferItemState extends State<ActiveTransferItem>
                 ZapProgressRing(
                   value: transfer.progress,
                   size: 36,
-                  color: _flashing ? ZapTokens.signalGreen : ZapTokens.signalAmber,
+                  color: _flashing ? ZapTokens.signalGreen : Theme.of(context).colorScheme.primary,
                   child: Text(
                     progressLabel,
                     style: ZapTokens.label.copyWith(
@@ -133,7 +133,7 @@ class _ActiveTransferItemState extends State<ActiveTransferItem>
                 Expanded(
                   child: ZapProgressBar(
                     value: transfer.progress,
-                    color: _flashing ? ZapTokens.signalGreen : ZapTokens.signalAmber,
+                    color: _flashing ? ZapTokens.signalGreen : Theme.of(context).colorScheme.primary,
                     height: 6,
                   ),
                 ),
@@ -141,7 +141,7 @@ class _ActiveTransferItemState extends State<ActiveTransferItem>
                 Text(
                   speedText,
                   style: ZapTokens.label.copyWith(
-                    color: ZapTokens.signalAmber,
+                    color: ZapTokens.mutedTextFor(context),
                   ),
                 ),
               ],

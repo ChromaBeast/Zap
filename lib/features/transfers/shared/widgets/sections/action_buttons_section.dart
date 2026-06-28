@@ -3,7 +3,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 
 class ActionButtonsSection extends StatelessWidget {
@@ -23,18 +23,21 @@ class ActionButtonsSection extends StatelessWidget {
       _ActionTileData(
         icon: LucideIcons.cloud_upload,
         label: 'Send Files',
+        sub: 'Share anything',
         onTap: _beginSendFlow,
         color: ZapTokens.signalPurple,
       ),
       _ActionTileData(
         icon: LucideIcons.cloud_download,
         label: 'Receive',
+        sub: 'Show QR code',
         onTap: () => Zap.toNamed(AppRoutes.showQr),
         color: ZapTokens.signalBlue,
       ),
       _ActionTileData(
         icon: LucideIcons.scan,
         label: 'Scan QR',
+        sub: 'Scan to connect',
         onTap: () => Zap.toNamed(AppRoutes.scanQr),
         color: ZapTokens.signalGreen,
       ),
@@ -50,42 +53,13 @@ class ActionButtonsSection extends StatelessWidget {
               left: index == 0 ? 0 : 6,
               right: index == items.length - 1 ? 0 : 6,
             ),
-            child: ZapCard(
+            child: ZapActionCard(
+              icon: item.icon,
+              iconColor: item.color,
+              iconBg: item.color.withValues(alpha: 0.12),
+              label: item.label,
+              sub: item.sub,
               onTap: item.onTap,
-              padding: const EdgeInsets.symmetric(
-                vertical: ZapTokens.space12,
-                horizontal: ZapTokens.space4,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: ZapTokens.elevatedFor(context),
-                      shape: BoxShape.circle,
-                      boxShadow: ZapTokens.glow(item.color, 12),
-                    ),
-                    child: Icon(
-                      item.icon,
-                      color: item.color,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(height: ZapTokens.space8),
-                  Text(
-                    item.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ZapTokens.titleMd.copyWith(
-                      color: ZapTokens.textFor(context),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
         );
@@ -97,12 +71,14 @@ class ActionButtonsSection extends StatelessWidget {
 class _ActionTileData {
   final IconData icon;
   final String label;
+  final String sub;
   final VoidCallback onTap;
   final Color color;
 
   _ActionTileData({
     required this.icon,
     required this.label,
+    required this.sub,
     required this.onTap,
     required this.color,
   });

@@ -85,7 +85,9 @@ class _ZapScaffoldState extends State<ZapScaffold>
   @override
   Widget build(BuildContext context) {
     final baseColor = widget.ambientColor ??
-        (widget.dynamicColor ? ZapTokens.signalPurple : ZapTokens.signalBlue);
+        (widget.dynamicColor
+            ? Theme.of(context).colorScheme.secondary
+            : Theme.of(context).colorScheme.primary);
 
     Widget content = Stack(
       fit: StackFit.expand,

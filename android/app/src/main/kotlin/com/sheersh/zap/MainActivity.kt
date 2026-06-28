@@ -55,16 +55,24 @@ class MainActivity : FlutterActivity() {
         ).setMethodCallHandler { call, result ->
             when (call.method) {
                 "acquireMulticastLock" -> {
-                    try {
-                        acquireMulticastLock()
-                        result.success(true)
-                    } catch (error: Exception) {
-                        result.error("multicast-lock", error.message, null)
-                    }
+                    Thread {
+                        try {
+                            acquireMulticastLock()
+                            runOnUiThread { result.success(true) }
+                        } catch (error: Exception) {
+                            runOnUiThread { result.error("multicast-lock", error.message, null) }
+                        }
+                    }.start()
                 }
                 "releaseMulticastLock" -> {
-                    releaseMulticastLock()
-                    result.success(true)
+                    Thread {
+                        try {
+                            releaseMulticastLock()
+                            runOnUiThread { result.success(true) }
+                        } catch (error: Exception) {
+                            runOnUiThread { result.error("multicast-lock-release", error.message, null) }
+                        }
+                    }.start()
                 }
                 else -> result.notImplemented()
             }

@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_chip.dart';
-import 'package:zap/core/widgets/zap_list_tile.dart';
-import 'package:zap/core/widgets/zap_section_header.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/history/widgets/transfer_proof_sheet.dart';
@@ -52,15 +50,10 @@ class _PastActivitySectionState extends State<PastActivitySection> {
             onAction: mainController.showHistory,
           ),
           const SizedBox(height: ZapTokens.space8),
-          ListView.separated(
+          ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: entries.length,
-            separatorBuilder: (_, __) => Divider(
-              height: 1,
-              thickness: 1,
-              color: ZapTokens.borderFor(context),
-            ),
             itemBuilder: (context, index) {
               final entry = entries[index];
               final presentation = historyStatusPresentationForBatch(
@@ -70,31 +63,18 @@ class _PastActivitySectionState extends State<PastActivitySection> {
               final totalSize = FileSizeFormatter.format(entry.totalBytes);
               final timestamp = DateFormat('MMM d, h:mm a')
                   .format(entry.metadata?.completedAt ?? entry.timestamp);
+              final isSuccess = presentation.label.toLowerCase().contains('sent') ||
+                  presentation.label.toLowerCase().contains('received') ||
+                  presentation.label.toLowerCase().contains('success');
 
-              return ZapListTile(
-                leading: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: ZapTokens.elevatedFor(context),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.file_present_rounded,
-                    color: ZapTokens.mutedTextFor(context),
-                    size: 20,
-                  ),
-                ),
-                title: entry.title,
-                subtitle: '${entry.peerLabel} - $totalSize - $timestamp',
-                trailing: ZapChip(
-                  label: presentation.label,
-                  isSelected: presentation.label
-                          .toLowerCase()
-                          .contains('sent') ||
-                      presentation.label.toLowerCase().contains('received') ||
-                      presentation.label.toLowerCase().contains('success'),
-                ),
+              return ZapTransferCard(
+                icon: Icons.file_present_rounded,
+                iconColor: isSuccess ? ZapTokens.signalGreen : ZapTokens.mutedTextFor(context),
+                iconBg: isSuccess ? ZapTokens.signalGreen.withValues(alpha: 0.12) : ZapTokens.elevatedFor(context),
+                name: entry.title,
+                meta: '${entry.peerLabel} - $totalSize - $timestamp',
+                isOngoing: false,
+                badge: presentation.label,
                 onTap: () {
                   if (entry.isBatch) {
                     TransferProofSheet.showForBatch(

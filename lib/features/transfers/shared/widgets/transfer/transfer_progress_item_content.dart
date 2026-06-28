@@ -4,7 +4,7 @@ Widget _buildTransferProgressContent({
   required BuildContext context,
   required ActiveTransfer transfer,
 }) {
-  final theme = Theme.of(context);
+  final cs = Theme.of(context).colorScheme;
   final progress = transfer.progress;
   final status = transfer.status;
   final phase = transfer.phase;
@@ -29,10 +29,9 @@ Widget _buildTransferProgressContent({
       : showIndeterminate
           ? 'Live'
           : '$progressPercent%';
-  final trustLabel = _buildTransferTrustLabel(transfer);
   final recovery = _deriveFallbackRecoveryAction(transfer);
   final footer = _buildTransferProgressFooter(
-    theme: theme,
+    theme: Theme.of(context),
     detail: transfer.detail,
     tertiaryText: ZapTokens.tertiaryTextFor(context),
     hasAction: hasAction,
@@ -54,130 +53,120 @@ Widget _buildTransferProgressContent({
           ? ZapTokens.mutedTextFor(context)
           : barColor;
 
+  final badgeBg = isTerminal
+      ? (phase == TransferUiPhase.completed
+          ? const Color(0xFFDCFCE7)
+          : cs.errorContainer)
+      : cs.primaryContainer;
+  final badgeFg = isTerminal
+      ? (phase == TransferUiPhase.completed
+          ? const Color(0xFF16A34A)
+          : cs.error)
+      : cs.primary;
+  final badgeLabel = phase == TransferUiPhase.completed
+      ? 'Done'
+      : phase == TransferUiPhase.failed
+          ? 'Failed'
+          : phase == TransferUiPhase.cancelled
+              ? 'Cancelled'
+              : progressLabel;
+
   return ZapCard(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    color: cs.surfaceContainerLow,
+    borderColor: cs.outlineVariant.withValues(alpha: 0.5),
+    borderRadius: 10,
+    margin: const EdgeInsets.only(bottom: 6),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
-            ZapFileGlyph(
-              mimeType: transfer.fileName.contains('.')
-                  ? 'image/${transfer.fileName.split('.').last}'
-                  : null,
-              size: 40,
-              glow: !isTerminal,
+            Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                color: accentColor.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(7),
+              ),
+              alignment: Alignment.center,
+              child: ZapFileGlyph(
+                mimeType: transfer.fileName.contains('.')
+                    ? 'image/${transfer.fileName.split('.').last}'
+                    : null,
+                size: 14,
+                glow: false,
+              ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    transfer.fileName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ZapTokens.titleLg.copyWith(
-                      color: ZapTokens.textFor(context),
-                      fontWeight: FontWeight.w700,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          transfer.fileName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: cs.onSurface,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: badgeBg,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          badgeLabel,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w500,
+                            color: badgeFg,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    phase == TransferUiPhase.completed
-                        ? 'Completed'
-                        : phase == TransferUiPhase.failed
-                            ? 'Failed'
-                            : phase == TransferUiPhase.cancelled
-                                ? 'Cancelled'
-                                : _buildTransferSubtitle(transfer),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ZapTokens.bodyMd.copyWith(
-                      color: ZapTokens.mutedTextFor(context),
-                      fontWeight: FontWeight.w500,
+                    _buildTransferSubtitle(transfer),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: cs.onSurfaceVariant,
                     ),
                   ),
+                  if (!isTerminal && progress > 0) ...[
+                    const SizedBox(height: 5),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(1),
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 2,
+                        backgroundColor: cs.outlineVariant,
+                        valueColor: AlwaysStoppedAnimation<Color>(cs.primary),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
-            const SizedBox(width: 12),
-            if (phase == TransferUiPhase.completed)
-              Container(
-                width: 32,
-                height: 32,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: ZapTokens.signalGreen.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  LucideIcons.check,
-                  color: ZapTokens.signalGreen,
-                  size: 18,
-                ),
-              )
-            else if (phase == TransferUiPhase.failed)
-              Container(
-                width: 32,
-                height: 32,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: ZapTokens.signalRose.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  LucideIcons.circle_alert,
-                  color: ZapTokens.signalRose,
-                  size: 18,
-                ),
-              )
-            else if (phase == TransferUiPhase.cancelled)
-              Container(
-                width: 32,
-                height: 32,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: ZapTokens.borderFor(context).withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  LucideIcons.x,
-                  color: ZapTokens.mutedTextFor(context),
-                  size: 16,
-                ),
-              )
-            else
-              ZapProgressRing(
-                value: progress,
-                size: 32,
-                color: accentColor,
-                child: Text(
-                  showIndeterminate ? '...' : '$progressPercent',
-                  style: ZapTokens.label.copyWith(
-                    fontSize: 9,
-                    color: ZapTokens.textFor(context),
-                  ),
-                ),
-              ),
           ],
         ),
-        const SizedBox(height: 12),
-        ZapProgressBar(
-          value: progress,
-          color: accentColor,
-          height: 6,
-          animate: !isTerminal,
-        ),
-        const SizedBox(height: 10),
-        _TransferMetricsGrid(
-          transfer: transfer,
-          progressLabel: progressLabel,
-          trustLabel: trustLabel,
-          routeLabel: _buildTransferRouteLabel(transfer),
-          color: accentColor,
-        ),
-        if (footer != null) footer,
+        if (footer != null) ...[
+          const SizedBox(height: 8),
+          footer,
+        ],
       ],
     ),
   );

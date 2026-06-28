@@ -73,7 +73,7 @@ class _ZapPageBodyState extends State<ZapPageBody>
 
   @override
   Widget build(BuildContext context) {
-    final baseColor = widget.ambientColor ?? ZapTokens.signalBlue;
+    final baseColor = widget.ambientColor ?? Theme.of(context).colorScheme.primary;
 
     Widget body = Padding(padding: widget.padding, child: widget.child);
     if (widget.useSafeArea) body = SafeArea(child: body);

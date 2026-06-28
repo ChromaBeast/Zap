@@ -53,7 +53,7 @@ class _ZapStatusBadgeState extends State<ZapStatusBadge>
       ZapStatus.success => ZapTokens.signalGreen,
       ZapStatus.warning => ZapTokens.signalAmber,
       ZapStatus.error => ZapTokens.signalRose,
-      ZapStatus.pending => ZapTokens.signalBlue,
+      ZapStatus.pending => Theme.of(context).colorScheme.primary,
     };
     final fallback = switch (widget.status) {
       ZapStatus.success => 'Complete',
@@ -65,22 +65,42 @@ class _ZapStatusBadgeState extends State<ZapStatusBadge>
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) => Container(
-            width: 10 +
-                (widget.status == ZapStatus.pending
-                    ? _controller.value * 2
-                    : 0),
-            height: 10 +
-                (widget.status == ZapStatus.pending
-                    ? _controller.value * 2
-                    : 0),
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-              boxShadow: ZapTokens.glow(color, 16),
-            ),
+        SizedBox(
+          width: 14,
+          height: 14,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              if (widget.status == ZapStatus.pending)
+                AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, child) {
+                    return Transform.scale(
+                      scale: 1.0 + _controller.value * 0.8,
+                      child: Opacity(
+                        opacity: (1.0 - _controller.value).clamp(0.0, 1.0),
+                        child: Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: color.withValues(alpha: 0.5),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                  boxShadow: ZapTokens.glow(color, 12),
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(width: ZapTokens.space8),

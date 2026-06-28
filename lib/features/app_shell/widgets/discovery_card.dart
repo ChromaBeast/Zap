@@ -65,6 +65,7 @@ class DiscoveryCard extends ConsumerWidget {
     }
 
     return AppSignalBuilder(() {
+      final primaryColor = Theme.of(context).colorScheme.primary;
       final active = discovery.isDiscoverable.value;
       final nearbyCount = discovery.nearbyPeers.length;
       final markerCount = nearbyCount.clamp(0, 4).toInt();
@@ -78,76 +79,71 @@ class DiscoveryCard extends ConsumerWidget {
               const Offset(-0.26, 0.45),
             ][i],
             label: 'Nearby device ${i + 1}',
-            color: i.isEven ? ZapTokens.signalGreen : ZapTokens.signalAmber,
+            color: primaryColor,
           ),
       ];
 
-      return AnimatedContainer(
-        duration: const Duration(milliseconds: 400),
-        curve: ZapMotion.ease,
-        child: ZapCard(
-          onTap: onTap,
-          glow: active ? ZapTokens.signalBlue : null,
-          padding: const EdgeInsets.symmetric(
-            horizontal: ZapTokens.space16,
-            vertical: ZapTokens.space16,
-          ),
-          child: SizedBox(
-            height: 132,
-            child: Row(
-              children: [
-                ZapRadarPulse(
-                  active: active,
-                  ringCount: 4,
-                  size: 112,
-                  deviceMarkers: markers,
-                ),
-                const SizedBox(width: ZapTokens.space16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        active ? '$nearbyCount nearby' : 'Radar paused',
-                        style: ZapTokens.displayMd.copyWith(
-                          color: ZapTokens.textFor(context),
-                        ),
-                      ),
-                      const SizedBox(height: ZapTokens.space8),
-                      Text(
-                        active
-                            ? 'Tap radar to open Discovery Center.'
-                            : 'Enable discoverability to find receivers.',
-                        style: ZapTokens.bodyMd.copyWith(
-                          color: ZapTokens.mutedTextFor(context),
-                        ),
-                      ),
-                      const SizedBox(height: ZapTokens.space12),
-                      Text(
-                        active ? 'LAN Direct | Nearby | Verified' : 'Hidden',
-                        style: ZapTokens.label.copyWith(
-                          color: active
-                              ? ZapTokens.signalGreen
-                              : ZapTokens.tertiaryTextFor(context),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                ZapToggle(
-                  value: active,
-                  onChanged: (val) async {
-                    if (val) {
-                      await discovery.enable();
-                    } else {
-                      await discovery.disable();
-                    }
-                  },
-                ),
-              ],
+      return ZapCard(
+        onTap: onTap,
+        glow: active ? primaryColor : null,
+        padding: const EdgeInsets.symmetric(
+          horizontal: ZapTokens.space16,
+          vertical: ZapTokens.space16,
+        ),
+        child: Row(
+          children: [
+            ZapRadarPulse(
+              active: active,
+              ringCount: 3,
+              size: 80,
+              showGrid: false,
+              showParticles: false,
+              deviceMarkers: markers,
             ),
-          ),
+            const SizedBox(width: ZapTokens.space16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    active ? '$nearbyCount nearby' : 'Radar paused',
+                    style: ZapTokens.displayMd.copyWith(
+                      color: ZapTokens.textFor(context),
+                    ),
+                  ),
+                  const SizedBox(height: ZapTokens.space4),
+                  Text(
+                    active
+                        ? 'Tap radar to open Discovery Center.'
+                        : 'Enable discoverability to find receivers.',
+                    style: ZapTokens.bodyMd.copyWith(
+                      color: ZapTokens.mutedTextFor(context),
+                    ),
+                  ),
+                  const SizedBox(height: ZapTokens.space8),
+                  Text(
+                    active ? 'LAN Direct | Nearby | Verified' : 'Hidden',
+                    style: ZapTokens.label.copyWith(
+                      color: active
+                          ? primaryColor
+                          : ZapTokens.tertiaryTextFor(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            ZapToggle(
+              value: active,
+              onChanged: (val) async {
+                if (val) {
+                  await discovery.enable();
+                } else {
+                  await discovery.disable();
+                }
+              },
+            ),
+          ],
         ),
       );
     });

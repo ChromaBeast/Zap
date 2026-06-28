@@ -34,6 +34,10 @@ class HomeHeader extends ConsumerWidget {
                   .length
               : 0;
 
+      final discovery = Zap.maybeFind<OfflineNearbyService>();
+      final isDiscoverable = discovery?.isDiscoverable.value ?? false;
+      final badgeStatus = isDiscoverable ? ZapStatus.success : ZapStatus.warning;
+
       return Padding(
         padding: const EdgeInsets.fromLTRB(
           ZapTokens.space20,
@@ -46,12 +50,6 @@ class HomeHeader extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Text(
-                  'Zap',
-                  style: ZapTokens.titleMd.copyWith(
-                    color: ZapTokens.tertiaryTextFor(context),
-                  ),
-                ),
                 const Spacer(),
                 Stack(
                   clipBehavior: Clip.none,
@@ -106,8 +104,10 @@ class HomeHeader extends ConsumerWidget {
             Row(
               children: [
                 ZapStatusBadge(
-                  status: ZapStatus.pending,
-                  label: '$nearbyCount devices nearby',
+                  status: badgeStatus,
+                  label: isDiscoverable
+                      ? '$nearbyCount devices nearby'
+                      : 'Radar paused • Hidden',
                 ),
               ],
             ),
@@ -134,23 +134,27 @@ class _LetterReveal extends StatefulWidget {
 class _LetterRevealState extends State<_LetterReveal>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  late final Animation<double> _opacityAnimation;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: widget.text.length * 20 + 240),
-    )..forward();
+      duration: const Duration(milliseconds: 400),
+    );
+    _opacityAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOut,
+    );
+    _controller.forward();
   }
 
   @override
   void didUpdateWidget(covariant _LetterReveal oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.text != widget.text) {
-      _controller
-        ..duration = Duration(milliseconds: widget.text.length * 20 + 240)
-        ..forward(from: 0);
+      _controller.forward(from: 0);
     }
   }
 
@@ -162,23 +166,14 @@ class _LetterRevealState extends State<_LetterReveal>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final visible = (_controller.value * widget.text.length)
-            .ceil()
-            .clamp(0, widget.text.length);
-        return AnimatedOpacity(
-          opacity: _controller.value == 0 ? 0 : 1,
-          duration: ZapMotion.quick,
-          child: Text(
-            widget.text.substring(0, visible),
-            style: widget.style,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        );
-      },
+    return FadeTransition(
+      opacity: _opacityAnimation,
+      child: Text(
+        widget.text,
+        style: widget.style,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
     );
   }
 }
