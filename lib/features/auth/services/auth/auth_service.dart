@@ -232,6 +232,20 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     }
   }
 
+  Future<void> updateProfile({required String displayName, required String photoURL}) async {
+    final user = _auth.currentUser;
+    if (user != null) {
+      await user.updateDisplayName(displayName);
+      await user.updatePhotoURL(photoURL);
+      await user.reload();
+      final updatedUser = _auth.currentUser;
+      if (updatedUser != null) {
+        _user.value = updatedUser;
+        await _createOrUpdateUserDocument(updatedUser);
+      }
+    }
+  }
+
   Future<void> signOut() async {
     Zap.log('Auth lifecycle: sign-out started');
     // Fix #7: signal DeviceService to set isOnline=false before disconnecting

@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_bottom_sheet.dart';
-import 'package:zap/core/widgets/zap_button.dart';
-import 'package:zap/core/widgets/zap_text_field.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_bottom_sheet.dart';
+import 'package:zap/core/widgets/app_button.dart';
+import 'package:zap/core/widgets/app_text_field.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
 class ConnectionRoutingSheet extends StatefulWidget {
   const ConnectionRoutingSheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return ZapBottomSheet.show<void>(
+    return AppBottomSheet.show<void>(
       context: context,
       title: 'Connection Routing',
       isScrollControlled: true,
@@ -57,41 +57,41 @@ class _ConnectionRoutingSheetState extends State<ConnectionRoutingSheet> {
       children: [
         Text(
           'Choose how Zap routes your connection and configure custom STUN/TURN servers.',
-          style: ZapTokens.bodyMd.copyWith(
-            color: ZapTokens.mutedTextFor(context),
+          style: AppTokens.bodyMd.copyWith(
+            color: AppTokens.mutedTextFor(context),
           ),
         ),
-        const SizedBox(height: ZapTokens.space16),
+        const SizedBox(height: AppTokens.space16),
         _buildOption(
           mode: 'automatic',
           title: 'Automatic (Recommended)',
           subtitle: 'Automatically picks the fastest available route.',
           icon: LucideIcons.zap,
         ),
-        const SizedBox(height: ZapTokens.space8),
+        const SizedBox(height: AppTokens.space8),
         _buildOption(
           mode: 'local_lan',
           title: 'Force Local Network (LAN)',
           subtitle: 'Direct connections only. Internet relays are disabled.',
           icon: LucideIcons.wifi,
         ),
-        const SizedBox(height: ZapTokens.space8),
+        const SizedBox(height: AppTokens.space8),
         _buildOption(
           mode: 'privacy_relay',
           title: 'Privacy Relay (TURN Only)',
           subtitle: 'Force all traffic through relay servers. Masks your IP.',
           icon: LucideIcons.shield_check,
         ),
-        const SizedBox(height: ZapTokens.space24),
+        const SizedBox(height: AppTokens.space24),
         const Divider(),
-        const SizedBox(height: ZapTokens.space16),
-        ZapTextField(
+        const SizedBox(height: AppTokens.space16),
+        AppTextField(
           label: 'Custom STUN/TURN Servers',
           hint: 'stun:my-server.com:3478\n(one per line, optional)',
           controller: _iceController,
         ),
-        const SizedBox(height: ZapTokens.space24),
-        ZapButton(
+        const SizedBox(height: AppTokens.space24),
+        AppButton(
           label: 'Save Changes',
           onTap: _save,
           fullWidth: true,
@@ -110,19 +110,19 @@ class _ConnectionRoutingSheetState extends State<ConnectionRoutingSheet> {
 
     return InkWell(
       onTap: () => setState(() => _routingMode = mode),
-      borderRadius: BorderRadius.circular(ZapTokens.r16),
+      borderRadius: BorderRadius.circular(AppTokens.r16),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.all(ZapTokens.space16),
+        padding: const EdgeInsets.all(AppTokens.space16),
         decoration: BoxDecoration(
           color: isSelected
-              ? ZapTokens.signalPurple.withValues(alpha: 0.08)
-              : ZapTokens.elevatedFor(context),
-          borderRadius: BorderRadius.circular(ZapTokens.r16),
+              ? AppTokens.signalPurple.withValues(alpha: 0.08)
+              : AppTokens.elevatedFor(context),
+          borderRadius: BorderRadius.circular(AppTokens.r16),
           border: Border.all(
             color: isSelected
-                ? ZapTokens.signalPurple
-                : ZapTokens.borderFor(context),
+                ? AppTokens.signalPurple
+                : AppTokens.borderFor(context),
             width: 1.5,
           ),
         ),
@@ -130,42 +130,42 @@ class _ConnectionRoutingSheetState extends State<ConnectionRoutingSheet> {
           children: [
             Icon(
               icon,
-              color: isSelected ? ZapTokens.signalPurple : ZapTokens.mutedTextFor(context),
+              color: isSelected ? AppTokens.signalPurple : AppTokens.mutedTextFor(context),
               size: 24,
             ),
-            const SizedBox(width: ZapTokens.space16),
+            const SizedBox(width: AppTokens.space16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: ZapTokens.titleMd.copyWith(
+                    style: AppTokens.titleMd.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: ZapTokens.textFor(context),
+                      color: AppTokens.textFor(context),
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: ZapTokens.bodyMd.copyWith(
-                      color: ZapTokens.mutedTextFor(context),
+                    style: AppTokens.bodyMd.copyWith(
+                      color: AppTokens.mutedTextFor(context),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: ZapTokens.space8),
+            const SizedBox(width: AppTokens.space8),
             Container(
               width: 20,
               height: 20,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? ZapTokens.signalPurple : ZapTokens.borderFor(context),
+                  color: isSelected ? AppTokens.signalPurple : AppTokens.borderFor(context),
                   width: 2,
                 ),
-                color: isSelected ? ZapTokens.signalPurple : Colors.transparent,
+                color: isSelected ? AppTokens.signalPurple : Colors.transparent,
               ),
               child: isSelected
                   ? const Icon(

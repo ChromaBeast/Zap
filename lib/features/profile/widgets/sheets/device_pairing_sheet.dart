@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_bottom_sheet.dart';
-import 'package:zap/core/widgets/zap_button.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_bottom_sheet.dart';
+import 'package:zap/core/widgets/app_button.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
-import 'package:zap/core/widgets/zap_qr_display.dart'; // import ZapQRDisplay
+import 'package:zap/core/widgets/app_qr_display.dart'; // import AppQRDisplay
 
 class DevicePairingSheet extends StatefulWidget {
   const DevicePairingSheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return ZapBottomSheet.show<void>(
+    return AppBottomSheet.show<void>(
       context: context,
       title: 'Link a Device',
       child: const DevicePairingSheet(),
@@ -77,21 +77,21 @@ class _DevicePairingSheetState extends State<DevicePairingSheet> {
           Text(
             'Scan this QR code on your other device to link them and share files.',
             textAlign: TextAlign.center,
-            style: ZapTokens.bodyMd.copyWith(
-              color: ZapTokens.mutedTextFor(context),
+            style: AppTokens.bodyMd.copyWith(
+              color: AppTokens.mutedTextFor(context),
             ),
           ),
-          const SizedBox(height: ZapTokens.space20),
+          const SizedBox(height: AppTokens.space20),
           if (_pairingPayload != null)
             Center(
-              child: ZapQRDisplay(data: _pairingPayload!, size: 200),
+              child: AppQRDisplay(data: _pairingPayload!, size: 200),
             )
           else
             const Center(child: Text('Failed to generate pairing payload')),
-          const SizedBox(height: ZapTokens.space24),
-          ZapButton(
+          const SizedBox(height: AppTokens.space24),
+          AppButton(
             label: 'Back',
-            variant: ZapButtonVariant.secondary,
+            variant: AppButtonVariant.secondary,
             fullWidth: true,
             onTap: () => setState(() => _showQr = false),
           ),
@@ -105,18 +105,18 @@ class _DevicePairingSheetState extends State<DevicePairingSheet> {
       children: [
         Text(
           'Link multiple devices to share files seamlessly without manual approvals.',
-          style: ZapTokens.bodyMd.copyWith(
-            color: ZapTokens.mutedTextFor(context),
+          style: AppTokens.bodyMd.copyWith(
+            color: AppTokens.mutedTextFor(context),
           ),
         ),
-        const SizedBox(height: ZapTokens.space20),
+        const SizedBox(height: AppTokens.space20),
         _buildOption(
           icon: LucideIcons.qr_code,
           title: 'Show Pairing Code',
           subtitle: 'Display a QR code for your other device to scan.',
           onTap: () => setState(() => _showQr = true),
         ),
-        const SizedBox(height: ZapTokens.space12),
+        const SizedBox(height: AppTokens.space12),
         _buildOption(
           icon: LucideIcons.scan,
           title: 'Scan Pairing Code',
@@ -135,13 +135,13 @@ class _DevicePairingSheetState extends State<DevicePairingSheet> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(ZapTokens.r16),
+      borderRadius: BorderRadius.circular(AppTokens.r16),
       child: Container(
-        padding: const EdgeInsets.all(ZapTokens.space16),
+        padding: const EdgeInsets.all(AppTokens.space16),
         decoration: BoxDecoration(
-          color: ZapTokens.elevatedFor(context),
-          borderRadius: BorderRadius.circular(ZapTokens.r16),
-          border: Border.all(color: ZapTokens.borderFor(context)),
+          color: AppTokens.elevatedFor(context),
+          borderRadius: BorderRadius.circular(AppTokens.r16),
+          border: Border.all(color: AppTokens.borderFor(context)),
         ),
         child: Row(
           children: [
@@ -149,38 +149,38 @@ class _DevicePairingSheetState extends State<DevicePairingSheet> {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: ZapTokens.signalPurple.withValues(alpha: 0.08),
+                color: AppTokens.signalPurple.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: ZapTokens.signalPurple, size: 20),
+              child: Icon(icon, color: AppTokens.signalPurple, size: 20),
             ),
-            const SizedBox(width: ZapTokens.space16),
+            const SizedBox(width: AppTokens.space16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: ZapTokens.titleMd.copyWith(
+                    style: AppTokens.titleMd.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: ZapTokens.textFor(context),
+                      color: AppTokens.textFor(context),
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: ZapTokens.bodyMd.copyWith(
-                      color: ZapTokens.mutedTextFor(context),
+                    style: AppTokens.bodyMd.copyWith(
+                      color: AppTokens.mutedTextFor(context),
                       fontSize: 12,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: ZapTokens.space8),
+            const SizedBox(width: AppTokens.space8),
             Icon(
               Icons.chevron_right_rounded,
-              color: ZapTokens.mutedTextFor(context),
+              color: AppTokens.mutedTextFor(context),
             ),
           ],
         ),

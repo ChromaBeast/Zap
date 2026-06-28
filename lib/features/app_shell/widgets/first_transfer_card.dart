@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/state/app_runtime.dart';
@@ -19,54 +19,67 @@ class FirstTransferCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ZapCard(
-      glow: ZapTokens.signalAmber,
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return AppGlassCard(
+      blur: 20,
+      opacity: isDark ? 0.45 : 0.65,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const ZapFileGlyph(
-                mimeType: 'application/octet-stream',
-                size: 42,
-                glow: true,
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppTokens.signalAmber.withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: const Icon(
+                  LucideIcons.rocket,
+                  color: AppTokens.signalAmber,
+                  size: 20,
+                ),
               ),
-              const SizedBox(width: ZapTokens.space12),
+              const SizedBox(width: AppTokens.space12),
               Expanded(
                 child: Text(
-                  'First transfer',
-                  style: ZapTokens.titleMd.copyWith(
-                    color: ZapTokens.textFor(context),
-                    fontWeight: FontWeight.w800,
+                  'First Transfer',
+                  style: AppTokens.titleMd.copyWith(
+                    color: AppTokens.textFor(context),
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: ZapTokens.space8),
+          const SizedBox(height: AppTokens.space12),
           Text(
             'Complete setup checks, then send your first file in under 30 seconds.',
-            style: ZapTokens.bodyMd.copyWith(
-              color: ZapTokens.mutedTextFor(context),
+            style: AppTokens.bodyMd.copyWith(
+              color: AppTokens.mutedTextFor(context),
+              fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: ZapTokens.space16),
-          Wrap(
-            spacing: ZapTokens.space8,
-            runSpacing: ZapTokens.space8,
+          const SizedBox(height: AppTokens.space16),
+          Row(
             children: [
-              ZapButton(
-                label: 'Start Transfer',
-                icon: LucideIcons.rocket,
-                onTap: _startTransfer,
-                size: ZapButtonSize.sm,
+              Expanded(
+                child: AppButton(
+                  label: 'Start Transfer',
+                  icon: LucideIcons.arrow_right,
+                  onTap: _startTransfer,
+                  size: AppButtonSize.sm,
+                ),
               ),
-              ZapButton(
-                label: 'Setup Checklist',
+              const SizedBox(width: AppTokens.space8),
+              AppIconButton(
                 icon: LucideIcons.list_checks,
-                variant: ZapButtonVariant.secondary,
+                tooltip: 'Setup Checklist',
                 onTap: () => Zap.toNamed(AppRoutes.setupChecklist),
-                size: ZapButtonSize.sm,
               ),
             ],
           ),

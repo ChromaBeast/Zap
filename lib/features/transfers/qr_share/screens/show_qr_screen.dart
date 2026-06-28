@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:zap/core/theme/zap_motion.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_motion.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
@@ -24,15 +24,15 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
   Widget build(BuildContext context) {
     final qrData = _connectionData();
 
-    return ZapScaffold(
+    return AppScaffold(
       ambient: AmbientMode.pulse,
-      ambientColor: ZapTokens.signalBlue,
+      ambientColor: AppTokens.signalBlue,
       padding: EdgeInsets.zero,
       safeArea: false,
-      appBar: ZapAppBar(
+      appBar: AppAppBar(
         titleText: 'My Code',
         actions: [
-          ZapIconButton(
+          AppIconButton(
             icon: LucideIcons.share_2,
             onTap: () {
               if (qrData.data != null) {
@@ -41,29 +41,29 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
               }
             },
           ),
-          const SizedBox(width: ZapTokens.space12),
+          const SizedBox(width: AppTokens.space12),
         ],
       ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space24, vertical: ZapTokens.space12),
+            padding: const EdgeInsets.symmetric(horizontal: AppTokens.space24, vertical: AppTokens.space12),
             child: qrData.data == null
                 ? _buildNotReadyState()
                 : Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      ZapEntranceStagger(
+                      AppEntranceStagger(
                         delay: Duration.zero,
-                        child: ZapQRDisplay(data: qrData.data!, branded: true),
+                        child: AppQRDisplay(data: qrData.data!, branded: true),
                       ),
-                      const SizedBox(height: ZapTokens.space32),
-                      ZapEntranceStagger(
+                      const SizedBox(height: AppTokens.space32),
+                      AppEntranceStagger(
                         delay: const Duration(milliseconds: 100),
                         child: _buildConnectionCodeRow(qrData.deviceId),
                       ),
-                      const SizedBox(height: ZapTokens.space24),
-                      ZapEntranceStagger(
+                      const SizedBox(height: AppTokens.space24),
+                      AppEntranceStagger(
                         delay: const Duration(milliseconds: 200),
                         child: _buildDetailsExpandable(qrData.data!),
                       ),
@@ -82,17 +82,17 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
       children: [
         Text(
           code,
-          style: ZapTokens.titleMd.copyWith(
+          style: AppTokens.titleMd.copyWith(
             fontFamily: 'monospace',
             letterSpacing: 4,
             fontWeight: FontWeight.w800,
-            color: ZapTokens.textFor(context),
+            color: AppTokens.textFor(context),
           ),
         ),
-        const SizedBox(width: ZapTokens.space12),
+        const SizedBox(width: AppTokens.space12),
         AnimatedSwitcher(
-          duration: ZapMotion.quick,
-          child: ZapIconButton(
+          duration: AppMotion.quick,
+          child: AppIconButton(
             key: ValueKey(_copied),
             icon: _copied ? LucideIcons.check : LucideIcons.copy,
             onTap: () => _copy(deviceId),
@@ -106,22 +106,22 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
   Widget _buildDetailsExpandable(String data) {
     return Column(
       children: [
-        ZapButton(
-          variant: ZapButtonVariant.ghost,
+        AppButton(
+          variant: AppButtonVariant.ghost,
           label: _showDetails ? 'Hide details' : 'Show details',
           onTap: () => setState(() => _showDetails = !_showDetails),
         ),
         AnimatedSize(
-          duration: ZapMotion.quick,
-          curve: ZapMotion.ease,
+          duration: AppMotion.quick,
+          curve: AppMotion.ease,
           child: _showDetails
               ? Padding(
-                  padding: const EdgeInsets.only(top: ZapTokens.space16),
-                  child: ZapCard(
+                  padding: const EdgeInsets.only(top: AppTokens.space16),
+                  child: AppCard(
                     child: SelectableText(
                       data,
-                      style: ZapTokens.bodyMd.copyWith(
-                        color: ZapTokens.textFor(context),
+                      style: AppTokens.bodyMd.copyWith(
+                        color: AppTokens.textFor(context),
                       ),
                     ),
                   ),
@@ -133,29 +133,29 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
   }
 
   Widget _buildNotReadyState() {
-    return ZapCard(
-      glow: ZapTokens.signalAmber,
+    return AppCard(
+      glow: AppTokens.signalAmber,
       child: Padding(
-        padding: const EdgeInsets.all(ZapTokens.space16),
+        padding: const EdgeInsets.all(AppTokens.space16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(LucideIcons.triangle_alert, size: 48, color: ZapTokens.signalAmber),
-            const SizedBox(height: ZapTokens.space16),
+            const Icon(LucideIcons.triangle_alert, size: 48, color: AppTokens.signalAmber),
+            const SizedBox(height: AppTokens.space16),
             Text(
               'Connection Not Ready',
-              style: ZapTokens.titleLg.copyWith(color: ZapTokens.textFor(context)),
+              style: AppTokens.titleLg.copyWith(color: AppTokens.textFor(context)),
             ),
-            const SizedBox(height: ZapTokens.space8),
+            const SizedBox(height: AppTokens.space8),
             Text(
               'Sign in to build your broadcast credentials.',
               textAlign: TextAlign.center,
-              style: ZapTokens.bodyMd.copyWith(color: ZapTokens.mutedTextFor(context)),
+              style: AppTokens.bodyMd.copyWith(color: AppTokens.mutedTextFor(context)),
             ),
-            const SizedBox(height: ZapTokens.space20),
-            ZapButton(
+            const SizedBox(height: AppTokens.space20),
+            AppButton(
               label: 'Retry',
-              variant: ZapButtonVariant.secondary,
+              variant: AppButtonVariant.secondary,
               onTap: () => setState(() {}),
             ),
           ],

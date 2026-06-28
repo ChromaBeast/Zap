@@ -3,11 +3,11 @@ import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
-import 'package:zap/core/widgets/zap_text_field.dart';
-import 'package:zap/core/widgets/zap_button.dart';
-import 'package:zap/core/widgets/zap_snackbar.dart';
+import 'package:zap/core/widgets/app_text_field.dart';
+import 'package:zap/core/widgets/app_button.dart';
+import 'package:zap/core/widgets/app_snackbar.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -45,10 +45,10 @@ class _LoginScreenState extends State<LoginScreen> {
           fallbackTitle: 'Login failed',
           fallbackDetail: 'Please try again.',
         );
-        ZapSnackbar.show(
+        AppSnackbar.show(
           context,
           '${feedback.title}: ${feedback.detail}',
-          type: ZapSnackbarType.error,
+          type: AppSnackbarType.error,
         );
       } finally {
         if (mounted) {
@@ -69,7 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ZapTextField(
+              AppTextField(
                 label: 'Email Address',
                 hint: 'name@example.com',
                 controller: _emailController,
@@ -84,8 +84,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: ZapTokens.space16),
-              ZapTextField(
+              const SizedBox(height: AppTokens.space16),
+              AppTextField(
                 label: 'Password',
                 hint: 'Enter password',
                 controller: _passwordController,
@@ -100,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: ZapTokens.space8),
+              const SizedBox(height: AppTokens.space8),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
@@ -112,17 +112,17 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   child: Text(
                     'Forgot Password?',
-                    style: ZapTokens.label.copyWith(
-                      color: ZapTokens.signalBlue,
+                    style: AppTokens.label.copyWith(
+                      color: AppTokens.signalBlue,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: ZapTokens.space24),
-              ZapButton(
+              const SizedBox(height: AppTokens.space24),
+              AppButton(
                 label: 'Sign In',
-                variant: ZapButtonVariant.primary,
+                variant: AppButtonVariant.primary,
                 isLoading: _isLoading,
                 onTap: _handleLogin,
                 fullWidth: true,
@@ -136,8 +136,8 @@ class _LoginScreenState extends State<LoginScreen> {
         children: [
           Text(
             "Don't have an account? ",
-            style: ZapTokens.bodyMd.copyWith(
-              color: ZapTokens.mutedTextFor(context),
+            style: AppTokens.bodyMd.copyWith(
+              color: AppTokens.mutedTextFor(context),
             ),
           ),
           TextButton(
@@ -149,8 +149,8 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             child: Text(
               'Create Account',
-              style: ZapTokens.label.copyWith(
-                color: ZapTokens.signalBlue,
+              style: AppTokens.label.copyWith(
+                color: AppTokens.signalBlue,
                 fontWeight: FontWeight.bold,
               ),
             ),

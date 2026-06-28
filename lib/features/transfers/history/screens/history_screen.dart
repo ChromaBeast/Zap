@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/shared/state/app_runtime.dart';
-import 'package:zap/core/widgets/zap_empty_state.dart';
+import 'package:zap/core/widgets/app_empty_state.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/features/transfers/history/widgets/history_header.dart';
 import 'package:zap/features/transfers/history/widgets/history_timeline_list.dart';
@@ -31,6 +31,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: AppScreenBackground(
         child: SafeArea(
+          bottom: false,
           child: Column(
             children: [
               const ResponsiveContent(
@@ -41,7 +42,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 child: AppSignalBuilder(() {
                   if (controller.filteredHistory.isEmpty) {
                     return const ResponsiveContent(
-                      child: ZapEmptyState(
+                      child: AppEmptyState(
                         title: 'No transfers yet',
                         subtitle:
                             'Completed, failed, timed-out, and cancelled transfers will show up here so you can reopen, resend, and recover them quickly.',

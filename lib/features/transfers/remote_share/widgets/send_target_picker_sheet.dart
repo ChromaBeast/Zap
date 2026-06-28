@@ -8,8 +8,8 @@ import 'package:zap/features/transfers/remote_share/controllers/remote_share_wor
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
 import 'package:zap/shared/models/device_model.dart';
-import 'package:zap/core/theme/zap_motion.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_motion.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 
 part 'send_target_picker_sheet_tiles.dart';
 part 'send_target_picker_sheet_avatars.dart';

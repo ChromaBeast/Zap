@@ -4,12 +4,12 @@ import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
-import 'package:zap/core/widgets/zap_text_field.dart';
-import 'package:zap/core/widgets/zap_button.dart';
-import 'package:zap/core/widgets/zap_empty_state.dart';
-import 'package:zap/core/widgets/zap_snackbar.dart';
+import 'package:zap/core/widgets/app_text_field.dart';
+import 'package:zap/core/widgets/app_button.dart';
+import 'package:zap/core/widgets/app_empty_state.dart';
+import 'package:zap/core/widgets/app_snackbar.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -46,10 +46,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         fallbackTitle: 'Reset failed',
         fallbackDetail: 'Please try again.',
       );
-      ZapSnackbar.show(
+      AppSnackbar.show(
         context,
         '${feedback.title}: ${feedback.detail}',
-        type: ZapSnackbarType.error,
+        type: AppSnackbarType.error,
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -63,7 +63,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         title: 'Check your inbox',
         subtitle: 'If that email is registered, you will receive a reset link.',
         showLegalFooter: false,
-        form: ZapEmptyState(
+        form: AppEmptyState(
           iconData: LucideIcons.mail,
           headline: 'Reset Link Sent',
           subtext: 'We sent instructions to ${_emailController.text.trim()}',
@@ -82,7 +82,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ZapTextField(
+              AppTextField(
                 label: 'Email Address',
                 hint: 'name@example.com',
                 controller: _emailController,
@@ -97,10 +97,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: ZapTokens.space24),
-              ZapButton(
+              const SizedBox(height: AppTokens.space24),
+              AppButton(
                 label: 'Send Reset Link',
-                variant: ZapButtonVariant.primary,
+                variant: AppButtonVariant.primary,
                 isLoading: _isLoading,
                 onTap: _handleReset,
                 fullWidth: true,
@@ -110,9 +110,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         ),
       ),
       footer: Center(
-        child: ZapButton(
+        child: AppButton(
           label: 'Back to Login',
-          variant: ZapButtonVariant.ghost,
+          variant: AppButtonVariant.ghost,
           onTap: () => Zap.offNamed(AppRoutes.login),
         ),
       ),

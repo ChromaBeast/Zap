@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/feature_providers.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
@@ -17,16 +17,16 @@ class _RecentActivitySkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: ZapTokens.space20),
+      padding: EdgeInsets.symmetric(horizontal: AppTokens.space20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ZapLoadingSkeleton(height: 16, width: 80),
-          SizedBox(height: ZapTokens.space12),
+          AppLoadingSkeleton(height: 16, width: 80),
+          SizedBox(height: AppTokens.space12),
           _SkeletonTile(),
-          SizedBox(height: ZapTokens.space8),
+          SizedBox(height: AppTokens.space8),
           _SkeletonTile(),
-          SizedBox(height: ZapTokens.space8),
+          SizedBox(height: AppTokens.space8),
           _SkeletonTile(),
         ],
       ),
@@ -41,15 +41,15 @@ class _SkeletonTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        ZapLoadingSkeleton(width: 40, height: 40, radius: 12),
-        const SizedBox(width: ZapTokens.space12),
+        AppLoadingSkeleton(width: 40, height: 40, radius: 12),
+        const SizedBox(width: AppTokens.space12),
         const Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ZapLoadingSkeleton(height: 13),
-              SizedBox(height: ZapTokens.space8),
-              ZapLoadingSkeleton(height: 11, width: 120),
+              AppLoadingSkeleton(height: 13),
+              SizedBox(height: AppTokens.space8),
+              AppLoadingSkeleton(height: 11, width: 120),
             ],
           ),
         ),
@@ -79,15 +79,15 @@ class RecentActivity extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ZapSectionHeader(
+            AppSectionHeader(
               title: 'Recent',
               actionLabel: 'See all',
               onAction: mainController.showHistory,
             ),
-            const SizedBox(height: ZapTokens.space8),
+            const SizedBox(height: AppTokens.space8),
             const Padding(
-              padding: EdgeInsets.symmetric(horizontal: ZapTokens.space20),
-              child: ZapEmptyState(
+              padding: EdgeInsets.symmetric(horizontal: AppTokens.space20),
+              child: AppEmptyState(
                 title: 'No recent activity',
                 subtitle: 'Your completed transfers will appear here.',
               ),
@@ -99,16 +99,16 @@ class RecentActivity extends ConsumerWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ZapSectionHeader(
+          AppSectionHeader(
             title: 'Recent',
             actionLabel: 'See all',
             onAction: mainController.showHistory,
           ),
-          const SizedBox(height: ZapTokens.space8),
+          const SizedBox(height: AppTokens.space8),
           ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space8),
+            padding: const EdgeInsets.symmetric(horizontal: AppTokens.space8),
             itemCount: entries.length,
             itemBuilder: (context, index) {
               final entry = entries[index];
@@ -118,17 +118,17 @@ class RecentActivity extends ConsumerWidget {
               );
               final totalSize = FileSizeFormatter.format(entry.totalBytes);
 
-              return ZapTransferTile(
+              return AppTransferTile(
                 fileName: entry.title,
                 sizeLabel: totalSize,
                 peerName: entry.peerLabel,
                 timestamp: entry.metadata?.completedAt ?? entry.timestamp,
                 status: presentation.label.toLowerCase() == 'completed'
-                    ? ZapStatus.success
-                    : ZapStatus.error,
+                    ? AppStatus.success
+                    : AppStatus.error,
                 direction: !entry.items.first.isSender
-                    ? ZapTransferDirection.received
-                    : ZapTransferDirection.sent,
+                    ? AppTransferDirection.received
+                    : AppTransferDirection.sent,
                 onTap: () {
                   if (entry.isBatch) {
                     TransferProofSheet.showForBatch(

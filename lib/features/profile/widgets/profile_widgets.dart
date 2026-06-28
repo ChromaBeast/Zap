@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 
 class ProfileHero extends StatelessWidget {
@@ -20,49 +20,70 @@ class ProfileHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Stack(
       children: [
         Positioned(
           right: 0,
           top: 0,
-          child: ZapIconButton(
-            icon: Icons.settings_outlined,
-            tooltip: 'Settings',
-            onTap: onSettings,
+          child: Container(
+            decoration: BoxDecoration(
+              color: theme.cardColor.withValues(alpha: 0.5),
+              shape: BoxShape.circle,
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.settings_outlined),
+              color: AppTokens.textFor(context),
+              iconSize: 22,
+              onPressed: onSettings,
+              tooltip: 'Settings',
+            ),
           ),
         ),
         Column(
           children: [
+            const SizedBox(height: 12),
             Center(
-              child: ZapAvatar(
+              child: AppAvatar(
                 imageUrl: imageUrl,
                 initials: initialsFor(name),
-                size: 96,
-                statusColor: ZapTokens.signalGreen,
+                size: 104,
+                statusColor: AppTokens.signalGreen,
               ),
             ),
-            const SizedBox(height: ZapTokens.space16),
+            const SizedBox(height: AppTokens.space16),
             Text(
               name,
               textAlign: TextAlign.center,
-              style: ZapTokens.displayLg.copyWith(
-                color: ZapTokens.textFor(context),
+              style: AppTokens.displayLg.copyWith(
+                color: AppTokens.textFor(context),
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.5,
               ),
             ),
-            const SizedBox(height: ZapTokens.space4),
+            const SizedBox(height: 4),
             Text(
               '@$username',
               textAlign: TextAlign.center,
-              style: ZapTokens.bodyMd.copyWith(
-                color: ZapTokens.mutedTextFor(context),
+              style: AppTokens.bodyMd.copyWith(
+                color: AppTokens.mutedTextFor(context).withValues(alpha: 0.8),
+                fontWeight: FontWeight.w500,
               ),
             ),
-            const SizedBox(height: ZapTokens.space16),
-            ZapButton(
-              label: 'Edit Profile',
-              variant: ZapButtonVariant.ghost,
-              size: ZapButtonSize.sm,
-              onTap: onEdit,
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: onEdit,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+              ),
+              child: Text(
+                'Edit Profile',
+                style: AppTokens.bodyMd.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ],
         ),
@@ -88,26 +109,26 @@ class StatsRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: ZapStatCard(
+          child: AppStatCard(
             value: '$transfers',
             label: 'Transfers',
-            color: ZapTokens.signalBlue,
+            color: AppTokens.signalBlue,
           ),
         ),
-        const SizedBox(width: ZapTokens.space12),
+        const SizedBox(width: AppTokens.space12),
         Expanded(
-          child: ZapStatCard(
+          child: AppStatCard(
             value: '$friends',
             label: 'Friends',
-            color: ZapTokens.signalPurple,
+            color: AppTokens.signalPurple,
           ),
         ),
-        const SizedBox(width: ZapTokens.space12),
+        const SizedBox(width: AppTokens.space12),
         Expanded(
-          child: ZapStatCard(
+          child: AppStatCard(
             value: '$devices',
             label: 'Devices',
-            color: ZapTokens.signalGreen,
+            color: AppTokens.signalGreen,
           ),
         ),
       ],

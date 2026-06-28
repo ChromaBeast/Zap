@@ -19,12 +19,6 @@ class HomeWarmupSectionStack extends StatelessWidget {
           subtitle: 'Loading friends and shared targets',
           icon: Icons.group_outlined,
         ),
-        SizedBox(height: 12),
-        HomeWarmupPlaceholderSection(
-          title: 'Nearby scan',
-          subtitle: 'Starting local discovery',
-          icon: Icons.radar_outlined,
-        ),
       ],
     );
   }

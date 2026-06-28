@@ -38,17 +38,17 @@ class _TargetAvatarButtonState extends State<_TargetAvatarButton> {
               onTapCancel: () => setState(() => _pressed = false),
               child: AnimatedSlide(
                 offset: Offset(0, active ? -0.05 : 0),
-                duration: ZapMotion.hoverDuration,
-                curve: ZapMotion.ease,
+                duration: AppMotion.hoverDuration,
+                curve: AppMotion.ease,
                 child: AnimatedScale(
                   scale: _pressed ? 0.97 : (active ? 1.04 : 1),
-                  duration: ZapMotion.hoverDuration,
-                  curve: ZapMotion.spring,
+                  duration: AppMotion.hoverDuration,
+                  curve: AppMotion.spring,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       boxShadow: active
-                          ? ZapTokens.glow(accent, _pressed ? 18 : 28)
+                          ? AppTokens.glow(accent, _pressed ? 18 : 28)
                           : const [],
                     ),
                     child: InkResponse(

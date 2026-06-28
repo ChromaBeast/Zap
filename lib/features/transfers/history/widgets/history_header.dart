@@ -4,7 +4,8 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
 
 class HistoryHeader extends ConsumerWidget {
   const HistoryHeader({super.key});
@@ -18,45 +19,17 @@ class HistoryHeader extends ConsumerWidget {
       final totalFiles = analytics.total;
       final totalVolume = FileSizeFormatter.format(analytics.totalBytes);
 
-      return Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: ZapTokens.space20,
-          vertical: ZapTokens.space12,
-        ),
-        decoration: BoxDecoration(
-          color: ZapTokens.cardFor(context),
-          borderRadius: const BorderRadius.vertical(
-            bottom: Radius.circular(ZapTokens.radiusLg),
+      return CustomAppBar(
+        title: 'History',
+        subtitle: '$totalFiles transfers  •  ${analytics.sentCount} sent  •  $totalVolume volume',
+        actions: [
+          IconButton(
+            icon: const Icon(LucideIcons.trash_2, size: 20),
+            color: AppTokens.signalRose,
+            onPressed: () => controller.clearHistory(),
+            tooltip: 'Clear History',
           ),
-          border: Border(
-            bottom: BorderSide(
-              color: ZapTokens.borderFor(context),
-              width: 1,
-            ),
-          ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                '$totalFiles transfers  •  ${analytics.sentCount} sent  •  $totalVolume volume',
-                style: ZapTokens.bodyMd.copyWith(
-                  color: ZapTokens.mutedTextFor(context),
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
-              ),
-            ),
-            IconButton(
-              icon: const Icon(LucideIcons.trash_2, size: 18),
-              color: ZapTokens.signalRose,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
-              onPressed: () => controller.clearHistory(),
-              tooltip: 'Clear History',
-            ),
-          ],
-        ),
+        ],
       );
     });
   }

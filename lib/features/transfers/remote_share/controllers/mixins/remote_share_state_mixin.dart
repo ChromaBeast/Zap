@@ -18,7 +18,6 @@ mixin _RemoteShareStateMixin on AppFeatureState {
   final selectionGroupMode = SelectionGroupMode.none.signal;
   final selectionDedupeSummary = const SelectionDedupeSummary().signal;
   final selectionPreviewState = const SelectionPreviewState().signal;
-  bool _suppressRecentSendSuggestions = false;
   final Map<String, Timer> _transferCleanupTimers = {};
   final Map<String, String> _transferSessionIds = {};
   String? _currentTransferId;
@@ -35,14 +34,6 @@ mixin _RemoteShareStateMixin on AppFeatureState {
   void Function(String, String)? _fileReceivedListener;
   void Function(WebRTCTransferFinalization)? _transferFinalizedListener;
   bool Function(IncomingTransferRequest request)? _incomingRequestHandler;
-
-  void _suppressRecentSendSuggestionsForSession() {
-    _suppressRecentSendSuggestions = true;
-  }
-
-  void _resumeRecentSendSuggestions() {
-    _suppressRecentSendSuggestions = false;
-  }
 
   void _addTransfer(ActiveTransfer t);
   void _updateTransfer(String id,

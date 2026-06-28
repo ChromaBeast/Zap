@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_device_card.dart';
-import 'package:zap/core/widgets/zap_section_header.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
@@ -12,6 +11,7 @@ import 'package:zap/features/transfers/shared/services/targets/send_target_prefe
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/app_runtime.dart';
+import 'device_picker_card.dart';
 
 class DevicePickerSection extends StatelessWidget {
   const DevicePickerSection({super.key});
@@ -55,6 +55,9 @@ class DevicePickerSection extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return AppSignalBuilder(() {
       final devices = _orderedDevices(
         deviceService.myDevices.where((d) => d.isOnline).toList(),
@@ -77,13 +80,12 @@ class DevicePickerSection extends StatelessWidget {
               deviceIds.contains(peer.deviceId)))
           .toList(growable: false);
 
-      final nearbyFriendIds =
-          peers.map((p) => p.uid).whereType<String>().toSet();
+      final nearbyFriendIds = peers.map((p) => p.uid).whereType<String>().toSet();
       final friends = sortedFriends
           .where((f) => !nearbyFriendIds.contains(f.friendUserId))
           .toList();
 
-      final allTargets = <_PickerTarget>[];
+      final allTargets = <PickerTarget>[];
 
       for (final peer in peers) {
         final lowerName = peer.displayName.toLowerCase();
@@ -96,7 +98,7 @@ class DevicePickerSection extends StatelessWidget {
             ? 'laptop'
             : 'phone';
         allTargets.add(
-          _PickerTarget(
+          PickerTarget(
             name: peer.displayName,
             type: deviceType,
             signalStrength: 0.9,
@@ -107,7 +109,7 @@ class DevicePickerSection extends StatelessWidget {
 
       for (final dev in devices) {
         allTargets.add(
-          _PickerTarget(
+          PickerTarget(
             name: dev.name,
             type: dev.os.toLowerCase().contains('windows') ||
                     dev.os.toLowerCase().contains('mac')
@@ -135,7 +137,7 @@ class DevicePickerSection extends StatelessWidget {
                 ? friend.friendEmail.split('@').first
                 : 'Friend');
         allTargets.add(
-          _PickerTarget(
+          PickerTarget(
             name: fName,
             type: 'phone',
             signalStrength: 0.75,
@@ -157,57 +159,39 @@ class DevicePickerSection extends StatelessWidget {
         return const SizedBox.shrink();
       }
 
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ZapSectionHeader(
-            title: 'Nearby Devices',
-            action: 'See All',
-            onAction: () {
-              // Reserved for the expanded target picker.
-            },
-          ),
-          const SizedBox(height: ZapTokens.space8),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space20),
-            child: ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: allTargets.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 8),
-              itemBuilder: (context, index) {
-                final t = allTargets[index];
-                final deviceIcon = t.type == 'laptop' ? Icons.laptop_mac : Icons.phone_android;
-                return ZapDeviceCard(
-                  name: t.name,
-                  meta: t.type == 'laptop' ? 'Computer' : 'Phone',
-                  deviceIcon: deviceIcon,
-                  isReady: true,
-                  onTap: t.onTap,
-                );
-              },
+      return AppGlassCard(
+        blur: 20,
+        opacity: isDark ? 0.45 : 0.65,
+        padding: const EdgeInsets.all(AppTokens.space16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
+              child: Text(
+                'Nearby Devices',
+                style: AppTokens.titleMd.copyWith(
+                  color: AppTokens.textFor(context),
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
             ),
-          ),
-        ],
+            SizedBox(
+              height: 104,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.zero,
+                physics: const BouncingScrollPhysics(),
+                itemCount: allTargets.length,
+                separatorBuilder: (context, index) => const SizedBox(width: 16),
+                itemBuilder: (context, index) {
+                  return CircularTargetCard(target: allTargets[index]);
+                },
+              ),
+            ),
+          ],
+        ),
       );
     });
   }
-}
-
-class _PickerTarget {
-  final String name;
-  final String type;
-  final double signalStrength;
-  final String? initials;
-  final VoidCallback onTap;
-  final VoidCallback? onSendTap;
-
-  _PickerTarget({
-    required this.name,
-    required this.type,
-    required this.signalStrength,
-    this.initials,
-    required this.onTap,
-    this.onSendTap,
-  });
 }

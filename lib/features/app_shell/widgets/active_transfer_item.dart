@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/zap_motion.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_motion.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/utils/transfer_string_utils.dart';
@@ -66,45 +66,45 @@ class _ActiveTransferItemState extends State<ActiveTransferItem>
     final progressLabel = '${(transfer.progress * 100).toInt()}%';
 
     final child = AnimatedContainer(
-      duration: ZapMotion.normal,
-      curve: ZapMotion.ease,
+      duration: AppMotion.normal,
+      curve: AppMotion.ease,
       decoration: BoxDecoration(
         color: _flashing
-            ? ZapTokens.signalGreen.withValues(alpha: 0.30)
-            : ZapTokens.cardFor(context),
-        borderRadius: BorderRadius.circular(ZapTokens.r16),
+            ? AppTokens.signalGreen.withValues(alpha: 0.30)
+            : AppTokens.cardFor(context),
+        borderRadius: BorderRadius.circular(AppTokens.r16),
       ),
-      child: ZapCard(
+      child: AppCard(
         color: Colors.transparent,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                ZapFileGlyph(
+                AppFileGlyph(
                   mimeType: transfer.fileName.contains('.')
                       ? 'image/${transfer.fileName.split('.').last}'
                       : null,
                   size: 40,
                 ),
-                const SizedBox(width: ZapTokens.space12),
+                const SizedBox(width: AppTokens.space12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         transfer.fileName,
-                        style: ZapTokens.titleMd.copyWith(
-                          color: ZapTokens.textFor(context),
+                        style: AppTokens.titleMd.copyWith(
+                          color: AppTokens.textFor(context),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: ZapTokens.space4),
+                      const SizedBox(height: AppTokens.space4),
                       Text(
                         transfer.targetLabel ?? 'Unknown device',
-                        style: ZapTokens.bodyMd.copyWith(
-                          color: ZapTokens.mutedTextFor(context),
+                        style: AppTokens.bodyMd.copyWith(
+                          color: AppTokens.mutedTextFor(context),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -112,36 +112,36 @@ class _ActiveTransferItemState extends State<ActiveTransferItem>
                     ],
                   ),
                 ),
-                const SizedBox(width: ZapTokens.space12),
-                ZapProgressRing(
+                const SizedBox(width: AppTokens.space12),
+                AppProgressRing(
                   value: transfer.progress,
                   size: 36,
-                  color: _flashing ? ZapTokens.signalGreen : Theme.of(context).colorScheme.primary,
+                  color: _flashing ? AppTokens.signalGreen : Theme.of(context).colorScheme.primary,
                   child: Text(
                     progressLabel,
-                    style: ZapTokens.label.copyWith(
+                    style: AppTokens.label.copyWith(
                       fontSize: 9,
-                      color: ZapTokens.textFor(context),
+                      color: AppTokens.textFor(context),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: ZapTokens.space12),
+            const SizedBox(height: AppTokens.space12),
             Row(
               children: [
                 Expanded(
-                  child: ZapProgressBar(
+                  child: AppProgressBar(
                     value: transfer.progress,
-                    color: _flashing ? ZapTokens.signalGreen : Theme.of(context).colorScheme.primary,
+                    color: _flashing ? AppTokens.signalGreen : Theme.of(context).colorScheme.primary,
                     height: 6,
                   ),
                 ),
-                const SizedBox(width: ZapTokens.space12),
+                const SizedBox(width: AppTokens.space12),
                 Text(
                   speedText,
-                  style: ZapTokens.label.copyWith(
-                    color: ZapTokens.mutedTextFor(context),
+                  style: AppTokens.label.copyWith(
+                    color: AppTokens.mutedTextFor(context),
                   ),
                 ),
               ],
@@ -152,8 +152,8 @@ class _ActiveTransferItemState extends State<ActiveTransferItem>
     );
 
     return AnimatedSize(
-      duration: ZapMotion.normal,
-      curve: ZapMotion.ease,
+      duration: AppMotion.normal,
+      curve: AppMotion.ease,
       child: _collapsing ? const SizedBox.shrink() : child,
     );
   }

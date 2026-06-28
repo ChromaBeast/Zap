@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/shared/state/app_runtime.dart';
@@ -64,9 +64,9 @@ class _PromotedNotificationsBannerState extends State<PromotedNotificationsBanne
     if (!_shouldShow) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space16, vertical: ZapTokens.space8),
-      child: ZapCard(
-        glow: ZapTokens.signalBlue,
+      padding: const EdgeInsets.symmetric(horizontal: AppTokens.space16, vertical: AppTokens.space8),
+      child: AppCard(
+        glow: AppTokens.signalBlue,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -74,15 +74,15 @@ class _PromotedNotificationsBannerState extends State<PromotedNotificationsBanne
               children: [
                 const Icon(
                   LucideIcons.zap,
-                  color: ZapTokens.signalBlue,
+                  color: AppTokens.signalBlue,
                   size: 20,
                 ),
-                const SizedBox(width: ZapTokens.space12),
+                const SizedBox(width: AppTokens.space12),
                 Expanded(
                   child: Text(
                     'Enable Status Bar Updates',
-                    style: ZapTokens.titleMd.copyWith(
-                      color: ZapTokens.textFor(context),
+                    style: AppTokens.titleMd.copyWith(
+                      color: AppTokens.textFor(context),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -96,28 +96,28 @@ class _PromotedNotificationsBannerState extends State<PromotedNotificationsBanne
                 ),
               ],
             ),
-            const SizedBox(height: ZapTokens.space8),
+            const SizedBox(height: AppTokens.space8),
             Text(
               'See real-time file transfer progress directly in your status bar chip and ongoing notifications.',
-              style: ZapTokens.body.copyWith(
-                color: ZapTokens.mutedTextFor(context),
+              style: AppTokens.body.copyWith(
+                color: AppTokens.mutedTextFor(context),
               ),
             ),
-            const SizedBox(height: ZapTokens.space12),
+            const SizedBox(height: AppTokens.space12),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                ZapButton(
+                AppButton(
                   label: 'Later',
-                  variant: ZapButtonVariant.secondary,
+                  variant: AppButtonVariant.secondary,
                   onTap: _dismiss,
-                  size: ZapButtonSize.sm,
+                  size: AppButtonSize.sm,
                 ),
-                const SizedBox(width: ZapTokens.space8),
-                ZapButton(
+                const SizedBox(width: AppTokens.space8),
+                AppButton(
                   label: 'Enable',
                   onTap: _enable,
-                  size: ZapButtonSize.sm,
+                  size: AppButtonSize.sm,
                 ),
               ],
             ),

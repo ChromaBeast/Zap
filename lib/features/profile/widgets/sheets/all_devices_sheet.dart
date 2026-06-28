@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_bottom_sheet.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_bottom_sheet.dart';
 import 'package:zap/features/profile/widgets/profile_device_card.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/services/device/device_service.dart';
@@ -23,7 +23,7 @@ class AllDevicesSheet extends StatelessWidget {
     DeviceService deviceService,
     Future<void> Function(BuildContext, DeviceService, String, String) onRemove,
   ) {
-    return ZapBottomSheet.show<void>(
+    return AppBottomSheet.show<void>(
       context: context,
       title: 'Linked Devices',
       child: AllDevicesSheet(
@@ -40,7 +40,7 @@ class AllDevicesSheet extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: ZapTokens.space8),
+        const SizedBox(height: AppTokens.space8),
         for (final device in devices) ...[
           ProfileDeviceCard(
             name: device.name,
@@ -53,7 +53,7 @@ class AllDevicesSheet extends StatelessWidget {
               device.name,
             ),
           ),
-          const SizedBox(height: ZapTokens.space12),
+          const SizedBox(height: AppTokens.space12),
         ],
       ],
     );

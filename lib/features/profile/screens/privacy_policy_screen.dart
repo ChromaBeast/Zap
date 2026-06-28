@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/utils/support_actions.dart';
 
@@ -27,27 +27,28 @@ class PrivacyPolicyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ZapScaffold(
-      ambient: AmbientMode.none,
+    return AppScaffold(
+      ambient: AmbientMode.breathe,
+      ambientColor: AppTokens.signalPurple,
       padding: EdgeInsets.zero,
       safeArea: false,
-      appBar: const ZapAppBar(titleText: 'Privacy Policy'),
+      appBar: const AppAppBar(titleText: 'Privacy Policy'),
       body: SafeArea(
         top: false,
         child: CustomScrollView(
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
-                ZapTokens.space20,
-                ZapTokens.space16,
-                ZapTokens.space20,
-                ZapTokens.space32,
+                AppTokens.space20,
+                AppTokens.space16,
+                AppTokens.space20,
+                AppTokens.space32,
               ),
               sliver: SliverList.list(
                 children: [
                   for (final section in _sections) ...[
                     _PrivacySection(title: section.$1, body: section.$2),
-                    const SizedBox(height: ZapTokens.space24),
+                    const SizedBox(height: AppTokens.space24),
                   ],
                   const _ContactCard(),
                 ],
@@ -74,10 +75,10 @@ class _PrivacySection extends StatelessWidget {
         Container(
           width: 3,
           height: 24,
-          margin: const EdgeInsets.only(top: 2, right: ZapTokens.space12),
+          margin: const EdgeInsets.only(top: 2, right: AppTokens.space12),
           decoration: BoxDecoration(
-            color: ZapTokens.signalBlue.withValues(alpha: 0.6),
-            borderRadius: BorderRadius.circular(ZapTokens.rFull),
+            color: AppTokens.signalBlue.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(AppTokens.rFull),
           ),
         ),
         Expanded(
@@ -86,15 +87,16 @@ class _PrivacySection extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: ZapTokens.titleMd.copyWith(
-                  color: ZapTokens.textFor(context),
+                style: AppTokens.titleMd.copyWith(
+                  color: AppTokens.textFor(context),
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: ZapTokens.space8),
+              const SizedBox(height: AppTokens.space8),
               Text(
                 body,
-                style: ZapTokens.body.copyWith(
-                  color: ZapTokens.mutedTextFor(context),
+                style: AppTokens.body.copyWith(
+                  color: AppTokens.mutedTextFor(context).withValues(alpha: 0.8),
                   height: 1.7,
                 ),
               ),
@@ -111,27 +113,34 @@ class _ContactCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ZapCard(
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return AppGlassCard(
+      blur: 20,
+      opacity: isDark ? 0.45 : 0.65,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             'Questions?',
-            style:
-                ZapTokens.titleMd.copyWith(color: ZapTokens.textFor(context)),
-          ),
-          const SizedBox(height: ZapTokens.space8),
-          Text(
-            SupportActions.supportEmail,
-            style: ZapTokens.bodyMd.copyWith(
-              color: ZapTokens.mutedTextFor(context),
+            style: AppTokens.titleMd.copyWith(
+              color: AppTokens.textFor(context),
+              fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: ZapTokens.space16),
-          ZapButton(
+          const SizedBox(height: AppTokens.space8),
+          Text(
+            SupportActions.supportEmail,
+            style: AppTokens.bodyMd.copyWith(
+              color: AppTokens.mutedTextFor(context).withValues(alpha: 0.8),
+            ),
+          ),
+          const SizedBox(height: AppTokens.space16),
+          AppButton(
             label: 'Copy Email',
             icon: Icons.copy_rounded,
-            variant: ZapButtonVariant.ghost,
+            variant: AppButtonVariant.ghost,
             onTap: SupportActions.copySupportEmail,
           ),
         ],

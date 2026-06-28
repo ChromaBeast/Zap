@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 
 enum AppColor {
   blue,
@@ -22,14 +22,14 @@ extension AppColorX on AppColor {
       };
 
   Color get primaryColor => switch (this) {
-        AppColor.blue => ZapTokens.signalBlue,
-        AppColor.indigo => ZapTokens.signalPurple,
-        AppColor.violet => ZapTokens.signalAmber,
+        AppColor.blue => AppTokens.signalBlue,
+        AppColor.indigo => AppTokens.signalPurple,
+        AppColor.violet => AppTokens.signalAmber,
       };
 
   Color get secondaryColor => switch (this) {
-        AppColor.blue => ZapTokens.signalAmber,
-        AppColor.indigo => ZapTokens.signalBlue,
-        AppColor.violet => ZapTokens.signalGreen,
+        AppColor.blue => AppTokens.signalAmber,
+        AppColor.indigo => AppTokens.signalBlue,
+        AppColor.violet => AppTokens.signalGreen,
       };
 }

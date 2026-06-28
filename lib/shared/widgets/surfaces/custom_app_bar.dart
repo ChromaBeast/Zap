@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -60,9 +61,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                       Text(
                         title,
                         style: titleStyle ??
-                            theme.textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.4,
+                            AppTokens.titleLg.copyWith(
+                              color: AppTokens.textFor(context),
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -0.5,
                             ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -73,9 +75,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                           subtitle!,
                           style: subtitleStyle ??
                               theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurface.withValues(
-                                  alpha: 0.62,
-                                ),
+                                color: AppTokens.mutedTextFor(context),
                                 fontWeight: FontWeight.w700,
                               ),
                           maxLines: 1,

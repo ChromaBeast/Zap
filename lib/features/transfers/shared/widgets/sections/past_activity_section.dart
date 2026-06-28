@@ -1,13 +1,13 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/history/widgets/transfer_proof_sheet.dart';
-import 'package:zap/shared/services/system/history/history_presentation.dart';
+import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/state/app_runtime.dart';
-import 'package:zap/shared/utils/file_size_formatter.dart';
 
 class PastActivitySection extends StatefulWidget {
   const PastActivitySection({super.key});
@@ -37,64 +37,230 @@ class _PastActivitySectionState extends State<PastActivitySection> {
       return const SizedBox.shrink();
     }
 
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return AppSignalBuilder(() {
-      final entries = historyController.recentActivityEntries(limit: 5);
-      if (entries.isEmpty) return const SizedBox.shrink();
+      final files = historyController.recentTerminalHistory;
+      if (files.isEmpty) return const SizedBox.shrink();
+      final displayFiles = files.take(6).toList(); // Show up to 6 most recent files in a 3-column grid
 
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ZapSectionHeader(
-            title: 'Recent Activity',
-            actionLabel: 'See All',
-            onAction: mainController.showHistory,
-          ),
-          const SizedBox(height: ZapTokens.space8),
-          ListView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: entries.length,
-            itemBuilder: (context, index) {
-              final entry = entries[index];
-              final presentation = historyStatusPresentationForBatch(
-                entry.items,
-                metadata: entry.metadata,
-              );
-              final totalSize = FileSizeFormatter.format(entry.totalBytes);
-              final timestamp = DateFormat('MMM d, h:mm a')
-                  .format(entry.metadata?.completedAt ?? entry.timestamp);
-              final isSuccess = presentation.label.toLowerCase().contains('sent') ||
-                  presentation.label.toLowerCase().contains('received') ||
-                  presentation.label.toLowerCase().contains('success');
-
-              return ZapTransferCard(
-                icon: Icons.file_present_rounded,
-                iconColor: isSuccess ? ZapTokens.signalGreen : ZapTokens.mutedTextFor(context),
-                iconBg: isSuccess ? ZapTokens.signalGreen.withValues(alpha: 0.12) : ZapTokens.elevatedFor(context),
-                name: entry.title,
-                meta: '${entry.peerLabel} - $totalSize - $timestamp',
-                isOngoing: false,
-                badge: presentation.label,
-                onTap: () {
-                  if (entry.isBatch) {
-                    TransferProofSheet.showForBatch(
-                      entry.title,
-                      entry.items,
-                      entry.metadata,
-                    );
-                  } else {
-                    TransferProofSheet.showForEntry(
-                      entry.primaryItem,
-                      historyController,
-                    );
-                  }
-                },
-              );
-            },
-          ),
-          const SizedBox(height: ZapTokens.space16),
-        ],
+      return AppGlassCard(
+        blur: 20,
+        opacity: isDark ? 0.45 : 0.65,
+        padding: const EdgeInsets.all(AppTokens.space16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: Text(
+                    'Recent Activity',
+                    style: AppTokens.titleMd.copyWith(
+                      color: AppTokens.textFor(context),
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+                GestureDetector(
+                  onTap: mainController.showHistory,
+                  behavior: HitTestBehavior.opaque,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    child: Text(
+                      'See All',
+                      style: AppTokens.bodyMd.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTokens.space12),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: displayFiles.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+                childAspectRatio: 1,
+              ),
+              itemBuilder: (context, index) {
+                final file = displayFiles[index];
+                return _GridFilePreview(
+                  file: file,
+                  onTap: () {
+                    TransferProofSheet.showForEntry(file, historyController);
+                  },
+                );
+              },
+            ),
+          ],
+        ),
       );
     });
+  }
+}
+
+class _GridFilePreview extends StatelessWidget {
+  final TransferHistoryTableData file;
+  final VoidCallback onTap;
+
+  const _GridFilePreview({
+    required this.file,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final primaryColor = theme.colorScheme.primary;
+
+    final path = file.filePath;
+    final fileExists = path != null && path.isNotEmpty && File(path).existsSync();
+    final ext = file.fileName.split('.').last.toLowerCase();
+
+    final isImage = ['jpg', 'jpeg', 'png', 'webp', 'gif'].contains(ext);
+    final isVideo = ['mp4', 'mov', 'mkv', 'avi', 'webm'].contains(ext);
+    final isPdf = ext == 'pdf';
+
+    Widget previewContent;
+
+    if (isImage && fileExists) {
+      previewContent = Image.file(
+        File(path),
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+      );
+    } else if (isVideo) {
+      previewContent = Container(
+        color: Colors.black.withValues(alpha: 0.4),
+        child: Center(
+          child: Icon(
+            Icons.play_circle_fill_rounded,
+            color: Colors.white.withValues(alpha: 0.85),
+            size: 32,
+          ),
+        ),
+      );
+    } else if (isPdf) {
+      previewContent = Container(
+        color: AppTokens.signalRose.withValues(alpha: 0.1),
+        child: const Center(
+          child: Icon(
+            LucideIcons.file_text,
+            color: AppTokens.signalRose,
+            size: 28,
+          ),
+        ),
+      );
+    } else {
+      // Fallback for other file types
+      previewContent = Container(
+        color: primaryColor.withValues(alpha: 0.08),
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                LucideIcons.file,
+                color: primaryColor.withValues(alpha: 0.7),
+                size: 24,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                ext.toUpperCase(),
+                style: AppTokens.label.copyWith(
+                  color: primaryColor,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 9,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return GestureDetector(
+      onTap: onTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          decoration: BoxDecoration(
+            color: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.black.withValues(alpha: 0.03),
+            border: Border.all(
+              color: AppTokens.textFor(context).withValues(alpha: 0.08),
+              width: 1,
+            ),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Stack(
+            children: [
+              Positioned.fill(child: previewContent),
+              // File type badge for videos / PDFs on top
+              if (isVideo || isPdf)
+                Positioned(
+                  top: 6,
+                  left: 6,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: (isVideo ? AppTokens.signalBlue : AppTokens.signalRose).withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      ext.toUpperCase(),
+                      style: AppTokens.label.copyWith(
+                        color: Colors.white,
+                        fontSize: 8,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              // Subtly overlay file name at the bottom
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.black.withValues(alpha: 0.85),
+                        Colors.black.withValues(alpha: 0.0),
+                      ],
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                    ),
+                  ),
+                  child: Text(
+                    file.fileName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTokens.label.copyWith(
+                      color: Colors.white,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -35,7 +35,6 @@ import 'package:zap/features/transfers/shared/services/smart_transfer_coordinato
 import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/orchestration/transfer_orchestration_service.dart';
-import 'package:zap/shared/services/system/history/history_service.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
@@ -77,7 +76,6 @@ part 'mixins/remote_share_device_send_mixin.dart';
 part 'mixins/remote_share_picker_mixin.dart';
 part 'mixins/remote_share_picker_target_flow.dart';
 part 'mixins/remote_share_picker_file_selection.dart';
-part 'mixins/remote_share_picker_recent.dart';
 part 'mixins/remote_share_dialogs_mixin.dart';
 part 'mixins/remote_share_dialog_helpers.dart';
 part 'mixins/remote_share_friend_dialog_helper.dart';
@@ -105,7 +103,6 @@ class RemoteShareWorkflow extends AppFeatureState
         _RemoteShareDeviceSendMixin,
         _RemoteSharePickerTargetFlowMixin,
         _RemoteSharePickerFileSelectionMixin,
-        _RemoteSharePickerRecentMixin,
         _RemoteSharePickerMixin,
         _RemoteShareDialogsMixin,
         _RemoteShareExternalShareMixin

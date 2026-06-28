@@ -4,7 +4,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
@@ -93,8 +93,8 @@ class DeviceCarousel extends ConsumerWidget {
 
       if (allTargets.isEmpty) {
         return const Padding(
-          padding: EdgeInsets.symmetric(horizontal: ZapTokens.space20),
-          child: ZapEmptyState(
+          padding: EdgeInsets.symmetric(horizontal: AppTokens.space20),
+          child: AppEmptyState(
             icon: Icon(LucideIcons.radar, size: 36),
             title: 'No Devices Nearby',
             subtitle: 'Searching for devices...',
@@ -107,7 +107,7 @@ class DeviceCarousel extends ConsumerWidget {
         child: ListView.builder(
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space20),
+          padding: const EdgeInsets.symmetric(horizontal: AppTokens.space20),
           itemCount: allTargets.length,
           itemBuilder: (context, index) {
             final target = allTargets[index];
@@ -115,7 +115,7 @@ class DeviceCarousel extends ConsumerWidget {
               padding: EdgeInsets.only(
                 right: index == allTargets.length - 1 ? 0 : 12,
               ),
-              child: ZapDeviceCard(
+              child: AppDeviceCard(
                 name: target.name,
                 meta: target.os,
                 deviceIcon: target.os.toLowerCase().contains('windows') ||

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/utils/support_actions.dart';
 
@@ -22,7 +22,7 @@ class AuthShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ZapScaffold(
+    return AppScaffold(
       ambient: AmbientMode.breathe,
       padding: EdgeInsets.zero,
       safeArea: false,
@@ -30,56 +30,56 @@ class AuthShell extends StatelessWidget {
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(
-              horizontal: ZapTokens.space24,
-              vertical: ZapTokens.space32,
+              horizontal: AppTokens.space24,
+              vertical: AppTokens.space32,
             ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 360),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: ZapTokens.space40),
+                  const SizedBox(height: AppTokens.space40),
                   const _ZapWordmark(),
-                  const SizedBox(height: ZapTokens.space24),
+                  const SizedBox(height: AppTokens.space24),
                   Text(
                     title,
                     textAlign: TextAlign.center,
-                    style: ZapTokens.displayMd.copyWith(
-                      color: ZapTokens.textFor(context),
+                    style: AppTokens.displayMd.copyWith(
+                      color: AppTokens.textFor(context),
                     ),
                   ),
-                  const SizedBox(height: ZapTokens.space8),
+                  const SizedBox(height: AppTokens.space8),
                   Text(
                     subtitle,
                     textAlign: TextAlign.center,
-                    style: ZapTokens.bodyMd.copyWith(
-                      color: ZapTokens.mutedTextFor(context),
+                    style: AppTokens.bodyMd.copyWith(
+                      color: AppTokens.mutedTextFor(context),
                     ),
                   ),
-                  const SizedBox(height: ZapTokens.space32),
+                  const SizedBox(height: AppTokens.space32),
                   form,
                   if (footer != null) ...[
-                    const SizedBox(height: ZapTokens.space20),
+                    const SizedBox(height: AppTokens.space20),
                     footer!,
                   ],
                   if (showLegalFooter) ...[
-                    const SizedBox(height: ZapTokens.space32),
+                    const SizedBox(height: AppTokens.space32),
                     Wrap(
                       alignment: WrapAlignment.center,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           'By continuing, you accept our ',
-                          style: ZapTokens.label.copyWith(
-                            color: ZapTokens.mutedTextFor(context),
+                          style: AppTokens.label.copyWith(
+                            color: AppTokens.mutedTextFor(context),
                           ),
                         ),
                         GestureDetector(
                           onTap: SupportActions.openPrivacyPolicy,
                           child: Text(
                             'Privacy Policy',
-                            style: ZapTokens.label.copyWith(
-                              color: ZapTokens.signalBlue,
+                            style: AppTokens.label.copyWith(
+                              color: AppTokens.signalBlue,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -108,21 +108,21 @@ class _ZapWordmark extends StatelessWidget {
           width: 64,
           height: 64,
           decoration: BoxDecoration(
-            color: ZapTokens.signalBlue.withValues(alpha: 0.12),
+            color: AppTokens.signalBlue.withValues(alpha: 0.12),
             shape: BoxShape.circle,
-            boxShadow: ZapTokens.glow(ZapTokens.signalBlue, 28),
+            boxShadow: AppTokens.glow(AppTokens.signalBlue, 28),
           ),
           child: const Icon(
             LucideIcons.zap,
             size: 34,
-            color: ZapTokens.signalBlue,
+            color: AppTokens.signalBlue,
           ),
         ),
-        const SizedBox(height: ZapTokens.space16),
+        const SizedBox(height: AppTokens.space16),
         Text(
           'Zap',
           textAlign: TextAlign.center,
-          style: ZapTokens.hero.copyWith(color: ZapTokens.textFor(context)),
+          style: AppTokens.hero.copyWith(color: AppTokens.textFor(context)),
         ),
       ],
     );

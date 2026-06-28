@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
@@ -84,22 +84,22 @@ class _ScanScreenState extends State<ScanScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) {
-        return ZapBottomSheet(
+        return AppBottomSheet(
           title: 'Enter Code',
           child: Padding(
             padding: EdgeInsets.only(
                 bottom: MediaQuery.viewInsetsOf(context).bottom +
-                    ZapTokens.space24),
+                    AppTokens.space24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ZapTextField(
+                AppTextField(
                   label: 'Connection Code',
                   controller: textController,
                   prefixIcon: const Icon(LucideIcons.keyboard),
                 ),
-                const SizedBox(height: ZapTokens.space20),
-                ZapButton(
+                const SizedBox(height: AppTokens.space20),
+                AppButton(
                   label: 'Connect',
                   fullWidth: true,
                   onTap: () {
@@ -121,7 +121,7 @@ class _ScanScreenState extends State<ScanScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ZapTokens.bgDark,
+      backgroundColor: AppTokens.bgDark,
       body: Stack(
         children: [
           Positioned.fill(
@@ -139,18 +139,18 @@ class _ScanScreenState extends State<ScanScreen> {
             top: 0,
             left: 0,
             right: 0,
-            child: ZapAppBar(
+            child: AppAppBar(
               titleText: 'Scan Code',
-              leading: ZapIconButton(
+              leading: AppIconButton(
                 icon: LucideIcons.arrow_left,
                 onTap: () => Zap.back(result: false),
               ),
               actions: [
-                ZapIconButton(
+                AppIconButton(
                   icon: Icons.flash_on_rounded,
                   onTap: () => _scannerController.toggleTorch(),
                 ),
-                const SizedBox(width: ZapTokens.space12),
+                const SizedBox(width: AppTokens.space12),
               ],
             ),
           ),
@@ -158,9 +158,9 @@ class _ScanScreenState extends State<ScanScreen> {
             child: _ScanFrame(success: _success),
           ),
           Positioned(
-            left: ZapTokens.space20,
-            right: ZapTokens.space20,
-            bottom: ZapTokens.space32,
+            left: AppTokens.space20,
+            right: AppTokens.space20,
+            bottom: AppTokens.space32,
             child: _buildStatusPanel(),
           ),
         ],
@@ -169,40 +169,40 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
   Widget _buildStatusPanel() {
-    return ZapGlassCard(
+    return AppGlassCard(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (_success) ...[
-            ZapStatusBadge(
-              status: ZapStatus.success,
+            AppStatusBadge(
+              status: AppStatus.success,
               label: 'Sending to ${_detectedName ?? "Device"}',
             ),
-            const SizedBox(height: ZapTokens.space8),
+            const SizedBox(height: AppTokens.space8),
             Text(
               'Connection established',
-              style: ZapTokens.bodyMd.copyWith(color: ZapTokens.inkPrimaryDk),
+              style: AppTokens.bodyMd.copyWith(color: AppTokens.inkPrimaryDk),
             ),
           ] else if (_errorMessage != null) ...[
-            ZapStatusBadge(
-              status: ZapStatus.error,
+            AppStatusBadge(
+              status: AppStatus.error,
               label: _errorMessage!,
             ),
-            const SizedBox(height: ZapTokens.space16),
+            const SizedBox(height: AppTokens.space16),
             Row(
               children: [
                 Expanded(
-                  child: ZapButton(
+                  child: AppButton(
                     label: 'Try Again',
-                    variant: ZapButtonVariant.ghost,
+                    variant: AppButtonVariant.ghost,
                     onTap: () => setState(() => _errorMessage = null),
                   ),
                 ),
-                const SizedBox(width: ZapTokens.space12),
+                const SizedBox(width: AppTokens.space12),
                 Expanded(
-                  child: ZapButton(
+                  child: AppButton(
                     label: 'Enter Code',
-                    variant: ZapButtonVariant.secondary,
+                    variant: AppButtonVariant.secondary,
                     onTap: _showManualEntrySheet,
                   ),
                 ),
@@ -216,20 +216,20 @@ class _ScanScreenState extends State<ScanScreen> {
                   width: 14,
                   height: 14,
                   child: CircularProgressIndicator(
-                      strokeWidth: 2, color: ZapTokens.signalBlue),
+                      strokeWidth: 2, color: AppTokens.signalBlue),
                 ),
-                const SizedBox(width: ZapTokens.space12),
+                const SizedBox(width: AppTokens.space12),
                 Text(
                   'Scanning connection QR...',
                   style:
-                      ZapTokens.bodyMd.copyWith(color: ZapTokens.inkPrimaryDk),
+                      AppTokens.bodyMd.copyWith(color: AppTokens.inkPrimaryDk),
                 ),
               ],
             ),
-            const SizedBox(height: ZapTokens.space16),
-            ZapButton(
+            const SizedBox(height: AppTokens.space16),
+            AppButton(
               label: 'Manual Code',
-              variant: ZapButtonVariant.secondary,
+              variant: AppButtonVariant.secondary,
               fullWidth: true,
               onTap: _showManualEntrySheet,
             ),

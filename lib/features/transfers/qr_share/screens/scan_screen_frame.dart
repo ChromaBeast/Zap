@@ -12,7 +12,7 @@ class _CutoutPainter extends CustomPainter {
           width: 260,
           height: 260,
         ),
-        const Radius.circular(ZapTokens.r24),
+        const Radius.circular(AppTokens.r24),
       ));
 
     final path = Path.combine(
@@ -20,7 +20,7 @@ class _CutoutPainter extends CustomPainter {
       backgroundPath,
       cutoutPath,
     );
-    final paint = Paint()..color = ZapTokens.bgDark.withValues(alpha: 0.60);
+    final paint = Paint()..color = AppTokens.bgDark.withValues(alpha: 0.60);
     canvas.drawPath(path, paint);
   }
 
@@ -69,7 +69,7 @@ class _ScanFrameState extends State<_ScanFrame>
   @override
   Widget build(BuildContext context) {
     final frameColor =
-        widget.success ? ZapTokens.signalGreen : ZapTokens.signalBlue;
+        widget.success ? AppTokens.signalGreen : AppTokens.signalBlue;
     return SizedBox(
       width: 260,
       height: 260,
@@ -93,8 +93,8 @@ class _ScanFrameState extends State<_ScanFrame>
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          ZapTokens.signalBlue,
-                          ZapTokens.signalBlue.withValues(alpha: 0),
+                          AppTokens.signalBlue,
+                          AppTokens.signalBlue.withValues(alpha: 0),
                         ],
                       ),
                     ),

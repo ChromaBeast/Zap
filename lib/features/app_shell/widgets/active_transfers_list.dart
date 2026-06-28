@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/transfers/friend_share/controllers/friend_share_workflow.dart';
@@ -59,9 +59,9 @@ class ActiveTransfersList extends ConsumerWidget {
           final transfer = combined[index];
           return Padding(
             padding: const EdgeInsets.only(
-              bottom: ZapTokens.space12,
-              left: ZapTokens.space20,
-              right: ZapTokens.space20,
+              bottom: AppTokens.space12,
+              left: AppTokens.space20,
+              right: AppTokens.space20,
             ),
             child: ActiveTransferItem(
               key: ValueKey(transfer.id),

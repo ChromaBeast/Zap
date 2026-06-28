@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/widgets/sheets/data_storage_sheet.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 
@@ -20,7 +20,12 @@ class StorageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ZapCard(
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return AppGlassCard(
+      blur: 20,
+      opacity: isDark ? 0.45 : 0.65,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -29,8 +34,8 @@ class StorageCard extends StatelessWidget {
             children: [
               Text(
                 'Activity & Storage',
-                style: ZapTokens.titleMd.copyWith(
-                  color: ZapTokens.textFor(context),
+                style: AppTokens.titleMd.copyWith(
+                  color: AppTokens.textFor(context),
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -38,25 +43,25 @@ class StorageCard extends StatelessWidget {
                 onTap: () => DataStorageSheet.show(),
                 child: Text(
                   'Manage Files',
-                  style: ZapTokens.label.copyWith(
-                    color: ZapTokens.signalBlue,
+                  style: AppTokens.label.copyWith(
+                    color: AppTokens.signalBlue,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: ZapTokens.space12),
+          const SizedBox(height: AppTokens.space12),
           Text(
             'Zap moved ${FileSizeFormatter.format(totalBytes)} across $totalFiles transfers.',
-            style: ZapTokens.bodyMd.copyWith(
-              color: ZapTokens.mutedTextFor(context),
+            style: AppTokens.bodyMd.copyWith(
+              color: AppTokens.mutedTextFor(context),
               fontSize: 13,
             ),
           ),
-          const SizedBox(height: ZapTokens.space16),
-          Divider(color: ZapTokens.borderFor(context)),
-          const SizedBox(height: ZapTokens.space12),
+          const SizedBox(height: AppTokens.space16),
+          Divider(color: AppTokens.borderFor(context)),
+          const SizedBox(height: AppTokens.space12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -69,7 +74,7 @@ class StorageCard extends StatelessWidget {
               Container(
                 width: 1,
                 height: 24,
-                color: ZapTokens.borderFor(context),
+                color: AppTokens.borderFor(context),
               ),
               _buildCompactStat(
                 context,
@@ -92,20 +97,20 @@ class StorageCard extends StatelessWidget {
   }) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: ZapTokens.mutedTextFor(context)),
+        Icon(icon, size: 18, color: AppTokens.mutedTextFor(context)),
         const SizedBox(width: 8),
         Text(
           '$count',
-          style: ZapTokens.titleMd.copyWith(
+          style: AppTokens.titleMd.copyWith(
             fontWeight: FontWeight.bold,
-            color: ZapTokens.textFor(context),
+            color: AppTokens.textFor(context),
           ),
         ),
         const SizedBox(width: 4),
         Text(
           label,
-          style: ZapTokens.bodyMd.copyWith(
-            color: ZapTokens.mutedTextFor(context),
+          style: AppTokens.bodyMd.copyWith(
+            color: AppTokens.mutedTextFor(context),
           ),
         ),
       ],

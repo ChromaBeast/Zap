@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_avatar.dart';
-import 'package:zap/core/widgets/zap_chip.dart';
-import 'package:zap/core/widgets/zap_button.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_avatar.dart';
+import 'package:zap/core/widgets/app_chip.dart';
+import 'package:zap/core/widgets/app_button.dart';
 
 class ProfileHeader extends StatelessWidget {
   final String? uid;
@@ -41,23 +41,23 @@ class ProfileHeader extends StatelessWidget {
               width: double.infinity,
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [ZapTokens.signalBlue, ZapTokens.signalPurple],
+                  colors: [AppTokens.signalBlue, AppTokens.signalPurple],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   stops: [0.0, 1.0],
                   transform: GradientRotation(160 * 3.14159 / 180),
                 ),
                 borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(ZapTokens.radiusLg),
+                  bottom: Radius.circular(AppTokens.radiusLg),
                 ),
               ),
             ),
-            // Centered ZapAvatar overlaying the banner
+            // Centered AppAvatar overlaying the banner
             Positioned(
               bottom: -40,
               child: Stack(
                 children: [
-                  ZapAvatar(
+                  AppAvatar(
                     initials: initials.isNotEmpty ? initials : 'Z',
                     size: 80,
                   ),
@@ -67,19 +67,19 @@ class ProfileHeader extends StatelessWidget {
                     child: GestureDetector(
                       onTap: onEdit,
                       child: Container(
-                        padding: const EdgeInsets.all(ZapTokens.space4),
+                        padding: const EdgeInsets.all(AppTokens.space4),
                         decoration: BoxDecoration(
-                          color: ZapTokens.cardFor(context),
+                          color: AppTokens.cardFor(context),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: ZapTokens.borderFor(context),
+                            color: AppTokens.borderFor(context),
                             width: 2,
                           ),
                         ),
                         child: const Icon(
                           Icons.edit_rounded,
                           size: 14,
-                          color: ZapTokens.signalBlue,
+                          color: AppTokens.signalBlue,
                         ),
                       ),
                     ),
@@ -93,34 +93,34 @@ class ProfileHeader extends StatelessWidget {
         // Name, Username & Email
         Text(
           name,
-          style: ZapTokens.displayMd.copyWith(
-            color: ZapTokens.textFor(context),
+          style: AppTokens.displayMd.copyWith(
+            color: AppTokens.textFor(context),
             fontSize: 22,
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: ZapTokens.space4),
+        const SizedBox(height: AppTokens.space4),
         Text(
           email,
-          style: ZapTokens.bodyMd.copyWith(
-            color: ZapTokens.mutedTextFor(context),
+          style: AppTokens.bodyMd.copyWith(
+            color: AppTokens.mutedTextFor(context),
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: ZapTokens.space16),
+        const SizedBox(height: AppTokens.space16),
         // Online status Chip and Show QR row
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const ZapChip(
+            const AppChip(
               label: 'Online',
               isSelected: true,
               icon: Icons.circle,
             ),
-            const SizedBox(width: ZapTokens.space8),
-            ZapButton(
+            const SizedBox(width: AppTokens.space8),
+            AppButton(
               label: 'Show My QR',
-              variant: ZapButtonVariant.secondary,
+              variant: AppButtonVariant.secondary,
               compact: true,
               icon: Icons.qr_code_rounded,
               onTap: onShowQr,

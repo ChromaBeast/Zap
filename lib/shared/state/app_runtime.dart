@@ -110,7 +110,7 @@ class Zap {
   }
 
   static void log(String message, {Object? error, StackTrace? stackTrace}) {
-    debugPrint('[ZapLog] $message');
+    debugPrint('[AppLog] $message');
     try {
       if (CapabilityDetector.hasFirebaseCrashlyticsSupport() && Firebase.apps.isNotEmpty) {
         FirebaseCrashlytics.instance.log(message);

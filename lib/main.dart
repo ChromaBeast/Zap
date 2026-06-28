@@ -7,7 +7,7 @@ import 'package:zap/shared/utils/capability_detector.dart';
 
 Future<void> main() async {
   runZonedGuarded(() async {
-    await bootstrapZapApp();
+    await bootstrapAppApp();
   }, (error, stack) {
     if (CapabilityDetector.hasFirebaseCrashlyticsSupport() && Firebase.apps.isNotEmpty) {
       FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);

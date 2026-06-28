@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:zap/core/theme/zap_motion.dart';
+import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 
 class AddFilesZone extends StatefulWidget {
@@ -42,8 +42,8 @@ class _AddFilesZoneState extends State<AddFilesZone>
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: ZapTokens.space20,
-        vertical: ZapTokens.space12,
+        horizontal: AppTokens.space20,
+        vertical: AppTokens.space12,
       ),
       child: MouseRegion(
         onEnter: (_) => setState(() => _isHovering = true),
@@ -73,19 +73,19 @@ class _AddFilesZoneState extends State<AddFilesZone>
             builder: (context, _, __) {
               return AnimatedSlide(
                 offset: Offset(0, active ? -0.018 : 0),
-                duration: ZapMotion.hoverDuration,
-                curve: ZapMotion.ease,
+                duration: AppMotion.hoverDuration,
+                curve: AppMotion.ease,
                 child: AnimatedScale(
                   scale: active ? 1.01 : 1,
-                  duration: ZapMotion.hoverDuration,
-                  curve: ZapMotion.spring,
-                  child: ZapCard(
-                    glow: active ? ZapTokens.signalBlue : null,
+                  duration: AppMotion.hoverDuration,
+                  curve: AppMotion.spring,
+                  child: AppCard(
+                    glow: active ? AppTokens.signalBlue : null,
                     elevated: active,
                     padding: EdgeInsets.zero,
                     color: active
-                        ? ZapTokens.signalBlue.withValues(alpha: 0.08)
-                        : ZapTokens.cardFor(context),
+                        ? AppTokens.signalBlue.withValues(alpha: 0.08)
+                        : AppTokens.cardFor(context),
                     child: AnimatedBuilder(
                       animation: _borderController,
                       builder: (context, _) {
@@ -93,8 +93,8 @@ class _AddFilesZoneState extends State<AddFilesZone>
                           painter: _DashedBorderPainter(
                             animationValue: _borderController.value,
                             color: active
-                                ? ZapTokens.signalBlue
-                                : ZapTokens.tertiaryTextFor(context),
+                                ? AppTokens.signalBlue
+                                : AppTokens.tertiaryTextFor(context),
                             solid: active,
                           ),
                           child: SizedBox(
@@ -107,7 +107,7 @@ class _AddFilesZoneState extends State<AddFilesZone>
                                   Positioned.fill(
                                     child: CustomPaint(
                                       painter: _TrayMagnetPainter(
-                                        color: ZapTokens.signalBlue.withValues(
+                                        color: AppTokens.signalBlue.withValues(
                                           alpha: 0.16,
                                         ),
                                       ),
@@ -118,43 +118,43 @@ class _AddFilesZoneState extends State<AddFilesZone>
                                   children: [
                                     AnimatedSlide(
                                       offset: Offset(0, active ? -0.08 : 0),
-                                      duration: ZapMotion.hoverDuration,
-                                      curve: ZapMotion.ease,
-                                      child: ZapCard(
+                                      duration: AppMotion.hoverDuration,
+                                      curve: AppMotion.ease,
+                                      child: AppCard(
                                         elevated: true,
-                                        borderRadius: ZapTokens.r12,
+                                        borderRadius: AppTokens.r12,
                                         padding: const EdgeInsets.all(
-                                          ZapTokens.space12,
+                                          AppTokens.space12,
                                         ),
-                                        color: ZapTokens.elevatedFor(context),
+                                        color: AppTokens.elevatedFor(context),
                                         glow: active
-                                            ? ZapTokens.signalAmber
+                                            ? AppTokens.signalAmber
                                             : null,
                                         child: Icon(
                                           active
                                               ? LucideIcons.cloud_upload
                                               : LucideIcons.folder_up,
                                           color: active
-                                              ? ZapTokens.signalBlue
-                                              : ZapTokens.textFor(context),
+                                              ? AppTokens.signalBlue
+                                              : AppTokens.textFor(context),
                                           size: 30,
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(height: ZapTokens.space12),
+                                    const SizedBox(height: AppTokens.space12),
                                     Text(
                                       active
                                           ? 'Release to add files'
                                           : 'Browse or drop files',
-                                      style: ZapTokens.titleLg.copyWith(
-                                        color: ZapTokens.textFor(context),
+                                      style: AppTokens.titleLg.copyWith(
+                                        color: AppTokens.textFor(context),
                                       ),
                                     ),
-                                    const SizedBox(height: ZapTokens.space4),
+                                    const SizedBox(height: AppTokens.space4),
                                     Text(
                                       'Supports files, folders, and archives',
-                                      style: ZapTokens.bodyMd.copyWith(
-                                        color: ZapTokens.mutedTextFor(context),
+                                      style: AppTokens.bodyMd.copyWith(
+                                        color: AppTokens.mutedTextFor(context),
                                       ),
                                     ),
                                   ],
@@ -226,7 +226,7 @@ class _DashedBorderPainter extends CustomPainter {
     final path = Path()
       ..addRRect(RRect.fromRectAndRadius(
         Rect.fromLTWH(0, 0, size.width, size.height),
-        const Radius.circular(ZapTokens.r16),
+        const Radius.circular(AppTokens.r16),
       ));
 
     if (solid) {

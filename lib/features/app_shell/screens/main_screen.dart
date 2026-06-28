@@ -1,18 +1,19 @@
 import 'dart:async';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/shared/state/app_runtime.dart';
-import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/app_shell/screens/home_screen.dart';
-import 'package:zap/features/app_shell/screens/radar_screen.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/friends/screens/friends_screen.dart';
 import 'package:zap/features/transfers/history/screens/history_screen.dart';
 import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/app/routes/app_routes.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});
@@ -72,7 +73,6 @@ class _MainScreenState extends ConsumerState<MainScreen>
     final themeState = ref.watch(themeSettingsProvider);
     final List<Widget> pages = [
       const HomeScreen(),
-      const RadarScreen(),
       const FriendsScreen(),
       const HistoryScreen(),
     ];
@@ -85,83 +85,187 @@ class _MainScreenState extends ConsumerState<MainScreen>
           extendBody: true,
           body: AppSignalBuilder(() => pages[controller.selectedIndex]),
           bottomNavigationBar: SafeArea(
-            minimum: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: theme.cardColor.withValues(alpha: 0.94),
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(
-                  color: theme.dividerColor.withValues(alpha: 0.86),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 28,
-                    offset: const Offset(0, 14),
+            minimum: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: AppSignalBuilder(
+              () {
+                final badges = controller.navBadges.value;
+                final items = [
+                  (
+                    icon: Icons.home_rounded,
+                    outlineIcon: Icons.home_outlined,
+                    label: 'Home',
+                    count: badges.attentionTransfers,
                   ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(30),
-                child: AppSignalBuilder(
-                  () {
-                    final badges = controller.navBadges.value;
-                    return NavigationBar(
-                      height: 74,
-                      backgroundColor: Colors.transparent,
-                      selectedIndex: controller.selectedIndex,
-                      onDestinationSelected: controller.changeIndex,
-                      destinations: [
-                        NavigationDestination(
-                          icon: _badgeIcon(
-                            icon: Icons.home_outlined,
-                            count: badges.attentionTransfers,
+                  (
+                    icon: Icons.people_alt_rounded,
+                    outlineIcon: Icons.people_outline_rounded,
+                    label: 'Friends',
+                    count: badges.friendsTabBadge,
+                  ),
+                  (
+                    icon: Icons.history_rounded,
+                    outlineIcon: Icons.history_outlined,
+                    label: 'History',
+                    count: badges.historyTabBadge,
+                  ),
+                ];
+
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(27),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                        child: Container(
+                          height: 54,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF161B22).withValues(alpha: 0.65),
+                            borderRadius: BorderRadius.circular(27),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.08),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.2),
+                                blurRadius: 16,
+                                offset: const Offset(0, 8),
+                              ),
+                            ],
                           ),
-                          selectedIcon: _badgeIcon(
-                            icon: Icons.home_rounded,
-                            color: AppTheme.primaryColor,
-                            count: badges.attentionTransfers,
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: List.generate(items.length, (index) {
+                              final item = items[index];
+                              final isSelected = controller.selectedIndex == index;
+
+                              return GestureDetector(
+                                onTap: () => controller.changeIndex(index),
+                                behavior: HitTestBehavior.opaque,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    curve: Curves.easeInOut,
+                                    width: 42,
+                                    height: 42,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: isSelected
+                                          ? const Color(0xFF2D3748).withValues(alpha: 0.8)
+                                          : Colors.transparent,
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: _badgeIcon(
+                                      icon: isSelected ? item.icon : item.outlineIcon,
+                                      count: item.count,
+                                      color: isSelected
+                                          ? Colors.white
+                                          : Colors.white.withValues(alpha: 0.45),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }),
                           ),
-                          label: 'Home',
                         ),
-                        NavigationDestination(
-                          icon: const Icon(Icons.radar_outlined),
-                          selectedIcon: Icon(
-                            Icons.radar_rounded,
-                            color: AppTheme.primaryColor,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    GestureDetector(
+                      onTap: () => _showQuickActions(context),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(27),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                          child: Container(
+                            width: 54,
+                            height: 54,
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.primary.withValues(alpha: 0.75),
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ],
+                            ),
+                            alignment: Alignment.center,
+                            child: const Icon(
+                              Icons.more_horiz_rounded,
+                              color: Colors.white,
+                              size: 22,
+                            ),
                           ),
-                          label: 'Radar',
                         ),
-                        NavigationDestination(
-                          icon: _badgeIcon(
-                            icon: Icons.people_outline_rounded,
-                            count: badges.friendsTabBadge,
-                          ),
-                          selectedIcon: _badgeIcon(
-                            icon: Icons.people_alt_rounded,
-                            color: AppTheme.primaryColor,
-                            count: badges.friendsTabBadge,
-                          ),
-                          label: 'Friends',
-                        ),
-                        NavigationDestination(
-                          icon: _badgeIcon(
-                            icon: Icons.history_outlined,
-                            count: badges.historyTabBadge,
-                          ),
-                          selectedIcon: _badgeIcon(
-                            icon: Icons.history_rounded,
-                            color: AppTheme.primaryColor,
-                            count: badges.historyTabBadge,
-                          ),
-                          label: 'History',
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showQuickActions(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.5),
+      builder: (context) {
+        final theme = Theme.of(context);
+        return AppBottomSheet(
+          title: 'Quick Actions',
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppListTile(
+                leading: Icon(Icons.cloud_upload_outlined, color: theme.colorScheme.primary),
+                title: 'Send Files',
+                subtitle: 'Share any file or media',
+                onTap: () {
+                  Navigator.pop(context);
+                  ref.read(remoteShareWorkflowProvider).beginUnifiedSendFlow();
+                },
+              ),
+              const Divider(height: 1),
+              AppListTile(
+                leading: Icon(Icons.qr_code_rounded, color: theme.colorScheme.primary),
+                title: 'Receive Files',
+                subtitle: 'Show QR code to connect',
+                onTap: () {
+                  Navigator.pop(context);
+                  Zap.toNamed(AppRoutes.showQr);
+                },
+              ),
+              const Divider(height: 1),
+              AppListTile(
+                leading: Icon(Icons.qr_code_scanner_rounded, color: theme.colorScheme.primary),
+                title: 'Scan QR',
+                subtitle: 'Scan a device QR to transfer',
+                onTap: () {
+                  Navigator.pop(context);
+                  Zap.toNamed(AppRoutes.scanQr);
+                },
+              ),
+              const Divider(height: 1),
+              AppListTile(
+                leading: Icon(Icons.settings_outlined, color: theme.colorScheme.primary),
+                title: 'Settings',
+                subtitle: 'Manage app preferences',
+                onTap: () {
+                  Navigator.pop(context);
+                  Zap.toNamed(AppRoutes.settings);
+                },
+              ),
+              const SizedBox(height: 16),
+            ],
           ),
         );
       },
@@ -173,7 +277,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
     required int count,
     Color? color,
   }) {
-    final iconWidget = Icon(icon, color: color);
+    final iconWidget = Icon(icon, color: color, size: 22);
     if (count <= 0) return iconWidget;
     final label = count > 99 ? '99+' : '$count';
     return Badge(

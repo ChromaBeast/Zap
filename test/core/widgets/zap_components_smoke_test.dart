@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 
 void main() {
@@ -15,53 +15,52 @@ void main() {
             body: SingleChildScrollView(
               child: Column(
                 children: [
-                  const ZapAppBar(titleText: 'Components'),
-                  const ZapTabBar(tabs: ['All', 'Sent']),
-                  ZapCard(
+                  const AppAppBar(titleText: 'Components'),
+                  const AppTabBar(tabs: ['All', 'Sent']),
+                  AppCard(
                     child: Column(
                       children: [
-                        ZapButton(label: 'Action', onTap: () {}),
-                        const ZapSearchBar(hint: 'Find files'),
-                        const ZapTextField(
+                        AppButton(label: 'Action', onTap: () {}),
+                        const AppSearchBar(hint: 'Find files'),
+                        const AppTextField(
                           label: 'Email',
                           hint: 'you@example.com',
                         ),
                         const Wrap(
                           spacing: 8,
                           children: [
-                            ZapChip(label: 'Nearby', isSelected: true),
-                            ZapChip(label: 'History'),
+                            AppChip(label: 'Nearby', isSelected: true),
+                            AppChip(label: 'History'),
                           ],
                         ),
-                        const ZapStatusChip(status: ZapStatus.success),
-                        const ZapStatusChip(status: ZapStatus.warning),
-                        const ZapStatusBadge(
-                          status: ZapStatus.pending,
+                        const AppStatusChip(status: AppStatus.success),
+                        const AppStatusChip(status: AppStatus.warning),
+                        const AppStatusBadge(
+                          status: AppStatus.pending,
                           label: 'Pending',
                         ),
-                        const ZapProgressBar(value: 0.4),
-                        const ZapProgressRing(
+                        const AppProgressBar(value: 0.4),
+                        const AppProgressRing(
                           value: 0.4,
                           child: Text('40'),
                         ),
                       ],
                     ),
                   ),
-                  const ZapDeviceTile(name: 'Pixel', os: 'Android'),
-                  const ZapFriendTile(name: 'Ava', subtitle: 'Online'),
-                  ZapTransferTile(
+                  const AppDeviceTile(name: 'Pixel', os: 'Android'),
+                  const AppFriendTile(name: 'Ava', subtitle: 'Online'),
+                  AppTransferTile(
                     fileName: 'report.pdf',
                     sizeLabel: '42 KB',
                     peerName: 'Ava',
                     timestamp: DateTime(2026),
                   ),
-                  const ZapFileTile(name: 'photo.jpg', sizeLabel: '2 MB'),
-                  const ZapFileGlyph(mimeType: 'image/png'),
-                  const ZapRadarPulse(active: false),
-                  const ZapColorSwatch(color: Colors.blue, selected: true),
-                  const ZapWaveform(progress: 0.5),
-                  const ZapLoadingSkeleton(height: 24),
-                  const ZapQRDisplay(data: 'zap-test', size: 120),
+                  const AppFileTile(name: 'photo.jpg', sizeLabel: '2 MB'),
+                  const AppFileGlyph(mimeType: 'image/png'),
+                  const AppColorSwatch(color: Colors.blue, selected: true),
+                  const AppWaveform(progress: 0.5),
+                  const AppLoadingSkeleton(height: 24),
+                  const AppQRDisplay(data: 'zap-test', size: 120),
                 ],
               ),
             ),
@@ -81,7 +80,7 @@ void main() {
     expect(find.text('report.pdf'), findsOneWidget);
   });
 
-  testWidgets('ZapNavBar exposes the four planned shell tabs', (tester) async {
+  testWidgets('AppNavBar exposes the four planned shell tabs', (tester) async {
     var selectedIndex = 0;
 
     await tester.pumpWidget(
@@ -89,9 +88,8 @@ void main() {
         home: StatefulBuilder(
           builder: (context, setState) {
             return Scaffold(
-              bottomNavigationBar: ZapNavBar(
+              bottomNavigationBar: AppNavBar(
                 currentIndex: selectedIndex,
-                nearbyBadgeCount: 1,
                 friendRequestCount: 2,
                 unseenTransferCount: 3,
                 onTap: (index) => setState(() => selectedIndex = index),
@@ -103,21 +101,20 @@ void main() {
     );
 
     expect(find.byIcon(LucideIcons.house), findsOneWidget);
-    expect(find.byIcon(LucideIcons.radar), findsOneWidget);
     expect(find.byIcon(LucideIcons.users), findsOneWidget);
     expect(find.byIcon(LucideIcons.history), findsOneWidget);
 
     await tester.tap(find.byIcon(LucideIcons.users));
     await tester.pumpAndSettle();
 
-    expect(selectedIndex, 2);
+    expect(selectedIndex, 1);
     expect(find.text('Friends'), findsOneWidget);
   });
 
-  testWidgets('ZapScaffold lays out scrollable body content', (tester) async {
+  testWidgets('AppScaffold lays out scrollable body content', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: ZapScaffold(
+        home: AppScaffold(
           ambient: AmbientMode.none,
           padding: EdgeInsets.zero,
           body: CustomScrollView(

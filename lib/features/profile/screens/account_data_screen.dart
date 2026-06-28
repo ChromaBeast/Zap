@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/profile/services/account_deletion_service.dart';
@@ -59,7 +59,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
   void _showDeleteBottomSheet(BuildContext context, String email) {
     _passwordController.clear();
     _deletePhraseController.clear();
-    ZapBottomSheet.show<void>(
+    AppBottomSheet.show<void>(
       context: context,
       title: 'Delete Account',
       isScrollControlled: true,
@@ -74,27 +74,27 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
             children: [
               Text(
                 'This permanently deletes your account, profile, and transfer metadata. Type DELETE to unlock the final action.',
-                style: ZapTokens.body.copyWith(color: ZapTokens.mutedTextFor(context)),
+                style: AppTokens.body.copyWith(color: AppTokens.mutedTextFor(context)),
               ),
-              const SizedBox(height: ZapTokens.space16),
-              ZapTextField(
+              const SizedBox(height: AppTokens.space16),
+              AppTextField(
                 label: 'Confirmation',
                 hint: 'Type DELETE',
                 controller: _deletePhraseController,
                 onChanged: (_) => setSheetState(() {}),
               ),
-              const SizedBox(height: ZapTokens.space16),
-              ZapTextField(
+              const SizedBox(height: AppTokens.space16),
+              AppTextField(
                 label: 'Confirm Password',
                 hint: 'Enter your password',
                 obscure: true,
                 controller: _passwordController,
                 onChanged: (_) => setSheetState(() {}),
               ),
-              const SizedBox(height: ZapTokens.space24),
-              ZapButton(
+              const SizedBox(height: AppTokens.space24),
+              AppButton(
                 label: 'Delete Permanently',
-                variant: ZapButtonVariant.destructive,
+                variant: AppButtonVariant.destructive,
                 fullWidth: true,
                 isLoading: _isBusy,
                 onTap: canDelete
@@ -104,10 +104,10 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                       }
                     : null,
               ),
-              const SizedBox(height: ZapTokens.space8),
-              ZapButton(
+              const SizedBox(height: AppTokens.space8),
+              AppButton(
                 label: 'Cancel',
-                variant: ZapButtonVariant.ghost,
+                variant: AppButtonVariant.ghost,
                 fullWidth: true,
                 onTap: () => Navigator.pop(context),
               ),
@@ -124,11 +124,12 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
     final auth = Zap.find<AuthService>();
     final email = auth.currentUser?.email ?? '';
 
-    return ZapScaffold(
-      ambient: AmbientMode.none,
+    return AppScaffold(
+      ambient: AmbientMode.breathe,
+      ambientColor: AppTokens.signalPurple,
       padding: EdgeInsets.zero,
       safeArea: false,
-      appBar: const ZapAppBar(titleText: 'Account & Data'),
+      appBar: const AppAppBar(titleText: 'Account & Data'),
       body: SafeArea(
         top: false,
         child: AppSignalBuilder(() {
@@ -139,10 +140,10 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
             slivers: [
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(
-                  ZapTokens.space16,
-                  ZapTokens.space16,
-                  ZapTokens.space16,
-                  ZapTokens.space32,
+                  AppTokens.space16,
+                  AppTokens.space16,
+                  AppTokens.space16,
+                  AppTokens.space32,
                 ),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
@@ -152,12 +153,12 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                       onRequest: _isBusy ? null : () => _requestExport(exportService),
                     ),
                     if (exportReady) ...[
-                      const SizedBox(height: ZapTokens.space12),
+                      const SizedBox(height: AppTokens.space12),
                       DownloadCard(onDownload: exportService.downloadLatestExport),
                     ],
-                    const SizedBox(height: ZapTokens.space24),
-                    const ZapSectionHeader(title: 'Danger Zone', color: ZapTokens.signalRose),
-                    const SizedBox(height: ZapTokens.space8),
+                    const SizedBox(height: AppTokens.space24),
+                    const AppSectionHeader(title: 'Danger Zone', color: AppTokens.signalRose),
+                    const SizedBox(height: AppTokens.space8),
                     DeleteCard(onDelete: () => _showDeleteBottomSheet(context, email)),
                   ]),
                 ),

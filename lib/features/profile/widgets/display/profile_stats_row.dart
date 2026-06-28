@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_card.dart';
-import 'package:zap/core/widgets/zap_stat_card.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_card.dart';
+import 'package:zap/core/widgets/app_stat_card.dart';
 
 class ProfileStatsRow extends StatelessWidget {
   final int filesShared;
@@ -17,13 +17,13 @@ class ProfileStatsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ZapCard(
-      padding: const EdgeInsets.symmetric(vertical: ZapTokens.space16),
+    return AppCard(
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.space16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           Expanded(
-            child: ZapStatCard(
+            child: AppStatCard(
               value: '$filesShared',
               label: 'Transfers',
             ),
@@ -31,10 +31,10 @@ class ProfileStatsRow extends StatelessWidget {
           Container(
             width: 1,
             height: 40,
-            color: ZapTokens.borderFor(context).withValues(alpha: 0.5),
+            color: AppTokens.borderFor(context).withValues(alpha: 0.5),
           ),
           Expanded(
-            child: ZapStatCard(
+            child: AppStatCard(
               value: '$friendCount',
               label: 'Friends',
             ),
@@ -42,10 +42,10 @@ class ProfileStatsRow extends StatelessWidget {
           Container(
             width: 1,
             height: 40,
-            color: ZapTokens.borderFor(context).withValues(alpha: 0.5),
+            color: AppTokens.borderFor(context).withValues(alpha: 0.5),
           ),
           Expanded(
-            child: ZapStatCard(
+            child: AppStatCard(
               value: '$deviceCount',
               label: 'Devices',
             ),

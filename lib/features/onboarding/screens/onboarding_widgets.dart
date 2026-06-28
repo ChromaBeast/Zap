@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'onboarding_painter.dart';
 
 class CinematicPage extends StatefulWidget {
@@ -48,9 +48,9 @@ class _CinematicPageState extends State<CinematicPage>
             SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  ZapTokens.space24,
-                  ZapTokens.space64,
-                  ZapTokens.space24,
+                  AppTokens.space24,
+                  AppTokens.space64,
+                  AppTokens.space24,
                   132,
                 ),
                 child: Column(
@@ -59,7 +59,7 @@ class _CinematicPageState extends State<CinematicPage>
                   children: [
                     Text(
                       widget.data.title,
-                      style: ZapTokens.hero.copyWith(
+                      style: AppTokens.hero.copyWith(
                         color: Colors.white,
                         shadows: [
                           Shadow(
@@ -69,10 +69,10 @@ class _CinematicPageState extends State<CinematicPage>
                         ],
                       ),
                     ),
-                    const SizedBox(height: ZapTokens.space16),
+                    const SizedBox(height: AppTokens.space16),
                     Text(
                       widget.data.description,
-                      style: ZapTokens.body.copyWith(
+                      style: AppTokens.body.copyWith(
                         color: Colors.white.withValues(alpha: 0.84),
                       ),
                     ),

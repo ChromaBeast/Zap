@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/providers/feature_providers.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_app_bar.dart';
-import 'package:zap/core/widgets/zap_empty_state.dart';
-import 'package:zap/core/widgets/zap_scaffold.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_app_bar.dart';
+import 'package:zap/core/widgets/app_empty_state.dart';
+import 'package:zap/core/widgets/app_scaffold.dart';
 import 'package:zap/shared/database/database.dart';
 import '../widgets/notification_tile.dart';
 
@@ -16,10 +16,10 @@ class NotificationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final notificationService = ref.watch(systemNoticeServiceProvider);
 
-    return ZapScaffold(
+    return AppScaffold(
       ambient: AmbientMode.none,
       padding: EdgeInsets.zero,
-      appBar: ZapAppBar(
+      appBar: AppAppBar(
         titleText: 'Notification Center',
         showDivider: true,
         blur: true,
@@ -51,7 +51,7 @@ class NotificationsScreen extends ConsumerWidget {
 
           if (notices.isEmpty) {
             return const Center(
-              child: ZapEmptyState(
+              child: AppEmptyState(
                 iconData: LucideIcons.bell_off,
                 headline: 'No notifications yet',
                 subtext:
@@ -61,10 +61,10 @@ class NotificationsScreen extends ConsumerWidget {
           }
 
           return ListView.separated(
-            padding: const EdgeInsets.all(ZapTokens.space16),
+            padding: const EdgeInsets.all(AppTokens.space16),
             itemCount: notices.length,
             separatorBuilder: (_, __) =>
-                const SizedBox(height: ZapTokens.space8),
+                const SizedBox(height: AppTokens.space8),
             itemBuilder: (context, index) {
               final notice = notices[index];
               return NotificationTile(notice: notice);

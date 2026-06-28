@@ -3,8 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/core/theme/zap_motion.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
@@ -18,10 +17,11 @@ class HomeHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final unreadCountAsync = ref.watch(unreadNotificationsCountProvider);
     final unreadCount = unreadCountAsync.value ?? 0;
+    final theme = Theme.of(context);
 
     return AppSignalBuilder(() {
       final authService = Zap.find<AuthService>();
-      final user = authService.currentUser;
+      final user = authService.user;
       final name = user?.displayName?.split(' ').first ??
           user?.email?.split('@').first ??
           'Friend';
@@ -36,79 +36,93 @@ class HomeHeader extends ConsumerWidget {
 
       final discovery = Zap.maybeFind<OfflineNearbyService>();
       final isDiscoverable = discovery?.isDiscoverable.value ?? false;
-      final badgeStatus = isDiscoverable ? ZapStatus.success : ZapStatus.warning;
 
       return Padding(
         padding: const EdgeInsets.fromLTRB(
-          ZapTokens.space20,
-          ZapTokens.space16,
-          ZapTokens.space20,
-          ZapTokens.space8,
+          AppTokens.space20,
+          AppTokens.space20,
+          AppTokens.space20,
+          AppTokens.space12,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Row(
           children: [
-            Row(
-              children: [
-                const Spacer(),
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    ZapIconButton(
-                      icon: LucideIcons.bell,
-                      tooltip: 'Notifications',
-                      onTap: () => Zap.toNamed(AppRoutes.notifications),
-                    ),
-                    if (unreadCount > 0)
-                      Positioned(
-                        right: -2,
-                        top: -2,
-                        child: Container(
-                          width: 18,
-                          height: 18,
-                          alignment: Alignment.center,
-                          decoration: const BoxDecoration(
-                            color: ZapTokens.signalRose,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Text(
-                            unreadCount > 9 ? '9+' : '$unreadCount',
-                            style: ZapTokens.label.copyWith(
-                              color: Colors.white,
-                              fontSize: 9,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(width: ZapTokens.space8),
-                GestureDetector(
-                  onTap: () => Zap.toNamed(AppRoutes.profile),
-                  child: ZapAvatar(
-                    size: 40,
-                    initials: name.isEmpty ? 'Z' : name.substring(0, 1),
-                    statusColor: ZapTokens.signalGreen,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: ZapTokens.space24),
-            _LetterReveal(
-              text: 'Hey, $name',
-              style: ZapTokens.hero.copyWith(
-                color: ZapTokens.textFor(context),
+            GestureDetector(
+              onTap: () => Zap.toNamed(AppRoutes.profile),
+              child: AppAvatar(
+                size: 48,
+                imageUrl: user?.photoURL,
+                initials: name.isEmpty ? 'Z' : name.substring(0, 1),
+                statusColor: isDiscoverable ? AppTokens.signalGreen : Colors.grey,
               ),
             ),
-            const SizedBox(height: ZapTokens.space8),
-            Row(
+            const SizedBox(width: AppTokens.space12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _LetterReveal(
+                    text: 'Hey, $name',
+                    style: AppTokens.titleLg.copyWith(
+                      color: AppTokens.textFor(context),
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: isDiscoverable ? AppTokens.signalGreen : Colors.grey.withValues(alpha: 0.6),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        isDiscoverable
+                            ? '$nearbyCount nearby'
+                            : 'Hidden',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppTokens.mutedTextFor(context),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            Stack(
+              clipBehavior: Clip.none,
               children: [
-                ZapStatusBadge(
-                  status: badgeStatus,
-                  label: isDiscoverable
-                      ? '$nearbyCount devices nearby'
-                      : 'Radar paused • Hidden',
+                AppIconButton(
+                  icon: LucideIcons.bell,
+                  tooltip: 'Notifications',
+                  onTap: () => Zap.toNamed(AppRoutes.notifications),
                 ),
+                if (unreadCount > 0)
+                  Positioned(
+                    right: -2,
+                    top: -2,
+                    child: Container(
+                      width: 18,
+                      height: 18,
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(
+                        color: AppTokens.signalRose,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        unreadCount > 9 ? '9+' : '$unreadCount',
+                        style: AppTokens.label.copyWith(
+                          color: Colors.white,
+                          fontSize: 9,
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ],

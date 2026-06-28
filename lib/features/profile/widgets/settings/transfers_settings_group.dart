@@ -3,9 +3,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_card.dart';
-import 'package:zap/core/widgets/zap_list_tile.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_card.dart';
+import 'package:zap/core/widgets/app_list_tile.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/app/providers/session_providers.dart';
 
@@ -60,13 +60,13 @@ class _TransfersSettingsGroupState
     final policy = _receivePreferences.duplicatePolicy;
     final autoAccept = _receivePreferences.silentReceiveTrusted;
 
-    return ZapCard(
+    return AppCard(
       padding: EdgeInsets.zero,
       child: Column(
         children: [
-          ZapListTile(
+          AppListTile(
             leading: const Icon(Icons.folder_open_rounded,
-                color: ZapTokens.signalBlue),
+                color: AppTokens.signalBlue),
             title: 'Default Save Location',
             subtitle: _directory ?? 'Loading...',
             trailing: TextButton(
@@ -74,10 +74,10 @@ class _TransfersSettingsGroupState
               child: Text(_isPicking ? 'Choosing...' : 'Change'),
             ),
           ),
-          ZapListTile(
+          AppListTile(
             leading: const Icon(
               Icons.verified_user_rounded,
-              color: ZapTokens.signalGreen,
+              color: AppTokens.signalGreen,
             ),
             title: 'Auto-accept from Friends',
             subtitle: 'Skip dialog for trusted friends',
@@ -89,17 +89,17 @@ class _TransfersSettingsGroupState
               },
             ),
           ),
-          ZapListTile(
+          AppListTile(
             leading: const Icon(Icons.file_copy_rounded,
-                color: ZapTokens.signalBlue),
+                color: AppTokens.signalBlue),
             title: 'Duplicate Handling',
             subtitle: 'Action on existing files',
             trailing: DropdownButtonHideUnderline(
               child: DropdownButton<DuplicateNamePolicy>(
                 value: policy,
-                dropdownColor: ZapTokens.cardFor(context),
-                style: ZapTokens.bodyMd.copyWith(
-                  color: ZapTokens.textFor(context),
+                dropdownColor: AppTokens.cardFor(context),
+                style: AppTokens.bodyMd.copyWith(
+                  color: AppTokens.textFor(context),
                 ),
                 items: DuplicateNamePolicy.values.map((p) {
                   return DropdownMenuItem(
