@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 
 String? exportTimeLabel(Map<String, dynamic> export) {
@@ -24,34 +24,34 @@ class ExportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ZapCard(
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             'Your Data',
-            style: ZapTokens.titleMd.copyWith(color: ZapTokens.textFor(context)),
+            style: AppTokens.titleMd.copyWith(color: AppTokens.textFor(context)),
           ),
-          const SizedBox(height: ZapTokens.space8),
+          const SizedBox(height: AppTokens.space8),
           Text(
             'Generate a package containing your account settings and transfer metadata statistics.',
-            style: ZapTokens.bodyMd.copyWith(
-              color: ZapTokens.mutedTextFor(context),
+            style: AppTokens.bodyMd.copyWith(
+              color: AppTokens.mutedTextFor(context),
             ),
           ),
           if (lastExportLabel != null) ...[
-            const SizedBox(height: ZapTokens.space12),
+            const SizedBox(height: AppTokens.space12),
             Text(
               'Last requested $lastExportLabel',
-              style: ZapTokens.label.copyWith(
-                color: ZapTokens.tertiaryTextFor(context),
+              style: AppTokens.label.copyWith(
+                color: AppTokens.tertiaryTextFor(context),
               ),
             ),
           ],
-          const SizedBox(height: ZapTokens.space16),
-          ZapButton(
+          const SizedBox(height: AppTokens.space16),
+          AppButton(
             label: 'Request Export',
-            variant: ZapButtonVariant.secondary,
+            variant: AppButtonVariant.secondary,
             isLoading: isBusy,
             onTap: onRequest,
           ),
@@ -68,13 +68,13 @@ class DownloadCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ZapCard(
-      glow: ZapTokens.signalGreen,
+    return AppCard(
+      glow: AppTokens.signalGreen,
       child: Row(
         children: [
-          const ZapStatusBadge(status: ZapStatus.success, label: 'Export Ready'),
+          const AppStatusBadge(status: AppStatus.success, label: 'Export Ready'),
           const Spacer(),
-          ZapButton(
+          AppButton(
             label: 'Download',
             icon: Icons.download_rounded,
             onTap: onDownload,
@@ -92,26 +92,26 @@ class DeleteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ZapCard(
-      glow: ZapTokens.signalRose,
+    return AppCard(
+      glow: AppTokens.signalRose,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             'Delete Account',
-            style: ZapTokens.titleMd.copyWith(color: ZapTokens.textFor(context)),
+            style: AppTokens.titleMd.copyWith(color: AppTokens.textFor(context)),
           ),
-          const SizedBox(height: ZapTokens.space8),
+          const SizedBox(height: AppTokens.space8),
           Text(
             'Once you delete your account, there is no going back.',
-            style: ZapTokens.bodyMd.copyWith(
-              color: ZapTokens.mutedTextFor(context),
+            style: AppTokens.bodyMd.copyWith(
+              color: AppTokens.mutedTextFor(context),
             ),
           ),
-          const SizedBox(height: ZapTokens.space16),
-          ZapButton(
+          const SizedBox(height: AppTokens.space16),
+          AppButton(
             label: 'Delete Account',
-            variant: ZapButtonVariant.destructive,
+            variant: AppButtonVariant.destructive,
             onTap: onDelete,
           ),
         ],

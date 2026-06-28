@@ -6,9 +6,8 @@ import 'package:zap/features/transfers/shared/services/transfer/requests/transfe
 
 class MainShellState extends AppFeatureState {
   static const homeIndex = 0;
-  static const radarIndex = 1;
-  static const friendsIndex = 2;
-  static const historyIndex = 3;
+  static const friendsIndex = 1;
+  static const historyIndex = 2;
   static final NullableAppSignal<MainShellState> _readyController =
       NullableAppSignal<MainShellState>();
 
@@ -59,8 +58,6 @@ class MainShellState extends AppFeatureState {
   }
 
   void showHome() => changeIndex(homeIndex);
-
-  void showRadar() => changeIndex(radarIndex);
 
   void showFriends() => changeIndex(friendsIndex);
 

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
-import 'package:zap/core/widgets/zap_empty_state.dart';
+import 'package:zap/core/widgets/app_empty_state.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_request_tile.dart';
 import 'package:zap/features/friends/widgets/tiles/outgoing_request_tile.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'requests_tab_helpers.dart';
 
 class RequestsTab extends StatelessWidget {
@@ -26,7 +26,7 @@ class RequestsTab extends StatelessWidget {
 
       if (incoming.isEmpty && outgoing.isEmpty) {
         return const ResponsiveContent(
-          child: ZapEmptyState(
+          child: AppEmptyState(
             iconData: Icons.inbox_outlined,
             headline: 'No pending requests',
             subtext: 'New requests will show up here.',
@@ -44,9 +44,9 @@ class RequestsTab extends StatelessWidget {
               ),
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
-                  ZapTokens.space20,
-                  ZapTokens.space12,
-                  ZapTokens.space20,
+                  AppTokens.space20,
+                  AppTokens.space12,
+                  AppTokens.space20,
                   bottomPadding,
                 ),
                 children: [

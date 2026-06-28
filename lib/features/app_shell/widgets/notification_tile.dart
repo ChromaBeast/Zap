@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_card.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 
@@ -35,27 +35,27 @@ class NotificationTile extends ConsumerWidget {
         case 'friend_request':
           return Theme.of(context).colorScheme.primary;
         case 'transfer_failed':
-          return ZapTokens.signalRose;
+          return AppTokens.signalRose;
         case 'transfer_completed':
-          return ZapTokens.signalGreen;
+          return AppTokens.signalGreen;
         default:
-          return ZapTokens.mutedTextFor(context);
+          return AppTokens.mutedTextFor(context);
       }
     }
 
     final iconColor = getIconColor(context);
     final primaryColor = Theme.of(context).colorScheme.primary;
 
-    return ZapCard(
+    return AppCard(
       color: notice.isRead
-          ? ZapTokens.cardFor(context).withValues(alpha: 0.72)
-          : ZapTokens.cardFor(context),
+          ? AppTokens.cardFor(context).withValues(alpha: 0.72)
+          : AppTokens.cardFor(context),
       borderColor: notice.isRead
-          ? ZapTokens.borderFor(context).withValues(alpha: 0.45)
+          ? AppTokens.borderFor(context).withValues(alpha: 0.45)
           : primaryColor.withValues(alpha: 0.22),
       padding: EdgeInsets.zero,
       child: InkWell(
-        borderRadius: BorderRadius.circular(ZapTokens.radiusLg),
+        borderRadius: BorderRadius.circular(AppTokens.radiusLg),
         onTap: () async {
           await notificationService.markAsRead(notice.id);
 
@@ -67,17 +67,17 @@ class NotificationTile extends ConsumerWidget {
           }
         },
         child: Padding(
-          padding: const EdgeInsets.all(ZapTokens.space16),
+          padding: const EdgeInsets.all(AppTokens.space16),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.all(ZapTokens.space8),
+                padding: const EdgeInsets.all(AppTokens.space8),
                 decoration: BoxDecoration(
                   color: iconColor.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                   boxShadow:
-                      notice.isRead ? null : ZapTokens.glow(iconColor, 14),
+                      notice.isRead ? null : AppTokens.glow(iconColor, 14),
                 ),
                 child: Icon(
                   getIcon(),
@@ -85,7 +85,7 @@ class NotificationTile extends ConsumerWidget {
                   size: 20,
                 ),
               ),
-              const SizedBox(width: ZapTokens.space16),
+              const SizedBox(width: AppTokens.space16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,8 +96,8 @@ class NotificationTile extends ConsumerWidget {
                         Expanded(
                           child: Text(
                             notice.title,
-                            style: ZapTokens.titleMd.copyWith(
-                              color: ZapTokens.textFor(context),
+                            style: AppTokens.titleMd.copyWith(
+                              color: AppTokens.textFor(context),
                               fontWeight: notice.isRead
                                   ? FontWeight.w500
                                   : FontWeight.w700,
@@ -114,18 +114,18 @@ class NotificationTile extends ConsumerWidget {
                           ),
                       ],
                     ),
-                    const SizedBox(height: ZapTokens.space4),
+                    const SizedBox(height: AppTokens.space4),
                     Text(
                       notice.message,
-                      style: ZapTokens.bodyMd.copyWith(
-                        color: ZapTokens.mutedTextFor(context),
+                      style: AppTokens.bodyMd.copyWith(
+                        color: AppTokens.mutedTextFor(context),
                       ),
                     ),
-                    const SizedBox(height: ZapTokens.space8),
+                    const SizedBox(height: AppTokens.space8),
                     Text(
                       _formatTime(notice.timestamp),
-                      style: ZapTokens.label.copyWith(
-                        color: ZapTokens.tertiaryTextFor(context),
+                      style: AppTokens.label.copyWith(
+                        color: AppTokens.tertiaryTextFor(context),
                       ),
                     ),
                   ],

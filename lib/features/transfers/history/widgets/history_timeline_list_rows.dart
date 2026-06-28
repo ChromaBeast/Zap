@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/history/widgets/history_batch_item_widget.dart';
 import 'package:zap/features/transfers/history/widgets/history_item_widget.dart';
@@ -20,14 +20,14 @@ class HistoryTimelineHeaderRow extends HistoryTimelineRow {
   @override
   Widget build(BuildContext context) {
     final TextStyle style = switch (label.toLowerCase()) {
-      'today' => ZapTokens.titleMd.copyWith(
-          color: ZapTokens.textFor(context),
+      'today' => AppTokens.titleMd.copyWith(
+          color: AppTokens.textFor(context),
         ),
-      'yesterday' => ZapTokens.titleMd.copyWith(
-          color: ZapTokens.mutedTextFor(context),
+      'yesterday' => AppTokens.titleMd.copyWith(
+          color: AppTokens.mutedTextFor(context),
         ),
-      _ => ZapTokens.label.copyWith(
-          color: ZapTokens.tertiaryTextFor(context),
+      _ => AppTokens.label.copyWith(
+          color: AppTokens.tertiaryTextFor(context),
         ),
     };
 

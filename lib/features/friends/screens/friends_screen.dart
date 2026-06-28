@@ -27,12 +27,14 @@ class FriendsScreen extends StatelessWidget {
         backgroundColor: theme.scaffoldBackgroundColor,
         body: AppScreenBackground(
           child: SafeArea(
+            bottom: false,
             child: Column(
               children: [
                 ResponsiveContent(
                   padding: EdgeInsets.zero,
                   child: CustomAppBar(
                     title: 'Friends',
+                    subtitle: 'Manage your connections and requests',
                     leading: canPop
                         ? CustomAppBarButton(
                             icon: Icons.arrow_back_ios_new_rounded,

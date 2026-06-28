@@ -33,7 +33,7 @@ Widget _buildTransferProgressContent({
   final footer = _buildTransferProgressFooter(
     theme: Theme.of(context),
     detail: transfer.detail,
-    tertiaryText: ZapTokens.tertiaryTextFor(context),
+    tertiaryText: AppTokens.tertiaryTextFor(context),
     hasAction: hasAction,
     action: transfer.action,
     actionLabel: transfer.actionLabel,
@@ -48,9 +48,9 @@ Widget _buildTransferProgressContent({
   );
 
   final accentColor = phase == TransferUiPhase.failed
-      ? ZapTokens.signalRose
+      ? AppTokens.signalRose
       : phase == TransferUiPhase.cancelled
-          ? ZapTokens.mutedTextFor(context)
+          ? AppTokens.mutedTextFor(context)
           : barColor;
 
   final badgeBg = isTerminal
@@ -71,7 +71,7 @@ Widget _buildTransferProgressContent({
               ? 'Cancelled'
               : progressLabel;
 
-  return ZapCard(
+  return AppCard(
     color: cs.surfaceContainerLow,
     borderColor: cs.outlineVariant.withValues(alpha: 0.5),
     borderRadius: 10,
@@ -90,7 +90,7 @@ Widget _buildTransferProgressContent({
                 borderRadius: BorderRadius.circular(7),
               ),
               alignment: Alignment.center,
-              child: ZapFileGlyph(
+              child: AppFileGlyph(
                 mimeType: transfer.fileName.contains('.')
                     ? 'image/${transfer.fileName.split('.').last}'
                     : null,

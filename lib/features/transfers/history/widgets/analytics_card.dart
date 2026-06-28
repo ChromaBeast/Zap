@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:zap/core/theme/zap_motion.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_motion.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
@@ -25,11 +25,11 @@ class _AnalyticsCardState extends State<AnalyticsCard> with SingleTickerProvider
     super.initState();
     _expandController = AnimationController(
       vsync: this,
-      duration: ZapMotion.normal,
+      duration: AppMotion.normal,
     );
     _expandAnimation = CurvedAnimation(
       parent: _expandController,
-      curve: ZapMotion.spring,
+      curve: AppMotion.spring,
     );
     _expandController.value = 1.0; // Start expanded
   }
@@ -83,9 +83,9 @@ class _AnalyticsCardState extends State<AnalyticsCard> with SingleTickerProvider
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space20, vertical: ZapTokens.space12),
-      child: ZapCard(
-        glow: ZapTokens.signalGreen,
+      padding: const EdgeInsets.symmetric(horizontal: AppTokens.space20, vertical: AppTokens.space12),
+      child: AppCard(
+        glow: AppTokens.signalGreen,
         child: Column(
           children: [
             Row(
@@ -93,13 +93,13 @@ class _AnalyticsCardState extends State<AnalyticsCard> with SingleTickerProvider
               children: [
                 Text(
                   'Analytics',
-                  style: ZapTokens.titleMd.copyWith(
-                    color: ZapTokens.textFor(context),
+                  style: AppTokens.titleMd.copyWith(
+                    color: AppTokens.textFor(context),
                   ),
                 ),
                 RotationTransition(
                   turns: Tween<double>(begin: 0, end: 0.5).animate(_expandAnimation),
-                  child: ZapIconButton(
+                  child: AppIconButton(
                     icon: LucideIcons.chevron_down,
                     onTap: _toggleCollapse,
                     size: 32,
@@ -111,25 +111,25 @@ class _AnalyticsCardState extends State<AnalyticsCard> with SingleTickerProvider
               sizeFactor: _expandAnimation,
               child: Column(
                 children: [
-                  const SizedBox(height: ZapTokens.space16),
+                  const SizedBox(height: AppTokens.space16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      ZapStatCard(
+                      AppStatCard(
                         value: '$sentCount',
                         label: 'Sent',
                       ),
-                      ZapStatCard(
+                      AppStatCard(
                         value: '$receivedCount',
                         label: 'Received',
                       ),
-                      ZapStatCard(
+                      AppStatCard(
                         value: FileSizeFormatter.format(totalBytes.toInt()),
                         label: 'Data',
                       ),
                     ],
                   ),
-                  const SizedBox(height: ZapTokens.space24),
+                  const SizedBox(height: AppTokens.space24),
                   SizedBox(
                     height: 80,
                     width: double.infinity,
@@ -137,12 +137,12 @@ class _AnalyticsCardState extends State<AnalyticsCard> with SingleTickerProvider
                       painter: _BarChartPainter(
                         values: dailyVolumes,
                         activeIndex: 6, // Today
-                        activeColor: ZapTokens.signalBlue,
-                        inactiveColor: ZapTokens.elevatedFor(context),
+                        activeColor: AppTokens.signalBlue,
+                        inactiveColor: AppTokens.elevatedFor(context),
                       ),
                     ),
                   ),
-                  const SizedBox(height: ZapTokens.space8),
+                  const SizedBox(height: AppTokens.space8),
                 ],
               ),
             ),
@@ -187,7 +187,7 @@ class _BarChartPainter extends CustomPainter {
 
       final rect = RRect.fromRectAndRadius(
         Rect.fromLTWH(x, y, barWidth, barHeight),
-        const Radius.circular(ZapTokens.radiusSm),
+        const Radius.circular(AppTokens.radiusSm),
       );
 
       canvas.drawRRect(rect, paint);

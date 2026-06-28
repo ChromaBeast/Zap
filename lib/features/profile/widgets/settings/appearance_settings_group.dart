@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/theme/app_color.dart';
 import 'package:zap/app/theme/theme_settings_state.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_card.dart';
-import 'package:zap/core/widgets/zap_chip.dart';
-import 'package:zap/core/widgets/zap_list_tile.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_card.dart';
+import 'package:zap/core/widgets/app_chip.dart';
+import 'package:zap/core/widgets/app_list_tile.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 
 class AppearanceSettingsGroup extends ConsumerWidget {
@@ -18,10 +18,10 @@ class AppearanceSettingsGroup extends ConsumerWidget {
     final localeService = ref.watch(localeServiceProvider);
 
     final swatches = [
-      (color: ZapTokens.signalBlue, appColor: AppColor.blue, label: 'Voltage'),
+      (color: AppTokens.signalBlue, appColor: AppColor.blue, label: 'Voltage'),
       (color: const Color(0xFF00B0FF), appColor: AppColor.blue, label: 'Ocean'),
       (
-        color: ZapTokens.signalPurple,
+        color: AppTokens.signalPurple,
         appColor: AppColor.indigo,
         label: 'Circuit'
       ),
@@ -31,28 +31,28 @@ class AppearanceSettingsGroup extends ConsumerWidget {
         label: 'Royal'
       ),
       (
-        color: ZapTokens.signalRose,
+        color: AppTokens.signalRose,
         appColor: AppColor.violet,
         label: 'Afterburn'
       ),
       (
-        color: ZapTokens.signalAmber,
+        color: AppTokens.signalAmber,
         appColor: AppColor.violet,
         label: 'Orange'
       ),
     ];
 
-    return ZapCard(
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Theme Mode',
-            style: ZapTokens.titleMd.copyWith(
-              color: ZapTokens.textFor(context),
+            style: AppTokens.titleMd.copyWith(
+              color: AppTokens.textFor(context),
             ),
           ),
-          const SizedBox(height: ZapTokens.space8),
+          const SizedBox(height: AppTokens.space8),
           AppSignalBuilder(() {
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -60,8 +60,8 @@ class AppearanceSettingsGroup extends ConsumerWidget {
                 children: AppThemeSelection.values.map((selection) {
                   final isSelected = ctrl.selection == selection;
                   return Padding(
-                    padding: const EdgeInsets.only(right: ZapTokens.space8),
-                    child: ZapChip(
+                    padding: const EdgeInsets.only(right: AppTokens.space8),
+                    child: AppChip(
                       label: selection.label,
                       isSelected: isSelected,
                       onTap: () => ctrl.setSelection(selection),
@@ -71,14 +71,14 @@ class AppearanceSettingsGroup extends ConsumerWidget {
               ),
             );
           }),
-          const SizedBox(height: ZapTokens.space16),
+          const SizedBox(height: AppTokens.space16),
           Text(
             'Accent Color',
-            style: ZapTokens.titleMd.copyWith(
-              color: ZapTokens.textFor(context),
+            style: AppTokens.titleMd.copyWith(
+              color: AppTokens.textFor(context),
             ),
           ),
-          const SizedBox(height: ZapTokens.space8),
+          const SizedBox(height: AppTokens.space8),
           AppSignalBuilder(() {
             return Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -96,11 +96,11 @@ class AppearanceSettingsGroup extends ConsumerWidget {
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: isSelected
-                            ? ZapTokens.textFor(context)
+                            ? AppTokens.textFor(context)
                             : Colors.transparent,
                         width: 3,
                       ),
-                      boxShadow: ZapTokens.glow(swatch.color, 12),
+                      boxShadow: AppTokens.glow(swatch.color, 12),
                     ),
                     child: isSelected
                         ? const Icon(Icons.check, color: Colors.white, size: 16)
@@ -110,19 +110,19 @@ class AppearanceSettingsGroup extends ConsumerWidget {
               }).toList(),
             );
           }),
-          const SizedBox(height: ZapTokens.space16),
-          ZapListTile(
+          const SizedBox(height: AppTokens.space16),
+          AppListTile(
             leading:
-                const Icon(Icons.language_rounded, color: ZapTokens.signalBlue),
+                const Icon(Icons.language_rounded, color: AppTokens.signalBlue),
             title: 'Language',
             subtitle: 'Preferred language',
             trailing: AppSignalBuilder(() {
               return DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: localeService.locale.value.languageCode,
-                  dropdownColor: ZapTokens.cardFor(context),
-                  style: ZapTokens.bodyMd.copyWith(
-                    color: ZapTokens.textFor(context),
+                  dropdownColor: AppTokens.cardFor(context),
+                  style: AppTokens.bodyMd.copyWith(
+                    color: AppTokens.textFor(context),
                   ),
                   items: const [
                     DropdownMenuItem(value: 'en', child: Text('English')),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/app_runtime.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/models/shareable_file.dart';
@@ -74,48 +74,48 @@ class FileSelectionComposerSummary extends StatelessWidget {
           ? 'Selected ${summary.countLabel} - total ${summary.sizeLabel}'
           : 'Pick files first, then choose a target.';
 
-      return ZapCard(
+      return AppCard(
         elevated: summary.hasFiles,
-        glow: summary.hasFiles ? ZapTokens.signalBlue : null,
+        glow: summary.hasFiles ? AppTokens.signalBlue : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                ZapFileGlyph(
+                AppFileGlyph(
                   mimeType: summary.hasFiles
                       ? 'application/octet-stream'
                       : 'application/upload',
                   size: 42,
                   glow: summary.hasFiles,
                 ),
-                const SizedBox(width: ZapTokens.space12),
+                const SizedBox(width: AppTokens.space12),
                 Expanded(
                   child: Text(
                     summary.hasFiles
                         ? 'Ready for target selection'
                         : 'Build your send queue',
-                    style: ZapTokens.titleMd.copyWith(
-                      color: ZapTokens.textFor(context),
+                    style: AppTokens.titleMd.copyWith(
+                      color: AppTokens.textFor(context),
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
                 if (summary.hasFiles)
-                  ZapChip(
+                  AppChip(
                     label: summary.countLabel,
                     isSelected: true,
                   ),
               ],
             ),
-            const SizedBox(height: ZapTokens.space12),
+            const SizedBox(height: AppTokens.space12),
             Text(
               message,
-              style: ZapTokens.bodyMd.copyWith(
-                color: ZapTokens.mutedTextFor(context),
+              style: AppTokens.bodyMd.copyWith(
+                color: AppTokens.mutedTextFor(context),
               ),
             ),
-            const SizedBox(height: ZapTokens.space12),
+            const SizedBox(height: AppTokens.space12),
             Row(
               children: [
                 Expanded(
@@ -125,14 +125,14 @@ class FileSelectionComposerSummary extends StatelessWidget {
                         summary.hasFiles ? summary.validCount.toString() : '0',
                   ),
                 ),
-                const SizedBox(width: ZapTokens.space8),
+                const SizedBox(width: AppTokens.space8),
                 Expanded(
                   child: _SummaryMetric(
                     label: 'Size',
                     value: summary.hasFiles ? summary.sizeLabel : '0 KB',
                   ),
                 ),
-                const SizedBox(width: ZapTokens.space8),
+                const SizedBox(width: AppTokens.space8),
                 Expanded(
                   child: _SummaryMetric(
                     label: 'Estimated',
@@ -142,11 +142,11 @@ class FileSelectionComposerSummary extends StatelessWidget {
               ],
             ),
             if (summary.hasInvalidFiles) ...[
-              const SizedBox(height: ZapTokens.space12),
-              ZapCard(
-                glow: ZapTokens.signalRose,
+              const SizedBox(height: AppTokens.space12),
+              AppCard(
+                glow: AppTokens.signalRose,
                 elevated: false,
-                padding: const EdgeInsets.all(ZapTokens.space12),
+                padding: const EdgeInsets.all(AppTokens.space12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -155,26 +155,26 @@ class FileSelectionComposerSummary extends StatelessWidget {
                       children: [
                         const Icon(
                           LucideIcons.triangle_alert,
-                          color: ZapTokens.signalRose,
+                          color: AppTokens.signalRose,
                         ),
-                        const SizedBox(width: ZapTokens.space8),
+                        const SizedBox(width: AppTokens.space8),
                         Expanded(
                           child: Text(
                             '${summary.invalidCount} file(s) are missing a path or are zero bytes. Remove them or replace them before sending.',
-                            style: ZapTokens.bodyMd.copyWith(
-                              color: ZapTokens.signalRose,
+                            style: AppTokens.bodyMd.copyWith(
+                              color: AppTokens.signalRose,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: ZapTokens.space8),
-                    ZapButton(
+                    const SizedBox(height: AppTokens.space8),
+                    AppButton(
                       label: 'Remove invalid files',
                       icon: LucideIcons.trash_2,
-                      variant: ZapButtonVariant.ghost,
-                      size: ZapButtonSize.sm,
+                      variant: AppButtonVariant.ghost,
+                      size: AppButtonSize.sm,
                       onTap: () {
                         controller.selectedFiles
                             .removeWhere(isInvalidSelectionFile);
@@ -201,16 +201,16 @@ class _SummaryMetric extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: ZapTokens.elevatedFor(context).withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(ZapTokens.r12),
+        color: AppTokens.elevatedFor(context).withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(AppTokens.r12),
         border: Border.all(
           color: Theme.of(context).brightness == Brightness.dark
-              ? ZapTokens.border.withValues(alpha: 0.72)
-              : ZapTokens.lightBorder.withValues(alpha: 0.72),
+              ? AppTokens.border.withValues(alpha: 0.72)
+              : AppTokens.lightBorder.withValues(alpha: 0.72),
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(ZapTokens.space8),
+        padding: const EdgeInsets.all(AppTokens.space8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -218,17 +218,17 @@ class _SummaryMetric extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: ZapTokens.label.copyWith(
-                color: ZapTokens.mutedTextFor(context),
+              style: AppTokens.label.copyWith(
+                color: AppTokens.mutedTextFor(context),
               ),
             ),
-            const SizedBox(height: ZapTokens.space4),
+            const SizedBox(height: AppTokens.space4),
             Text(
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: ZapTokens.titleMd.copyWith(
-                color: ZapTokens.textFor(context),
+              style: AppTokens.titleMd.copyWith(
+                color: AppTokens.textFor(context),
                 fontWeight: FontWeight.w800,
               ),
             ),

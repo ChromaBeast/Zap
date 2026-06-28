@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_avatar.dart';
-import 'package:zap/core/widgets/zap_bottom_sheet.dart';
-import 'package:zap/core/widgets/zap_button.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_avatar.dart';
+import 'package:zap/core/widgets/app_bottom_sheet.dart';
+import 'package:zap/core/widgets/app_button.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 
@@ -18,7 +18,7 @@ class FriendDetailSheet extends StatefulWidget {
   final FriendsFeatureState controller;
 
   static Future<void> show(BuildContext context, Friend friend, FriendsFeatureState controller) {
-    return ZapBottomSheet.show<void>(
+    return AppBottomSheet.show<void>(
       context: context,
       title: 'Friend Details',
       child: FriendDetailSheet(friend: friend, controller: controller),
@@ -47,41 +47,41 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
         Center(
           child: Column(
             children: [
-              ZapAvatar(
+              AppAvatar(
                 initials: name.substring(0, 1).toUpperCase(),
                 size: 80,
-                statusColor: isOnline ? ZapTokens.signalGreen : Colors.grey,
+                statusColor: isOnline ? AppTokens.signalGreen : Colors.grey,
               ),
-              const SizedBox(height: ZapTokens.space16),
+              const SizedBox(height: AppTokens.space16),
               Text(
                 name,
-                style: ZapTokens.displayMd.copyWith(
+                style: AppTokens.displayMd.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: ZapTokens.textFor(context),
+                  color: AppTokens.textFor(context),
                 ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 4),
               Text(
                 widget.friend.friendEmail,
-                style: ZapTokens.bodyMd.copyWith(
-                  color: ZapTokens.mutedTextFor(context),
+                style: AppTokens.bodyMd.copyWith(
+                  color: AppTokens.mutedTextFor(context),
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: ZapTokens.space8),
+              const SizedBox(height: AppTokens.space8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: isOnline
-                      ? ZapTokens.signalGreen.withValues(alpha: 0.08)
+                      ? AppTokens.signalGreen.withValues(alpha: 0.08)
                       : theme.dividerColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   isOnline ? 'Online' : 'Offline',
-                  style: ZapTokens.label.copyWith(
-                    color: isOnline ? ZapTokens.signalGreen : ZapTokens.mutedTextFor(context),
+                  style: AppTokens.label.copyWith(
+                    color: isOnline ? AppTokens.signalGreen : AppTokens.mutedTextFor(context),
                     fontWeight: FontWeight.bold,
                     fontSize: 11,
                   ),
@@ -90,13 +90,13 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
             ],
           ),
         ),
-        const SizedBox(height: ZapTokens.space24),
+        const SizedBox(height: AppTokens.space24),
         const Divider(),
-        const SizedBox(height: ZapTokens.space16),
+        const SizedBox(height: AppTokens.space16),
         Row(
           children: [
             Expanded(
-              child: ZapButton(
+              child: AppButton(
                 label: 'Quick Share Files',
                 icon: LucideIcons.send,
                 onTap: () {
@@ -107,14 +107,14 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
             ),
           ],
         ),
-        const SizedBox(height: ZapTokens.space12),
+        const SizedBox(height: AppTokens.space12),
         Row(
           children: [
             Expanded(
-              child: ZapButton(
+              child: AppButton(
                 label: isFavorite ? 'Remove Favorite' : 'Mark Favorite',
                 icon: isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-                variant: ZapButtonVariant.secondary,
+                variant: AppButtonVariant.secondary,
                 onTap: () {
                   setState(() {
                     widget.controller.toggleFavorite(widget.friend);
@@ -124,10 +124,10 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: ZapButton(
+              child: AppButton(
                 label: 'Remove Friend',
                 icon: LucideIcons.user_minus,
-                variant: ZapButtonVariant.destructive,
+                variant: AppButtonVariant.destructive,
                 onTap: () async {
                   Navigator.pop(context);
                   await widget.controller.removeFriend(widget.friend);

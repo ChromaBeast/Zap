@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:zap/app/theme/app_color.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 
 part 'app_theme_components.dart';
 part 'app_theme_button_styles.dart';
@@ -12,12 +11,12 @@ class AppTheme {
 
   static Color get primaryColor => _activeAppColor.primaryColor;
   static Color get secondaryColor => _activeAppColor.secondaryColor;
-  static const Color accentTeal = ZapTokens.signalGreen;
-  static const Color warningColor = ZapTokens.signalAmber;
-  static const Color errorColor = ZapTokens.signalRose;
+  static const Color accentTeal = AppTokens.signalGreen;
+  static const Color warningColor = AppTokens.signalAmber;
+  static const Color errorColor = AppTokens.signalRose;
 
   static TextTheme bodyTextTheme(TextTheme baseTheme) =>
-      GoogleFonts.plusJakartaSansTextTheme(baseTheme);
+      baseTheme.apply(fontFamily: AppTokens.fontFamily);
 
   static TextStyle displayTextStyle({
     required Color color,
@@ -26,7 +25,8 @@ class AppTheme {
     double? letterSpacing,
     double? height,
   }) {
-    return GoogleFonts.plusJakartaSans(
+    return TextStyle(
+      fontFamily: AppTokens.fontFamily,
       color: color,
       fontSize: fontSize,
       fontWeight: fontWeight,
@@ -42,7 +42,8 @@ class AppTheme {
     double? letterSpacing,
     double? height,
   }) {
-    return GoogleFonts.plusJakartaSans(
+    return TextStyle(
+      fontFamily: AppTokens.fontFamily,
       color: color,
       fontSize: fontSize,
       fontWeight: fontWeight,
@@ -135,6 +136,7 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: AppTokens.fontFamily,
       brightness: brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: bg,

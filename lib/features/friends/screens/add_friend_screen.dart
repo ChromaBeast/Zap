@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/providers/feature_providers.dart';
-import 'package:zap/core/theme/zap_motion.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_motion.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_discovery_models.dart';
@@ -25,17 +25,17 @@ class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
   Widget build(BuildContext context) {
     final controller = ref.watch(friendsStateProvider);
 
-    return ZapScaffold(
+    return AppScaffold(
       ambient: AmbientMode.breathe,
-      ambientColor: ZapTokens.signalPurple,
-      appBar: const ZapAppBar(titleText: 'Find People'),
+      ambientColor: AppTokens.signalPurple,
+      appBar: const AppAppBar(titleText: 'Find People'),
       body: Column(
         children: [
           _buildModeChipsRow(),
-          const SizedBox(height: ZapTokens.space16),
+          const SizedBox(height: AppTokens.space16),
           Expanded(
             child: AnimatedSwitcher(
-              duration: ZapMotion.normal,
+              duration: AppMotion.normal,
               transitionBuilder: (child, animation) {
                 return FadeTransition(
                   opacity: animation,
@@ -56,22 +56,22 @@ class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
   Widget _buildModeChipsRow() {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space20),
+      padding: const EdgeInsets.symmetric(horizontal: AppTokens.space20),
       child: Row(
         children: [
-          ZapChip(
+          AppChip(
             label: 'Search',
             isSelected: _activeTab == 'search',
             onTap: () => setState(() => _activeTab = 'search'),
           ),
-          const SizedBox(width: ZapTokens.space8),
-          ZapChip(
+          const SizedBox(width: AppTokens.space8),
+          AppChip(
             label: 'QR Code',
             isSelected: _activeTab == 'qr',
             onTap: () => setState(() => _activeTab = 'qr'),
           ),
-          const SizedBox(width: ZapTokens.space8),
-          ZapChip(
+          const SizedBox(width: AppTokens.space8),
+          AppChip(
             label: 'Invite Link',
             isSelected: _activeTab == 'invite',
             onTap: () => setState(() => _activeTab = 'invite'),
@@ -100,17 +100,17 @@ class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
         key: const ValueKey('searchView'),
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space20, vertical: ZapTokens.space8),
-            child: ZapSearchBar(
+            padding: const EdgeInsets.symmetric(horizontal: AppTokens.space20, vertical: AppTokens.space8),
+            child: AppSearchBar(
               controller: controller.emailController,
               hint: 'friend@example.com or @username',
               onChanged: (_) {},
             ),
           ),
-          const SizedBox(height: ZapTokens.space8),
+          const SizedBox(height: AppTokens.space8),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space20),
-            child: ZapButton(
+            padding: const EdgeInsets.symmetric(horizontal: AppTokens.space20),
+            child: AppButton(
               label: 'Search',
               icon: LucideIcons.search,
               isLoading: controller.isSearching.value,
@@ -118,10 +118,10 @@ class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
               onTap: controller.searchForPerson,
             ),
           ),
-          const SizedBox(height: ZapTokens.space16),
+          const SizedBox(height: AppTokens.space16),
           Expanded(
             child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: ZapTokens.space20),
+              padding: const EdgeInsets.symmetric(horizontal: AppTokens.space20),
               itemCount: results.length,
               itemBuilder: (context, index) {
                 final result = results[index];
@@ -129,31 +129,31 @@ class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
                 final eligible = result.relationship == FriendRelationshipState.eligible;
 
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: ZapTokens.space8),
-                  child: ZapCard(
+                  padding: const EdgeInsets.only(bottom: AppTokens.space8),
+                  child: AppCard(
                     child: Row(
                       children: [
-                        ZapAvatar(initials: name.substring(0, 1), size: 40),
-                        const SizedBox(width: ZapTokens.space16),
+                        AppAvatar(initials: name.substring(0, 1), size: 40),
+                        const SizedBox(width: AppTokens.space16),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 name,
-                                style: ZapTokens.titleMd.copyWith(color: ZapTokens.textFor(context)),
+                                style: AppTokens.titleMd.copyWith(color: AppTokens.textFor(context)),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 result.email,
-                                style: ZapTokens.bodyMd.copyWith(color: ZapTokens.tertiaryTextFor(context)),
+                                style: AppTokens.bodyMd.copyWith(color: AppTokens.tertiaryTextFor(context)),
                               ),
                             ],
                           ),
                         ),
-                        ZapButton(
+                        AppButton(
                           label: eligible ? 'Add' : 'Pending',
-                          variant: eligible ? ZapButtonVariant.primary : ZapButtonVariant.secondary,
+                          variant: eligible ? AppButtonVariant.primary : AppButtonVariant.secondary,
                           compact: true,
                           onTap: result.canSendRequest ? () => controller.sendSearchResultRequest(result) : null,
                         ),
@@ -174,14 +174,14 @@ class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
     return Center(
       key: const ValueKey('qrView'),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(ZapTokens.space24),
+        padding: const EdgeInsets.all(AppTokens.space24),
         child: Column(
           children: [
-            ZapQRDisplay(data: payload, size: 220),
-            const SizedBox(height: ZapTokens.space24),
-            ZapButton(
+            AppQRDisplay(data: payload, size: 220),
+            const SizedBox(height: AppTokens.space24),
+            AppButton(
               label: 'Scan Their QR',
-              variant: ZapButtonVariant.secondary,
+              variant: AppButtonVariant.secondary,
               icon: LucideIcons.scan,
               onTap: controller.scanPersonQr,
             ),
@@ -198,17 +198,17 @@ class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
     return Center(
       key: const ValueKey('inviteView'),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(ZapTokens.space24),
-        child: ZapCard(
-          glow: ZapTokens.signalPurple,
+        padding: const EdgeInsets.all(AppTokens.space24),
+        child: AppCard(
+          glow: AppTokens.signalPurple,
           child: Column(
             children: [
               Text(
                 'Share Invite Link',
-                style: ZapTokens.titleLg.copyWith(color: ZapTokens.textFor(context)),
+                style: AppTokens.titleLg.copyWith(color: AppTokens.textFor(context)),
               ),
-              const SizedBox(height: ZapTokens.space12),
-              ZapTextField(
+              const SizedBox(height: AppTokens.space12),
+              AppTextField(
                 label: 'Your Invite Link',
                 controller: TextEditingController(text: inviteLink),
                 readOnly: true,
@@ -220,10 +220,10 @@ class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
                   },
                 ),
               ),
-              const SizedBox(height: ZapTokens.space20),
-              ZapButton(
+              const SizedBox(height: AppTokens.space20),
+              AppButton(
                 label: 'Share Link',
-                variant: ZapButtonVariant.primary,
+                variant: AppButtonVariant.primary,
                 fullWidth: true,
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: inviteLink));

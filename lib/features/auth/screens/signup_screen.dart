@@ -3,12 +3,12 @@ import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
-import 'package:zap/core/widgets/zap_text_field.dart';
-import 'package:zap/core/widgets/zap_button.dart';
-import 'package:zap/core/widgets/zap_snackbar.dart';
-import 'package:zap/core/widgets/zap_progress_bar.dart';
+import 'package:zap/core/widgets/app_text_field.dart';
+import 'package:zap/core/widgets/app_button.dart';
+import 'package:zap/core/widgets/app_snackbar.dart';
+import 'package:zap/core/widgets/app_progress_bar.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -67,23 +67,23 @@ class _SignupScreenState extends State<SignupScreen> {
       try {
         await auth.sendEmailVerification();
         if (mounted) {
-          ZapSnackbar.show(
+          AppSnackbar.show(
             context,
             'We sent a verification email. Check your inbox to continue.',
-            type: ZapSnackbarType.success,
+            type: AppSnackbarType.success,
           );
         }
       } catch (e) {
         if (mounted) {
           final f = authFeedbackMessage(e, fallbackTitle: 'Verification fail', fallbackDetail: 'Please try again.');
-          ZapSnackbar.show(context, '${f.title}: ${f.detail}', type: ZapSnackbarType.error);
+          AppSnackbar.show(context, '${f.title}: ${f.detail}', type: AppSnackbarType.error);
         }
       }
       await Zap.offAllNamed(AppRoutes.root);
     } catch (e) {
       if (mounted) {
         final f = authFeedbackMessage(e, fallbackTitle: 'Signup failed', fallbackDetail: 'Please try again.');
-        ZapSnackbar.show(context, '${f.title}: ${f.detail}', type: ZapSnackbarType.error);
+        AppSnackbar.show(context, '${f.title}: ${f.detail}', type: AppSnackbarType.error);
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -94,10 +94,10 @@ class _SignupScreenState extends State<SignupScreen> {
   Widget build(BuildContext context) {
     final strength = _getPasswordStrength();
     final barColor = strength <= 0.25
-        ? ZapTokens.signalRose
+        ? AppTokens.signalRose
         : strength <= 0.75
-            ? ZapTokens.signalAmber
-            : ZapTokens.signalGreen;
+            ? AppTokens.signalAmber
+            : AppTokens.signalGreen;
 
     return AuthShell(
       title: 'Create your account',
@@ -108,22 +108,22 @@ class _SignupScreenState extends State<SignupScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ZapTextField(
+              AppTextField(
                 label: 'Display Name',
                 hint: 'John Doe',
                 controller: _usernameController,
                 validator: (v) => (v == null || v.isEmpty) ? 'Please enter a name' : null,
               ),
-              const SizedBox(height: ZapTokens.space16),
-              ZapTextField(
+              const SizedBox(height: AppTokens.space16),
+              AppTextField(
                 label: 'Email Address',
                 hint: 'name@example.com',
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 validator: (v) => (v == null || !v.contains('@')) ? 'Please enter a valid email' : null,
               ),
-              const SizedBox(height: ZapTokens.space16),
-              ZapTextField(
+              const SizedBox(height: AppTokens.space16),
+              AppTextField(
                 label: 'Password',
                 hint: 'Enter password',
                 controller: _passwordController,
@@ -131,21 +131,21 @@ class _SignupScreenState extends State<SignupScreen> {
                 validator: (v) => (v == null || v.length < 6) ? 'Password must be at least 6 characters' : null,
               ),
               if (_passwordController.text.isNotEmpty) ...[
-                const SizedBox(height: ZapTokens.space8),
-                ZapProgressBar(value: strength, color: barColor),
+                const SizedBox(height: AppTokens.space8),
+                AppProgressBar(value: strength, color: barColor),
               ],
-              const SizedBox(height: ZapTokens.space16),
-              ZapTextField(
+              const SizedBox(height: AppTokens.space16),
+              AppTextField(
                 label: 'Confirm Password',
                 hint: 'Confirm password',
                 controller: _confirmPasswordController,
                 obscure: true,
                 validator: (v) => (v != _passwordController.text) ? 'Passwords do not match' : null,
               ),
-              const SizedBox(height: ZapTokens.space24),
-              ZapButton(
+              const SizedBox(height: AppTokens.space24),
+              AppButton(
                 label: 'Sign Up',
-                variant: ZapButtonVariant.primary,
+                variant: AppButtonVariant.primary,
                 isLoading: _isLoading,
                 onTap: _handleSignup,
                 fullWidth: true,
@@ -157,10 +157,10 @@ class _SignupScreenState extends State<SignupScreen> {
       footer: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text("Already have an account? ", style: ZapTokens.bodyMd.copyWith(color: ZapTokens.mutedTextFor(context))),
+          Text("Already have an account? ", style: AppTokens.bodyMd.copyWith(color: AppTokens.mutedTextFor(context))),
           TextButton(
             onPressed: () => Zap.back(),
-            child: const Text('Login', style: TextStyle(fontWeight: FontWeight.bold, color: ZapTokens.signalBlue)),
+            child: const Text('Login', style: TextStyle(fontWeight: FontWeight.bold, color: AppTokens.signalBlue)),
           ),
         ],
       ),

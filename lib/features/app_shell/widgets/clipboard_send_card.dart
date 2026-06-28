@@ -3,9 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:path/path.dart' as p;
 import 'package:file_picker/file_picker.dart' show PlatformFile;
-import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_card.dart';
-import 'package:zap/core/widgets/zap_button.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/state/app_runtime.dart';
@@ -63,8 +62,9 @@ class ClipboardSendCard extends StatelessWidget {
 
     final primaryColor = theme.colorScheme.primary;
 
-    return ZapCard(
-      glow: primaryColor,
+    return AppGlassCard(
+      blur: 20,
+      opacity: isDark ? 0.45 : 0.65,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -84,35 +84,35 @@ class ClipboardSendCard extends StatelessWidget {
                   size: 20,
                 ),
               ),
-              const SizedBox(width: ZapTokens.space12),
+              const SizedBox(width: AppTokens.space12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       _isUrl ? 'Share Copied Link' : 'Share Copied Text',
-                      style: ZapTokens.titleMd.copyWith(
-                        color: ZapTokens.textFor(context),
+                      style: AppTokens.titleMd.copyWith(
+                        color: AppTokens.textFor(context),
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: ZapTokens.space4),
+                    const SizedBox(height: AppTokens.space4),
                     Text(
                       text.trim(),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: ZapTokens.bodyMd.copyWith(
-                        color: ZapTokens.mutedTextFor(context),
+                      style: AppTokens.bodyMd.copyWith(
+                        color: AppTokens.mutedTextFor(context),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: ZapTokens.space8),
+              const SizedBox(width: AppTokens.space8),
               IconButton(
                 icon: Icon(
                   LucideIcons.x,
-                  color: ZapTokens.mutedTextFor(context),
+                  color: AppTokens.mutedTextFor(context),
                   size: 18,
                 ),
                 padding: EdgeInsets.zero,
@@ -122,15 +122,15 @@ class ClipboardSendCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: ZapTokens.space16),
+          const SizedBox(height: AppTokens.space16),
           Row(
             children: [
               Expanded(
-                child: ZapButton(
+                child: AppButton(
                   label: 'Send to Device',
                   icon: LucideIcons.send,
                   onTap: () => _handleSend(context),
-                  size: ZapButtonSize.sm,
+                  size: AppButtonSize.sm,
                 ),
               ),
             ],

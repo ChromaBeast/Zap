@@ -4,7 +4,7 @@ import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
-import 'package:zap/core/widgets/zap_empty_state.dart';
+import 'package:zap/core/widgets/app_empty_state.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_list_tile.dart';
 import 'package:zap/features/friends/widgets/sheets/friend_detail_sheet.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
@@ -29,7 +29,7 @@ class FriendsTab extends StatelessWidget {
 
       if (list.isEmpty) {
         return ResponsiveContent(
-          child: ZapEmptyState(
+          child: AppEmptyState(
             iconData: Icons.people_outline,
             headline: 'No friends yet',
             subtext: 'Add a friend to start sharing.',

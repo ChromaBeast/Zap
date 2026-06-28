@@ -9,7 +9,7 @@ import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/app_shell/screens/main_screen.dart';
 import 'package:zap/features/app_shell/screens/notifications_screen.dart';
-import 'package:zap/core/theme/zap_motion.dart';
+import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/features/auth/screens/forgot_password_screen.dart';
 import 'package:zap/features/auth/screens/login_screen.dart';
 import 'package:zap/features/auth/screens/signup_screen.dart';
@@ -226,8 +226,8 @@ enum _ZapRouteTransition { push, modal, fade }
 
 Duration _transitionDuration(_ZapRouteTransition transition) {
   return switch (transition) {
-    _ZapRouteTransition.fade => ZapMotion.slow,
-    _ZapRouteTransition.push || _ZapRouteTransition.modal => ZapMotion.normal,
+    _ZapRouteTransition.fade => AppMotion.slow,
+    _ZapRouteTransition.push || _ZapRouteTransition.modal => AppMotion.normal,
   };
 }
 
@@ -239,9 +239,9 @@ Widget _buildTransition(
   final curved = CurvedAnimation(
     parent: animation,
     curve: transition == _ZapRouteTransition.modal
-        ? ZapMotion.spring
-        : ZapMotion.ease,
-    reverseCurve: ZapMotion.ease,
+        ? AppMotion.spring
+        : AppMotion.ease,
+    reverseCurve: AppMotion.ease,
   );
 
   return switch (transition) {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/core/theme/zap_motion.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_motion.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/shared/services/system/onboarding/onboarding_service.dart';
@@ -34,8 +34,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Future<void> _nextPage() async {
     await _pageController.nextPage(
-      duration: ZapMotion.normal,
-      curve: ZapMotion.ease,
+      duration: AppMotion.normal,
+      curve: AppMotion.ease,
     );
   }
 
@@ -54,29 +54,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       const OnboardingPageData(
         title: 'Discover Devices',
         description: 'Find nearby devices instantly.',
-        color: ZapTokens.signalBlue,
-        accent: ZapTokens.signalAmber,
+        color: AppTokens.signalBlue,
+        accent: AppTokens.signalAmber,
         painter: OnboardingIllustrationKind.radar,
       ),
       const OnboardingPageData(
         title: 'Select Files',
         description: 'Lift files from folders and build a transfer stack.',
-        color: ZapTokens.signalAmber,
-        accent: ZapTokens.signalPurple,
+        color: AppTokens.signalAmber,
+        accent: AppTokens.signalPurple,
         painter: OnboardingIllustrationKind.fileStack,
       ),
       const OnboardingPageData(
         title: 'Transfer',
         description: 'Watch files move from this device to the receiver.',
-        color: ZapTokens.signalGreen,
-        accent: ZapTokens.signalBlue,
+        color: AppTokens.signalGreen,
+        accent: AppTokens.signalBlue,
         painter: OnboardingIllustrationKind.transfer,
       ),
       const OnboardingPageData(
         title: 'Verify',
         description: 'Every transfer verified.',
-        color: ZapTokens.signalPurple,
-        accent: ZapTokens.signalGreen,
+        color: AppTokens.signalPurple,
+        accent: AppTokens.signalGreen,
         painter: OnboardingIllustrationKind.proof,
       ),
     ];
@@ -101,8 +101,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     end: Alignment.bottomCenter,
                     colors: [
                       Colors.transparent,
-                      ZapTokens.bg.withValues(alpha: 0.10),
-                      ZapTokens.bg.withValues(alpha: 0.94),
+                      AppTokens.bg.withValues(alpha: 0.10),
+                      AppTokens.bg.withValues(alpha: 0.94),
                     ],
                     stops: const [0, 0.58, 1],
                   ),
@@ -112,20 +112,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(ZapTokens.space20),
+              padding: const EdgeInsets.all(AppTokens.space20),
               child: Column(
                 children: [
                   Align(
                     alignment: Alignment.topRight,
                     child: AnimatedOpacity(
                       opacity: isLastPage ? 0.0 : 1.0,
-                      duration: ZapMotion.quick,
+                      duration: AppMotion.quick,
                       child: IgnorePointer(
                         ignoring: isLastPage,
-                        child: ZapButton(
+                        child: AppButton(
                           label: l10n?.onboardingSkip ?? 'Skip',
-                          variant: ZapButtonVariant.ghost,
-                          size: ZapButtonSize.sm,
+                          variant: AppButtonVariant.ghost,
+                          size: AppButtonSize.sm,
                           onTap: _finish,
                         ),
                       ),
@@ -133,11 +133,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   const Spacer(),
                   _PageIndicators(count: pages.length, activeIndex: _pageIndex),
-                  const SizedBox(height: ZapTokens.space20),
+                  const SizedBox(height: AppTokens.space20),
                   Row(
                     children: [
                       Expanded(
-                        child: ZapButton(
+                        child: AppButton(
                           label: isLastPage
                               ? (l10n?.onboardingFinish ?? 'Get Started')
                               : (l10n?.onboardingContinue ?? 'Continue'),
@@ -148,14 +148,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ],
                   ),
                   if (isLastPage) ...[
-                    const SizedBox(height: ZapTokens.space8),
-                    ZapButton(
+                    const SizedBox(height: AppTokens.space8),
+                    AppButton(
                       label: l10n?.onboardingSetupChecklist ??
                           'Run Setup Checklist',
-                      variant: ZapButtonVariant.ghost,
-                      size: ZapButtonSize.sm,
+                      variant: AppButtonVariant.ghost,
+                      size: AppButtonSize.sm,
                       fullWidth: true,
-                      foregroundColor: ZapTokens.signalBlue,
+                      foregroundColor: AppTokens.signalBlue,
                       onTap: _runSetupChecklist,
                     ),
                   ],
@@ -182,15 +182,15 @@ class _PageIndicators extends StatelessWidget {
       children: [
         for (var index = 0; index < count; index++)
           AnimatedContainer(
-            duration: ZapMotion.normal,
-            curve: ZapMotion.spring,
-            margin: const EdgeInsets.symmetric(horizontal: ZapTokens.space4),
+            duration: AppMotion.normal,
+            curve: AppMotion.spring,
+            margin: const EdgeInsets.symmetric(horizontal: AppTokens.space4),
             width: index == activeIndex ? 32.0 : 8.0,
             height: 8,
             decoration: BoxDecoration(
               color: Colors.white
                   .withValues(alpha: index == activeIndex ? 1.0 : 0.4),
-              borderRadius: BorderRadius.circular(ZapTokens.rFull),
+              borderRadius: BorderRadius.circular(AppTokens.rFull),
             ),
           ),
       ],

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/features/app_shell/screens/home_screen.dart';
-import 'package:zap/features/app_shell/screens/radar_screen.dart';
 import 'package:zap/features/friends/screens/friends_screen.dart';
 import 'package:zap/features/transfers/history/screens/history_screen.dart';
 import 'package:zap/shared/state/app_runtime.dart';
@@ -84,13 +83,7 @@ void main() {
     debugPrint('HomeScreen rendered successfully!');
   });
 
-  testWidgets('RadarScreen Rendering Test', (WidgetTester tester) async {
-    await tester.runAsync(() => setupFakes());
-    await tester.pumpWidget(wrapWithRiverpod(const RadarScreen()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    debugPrint('RadarScreen rendered successfully!');
-  });
+
 
   testWidgets('FriendsScreen Rendering Test', (WidgetTester tester) async {
     await tester.runAsync(() => setupFakes());

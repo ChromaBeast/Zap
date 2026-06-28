@@ -2,12 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/features/app_shell/widgets/clipboard_send_card.dart';
 import 'package:zap/app/providers/feature_providers.dart';
-import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
-import 'package:zap/features/app_shell/widgets/discovery_card.dart';
 import 'package:zap/features/app_shell/widgets/home_header.dart';
 import 'package:zap/features/app_shell/widgets/first_transfer_card.dart';
 import 'package:zap/features/app_shell/screens/home_screen_warmup_placeholders.dart';
@@ -24,7 +22,7 @@ import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
-import 'package:zap/core/widgets/zap_entrance_stagger.dart';
+import 'package:zap/core/widgets/app_entrance_stagger.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -114,6 +112,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: AppScreenBackground(
         child: SafeArea(
+          bottom: false,
           child: Column(
             children: [
               const ResponsiveContent(
@@ -132,8 +131,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         child: ResponsiveContent(
                           child: _HomeBodyContent(
                             warmupReady: _warmupReady,
-                            onRadarTap: () =>
-                                Zap.maybeFind<MainShellState>()?.showRadar(),
                             clipboardText: _clipboardText,
                             onDismissClipboard: () {
                               setState(() {
@@ -158,13 +155,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
 class _HomeBodyContent extends StatelessWidget {
   final bool warmupReady;
-  final VoidCallback onRadarTap;
   final String? clipboardText;
   final VoidCallback onDismissClipboard;
 
   const _HomeBodyContent({
     required this.warmupReady,
-    required this.onRadarTap,
     required this.clipboardText,
     required this.onDismissClipboard,
   });
@@ -180,43 +175,38 @@ class _HomeBodyContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (showFirstTransferCard) ...[
-          const ZapEntranceStagger(
+          const AppEntranceStagger(
             delay: Duration.zero,
             child: FirstTransferCard(),
           ),
-          const SizedBox(height: ZapTokens.space16),
+          const SizedBox(height: AppTokens.space16),
         ],
-        ZapEntranceStagger(
-          delay: const Duration(milliseconds: 50),
-          child: DiscoveryCard(onTap: onRadarTap),
-        ),
-        const SizedBox(height: ZapTokens.space16),
         if (clipboardText != null) ...[
-          ZapEntranceStagger(
-            delay: const Duration(milliseconds: 75),
+          AppEntranceStagger(
+            delay: const Duration(milliseconds: 50),
             child: ClipboardSendCard(
               text: clipboardText!,
               onDismiss: onDismissClipboard,
             ),
           ),
-          const SizedBox(height: ZapTokens.space16),
+          const SizedBox(height: AppTokens.space16),
         ],
-        const ZapEntranceStagger(
+        const AppEntranceStagger(
           delay: Duration(milliseconds: 100),
           child: ActionButtonsSection(),
         ),
-        const SizedBox(height: ZapTokens.space24),
+        const SizedBox(height: AppTokens.space24),
         if (warmupReady) ...[
-          const ZapEntranceStagger(
+          const AppEntranceStagger(
             delay: Duration(milliseconds: 150),
             child: DevicePickerSection(),
           ),
         ] else ...[
-          const ZapEntranceStagger(
+          const AppEntranceStagger(
             delay: Duration(milliseconds: 150),
             child: HomeWarmupSectionStack(),
           ),
-          const SizedBox(height: ZapTokens.space24),
+          const SizedBox(height: AppTokens.space24),
         ],
       ],
     );
@@ -224,14 +214,13 @@ class _HomeBodyContent extends StatelessWidget {
     final rightPane = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ZapEntranceStagger(
+        AppEntranceStagger(
           delay: const Duration(milliseconds: 200),
           child: warmupReady
               ? const ActiveTransfersSection()
               : const ActiveTransfersSection(isLoading: true),
         ),
-        const SizedBox(height: ZapTokens.space24),
-        const ZapEntranceStagger(
+        const AppEntranceStagger(
           delay: Duration(milliseconds: 250),
           child: PastActivitySection(),
         ),
@@ -239,17 +228,17 @@ class _HomeBodyContent extends StatelessWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(0, ZapTokens.space8, 0, 0),
+      padding: const EdgeInsets.fromLTRB(0, AppTokens.space8, 0, 0),
       child: appUsesTwoPaneLayout(width)
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(flex: 11, child: leftPane),
-                const SizedBox(width: ZapTokens.space24),
+                const SizedBox(width: AppTokens.space24),
                 Expanded(
                   flex: 9,
                   child: Padding(
-                    padding: const EdgeInsets.only(top: ZapTokens.space24),
+                    padding: const EdgeInsets.only(top: AppTokens.space24),
                     child: rightPane,
                   ),
                 ),
@@ -259,11 +248,8 @@ class _HomeBodyContent extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 leftPane,
-                const SizedBox(height: ZapTokens.space20),
-                Padding(
-                  padding: const EdgeInsets.only(top: ZapTokens.space24),
-                  child: rightPane,
-                ),
+                const SizedBox(height: AppTokens.space16),
+                rightPane,
               ],
             ),
     );

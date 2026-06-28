@@ -1,19 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/core_providers.dart';
-import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/app/theme/theme_settings_state.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/profile/utils/support_actions.dart';
-import 'package:zap/features/profile/widgets/dialogs/edit_name_dialog.dart';
-import 'package:zap/features/profile/widgets/profile_device_card.dart';
-import 'package:zap/features/profile/widgets/profile_widgets.dart';
-import 'package:zap/features/profile/widgets/display/storage_card.dart';
-import 'package:zap/features/profile/widgets/sheets/device_pairing_sheet.dart';
-import 'package:zap/features/profile/widgets/sheets/all_devices_sheet.dart';
-import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/features/profile/widgets/user_profile_card.dart';
+import 'package:zap/features/profile/widgets/profile_settings_group.dart';
+import 'package:zap/features/profile/widgets/sheets/edit_profile_sheet.dart';
+import 'package:zap/features/profile/widgets/profile_settings_tile.dart';
+import 'package:zap/features/profile/widgets/settings/appearance_pickers.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
@@ -21,7 +19,7 @@ class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   Future<void> _logout(BuildContext context) async {
-    await ZapConfirmSheet.show<void>(
+    await AppConfirmSheet.show<void>(
       context: context,
       title: 'Log Out',
       body: 'Sign out of Zap on this device?',
@@ -34,165 +32,151 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmRemoveDevice(
-    BuildContext context,
-    DeviceService service,
-    String id,
-    String name,
-  ) async {
-    await ZapConfirmSheet.show<void>(
+  Future<void> _sendPasswordReset(BuildContext context, String email) async {
+    await AppConfirmSheet.show<void>(
       context: context,
-      title: 'Remove Device',
-      body: 'Remove $name from your trusted devices?',
-      confirmLabel: 'Remove',
-      destructive: true,
+      title: 'Reset Password',
+      body: 'Send a password reset link to $email?',
+      confirmLabel: 'Send Link',
       onConfirm: () async {
-        await service.removeDeviceById(id);
-        AppToast.success('Device removed');
+        try {
+          await Zap.find<AuthService>().sendPasswordResetEmail(email);
+          AppToast.success('Password reset email sent');
+        } catch (e) {
+          AppToast.error('Failed to send reset email', detail: e.toString());
+        }
       },
     );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(profileServicesProvider);
-    final ctrl = ref.watch(profileStateProvider);
-    final user = ref.watch(authServiceProvider).currentUser;
-    final userName = user?.displayName?.trim().isNotEmpty == true
-        ? user!.displayName!.trim()
-        : 'Zap User';
-    final userEmail = user?.email ?? 'user@example.com';
-    final username =
-        userEmail.contains('@') ? userEmail.split('@').first : userEmail;
+    final themeCtrl = ref.watch(themeSettingsProvider);
+    final isDark = themeCtrl.selection != AppThemeSelection.light;
 
-    return ZapScaffold(
+    return AppScaffold(
       ambient: AmbientMode.breathe,
-      ambientColor: ZapTokens.signalPurple,
-      dynamicColor: true,
+      ambientColor: AppTokens.signalPurple,
       padding: EdgeInsets.zero,
-      safeArea: false,
-      body: SafeArea(
-        child: CustomScrollView(
+      appBar: const AppAppBar(
+        titleText: 'Profile',
+      ),
+      body: AppSignalBuilder(() {
+        final authService = Zap.find<AuthService>();
+        final user = authService.user;
+
+        final userName = user?.displayName?.trim().isNotEmpty == true
+            ? user!.displayName!.trim()
+            : 'Zap User';
+        final userEmail = user?.email ?? 'user@example.com';
+        final username = userEmail.contains('@') ? userEmail.split('@').first : userEmail;
+
+        return CustomScrollView(
           slivers: [
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                ZapTokens.space20,
-                ZapTokens.space12,
-                ZapTokens.space20,
-                ZapTokens.space40,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.space16,
+                vertical: AppTokens.space16,
               ),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
-                  ProfileHero(
+                  UserProfileCard(
                     name: userName,
-                    username: username,
+                    subtitle: '@$username',
                     imageUrl: user?.photoURL,
-                    onEdit: () => showDialog(
-                      context: context,
-                      builder: (_) => EditNameDialog(currentName: userName),
-                    ),
-                    onSettings: () => Zap.toNamed(AppRoutes.settings),
+                    onTap: () => EditProfileSheet.show(context, userName, user?.photoURL),
                   ),
-                  const SizedBox(height: ZapTokens.space24),
-                  StorageCard(
-                    totalBytes: ctrl.totalBytes,
-                    totalFiles: ctrl.totalFiles.value,
-                    friendCount: ctrl.friendCount,
-                    deviceCount: ctrl.deviceCount,
+                  const SizedBox(height: AppTokens.space24),
+                  const AppSectionHeader(title: 'Other Settings', dim: true),
+                  const SizedBox(height: AppTokens.space8),
+                  ProfileSettingsGroup(
+                    children: [
+                      ProfileSettingsTile(
+                        icon: Icons.person_outline_rounded,
+                        title: 'Profile Details',
+                        onTap: () => Zap.toNamed(AppRoutes.accountData),
+                      ),
+                      ProfileSettingsTile(
+                        icon: Icons.shield_outlined,
+                        title: 'Password',
+                        onTap: () => _sendPasswordReset(context, userEmail),
+                      ),
+                      ProfileSettingsTile(
+                        icon: Icons.notifications_none_rounded,
+                        title: 'Notifications',
+                        onTap: () => Zap.toNamed(AppRoutes.settings),
+                      ),
+                      ProfileSettingsTile(
+                        icon: Icons.dark_mode_outlined,
+                        title: 'Dark Mode',
+                        trailing: AppToggle(
+                          value: isDark,
+                          onChanged: (val) {
+                            themeCtrl.setSelection(
+                              val ? AppThemeSelection.dark : AppThemeSelection.light,
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: ZapTokens.space24),
-                  AppSignalBuilder(() {
-                    if (!Zap.isRegistered<DeviceService>()) {
-                      return const SizedBox.shrink();
-                    }
-                    final service = Zap.find<DeviceService>();
-                    final devices = service.myDevices;
-                    if (devices.isEmpty) return const SizedBox.shrink();
-
-                    final displayedDevices = devices.take(2).toList();
-                    final hasMore = devices.length > 2;
-
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ZapSectionHeader(
-                          title: 'My Devices',
-                          action: 'Add',
-                          onAction: () => DevicePairingSheet.show(context),
+                  const SizedBox(height: AppTokens.space24),
+                  ProfileSettingsGroup(
+                    children: [
+                      ProfileSettingsTile(
+                        icon: Icons.headset_mic_outlined,
+                        title: 'Support',
+                        onTap: SupportActions.copySupportEmail,
+                      ),
+                      ProfileSettingsTile(
+                        icon: Icons.error_outline_rounded,
+                        title: 'Report an Issue',
+                        onTap: SupportActions.copySupportEmail,
+                      ),
+                      ProfileSettingsTile(
+                        icon: Icons.help_outline_rounded,
+                        title: 'About Zap',
+                        onTap: () => showAboutDialog(
+                          context: context,
+                          applicationName: 'Zap',
+                          applicationVersion: '2.0.0',
+                          applicationIcon: const FlutterLogo(size: 40),
+                          applicationLegalese: '© 2026 Zap Authors',
                         ),
-                        const SizedBox(height: ZapTokens.space8),
-                        for (final device in displayedDevices) ...[
-                          ProfileDeviceCard(
-                            name: device.name,
-                            os: device.os,
-                            active: device.isRecentlyActive,
-                            onRemove: () => _confirmRemoveDevice(
-                              context,
-                              service,
-                              device.id,
-                              device.name,
-                            ),
-                          ),
-                          const SizedBox(height: ZapTokens.space12),
-                        ],
-                        if (hasMore) ...[
-                          const SizedBox(height: ZapTokens.space4),
-                          Center(
-                            child: TextButton.icon(
-                              onPressed: () => AllDevicesSheet.show(
-                                context,
-                                devices,
-                                service,
-                                _confirmRemoveDevice,
-                              ),
-                              icon: const Icon(Icons.devices_other_rounded, size: 16),
-                              label: Text('View All Devices (${devices.length})'),
-                            ),
-                          ),
-                          const SizedBox(height: ZapTokens.space12),
-                        ],
-                      ],
-                    );
-                  }),
-                  const ZapSectionHeader(title: 'Account', dim: true),
-                  const SizedBox(height: ZapTokens.space8),
-                  ZapCard(
-                    padding: EdgeInsets.zero,
-                    child: Column(
-                      children: [
-                        ZapSettingsTile(
-                          icon: Icons.settings_outlined,
-                          title: 'Settings',
-                          trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: () => Zap.toNamed(AppRoutes.settings),
-                        ),
-                        ZapSettingsTile(
-                          icon: Icons.manage_accounts_rounded,
-                          title: 'Account & Data',
-                          trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: () => Zap.toNamed(AppRoutes.accountData),
-                        ),
-                        ZapSettingsTile(
-                          icon: Icons.privacy_tip_outlined,
-                          title: 'Privacy Policy',
-                          trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: SupportActions.openPrivacyPolicy,
-                        ),
-                        ZapSettingsTile(
-                          icon: Icons.logout_rounded,
-                          title: 'Logout',
-                          destructive: true,
-                          onTap: () => _logout(context),
-                        ),
-                      ],
+                      ),
+                      ProfileSettingsTile(
+                        icon: Icons.language_rounded,
+                        title: 'Language',
+                        onTap: () => LanguagePickerSheet.show(context),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppTokens.space24),
+                  ProfileSettingsGroup(
+                    children: [
+                      ProfileSettingsTile(
+                        icon: Icons.logout_rounded,
+                        title: 'Log out',
+                        onTap: () => _logout(context),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppTokens.space40),
+                  Center(
+                    child: Text(
+                      'Zap v2.0.0',
+                      style: AppTokens.label.copyWith(
+                        color: AppTokens.inkTertiary.withValues(alpha: 0.7),
+                      ),
                     ),
                   ),
+                  const SizedBox(height: AppTokens.space24),
                 ]),
               ),
             ),
           ],
-        ),
-      ),
+        );
+      }),
     );
   }
 }

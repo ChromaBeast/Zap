@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 
 void main() {
-  testWidgets('ZapEntranceStagger visibility test',
+  testWidgets('AppEntranceStagger visibility test',
       (WidgetTester tester) async {
     Zap.testMode = true;
 
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
-          body: ZapPageBody(
+          body: AppPageBody(
             ambient: AmbientMode.breathe,
             child: Center(
-              child: ZapEntranceStagger(
+              child: AppEntranceStagger(
                 child: Text('STAGGERED TEXT'),
               ),
             ),

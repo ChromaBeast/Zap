@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
@@ -65,7 +65,7 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
         subtitle: 'Pick files to send and save received ones.',
         complete: _storageGranted,
         icon: Icons.folder_open_rounded,
-        color: ZapTokens.signalBlue,
+        color: AppTokens.signalBlue,
         action: () async {
           await _permissions.requestStoragePermissions();
           await _refresh();
@@ -76,7 +76,7 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
         subtitle: 'Pair devices by scanning Zap QR codes.',
         complete: _cameraGranted,
         icon: Icons.qr_code_scanner_rounded,
-        color: ZapTokens.signalPurple,
+        color: AppTokens.signalPurple,
         action: () async {
           await _permissions.requestCameraPermission();
           await _refresh();
@@ -87,7 +87,7 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
         subtitle: 'Find nearby devices automatically.',
         complete: _locationGranted,
         icon: Icons.radar_rounded,
-        color: ZapTokens.signalBlue,
+        color: AppTokens.signalBlue,
         action: () async {
           await _permissions.requestLocationPermission();
           await _refresh();
@@ -98,7 +98,7 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
         subtitle: 'Peer-to-peer transfer engine is initialized.',
         complete: _webrtcReady,
         icon: Icons.swap_calls_rounded,
-        color: ZapTokens.signalAmber,
+        color: AppTokens.signalAmber,
         action: _refresh,
       ),
       SetupItem(
@@ -106,7 +106,7 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
         subtitle: 'Incoming transfer and friend request alerts.',
         complete: _notificationsGranted,
         icon: Icons.notifications_active_rounded,
-        color: ZapTokens.signalGreen,
+        color: AppTokens.signalGreen,
         action: () async {
           await _permissions.requestNotificationPermission();
           await _refresh();
@@ -117,12 +117,12 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
     final completion = completeCount / items.length;
     final activeIndex = items.indexWhere((item) => !item.complete);
 
-    return ZapScaffold(
-      ambient: AmbientMode.pulse,
-      ambientColor: completion == 1.0 ? ZapTokens.signalGreen : ZapTokens.signalBlue,
+    return AppScaffold(
+      ambient: AmbientMode.breathe,
+      ambientColor: completion == 1.0 ? AppTokens.signalGreen : AppTokens.signalBlue,
       padding: EdgeInsets.zero,
       safeArea: false,
-      appBar: ZapAppBar(
+      appBar: AppAppBar(
         titleText: 'Setup',
         leading: IconButton(
           icon: const Icon(Icons.close_rounded),
@@ -140,13 +140,13 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
             ),
             Expanded(
               child: _loading
-                  ? const Center(child: ZapRadarPulse(size: 72))
+                  ? const Center(child: CircularProgressIndicator())
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(
-                        ZapTokens.space16,
-                        ZapTokens.space12,
-                        ZapTokens.space16,
-                        ZapTokens.space32,
+                        AppTokens.space16,
+                        AppTokens.space12,
+                        AppTokens.space16,
+                        AppTokens.space32,
                       ),
                       itemBuilder: (context, index) {
                         return ChecklistCard(
@@ -154,7 +154,7 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
                           active: index == activeIndex,
                         );
                       },
-                      separatorBuilder: (_, __) => const SizedBox(height: ZapTokens.space12),
+                      separatorBuilder: (_, __) => const SizedBox(height: AppTokens.space12),
                       itemCount: items.length,
                     ),
             ),

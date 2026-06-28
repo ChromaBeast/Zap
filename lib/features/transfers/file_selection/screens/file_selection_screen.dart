@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/feature_providers.dart';
-import 'package:zap/core/theme/zap_motion.dart';
+import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/transfers/file_selection/widgets/add_files_zone.dart';
 import 'package:zap/features/transfers/file_selection/widgets/category_chips_row.dart';
@@ -11,7 +11,7 @@ import 'package:zap/features/transfers/file_selection/widgets/sticky_bottom_bar.
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/core/widgets/widgets.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 
 class FileSelectionScreen extends ConsumerWidget {
   const FileSelectionScreen({super.key});
@@ -56,11 +56,11 @@ class FileSelectionScreen extends ConsumerWidget {
           if (didPop) return;
           _closeSelectionScreen(context, controller);
         },
-        child: ZapScaffold(
+        child: AppScaffold(
           ambient: AmbientMode.none,
           padding: EdgeInsets.zero,
           bottomNavigationBar: StickyBottomBar(controller: controller),
-          appBar: ZapAppBar(
+          appBar: AppAppBar(
             titleText: 'Select Files',
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),
@@ -75,11 +75,11 @@ class FileSelectionScreen extends ConsumerWidget {
                 AddFilesZone(controller: controller),
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: ZapTokens.space20,
+                    horizontal: AppTokens.space20,
                   ),
                   child: FileSelectionComposerSummary(controller: controller),
                 ),
-                const SizedBox(height: ZapTokens.space8),
+                const SizedBox(height: AppTokens.space8),
                 SelectedFilesList(controller: controller),
               ],
             ),
@@ -134,22 +134,22 @@ class _FileSelectionDropSurfaceState extends State<_FileSelectionDropSurface> {
           onEnter: (_) => _setHovering(true),
           onExit: (_) => _setHovering(false),
           child: AnimatedContainer(
-            duration: ZapMotion.hoverDuration,
-            curve: ZapMotion.ease,
+            duration: AppMotion.hoverDuration,
+            curve: AppMotion.ease,
             decoration: BoxDecoration(
               color: active
-                  ? ZapTokens.signalBlue.withValues(alpha: 0.04)
+                  ? AppTokens.signalBlue.withValues(alpha: 0.04)
                   : Colors.transparent,
               border: Border.all(
                 color: active
-                    ? ZapTokens.signalBlue.withValues(alpha: 0.32)
+                    ? AppTokens.signalBlue.withValues(alpha: 0.32)
                     : Colors.transparent,
                 width: 2,
               ),
               boxShadow: [
                 if (active)
                   BoxShadow(
-                    color: ZapTokens.signalBlue.withValues(alpha: 0.16),
+                    color: AppTokens.signalBlue.withValues(alpha: 0.16),
                     blurRadius: 40,
                     spreadRadius: -12,
                   ),
@@ -162,10 +162,10 @@ class _FileSelectionDropSurfaceState extends State<_FileSelectionDropSurface> {
                   child: IgnorePointer(
                     child: AnimatedOpacity(
                       opacity: active ? 1 : 0,
-                      duration: ZapMotion.hoverDuration,
+                      duration: AppMotion.hoverDuration,
                       child: CustomPaint(
                         painter: _MagneticDropPainter(
-                          color: ZapTokens.signalBlue.withValues(alpha: 0.18),
+                          color: AppTokens.signalBlue.withValues(alpha: 0.18),
                         ),
                       ),
                     ),

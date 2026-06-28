@@ -6,7 +6,7 @@ import 'package:zap/features/transfers/file_selection/models/selection_models.da
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 
 class SelectedFilesList extends StatelessWidget {
   const SelectedFilesList({super.key, required this.controller});
@@ -19,7 +19,7 @@ class SelectedFilesList extends StatelessWidget {
       child: AppSignalBuilder(() {
         final files = controller.selectedFiles;
         if (files.isEmpty) {
-          return const ZapEmptyState(
+          return const AppEmptyState(
             title: 'No Files Selected',
             subtitle: 'Add files or a folder to build a transfer batch.',
           );
@@ -37,8 +37,8 @@ class SelectedFilesList extends StatelessWidget {
 
         return ReorderableListView.builder(
           padding: const EdgeInsets.symmetric(
-            horizontal: ZapTokens.space20,
-            vertical: ZapTokens.space8,
+            horizontal: AppTokens.space20,
+            vertical: AppTokens.space8,
           ),
           proxyDecorator: (child, index, animation) {
             return AnimatedBuilder(
@@ -77,23 +77,23 @@ class SelectedFilesList extends StatelessWidget {
                 },
                 background: Container(
                   alignment: Alignment.centerRight,
-                  padding: const EdgeInsets.only(right: ZapTokens.space20),
+                  padding: const EdgeInsets.only(right: AppTokens.space20),
                   decoration: BoxDecoration(
-                    color: ZapTokens.signalRose.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(ZapTokens.r16),
+                    color: AppTokens.signalRose.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(AppTokens.r16),
                   ),
                   child: const Icon(
                     LucideIcons.trash_2,
-                    color: ZapTokens.signalRose,
+                    color: AppTokens.signalRose,
                   ),
                 ),
-                child: ZapFileCard(
+                child: AppFileCard(
                   name: file.name,
                   size: sizeLabel,
                   type: _fileTypeLabel(file.name),
                   date: 'Ready to send',
                   onTap: () => _showFilePreview(context, file, sizeLabel),
-                  thumbnail: ZapFileGlyph(
+                  thumbnail: AppFileGlyph(
                     mimeType: file.name.contains('.')
                         ? 'image/${file.name.split('.').last}'
                         : null,
@@ -121,10 +121,10 @@ void _showFilePreview(
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          ZapTokens.space20,
-          ZapTokens.space12,
-          ZapTokens.space20,
-          ZapTokens.space24,
+          AppTokens.space20,
+          AppTokens.space12,
+          AppTokens.space20,
+          AppTokens.space24,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -136,21 +136,21 @@ void _showFilePreview(
                 height: 4,
                 decoration: BoxDecoration(
                   color: Theme.of(context).dividerColor,
-                  borderRadius: BorderRadius.circular(ZapTokens.rFull),
+                  borderRadius: BorderRadius.circular(AppTokens.rFull),
                 ),
               ),
             ),
-            const SizedBox(height: ZapTokens.space20),
+            const SizedBox(height: AppTokens.space20),
             Row(
               children: [
-                ZapFileGlyph(
+                AppFileGlyph(
                   mimeType: file.name.contains('.')
                       ? 'image/${file.name.split('.').last}'
                       : null,
                   size: 56,
                   glow: true,
                 ),
-                const SizedBox(width: ZapTokens.space16),
+                const SizedBox(width: AppTokens.space16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,15 +159,15 @@ void _showFilePreview(
                         file.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: ZapTokens.displayMd.copyWith(
-                          color: ZapTokens.textFor(context),
+                        style: AppTokens.displayMd.copyWith(
+                          color: AppTokens.textFor(context),
                         ),
                       ),
-                      const SizedBox(height: ZapTokens.space8),
+                      const SizedBox(height: AppTokens.space8),
                       Text(
                         '$sizeLabel - ${_fileTypeLabel(file.name)}',
-                        style: ZapTokens.bodyMd.copyWith(
-                          color: ZapTokens.mutedTextFor(context),
+                        style: AppTokens.bodyMd.copyWith(
+                          color: AppTokens.mutedTextFor(context),
                         ),
                       ),
                     ],
@@ -175,13 +175,13 @@ void _showFilePreview(
                 ),
               ],
             ),
-            const SizedBox(height: ZapTokens.space20),
+            const SizedBox(height: AppTokens.space20),
             _PreviewRow(label: 'Name', value: file.name),
             _PreviewRow(label: 'Size', value: sizeLabel),
             _PreviewRow(label: 'Type', value: _fileTypeLabel(file.name)),
             _PreviewRow(label: 'Path', value: file.path ?? file.displayPath),
-            const SizedBox(height: ZapTokens.space16),
-            ZapButton(
+            const SizedBox(height: AppTokens.space16),
+            AppButton(
               label: 'Done',
               fullWidth: true,
               onTap: Zap.back,
@@ -203,21 +203,21 @@ class _PreviewRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: ZapTokens.space12),
+      padding: const EdgeInsets.only(bottom: AppTokens.space12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: ZapTokens.label.copyWith(
-              color: ZapTokens.mutedTextFor(context),
+            style: AppTokens.label.copyWith(
+              color: AppTokens.mutedTextFor(context),
             ),
           ),
-          const SizedBox(height: ZapTokens.space4),
+          const SizedBox(height: AppTokens.space4),
           SelectableText(
             value,
-            style: ZapTokens.bodyMd.copyWith(
-              color: ZapTokens.textFor(context),
+            style: AppTokens.bodyMd.copyWith(
+              color: AppTokens.textFor(context),
             ),
           ),
         ],

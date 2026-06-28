@@ -6,11 +6,11 @@ import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/transfers/shared/services/transfer/feedback/transfer_feedback_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
-import 'package:zap/core/widgets/zap_file_glyph.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_file_glyph.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/utils/transfer_string_utils.dart';
-import 'package:zap/core/widgets/zap_card.dart';
+import 'package:zap/core/widgets/app_card.dart';
 
 part 'transfer_progress_item_content.dart';
 part 'transfer_progress_item_content_metrics.dart';

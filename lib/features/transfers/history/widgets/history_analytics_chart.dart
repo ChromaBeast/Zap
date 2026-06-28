@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/zap_motion.dart';
-import 'package:zap/core/theme/zap_tokens.dart';
+import 'package:zap/core/theme/app_motion.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 
@@ -46,19 +46,19 @@ class HistoryAnalyticsChart extends StatelessWidget {
           children: [
             Text(
               '7-Day Volume',
-              style: ZapTokens.titleMd.copyWith(
-                color: ZapTokens.textFor(context),
+              style: AppTokens.titleMd.copyWith(
+                color: AppTokens.textFor(context),
               ),
             ),
             Text(
               'Max: ${FileSizeFormatter.format(maxVolume.toInt())}',
-              style: ZapTokens.label.copyWith(
-                color: ZapTokens.mutedTextFor(context),
+              style: AppTokens.label.copyWith(
+                color: AppTokens.mutedTextFor(context),
               ),
             ),
           ],
         ),
-        const SizedBox(height: ZapTokens.space16),
+        const SizedBox(height: AppTokens.space16),
         SizedBox(
           height: 120,
           child: Row(
@@ -83,14 +83,14 @@ class HistoryAnalyticsChart extends StatelessWidget {
                     if (volume > 0)
                       Padding(
                         padding:
-                            const EdgeInsets.only(bottom: ZapTokens.space4),
+                            const EdgeInsets.only(bottom: AppTokens.space4),
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
                             FileSizeFormatter.format(volume.toInt()),
-                            style: ZapTokens.label.copyWith(
+                            style: AppTokens.label.copyWith(
                               fontSize: 9,
-                              color: ZapTokens.mutedTextFor(context),
+                              color: AppTokens.mutedTextFor(context),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -103,31 +103,31 @@ class HistoryAnalyticsChart extends StatelessWidget {
                       message:
                           '${date.year}-${date.month}-${date.day}: ${FileSizeFormatter.format(volume.toInt())}',
                       child: AnimatedContainer(
-                        duration: ZapMotion.normal,
-                        curve: ZapMotion.ease,
+                        duration: AppMotion.normal,
+                        curve: AppMotion.ease,
                         height: displayHeight,
                         margin: const EdgeInsets.symmetric(
-                          horizontal: ZapTokens.space4,
+                          horizontal: AppTokens.space4,
                         ),
                         decoration: BoxDecoration(
                           color: isToday
-                              ? ZapTokens.signalPurple
-                              : ZapTokens.signalBlue.withValues(
+                              ? AppTokens.signalPurple
+                              : AppTokens.signalBlue.withValues(
                                   alpha: volume > 0 ? 0.85 : 0.15,
                                 ),
                           borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(ZapTokens.radiusSm),
+                            top: Radius.circular(AppTokens.radiusSm),
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: ZapTokens.space8),
+                    const SizedBox(height: AppTokens.space8),
                     Text(
                       dayLabel,
-                      style: ZapTokens.label.copyWith(
+                      style: AppTokens.label.copyWith(
                         color: isToday
-                            ? ZapTokens.signalBlue
-                            : ZapTokens.mutedTextFor(context),
+                            ? AppTokens.signalBlue
+                            : AppTokens.mutedTextFor(context),
                         fontWeight:
                             isToday ? FontWeight.bold : FontWeight.normal,
                       ),
