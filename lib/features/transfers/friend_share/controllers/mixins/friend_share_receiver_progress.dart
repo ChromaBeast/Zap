@@ -9,7 +9,7 @@ void _watchFriendShareAcceptedFiles(
   for (var i = 0; i < files.length; i += 1) {
     final file = files[i];
     final localId = file.senderTransferId ??
-        '${DateTime.now().millisecondsSinceEpoch}_recv_$i';
+        'fs_recv_${DateTime.now().millisecondsSinceEpoch}_$i';
     controller._addTransfer(
       localId,
       file.fileName,
@@ -60,7 +60,7 @@ void _watchFriendShareSingleFile(
 }) {
   final senderTransferId = request.senderTransferId;
   final transferId =
-      senderTransferId ?? '${DateTime.now().millisecondsSinceEpoch}_recv';
+      senderTransferId ?? 'fs_recv_${DateTime.now().millisecondsSinceEpoch}';
   controller._addTransfer(
     transferId,
     request.fileName ?? '',
