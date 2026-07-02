@@ -54,6 +54,9 @@ RemoteSendWorkflowService buildAuthenticatedRemoteSendWorkflowService() {
           friend,
         );
       },
+      cancelTransfer: (transferId) {
+        return Zap.find<RemoteShareWorkflow>().cancelTransfer(transferId);
+      },
     ),
   );
 }
@@ -126,15 +129,18 @@ class AuthenticatedRemoteSendRuntimeAdapter implements RemoteSendRuntime {
         sendFilesToDeviceBatch,
     required Future<void> Function(List<ShareableFile>, Friend)
         sendFilesToFriendBatch,
+    required Future<void> Function(String) cancelTransfer,
   })  : _ensureReady = ensureReady,
         _sendFilesToDeviceBatch = sendFilesToDeviceBatch,
-        _sendFilesToFriendBatch = sendFilesToFriendBatch;
+        _sendFilesToFriendBatch = sendFilesToFriendBatch,
+        _cancelTransfer = cancelTransfer;
 
   final void Function() _ensureReady;
   final Future<void> Function(List<ShareableFile>, DeviceModel)
       _sendFilesToDeviceBatch;
   final Future<void> Function(List<ShareableFile>, Friend)
       _sendFilesToFriendBatch;
+  final Future<void> Function(String) _cancelTransfer;
 
   @override
   void ensureReady() => _ensureReady();
@@ -153,5 +159,10 @@ class AuthenticatedRemoteSendRuntimeAdapter implements RemoteSendRuntime {
     Friend friend,
   ) {
     return _sendFilesToFriendBatch(files, friend);
+  }
+
+  @override
+  Future<void> cancelTransfer(String transferId) {
+    return _cancelTransfer(transferId);
   }
 }

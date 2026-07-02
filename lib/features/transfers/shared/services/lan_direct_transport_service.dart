@@ -50,6 +50,7 @@ class LanDirectTransportService extends AppResource {
   final AuthService _authService;
   final activeTransfers = <ActiveTransfer>[].signal;
   final Map<String, TransferProgressWindowSampler> _progressSamplers = {};
+  final Map<String, Socket> _activeSockets = {};
   final Queue<Completer<void>> _incomingQueue = Queue<Completer<void>>();
   int _activeIncomingSockets = 0;
 
@@ -58,6 +59,18 @@ class LanDirectTransportService extends AppResource {
 
   int? get hostingPort => _server?.port;
   int get protocolVersion => _protocolVersion;
+
+  Future<void> cancelTransfer(String transferId) async {
+    final socket = _activeSockets.remove(transferId);
+    if (socket != null) {
+      Zap.log('LanDirectTransport: cancelling socket for transferId=$transferId');
+      try {
+        socket.destroy();
+      } catch (e) {
+        Zap.log('LanDirectTransport: error destroying socket: $e');
+      }
+    }
+  }
 
   @override
   void onInit() {

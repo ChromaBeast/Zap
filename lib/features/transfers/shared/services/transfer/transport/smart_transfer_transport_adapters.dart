@@ -83,6 +83,11 @@ class LanSocketTransferTransport extends TransferTransport {
       localLane: true,
     );
   }
+
+  @override
+  Future<void> cancel(String transferId) async {
+    await _lanTransport.cancelTransfer(transferId);
+  }
 }
 
 class NearbyNativeTransferTransport extends TransferTransport {
@@ -163,6 +168,11 @@ class NearbyNativeTransferTransport extends TransferTransport {
       localLane: true,
     );
   }
+
+  @override
+  Future<void> cancel(String transferId) async {
+    await _nearbyNativeTransport.cancelTransfer(transferId);
+  }
 }
 
 class NearbyCompatTransferTransport extends TransferTransport {
@@ -240,6 +250,11 @@ class NearbyCompatTransferTransport extends TransferTransport {
       localLane: true,
     );
   }
+
+  @override
+  Future<void> cancel(String transferId) async {
+    await _localNearbyService.cancelTransfer(transferId);
+  }
 }
 
 class RemoteSendTransferTransport extends TransferTransport {
@@ -291,5 +306,10 @@ class RemoteSendTransferTransport extends TransferTransport {
       connectionSubtype: SmartTransferConnectionSubtype.webrtcDirect,
       localLane: false,
     );
+  }
+
+  @override
+  Future<void> cancel(String transferId) async {
+    await _remoteGateway.cancelTransfer(transferId);
   }
 }

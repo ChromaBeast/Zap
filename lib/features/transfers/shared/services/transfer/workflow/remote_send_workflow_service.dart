@@ -8,6 +8,7 @@ abstract class RemoteSendRuntime {
   void ensureReady();
   Future<void> sendFilesToDeviceBatch(List<ShareableFile> files, DeviceModel device);
   Future<void> sendFilesToFriendBatch(List<ShareableFile> files, Friend friend);
+  Future<void> cancelTransfer(String transferId);
 }
 
 class RemoteSendWorkflowService extends AppResource
@@ -35,5 +36,11 @@ class RemoteSendWorkflowService extends AppResource
   ) {
     ensureRuntimeReady();
     return _runtime.sendFilesToFriendBatch(files, friend);
+  }
+
+  @override
+  Future<void> cancelTransfer(String transferId) {
+    ensureRuntimeReady();
+    return _runtime.cancelTransfer(transferId);
   }
 }

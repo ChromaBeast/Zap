@@ -81,6 +81,9 @@ class FakeLocalGateway implements SmartTransferLocalGateway {
     sentPeers.add(peer);
     return sendSucceeds;
   }
+
+  @override
+  Future<void> cancelTransfer(String transferId) async {}
 }
 
 class FakeRemoteGateway implements SmartTransferRemoteGateway {
@@ -100,6 +103,9 @@ class FakeRemoteGateway implements SmartTransferRemoteGateway {
     Friend friend,
   ) async =>
       friendBatchCalls += 1;
+
+  @override
+  Future<void> cancelTransfer(String transferId) async {}
 }
 
 DeviceModel sampleDevice() => DeviceModel(

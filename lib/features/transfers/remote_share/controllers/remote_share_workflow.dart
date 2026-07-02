@@ -208,4 +208,9 @@ class RemoteShareWorkflow extends AppFeatureState
     _runtimeWatchHandles.clear();
     super.onClose();
   }
+
+  @override
+  Future<void> cancelTransfer(String transferId) async {
+    await _cancelTransferFromUi(transferId);
+  }
 }
