@@ -123,10 +123,10 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
     });
     _scheduleSessionKeepAlive(transferId);
     if (progress >= 1.0) {
-      _markTransferInactive(transferId);
-      _throttleGate.clear(transferId);
-      _transferSessionService.clearKeepAliveState(transferId);
-      clearProgressSnapshot(transferId);
+      // Delegate to markDone() so the RTDB node reaches progress=1.0 and
+      // the receiver watcher can observe the terminal state correctly.
+      // markDone() handles _markTransferInactive, throttle clear, and cleanup.
+      await markDone(transferId);
     }
   }
 

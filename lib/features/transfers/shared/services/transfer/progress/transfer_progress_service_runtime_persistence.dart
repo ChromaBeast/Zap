@@ -62,6 +62,7 @@ extension TransferProgressServiceRuntimePersistence on TransferProgressService {
     return _updateRuntimeForSender(senderUid, transferId, {
       'status': TransferProgressStatus.failed,
       'stage': TransferRuntimeStage.failed,
+      'senderState': failedState,
       'receiverState': failedState,
       'failureReason': failureReason,
       if (cancelledBy != null) 'cancelledBy': cancelledBy,

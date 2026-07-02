@@ -25,6 +25,7 @@ extension SmartTransferCoordinatorExtension on SmartTransferCoordinator {
     Friend friend,
     List<ShareableFile> files,
   ) async {
+    _ensureAuthenticated();
     unawaited(_lanDiscoveryService?.probeNow() ?? Future<void>.value());
     unawaited(_nearbyNativeTransportService?.start() ?? Future<void>.value());
     _localNearbyService.startWatchingNearby();
@@ -45,6 +46,7 @@ extension SmartTransferCoordinatorExtension on SmartTransferCoordinator {
     LocalNearbyPeer peer,
     List<ShareableFile> files,
   ) async {
+    _ensureAuthenticated();
     await _autoRoute().send(
       AutoTransferJob(
         target: AutoTransferTarget.nearbyPeer(peer),

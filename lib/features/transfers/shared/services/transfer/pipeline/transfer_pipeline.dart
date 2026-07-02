@@ -108,7 +108,7 @@ class TransferPipeline {
 
       TransferChecksum.sha256ForShareableFile(file).then((sha256) {
         if (cancelled) return;
-        
+
         completed++;
         activePreparations--;
         onProgress?.call(completed, total, file.name);
@@ -119,15 +119,25 @@ class TransferPipeline {
           sha256: sha256,
         ));
 
+        // Refill the freed buffer slot.
         prepareNext();
       }).catchError((error) {
+        // Decrement so the stream can eventually close; refill the freed slot
+        // or close if this was the last outstanding preparation.
+        activePreparations--;
         if (!cancelled) {
           controller.addError(error);
         }
+        if (activePreparations == 0 && nextIndex >= files.length) {
+          controller.close();
+        } else {
+          prepareNext();
+        }
       });
 
-      // Start more preparations if we have capacity
-      prepareNext();
+      // H2 fix: do NOT call prepareNext() here recursively — the loop in
+      // the kick-start block and the .then() completion callbacks are the
+      // only places that schedule new preparations.
     }
 
     // Start initial preparations

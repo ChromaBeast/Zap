@@ -44,3 +44,4 @@ export 'app_overlay_toast.dart';
 export 'app_toggle.dart';
 export 'app_transfer_tile.dart';
 export 'app_waveform.dart';
+export 'app_text_scale_limiter.dart';

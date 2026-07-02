@@ -6,6 +6,7 @@ import 'package:zap/app/providers/app_router.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/core/widgets/widgets.dart';
 
 class AppApp extends ConsumerWidget {
   const AppApp({super.key});
@@ -33,11 +34,13 @@ class AppApp extends ConsumerWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         routerConfig: router,
-        builder: (context, child) => Stack(
-          children: [
-            if (child != null) child,
-            _DeferredStartupBootstrap(ref: ref),
-          ],
+        builder: (context, child) => AppTextScaleLimiter(
+          child: Stack(
+            children: [
+              if (child != null) child,
+              _DeferredStartupBootstrap(ref: ref),
+            ],
+          ),
         ),
       ),
     );

@@ -54,6 +54,7 @@ void main() {
     });
 
     test('uses local lane for friend when local peer is available', () async {
+      auth.currentUserId = 'me';
       local.userPeer = samplePeer(uid: 'friend-1', deviceId: 'friend-device');
 
       final lane = await coordinator.sendToFriend(sampleFriend(), [sampleFile()]);
@@ -63,6 +64,7 @@ void main() {
     });
 
     test('uses local-only lane for nearby peers', () async {
+      auth.currentUserId = 'me';
       final peer = samplePeer(uid: 'nearby-user', deviceId: 'nearby-device');
 
       final lane = await coordinator.sendToNearbyPeer(peer, [sampleFile()]);
