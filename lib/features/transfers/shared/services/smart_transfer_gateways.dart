@@ -38,6 +38,8 @@ abstract interface class SmartTransferLocalGateway {
     Duration handshakeTimeout = const Duration(seconds: 4),
     bool silentFailure = false,
   });
+
+  Future<void> cancelTransfer(String transferId);
 }
 
 abstract interface class SmartTransferRemoteGateway {
@@ -50,4 +52,6 @@ abstract interface class SmartTransferRemoteGateway {
     List<ShareableFile> files,
     Friend friend,
   );
+
+  Future<void> cancelTransfer(String transferId);
 }

@@ -28,14 +28,15 @@ class TransferRecoveryFile {
   final String? relativePath;
   final String? sourceRoot;
 
-  bool get existsSync => !kIsWeb && File(filePath).existsSync();
+  bool get existsSync =>
+      !kIsWeb && filePath != '__content_uri__' && File(filePath).existsSync();
 
   ShareableFile toShareableFile() {
     return ShareableFile(
       file: PlatformFile(
         name: fileName,
         size: fileSize,
-        path: filePath,
+        path: filePath == '__content_uri__' ? null : filePath,
       ),
       relativePath: relativePath ?? fileName,
       sourceRoot: sourceRoot,
@@ -72,7 +73,7 @@ class TransferRecoveryFile {
       transferId: transferId,
       fileName: file.name,
       fileSize: file.size,
-      filePath: file.path ?? '',
+      filePath: file.path ?? '__content_uri__',
       relativePath: file.normalizedRelativePath,
       sourceRoot: file.sourceRoot,
     );

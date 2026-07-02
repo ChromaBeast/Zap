@@ -74,4 +74,7 @@ class _FakeRemoteSendRuntime implements RemoteSendRuntime {
     lastFriendFiles = files;
     lastFriend = friend;
   }
+
+  @override
+  Future<void> cancelTransfer(String transferId) async {}
 }
