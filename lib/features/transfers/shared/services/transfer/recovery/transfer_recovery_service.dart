@@ -50,12 +50,12 @@ class TransferRecoveryService extends AppResource {
     } else {
       jobs[index] = job;
     }
-    _writeJobs();
+    _scheduleWrite();
   }
 
   void removeJob(String jobId) {
     jobs.removeWhere((job) => job.jobId == jobId);
-    _writeJobs();
+    _scheduleWrite();
   }
 
   void removeTransferIds(Iterable<String> transferIds) {
@@ -66,7 +66,7 @@ class TransferRecoveryService extends AppResource {
         .where((job) => !job.isEmpty)
         .toList(growable: false);
     jobs.assignAll(nextJobs);
-    _writeJobs();
+    _scheduleWrite();
   }
 
   void updateJob(
@@ -85,7 +85,7 @@ class TransferRecoveryService extends AppResource {
       metadata: metadata,
       updatedAt: DateTime.now(),
     );
-    _writeJobs();
+    _scheduleWrite();
   }
 
   List<TransferRecoveryJob> _readJobs() {
@@ -102,9 +102,12 @@ class TransferRecoveryService extends AppResource {
         .toList(growable: false);
   }
 
-  void _writeJobs() {
+  Future<void>? _pendingWrite;
+
+  void _scheduleWrite() {
     final payload = jobs.map((job) => job.toJson()).toList(growable: false);
-    unawaited(_encryptedStorage.writeJson(_storageKey, payload));
+    _pendingWrite = (_pendingWrite ?? Future<void>.value())
+        .then((_) => _encryptedStorage.writeJson(_storageKey, payload));
   }
 
   Future<void> _hydrateJobs() async {

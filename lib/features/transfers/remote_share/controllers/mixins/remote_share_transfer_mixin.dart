@@ -37,6 +37,23 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
       _transferCleanupTimers[id]?.cancel();
       _transferCleanupTimers.remove(id);
       startedAt.remove(id);
+
+      // Cancel the evicted transfer and log to history.
+      unawaited((this as SmartTransferRemoteGateway).cancelTransfer(id));
+      if (Zap.isRegistered<TransferHistoryMetadataService>()) {
+        Zap.find<TransferHistoryMetadataService>().attachToHistory(
+          id,
+          transferId: id,
+          completedAt: DateTime.now(),
+          workflowStatus: TransferWorkflowStatus.failed,
+          status: 'Evicted: maximum active remote transfers reached.',
+        );
+      }
+      AppToast.error(
+        'Transfer evicted',
+        detail: 'Maximum limit of $_maxTransfers active remote transfers reached. The oldest transfer was cancelled.',
+      );
+
       _activeRemoteTransfers.removeAt(0);
     }
     startedAt.putIfAbsent(transfer.id, DateTime.now);
