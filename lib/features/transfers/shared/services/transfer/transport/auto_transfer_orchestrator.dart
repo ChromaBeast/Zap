@@ -134,7 +134,10 @@ class AutoTransferOrchestrator {
     AutoTransferTarget target,
   ) async {
     try {
-      return await transport.probe(target).timeout(probeTimeout);
+      final timeoutDuration = transport.probeTimeout != const Duration(milliseconds: 1800)
+          ? transport.probeTimeout
+          : probeTimeout;
+      return await transport.probe(target).timeout(timeoutDuration);
     } on TimeoutException {
       return TransportProbeResult.unavailable(
         transportId: transport.id,

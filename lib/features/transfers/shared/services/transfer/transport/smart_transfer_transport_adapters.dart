@@ -101,6 +101,9 @@ class NearbyNativeTransferTransport extends TransferTransport {
   String get id => SmartTransferConnectionSubtype.nearbyNative;
 
   @override
+  Duration get probeTimeout => const Duration(milliseconds: 2600);
+
+  @override
   Future<TransportProbeResult> probe(AutoTransferTarget target) async {
     final peer = await _resolvePeer(target);
     if (peer == null) return _unavailable();
@@ -184,6 +187,9 @@ class NearbyCompatTransferTransport extends TransferTransport {
 
   @override
   String get id => SmartTransferConnectionSubtype.nearbyCompat;
+
+  @override
+  Duration get probeTimeout => const Duration(milliseconds: 2600);
 
   @override
   Future<TransportProbeResult> probe(AutoTransferTarget target) async {

@@ -95,6 +95,8 @@ mixin _RemoteShareFriendSendMixin
           targetUid,
           file.name,
           requestId: requestId,
+          fileCount: 1,
+          totalSize: file.size,
         ),
       );
       final requestId = dispatch.requestId;

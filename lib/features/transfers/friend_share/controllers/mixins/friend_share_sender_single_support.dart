@@ -83,7 +83,13 @@ extension FriendShareSenderSingleSupport on FriendShareWorkflow {
         ),
       ],
       sendNudge: (requestId) async {
-        await _nudgeFriend(friendUid, file.name, requestId: requestId);
+        await _nudgeFriend(
+          friendUid,
+          file.name,
+          requestId: requestId,
+          fileCount: 1,
+          totalSize: file.size,
+        );
         _telemetry.event(transferId, 'friend_nudged', data: {
           'friendUid': friendUid,
           'requestId': requestId,

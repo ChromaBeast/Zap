@@ -32,9 +32,15 @@ class IncomingTransferWorkflowService extends AppResource {
     _runtime.ensureReady();
   }
 
-  Future<void> refreshPendingRequests() async {
+  Future<bool> refreshPendingRequests() async {
     ensureRuntimeReady();
-    await _requestStore.refreshPendingRequests();
+    try {
+      await _requestStore.refreshPendingRequests();
+      return true;
+    } catch (e) {
+      Zap.log('IncomingTransferWorkflowService: refreshPendingRequests failed: $e');
+      return false;
+    }
   }
 
   Future<bool> promptIncomingRequestDialog({
@@ -44,7 +50,9 @@ class IncomingTransferWorkflowService extends AppResource {
     ensureRuntimeReady();
     try {
       await _requestStore.refreshPendingRequests();
-    } catch (_) {}
+    } catch (e) {
+      Zap.log('IncomingTransferWorkflowService: promptIncomingRequestDialog refresh failed: $e');
+    }
 
     for (var i = 0; i < attempts; i += 1) {
       try {
@@ -64,7 +72,11 @@ class IncomingTransferWorkflowService extends AppResource {
     ensureRuntimeReady();
 
     for (var attempt = 0; attempt < attempts; attempt += 1) {
-      await _requestStore.refreshPendingRequests();
+      try {
+        await _requestStore.refreshPendingRequests();
+      } catch (e) {
+        Zap.log('IncomingTransferWorkflowService: resolvePendingRequest refresh failed: $e');
+      }
       final request =
           _matchPendingRequest(payload, _requestStore.incomingRequests);
       if (request != null) {
@@ -113,6 +125,12 @@ TransferRequest? _matchPendingRequest(
         ? request.files.first.fileName
         : request.fileName;
     if (senderMatches && fileName == payload.filename) {
+      if (payload.fileCount != null && request.files.length != payload.fileCount) {
+        continue;
+      }
+      if (payload.totalSize != null && request.totalSize != payload.totalSize) {
+        continue;
+      }
       return request;
     }
   }

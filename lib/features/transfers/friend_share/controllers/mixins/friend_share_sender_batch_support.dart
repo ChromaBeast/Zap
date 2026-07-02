@@ -55,7 +55,13 @@ extension FriendShareSenderBatchSupport on FriendShareWorkflow {
               ))
           .toList(),
       sendNudge: (requestId) async {
-        await _nudgeFriend(friendUid, summaryName, requestId: requestId);
+        await _nudgeFriend(
+          friendUid,
+          summaryName,
+          requestId: requestId,
+          fileCount: descriptors.length,
+          totalSize: totalSize,
+        );
         for (final desc in descriptors) {
           _telemetry.event(desc.transferId, 'friend_nudged', data: {
             'friendUid': friendUid,

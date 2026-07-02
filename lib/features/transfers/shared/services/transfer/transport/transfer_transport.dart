@@ -5,6 +5,8 @@ abstract class TransferTransport {
 
   String get id;
 
+  Duration get probeTimeout => const Duration(milliseconds: 1800);
+
   Future<TransportProbeResult> probe(AutoTransferTarget target);
 
   Future<TransferExecutionResult> send(

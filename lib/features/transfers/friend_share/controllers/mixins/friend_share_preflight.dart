@@ -172,6 +172,8 @@ extension FriendSharePreflight on FriendShareWorkflow {
     String friendUid,
     String filename, {
     String? requestId,
+    int? fileCount,
+    int? totalSize,
   }) async {
     final lastNudge = _lastNudgeTimes[friendUid];
     if (lastNudge != null &&
@@ -187,6 +189,8 @@ extension FriendSharePreflight on FriendShareWorkflow {
         'recipientUid': friendUid,
         if (requestId != null) 'requestId': requestId,
         'filename': filename,
+        if (fileCount != null) 'fileCount': fileCount,
+        if (totalSize != null) 'totalSize': totalSize,
       });
       _lastNudgeTimes[friendUid] = DateTime.now();
     } catch (e) {

@@ -126,9 +126,11 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         offset: offset,
       );
       var written = offset;
+      var lastProgressMs = DateTime.now().millisecondsSinceEpoch;
       var lastProgressWrite = offset;
       var receiveCompleted = false;
       try {
+        await output.setPosition(written);
         while (written < size) {
           final remaining = size - written;
           final readSize = remaining < LanDirectTransportService._fastChunkSize
@@ -138,20 +140,27 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
             readSize,
             timeout: const Duration(seconds: 30),
           );
+          if (chunk.isEmpty) {
+            throw StateError('Socket closed before all bytes were received.');
+          }
           await output.writeFrom(chunk);
           written += chunk.length;
           if (written == size || written - lastProgressWrite >= 1024 * 1024) {
             await _writeReceiveProgress(progressFile, written);
             lastProgressWrite = written;
           }
-          await _updateProgress(
-            transferId: transferId,
-            fileName: fileName,
-            isDownload: true,
-            bytesDone: written,
-            bytesTotal: size,
-            startedAt: startedAt,
-          );
+          final nowMs = DateTime.now().millisecondsSinceEpoch;
+          if (written >= size || nowMs - lastProgressMs >= 100) {
+            lastProgressMs = nowMs;
+            await _updateProgress(
+              transferId: transferId,
+              fileName: fileName,
+              isDownload: true,
+              bytesDone: written,
+              bytesTotal: size,
+              startedAt: startedAt,
+            );
+          }
         }
         receiveCompleted = true;
       } finally {
