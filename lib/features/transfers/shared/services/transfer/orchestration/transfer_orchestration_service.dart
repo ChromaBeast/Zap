@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:get_storage/get_storage.dart';
 import 'package:zap/shared/state/app_runtime.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
@@ -15,6 +16,7 @@ class TransferOrchestrationService extends AppResource {
   final TransferRequestService _requestService;
   final DirectTransferService _directTransferService;
   final DeviceService? _deviceService;
+  final GetStorage _storage;
   final Map<String, _PendingOutgoingRequest> _pendingRequests = {};
   final Map<String, String> _requestKeysById = {};
   final Map<String, DateTime> _lastNudges = {};
@@ -24,6 +26,7 @@ class TransferOrchestrationService extends AppResource {
     TransferRequestService? requestService,
     DirectTransferService? directTransferService,
     DeviceService? deviceService,
+    GetStorage? storage,
   })  : _authService = authService ?? Zap.find<AuthService>(),
         _requestService = requestService ?? Zap.find<TransferRequestService>(),
         _directTransferService =
@@ -31,7 +34,8 @@ class TransferOrchestrationService extends AppResource {
         _deviceService = deviceService ??
             (Zap.isRegistered<DeviceService>()
                 ? Zap.find<DeviceService>()
-                : null);
+                : null),
+        _storage = storage ?? GetStorage();
 
   static TransferOrchestrationService resolve({
     TransferOrchestrationService? orchestration,
@@ -39,6 +43,7 @@ class TransferOrchestrationService extends AppResource {
     TransferRequestService? requestService,
     DirectTransferService? directTransferService,
     DeviceService? deviceService,
+    GetStorage? storage,
   }) {
     if (orchestration != null) return orchestration;
     if (Zap.isRegistered<TransferOrchestrationService>()) {
@@ -49,7 +54,47 @@ class TransferOrchestrationService extends AppResource {
       requestService: requestService,
       directTransferService: directTransferService,
       deviceService: deviceService,
+      storage: storage,
     );
+  }
+
+  @override
+  void onInit() {
+    super.onInit();
+    _hydratePendingRequests();
+  }
+
+  void _hydratePendingRequests() {
+    try {
+      final data = _storage.read<Map<String, dynamic>>('transfer.pendingRequests.v1');
+      if (data != null) {
+        data.forEach((key, value) {
+          if (value is Map<String, dynamic>) {
+            final request = _PendingOutgoingRequest.fromJson(value);
+            if (!request.isExpired) {
+              _pendingRequests[key] = request;
+              _requestKeysById[request.requestId] = key;
+            }
+          }
+        });
+      }
+    } catch (e) {
+      Zap.log('TransferOrchestration: failed to hydrate pending requests: $e');
+    }
+  }
+
+  void _savePendingRequests() {
+    try {
+      final data = <String, Map<String, dynamic>>{};
+      _pendingRequests.forEach((key, request) {
+        if (!request.isExpired) {
+          data[key] = request.toJson();
+        }
+      });
+      _storage.write('transfer.pendingRequests.v1', data);
+    } catch (e) {
+      Zap.log('TransferOrchestration: failed to save pending requests: $e');
+    }
   }
 
   Future<TransferRequestDispatchResult> ensureFriendRequest({
@@ -68,11 +113,10 @@ class TransferOrchestrationService extends AppResource {
       files: files,
     );
     final cached = _pendingRequests[key];
-    // C5 fix: evict both map entries on expiry to prevent orphaned requestIds
-    // accumulating in _requestKeysById until an explicit markRequestResolved().
     if (cached != null && cached.isExpired) {
       _pendingRequests.remove(key);
       _requestKeysById.remove(cached.requestId);
+      _savePendingRequests();
     }
     if (cached != null && !cached.isExpired) {
       if (_shouldSendNudge('friend:$recipientUid')) {
@@ -99,6 +143,7 @@ class TransferOrchestrationService extends AppResource {
       createdAt: DateTime.now(),
     );
     _requestKeysById[requestId] = key;
+    _savePendingRequests();
     if (_shouldSendNudge('friend:$recipientUid')) {
       await sendNudge(requestId);
       _lastNudges['friend:$recipientUid'] = DateTime.now();
@@ -134,6 +179,7 @@ class TransferOrchestrationService extends AppResource {
     final key = _requestKeysById.remove(requestId);
     if (key != null) {
       _pendingRequests.remove(key);
+      _savePendingRequests();
     }
   }
 
@@ -179,6 +225,22 @@ class _PendingOutgoingRequest {
 
   final String requestId;
   final DateTime createdAt;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'requestId': requestId,
+      'createdAtMs': createdAt.millisecondsSinceEpoch,
+    };
+  }
+
+  factory _PendingOutgoingRequest.fromJson(Map<String, dynamic> json) {
+    return _PendingOutgoingRequest(
+      requestId: json['requestId'] as String? ?? '',
+      createdAt: DateTime.fromMillisecondsSinceEpoch(
+        json['createdAtMs'] as int? ?? 0,
+      ),
+    );
+  }
 
   bool get isExpired => DateTime.now()
       .isAfter(createdAt.add(TransferOrchestrationService._pendingRequestTtl));

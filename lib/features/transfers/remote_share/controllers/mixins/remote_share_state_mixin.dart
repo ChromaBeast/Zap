@@ -82,11 +82,14 @@ mixin _RemoteShareStateMixin on AppFeatureState {
       {required String status, String? detail});
   void _clearRemoteRecovery(Iterable<String> transferIds);
   Future<void> _sendSocialNudge(
-      String recipientUid, String recipientDeviceId, String filename);
+      String recipientUid, String recipientDeviceId, String filename,
+      {int? fileCount, int? totalSize});
   Future<void> _sendFriendNudge(
     String uid,
     String filename, {
     String? requestId,
+    int? fileCount,
+    int? totalSize,
   });
   Future<void> initiateUserTransfer(ShareableFile file, String targetUid,
       {String? transferId});

@@ -87,6 +87,8 @@ class TransferRequestNotificationPayload extends NotificationPayload {
   final String filename;
   final String? recipientUid;
   final String? recipientDeviceId;
+  final int? fileCount;
+  final int? totalSize;
 
   const TransferRequestNotificationPayload({
     this.requestId,
@@ -96,6 +98,8 @@ class TransferRequestNotificationPayload extends NotificationPayload {
     required this.filename,
     this.recipientUid,
     this.recipientDeviceId,
+    this.fileCount,
+    this.totalSize,
   }) : super(typeValue);
 
   factory TransferRequestNotificationPayload.fromMap(
@@ -108,6 +112,8 @@ class TransferRequestNotificationPayload extends NotificationPayload {
       filename: data['filename'] as String? ?? 'a file',
       recipientUid: data['recipientUid'] as String?,
       recipientDeviceId: data['recipientDeviceId'] as String?,
+      fileCount: (data['fileCount'] as num?)?.toInt(),
+      totalSize: (data['totalSize'] as num?)?.toInt(),
     );
   }
 
@@ -122,6 +128,8 @@ class TransferRequestNotificationPayload extends NotificationPayload {
       'filename': filename,
       if (recipientUid != null) 'recipientUid': recipientUid,
       if (recipientDeviceId != null) 'recipientDeviceId': recipientDeviceId,
+      if (fileCount != null) 'fileCount': fileCount,
+      if (totalSize != null) 'totalSize': totalSize,
     };
   }
 }

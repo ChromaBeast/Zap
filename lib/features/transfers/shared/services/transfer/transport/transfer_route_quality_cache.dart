@@ -7,6 +7,7 @@ class TransferRouteQualityEntry {
     required this.successCount,
     required this.failureCount,
     required this.recordedAt,
+    this.lastEventWasSuccess = false,
   });
 
   final String transportId;
@@ -14,6 +15,7 @@ class TransferRouteQualityEntry {
   final int successCount;
   final int failureCount;
   final DateTime recordedAt;
+  final bool lastEventWasSuccess;
 
   Map<String, dynamic> toJson() {
     return {
@@ -22,6 +24,7 @@ class TransferRouteQualityEntry {
       'successCount': successCount,
       'failureCount': failureCount,
       'recordedAtMs': recordedAt.millisecondsSinceEpoch,
+      'lastEventWasSuccess': lastEventWasSuccess,
     };
   }
 
@@ -34,6 +37,7 @@ class TransferRouteQualityEntry {
       recordedAt: DateTime.fromMillisecondsSinceEpoch(
         (json['recordedAtMs'] as num?)?.toInt() ?? 0,
       ),
+      lastEventWasSuccess: json['lastEventWasSuccess'] as bool? ?? false,
     );
   }
 
@@ -44,6 +48,7 @@ class TransferRouteQualityEntry {
       successCount: successCount + 1,
       failureCount: failureCount,
       recordedAt: now ?? DateTime.now(),
+      lastEventWasSuccess: true,
     );
   }
 
@@ -54,6 +59,7 @@ class TransferRouteQualityEntry {
       successCount: successCount,
       failureCount: failureCount + 1,
       recordedAt: now ?? DateTime.now(),
+      lastEventWasSuccess: false,
     );
   }
 }
@@ -79,7 +85,14 @@ class TransferRouteQualityCache {
     _hydrateIfNeeded();
     final entry = _entryFor(targetKey, transportId, now: now);
     if (entry == null) return 0;
-    return (entry.successCount * 12) - (entry.failureCount * 18);
+    var score = (entry.successCount * 10.0) - (entry.failureCount * 12.0);
+    if (entry.lastEventWasSuccess && entry.successCount > entry.failureCount) {
+      score += 8.0;
+    }
+    if (score < -50.0) {
+      score = -50.0;
+    }
+    return score;
   }
 
   void recordSuccess({

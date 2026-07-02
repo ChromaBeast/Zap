@@ -178,7 +178,11 @@ class TransferProgressService extends AppResource {
       _lastSnapshotEmitMs[transferId] = timestampMs;
       final controller = _snapshotControllers[transferId];
       if (controller != null && !controller.isClosed) {
-        controller.add(snapshot);
+        try {
+          controller.add(snapshot);
+        } catch (error) {
+          Zap.log('TransferProgress: error adding snapshot to stream: $error');
+        }
       }
     }
     return snapshot;
@@ -198,7 +202,7 @@ class TransferProgressService extends AppResource {
   ) {
     return _snapshotControllers.putIfAbsent(
       transferId,
-      () => StreamController<TransferProgressSnapshot>.broadcast(sync: true),
+      () => StreamController<TransferProgressSnapshot>.broadcast(),
     );
   }
 }

@@ -3,7 +3,8 @@ part of '../remote_share_workflow.dart';
 mixin _RemoteShareNudgeMixin on _RemoteShareStateMixin {
   @override
   Future<void> _sendSocialNudge(
-      String recipientUid, String recipientDeviceId, String filename) async {
+      String recipientUid, String recipientDeviceId, String filename,
+      {int? fileCount, int? totalSize}) async {
     final lastNudge = _lastNudgeTimes[recipientDeviceId];
     if (lastNudge != null) {
       final elapsed = DateTime.now().difference(lastNudge).inSeconds;
@@ -23,6 +24,8 @@ mixin _RemoteShareNudgeMixin on _RemoteShareStateMixin {
         'recipientUid': recipientUid,
         'recipientDeviceId': recipientDeviceId,
         'filename': filename,
+        if (fileCount != null) 'fileCount': fileCount,
+        if (totalSize != null) 'totalSize': totalSize,
       });
       _lastNudgeTimes[recipientDeviceId] = DateTime.now();
       Zap.log('Social nudge sent to $recipientUid/$recipientDeviceId');
@@ -36,6 +39,8 @@ mixin _RemoteShareNudgeMixin on _RemoteShareStateMixin {
     String friendUid,
     String filename, {
     String? requestId,
+    int? fileCount,
+    int? totalSize,
   }) async {
     final lastNudge = _lastNudgeTimes[friendUid];
     if (lastNudge != null) {
@@ -56,6 +61,8 @@ mixin _RemoteShareNudgeMixin on _RemoteShareStateMixin {
         'recipientUid': friendUid,
         if (requestId != null) 'requestId': requestId,
         'filename': filename,
+        if (fileCount != null) 'fileCount': fileCount,
+        if (totalSize != null) 'totalSize': totalSize,
       });
       _lastNudgeTimes[friendUid] = DateTime.now();
       Zap.log('Friend nudge sent to $friendUid');

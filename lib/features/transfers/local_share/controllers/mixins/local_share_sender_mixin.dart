@@ -205,6 +205,8 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
     String deviceId,
     String filename, {
     String? senderDeviceId,
+    int? fileCount,
+    int? totalSize,
   }) async {
     final lastNudge = _lastNudgeTimes[deviceId];
     if (lastNudge != null) {
@@ -221,6 +223,8 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
         'recipientUid': uid,
         'recipientDeviceId': deviceId,
         'filename': filename,
+        if (fileCount != null) 'fileCount': fileCount,
+        if (totalSize != null) 'totalSize': totalSize,
       });
       _lastNudgeTimes[deviceId] = DateTime.now();
     } catch (e) {
