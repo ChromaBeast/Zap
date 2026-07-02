@@ -34,6 +34,7 @@ class SmartTransferCoordinator extends AppResource {
   final GetStorage? _storage;
   TransferRouteQualityCache? _routeQualityCache;
   AutoTransferOrchestrator? _autoTransferOrchestrator;
+  DateTime? _lastOrchestratorBuild;
   final AppSignalInt _routeDiagnosticsRevision = 0.signal;
 
   SmartTransferCoordinator({
@@ -145,15 +146,22 @@ class SmartTransferCoordinator extends AppResource {
   }
 
   AutoTransferOrchestrator _autoRoute() {
-    return _autoTransferOrchestrator ??= AutoTransferOrchestrator(
-      transports: _buildTransports(),
-      routeQualityCache: _routeQualityCache ??=
-          TransferRouteQualityCache(storage: _storage),
-      networkHintProvider: () => _deviceService.currentLocalNetworkPrefix,
-      onDecisionRecorded: (_) {
-        _routeDiagnosticsRevision.value += 1;
-      },
-    );
+    final now = DateTime.now();
+    if (_autoTransferOrchestrator == null ||
+        _lastOrchestratorBuild == null ||
+        now.difference(_lastOrchestratorBuild!) > const Duration(seconds: 30)) {
+      _autoTransferOrchestrator = AutoTransferOrchestrator(
+        transports: _buildTransports(),
+        routeQualityCache: _routeQualityCache ??=
+            TransferRouteQualityCache(storage: _storage),
+        networkHintProvider: () => _deviceService.currentLocalNetworkPrefix,
+        onDecisionRecorded: (_) {
+          _routeDiagnosticsRevision.value += 1;
+        },
+      );
+      _lastOrchestratorBuild = now;
+    }
+    return _autoTransferOrchestrator!;
   }
 
   void _ensureAuthenticated() {

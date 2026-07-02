@@ -54,6 +54,10 @@ class _FakeLanDiscoveryService extends Fake implements LanDiscoveryService {
   Duration pingDelay = Duration.zero;
 
   @override
+  final AppSignalMap<String, LanDiscoveredEndpoint> resolvedEndpoints =
+      <String, LanDiscoveredEndpoint>{}.signal;
+
+  @override
   LanDiscoveredEndpoint? resolvedEndpointForDevice(
       String ownerUid, String deviceId) {
     lookupCalls += 1;
