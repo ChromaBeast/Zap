@@ -67,11 +67,25 @@ extension NearbyNativeTransportServicePersistence on NearbyNativeTransportServic
     required String status,
     String? filePath,
   }) async {
+    var resolvedName = userOrDeviceName;
+    final device = _deviceService.myDevices
+        .firstWhereOrNull((d) => d.id == userOrDeviceName);
+    if (device != null) {
+      resolvedName = device.name;
+    } else if (userOrDeviceName == 'My Device' || userOrDeviceName == 'my_device') {
+      resolvedName = 'My Device';
+    } else {
+      final isDeviceId = RegExp(r'^[a-zA-Z0-9_-]{8,}$').hasMatch(userOrDeviceName);
+      if (isDeviceId) {
+        resolvedName = 'My Device';
+      }
+    }
+
     await TransportTransferSupport.writeHistory(
       transferId: transferId,
       fileName: fileName,
       fileSize: fileSize,
-      userOrDeviceName: userOrDeviceName,
+      userOrDeviceName: resolvedName,
       isSender: isSender,
       status: status,
       filePath: filePath,

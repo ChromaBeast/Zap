@@ -10,7 +10,6 @@ class SmartTransferConnectionSubtype {
   static const String nearbyNative = 'nearby_native';
   static const String nearbyCompat = 'nearby_compat';
   static const String webrtcDirect = 'webrtc_direct';
-  static const String webrtcRelay = 'webrtc_relay';
   static const String unknown = 'unknown';
 }
 

@@ -118,6 +118,7 @@ class TransferRecoveryService extends AppResource {
         if (_storage.hasData(_storageKey)) {
           await _storage.remove(_storageKey);
         }
+        _pruneStaleJobs();
         return;
       }
 
@@ -130,9 +131,28 @@ class TransferRecoveryService extends AppResource {
         );
         await _storage.remove(_storageKey);
       }
+      _pruneStaleJobs();
     } catch (error) {
       Zap.log('TransferRecoveryService: secure hydration failed: $error');
       jobs.assignAll(_readJobs());
+      _pruneStaleJobs();
+    }
+  }
+
+  void _pruneStaleJobs() {
+    final now = DateTime.now();
+    final pruned = jobs.where((job) {
+      final isExpired = now.difference(job.updatedAt).inDays > 7;
+      if (isExpired) return false;
+      final allMissing = job.files.every((file) =>
+          file.filePath != '__content_uri__' && !file.existsSync);
+      if (allMissing) return false;
+      return true;
+    }).toList();
+
+    if (pruned.length != jobs.length) {
+      jobs.assignAll(pruned);
+      _scheduleWrite();
     }
   }
 }
