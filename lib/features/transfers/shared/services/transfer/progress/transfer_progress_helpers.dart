@@ -96,13 +96,10 @@ class TransferProgressWindowSampler {
   int _speedForWindow(Duration window, int nowMs) {
     if (_samples.length < 2) return 0;
     final cutoff = nowMs - window.inMilliseconds;
-    var base = _samples.first;
-    for (final sample in _samples) {
-      if (sample.timestampMs >= cutoff) {
-        base = sample;
-        break;
-      }
-    }
+    var base = _samples.lastWhere(
+      (s) => s.timestampMs < cutoff,
+      orElse: () => _samples.first,
+    );
     final latest = _samples.last;
     if (identical(base, latest)) {
       final iterator = _samples.toList(growable: false);

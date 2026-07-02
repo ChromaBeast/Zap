@@ -94,7 +94,15 @@ class TransferStateManager extends AppResource {
       _dismissTimers[transferId] = Timer(const Duration(seconds: 3), () {
         removeTransfer(transferId);
       });
-    } else if (phase != null && phase != TransferUiPhase.completed) {
+    } else if (phase == TransferUiPhase.failed ||
+        phase == TransferUiPhase.cancelled) {
+      // C4 fix: arm a dismiss timer for terminal failure phases too, so
+      // failed/cancelled transfers don't accumulate in activeTransfers forever.
+      _dismissTimers[transferId]?.cancel();
+      _dismissTimers[transferId] = Timer(const Duration(seconds: 6), () {
+        removeTransfer(transferId);
+      });
+    } else if (phase != null) {
       _dismissTimers.remove(transferId)?.cancel();
     }
 
@@ -179,14 +187,35 @@ class TransferStateManager extends AppResource {
 
   /// Clears all terminal transfers (completed, failed, cancelled).
   void clearTerminalTransfers() {
+    // 2.5 fix: emit removed events so listeners are correctly notified.
+    final toRemove = activeTransfers
+        .where((t) =>
+            t.phase == TransferUiPhase.completed ||
+            t.phase == TransferUiPhase.failed ||
+            t.phase == TransferUiPhase.cancelled)
+        .toList(growable: false);
+    for (final t in toRemove) {
+      _dismissTimers.remove(t.id)?.cancel();
+      _transferSources.remove(t.id);
+      _cancelCallbacks.remove(t.id);
+    }
     activeTransfers.removeWhere((t) =>
         t.phase == TransferUiPhase.completed ||
         t.phase == TransferUiPhase.failed ||
         t.phase == TransferUiPhase.cancelled);
+    for (final t in toRemove) {
+      _eventsController.add(TransferEvent(
+        type: TransferEventType.removed,
+        transferId: t.id,
+        transfer: t,
+      ));
+    }
   }
 
   /// Clears all transfers.
   void clearAll() {
+    // 2.5 fix: emit removed events for each transfer before clearing.
+    final snapshot = activeTransfers.toList(growable: false);
     for (final timer in _dismissTimers.values) {
       timer.cancel();
     }
@@ -194,10 +223,23 @@ class TransferStateManager extends AppResource {
     activeTransfers.clear();
     _transferSources.clear();
     _cancelCallbacks.clear();
+    for (final t in snapshot) {
+      _eventsController.add(TransferEvent(
+        type: TransferEventType.removed,
+        transferId: t.id,
+        transfer: t,
+      ));
+    }
   }
 
   @override
   void onClose() {
+    // Cancel all pending dismiss timers before closing the events stream
+    // to avoid timer callbacks firing on a disposed object.
+    for (final timer in _dismissTimers.values) {
+      timer.cancel();
+    }
+    _dismissTimers.clear();
     _eventsController.close();
     super.onClose();
   }

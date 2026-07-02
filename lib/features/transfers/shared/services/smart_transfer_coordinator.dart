@@ -109,12 +109,20 @@ class SmartTransferCoordinator extends AppResource {
                   .sendFilesToDevice(device, files, endpoint: cached);
               if (sent) return SmartTransferLane.local;
             } catch (e) {
-              Zap.log('SmartTransferCoordinator: cached LAN fast-path transfer failed: $e');
-              unawaited(_lanDiscoveryService!.purgeCachedEndpoint(ownerUid, device.id));
-              rethrow;
+              // Purge the stale cache entry but do NOT rethrow — fall through
+              // to _autoRoute() so Nearby/WebRTC can be tried as a fallback.
+              Zap.log(
+                'SmartTransferCoordinator: cached LAN fast-path transfer '
+                'failed ($e) — falling through to auto-route.',
+              );
+              unawaited(
+                _lanDiscoveryService!.purgeCachedEndpoint(ownerUid, device.id),
+              );
             }
           } else {
-            unawaited(_lanDiscoveryService!.purgeCachedEndpoint(ownerUid, device.id));
+            unawaited(
+              _lanDiscoveryService!.purgeCachedEndpoint(ownerUid, device.id),
+            );
           }
         }
       }

@@ -68,6 +68,12 @@ class TransferOrchestrationService extends AppResource {
       files: files,
     );
     final cached = _pendingRequests[key];
+    // C5 fix: evict both map entries on expiry to prevent orphaned requestIds
+    // accumulating in _requestKeysById until an explicit markRequestResolved().
+    if (cached != null && cached.isExpired) {
+      _pendingRequests.remove(key);
+      _requestKeysById.remove(cached.requestId);
+    }
     if (cached != null && !cached.isExpired) {
       if (_shouldSendNudge('friend:$recipientUid')) {
         await sendNudge(cached.requestId);
