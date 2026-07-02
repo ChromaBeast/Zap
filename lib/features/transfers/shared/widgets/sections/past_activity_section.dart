@@ -7,7 +7,7 @@ import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/history/widgets/transfer_proof_sheet.dart';
 import 'package:zap/shared/database/database.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 
 class PastActivitySection extends StatefulWidget {
   const PastActivitySection({super.key});

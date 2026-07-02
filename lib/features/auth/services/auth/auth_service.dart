@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/bindings/authenticated_session_binding.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';

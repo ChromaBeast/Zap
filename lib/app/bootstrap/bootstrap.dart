@@ -5,13 +5,13 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
-import 'package:zap/app/bootstrap/app_app.dart';
+import 'package:zap/app/bootstrap/zap_app.dart';
 import 'package:zap/shared/services/firebase/firebase_service_manager.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/app/background/background_service_initializer.dart';
 
-Future<void> bootstrapAppApp() async {
+Future<void> bootstrapZapApp() async {
   final startupStopwatch = Stopwatch()..start();
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
@@ -84,7 +84,7 @@ Future<void> bootstrapAppApp() async {
 
   runApp(
     const ProviderScope(
-      child: AppApp(),
+      child: ZapApp(),
     ),
   );
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:shorebird_code_push/shorebird_code_push.dart';
 
 import 'package:zap/shared/services/system/shorebird/app_restart.dart';

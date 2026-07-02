@@ -5,11 +5,11 @@ import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/app/providers/app_router.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/core/widgets/widgets.dart';
 
-class AppApp extends ConsumerWidget {
-  const AppApp({super.key});
+class ZapApp extends ConsumerWidget {
+  const ZapApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';

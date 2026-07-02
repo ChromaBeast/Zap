@@ -1,4 +1,4 @@
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
 import 'package:zap/shared/models/device_model.dart';

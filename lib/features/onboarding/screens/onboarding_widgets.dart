@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'onboarding_painter.dart';
 
@@ -32,6 +33,10 @@ class _CinematicPageState extends State<CinematicPage>
 
   @override
   Widget build(BuildContext context) {
+    final textColor = AppTokens.textFor(context);
+    final mutedTextColor = AppTokens.mutedTextFor(context);
+    final isDark = AppTokens.isDark(context);
+
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
@@ -42,6 +47,9 @@ class _CinematicPageState extends State<CinematicPage>
                 painter: OnboardingPainter(
                   progress: _controller.value,
                   data: widget.data,
+                  textColor: textColor,
+                  mutedTextColor: mutedTextColor,
+                  isDark: isDark,
                 ),
               ),
             ),
@@ -51,7 +59,7 @@ class _CinematicPageState extends State<CinematicPage>
                   AppTokens.space24,
                   AppTokens.space64,
                   AppTokens.space24,
-                  132,
+                  144,
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -59,21 +67,16 @@ class _CinematicPageState extends State<CinematicPage>
                   children: [
                     Text(
                       widget.data.title,
-                      style: AppTokens.hero.copyWith(
-                        color: Colors.white,
-                        shadows: [
-                          Shadow(
-                            color: Colors.black.withValues(alpha: 0.34),
-                            blurRadius: 18,
-                          ),
-                        ],
+                      style: AppTokens.displayLg.copyWith(
+                        color: textColor,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: AppTokens.space16),
+                    const SizedBox(height: AppTokens.space12),
                     Text(
                       widget.data.description,
                       style: AppTokens.body.copyWith(
-                        color: Colors.white.withValues(alpha: 0.84),
+                        color: mutedTextColor,
                       ),
                     ),
                   ],
@@ -83,6 +86,41 @@ class _CinematicPageState extends State<CinematicPage>
           ],
         );
       },
+    );
+  }
+}
+
+class OnboardingPageIndicators extends StatelessWidget {
+  final int count;
+  final int activeIndex;
+
+  const OnboardingPageIndicators({
+    super.key,
+    required this.count,
+    required this.activeIndex,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final activeIndicatorColor = AppTokens.textFor(context);
+    final inactiveIndicatorColor = AppTokens.mutedTextFor(context).withValues(alpha: 0.3);
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var index = 0; index < count; index++)
+          AnimatedContainer(
+            duration: AppMotion.normal,
+            curve: AppMotion.spring,
+            margin: const EdgeInsets.symmetric(horizontal: AppTokens.space4),
+            width: index == activeIndex ? 28.0 : 8.0,
+            height: 8,
+            decoration: BoxDecoration(
+              color: index == activeIndex ? activeIndicatorColor : inactiveIndicatorColor,
+              borderRadius: BorderRadius.circular(AppTokens.rFull),
+            ),
+          ),
+      ],
     );
   }
 }

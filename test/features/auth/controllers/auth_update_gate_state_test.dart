@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zap/features/auth/widgets/auth_update_gate_state.dart';
+import 'package:zap/features/auth/controllers/auth_update_gate_state.dart';
 
 void main() {
   test('resolves a blocking restart gate', () {

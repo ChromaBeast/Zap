@@ -1,4 +1,4 @@
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';

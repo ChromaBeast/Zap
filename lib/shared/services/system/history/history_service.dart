@@ -1,4 +1,4 @@
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:drift/drift.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/storage/sensitive_data_cipher_service.dart';

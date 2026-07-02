@@ -1,6 +1,6 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:zap/features/friends/models/friend_discovery_models.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 
 class FriendsSearchHelper {
   static String? resolveSearchEmail(String input, {required String mode}) {

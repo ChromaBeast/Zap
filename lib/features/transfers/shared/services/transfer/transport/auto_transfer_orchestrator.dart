@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_route_quality_cache.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport_models.dart';

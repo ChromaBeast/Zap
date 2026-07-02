@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';

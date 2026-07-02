@@ -5,7 +5,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/shared/services/system/onboarding/onboarding_service.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'onboarding_painter.dart';
 import 'onboarding_widgets.dart';
 
@@ -18,12 +18,28 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
+  double _scrollOffset = 0.0;
   int _pageIndex = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _pageController.addListener(_onScroll);
+  }
+
+  @override
   void dispose() {
+    _pageController.removeListener(_onScroll);
     _pageController.dispose();
     super.dispose();
+  }
+
+  void _onScroll() {
+    if (_pageController.hasClients) {
+      setState(() {
+        _scrollOffset = _pageController.page ?? 0.0;
+      });
+    }
   }
 
   Future<void> _finish() async {
@@ -74,15 +90,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       ),
       const OnboardingPageData(
         title: 'Verify',
-        description: 'Every transfer verified.',
+        description: 'Every transfer is cryptographically verified.',
         color: AppTokens.signalPurple,
         accent: AppTokens.signalGreen,
         painter: OnboardingIllustrationKind.proof,
       ),
     ];
+
     final isLastPage = _pageIndex == pages.length - 1;
 
-    return Scaffold(
+    // Smoothly interpolate ambient color based on scroll offset
+    final clampedOffset = _scrollOffset.clamp(0.0, pages.length - 1.0);
+    final currentIdx = clampedOffset.floor();
+    final progress = clampedOffset - currentIdx;
+    final activeColor = pages[currentIdx].color;
+    final nextColor = currentIdx < pages.length - 1
+        ? pages[currentIdx + 1].color
+        : pages[currentIdx].color;
+    final interpolatedColor = Color.lerp(activeColor, nextColor, progress) ?? activeColor;
+
+    return AppScaffold(
+      safeArea: false,
+      padding: EdgeInsets.zero,
+      ambient: AmbientMode.breathe,
+      ambientColor: interpolatedColor,
       body: Stack(
         children: [
           PageView.builder(
@@ -92,27 +123,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             onPageChanged: (index) => setState(() => _pageIndex = index),
             itemBuilder: (context, index) => CinematicPage(data: pages[index]),
           ),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      AppTokens.bg.withValues(alpha: 0.10),
-                      AppTokens.bg.withValues(alpha: 0.94),
-                    ],
-                    stops: const [0, 0.58, 1],
-                  ),
-                ),
-              ),
-            ),
-          ),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(AppTokens.space20),
+              padding: const EdgeInsets.all(AppTokens.space24),
               child: Column(
                 children: [
                   Align(
@@ -132,8 +145,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                   ),
                   const Spacer(),
-                  _PageIndicators(count: pages.length, activeIndex: _pageIndex),
-                  const SizedBox(height: AppTokens.space20),
+                  OnboardingPageIndicators(count: pages.length, activeIndex: _pageIndex),
+                  const SizedBox(height: AppTokens.space24),
                   Row(
                     children: [
                       Expanded(
@@ -148,10 +161,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ],
                   ),
                   if (isLastPage) ...[
-                    const SizedBox(height: AppTokens.space8),
+                    const SizedBox(height: AppTokens.space12),
                     AppButton(
-                      label: l10n?.onboardingSetupChecklist ??
-                          'Run Setup Checklist',
+                      label: l10n?.onboardingSetupChecklist ?? 'Run Setup Checklist',
                       variant: AppButtonVariant.ghost,
                       size: AppButtonSize.sm,
                       fullWidth: true,
@@ -165,35 +177,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _PageIndicators extends StatelessWidget {
-  final int count;
-  final int activeIndex;
-
-  const _PageIndicators({required this.count, required this.activeIndex});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        for (var index = 0; index < count; index++)
-          AnimatedContainer(
-            duration: AppMotion.normal,
-            curve: AppMotion.spring,
-            margin: const EdgeInsets.symmetric(horizontal: AppTokens.space4),
-            width: index == activeIndex ? 32.0 : 8.0,
-            height: 8,
-            decoration: BoxDecoration(
-              color: Colors.white
-                  .withValues(alpha: index == activeIndex ? 1.0 : 0.4),
-              borderRadius: BorderRadius.circular(AppTokens.rFull),
-            ),
-          ),
-      ],
     );
   }
 }

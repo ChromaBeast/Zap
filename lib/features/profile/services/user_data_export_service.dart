@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 

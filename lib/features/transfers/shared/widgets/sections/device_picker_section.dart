@@ -10,7 +10,7 @@ import 'package:zap/features/transfers/shared/services/networking/offline_nearby
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/services/device/device_service.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'device_picker_card.dart';
 
 class DevicePickerSection extends StatelessWidget {

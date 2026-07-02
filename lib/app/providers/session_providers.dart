@@ -33,7 +33,7 @@ import 'package:zap/features/transfers/shared/services/transfer/workflow/incomin
 import 'package:zap/features/transfers/shared/services/transfer/workflow/remote_send_workflow_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 
 part 'session_providers.g.dart';
 part 'session_providers_session_bootstrap.dart';

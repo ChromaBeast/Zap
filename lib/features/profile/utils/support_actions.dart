@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/profile/screens/privacy_policy_screen.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 

@@ -12,7 +12,7 @@ import 'package:zap/features/profile/widgets/profile_settings_group.dart';
 import 'package:zap/features/profile/widgets/sheets/edit_profile_sheet.dart';
 import 'package:zap/features/profile/widgets/profile_settings_tile.dart';
 import 'package:zap/features/profile/widgets/settings/appearance_pickers.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
 class ProfileScreen extends ConsumerWidget {

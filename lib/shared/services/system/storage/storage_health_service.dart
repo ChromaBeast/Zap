@@ -3,7 +3,7 @@ import 'dart:io' show Directory, File, Platform, Process;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 
 class StorageHealthResult {
   const StorageHealthResult({

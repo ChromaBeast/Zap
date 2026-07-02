@@ -13,12 +13,13 @@ The app includes batch transfer flows, folder preservation, duplicate-name handl
 This repository is in active development.
 
 - Core transfer flows are implemented.
+- Supported Platforms: Primary target platforms are **Android** and **Windows** (Web/Chrome support has been dropped).
 - Pull request CI runs `flutter analyze lib`, `flutter test`, and `dart run scripts/check_dart_file_lengths.dart`.
 - `flutter analyze lib` is expected to pass locally.
 - `dart run scripts/check_dart_file_lengths.dart` enforces the handwritten Dart 300-line guardrail.
-- Firebase Cloud Function tests exist under `functions/social_nudge/src/index.test.ts`.
+- Firebase Cloud Function unit tests are located under [functions/social_nudge/src/](file:///c:/Projects/zap/functions/social_nudge/src/) (e.g. `*.test.ts` files).
 - The Flutter app has a checked-in `test/` suite, but broader `integration_test/` coverage is still needed.
-- Real-device QA is still required before calling the app production-ready.
+- Real-device QA is required before calling the app production-ready.
 
 ## Features
 
@@ -36,27 +37,29 @@ This repository is in active development.
 
 | Area | Stack |
 | --- | --- |
-| App | Flutter, GetX |
-| Persistence | Drift, GetStorage |
+| App / State Management | Flutter, [Riverpod](https://pub.dev/packages/flutter_riverpod), custom `Zap` Dependency Injection locator |
+| Routing | [GoRouter](https://pub.dev/packages/go_router) with custom Zap navigation overlays |
+| Persistence | [Drift](https://pub.dev/packages/drift) (SQLite), [GetStorage](https://pub.dev/packages/get_storage) |
 | Remote auth/signaling | Firebase Auth, Realtime Database, Firestore, Cloud Functions |
 | Remote transport | `flutter_webrtc` |
-| Offline nearby | UDP peer discovery + local HTTP transport wrapped in app-layer encrypted sessions |
-| Files | `file_picker`, `path_provider`, `share_plus` |
-| Security | `crypto`, `cryptography` |
+| Offline nearby | UDP peer discovery (via NSD/Network Service Discovery) + local HTTP transport wrapped in app-layer encrypted sessions |
+| Files | `file_picker`, `path_provider`, `share_plus`, `share_handler` |
+| Security | `crypto`, `cryptography` (X25519, AES-GCM) |
 | Updates | Shorebird |
 
 ## Repository Layout
 
 ```text
 lib/
-  app/                   bootstrap, routing, theme, and app-wide bindings
-  shared/                reusable widgets, utils, and generic services/models
-  features/              feature-owned UI, bindings, controllers, and services
+  app/                   bootstrap, routing configuration, global providers, and app-wide state
+  core/                  core design system (theme, motion) and reusable atomic widgets
+  shared/                reusable models, repositories, database definitions (Drift), and utility services
+  features/              feature-owned screens, widgets, controllers, and services (auth, transfers, friends, etc.)
 scripts/                 repo maintenance and reporting scripts
 functions/social_nudge/  Firebase Cloud Functions codebase
-assets/                  app assets
+assets/                  app assets (fonts, icons, avatars, etc.)
 public_privacy/          static privacy page for Firebase Hosting
-android/ ios/ web/ windows/
+android/ ios/ windows/   Platform-specific native folders (Web support dropped)
 ```
 
 ## Getting Started
@@ -69,7 +72,7 @@ android/ ios/ web/ windows/
 - Firebase CLI
 - FlutterFire CLI
 - JDK 17 for Android builds
-- Android Studio and/or Xcode depending on your target platform
+- Android Studio and/or Visual Studio depending on your target platform (Android / Windows)
 
 ### 1. Install app dependencies
 
@@ -77,7 +80,7 @@ android/ ios/ web/ windows/
 flutter pub get
 ```
 
-If you change Drift schema or generated files:
+If you change the Drift schema or any generated files, run the generator:
 
 ```bash
 dart run build_runner build --delete-conflicting-outputs
@@ -135,7 +138,6 @@ Examples:
 ```bash
 flutter run -d android
 flutter run -d windows
-flutter run -d chrome
 ```
 
 ## Transfer Modes
@@ -155,12 +157,35 @@ Uses local UDP presence broadcasts and a local HTTP server on the same network o
 
 This mode is offline in the sense that it does not require Firebase signaling for discovery or transfer, but it is not a native Bluetooth or Wi-Fi Direct implementation.
 
-## Development Notes
+## Deployment & Distribution Workflows
 
-- The app uses GetX for routing, bindings, and controller lifecycle.
+The repository includes structured workflow guides under `.agent/workflows/` for configuring and deploying builds:
+
+- **Configure Firebase App Distribution**: Run the one-time setup guide at [config-distribute-apk.md](file:///c:/Projects/zap/.agent/workflows/config-distribute-apk.md) to initialize tester groups.
+- **Distribute Development Build**: Build and distribute a dev-flavored APK by following [distribute-dev-apk.md](file:///c:/Projects/zap/.agent/workflows/distribute-dev-apk.md).
+- **Distribute Production Build**: Build and distribute a prod-flavored APK by following [distribute-prod-apk.md](file:///c:/Projects/zap/.agent/workflows/distribute-prod-apk.md).
+
+## Development & Verification
+
+- The app uses **Riverpod** for reactive state/providers and **GoRouter** for routing, integrated with a custom `Zap` locator/navigation facade.
 - Transfer and history data are persisted with Drift.
-- Non-generated production source files are expected to stay at or under 300 LOC.
-- Run `dart run scripts/check_dart_file_lengths.dart` before opening a PR.
+- Non-generated production source files are expected to stay at or under **300 LOC** (enforced by CI).
+- To verify all constraints locally before creating a PR, run the following:
+
+```bash
+# Analyze Flutter code
+flutter analyze lib
+
+# Run Flutter tests
+flutter test
+
+# Run Cloud Function unit tests
+cd functions/social_nudge && npm test && cd ../..
+
+# Enforce file-length constraints
+dart run scripts/check_dart_file_lengths.dart
+```
+
 - The checked-in GitHub Actions workflows include a PR validation job and an Android internal deployment job.
 
 ## Contributing
@@ -169,16 +194,14 @@ Contributions are welcome, but keep changes coherent and reviewable.
 
 - Open an issue before large feature work.
 - Keep non-generated production source files under the 300 LOC rule used in this repo.
-- Run `flutter analyze lib` before opening a PR.
-- Run `flutter test` before opening a PR.
-- Run `dart run scripts/check_dart_file_lengths.dart` before opening a PR.
+- Run the full verification suite (analyze, test, check file lengths) before opening a PR.
 - Run `npm test` inside `functions/social_nudge` when changing Cloud Functions.
 - Do not commit secrets, keystores, or personal Firebase credentials.
 
 ## Known Gaps
 
 - The Flutter app still needs broader widget and integration coverage across the main transfer flows.
-- The app still needs broader release-build device QA across Android, iOS, and nearby/offline scenarios.
+- The app still needs broader release-build device QA across Android and Windows.
 - Nearby transport is secured at the application layer, but the overall threat model should still be reviewed before sensitive or large-scale deployment.
 
 ## License

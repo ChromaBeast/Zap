@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 
 /// Source of a transfer (which transport service initiated it).
 enum TransferSource {

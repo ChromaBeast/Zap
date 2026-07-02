@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/database/database.dart';
 
 /// Manages system notifications (e.g. incoming friend requests, transfer completions/failures).

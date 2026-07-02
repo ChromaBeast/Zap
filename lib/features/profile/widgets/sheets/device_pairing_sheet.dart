@@ -6,7 +6,7 @@ import 'package:zap/core/widgets/app_button.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
 import 'package:zap/shared/services/device/device_service.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/core/widgets/app_qr_display.dart'; // import AppQRDisplay
 

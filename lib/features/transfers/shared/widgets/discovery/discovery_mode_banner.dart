@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/action_buttons_sheet.dart';
 import 'package:zap/app/theme/app_theme.dart';

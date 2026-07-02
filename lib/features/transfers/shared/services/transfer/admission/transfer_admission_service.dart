@@ -1,7 +1,7 @@
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 
 enum TransferAdmissionDecisionKind {
   autoAccept,

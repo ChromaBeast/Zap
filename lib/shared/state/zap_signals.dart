@@ -1,4 +1,4 @@
-part of 'app_runtime.dart';
+part of 'zap.dart';
 
 class AppSubscription {
   AppSubscription(this._dispose);

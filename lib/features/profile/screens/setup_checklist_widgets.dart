@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 
@@ -37,50 +38,68 @@ class ProgressHero extends StatelessWidget {
     final complete = completion == 1.0;
     final color = complete ? AppTokens.signalGreen : AppTokens.signalBlue;
 
-    return SizedBox(
-      height: 140,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          if (complete)
-            Container(
-              width: 124,
-              height: 124,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: color.withValues(alpha: 0.08),
-                border: Border.all(
-                  color: color.withValues(alpha: 0.16),
-                  width: 1,
-                ),
-              ),
-            ),
-          SizedBox(
-            width: 80,
-            height: 80,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                AppProgressRing(value: completion, size: 80, color: color),
-                Text(
-                  '${(completion * 100).round()}%',
-                  style: AppTokens.displayMd.copyWith(
-                    color: AppTokens.textFor(context),
+    return Padding(
+      padding: const EdgeInsets.all(AppTokens.space16),
+      child: AppCard(
+        elevated: true,
+        glow: color,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppTokens.space8),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 72,
+                height: 72,
+                child: AppProgressRing(
+                  value: completion,
+                  size: 72,
+                  strokeWidth: 5,
+                  color: color,
+                  child: Text(
+                    '${(completion * 100).round()}%',
+                    style: AppTokens.titleLg.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppTokens.textFor(context),
+                    ),
                   ),
                 ),
-              ],
-            ),
-          ),
-          Positioned(
-            bottom: AppTokens.space12,
-            child: Text(
-              '$completeCount of $totalCount complete',
-              style: AppTokens.bodyMd.copyWith(
-                color: AppTokens.mutedTextFor(context),
               ),
-            ),
+              const SizedBox(width: AppTokens.space20),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      complete ? 'All Systems Active' : 'System Configuration',
+                      style: AppTokens.titleLg.copyWith(
+                        color: AppTokens.textFor(context),
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: AppTokens.space4),
+                    Text(
+                      complete
+                          ? 'You are ready to send and receive files instantly.'
+                          : 'Grant the required permissions below to enable nearby sharing.',
+                      style: AppTokens.bodyMd.copyWith(
+                        color: AppTokens.mutedTextFor(context),
+                      ),
+                    ),
+                    const SizedBox(height: AppTokens.space8),
+                    Text(
+                      '$completeCount of $totalCount configured',
+                      style: AppTokens.label.copyWith(
+                        color: color,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -98,35 +117,49 @@ class ChecklistCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: item.complete ? 0.5 : 1.0,
+    final isDark = AppTokens.isDark(context);
+    
+    final cardBg = item.complete
+        ? (isDark ? AppTokens.surfaceDark : AppTokens.surface).withValues(alpha: 0.5)
+        : (isDark ? AppTokens.raisedDark : AppTokens.raised);
+        
+    final iconBg = item.complete
+        ? AppTokens.signalGreen.withValues(alpha: 0.12)
+        : item.color.withValues(alpha: 0.12);
+
+    return AnimatedContainer(
+      duration: AppTokens.quick,
+      curve: AppMotion.ease,
       child: AppCard(
-        elevated: !item.complete,
-        glow: active ? AppTokens.signalBlue : null,
+        color: cardBg,
+        borderColor: active && !item.complete
+            ? AppTokens.signalBlue.withValues(alpha: 0.4)
+            : AppTokens.borderFor(context).withValues(alpha: 0.05),
+        borderRadius: AppTokens.r16,
+        elevated: active && !item.complete,
         child: Row(
           children: [
-            SizedBox(
-              width: 32,
-              height: 32,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  AppProgressRing(
-                    value: item.complete ? 1.0 : 0.0,
-                    size: 32,
-                    color: item.complete
-                        ? AppTokens.signalGreen
-                        : AppTokens.signalBlue,
-                  ),
-                  Icon(
-                    item.complete ? Icons.check_rounded : item.icon,
-                    color: item.complete ? AppTokens.signalGreen : item.color,
-                    size: 16,
-                  ),
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: iconBg,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  if (active && !item.complete)
+                    BoxShadow(
+                      color: item.color.withValues(alpha: 0.2),
+                      blurRadius: 8,
+                    ),
                 ],
               ),
+              child: Icon(
+                item.complete ? Icons.check_rounded : item.icon,
+                color: item.complete ? AppTokens.signalGreen : item.color,
+                size: 20,
+              ),
             ),
-            const SizedBox(width: AppTokens.space12),
+            const SizedBox(width: AppTokens.space16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,6 +168,7 @@ class ChecklistCard extends StatelessWidget {
                     item.title,
                     style: AppTokens.titleMd.copyWith(
                       color: AppTokens.textFor(context),
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: AppTokens.space4),
@@ -149,15 +183,33 @@ class ChecklistCard extends StatelessWidget {
             ),
             const SizedBox(width: AppTokens.space12),
             if (item.complete)
-              const Icon(
-                Icons.check_circle_rounded,
-                color: AppTokens.signalGreen,
-                size: 32,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: AppTokens.space12, vertical: AppTokens.space4),
+                decoration: BoxDecoration(
+                  color: AppTokens.signalGreen.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppTokens.r12),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.check_rounded, color: AppTokens.signalGreen, size: 14),
+                    const SizedBox(width: AppTokens.space4),
+                    Text(
+                      'Ready',
+                      style: AppTokens.label.copyWith(
+                        color: AppTokens.signalGreen,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
               )
             else
               AppButton(
-                label: 'Allow',
+                label: 'Configure',
                 size: AppButtonSize.sm,
+                foregroundColor: item.color,
+                backgroundColor: item.color.withValues(alpha: 0.1),
                 onTap: item.action,
               ),
           ],

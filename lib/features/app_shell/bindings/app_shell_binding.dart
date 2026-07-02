@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/app/bindings/authenticated_session_binding.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';

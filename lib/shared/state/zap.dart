@@ -10,10 +10,10 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
 
-part 'app_runtime_lifecycle.dart';
-part 'app_runtime_signals.dart';
-part 'app_runtime_utils.dart';
-part 'app_runtime_ui.dart';
+part 'zap_lifecycle.dart';
+part 'zap_signals.dart';
+part 'zap_utils.dart';
+part 'zap_ui.dart';
 
 final appRootNavigatorKey = GlobalKey<NavigatorState>();
 

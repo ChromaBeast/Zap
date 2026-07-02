@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/services/system/app_update/app_update_coordinator.dart';
 import 'package:zap/shared/services/system/app_update/app_update_models.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';

@@ -1,7 +1,7 @@
 import 'dart:io' show Directory, Platform;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:path_provider/path_provider.dart';
 
 Future<Directory> getZapDownloadDirectory() async {
