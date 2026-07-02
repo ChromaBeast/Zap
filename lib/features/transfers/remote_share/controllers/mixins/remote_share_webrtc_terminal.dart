@@ -7,7 +7,9 @@ extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
             ? finalization.transferId
             : (_currentTransferId ?? _firstActiveDownloadId());
     if (id == null) {
-      if (finalization.isCompleted && finalization.path != null) {
+      if (finalization.isCompleted &&
+          finalization.path != null &&
+          !finalization.transferId.startsWith('fs_')) {
         unawaited(_showRemoteShareSavedDialog(finalization.path!));
       }
       return;

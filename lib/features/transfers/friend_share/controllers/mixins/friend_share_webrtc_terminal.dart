@@ -19,7 +19,9 @@ extension FriendShareWebRtcTerminal on FriendShareWorkflow {
         ? finalization.transferId
         : _firstDownloadInProgress();
     if (activeId == null) {
-      if (finalization.isCompleted && finalization.path != null) {
+      if (finalization.isCompleted &&
+          finalization.path != null &&
+          finalization.transferId.startsWith('fs_')) {
         unawaited(_showFriendShareSavedDialog(finalization.path!));
       }
       return;
