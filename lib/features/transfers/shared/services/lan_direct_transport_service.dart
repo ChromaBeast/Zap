@@ -5,7 +5,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';

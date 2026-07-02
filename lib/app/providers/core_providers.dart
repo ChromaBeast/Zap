@@ -15,7 +15,7 @@ import 'package:zap/shared/services/system/shorebird/shorebird_service.dart';
 import 'package:zap/shared/services/system/storage/encrypted_local_storage_service.dart';
 import 'package:zap/shared/services/system/storage/secure_storage_service.dart';
 import 'package:zap/shared/services/system/storage/sensitive_data_cipher_service.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 
 part 'core_providers.g.dart';
 

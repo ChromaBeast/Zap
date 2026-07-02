@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';

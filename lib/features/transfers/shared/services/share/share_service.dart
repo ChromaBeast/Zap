@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_shell_navigation.dart';
 import 'package:share_handler/share_handler.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';

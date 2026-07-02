@@ -13,7 +13,7 @@ import 'package:zap/features/transfers/shared/services/nearby_native_transport_s
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'device_carousel_skeleton.dart';
 
 class DeviceCarousel extends ConsumerWidget {

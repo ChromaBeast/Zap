@@ -7,7 +7,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_card.dart';
 import 'package:zap/core/widgets/app_chip.dart';
 import 'package:zap/core/widgets/app_list_tile.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 
 class AppearanceSettingsGroup extends ConsumerWidget {
   const AppearanceSettingsGroup({super.key});

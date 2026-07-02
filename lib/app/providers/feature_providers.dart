@@ -16,7 +16,7 @@ import 'package:zap/features/transfers/local_share/controllers/local_share_workf
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_coordinator.dart';
 import 'package:zap/features/transfers/shared/services/transfer_workflow_warmup_service.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
 import 'package:zap/shared/services/system/notification/notification_service.dart';
 

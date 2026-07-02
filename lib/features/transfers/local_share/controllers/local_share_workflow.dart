@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io' show File;
 import 'package:flutter/foundation.dart' show VoidCallback, kIsWeb;
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:zap/shared/models/active_transfer.dart';

@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:nearby_connections/nearby_connections.dart';
 import 'package:path/path.dart' as p;
 import 'package:permission_handler/permission_handler.dart';

@@ -8,7 +8,7 @@ import 'package:zap/features/transfers/shared/services/nearby_native_transport_s
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/widgets/transfer/transfer_progress_item.dart';
 import 'package:zap/shared/models/active_transfer.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/shared/widgets/promoted_notifications_banner.dart';
 
 class ActiveTransfersSection extends StatefulWidget {

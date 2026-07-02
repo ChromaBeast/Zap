@@ -1,6 +1,6 @@
 part of '../qr_module_manager.dart';
 
-extension QRModuleManagerScanner on QRModuleManager {
+extension QRScannerManagerExtension on QRModuleManager {
   /// Performs the actual QR code scanning using the mobile scanner.
   ///
   /// Returns the scanned QR code data, or null if scanning was cancelled.

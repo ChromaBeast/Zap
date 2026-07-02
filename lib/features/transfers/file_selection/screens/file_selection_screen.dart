@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/core/theme/app_motion.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/file_selection/widgets/add_files_zone.dart';
 import 'package:zap/features/transfers/file_selection/widgets/category_chips_row.dart';
 import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';

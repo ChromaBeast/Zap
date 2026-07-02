@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/core/theme/app_tokens.dart';

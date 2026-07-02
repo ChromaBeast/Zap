@@ -1,4 +1,4 @@
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/friend_share/controllers/friend_share_workflow.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 

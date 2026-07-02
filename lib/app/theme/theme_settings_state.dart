@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/app/theme/app_color.dart';
 import 'package:zap/app/theme/app_theme.dart';

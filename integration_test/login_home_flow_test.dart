@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zap/app/bootstrap/app_app.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/app/bootstrap/zap_app.dart';
+import 'package:zap/shared/state/zap.dart';
 
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
@@ -134,12 +134,12 @@ void main() {
             appShellServicesProvider.overrideWith((ref) {}),
             authenticatedSessionServicesProvider.overrideWith((ref) {}),
           ],
-          child: const AppApp(),
+          child: const ZapApp(),
         ),
       );
 
       await tester.pumpAndSettle();
-      expect(find.byType(AppApp), findsOneWidget);
+      expect(find.byType(ZapApp), findsOneWidget);
     });
   });
 }

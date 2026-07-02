@@ -7,7 +7,7 @@ import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/history/widgets/transfer_proof_sheet.dart';
 import 'package:zap/shared/services/system/history/history_presentation.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 
 /// Skeleton section shown while the history service is initialising.

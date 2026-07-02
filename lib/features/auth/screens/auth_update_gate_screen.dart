@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/features/auth/widgets/auth_update_gate_state.dart';
+import 'package:zap/features/auth/controllers/auth_update_gate_state.dart';
 
 class AuthUpdateGateScreen extends StatelessWidget {
   const AuthUpdateGateScreen({

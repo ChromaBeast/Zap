@@ -7,7 +7,7 @@ import 'package:crypto/crypto.dart';
 import 'package:file_picker/file_picker.dart';
 
 import 'package:zap/shared/models/shareable_file.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 
 /// Progress callback for checksum calculation
 typedef ChecksumProgressCallback = void Function(double progress);

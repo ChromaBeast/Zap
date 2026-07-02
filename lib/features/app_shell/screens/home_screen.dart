@@ -19,7 +19,7 @@ import 'package:zap/features/transfers/remote_share/controllers/remote_share_wor
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/shared/services/device/device_service.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 import 'package:zap/core/widgets/app_entrance_stagger.dart';

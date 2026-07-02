@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io' show File;
 
 import 'package:file_picker/file_picker.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:path/path.dart' as p;
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/app/routes/app_routes.dart';

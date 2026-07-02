@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:drift/drift.dart' as d;
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:path/path.dart' as p;
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/shared/database/database.dart';

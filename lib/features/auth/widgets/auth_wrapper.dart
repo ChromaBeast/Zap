@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/providers/feature_providers.dart';
@@ -12,8 +12,8 @@ import 'package:zap/shared/widgets/feedback/app_loading.dart';
 import 'package:zap/features/auth/screens/login_screen.dart';
 import 'package:zap/features/auth/screens/verify_email_screen.dart';
 import 'package:zap/features/onboarding/screens/onboarding_screen.dart';
-import 'package:zap/features/auth/widgets/auth_update_gate_screen.dart';
-import 'package:zap/features/auth/widgets/auth_update_gate_state.dart';
+import 'package:zap/features/auth/screens/auth_update_gate_screen.dart';
+import 'package:zap/features/auth/controllers/auth_update_gate_state.dart';
 
 bool _shellRouteRedirectInFlight = false;
 

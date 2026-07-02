@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -13,7 +13,7 @@ import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
-part 'scanner/qr_module_manager_scanner.dart';
+part 'scanner/qr_scanner_manager.dart';
 part 'qr_module_manager_models.dart';
 part 'ui/qr_module_manager_ui.dart';
 

@@ -33,7 +33,7 @@ import 'package:zap/shared/services/system/history/history_file_actions_service.
 import 'package:zap/shared/database/database.dart';
 
 import 'package:get_storage/get_storage.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';

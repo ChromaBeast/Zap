@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart';
 import 'package:zap/shared/services/system/storage/encrypted_local_storage_service.dart';

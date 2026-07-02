@@ -5,7 +5,7 @@ import 'package:zap/features/transfers/shared/services/transfer/feedback/transfe
 import 'package:zap/features/transfers/shared/widgets/transfer/transfer_progress_item.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 
 import '../../../../shared/get_storage_test_support.dart';
 

@@ -9,7 +9,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart'
     show kIsWeb, defaultTargetPlatform, TargetPlatform, visibleForTesting;
 import 'package:flutter/widgets.dart';
-import 'package:zap/shared/state/app_runtime.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/app/routes/app_shell_navigation.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
@@ -34,11 +34,11 @@ part 'service/notification_service_transfer_notifications.dart';
 part 'service/notification_service_transfer_animation.dart';
 part 'service/notification_service_live_updates.dart';
 part 'service/notification_service_transfer_request_actions.dart';
-part 'service/notification_service_transfer_action_service.dart';
+part 'service/notification_transfer_actions.dart';
 part 'service/notification_service_message_data.dart';
 part 'service/notification_service_icon_factory.dart';
 part 'service/notification_service_permissions.dart';
-part 'service/notification_service_preferences_models.dart';
+part 'models/notification_preferences.dart';
 part 'service/notification_service_preferences.dart';
 
 @pragma('vm:entry-point')
