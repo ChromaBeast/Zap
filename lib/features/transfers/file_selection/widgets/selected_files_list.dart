@@ -7,6 +7,7 @@ import 'package:zap/features/transfers/remote_share/controllers/remote_share_wor
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
 
 class SelectedFilesList extends StatelessWidget {
   const SelectedFilesList({super.key, required this.controller});
@@ -130,17 +131,7 @@ void _showFilePreview(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 44,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).dividerColor,
-                  borderRadius: BorderRadius.circular(AppTokens.rFull),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppTokens.space20),
+            const BottomSheetDragHandle(),
             Row(
               children: [
                 AppFileGlyph(

@@ -1,30 +1,41 @@
 part of 'transfer_proof_sheet.dart';
 
-class _ProofBadge extends StatelessWidget {
-  const _ProofBadge({required this.label});
 
-  final String label;
+class DashedDivider extends StatelessWidget {
+  const DashedDivider({super.key, this.height = 1, this.color});
+
+  final double height;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final boxWidth = constraints.constrainWidth();
+        const dashWidth = 6.0;
+        const dashSpace = 4.0;
+        final dashCount = (boxWidth / (dashWidth + dashSpace)).floor();
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: List.generate(dashCount, (_) {
+            return SizedBox(
+              width: dashWidth,
+              height: height,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: color ?? Theme.of(context).dividerColor.withValues(alpha: 0.3),
+                ),
+              ),
+            );
+          }),
+        );
+      },
     );
   }
 }
 
-class _ProofRow extends StatelessWidget {
-  const _ProofRow({
+class _ReceiptInfoRow extends StatelessWidget {
+  const _ReceiptInfoRow({
     required this.label,
     required this.value,
   });
@@ -34,26 +45,31 @@ class _ProofRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Column(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.62),
-                ),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.58),
+              fontWeight: FontWeight.w500,
+            ),
           ),
-          const SizedBox(height: 4),
-          SelectableText(
-            value,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          const SizedBox(width: 16),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: SelectableText(
+                value,
+                textAlign: TextAlign.end,
+                style: theme.textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
+              ),
+            ),
           ),
         ],
       ),

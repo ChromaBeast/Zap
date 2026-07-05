@@ -71,6 +71,46 @@ class HistoryItemMeta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox.shrink();
+    final cleanStatus = item.status.toLowerCase();
+    final isSuccess = cleanStatus == 'completed' || cleanStatus == 'success';
+    final isFailed = cleanStatus == 'failed';
+    
+    final Color badgeColor = isSuccess 
+        ? AppTokens.signalGreen 
+        : (isFailed ? AppTokens.signalRose : AppTokens.signalAmber);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: badgeColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: badgeColor.withValues(alpha: 0.25),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isSuccess 
+                ? Icons.check_circle_outline_rounded 
+                : (isFailed ? Icons.error_outline_rounded : Icons.cancel_outlined),
+            size: 11,
+            color: badgeColor,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            statusText,
+            style: AppTokens.label.copyWith(
+              color: badgeColor,
+              fontWeight: FontWeight.w800,
+              fontSize: 10,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
+

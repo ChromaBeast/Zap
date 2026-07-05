@@ -121,7 +121,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             physics: const BouncingScrollPhysics(),
             itemCount: pages.length,
             onPageChanged: (index) => setState(() => _pageIndex = index),
-            itemBuilder: (context, index) => CinematicPage(data: pages[index]),
+            itemBuilder: (context, index) {
+              final double pageOffset = _scrollOffset - index;
+              return CinematicPage(
+                data: pages[index],
+                pageOffset: pageOffset,
+              );
+            },
           ),
           SafeArea(
             child: Padding(
@@ -145,7 +151,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                   ),
                   const Spacer(),
-                  OnboardingPageIndicators(count: pages.length, activeIndex: _pageIndex),
+                  OnboardingPageIndicators(count: pages.length, scrollOffset: _scrollOffset),
                   const SizedBox(height: AppTokens.space24),
                   Row(
                     children: [

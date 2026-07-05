@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'onboarding_painter.dart';
 
 class CinematicPage extends StatefulWidget {
   final OnboardingPageData data;
+  final double pageOffset;
 
-  const CinematicPage({super.key, required this.data});
+  const CinematicPage({
+    super.key,
+    required this.data,
+    required this.pageOffset,
+  });
 
   @override
   State<CinematicPage> createState() => _CinematicPageState();
@@ -61,25 +65,31 @@ class _CinematicPageState extends State<CinematicPage>
                   AppTokens.space24,
                   144,
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      widget.data.title,
-                      style: AppTokens.displayLg.copyWith(
-                        color: textColor,
-                        fontWeight: FontWeight.w800,
-                      ),
+                child: Transform.translate(
+                  offset: Offset(widget.pageOffset * 220, 0),
+                  child: Opacity(
+                    opacity: (1.0 - widget.pageOffset.abs()).clamp(0.0, 1.0),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          widget.data.title,
+                          style: AppTokens.displayLg.copyWith(
+                            color: textColor,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: AppTokens.space12),
+                        Text(
+                          widget.data.description,
+                          style: AppTokens.body.copyWith(
+                            color: mutedTextColor,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: AppTokens.space12),
-                    Text(
-                      widget.data.description,
-                      style: AppTokens.body.copyWith(
-                        color: mutedTextColor,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -92,35 +102,37 @@ class _CinematicPageState extends State<CinematicPage>
 
 class OnboardingPageIndicators extends StatelessWidget {
   final int count;
-  final int activeIndex;
+  final double scrollOffset;
 
   const OnboardingPageIndicators({
     super.key,
     required this.count,
-    required this.activeIndex,
+    required this.scrollOffset,
   });
 
   @override
   Widget build(BuildContext context) {
-    final activeIndicatorColor = AppTokens.textFor(context);
-    final inactiveIndicatorColor = AppTokens.mutedTextFor(context).withValues(alpha: 0.3);
+    final activeColor = AppTokens.textFor(context);
+    final inactiveColor = AppTokens.mutedTextFor(context).withValues(alpha: 0.35);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        for (var index = 0; index < count; index++)
-          AnimatedContainer(
-            duration: AppMotion.normal,
-            curve: AppMotion.spring,
-            margin: const EdgeInsets.symmetric(horizontal: AppTokens.space4),
-            width: index == activeIndex ? 28.0 : 8.0,
-            height: 8,
-            decoration: BoxDecoration(
-              color: index == activeIndex ? activeIndicatorColor : inactiveIndicatorColor,
-              borderRadius: BorderRadius.circular(AppTokens.rFull),
-            ),
+      children: List.generate(count, (index) {
+        final distance = (scrollOffset - index).abs();
+        final double widthFactor = (1.0 - distance).clamp(0.0, 1.0);
+        final double width = 8.0 + 20.0 * widthFactor;
+        final Color color = Color.lerp(inactiveColor, activeColor, widthFactor) ?? inactiveColor;
+
+        return Container(
+          margin: const EdgeInsets.symmetric(horizontal: AppTokens.space4),
+          width: width,
+          height: 8,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(AppTokens.rFull),
           ),
-      ],
+        );
+      }),
     );
   }
 }

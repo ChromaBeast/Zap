@@ -12,8 +12,7 @@ import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/friends/screens/friends_screen.dart';
 import 'package:zap/features/transfers/history/screens/history_screen.dart';
 import 'package:zap/shared/services/device/device_service.dart';
-import 'package:zap/core/widgets/widgets.dart';
-import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/features/app_shell/widgets/quick_actions_sheet.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});
@@ -214,62 +213,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
   }
 
   void _showQuickActions(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.5),
-      builder: (context) {
-        final theme = Theme.of(context);
-        return AppBottomSheet(
-          title: 'Quick Actions',
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppListTile(
-                leading: Icon(Icons.cloud_upload_outlined, color: theme.colorScheme.primary),
-                title: 'Send Files',
-                subtitle: 'Share any file or media',
-                onTap: () {
-                  Navigator.pop(context);
-                  ref.read(remoteShareWorkflowProvider).beginUnifiedSendFlow();
-                },
-              ),
-              const Divider(height: 1),
-              AppListTile(
-                leading: Icon(Icons.qr_code_rounded, color: theme.colorScheme.primary),
-                title: 'Receive Files',
-                subtitle: 'Show QR code to connect',
-                onTap: () {
-                  Navigator.pop(context);
-                  Zap.toNamed(AppRoutes.showQr);
-                },
-              ),
-              const Divider(height: 1),
-              AppListTile(
-                leading: Icon(Icons.qr_code_scanner_rounded, color: theme.colorScheme.primary),
-                title: 'Scan QR',
-                subtitle: 'Scan a device QR to transfer',
-                onTap: () {
-                  Navigator.pop(context);
-                  Zap.toNamed(AppRoutes.scanQr);
-                },
-              ),
-              const Divider(height: 1),
-              AppListTile(
-                leading: Icon(Icons.settings_outlined, color: theme.colorScheme.primary),
-                title: 'Settings',
-                subtitle: 'Manage app preferences',
-                onTap: () {
-                  Navigator.pop(context);
-                  Zap.toNamed(AppRoutes.settings);
-                },
-              ),
-              const SizedBox(height: 16),
-            ],
-          ),
-        );
-      },
-    );
+    QuickActionsSheet.show(context);
   }
 
   Widget _badgeIcon({

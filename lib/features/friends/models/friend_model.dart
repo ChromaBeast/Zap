@@ -9,6 +9,7 @@ class Friend {
   final String friendUserId;
   final String friendEmail;
   final String friendDisplayName;
+  final String? photoUrl;
   final DateTime addedAt;
   final bool isFavorite;
   final AppSignalBool isOnline;
@@ -19,6 +20,7 @@ class Friend {
     required this.friendUserId,
     required this.friendEmail,
     required this.friendDisplayName,
+    this.photoUrl,
     required this.addedAt,
     this.isFavorite = false,
     bool isOnline = false,
@@ -51,6 +53,7 @@ class Friend {
       friendUserId: id,
       friendEmail: data['email'] as String? ?? '',
       friendDisplayName: data['displayName'] as String? ?? '',
+      photoUrl: data['photoURL'] as String? ?? data['photoUrl'] as String?,
       addedAt: DateTime.fromMillisecondsSinceEpoch(
           data['addedAt'] as int? ?? DateTime.now().millisecondsSinceEpoch),
       isFavorite: data['isFavorite'] as bool? ?? false,
@@ -63,6 +66,7 @@ class Friend {
     return {
       'email': friendEmail,
       'displayName': friendDisplayName,
+      'photoURL': photoUrl,
       'addedAt': addedAt.millisecondsSinceEpoch,
       'isFavorite': isFavorite,
     };
@@ -87,6 +91,7 @@ class Friend {
     String? friendUserId,
     String? friendEmail,
     String? friendDisplayName,
+    String? photoUrl,
     DateTime? addedAt,
     bool? isFavorite,
     bool? isOnline,
@@ -97,6 +102,7 @@ class Friend {
       friendUserId: friendUserId ?? this.friendUserId,
       friendEmail: friendEmail ?? this.friendEmail,
       friendDisplayName: friendDisplayName ?? this.friendDisplayName,
+      photoUrl: photoUrl ?? this.photoUrl,
       addedAt: addedAt ?? this.addedAt,
       isFavorite: isFavorite ?? this.isFavorite,
       isOnline: isOnline ?? this.isOnline.value,

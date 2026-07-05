@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
+import 'package:zap/core/widgets/widgets.dart';
 
 const _onlineFriendColor = Color(0xFF2EAD62);
 
@@ -39,6 +40,7 @@ class FriendListTile extends StatelessWidget {
                 _FriendManagementAvatar(
                   label: label,
                   isOnline: friend.isOnline.value,
+                  photoUrl: friend.photoUrl,
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -105,33 +107,20 @@ class _FriendManagementAvatar extends StatelessWidget {
   const _FriendManagementAvatar({
     required this.label,
     required this.isOnline,
+    this.photoUrl,
   });
 
   final String label;
   final bool isOnline;
+  final String? photoUrl;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return CircleAvatar(
-      radius: 24,
-      backgroundColor: isOnline
-          ? _onlineFriendColor.withValues(alpha: 0.14)
-          : theme.colorScheme.surfaceContainerHighest,
-      child: isOnline
-          ? Text(
-              label.characters.first.toUpperCase(),
-              style: const TextStyle(
-                color: _onlineFriendColor,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-              ),
-            )
-          : Icon(
-              Icons.person_rounded,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.36),
-            ),
+    return AppAvatar(
+      size: 48,
+      imageUrl: photoUrl,
+      initials: label.isNotEmpty ? label[0].toUpperCase() : '?',
+      statusColor: isOnline ? _onlineFriendColor : Colors.grey,
     );
   }
 }
