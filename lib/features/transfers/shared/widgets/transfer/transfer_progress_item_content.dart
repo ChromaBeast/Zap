@@ -71,12 +71,28 @@ Widget _buildTransferProgressContent({
               ? 'Cancelled'
               : progressLabel;
 
-  return AppCard(
-    color: cs.surfaceContainerLow,
-    borderColor: cs.outlineVariant.withValues(alpha: 0.5),
-    borderRadius: 10,
-    margin: const EdgeInsets.only(bottom: 6),
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  final cardBg = isDark
+      ? AppTokens.surfaceDark.withValues(alpha: 0.65)
+      : AppTokens.surface.withValues(alpha: 0.85);
+
+  return Container(
+    padding: const EdgeInsets.all(AppTokens.space16),
+    decoration: BoxDecoration(
+      color: cardBg,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(
+        color: accentColor.withValues(alpha: 0.22),
+        width: 1.2,
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: accentColor.withValues(alpha: 0.08),
+          blurRadius: 16,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -147,15 +163,13 @@ Widget _buildTransferProgressContent({
                     ),
                   ),
                   if (!isTerminal && progress > 0) ...[
-                    const SizedBox(height: 5),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(1),
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        minHeight: 2,
-                        backgroundColor: cs.outlineVariant,
-                        valueColor: AlwaysStoppedAnimation<Color>(cs.primary),
-                      ),
+                    const SizedBox(height: 8),
+                    AppProgressBar(
+                      value: progress,
+                      height: 4.0,
+                      color: accentColor,
+                      backgroundColor: AppTokens.elevatedFor(context),
+                      animate: true,
                     ),
                   ],
                 ],

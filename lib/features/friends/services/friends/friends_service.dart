@@ -142,6 +142,7 @@ class FriendsService extends AppResource {
           friendUserId: friendUserId,
           friendEmail: friendEmail,
           friendDisplayName: data['displayName'] as String? ?? '',
+          photoUrl: data['photoURL'] as String? ?? data['photoUrl'] as String?,
           isFavorite: data['isFavorite'] as bool? ?? false,
           addedAt: (data['addedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
           isOnline: existing?.isOnline.value ?? false,

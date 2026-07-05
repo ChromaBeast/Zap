@@ -76,8 +76,8 @@ class DevicePickerSection extends StatelessWidget {
       }
 
       final peers = mergedPeers.values
-          .where((peer) => !(peer.uid == authService.currentUser?.uid &&
-              deviceIds.contains(peer.deviceId)))
+          .where((peer) => peer.deviceId != deviceService.currentDeviceId &&
+              !deviceIds.contains(peer.deviceId))
           .toList(growable: false);
 
       final nearbyFriendIds = peers.map((p) => p.uid).whereType<String>().toSet();
@@ -116,6 +116,7 @@ class DevicePickerSection extends StatelessWidget {
                 ? 'laptop'
                 : 'phone',
             signalStrength: 0.85,
+            isOwnDevice: true,
             onTap: () => remoteWorkflow.pickAndSendToDevice(dev),
             onSendTap: () async {
               final picked = await remoteWorkflow.pickFilesForSend(

@@ -30,19 +30,22 @@ extension FriendsServiceProfiles on FriendsService {
           final current = _friends[idx];
           final liveName = (data['displayName'] as String? ?? '').trim();
           final liveEmail = (data['email'] as String? ?? '').trim();
+          final livePhotoUrl = data['photoURL'] as String? ?? data['photoUrl'] as String?;
           final nextName =
               liveName.isNotEmpty ? liveName : current.friendDisplayName;
           final nextEmail =
               liveEmail.isNotEmpty ? liveEmail : current.friendEmail;
 
           if (nextName == current.friendDisplayName &&
-              nextEmail == current.friendEmail) {
+              nextEmail == current.friendEmail &&
+              livePhotoUrl == current.photoUrl) {
             return;
           }
 
           final updated = current.copyWith(
             friendDisplayName: nextName,
             friendEmail: nextEmail,
+            photoUrl: livePhotoUrl,
           );
           _friends[idx] = updated;
           await _upsertLocalFriend(updated);

@@ -10,6 +10,7 @@ import 'package:zap/features/transfers/shared/services/targets/send_target_prefe
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
 
 part 'send_target_picker_sheet_tiles.dart';
 part 'send_target_picker_sheet_avatars.dart';
@@ -31,7 +32,7 @@ Future<void> showSendTargetPickerSheet(
     SafeArea(
       top: false,
       child: Container(
-        constraints: BoxConstraints(maxHeight: Zap.height * 0.88),
+        constraints: BoxConstraints(maxHeight: Zap.height * 0.85),
         decoration: BoxDecoration(
           color:
               Zap.theme.bottomSheetTheme.backgroundColor ?? Zap.theme.cardColor,
@@ -41,8 +42,7 @@ Future<void> showSendTargetPickerSheet(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const _SheetHandle(),
-            const SizedBox(height: 18),
+            const BottomSheetDragHandle(),
             AppSignalBuilder(() {
               final count = controller.selectedFiles.length;
               final primaryName = count == 1
@@ -93,7 +93,7 @@ Future<void> showSendTargetPickerSheet(
               ),
             ),
             const SizedBox(height: 12),
-            Expanded(
+            Flexible(
               child: AppSignalBuilder(() {
                 final devices = targetPrefs.sortDevices(
                   controller.deviceService.myDevices,
@@ -125,6 +125,8 @@ Future<void> showSendTargetPickerSheet(
                 }
 
                 return CustomScrollView(
+                  shrinkWrap: true,
+                  physics: const BouncingScrollPhysics(),
                   slivers: [
                     if (filteredPeers.isNotEmpty)
                       _TargetGridSection(

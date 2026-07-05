@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/profile/widgets/sheets/my_device_tile.dart';
@@ -32,17 +33,7 @@ class MyDevicesSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: dividerColor,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
+          const BottomSheetDragHandle(),
           Text(
             'My Devices',
             style: TextStyle(

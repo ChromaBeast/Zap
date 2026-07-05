@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/friend_share/controllers/friend_share_workflow.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
@@ -40,7 +39,7 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
       return const Column(
         children: [
           _LoadingSection(),
-          SizedBox(height: AppTokens.space24),
+          SizedBox(height: AppTokens.space16),
         ],
       );
     }
@@ -60,13 +59,10 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
       return const Column(
         children: [
           _LoadingSection(),
-          SizedBox(height: AppTokens.space24),
+          SizedBox(height: AppTokens.space16),
         ],
       );
     }
-
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     return AppSignalBuilder(() {
       final combined = <ActiveTransfer>[
@@ -90,47 +86,76 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const PromotedNotificationsBanner(),
-          AppGlassCard(
-            blur: 20,
-            opacity: isDark ? 0.45 : 0.65,
-            padding: const EdgeInsets.all(AppTokens.space16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space8),
-                  child: Text(
-                    attentionNeeded.isNotEmpty ? 'Needs Attention' : 'Active Transfers',
+          if (attentionNeeded.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
+              child: Row(
+                children: [
+                  Icon(Icons.warning_amber_rounded, color: AppTokens.signalAmber, size: 20),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Needs Attention',
                     style: AppTokens.titleMd.copyWith(
                       color: AppTokens.textFor(context),
                       fontWeight: FontWeight.w900,
                     ),
                   ),
-                ),
-                if (attentionNeeded.isNotEmpty) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: AppTokens.signalAmber.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     child: Text(
-                      'Incoming requests, retries, and other decisions require action.',
-                      style: AppTokens.bodyMd.copyWith(
-                        color: AppTokens.mutedTextFor(context),
+                      '${attentionNeeded.length}',
+                      style: AppTokens.label.copyWith(
+                        color: AppTokens.signalAmber,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
-                  _TransferGroupList(transfers: attentionNeeded),
                 ],
-                if (attentionNeeded.isNotEmpty && activeOnly.isNotEmpty) ...[
-                  const SizedBox(height: AppTokens.space16),
-                  const _HairlineDivider(),
-                  const SizedBox(height: AppTokens.space12),
-                ],
-                if (activeOnly.isNotEmpty) ...[
-                  _TransferGroupList(transfers: activeOnly),
-                ],
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: AppTokens.space24),
+            _TransferGroupList(transfers: attentionNeeded),
+            const SizedBox(height: AppTokens.space16),
+          ],
+          if (activeOnly.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
+              child: Row(
+                children: [
+                  Icon(Icons.swap_calls_rounded, color: AppTokens.signalBlue, size: 20),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Active Transfers',
+                    style: AppTokens.titleMd.copyWith(
+                      color: AppTokens.textFor(context),
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: AppTokens.signalBlue.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '${activeOnly.length}',
+                      style: AppTokens.label.copyWith(
+                        color: AppTokens.signalBlue,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            _TransferGroupList(transfers: activeOnly),
+          ],
+          const SizedBox(height: AppTokens.space16),
         ],
       );
     });
@@ -146,6 +171,7 @@ class _TransferGroupList extends StatelessWidget {
     return ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.zero,
       itemCount: transfers.length,
       separatorBuilder: (_, __) => const SizedBox(height: AppTokens.space8),
       itemBuilder: (context, index) => TransferProgressItem(transfer: transfers[index]),
@@ -160,85 +186,78 @@ class _LoadingSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final cardBg = isDark
+        ? AppTokens.surfaceDark.withValues(alpha: 0.65)
+        : AppTokens.surface.withValues(alpha: 0.85);
 
-    return AppGlassCard(
-      blur: 20,
-      opacity: isDark ? 0.45 : 0.65,
-      padding: const EdgeInsets.all(AppTokens.space16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
-            child: Text(
-              'Active Transfers',
-              style: AppTokens.titleMd.copyWith(
-                color: AppTokens.textFor(context),
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ),
-          Column(
-            children: List.generate(
-              2,
-              (index) => Padding(
-                padding: const EdgeInsets.only(bottom: AppTokens.space8),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerLow.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: AppTokens.elevatedFor(context),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              height: 12,
-                              width: 120,
-                              color: AppTokens.elevatedFor(context),
-                            ),
-                            const SizedBox(height: 6),
-                            Container(
-                              height: 8,
-                              width: 180,
-                              color: AppTokens.elevatedFor(context).withValues(alpha: 0.72),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
+          child: Row(
+            children: [
+              Icon(Icons.swap_calls_rounded, color: AppTokens.signalBlue, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                'Active Transfers',
+                style: AppTokens.titleMd.copyWith(
+                  color: AppTokens.textFor(context),
+                  fontWeight: FontWeight.w900,
                 ),
               ),
+            ],
+          ),
+        ),
+        Column(
+          children: List.generate(
+            2,
+            (index) => Container(
+              margin: const EdgeInsets.only(bottom: AppTokens.space12),
+              padding: const EdgeInsets.all(AppTokens.space16),
+              decoration: BoxDecoration(
+                color: cardBg,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: theme.dividerColor.withValues(alpha: 0.1),
+                  width: 1.2,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: AppTokens.elevatedFor(context),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          height: 12,
+                          width: 120,
+                          color: AppTokens.elevatedFor(context),
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          height: 8,
+                          width: 180,
+                          color: AppTokens.elevatedFor(context).withValues(alpha: 0.72),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HairlineDivider extends StatelessWidget {
-  const _HairlineDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 1,
-      margin: const EdgeInsets.symmetric(horizontal: AppTokens.space8),
-      color: AppTokens.inkTertiary.withValues(alpha: 0.15),
+        ),
+      ],
     );
   }
 }

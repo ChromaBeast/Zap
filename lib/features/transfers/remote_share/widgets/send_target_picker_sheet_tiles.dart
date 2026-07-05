@@ -29,23 +29,6 @@ SliverGridDelegateWithFixedCrossAxisCount _targetGridDelegateForWidth(
   );
 }
 
-class _SheetHandle extends StatelessWidget {
-  const _SheetHandle();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        width: 44,
-        height: 4,
-        decoration: BoxDecoration(
-          color: Zap.theme.dividerColor,
-          borderRadius: BorderRadius.circular(999),
-        ),
-      ),
-    );
-  }
-}
 
 class _SheetTitleBlock extends StatelessWidget {
   const _SheetTitleBlock({

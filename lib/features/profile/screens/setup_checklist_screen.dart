@@ -5,7 +5,10 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'setup_checklist_widgets.dart';
+import 'package:zap/features/profile/models/setup_item.dart';
+import 'package:zap/features/profile/widgets/progress_hero.dart';
+import 'package:zap/features/profile/widgets/checklist_card.dart';
+
 
 class SetupChecklistScreen extends StatefulWidget {
   const SetupChecklistScreen({super.key});

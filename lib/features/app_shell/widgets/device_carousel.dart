@@ -60,8 +60,8 @@ class DeviceCarousel extends ConsumerWidget {
       }
 
       final peers = mergedPeers.values
-          .where((peer) => !(peer.uid == authService.currentUser?.uid &&
-              deviceIds.contains(peer.deviceId)))
+          .where((peer) => peer.deviceId != deviceService.currentDeviceId &&
+              !deviceIds.contains(peer.deviceId))
           .toList(growable: false);
 
       final List<_CarouselTarget> allTargets = [];
