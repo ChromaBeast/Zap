@@ -36,24 +36,6 @@ Future<void> _sendDirectFilesToTargetBatch(
   );
 
   runtime.syncBatchMetadata();
-  for (final entry in entries) {
-    await controller._progressService.createProgressNode(
-      transferId: entry.transferId,
-      recipientUid: targetUid,
-      fileName: entry.file.name,
-      fileSize: entry.file.size,
-      routeKind: sameLocalNetworkHint == true
-          ? TransferRouteKind.lan
-          : TransferRouteKind.remote,
-      connectionSubtype: sameLocalNetworkHint == true
-          ? TransferConnectionSubtype.webrtcDirect
-          : TransferConnectionSubtype.unknown,
-    );
-    controller._watchTransferRuntime(
-      transferId: entry.transferId,
-      senderUid: controller._authService.currentUser?.uid ?? '',
-    );
-  }
 
   final expectedSelfTransfer = _shouldSkipDirectTransferChecksum(
     controller,
@@ -146,6 +128,18 @@ Future<void> _sendDirectFilesToTargetBatch(
     );
 
     for (final entry in runtime.entries) {
+      await controller._progressService.createProgressNode(
+        transferId: entry.transferId,
+        recipientUid: targetUid,
+        fileName: entry.file.name,
+        fileSize: entry.file.size,
+        routeKind: connection.routeKind,
+        connectionSubtype: connection.connectionSubtype,
+      );
+      controller._watchTransferRuntime(
+        transferId: entry.transferId,
+        senderUid: controller._authService.currentUser?.uid ?? '',
+      );
       await controller._progressService.markConnecting(
         entry.transferId,
         routeKind: connection.routeKind,
