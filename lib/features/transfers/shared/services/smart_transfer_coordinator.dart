@@ -34,7 +34,8 @@ class SmartTransferCoordinator extends AppResource {
   final GetStorage? _storage;
   TransferRouteQualityCache? _routeQualityCache;
   AutoTransferOrchestrator? _autoTransferOrchestrator;
-  DateTime? _lastOrchestratorBuild;
+  DateTime? _lastNetworkRefresh;
+  DateTime? _lastDiscoveryStart;
   final AppSignalInt _routeDiagnosticsRevision = 0.signal;
 
   SmartTransferCoordinator({
@@ -89,11 +90,8 @@ class SmartTransferCoordinator extends AppResource {
     List<ShareableFile> files,
   ) async {
     _ensureAuthenticated();
-    unawaited(_lanDiscoveryService?.probeNow() ?? Future<void>.value());
-    unawaited(_nearbyNativeTransportService?.start() ?? Future<void>.value());
-    _localNearbyService.startWatchingNearby();
-    unawaited(_localNearbyService.startOwnDevicePresence());
-    unawaited(_deviceService.refreshNetworkContext(syncToDatabase: false));
+    startDiscoveryIfNeeded();
+    _maybeRefreshNetworkContext();
     // Prefer cached LAN endpoint when available to avoid discovery delay.
     try {
       final ownerUid = _authService.currentUserId;
@@ -145,11 +143,12 @@ class SmartTransferCoordinator extends AppResource {
         : SmartTransferLane.remote;
   }
 
+  String? _lastOrchestratorNetworkPrefix;
+
   AutoTransferOrchestrator _autoRoute() {
-    final now = DateTime.now();
-    if (_autoTransferOrchestrator == null ||
-        _lastOrchestratorBuild == null ||
-        now.difference(_lastOrchestratorBuild!) > const Duration(seconds: 30)) {
+    final currentPrefix = _deviceService.currentLocalNetworkPrefix;
+    final prefixChanged = currentPrefix != _lastOrchestratorNetworkPrefix;
+    if (_autoTransferOrchestrator == null || prefixChanged) {
       _autoTransferOrchestrator = AutoTransferOrchestrator(
         transports: _buildTransports(),
         routeQualityCache: _routeQualityCache ??=
@@ -159,7 +158,7 @@ class SmartTransferCoordinator extends AppResource {
           _routeDiagnosticsRevision.value += 1;
         },
       );
-      _lastOrchestratorBuild = now;
+      _lastOrchestratorNetworkPrefix = currentPrefix;
     }
     return _autoTransferOrchestrator!;
   }
@@ -167,6 +166,29 @@ class SmartTransferCoordinator extends AppResource {
   void _ensureAuthenticated() {
     if (_authService.currentUserId == null) {
       throw StateError('Sign in required to send files.');
+    }
+  }
+
+  /// Refreshes the network context at most once every 30 seconds to avoid
+  /// redundant DNS/network probes when the user sends multiple files rapidly.
+  void _maybeRefreshNetworkContext() {
+    final now = DateTime.now();
+    final last = _lastNetworkRefresh;
+    if (last == null || now.difference(last) > const Duration(seconds: 30)) {
+      _lastNetworkRefresh = now;
+      unawaited(_deviceService.refreshNetworkContext(syncToDatabase: false));
+    }
+  }
+
+  void startDiscoveryIfNeeded() {
+    final now = DateTime.now();
+    final lastStart = _lastDiscoveryStart;
+    if (lastStart == null || now.difference(lastStart) > const Duration(seconds: 5)) {
+      _lastDiscoveryStart = now;
+      unawaited(_lanDiscoveryService?.probeNow() ?? Future<void>.value());
+      unawaited(_nearbyNativeTransportService?.start() ?? Future<void>.value());
+      _localNearbyService.startWatchingNearby();
+      unawaited(_localNearbyService.startOwnDevicePresence());
     }
   }
 }

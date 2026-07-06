@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:get_storage/get_storage.dart';
 
 class TransferRouteQualityEntry {
@@ -76,6 +77,14 @@ class TransferRouteQualityCache {
   final GetStorage? _storage;
   final Map<String, TransferRouteQualityEntry> _entries = {};
   bool _hydrated = false;
+  Timer? _persistTimer;
+
+  void _persistDebounced() {
+    _persistTimer?.cancel();
+    _persistTimer = Timer(const Duration(seconds: 2), () {
+      _persist();
+    });
+  }
 
   double scoreAdjustment({
     required String targetKey,
@@ -111,7 +120,7 @@ class TransferRouteQualityCache {
           recordedAt: now ?? DateTime.now(),
         );
     _entries[key] = current.recordSuccess(now: now);
-    _persist();
+    _persistDebounced();
   }
 
   void recordFailure({
@@ -130,7 +139,7 @@ class TransferRouteQualityCache {
           recordedAt: now ?? DateTime.now(),
         );
     _entries[key] = current.recordFailure(now: now);
-    _persist();
+    _persistDebounced();
   }
 
   List<TransferRouteQualityEntry> activeEntries({DateTime? now}) {
@@ -151,7 +160,7 @@ class TransferRouteQualityCache {
     final reference = now ?? DateTime.now();
     if (reference.isAfter(entry.recordedAt.add(ttl))) {
       _entries.remove(_key(targetKey, transportId));
-      _persist();
+      _persistDebounced();
       return null;
     }
     return entry;
@@ -185,7 +194,7 @@ class TransferRouteQualityCache {
     for (final key in keysToRemove) {
       _entries.remove(key);
     }
-    _persist();
+    _persistDebounced();
   }
 
   void _persist() {
