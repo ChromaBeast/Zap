@@ -69,19 +69,32 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
         totalBytes ?? _knownFileSizes[transferId] ?? bytesTransferred ?? 0;
     final resolvedTransferred = bytesTransferred ??
         (resolvedTotalBytes <= 0 ? 0 : (resolvedTotalBytes * progress).round());
-    final progressSnapshot = recordProgressSnapshot(
-      transferId: transferId,
-      transferredBytes: resolvedTransferred,
-      totalBytes: resolvedTotalBytes,
-    );
 
     if (!_throttleGate.shouldWrite(
       transferId,
       progress,
       nowMs: now,
     )) {
+      // Still emit a UI snapshot on the lighter UI cadence (≥100 ms)
+      if (_throttleGate.shouldUpdateUi(transferId, progress, nowMs: now)) {
+        _throttleGate.recordUiUpdate(transferId, nowMs: now);
+        recordProgressSnapshot(
+          transferId: transferId,
+          transferredBytes: resolvedTransferred,
+          totalBytes: resolvedTotalBytes,
+          nowMs: now,
+        );
+      }
       return;
     }
+
+    // Speed sampling only when we are about to write to RTDB
+    final progressSnapshot = recordProgressSnapshot(
+      transferId: transferId,
+      transferredBytes: resolvedTransferred,
+      totalBytes: resolvedTotalBytes,
+      nowMs: now,
+    );
 
     _throttleGate.recordWrite(
       transferId,

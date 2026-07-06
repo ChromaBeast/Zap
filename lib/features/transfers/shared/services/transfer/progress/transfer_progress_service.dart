@@ -24,6 +24,10 @@ class TransferProgressService extends AppResource {
   AuthService? _authService;
   final TransferProgressThrottleGate _throttleGate =
       TransferProgressThrottleGate();
+
+  /// Exposed so callers (e.g. UI mixins) can query UI-update cadence
+  /// without duplicating gate state.
+  TransferProgressThrottleGate get throttleGate => _throttleGate;
   final Map<String, int> _knownFileSizes = {};
   final Map<String, StreamController<TransferProgressSnapshot>>
       _snapshotControllers = {};

@@ -53,6 +53,10 @@ extension WebRTCTransferSender on WebRTCManager {
     int sent = offset;
     int lastLoggedSent = offset;
     var firstChunkLogged = false;
+    // Throttle progress listener callbacks to ~100 ms to avoid per-chunk
+    // work in notification and RTDB paths.
+    int lastProgressNotifyMs = 0;
+    const progressNotifyIntervalMs = 100;
     final sendTuning = _sendTuningForProfile(session.connectionProfile);
     final chunkSize = sendTuning.chunkSize;
     final highWaterMark = sendTuning.highWaterMark;
@@ -141,8 +145,14 @@ extension WebRTCTransferSender on WebRTCManager {
       if (size > 0) {
         final progressId = transferId ?? transferSessionId;
         if (progressId != null) {
-          for (final listener in List.of(_progressListeners)) {
-            listener(progressId, sent / size);
+          final nowMs = DateTime.now().millisecondsSinceEpoch;
+          final isDone = sent >= size;
+          if (isDone || nowMs - lastProgressNotifyMs >= progressNotifyIntervalMs) {
+            lastProgressNotifyMs = nowMs;
+            final progress = sent / size;
+            for (final listener in List.of(_progressListeners)) {
+              listener(progressId, progress);
+            }
           }
         }
       }

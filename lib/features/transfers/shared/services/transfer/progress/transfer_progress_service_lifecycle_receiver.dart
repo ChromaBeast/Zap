@@ -16,8 +16,17 @@ extension TransferProgressServiceLifecycleReceiver on TransferProgressService {
   Future<void> markReceiverReceiving({
     required String senderUid,
     required String transferId,
+    double progress = 0.0,
   }) {
     _markTransferActive(transferId);
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    // Guard against per-chunk RTDB writes: only write when the throttle gate
+    // allows it. Terminal (progress == 1.0) is always written.
+    if (progress < 1.0 &&
+        !_throttleGate.shouldWrite(transferId, progress, nowMs: nowMs)) {
+      return Future.value();
+    }
+    _throttleGate.recordWrite(transferId, progress, nowMs: nowMs);
     return _updateRuntimeForSender(senderUid, transferId, {
       'receiverState': TransferRuntimeEndpointState.transferring,
       'updatedAt': ServerValue.timestamp,

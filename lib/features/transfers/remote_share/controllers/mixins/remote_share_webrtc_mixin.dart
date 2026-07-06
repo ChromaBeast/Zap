@@ -123,6 +123,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
         unawaited(_progressService.markReceiverReceiving(
           senderUid: runtimeOwner,
           transferId: id,
+          progress: progress,
         ));
         if (progress >= 1.0) {
           unawaited(_progressService.markReceiverFinalizing(
@@ -131,7 +132,14 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
           ));
         }
       }
-      if (Zap.isRegistered<NotificationService>()) {
+      // Gate notification updates at UI cadence (≥100 ms) to avoid
+      // per-chunk notification API calls.
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      final shouldNotify = progress >= 1.0 ||
+          _progressService.throttleGate
+              .shouldUpdateUi(id, progress, nowMs: nowMs);
+      if (shouldNotify && Zap.isRegistered<NotificationService>()) {
+        _progressService.throttleGate.recordUiUpdate(id, nowMs: nowMs);
         Zap.find<NotificationService>().updateTransferProgressNotification(
           transferId: id,
           fileName: transfer.fileName,
