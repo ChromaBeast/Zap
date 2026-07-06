@@ -39,9 +39,44 @@ class AutoTransferOrchestrator {
 
     final networkHint = _networkHintProvider?.call();
     final targetKey = job.target.cacheKey(networkHint: networkHint);
-    final probes = await Future.wait(
-      _transports.map((transport) => _safeProbe(transport, job.target)),
-    );
+    final completedProbes = <TransportProbeResult>[];
+    final activeProbesCount = _transports.length;
+    final completer = Completer<List<TransportProbeResult>>();
+
+    if (_transports.isEmpty) {
+      completer.complete([]);
+    } else {
+      var completedCount = 0;
+      for (final transport in _transports) {
+        _safeProbe(transport, job.target).then((result) {
+          if (completer.isCompleted) return;
+          completedProbes.add(result);
+          completedCount++;
+
+          final scoreAdj = _routeQualityCache.scoreAdjustment(
+            targetKey: targetKey,
+            transportId: result.transportId,
+          );
+          final finalScore = _score(result, scoreAdj);
+          if (result.available && finalScore >= 80.0) {
+            completer.complete(completedProbes);
+            return;
+          }
+
+          if (completedCount == activeProbesCount) {
+            completer.complete(completedProbes);
+          }
+        }).catchError((_) {
+          if (completer.isCompleted) return;
+          completedCount++;
+          if (completedCount == activeProbesCount) {
+            completer.complete(completedProbes);
+          }
+        });
+      }
+    }
+
+    final probes = await completer.future;
 
     final scoreAdjustments = <String, double>{
       for (final probe in probes)

@@ -17,7 +17,7 @@ mixin _WebRTCManagerTransferState {
 
   set _hostedFile(PlatformFile? value) => _session.hostedFile = value;
 
-  final int _maxFileSizeBytes = 2 * 1024 * 1024 * 1024; // 2 GB
+  int get _maxFileSizeBytes => kIsWeb ? 4 * 1024 * 1024 * 1024 : 100 * 1024 * 1024 * 1024;
 
   List<RTCIceCandidate> get _queuedCandidates => _session.queuedCandidates;
 
