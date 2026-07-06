@@ -74,7 +74,6 @@ extension WebRTCTransferSender on WebRTCManager {
           (currentProgress >= 0.75 && previousProgress < 0.75);
     }
 
-    final chunkBuffer = BytesBuilder(copy: false);
 
     Future<void> sendProcessedChunk(Uint8List plainChunk) async {
       if (transferSessionId != null) {
@@ -158,6 +157,9 @@ extension WebRTCTransferSender on WebRTCManager {
       }
     }
 
+    var buffer = Uint8List(chunkSize);
+    var bytesInBuffer = 0;
+
     await for (final chunk in stream) {
       if (transferSessionId != null) {
         _throwIfTransferCancelled(
@@ -166,23 +168,24 @@ extension WebRTCTransferSender on WebRTCManager {
         );
       }
 
-      chunkBuffer.add(chunk);
+      var chunkOffset = 0;
+      while (chunkOffset < chunk.length) {
+        final space = chunkSize - bytesInBuffer;
+        final toCopy = chunk.length - chunkOffset < space ? chunk.length - chunkOffset : space;
+        buffer.setRange(bytesInBuffer, bytesInBuffer + toCopy, chunk, chunkOffset);
+        bytesInBuffer += toCopy;
+        chunkOffset += toCopy;
 
-      while (chunkBuffer.length >= chunkSize) {
-        final fullChunk = chunkBuffer.takeBytes();
-        final toSend = Uint8List.sublistView(fullChunk, 0, chunkSize);
-        final remainder = Uint8List.sublistView(fullChunk, chunkSize);
-
-        await sendProcessedChunk(toSend);
-
-        if (remainder.isNotEmpty) {
-          chunkBuffer.add(remainder);
+        if (bytesInBuffer == chunkSize) {
+          await sendProcessedChunk(buffer);
+          buffer = Uint8List(chunkSize);
+          bytesInBuffer = 0;
         }
       }
     }
 
-    if (chunkBuffer.length > 0) {
-      await sendProcessedChunk(chunkBuffer.takeBytes());
+    if (bytesInBuffer > 0) {
+      await sendProcessedChunk(Uint8List.sublistView(buffer, 0, bytesInBuffer));
     }
 
     while ((channel.bufferedAmount ?? 0) > 0) {

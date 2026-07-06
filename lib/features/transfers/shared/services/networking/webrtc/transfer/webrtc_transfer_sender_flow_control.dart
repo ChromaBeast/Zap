@@ -37,13 +37,12 @@ extension WebRTCTransferSenderFlowControl on WebRTCManager {
         return;
       }
 
-      while (channel.state == RTCDataChannelState.RTCDataChannelOpen &&
+      if (channel.state == RTCDataChannelState.RTCDataChannelOpen &&
           (channel.bufferedAmount ?? 0) > highWaterMark) {
         await completer.future.timeout(
-          const Duration(milliseconds: 100),
+          const Duration(seconds: 5),
           onTimeout: () {},
         );
-        completeIfReady();
       }
     } finally {
       if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
