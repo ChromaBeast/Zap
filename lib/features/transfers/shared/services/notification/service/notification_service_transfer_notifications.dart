@@ -39,10 +39,6 @@ extension NotificationServiceTransferNotifications on NotificationService {
       stage: stage,
     );
 
-    if (fileName != null && fileName.isNotEmpty) {
-      await _cancelPendingRequestNotificationsForFile(this, fileName);
-    }
-
     if (effectivePayload is TransferRequestNotificationPayload) {
       if (!preferences.requestAlertsEnabled) {
         await _cancelNotificationKey(
@@ -175,7 +171,12 @@ extension NotificationServiceTransferNotifications on NotificationService {
     String? status,
     String? detail,
     TransferNotificationStage? stage,
-  }) {
+  }) async {
+    // Cancel any pending file-request notification for this filename once,
+    // when the transfer actually starts (not on every progress event).
+    if (fileName.isNotEmpty) {
+      await _cancelPendingRequestNotificationsForFile(this, fileName);
+    }
     return showTransferNotification(
       title: fileName,
       body: status ??

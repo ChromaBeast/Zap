@@ -101,9 +101,15 @@ class TransferProgressWindowSampler {
       orElse: () => _samples.first,
     );
     final latest = _samples.last;
+    // If no sample older than the cutoff was found, fall back to the
+    // second-to-last element. Avoid toList() by walking the iterator.
     if (identical(base, latest)) {
-      final iterator = _samples.toList(growable: false);
-      base = iterator[iterator.length - 2];
+      _TransferProgressSample? prev;
+      for (final s in _samples) {
+        if (!identical(s, latest)) prev = s;
+      }
+      if (prev == null) return 0;
+      base = prev;
     }
     final elapsedMs = latest.timestampMs - base.timestampMs;
     if (elapsedMs <= 0) return 0;
