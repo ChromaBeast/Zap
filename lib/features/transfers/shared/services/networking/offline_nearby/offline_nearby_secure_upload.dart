@@ -53,9 +53,55 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
         'Invalid resume chunk index $nextChunkIndex for $totalChunks chunks',
       );
     }
-    for (var chunkIndex = nextChunkIndex;
-        chunkIndex < totalChunks;
-        chunkIndex += 1) {
+    final raf = await file.open(mode: FileMode.read);
+    final client = HttpClient();
+    try {
+      for (var chunkIndex = nextChunkIndex;
+          chunkIndex < totalChunks;
+          chunkIndex += 1) {
+        if (_isNearbyTransferCancelled(desc.transferId)) {
+          throw _OfflineNearbyTransferCancelledException(
+            transferId: desc.transferId,
+            actor: 'sender',
+            reason: 'user_cancelled',
+          );
+        }
+        final start = chunkIndex * OfflineNearbyService._chunkSize;
+        final end =
+            (start + OfflineNearbyService._chunkSize).clamp(0, totalBytes);
+        final lengthToRead = end - start;
+        await raf.setPosition(start);
+        final bytes = await raf.read(lengthToRead);
+        if (bytes.length != lengthToRead) {
+          throw StateError('Failed to read chunk bytes completely from RandomAccessFile');
+        }
+        final payload = await _encryptChunk(
+          session,
+          desc.transferId,
+          chunkIndex,
+          totalBytes,
+          bytes,
+        );
+
+        await _uploadChunk(
+          peer,
+          session,
+          desc.transferId,
+          chunkIndex,
+          totalBytes,
+          bytes.length,
+          payload,
+          client: client,
+        );
+        final sentBytes = (start + bytes.length).clamp(0, totalBytes);
+        _updateTransfer(
+          desc.transferId,
+          status: sentBytes > bytes.length
+              ? 'Resuming nearby transfer...'
+              : 'Uploading...',
+          progress: totalBytes <= 0 ? 0.0 : sentBytes / totalBytes,
+        );
+      }
       if (_isNearbyTransferCancelled(desc.transferId)) {
         throw _OfflineNearbyTransferCancelledException(
           transferId: desc.transferId,
@@ -63,64 +109,26 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
           reason: 'user_cancelled',
         );
       }
-      final start = chunkIndex * OfflineNearbyService._chunkSize;
-      final end =
-          (start + OfflineNearbyService._chunkSize).clamp(0, totalBytes);
-      final bytes = await file.openRead(start, end).fold<List<int>>(
-        <int>[],
-        (buffer, chunk) {
-          buffer.addAll(chunk);
-          return buffer;
-        },
-      );
-      final payload = await _encryptChunk(
-        session,
-        desc.transferId,
-        chunkIndex,
-        totalBytes,
-        bytes,
-      );
-      await _uploadChunk(
-        peer,
-        session,
-        desc.transferId,
-        chunkIndex,
-        totalBytes,
-        bytes.length,
-        payload,
-      );
-      final sentBytes = (start + bytes.length).clamp(0, totalBytes);
-      _updateTransfer(
-        desc.transferId,
-        status: sentBytes > bytes.length
-            ? 'Resuming nearby transfer...'
-            : 'Uploading...',
-        progress: totalBytes <= 0 ? 0.0 : sentBytes / totalBytes,
-      );
-    }
-    if (_isNearbyTransferCancelled(desc.transferId)) {
-      throw _OfflineNearbyTransferCancelledException(
+      _clearNearbyRecovery([desc.transferId]);
+      await _logHistory(
+        historyId: desc.transferId,
         transferId: desc.transferId,
-        actor: 'sender',
-        reason: 'user_cancelled',
+        fileName: desc.file.name,
+        fileSize: desc.file.size,
+        userOrDeviceName: peer.displayName,
+        isSender: true,
+        status: 'completed',
+        filePath: filePath,
+        verificationState: desc.sha256 == null
+            ? TransferVerificationState.none
+            : TransferVerificationState.skipped,
       );
+      _updateTransfer(desc.transferId, status: 'Completed', progress: 1.0);
+      _scheduleTransferCleanup(desc.transferId);
+    } finally {
+      await raf.close();
+      client.close(force: true);
     }
-    _clearNearbyRecovery([desc.transferId]);
-    await _logHistory(
-      historyId: desc.transferId,
-      transferId: desc.transferId,
-      fileName: desc.file.name,
-      fileSize: desc.file.size,
-      userOrDeviceName: peer.displayName,
-      isSender: true,
-      status: 'completed',
-      filePath: filePath,
-      verificationState: desc.sha256 == null
-          ? TransferVerificationState.none
-          : TransferVerificationState.skipped,
-    );
-    _updateTransfer(desc.transferId, status: 'Completed', progress: 1.0);
-    _scheduleTransferCleanup(desc.transferId);
   }
 
   Future<void> _uploadChunk(
@@ -130,9 +138,9 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
     int chunkIndex,
     int fileSize,
     int plainSize,
-    _OfflineNearbyEncryptedPayload payload,
-  ) async {
-    final client = HttpClient();
+    _OfflineNearbyEncryptedPayload payload, {
+    required HttpClient client,
+  }) async {
     try {
       final request = await client.putUrl(
         Uri.http('${peer.address}:${peer.port}', '/nearby/upload', {
@@ -160,7 +168,8 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
         throw StateError(body.isEmpty ? 'Nearby upload failed' : body);
       }
     } finally {
-      client.close(force: true);
+      // client is managed and closed by the caller
     }
   }
+
 }

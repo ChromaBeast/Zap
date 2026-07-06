@@ -35,6 +35,12 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
       'label': channel.label,
       'state': channel.state.toString(),
     });
+    if (channel.state == RTCDataChannelState.RTCDataChannelOpen &&
+        initialSession.preGeneratedCryptoKeyPair == null) {
+      X25519().newKeyPair().then((kp) {
+        initialSession.preGeneratedCryptoKeyPair = kp;
+      }).catchError((_) {});
+    }
     void maybeSendData() async {
       final session = existingSession();
       if (session == null) {
@@ -117,6 +123,12 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
             'state': state.toString(),
             'label': channel.label,
           });
+      if (state == RTCDataChannelState.RTCDataChannelOpen &&
+          session.preGeneratedCryptoKeyPair == null) {
+        X25519().newKeyPair().then((kp) {
+          session.preGeneratedCryptoKeyPair = kp;
+        }).catchError((_) {});
+      }
       maybeSendData();
     };
     maybeSendData();
@@ -134,8 +146,8 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
         return;
       }
 
-      session.incomingProcessingQueue = session.incomingProcessingQueue.then((_) async {
-        if (!message.isBinary) {
+      if (!message.isBinary) {
+        session.controlQueue = session.controlQueue.then((_) async {
           try {
             final decoded = jsonDecode(message.text);
             if (decoded is! Map) {
@@ -255,7 +267,11 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
                   'error': e.toString(),
                 });
           }
-        } else {
+        }).catchError((e) {
+          Zap.log('Error in controlQueue sequence: $e');
+        });
+      } else {
+        session.dataQueue = session.dataQueue.then((_) async {
           if (_sessionCancelMatches(session, transferId: session.incomingTransferId)) {
             _logTransferState('receive_chunk_ignored_cancelled',
                 transferId: session.incomingTransferId ?? transferSessionId,
@@ -265,8 +281,17 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
             return;
           }
           if (session.fileSink == null) {
-            session.bufferedIncomingChunks
-                .add(Uint8List.fromList(message.binary));
+            if (session.bufferedIncomingChunks.length >= 256) {
+              Zap.log('WebRTC: Pre-sink buffer cap (256 chunks) exceeded. Closing channel.');
+              unawaited(cancelActiveTransfer(
+                transferId: session.incomingTransferId,
+                transferSessionId: transferSessionId,
+                actor: 'receiver',
+                reason: 'buffer_overflow',
+              ));
+              return;
+            }
+            session.bufferedIncomingChunks.add(message.binary);
             _logTransferState('receive_chunk_buffered_pre_metadata',
                 transferId: session.incomingTransferId ?? transferSessionId,
                 data: {
@@ -334,19 +359,19 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
               );
             }
           }
-        }
-      }).catchError((e) {
-        Zap.log('Error in incomingProcessingQueue sequence: $e');
-        final transferId = session.incomingTransferId;
-        if (transferId != null) {
-          unawaited(cancelActiveTransfer(
-            transferId: transferId,
-            transferSessionId: transferSessionId,
-            actor: 'receiver',
-            reason: 'write_error',
-          ));
-        }
-      });
+        }).catchError((e) {
+          Zap.log('Error in dataQueue sequence: $e');
+          final transferId = session.incomingTransferId;
+          if (transferId != null) {
+            unawaited(cancelActiveTransfer(
+              transferId: transferId,
+              transferSessionId: transferSessionId,
+              actor: 'receiver',
+              reason: 'write_error',
+            ));
+          }
+        });
+      }
     };
   }
 }

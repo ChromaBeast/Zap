@@ -16,8 +16,12 @@ extension OfflineNearbyReceiveSecure on OfflineNearbyService {
     final length = await tempFile.length();
     final aligned = length - (length % OfflineNearbyService._chunkSize);
     if (aligned != length) {
-      final bytes = await tempFile.readAsBytes();
-      await tempFile.writeAsBytes(bytes.sublist(0, aligned), flush: true);
+      final raf = await tempFile.open(mode: FileMode.append);
+      try {
+        await raf.truncate(aligned);
+      } finally {
+        await raf.close();
+      }
     }
     if (aligned >= fileSize) {
       return (fileSize / OfflineNearbyService._chunkSize).ceil();

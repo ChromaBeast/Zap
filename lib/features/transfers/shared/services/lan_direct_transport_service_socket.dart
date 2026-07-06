@@ -37,6 +37,10 @@ class _SocketReader {
   final List<_PendingRead> _pendingReads = [];
   bool _closed = false;
   Object? _error;
+  Uint8List _unreadBytes = Uint8List(0);
+  int _readOffset = 0;
+
+  int get _bufferedLength => (_unreadBytes.length - _readOffset) + _buffer.length;
 
   void _checkBuffer() {
     while (_pendingReads.isNotEmpty) {
@@ -46,11 +50,26 @@ class _SocketReader {
           read.completer.completeError(_error!);
         }
         _pendingReads.removeAt(0);
-      } else if (_buffer.length >= read.length) {
-        final bytes = _buffer.takeBytes();
-        final wanted = bytes.sublist(0, read.length);
-        final rest = bytes.sublist(read.length);
-        if (rest.isNotEmpty) _buffer.add(rest);
+      } else if (_bufferedLength >= read.length) {
+        final available = _unreadBytes.length - _readOffset;
+        if (available < read.length) {
+          final remaining = _unreadBytes.sublist(_readOffset);
+          final newBytes = _buffer.takeBytes();
+          final merged = Uint8List(remaining.length + newBytes.length);
+          merged.setRange(0, remaining.length, remaining);
+          merged.setRange(remaining.length, merged.length, newBytes);
+          _unreadBytes = merged;
+          _readOffset = 0;
+        }
+        final wanted = _unreadBytes.sublist(_readOffset, _readOffset + read.length);
+        _readOffset += read.length;
+
+        // Compact if offset is large to avoid unbounded growth
+        if (_readOffset > 64 * 1024 && _readOffset > _unreadBytes.length ~/ 2) {
+          _unreadBytes = _unreadBytes.sublist(_readOffset);
+          _readOffset = 0;
+        }
+
         if (!read.completer.isCompleted) {
           read.completer.complete(wanted);
         }

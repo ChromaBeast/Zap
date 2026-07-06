@@ -16,6 +16,12 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
       return;
     }
     if (session.isTransferCancelled(transferId)) {
+      final raf = _activeReceiveFiles.remove(transferId);
+      if (raf != null) {
+        try {
+          await raf.close();
+        } catch (_) {}
+      }
       final resolution = await _resolveReceiveResolution(accepted, file);
       await _handleNearbyCancelledReceive(
         requestId: requestId,
@@ -53,6 +59,12 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
       return;
     }
     if (session.isTransferCancelled(transferId)) {
+      final raf = _activeReceiveFiles.remove(transferId);
+      if (raf != null) {
+        try {
+          await raf.close();
+        } catch (_) {}
+      }
       await _handleNearbyCancelledReceive(
         requestId: requestId,
         transferId: transferId,
@@ -103,7 +115,16 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
       return;
     }
 
-    await tempFile.writeAsBytes(plainBytes, mode: FileMode.append, flush: true);
+    // Reuse or open a RandomAccessFile for writing chunks
+    RandomAccessFile raf;
+    if (_activeReceiveFiles.containsKey(transferId)) {
+      raf = _activeReceiveFiles[transferId]!;
+    } else {
+      raf = await tempFile.open(mode: FileMode.append);
+      _activeReceiveFiles[transferId] = raf;
+    }
+    await raf.writeFrom(plainBytes);
+
     final writtenBytes = await tempFile.length();
     _updateTransfer(
       transferId,
@@ -113,6 +134,12 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
 
     try {
       if (session.isTransferCancelled(transferId)) {
+        final activeRaf = _activeReceiveFiles.remove(transferId);
+        if (activeRaf != null) {
+          try {
+            await activeRaf.close();
+          } catch (_) {}
+        }
         await _handleNearbyCancelledReceive(
           requestId: requestId,
           transferId: transferId,
@@ -136,6 +163,13 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
         return;
       }
 
+      // File is complete, flush and close the RandomAccessFile before finalization
+      final activeRaf = _activeReceiveFiles.remove(transferId);
+      if (activeRaf != null) {
+        await activeRaf.flush();
+        await activeRaf.close();
+      }
+
       final savedPath = await _completeIncomingUpload(
         requestId,
         transferId,
@@ -157,6 +191,12 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
         {'ok': true, 'complete': true, 'savedPath': savedPath},
       );
     } catch (e) {
+      final activeRaf = _activeReceiveFiles.remove(transferId);
+      if (activeRaf != null) {
+        try {
+          await activeRaf.close();
+        } catch (_) {}
+      }
       await _failIncomingUpload(transferId, accepted, file, e);
       await _writeJson(
         request.response,
@@ -166,3 +206,4 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
     }
   }
 }
+

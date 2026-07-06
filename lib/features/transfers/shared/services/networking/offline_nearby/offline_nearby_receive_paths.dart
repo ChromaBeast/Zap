@@ -84,8 +84,12 @@ extension OfflineNearbyReceivePaths on OfflineNearbyService {
         await finalFile.exists()) {
       await finalFile.delete();
     }
-    await tempFile.copy(finalFile.path);
-    if (await tempFile.exists()) await tempFile.delete();
+    try {
+      await tempFile.rename(finalFile.path);
+    } catch (_) {
+      await tempFile.copy(finalFile.path);
+      if (await tempFile.exists()) await tempFile.delete();
+    }
     final actualSha256 = resolution.expectedSha256 == null
         ? null
         : await TransferChecksum.sha256ForFilePath(finalFile.path);

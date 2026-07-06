@@ -15,6 +15,7 @@ import 'dart:io'
         InternetAddress,
         RawDatagramSocket,
         RawSocketEvent,
+        RandomAccessFile,
         SocketException;
 import 'package:drift/drift.dart' as d;
 import 'package:flutter/scheduler.dart';
@@ -117,6 +118,7 @@ class LocalNearbyService extends AppResource
   final Map<String, Timer> _transferCleanupTimers = {};
   final Set<String> _cancelledNearbyTransferIds = <String>{};
   final Set<String> _loggedNearbyCancellationIds = <String>{};
+  final Map<String, RandomAccessFile> _activeReceiveFiles = {};
   SimpleKeyPair? _identityKeyPair;
   SimplePublicKey? _identityPublicKey;
   DateTime? _discoveryStartTime;

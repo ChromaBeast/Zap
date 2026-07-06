@@ -79,6 +79,8 @@ class WebRTCTransferSession {
 
   // FIFO queue for sequential incoming message processing
   Future<void> incomingProcessingQueue = Future.value();
+  Future<void> controlQueue = Future.value();
+  Future<void> dataQueue = Future.value();
 
   /// Timestamp (millisecondsSinceEpoch) of the last progress listener
   /// notification fired for the incoming transfer. Used for 100ms throttle.

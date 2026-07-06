@@ -94,13 +94,14 @@ extension WebRTCTransferCryptoInit on WebRTCManager {
     }
     final frame = _decodeEncryptedChunkFrame(binaryMessage);
     final chunkIndex = session.incomingChunkIndex++;
-    return Uint8List.fromList(await _decryptChunk(
+    final decrypted = await _decryptChunk(
       cryptoState,
       transferId: transferId,
       chunkIndex: chunkIndex,
       fileSize: session.expectedSize,
       plainSize: frame.plainSize,
       encrypted: frame.payload,
-    ));
+    );
+    return decrypted is Uint8List ? decrypted : Uint8List.fromList(decrypted);
   }
 }
