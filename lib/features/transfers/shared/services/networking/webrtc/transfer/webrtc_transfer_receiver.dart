@@ -168,20 +168,25 @@ extension WebRTCTransferReceiver on WebRTCManager {
     if (kIsWeb) {
       session.webReceivedChunks.addAll(chunk);
     } else {
-      final sink = session.fileSink;
-      if (sink is RandomAccessFile) {
-        await sink.writeFrom(chunk);
-      } else if (sink is IOSink) {
-        // await the stream to respect backpressure; fire-and-forget causes
-        // all deferred I/O to pile up and block at finalization flush.
-        await sink.addStream(Stream.value(chunk));
+      session.decryptedWriteBuffer.add(chunk);
+      if (session.decryptedWriteBuffer.length >= 1024 * 1024) { // 1 MB buffer
+        await _flushDecryptedBuffer(session);
       }
     }
     session.receivedBytes += chunk.length;
     if (session.expectedSize > 0 && session.incomingTransferId != null) {
       final progress = session.receivedBytes / session.expectedSize;
-      for (final listener in List.of(_progressListeners)) {
-        listener(session.incomingTransferId!, progress);
+      final isDone = session.receivedBytes >= session.expectedSize;
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      // Throttle listener calls to ~100 ms to avoid per-chunk RTDB/notification
+      // work on the receiver side. Completion always fires.
+      final shouldNotify = isDone ||
+          nowMs - (session.lastProgressNotifyMs ?? 0) >= 100;
+      if (shouldNotify) {
+        session.lastProgressNotifyMs = nowMs;
+        for (final listener in List.of(_progressListeners)) {
+          listener(session.incomingTransferId!, progress);
+        }
       }
       if (session.receivedBytes == session.expectedSize ||
           session.receivedBytes == chunk.length ||
@@ -258,6 +263,18 @@ extension WebRTCTransferReceiver on WebRTCManager {
     Zap.log('WebRTC: All bytes received and end signal pending, finalizing');
     _logTransferState('receive_finalize_after_deferred_end',
         transferId: session.incomingTransferId);
+    await _flushDecryptedBuffer(session);
     await _finalizeFile(transferSessionId: transferSessionId);
+  }
+
+  Future<void> _flushDecryptedBuffer(WebRTCTransferSession session) async {
+    if (session.decryptedWriteBuffer.isEmpty) return;
+    final chunk = session.decryptedWriteBuffer.takeBytes();
+    final sink = session.fileSink;
+    if (sink is RandomAccessFile) {
+      await sink.writeFrom(chunk);
+    } else if (sink is IOSink) {
+      await sink.addStream(Stream.value(chunk));
+    }
   }
 }

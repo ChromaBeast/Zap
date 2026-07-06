@@ -49,8 +49,29 @@ class TransferChecksum {
         fileSize: file.size,
       );
     }
-    final bytes = await file.readAsBytes();
-    return sha256ForBytes(bytes);
+    // No path available (e.g. web platform) — stream via XFile to avoid
+    // loading the entire file into memory with readAsBytes().
+    return _sha256ForStream(file.xFile.openRead(), fileSize: file.size);
+  }
+
+  /// Computes SHA256 from a byte stream, optionally reporting progress.
+  static Future<String?> _sha256ForStream(
+    Stream<List<int>> stream, {
+    int fileSize = 0,
+    ChecksumProgressCallback? onProgress,
+  }) async {
+    final digestSink = _DigestSink();
+    final inputSink = sha256.startChunkedConversion(digestSink);
+    var bytesRead = 0;
+    await for (final chunk in stream) {
+      inputSink.add(chunk);
+      bytesRead += chunk.length;
+      if (fileSize > 0 && onProgress != null) {
+        onProgress(bytesRead / fileSize);
+      }
+    }
+    inputSink.close();
+    return digestSink.value?.toString();
   }
 
   /// Calculates SHA256 for a file at the given path.
@@ -161,10 +182,15 @@ class TransferChecksum {
     return sha256.convert(bytes).toString();
   }
 
-  /// Calculates SHA256 for a file path synchronously (use only for small files).
+  /// Calculates SHA256 for a file path synchronously.
+  /// Only safe for small files (< 1 MB). Throws in debug mode for larger files.
   static String? sha256ForFilePathSync(String path) {
     final file = File(path);
     if (!file.existsSync()) return null;
+    assert(
+      file.lengthSync() < 1024 * 1024,
+      'sha256ForFilePathSync called on file > 1MB — use sha256ForFilePath instead',
+    );
     final bytes = file.readAsBytesSync();
     return sha256.convert(bytes).toString();
   }

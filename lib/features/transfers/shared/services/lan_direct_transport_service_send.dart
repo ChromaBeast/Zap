@@ -14,15 +14,26 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
       return false;
     }
 
-    // Pre-compute checksums before opening the socket so we don't hold an
-    // idle connection open while hashing potentially multi-gigabyte files.
-    final checksums = <String?>[];
-    for (final file in files) {
-      if (file.path == null || file.path!.isEmpty) {
-        checksums.add(null);
-      } else {
-        checksums.add(await TransferChecksum.sha256ForShareableFile(file));
-      }
+    // Collect transfer IDs for this batch so failure scoping stays tight.
+    final batchTransferIds = <String>{};
+
+    // Pre-hash the first file concurrently with the socket connect so the
+    // first transfer starts immediately without a blocking hash pass.
+    final validFiles = [
+      for (final f in files)
+        if (f.path != null && f.path!.isNotEmpty) f,
+    ];
+
+    // checksumFutures[i] is the SHA-256 future for validFiles[i].
+    // We kick off index 0 now; subsequent ones are started inside the loop.
+    final checksumFutures = List<Future<String?>>.filled(
+      validFiles.length,
+      Future.value(null),
+      growable: false,
+    );
+    if (validFiles.isNotEmpty) {
+      checksumFutures[0] =
+          TransferChecksum.sha256ForShareableFile(validFiles[0]);
     }
 
     final socket = await Socket.connect(
@@ -40,18 +51,26 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
         'senderDeviceId': _deviceService.currentDeviceId,
         'targetDeviceId': device.id,
       });
-      final hello = await reader.readFrame(timeout: LanDirectTransportService._frameTimeout);
+      final hello = await reader.readFrame(
+          timeout: LanDirectTransportService._frameTimeout);
       if (hello['accepted'] != true) return false;
       if (hello['senderDeviceId'] != device.id) {
         throw StateError('Device ID mismatch. Connected to wrong device.');
       }
 
-      for (var index = 0; index < files.length; index += 1) {
-        final file = files[index];
-        if (file.path == null || file.path!.isEmpty) continue;
+      for (var index = 0; index < validFiles.length; index += 1) {
+        final file = validFiles[index];
         final transferId =
             'lan_${DateTime.now().microsecondsSinceEpoch}_$index';
-            
+        batchTransferIds.add(transferId);
+
+        // Pipeline: start hashing the NEXT file now while we work on the
+        // current one. By the time we need it, hashing will likely be done.
+        if (index + 1 < validFiles.length) {
+          checksumFutures[index + 1] =
+              TransferChecksum.sha256ForShareableFile(validFiles[index + 1]);
+        }
+
         _activeSockets[transferId] = socket;
         try {
           _putTransfer(ActiveTransfer(
@@ -63,14 +82,15 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
             phase: TransferUiPhase.preparing,
             targetLabel: device.name,
             batchIndex: index + 1,
-            batchCount: files.length,
+            batchCount: validFiles.length,
             detail: 'Route: LAN socket',
           ));
           started = true;
-          await _notifyStart(transferId, file.name, false, 'Route: LAN socket');
+          await _notifyStart(
+              transferId, file.name, false, 'Route: LAN socket');
 
-          // Use the pre-computed checksum (computed before the socket was opened).
-          final checksum = checksums[index];
+          // Await the checksum that was started earlier (usually already done).
+          final checksum = await checksumFutures[index];
 
           await _writeFrame(socket, {
             'type': 'file_offer',
@@ -80,7 +100,8 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
             'size': file.size,
             'sha256': checksum,
           });
-          final decision = await reader.readFrame(timeout: LanDirectTransportService._frameTimeout);
+          final decision = await reader.readFrame(
+              timeout: LanDirectTransportService._frameTimeout);
           final action = decision['action'] as String?;
           if (action == 'skip') {
             await _completeSend(
@@ -150,8 +171,10 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
     } catch (error) {
       Zap.log('LanDirectTransport: sendFilesToDevice failed: $error');
       if (!silentFailure && started) {
-        for (final item
-            in activeTransfers.where((t) => !t.isDownload).toList()) {
+        // Only mark transfers that belong to THIS batch as failed.
+        for (final item in activeTransfers
+            .where((t) => batchTransferIds.contains(t.id))
+            .toList()) {
           if (item.phase != TransferUiPhase.completed) {
             _putTransfer(item.copyWith(
               status: 'Failed',

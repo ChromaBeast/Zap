@@ -189,10 +189,12 @@ class NearbyNativeTransportService extends AppResource {
       final file = files[index];
       final filePath = file.path;
       if (filePath == null || filePath.isEmpty) continue;
+      // Compute checksum BEFORE starting the payload send so we don't
+      // read the disk concurrently with an active Nearby transfer.
+      final checksum = await TransferChecksum.sha256ForShareableFile(file);
       final payloadId = await _nearby.sendFilePayload(peer.address, filePath);
       final transferId =
           'nearby_native_${DateTime.now().microsecondsSinceEpoch}_$index';
-      final checksum = await TransferChecksum.sha256ForShareableFile(file);
       _outgoingTransfers[payloadId] = _OutgoingNearbyTransfer(
         transferId: transferId,
         payloadId: payloadId,
