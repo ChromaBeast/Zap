@@ -87,19 +87,43 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
     required int fileSize,
     required int plainSize,
     required _WebRTCEncryptedPayload encrypted,
-  }) {
+  }) async {
     _throwIfNonceCounterUnsafe(chunkIndex);
     final aad = '$transferId|$chunkIndex|$plainSize|$fileSize';
     final nonce = _generateCounterNonce(chunkIndex);
-    return AesGcm.with256bits().decrypt(
-      SecretBox(
-        encrypted.cipherText,
-        nonce: nonce,
-        mac: Mac(encrypted.mac),
-      ),
-      secretKey: cryptoState.encryptionKey,
-      aad: utf8.encode(aad),
-    );
+    final aadBytes = utf8.encode(aad);
+
+    if (kIsWeb) {
+      return AesGcm.with256bits().decrypt(
+        SecretBox(
+          encrypted.cipherText,
+          nonce: nonce,
+          mac: Mac(encrypted.mac),
+        ),
+        secretKey: cryptoState.encryptionKey,
+        aad: aadBytes,
+      );
+    }
+
+    final keyBytes = await cryptoState.encryptionKey.extractBytes();
+    final cipherText = encrypted.cipherText is Uint8List
+        ? encrypted.cipherText
+        : Uint8List.fromList(encrypted.cipherText);
+    final macBytes = encrypted.mac is Uint8List
+        ? encrypted.mac
+        : Uint8List.fromList(encrypted.mac);
+
+    return Isolate.run(() async {
+      return AesGcm.with256bits().decrypt(
+        SecretBox(
+          cipherText,
+          nonce: nonce,
+          mac: Mac(macBytes),
+        ),
+        secretKey: SecretKey(keyBytes),
+        aad: aadBytes,
+      );
+    });
   }
 
   Future<_WebRTCEncryptedPayload> _encryptBytes(
@@ -108,33 +132,80 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
     required List<int> nonce,
     required String aad,
   }) async {
-    final box = await AesGcm.with256bits().encrypt(
-      bytes,
-      secretKey: cryptoState.encryptionKey,
-      nonce: nonce,
-      aad: utf8.encode(aad),
-    );
-    return _WebRTCEncryptedPayload(
-      nonce: box.nonce,
-      cipherText: box.cipherText,
-      mac: box.mac.bytes,
-    );
+    final aadBytes = utf8.encode(aad);
+    if (kIsWeb) {
+      final box = await AesGcm.with256bits().encrypt(
+        bytes,
+        secretKey: cryptoState.encryptionKey,
+        nonce: nonce,
+        aad: aadBytes,
+      );
+      return _WebRTCEncryptedPayload(
+        nonce: box.nonce,
+        cipherText: box.cipherText,
+        mac: box.mac.bytes,
+      );
+    }
+
+    final keyBytes = await cryptoState.encryptionKey.extractBytes();
+    final bytesToSend = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
+    final nonceToSend = nonce is Uint8List ? nonce : Uint8List.fromList(nonce);
+
+    return Isolate.run(() async {
+      final box = await AesGcm.with256bits().encrypt(
+        bytesToSend,
+        secretKey: SecretKey(keyBytes),
+        nonce: nonceToSend,
+        aad: aadBytes,
+      );
+      return _WebRTCEncryptedPayload(
+        nonce: box.nonce,
+        cipherText: box.cipherText,
+        mac: box.mac.bytes,
+      );
+    });
   }
 
   Future<List<int>> _decryptBytes(
     WebRTCAppLayerCryptoState cryptoState,
     _WebRTCEncryptedPayload payload, {
     required String aad,
-  }) {
-    return AesGcm.with256bits().decrypt(
-      SecretBox(
-        payload.cipherText,
-        nonce: payload.nonce,
-        mac: Mac(payload.mac),
-      ),
-      secretKey: cryptoState.encryptionKey,
-      aad: utf8.encode(aad),
-    );
+  }) async {
+    final aadBytes = utf8.encode(aad);
+    if (kIsWeb) {
+      return AesGcm.with256bits().decrypt(
+        SecretBox(
+          payload.cipherText,
+          nonce: payload.nonce,
+          mac: Mac(payload.mac),
+        ),
+        secretKey: cryptoState.encryptionKey,
+        aad: aadBytes,
+      );
+    }
+
+    final keyBytes = await cryptoState.encryptionKey.extractBytes();
+    final cipherText = payload.cipherText is Uint8List
+        ? payload.cipherText
+        : Uint8List.fromList(payload.cipherText);
+    final nonce = payload.nonce is Uint8List
+        ? payload.nonce
+        : Uint8List.fromList(payload.nonce);
+    final macBytes = payload.mac is Uint8List
+        ? payload.mac
+        : Uint8List.fromList(payload.mac);
+
+    return Isolate.run(() async {
+      return AesGcm.with256bits().decrypt(
+        SecretBox(
+          cipherText,
+          nonce: nonce,
+          mac: Mac(macBytes),
+        ),
+        secretKey: SecretKey(keyBytes),
+        aad: aadBytes,
+      );
+    });
   }
 
   List<int> _digest(List<int> key, String value) {
@@ -172,12 +243,14 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
     required int plainSize,
     required _WebRTCEncryptedPayload encrypted,
   }) {
-    final header = ByteData(4)..setUint32(0, plainSize);
-    return Uint8List.fromList([
-      ...header.buffer.asUint8List(),
-      ...encrypted.mac,
-      ...encrypted.cipherText,
-    ]);
+    final macLen = encrypted.mac.length;
+    final cipherLen = encrypted.cipherText.length;
+    final result = Uint8List(4 + macLen + cipherLen);
+    final bd = ByteData.sublistView(result, 0, 4);
+    bd.setUint32(0, plainSize, Endian.big);
+    result.setRange(4, 4 + macLen, encrypted.mac);
+    result.setRange(4 + macLen, result.length, encrypted.cipherText);
+    return result;
   }
 
   _WebRTCChunkFrame _decodeEncryptedChunkFrame(Uint8List frame) {

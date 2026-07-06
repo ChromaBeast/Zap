@@ -143,33 +143,80 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
     required List<int> nonce,
     required String aad,
   }) async {
-    final box = await AesGcm.with256bits().encrypt(
-      bytes,
-      secretKey: session.encryptionKey,
-      nonce: nonce,
-      aad: utf8.encode(aad),
-    );
-    return _OfflineNearbyEncryptedPayload(
-      nonce: box.nonce,
-      cipherText: box.cipherText,
-      mac: box.mac.bytes,
-    );
+    final aadBytes = utf8.encode(aad);
+    if (kIsWeb) {
+      final box = await AesGcm.with256bits().encrypt(
+        bytes,
+        secretKey: session.encryptionKey,
+        nonce: nonce,
+        aad: aadBytes,
+      );
+      return _OfflineNearbyEncryptedPayload(
+        nonce: box.nonce,
+        cipherText: box.cipherText,
+        mac: box.mac.bytes,
+      );
+    }
+
+    final keyBytes = await session.encryptionKey.extractBytes();
+    final bytesToSend = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
+    final nonceToSend = nonce is Uint8List ? nonce : Uint8List.fromList(nonce);
+
+    return Isolate.run(() async {
+      final box = await AesGcm.with256bits().encrypt(
+        bytesToSend,
+        secretKey: SecretKey(keyBytes),
+        nonce: nonceToSend,
+        aad: aadBytes,
+      );
+      return _OfflineNearbyEncryptedPayload(
+        nonce: box.nonce,
+        cipherText: box.cipherText,
+        mac: box.mac.bytes,
+      );
+    });
   }
 
   Future<List<int>> _decryptBytes(
     _OfflineNearbySecureSession session,
     _OfflineNearbyEncryptedPayload payload, {
     required String aad,
-  }) {
-    return AesGcm.with256bits().decrypt(
-      SecretBox(
-        payload.cipherText,
-        nonce: payload.nonce,
-        mac: Mac(payload.mac),
-      ),
-      secretKey: session.encryptionKey,
-      aad: utf8.encode(aad),
-    );
+  }) async {
+    final aadBytes = utf8.encode(aad);
+    if (kIsWeb) {
+      return AesGcm.with256bits().decrypt(
+        SecretBox(
+          payload.cipherText,
+          nonce: payload.nonce,
+          mac: Mac(payload.mac),
+        ),
+        secretKey: session.encryptionKey,
+        aad: aadBytes,
+      );
+    }
+
+    final keyBytes = await session.encryptionKey.extractBytes();
+    final cipherText = payload.cipherText is Uint8List
+        ? payload.cipherText
+        : Uint8List.fromList(payload.cipherText);
+    final nonce = payload.nonce is Uint8List
+        ? payload.nonce
+        : Uint8List.fromList(payload.nonce);
+    final macBytes = payload.mac is Uint8List
+        ? payload.mac
+        : Uint8List.fromList(payload.mac);
+
+    return Isolate.run(() async {
+      return AesGcm.with256bits().decrypt(
+        SecretBox(
+          cipherText,
+          nonce: nonce,
+          mac: Mac(macBytes),
+        ),
+        secretKey: SecretKey(keyBytes),
+        aad: aadBytes,
+      );
+    });
   }
 
   List<int> _digest(List<int> key, String value) {
