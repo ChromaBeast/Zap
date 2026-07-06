@@ -61,12 +61,15 @@ class WebRTCTransferSession {
   String? incomingTransferId;
   Completer<int>? transferAcceptanceCompleter;
   Completer<void>? cryptoHandshakeCompleter;
-  KeyPair? pendingCryptoKeyPair;
+  SimpleKeyPair? pendingCryptoKeyPair;
+  SimpleKeyPair? preGeneratedCryptoKeyPair;
   WebRTCAppLayerCryptoState? cryptoState;
   String? cryptoTransferId;
   int outgoingChunkIndex = 0;
   int incomingChunkIndex = 0;
   PlatformFile? hostedFile;
+  final BytesBuilder decryptedWriteBuffer = BytesBuilder(copy: false);
+
 
   // Flow control & backpressure fields
   int pendingWriteBytes = 0;
@@ -76,6 +79,10 @@ class WebRTCTransferSession {
 
   // FIFO queue for sequential incoming message processing
   Future<void> incomingProcessingQueue = Future.value();
+
+  /// Timestamp (millisecondsSinceEpoch) of the last progress listener
+  /// notification fired for the incoming transfer. Used for 100ms throttle.
+  int? lastProgressNotifyMs;
 }
 
 class WebRTCAppLayerCryptoState {
