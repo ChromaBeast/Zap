@@ -5,6 +5,20 @@ Future<bool> _sendDirectTransferEntries(
   DirectTransferConnection connection,
 ) async {
   final controller = runtime.controller;
+
+  // Set all entries to Queued status once initially to avoid O(N^2) updates
+  for (var j = 0; j < runtime.entries.length; j += 1) {
+    final queued = runtime.entries[j].transferId;
+    controller._updateTransfer(
+      queued,
+      status: 'Queued in batch...',
+      detail: 'Waiting for the active connection.',
+    );
+    if (controller._transferSessionIds.containsKey(queued)) {
+      controller._setLiveCancelAction(queued);
+    }
+  }
+
   for (var i = 0; i < runtime.entries.length; i += 1) {
     final entry = runtime.entries[i];
     final skipChecksum = _shouldSkipDirectTransferChecksum(
@@ -19,18 +33,6 @@ Future<bool> _sendDirectTransferEntries(
     controller._currentTransferId = entry.transferId;
     controller._updateTransfer(entry.transferId, status: 'Sending...');
     controller._setLiveCancelAction(entry.transferId);
-
-    for (var j = i + 1; j < runtime.entries.length; j += 1) {
-      final queued = runtime.entries[j].transferId;
-      controller._updateTransfer(
-        queued,
-        status: 'Queued in batch...',
-        detail: 'Waiting for the active connection.',
-      );
-      if (controller._transferSessionIds.containsKey(queued)) {
-        controller._setLiveCancelAction(queued);
-      }
-    }
 
     try {
       String? checksumSha256;
@@ -193,7 +195,7 @@ Stream<List<int>> _createDirectTransferStream(
   int offset,
 ) {
   if (kIsWeb) {
-    return entry.file.file.readAsByteStream();
+    return entry.file.file.xFile.openRead(offset);
   }
   return File(entry.file.path!).openRead(offset);
 }

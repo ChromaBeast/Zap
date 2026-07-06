@@ -55,9 +55,18 @@ class _DirectTransferBatchRuntime {
     }
   }
 
+  final Map<String, String> _lastStatus = {};
+  final Map<String, String?> _lastDetail = {};
+
   void updateRemaining(String status, {String? detail}) {
     for (final transferId in entryIds) {
       if (!remainingIds.contains(transferId)) continue;
+      if (_lastStatus[transferId] == status && _lastDetail[transferId] == detail) {
+        continue;
+      }
+      _lastStatus[transferId] = status;
+      _lastDetail[transferId] = detail;
+
       controller._updateTransfer(transferId, status: status, detail: detail);
       if (controller._transferSessionIds.containsKey(transferId)) {
         controller._setLiveCancelAction(transferId);
