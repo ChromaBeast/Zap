@@ -5,9 +5,9 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
-import 'package:zap/features/transfers/history/widgets/transfer_proof_sheet.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/utils/file_type_utils.dart';
 
 class PastActivitySection extends StatefulWidget {
   const PastActivitySection({super.key});
@@ -97,7 +97,7 @@ class _PastActivitySectionState extends State<PastActivitySection> {
                 return _GridFilePreview(
                   file: file,
                   onTap: () {
-                    TransferProofSheet.showForEntry(file, historyController);
+                    FileTypeUtils.handleTap(file, historyController);
                   },
                 );
               },

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 
-class SettingsTile extends StatelessWidget {
+class SettingsTile extends StatefulWidget {
   final IconData? icon;
   final Widget? leading;
   final String title;
@@ -19,52 +19,82 @@ class SettingsTile extends StatelessWidget {
             'Either icon or leading must be provided.');
 
   @override
-  Widget build(BuildContext context) {
-    final iconBg = AppTheme.primaryColor.withValues(alpha: 0.1);
-    final textColor = Theme.of(context).colorScheme.onSurface;
-    final subtitleColor = textColor.withValues(alpha: 0.55);
-    final leadingIcon = leading ?? Icon(icon, color: AppTheme.primaryColor);
+  State<SettingsTile> createState() => _SettingsTileState();
+}
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: Theme.of(context).dividerColor.withValues(alpha: 0.8),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 18,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      child: ListTile(
-        onTap: onTap,
-        minVerticalPadding: 14,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        leading: Container(
-          width: 44,
-          height: 44,
+class _SettingsTileState extends State<SettingsTile> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = AppTokens.isDark(context);
+    final iconBg = AppTokens.signalBlue.withValues(alpha: 0.10);
+    final textColor = AppTokens.textFor(context);
+    final subtitleColor = AppTokens.mutedTextFor(context);
+    final cardColor =
+        AppTokens.cardFor(context).withValues(alpha: isDark ? 0.65 : 0.94);
+    final borderColor =
+        AppTokens.borderFor(context).withValues(alpha: isDark ? 0.12 : 0.7);
+
+    final leadingIcon = widget.leading ??
+        Icon(widget.icon, color: AppTokens.signalBlue);
+
+    return AnimatedScale(
+      scale: _pressed ? 0.97 : 1.0,
+      duration: AppTokens.quick,
+      curve: AppTokens.ease,
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapUp: (_) {
+          setState(() => _pressed = false);
+          widget.onTap();
+        },
+        onTapCancel: () => setState(() => _pressed = false),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: AppTokens.space16),
           decoration: BoxDecoration(
-            color: iconBg,
-            borderRadius: BorderRadius.circular(14),
+            color: cardColor,
+            borderRadius: BorderRadius.circular(AppTokens.radiusXl),
+            border: Border.all(color: borderColor),
+            boxShadow: AppTokens.shadowSm,
           ),
-          alignment: Alignment.center,
-          child: leadingIcon,
+          child: ListTile(
+            minVerticalPadding: 14,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppTokens.radiusXl)),
+            contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.space20, vertical: AppTokens.space8),
+            leading: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: iconBg,
+                borderRadius:
+                    BorderRadius.circular(AppTokens.radiusMd),
+              ),
+              alignment: Alignment.center,
+              child: leadingIcon,
+            ),
+            title: Text(
+              widget.title,
+              style: AppTokens.titleMd.copyWith(
+                color: textColor,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            subtitle: Text(
+              widget.subtitle,
+              style: AppTokens.bodyMd.copyWith(
+                color: subtitleColor,
+                height: 1.35,
+              ),
+            ),
+            trailing: Icon(
+              Icons.chevron_right_rounded,
+              color: subtitleColor.withValues(alpha: 0.5),
+            ),
+          ),
         ),
-        title: Text(
-          title,
-          style: TextStyle(fontWeight: FontWeight.w700, color: textColor),
-        ),
-        subtitle: Text(
-          subtitle,
-          style: TextStyle(color: subtitleColor, fontSize: 12, height: 1.35),
-        ),
-        trailing: Icon(Icons.chevron_right_rounded, color: subtitleColor),
       ),
     );
   }

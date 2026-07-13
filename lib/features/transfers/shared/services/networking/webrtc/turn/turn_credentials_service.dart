@@ -122,9 +122,12 @@ class TurnCredentialsService {
       try {
         await _authGuard(requireVerifiedEmail: true);
         final callable = _functions.httpsCallable('GetTurnCredentials');
-        final result = await callable.call(<String, Object>{
-          'ttlSeconds': _normalizeTtl(ttl).inSeconds,
-        });
+        final result = await _callWithAuthRetry(
+          callable,
+          <String, Object>{
+            'ttlSeconds': _normalizeTtl(ttl).inSeconds,
+          },
+        );
 
         final credentials = TurnCredentials.fromCallableData(
           result.data,
@@ -177,5 +180,22 @@ class TurnCredentialsService {
       return true;
     }
     return Zap.find<AuthService>().hasVerifiedSession;
+  }
+
+  Future<HttpsCallableResult<dynamic>> _callWithAuthRetry(
+    HttpsCallable callable,
+    Map<String, Object> args,
+  ) async {
+    try {
+      return await callable.call(args);
+    } on FirebaseFunctionsException catch (error) {
+      if (error.code != 'unauthenticated') rethrow;
+      Zap.log(
+        'TurnCredentialsService: callable returned unauthenticated; '
+        'refreshing auth token and retrying once.',
+      );
+      await _authGuard(requireVerifiedEmail: true);
+      return await callable.call(args);
+    }
   }
 }

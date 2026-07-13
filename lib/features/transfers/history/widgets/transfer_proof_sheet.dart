@@ -1,19 +1,11 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
-import 'package:zap/features/transfers/history/models/transfer_proof_export.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
-import 'package:zap/shared/services/system/history/history_presentation.dart';
-import 'package:share_plus/share_plus.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
-
-part 'transfer_proof_sheet_components.dart';
+import 'package:zap/app/routes/app_routes.dart';
 
 class TransferProofSheet extends StatelessWidget {
   const TransferProofSheet({
@@ -61,39 +53,10 @@ class TransferProofSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Zap.find<HistoryFeatureState>();
-    final totalBytes =
-        entries.fold<int>(0, (sum, entry) => sum + entry.fileSize);
+    final totalBytes = entries.fold<int>(0, (sum, entry) => sum + entry.fileSize);
     final batchMode = entries.length > 1;
-    final effectiveMetadata = metadata ??
-        (entries.isEmpty ? null : controller.metadataFor(entries.first));
-    final proof = effectiveMetadata?.proof;
-    final primaryEntry = entries.first;
-    final duration = _proofDuration(effectiveMetadata, primaryEntry);
-
-    final currentUserDisplayName = FirebaseAuth.instance.currentUser?.displayName ??
-        FirebaseAuth.instance.currentUser?.email?.split('@').first ??
-        'You';
-
-    final String senderName;
-    final String receiverName;
-
-    if (primaryEntry.isSender) {
-      senderName = proof?.senderLabel ??
-          effectiveMetadata?.senderLabel ??
-          currentUserDisplayName;
-      receiverName = proof?.receiverLabel ??
-          effectiveMetadata?.receiverLabel ??
-          primaryEntry.userOrDeviceName;
-    } else {
-      senderName = proof?.senderLabel ??
-          effectiveMetadata?.senderLabel ??
-          primaryEntry.userOrDeviceName;
-      receiverName = proof?.receiverLabel ??
-          effectiveMetadata?.receiverLabel ??
-          currentUserDisplayName;
-    }
-
     final theme = Theme.of(context);
+    final primaryEntry = entries.first;
 
     return SafeArea(
       top: false,
@@ -110,205 +73,165 @@ class TransferProofSheet extends StatelessWidget {
           children: [
             const BottomSheetDragHandle(),
             Text(
-              'Digital Receipt',
-              style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+              batchMode ? 'Batch Summary' : 'Transfer Summary',
+              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Flexible(
               child: Container(
                 decoration: BoxDecoration(
                   color: theme.cardColor,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: theme.dividerColor.withValues(alpha: 0.8),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 16,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
+                  border: Border.all(color: theme.dividerColor.withValues(alpha: 0.08)),
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Center(
-                          child: Column(
-                            children: [
-                              Container(
-                                width: 72,
-                                height: 72,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: const Color(0xFF2EAD62).withValues(alpha: 0.12),
-                                ),
-                                child: const Icon(
-                                  Icons.check_circle_rounded,
-                                  color: Color(0xFF2EAD62),
-                                  size: 48,
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                FileSizeFormatter.format(totalBytes),
-                                style: theme.textTheme.headlineMedium?.copyWith(
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: -0.5,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Container(
-                                    width: 8,
-                                    height: 8,
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFF2EAD62),
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'Transfer Successful',
-                                    style: theme.textTheme.labelLarge?.copyWith(
-                                      color: const Color(0xFF2EAD62),
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        const DashedDivider(),
-                        const SizedBox(height: 16),
-                        _ReceiptInfoRow(
-                          label: 'Sender',
-                          value: senderName,
-                        ),
-                        _ReceiptInfoRow(
-                          label: 'Receiver',
-                          value: receiverName,
-                        ),
-                        _ReceiptInfoRow(
-                          label: 'Saved Path',
-                          value: proof?.savedPath ??
-                              effectiveMetadata?.savedPath ??
-                              entries.first.filePath ??
-                              'Not available',
-                        ),
-                        _ReceiptInfoRow(
-                          label: 'Completed',
-                          value: proof?.completedAt?.toLocal().toString() ??
-                              primaryEntry.timestamp.toLocal().toString(),
-                        ),
-                        if (duration != null)
-                          _ReceiptInfoRow(
-                            label: 'Speed & Duration',
-                            value: '${_proofSpeed(totalBytes, duration)} (in ${_proofDurationLabel(duration)})',
-                          ),
-                        const SizedBox(height: 16),
-                        const DashedDivider(),
-                        const SizedBox(height: 16),
-                        Text(
-                          batchMode ? 'Files in batch' : 'Transfer details',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                        ),
-                        const SizedBox(height: 8),
-                        ListView.separated(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          padding: EdgeInsets.zero,
-                          itemCount: entries.length,
-                          separatorBuilder: (_, __) => const Divider(height: 12),
-                          itemBuilder: (context, index) {
-                            final entry = entries[index];
-                            return ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(
-                                entry.fileName,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              subtitle: Text(
-                                '${entry.isSender ? 'Sent' : 'Received'} - ${historyStatusPresentationForEntry(entry, metadata: controller.metadataFor(entry)).label}',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                                ),
-                              ),
-                              trailing: Text(
-                                FileSizeFormatter.format(entry.fileSize),
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
+                padding: const EdgeInsets.all(20),
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Column(
+                    children: [
+                      _buildHeader(theme, totalBytes),
+                      const SizedBox(height: 20),
+                      _buildPillInfo(theme, primaryEntry),
+                      if (batchMode) ...[
+                        const Divider(height: 32),
+                        _buildFileList(theme, entries),
                       ],
-                    ),
+                    ],
                   ),
                 ),
               ),
             ),
             const SizedBox(height: 20),
-            _ProofActions(
-              controller: controller,
-              entries: entries,
-              batchMode: batchMode,
-              batchId: effectiveMetadata?.batchId,
-              metadata: effectiveMetadata,
-            ),
+            _buildActions(context, controller, batchMode),
           ],
         ),
       ),
     );
   }
-}
 
-Duration? _proofDuration(
-  TransferHistoryMetadata? metadata,
-  TransferHistoryTableData entry,
-) {
-  final started = metadata?.startedAt;
-  final completed = metadata?.completedAt ?? entry.timestamp;
-  if (started == null || completed.isBefore(started)) return null;
-  final duration = completed.difference(started);
-  return duration.inMilliseconds <= 0 ? null : duration;
-}
-
-String _proofSpeed(int bytes, Duration duration) {
-  final seconds = duration.inMilliseconds / 1000;
-  if (seconds <= 0) return 'Not recorded';
-  final bytesPerSecond = bytes / seconds;
-  if (bytesPerSecond >= 1024 * 1024) {
-    return '${(bytesPerSecond / (1024 * 1024)).toStringAsFixed(1)} MB/s';
+  Widget _buildHeader(ThemeData theme, int totalBytes) {
+    return Column(
+      children: [
+        Container(
+          width: 56,
+          height: 56,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: const Color(0xFF2EAD62).withValues(alpha: 0.12),
+          ),
+          child: const Icon(Icons.check_circle_rounded, color: Color(0xFF2EAD62), size: 36),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          FileSizeFormatter.format(totalBytes),
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w900,
+            letterSpacing: -0.5,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Transfer Successful',
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: const Color(0xFF2EAD62),
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
   }
-  if (bytesPerSecond >= 1024) {
-    return '${(bytesPerSecond / 1024).toStringAsFixed(0)} KB/s';
+
+  Widget _buildPillInfo(ThemeData theme, TransferHistoryTableData entry) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: theme.dividerColor.withValues(alpha: 0.03),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(entry.isSender ? 'Sent to:' : 'Received from:', style: theme.textTheme.bodyMedium),
+          Text(
+            entry.userOrDeviceName,
+            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    );
   }
-  return '${bytesPerSecond.toStringAsFixed(0)} B/s';
-}
 
-String _proofDurationLabel(Duration duration) {
-  final minutes = duration.inMinutes;
-  final seconds = duration.inSeconds % 60;
-  if (minutes > 0) return '${minutes}m ${seconds}s';
-  if (duration.inSeconds > 0) return '${duration.inSeconds}s';
-  return '${duration.inMilliseconds}ms';
-}
+  Widget _buildFileList(ThemeData theme, List<TransferHistoryTableData> list) {
+    return ListView.separated(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: list.length,
+      separatorBuilder: (_, __) => const Divider(height: 16),
+      itemBuilder: (context, index) {
+        final entry = list[index];
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                entry.fileName,
+                style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              FileSizeFormatter.format(entry.fileSize),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
+  Widget _buildActions(BuildContext context, HistoryFeatureState controller, bool batchMode) {
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            ),
+            onPressed: () {
+              Zap.back();
+              Zap.toNamed(AppRoutes.fileDetails, arguments: entries.first);
+            },
+            child: const Text('View Details', style: TextStyle(fontWeight: FontWeight.w700)),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            ),
+            onPressed: () async {
+              Zap.back();
+              if (batchMode) {
+                await controller.resendBatch(metadata?.batchId);
+              } else {
+                await controller.resendEntry(entries.first);
+              }
+            },
+            child: Text(
+              batchMode ? 'Resend batch' : 'Resend',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

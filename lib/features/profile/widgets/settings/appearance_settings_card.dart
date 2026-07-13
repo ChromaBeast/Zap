@@ -41,22 +41,24 @@ class AppearanceSettingsCard extends ConsumerWidget {
       padding: EdgeInsets.zero,
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppTokens.space16,
-              vertical: AppTokens.space8,
-            ),
-            child: AppDropdown<AppThemeSelection>(
-              label: 'Theme Mode',
-              value: ctrl.selection,
-              items: AppThemeSelection.values.map((selection) {
-                return DropdownMenuItem(
-                  value: selection,
-                  child: Text(selection.label),
-                );
-              }).toList(),
+          AppSettingsTile(
+            icon: ctrl.isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+            title: 'Dark Mode',
+            subtitle: ctrl.selection.label,
+            trailing: Switch(
+              value: ctrl.isDark,
+              thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+                WidgetState.selected: Icon(
+                  Icons.dark_mode_rounded,
+                ),
+                WidgetState.any: Icon(
+                  Icons.light_mode_rounded,
+                ),
+              }),
               onChanged: (val) {
-                if (val != null) ctrl.setSelection(val);
+                ctrl.setSelection(
+                  val ? AppThemeSelection.dark : AppThemeSelection.light,
+                );
               },
             ),
           ),

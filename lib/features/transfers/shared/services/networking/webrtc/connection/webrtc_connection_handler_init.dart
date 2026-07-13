@@ -66,6 +66,17 @@ extension WebRTCConnectionHandlerInit on WebRTCManager {
       await _handleIncomingIceCandidateSignal(data);
     };
 
+    // Pre-warm TURN the instant ANY signal arrives — before offer handling
+    // even starts. This overlaps the credential fetch with RTDB delivery
+    // latency so that the blocking _refreshTurnConfiguration inside
+    // _handleOffer is very likely a cache hit (~1ms) instead of a cold
+    // Firebase Function call (~200–800ms).
+    _signaling?.onFirstSignalReceived = () {
+      unawaited(_refreshTurnConfiguration().catchError((e) {
+        Zap.log('WebRTC: Pre-warm TURN on signal arrival failed: $e');
+      }));
+    };
+
     if (_signaling != null) await _signaling!.listen(myDeviceId);
     Zap.log(
       'WebRTC: Listening for signals on device '

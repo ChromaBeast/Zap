@@ -22,7 +22,13 @@ extension WebRTCTransferCrypto on WebRTCManager {
       return;
     }
 
-    final keyPair = await X25519().newKeyPair();
+    final SimpleKeyPair keyPair;
+    if (session.preGeneratedCryptoKeyPair != null) {
+      keyPair = session.preGeneratedCryptoKeyPair!;
+      session.preGeneratedCryptoKeyPair = null;
+    } else {
+      keyPair = await X25519().newKeyPair();
+    }
     final publicKey = await keyPair.extractPublicKey();
     final completer = Completer<void>();
     session.pendingCryptoKeyPair = keyPair;

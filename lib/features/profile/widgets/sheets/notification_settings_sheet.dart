@@ -94,6 +94,10 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                       subtitle:
                           'Shows an alert when someone wants to send you a file.',
                       value: preferences.requestAlertsEnabled,
+                      thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+                        WidgetState.selected: Icon(Icons.download_rounded),
+                        WidgetState.any: Icon(Icons.close_rounded),
+                      }),
                       onChanged: _isBusy
                           ? null
                           : (value) => _updatePreferences(
@@ -106,6 +110,10 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                       subtitle:
                           'Shows updates while a transfer is in progress.',
                       value: preferences.progressAlertsEnabled,
+                      thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+                        WidgetState.selected: Icon(Icons.sync_rounded),
+                        WidgetState.any: Icon(Icons.close_rounded),
+                      }),
                       onChanged: _isBusy
                           ? null
                           : (value) => _updatePreferences(
@@ -118,6 +126,10 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                       subtitle:
                           'Shows a final alert when the transfer finishes.',
                       value: preferences.completionAlertsEnabled,
+                      thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+                        WidgetState.selected: Icon(Icons.check_circle_rounded),
+                        WidgetState.any: Icon(Icons.close_rounded),
+                      }),
                       onChanged: _isBusy
                           ? null
                           : (value) => _updatePreferences(
@@ -186,6 +198,10 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                       subtitle:
                           'Allow contact-level notification override rules.',
                       value: preferences.friendOverridesEnabled,
+                      thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+                        WidgetState.selected: Icon(Icons.person_outline_rounded),
+                        WidgetState.any: Icon(Icons.close_rounded),
+                      }),
                       onChanged: _isBusy
                           ? null
                           : (value) => _updatePreferences(
@@ -213,6 +229,10 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                       subtitle:
                           'Allow target-device specific notification rules.',
                       value: preferences.deviceOverridesEnabled,
+                      thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+                        WidgetState.selected: Icon(Icons.devices_rounded),
+                        WidgetState.any: Icon(Icons.close_rounded),
+                      }),
                       onChanged: _isBusy
                           ? null
                           : (value) => _updatePreferences(

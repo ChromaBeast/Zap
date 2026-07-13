@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -8,12 +9,23 @@ import 'package:zap/features/friends/widgets/tabs/requests_tab.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 
 class FriendsScreen extends StatelessWidget {
   const FriendsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // Pre-warm TURN credentials while the user browses their friends list.
+    // The 5-minute manager cache makes this idempotent — if TURN is already
+    // warm the call returns in ~1ms with no network activity.
+    if (Zap.isRegistered<WebRTCManager>()) {
+      unawaited(
+        Zap.find<WebRTCManager>().prewarmConnectionResources().catchError(
+          (e) => Zap.log('FriendsScreen: TURN pre-warm failed: $e'),
+        ),
+      );
+    }
     final controller = Zap.find<FriendsFeatureState>();
     final theme = Theme.of(context);
     final canPop = Navigator.of(context).canPop();
@@ -64,12 +76,7 @@ class FriendsScreen extends StatelessWidget {
                           child: TabBar(
                             dividerColor: Colors.transparent,
                             indicator: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  theme.colorScheme.primary,
-                                  theme.colorScheme.secondary,
-                                ],
-                              ),
+                              color: theme.colorScheme.primary,
                               borderRadius: BorderRadius.circular(18),
                               boxShadow: [
                                 BoxShadow(
@@ -153,23 +160,10 @@ class _GlowingAddFriendFab extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
-        gradient: LinearGradient(
-          colors: [
-            primary,
-            theme.colorScheme.secondary,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: primary,
         boxShadow: [
           BoxShadow(
             color: primary.withValues(alpha: 0.4),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-            spreadRadius: -2,
-          ),
-          BoxShadow(
-            color: theme.colorScheme.secondary.withValues(alpha: 0.25),
             blurRadius: 18,
             offset: const Offset(0, 8),
             spreadRadius: -2,

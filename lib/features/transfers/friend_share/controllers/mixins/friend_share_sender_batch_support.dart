@@ -12,7 +12,13 @@ extension FriendShareSenderBatchSupport on FriendShareWorkflow {
       friendName: friendName,
     );
     _updateBatchStatus(descriptors, 'Preparing transfer...');
+    // Prime all checksums immediately in parallel background isolates so they
+    // can race against the network round-trips ahead.
     for (final desc in descriptors) {
+      _primeChecksum(desc);
+    }
+    // Create progress nodes and register runtime watchers in parallel.
+    await Future.wait(descriptors.map((desc) async {
       await _progressService.createProgressNode(
         transferId: desc.transferId,
         recipientUid: friendUid,
@@ -23,15 +29,10 @@ extension FriendShareSenderBatchSupport on FriendShareWorkflow {
         transferId: desc.transferId,
         senderUid: _authService.currentUser?.uid ?? '',
       );
-      _primeChecksum(desc);
       _telemetry.event(desc.transferId, 'progress_node_created');
-    }
-
-    _updateBatchStatus(descriptors, 'Calculating integrity...');
-    for (final desc in descriptors) {
-      await _ensureChecksum(desc);
-    }
+    }));
   }
+
 
   Future<String> _createBatchRequest(
     List<_BatchFileDescriptor> descriptors,
@@ -82,8 +83,8 @@ extension FriendShareSenderBatchSupport on FriendShareWorkflow {
   }) async {
     _updateBatchStatus(acceptedDescriptors, 'Connecting...');
     for (final descriptor in acceptedDescriptors) {
-      await _progressService.markAccepted(descriptor.transferId);
-      await _progressService.markConnecting(descriptor.transferId);
+      unawaited(_progressService.markAccepted(descriptor.transferId));
+      unawaited(_progressService.markConnecting(descriptor.transferId));
     }
     if (_deviceService.currentDeviceId == null) {
       await _failBatchDescriptors(
@@ -101,6 +102,9 @@ extension FriendShareSenderBatchSupport on FriendShareWorkflow {
     }
 
     try {
+      // Checksums were primed before the request was sent. Await them here —
+      // after the friend accepted — so the isolates had maximum time to finish.
+      await Future.wait(acceptedDescriptors.map(_ensureChecksum));
       await _establishConnectionAndSend(
         friendUid,
         deviceId,

@@ -21,8 +21,8 @@ extension FriendSharePreflight on FriendShareWorkflow {
       return false;
     }
 
-    await _friendsService.loadCachedFriends();
     _friendsService.ensureListening();
+    await _friendsService.loadCachedFriends();
     try {
       final friend = _friendsService.friends
           .firstWhereOrNull((f) => f.friendUserId == friendUid);
@@ -43,8 +43,9 @@ extension FriendSharePreflight on FriendShareWorkflow {
       }
 
       return true;
-    } finally {
-      _friendsService.stopListening();
+    } catch (e) {
+      Zap.log('FriendShare: preflight send failed: $e');
+      return false;
     }
   }
 
@@ -79,8 +80,8 @@ extension FriendSharePreflight on FriendShareWorkflow {
       return false;
     }
 
-    await _friendsService.loadCachedFriends();
     _friendsService.ensureListening();
+    await _friendsService.loadCachedFriends();
     try {
       final friend = _friendsService.friends
           .firstWhereOrNull((f) => f.friendUserId == friendUid);
@@ -101,8 +102,9 @@ extension FriendSharePreflight on FriendShareWorkflow {
       }
 
       return true;
-    } finally {
-      _friendsService.stopListening();
+    } catch (e) {
+      Zap.log('FriendShare: preflight batch send failed: $e');
+      return false;
     }
   }
 

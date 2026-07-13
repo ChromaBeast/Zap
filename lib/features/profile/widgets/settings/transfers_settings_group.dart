@@ -83,6 +83,14 @@ class _TransfersSettingsGroupState
             subtitle: 'Skip dialog for trusted friends',
             trailing: Switch(
               value: autoAccept,
+              thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+                WidgetState.selected: Icon(
+                  Icons.verified_rounded,
+                ),
+                WidgetState.any: Icon(
+                  Icons.close_rounded,
+                ),
+              }),
               onChanged: (val) {
                 _receivePreferences.updateDefaults(silentReceiveTrusted: val);
                 setState(() {});

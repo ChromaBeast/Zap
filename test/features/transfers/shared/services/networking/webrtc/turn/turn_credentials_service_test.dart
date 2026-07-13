@@ -170,6 +170,35 @@ void main() {
         isTrue,
       );
     });
+
+    test('retries on unauthenticated exception after calling authGuard', () async {
+      final functions = _FakeFirebaseFunctions();
+      final clock = _MutableClock(DateTime(2026, 3, 30, 12));
+      var authGuardCalls = 0;
+      final service = TurnCredentialsService(
+        functions: functions,
+        clock: clock.call,
+        authGuard: ({bool requireVerifiedEmail = false}) async {
+          authGuardCalls++;
+        },
+      );
+
+      functions.throwOnCallOnce = FirebaseFunctionsException(
+        code: 'unauthenticated',
+        message: 'unauthenticated user token expired',
+      );
+      functions.enqueueResult({
+        'username': '1711803600:alice',
+        'credential': 'credential-1',
+        'expiresAt': DateTime(2026, 3, 30, 13).millisecondsSinceEpoch,
+      });
+
+      final credentials = await service.getCredentials();
+
+      expect(credentials?.credential, 'credential-1');
+      expect(authGuardCalls, 2);
+      expect(functions.calls, hasLength(2));
+    });
   });
 }
 
@@ -195,6 +224,7 @@ class _FakeFirebaseFunctions extends Fake implements FirebaseFunctions {
   final calls = <_RecordedCallableCall>[];
   final _queuedResults = <Object?>[];
   FirebaseFunctionsException? throwOnCall;
+  FirebaseFunctionsException? throwOnCallOnce;
 
   void enqueueResult(Object? data) {
     _queuedResults.add(data);
@@ -208,6 +238,11 @@ class _FakeFirebaseFunctions extends Fake implements FirebaseFunctions {
     return _FakeHttpsCallable(
       onCall: (parameters) async {
         calls.add(_RecordedCallableCall(name: name, parameters: parameters));
+        if (throwOnCallOnce != null) {
+          final error = throwOnCallOnce;
+          throwOnCallOnce = null;
+          throw error!;
+        }
         final error = throwOnCall;
         if (error != null) {
           throw error;

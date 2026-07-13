@@ -120,8 +120,8 @@ class TransferOrchestrationService extends AppResource {
     }
     if (cached != null && !cached.isExpired) {
       if (_shouldSendNudge('friend:$recipientUid')) {
-        await sendNudge(cached.requestId);
         _lastNudges['friend:$recipientUid'] = DateTime.now();
+        unawaited(sendNudge(cached.requestId));
       }
       return TransferRequestDispatchResult(
         requestId: cached.requestId,
@@ -145,8 +145,8 @@ class TransferOrchestrationService extends AppResource {
     _requestKeysById[requestId] = key;
     _savePendingRequests();
     if (_shouldSendNudge('friend:$recipientUid')) {
-      await sendNudge(requestId);
       _lastNudges['friend:$recipientUid'] = DateTime.now();
+      unawaited(sendNudge(requestId));
     }
     return TransferRequestDispatchResult(
       requestId: requestId,

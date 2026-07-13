@@ -69,7 +69,8 @@ class ProfileScreen extends ConsumerWidget {
             ? user!.displayName!.trim()
             : 'Zap User';
         final userEmail = user?.email ?? 'user@example.com';
-        final username = userEmail.contains('@') ? userEmail.split('@').first : userEmail;
+        final username =
+            userEmail.contains('@') ? userEmail.split('@').first : userEmail;
 
         return CustomScrollView(
           slivers: [
@@ -80,14 +81,18 @@ class ProfileScreen extends ConsumerWidget {
               ),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
+                  // ── Hero card ──────────────────────────────────────
                   UserProfileCard(
                     name: userName,
                     subtitle: '@$username',
                     imageUrl: user?.photoURL,
-                    onTap: () => EditProfileSheet.show(context, userName, user?.photoURL),
+                    onTap: () =>
+                        EditProfileSheet.show(context, userName, user?.photoURL),
                   ),
                   const SizedBox(height: AppTokens.space24),
-                  const AppSectionHeader(title: 'Other Settings', dim: true),
+
+                  // ── Account ────────────────────────────────────────
+                  const AppSectionHeader(title: 'Account', dim: true),
                   const SizedBox(height: AppTokens.space8),
                   ProfileSettingsGroup(
                     children: [
@@ -101,11 +106,15 @@ class ProfileScreen extends ConsumerWidget {
                         title: 'Password',
                         onTap: () => _sendPasswordReset(context, userEmail),
                       ),
-                      ProfileSettingsTile(
-                        icon: Icons.notifications_none_rounded,
-                        title: 'Notifications',
-                        onTap: () => Zap.toNamed(AppRoutes.settings),
-                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppTokens.space24),
+
+                  // ── Preferences ────────────────────────────────────
+                  const AppSectionHeader(title: 'Preferences', dim: true),
+                  const SizedBox(height: AppTokens.space8),
+                  ProfileSettingsGroup(
+                    children: [
                       ProfileSettingsTile(
                         icon: Icons.dark_mode_outlined,
                         title: 'Dark Mode',
@@ -113,14 +122,30 @@ class ProfileScreen extends ConsumerWidget {
                           value: isDark,
                           onChanged: (val) {
                             themeCtrl.setSelection(
-                              val ? AppThemeSelection.dark : AppThemeSelection.light,
+                              val
+                                  ? AppThemeSelection.dark
+                                  : AppThemeSelection.light,
                             );
                           },
                         ),
                       ),
+                      ProfileSettingsTile(
+                        icon: Icons.notifications_none_rounded,
+                        title: 'Notifications',
+                        onTap: () => Zap.toNamed(AppRoutes.settings),
+                      ),
+                      ProfileSettingsTile(
+                        icon: Icons.language_rounded,
+                        title: 'Language',
+                        onTap: () => LanguagePickerSheet.show(context),
+                      ),
                     ],
                   ),
                   const SizedBox(height: AppTokens.space24),
+
+                  // ── Support ────────────────────────────────────────
+                  const AppSectionHeader(title: 'Support', dim: true),
+                  const SizedBox(height: AppTokens.space8),
                   ProfileSettingsGroup(
                     children: [
                       ProfileSettingsTile(
@@ -144,19 +169,17 @@ class ProfileScreen extends ConsumerWidget {
                           applicationLegalese: '© 2026 Zap Authors',
                         ),
                       ),
-                      ProfileSettingsTile(
-                        icon: Icons.language_rounded,
-                        title: 'Language',
-                        onTap: () => LanguagePickerSheet.show(context),
-                      ),
                     ],
                   ),
                   const SizedBox(height: AppTokens.space24),
+
+                  // ── Danger zone ────────────────────────────────────
                   ProfileSettingsGroup(
                     children: [
                       ProfileSettingsTile(
                         icon: Icons.logout_rounded,
                         title: 'Log out',
+                        destructive: true,
                         onTap: () => _logout(context),
                       ),
                     ],
@@ -166,7 +189,7 @@ class ProfileScreen extends ConsumerWidget {
                     child: Text(
                       'Zap v2.0.0',
                       style: AppTokens.label.copyWith(
-                        color: AppTokens.inkTertiary.withValues(alpha: 0.7),
+                        color: AppTokens.tertiaryTextFor(context),
                       ),
                     ),
                   ),

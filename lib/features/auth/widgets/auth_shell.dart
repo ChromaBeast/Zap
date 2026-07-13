@@ -1,11 +1,10 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/utils/support_actions.dart';
 
-class AuthShell extends StatelessWidget {
+class AuthShell extends StatefulWidget {
   final String title;
   final String subtitle;
   final Widget form;
@@ -22,9 +21,41 @@ class AuthShell extends StatelessWidget {
   });
 
   @override
+  State<AuthShell> createState() => _AuthShellState();
+}
+
+class _AuthShellState extends State<AuthShell>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  late final Animation<double> _fade;
+  late final Animation<Offset> _slide;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: AppTokens.slow,
+    );
+    _fade = CurvedAnimation(parent: _ctrl, curve: Curves.easeOut);
+    _slide = Tween<Offset>(
+      begin: const Offset(0, 0.06),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOut));
+    _ctrl.forward();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final isDark = AppTokens.isDark(context);
-    final cardBgColor = AppTokens.cardFor(context).withValues(alpha: isDark ? 0.65 : 0.85);
+    final cardBgColor =
+        AppTokens.cardFor(context).withValues(alpha: isDark ? 0.65 : 0.85);
     final borderColor = AppTokens.borderFor(context).withValues(alpha: 0.15);
 
     return AppScaffold(
@@ -40,84 +71,100 @@ class AuthShell extends StatelessWidget {
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 400),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const _ZapWordmark(),
-                const SizedBox(height: AppTokens.space32),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppTokens.radiusXl),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppTokens.space24,
-                        vertical: AppTokens.space32,
+            child: FadeTransition(
+              opacity: _fade,
+              child: SlideTransition(
+                position: _slide,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const _ZapWordmark(),
+                    const SizedBox(height: AppTokens.space32),
+                    ClipRRect(
+                      borderRadius:
+                          BorderRadius.circular(AppTokens.radiusXl),
+                      child: BackdropFilter(
+                        filter:
+                            ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppTokens.space24,
+                            28.0,
+                            AppTokens.space24,
+                            AppTokens.space24,
+                          ),
+                          decoration: BoxDecoration(
+                            color: cardBgColor,
+                            borderRadius: BorderRadius.circular(
+                                AppTokens.radiusXl),
+                            border: Border.all(
+                                color: borderColor, width: 1.5),
+                            boxShadow: AppTokens.shadowMd,
+                          ),
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                widget.title,
+                                textAlign: TextAlign.center,
+                                style: AppTokens.displayMd.copyWith(
+                                  color: AppTokens.textFor(context),
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: AppTokens.space8),
+                              Text(
+                                widget.subtitle,
+                                textAlign: TextAlign.center,
+                                style: AppTokens.bodyMd.copyWith(
+                                  color:
+                                      AppTokens.mutedTextFor(context),
+                                ),
+                              ),
+                              const SizedBox(height: AppTokens.space24),
+                              widget.form,
+                              if (widget.footer != null) ...[
+                                const SizedBox(
+                                    height: AppTokens.space24),
+                                Divider(color: borderColor),
+                                const SizedBox(
+                                    height: AppTokens.space16),
+                                widget.footer!,
+                              ],
+                            ],
+                          ),
+                        ),
                       ),
-                      decoration: BoxDecoration(
-                        color: cardBgColor,
-                        borderRadius: BorderRadius.circular(AppTokens.radiusXl),
-                        border: Border.all(color: borderColor, width: 1.5),
-                        boxShadow: AppTokens.shadowMd,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                    ),
+                    if (widget.showLegalFooter) ...[
+                      const SizedBox(height: AppTokens.space24),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            title,
-                            textAlign: TextAlign.center,
-                            style: AppTokens.displayMd.copyWith(
-                              color: AppTokens.textFor(context),
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: AppTokens.space8),
-                          Text(
-                            subtitle,
-                            textAlign: TextAlign.center,
-                            style: AppTokens.bodyMd.copyWith(
+                            'By continuing, you accept our ',
+                            style: AppTokens.label.copyWith(
                               color: AppTokens.mutedTextFor(context),
                             ),
                           ),
-                          const SizedBox(height: AppTokens.space24),
-                          form,
-                          if (footer != null) ...[
-                            const SizedBox(height: AppTokens.space24),
-                            Divider(color: borderColor),
-                            const SizedBox(height: AppTokens.space16),
-                            footer!,
-                          ],
+                          GestureDetector(
+                            onTap: SupportActions.openPrivacyPolicy,
+                            child: Text(
+                              'Privacy Policy',
+                              style: AppTokens.label.copyWith(
+                                color: AppTokens.signalBlue,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
-                    ),
-                  ),
-                ),
-                if (showLegalFooter) ...[
-                  const SizedBox(height: AppTokens.space24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'By continuing, you accept our ',
-                        style: AppTokens.label.copyWith(
-                          color: AppTokens.mutedTextFor(context),
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: SupportActions.openPrivacyPolicy,
-                        child: Text(
-                          'Privacy Policy',
-                          style: AppTokens.label.copyWith(
-                            color: AppTokens.signalBlue,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
                     ],
-                  ),
-                ],
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -134,17 +181,16 @@ class _ZapWordmark extends StatelessWidget {
     return Column(
       children: [
         Container(
-          width: 56,
-          height: 56,
+          width: 72,
+          height: 72,
           decoration: BoxDecoration(
-            color: AppTokens.signalBlue.withValues(alpha: 0.12),
             shape: BoxShape.circle,
-            boxShadow: AppTokens.glow(AppTokens.signalBlue, 24),
+            boxShadow: AppTokens.glow(AppTokens.signalBlue, 32),
           ),
-          child: const Icon(
-            LucideIcons.zap,
-            size: 28,
-            color: AppTokens.signalBlue,
+          child: Image.asset(
+            'assets/icons/zap_logo_mark_transparent.png',
+            width: 72,
+            height: 72,
           ),
         ),
         const SizedBox(height: AppTokens.space12),

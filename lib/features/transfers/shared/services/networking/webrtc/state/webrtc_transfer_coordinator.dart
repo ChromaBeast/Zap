@@ -62,14 +62,34 @@ extension WebRTCTransferCoordinator on WebRTCManager {
       'senderUserId': session.remoteUserId,
       'supportsCandidateBatching': session.remoteSupportsCandidateBatching,
     });
-    final isValid = await _validateSession(
-      senderUid: session.remoteUserId!,
-      transferId: transferId,
-      recipientDeviceId: _myDeviceId,
-      senderDeviceIdFromSignal: session.remoteDeviceId,
-    );
+    // Run TURN pre-warm immediately — it has no dependency on validation.
+    unawaited(_refreshTurnConfiguration().catchError((_) {}));
+
+    // Validate the session with a short retry loop to handle the RTDB
+    // propagation race: CreateTransferSession writes the session node and
+    // the offer signal is sent almost simultaneously.  On a cold RTDB path
+    // the receiver can arrive at the offer before the node is readable
+    // (~50–300 ms propagation delay).  Three attempts × 300 ms give the
+    // node up to ~900 ms to become visible before we reject the offer.
+    final maxAttempts = 3;
+    final retryDelay = const Duration(milliseconds: 300);
+    var isValid = false;
+    for (var attempt = 0; attempt < maxAttempts; attempt++) {
+      isValid = await _validateSession(
+        senderUid: session.remoteUserId!,
+        transferId: transferId,
+        recipientDeviceId: _myDeviceId,
+        senderDeviceIdFromSignal: session.remoteDeviceId,
+      );
+      if (isValid) break;
+      if (attempt < maxAttempts - 1) {
+        _logTransferState('session_validation_retrying', transferId: transferId,
+            data: {'attempt': attempt + 1});
+        await Future<void>.delayed(retryDelay);
+      }
+    }
     if (!isValid) {
-      Zap.log('WebRTC: Invalid session for offer, ignoring');
+      Zap.log('WebRTC: Invalid session for offer after retries, ignoring');
       _clearPendingOfferTransfer(transferId,
           reason: 'invalid_session_rejected');
       _logTransferState('offer_rejected_invalid_session',

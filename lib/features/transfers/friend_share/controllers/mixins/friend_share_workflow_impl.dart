@@ -81,6 +81,9 @@ class FriendShareWorkflow extends AppFeatureState {
     _bindWebRTCCallbacks();
     _watchIncomingRequests();
     _restoreFriendRecoveryTransfers();
+    // Pre-verify WebRTC support on init so the result is cached by the time
+    // the user taps Send, eliminating the cold-start RTCPeerConnection delay.
+    unawaited(_webRTCManager.verifyPeerConnectionSupport());
     // Process requests that arrived before onInit was called.
     final existing = _requestService.incomingRequests;
     if (existing.isNotEmpty) {

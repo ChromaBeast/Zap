@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
 import 'package:zap/core/widgets/app_text_field.dart';
 import 'package:zap/core/widgets/app_button.dart';
-import 'package:zap/core/widgets/app_empty_state.dart';
 import 'package:zap/core/widgets/app_snackbar.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -61,14 +59,34 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     if (_sentSuccess) {
       return AuthShell(
         title: 'Check your inbox',
-        subtitle: 'If that email is registered, you will receive a reset link.',
+        subtitle: 'We sent a reset link to ${_emailController.text.trim()}',
         showLegalFooter: false,
-        form: AppEmptyState(
-          iconData: LucideIcons.mail,
-          headline: 'Reset Link Sent',
-          subtext: 'We sent instructions to ${_emailController.text.trim()}',
-          actionLabel: 'Back to Login',
-          onAction: () => Zap.offAllNamed(AppRoutes.login),
+        form: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                padding: const EdgeInsets.all(AppTokens.space20),
+                decoration: BoxDecoration(
+                  color: AppTokens.signalGreen.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                  boxShadow: AppTokens.glow(AppTokens.signalGreen, 28),
+                ),
+                child: const Icon(
+                  Icons.mark_email_read_outlined,
+                  size: 44,
+                  color: AppTokens.signalGreen,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppTokens.space32),
+            AppButton(
+              label: 'Back to Login',
+              variant: AppButtonVariant.primary,
+              onTap: () => Zap.offAllNamed(AppRoutes.login),
+              fullWidth: true,
+            ),
+          ],
         ),
       );
     }

@@ -227,7 +227,9 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     }
   }
   /// Restarts the ICE gathering process.
-  Future<void> _restartIce() async {
+  /// Pass [forceRelay] = true to switch to relay-only candidates (e.g. when
+  /// direct/srflx paths are confirmed to be stalled).
+  Future<void> _restartIce({bool forceRelay = false}) async {
     if (_peerConnection == null) return;
     if (_iceRestartInProgress) {
       Zap.log('WebRTC: ICE restart already in progress');
@@ -236,11 +238,12 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     }
     _iceRestartInProgress = true;
     try {
-      await _sendIceRestartOffer();
+      await _sendIceRestartOffer(forceRelay: forceRelay);
     } catch (e) {
       Zap.log('WebRTC: Error restarting ICE: $e');
       _logTransferState('ice_restart_failed', data: {
         'error': e.toString(),
+        'forceRelay': forceRelay,
       });
     } finally {
       _iceRestartInProgress = false;
