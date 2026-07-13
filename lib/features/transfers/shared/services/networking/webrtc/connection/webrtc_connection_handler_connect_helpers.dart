@@ -139,13 +139,14 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
     _logTransferState('offer_sent', transferId: transferSessionId);
   }
 
-  Future<void> _sendIceRestartOffer() async {
+  Future<void> _sendIceRestartOffer({bool forceRelay = false}) async {
     final offer = await _peerConnection!.createOffer({
       'iceRestart': true,
     });
     await _peerConnection!.setLocalDescription(offer);
     _logTransferState('ice_restart_offer_created', data: {
       'sdpType': offer.type,
+      'forceRelay': forceRelay,
     });
 
     if (_myDeviceId == null ||
@@ -170,6 +171,8 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
         supportsCandidateBatching: webRtcSupportsCandidateBatching,
       ),
     );
-    _logTransferState('ice_restart_offer_sent');
+    _logTransferState('ice_restart_offer_sent', data: {
+      'forceRelay': forceRelay,
+    });
   }
 }

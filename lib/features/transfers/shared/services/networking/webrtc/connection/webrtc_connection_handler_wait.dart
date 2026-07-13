@@ -159,6 +159,12 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
     final completer = Completer<void>();
     Timer? pollTimer;
     Timer? timeoutTimer;
+    // Stalled-ICE watchdog: if ICE is still 'checking' after 4 s with TURN
+    // credentials already loaded, trigger a relay-only ICE restart rather than
+    // waiting for the engine to exhaust all pairs (can take 15–30 s).
+    // This collapses worst-case TURN fallback from ~30 s to ~6 s.
+    Timer? stalledIceWatchdog;
+    bool stalledIceRestartFired = false;
     _logTransferState('wait_open_started', data: {
       ...buildWebRTCPhaseTelemetry(
         phase: 'wait_open_started',
@@ -170,6 +176,33 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
       ),
     });
 
+    // Start the stalled-ICE watchdog after the telemetry log so it only
+    // fires if we're still alive and checking 4 s from now.
+    stalledIceWatchdog = Timer(const Duration(seconds: 4), () {
+      if (completer.isCompleted || stalledIceRestartFired) return;
+      final session = sessionForWait();
+      final peerConnection = session?.peerConnection;
+      final iceState = peerConnection?.iceConnectionState;
+      final isStillChecking =
+          iceState == RTCIceConnectionState.RTCIceConnectionStateChecking;
+      // Only fire if TURN credentials are available — there's no point in a
+      // relay-only restart if we have no relay candidates to fall back to.
+      final hasTurnCredentials = !(_turnCredentialsService
+              ?.cachedCredentialsExpireWithin(const Duration(hours: 1)) ??
+          true);
+      if (isStillChecking && hasTurnCredentials && !stalledIceRestartFired) {
+        stalledIceRestartFired = true;
+        _logTransferState('ice_stalled_watchdog_triggered', data: {
+          'iceState': iceState.toString(),
+          'hasTurnCredentials': hasTurnCredentials,
+        });
+        Zap.log('WebRTC: ICE stalled after 4s — triggering relay-only restart');
+        unawaited(_restartIce(forceRelay: true).catchError((e) {
+          Zap.log('WebRTC: Stalled-ICE relay restart failed: $e');
+        }));
+      }
+    });
+
     pollTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
       final session = sessionForWait();
       if (transferSessionId != null &&
@@ -177,6 +210,7 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
           _sessionCancelMatches(session)) {
         pollTimer?.cancel();
         timeoutTimer?.cancel();
+        stalledIceWatchdog?.cancel();
         waitStopwatch.stop();
         if (!completer.isCompleted) {
           completer.completeError(
@@ -190,6 +224,7 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
       if (transferSessionId != null && session == null) {
         pollTimer?.cancel();
         timeoutTimer?.cancel();
+        stalledIceWatchdog?.cancel();
         waitStopwatch.stop();
         if (!completer.isCompleted) {
           completer.completeError(
@@ -203,6 +238,7 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
           RTCDataChannelState.RTCDataChannelOpen) {
         pollTimer?.cancel();
         timeoutTimer?.cancel();
+        stalledIceWatchdog?.cancel();
         waitStopwatch.stop();
         _logTransferState('wait_open_completed', data: {
           ...buildWebRTCPhaseTelemetry(
@@ -233,6 +269,7 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
           iceStateText.contains('Closed')) {
         pollTimer?.cancel();
         timeoutTimer?.cancel();
+        stalledIceWatchdog?.cancel();
         waitStopwatch.stop();
         _logTransferState('wait_open_failed_state', data: {
           ...buildWebRTCPhaseTelemetry(
@@ -253,6 +290,7 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
 
     timeoutTimer = Timer(Duration(seconds: timeoutSeconds), () {
       pollTimer?.cancel();
+      stalledIceWatchdog?.cancel();
       waitStopwatch.stop();
       _logTransferState('wait_open_timed_out', data: {
         ...buildWebRTCPhaseTelemetry(

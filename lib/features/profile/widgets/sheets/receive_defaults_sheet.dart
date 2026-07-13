@@ -131,6 +131,10 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
             subtitle:
                 'Skip the receive dialog for transfers from devices signed into your account.',
             value: _autoAcceptSameAccount,
+            thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+              WidgetState.selected: Icon(Icons.devices_rounded),
+              WidgetState.any: Icon(Icons.devices_outlined),
+            }),
             onChanged: (value) {
               setState(() => _autoAcceptSameAccount = value);
               _save();
@@ -142,6 +146,10 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
             subtitle:
                 'Skip the folder and settings prompt and immediately accept transfers using your defaults.',
             value: _quickAccept,
+            thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+              WidgetState.selected: Icon(Icons.flash_on_rounded),
+              WidgetState.any: Icon(Icons.flash_off_rounded),
+            }),
             onChanged: (value) {
               setState(() => _quickAccept = value);
               _save();
@@ -154,6 +162,10 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
                 ? 'Trusted friends can be added from the receive dialog.'
                 : '${_preferences.trustedFriendCount} trusted friend(s) will skip the receive dialog.',
             value: _silentReceiveTrusted,
+            thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+              WidgetState.selected: Icon(Icons.verified_rounded),
+              WidgetState.any: Icon(Icons.close_rounded),
+            }),
             onChanged: (value) {
               setState(() => _silentReceiveTrusted = value);
               _save();
@@ -182,6 +194,10 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
             subtitle:
                 'Open saved files automatically when the platform supports it.',
             value: _autoOpenOnReceive,
+            thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+              WidgetState.selected: Icon(Icons.folder_open_rounded),
+              WidgetState.any: Icon(Icons.folder_rounded),
+            }),
             onChanged: (value) {
               setState(() => _autoOpenOnReceive = value);
               _save();

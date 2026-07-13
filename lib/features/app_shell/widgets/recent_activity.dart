@@ -9,6 +9,7 @@ import 'package:zap/features/transfers/history/widgets/transfer_proof_sheet.dart
 import 'package:zap/shared/services/system/history/history_presentation.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
+import 'package:zap/shared/utils/file_type_utils.dart';
 
 /// Skeleton section shown while the history service is initialising.
 class _RecentActivitySkeleton extends StatelessWidget {
@@ -137,7 +138,7 @@ class RecentActivity extends ConsumerWidget {
                       entry.metadata,
                     );
                   } else {
-                    TransferProofSheet.showForEntry(
+                    FileTypeUtils.handleTap(
                       entry.primaryItem,
                       historyController,
                     );

@@ -90,16 +90,18 @@ class _ReceiveToggleCard extends StatelessWidget {
     required this.subtitle,
     required this.value,
     required this.onChanged,
+    this.thumbIcon,
   });
 
   final String title;
   final String subtitle;
   final bool value;
   final ValueChanged<bool> onChanged;
+  final WidgetStateProperty<Icon?>? thumbIcon;
 
   @override
   Widget build(BuildContext context) {
-    return SwitchListTile.adaptive(
+    return SwitchListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
@@ -114,6 +116,7 @@ class _ReceiveToggleCard extends StatelessWidget {
       subtitle: Text(subtitle),
       value: value,
       onChanged: onChanged,
+      thumbIcon: thumbIcon,
     );
   }
 }

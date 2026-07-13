@@ -16,13 +16,18 @@ class WebRTCSignalingService {
   final FirebaseDatabase _db;
   final String _userId;
   StreamSubscription? _subscription;
-  final Duration _candidateBatchWindow;
   String? _listeningDeviceId;
   bool _isListening = false;
   final Map<String, List<WebRTCIceCandidateSignal>> _pendingCandidateSignals =
       {};
   final Map<String, bool> _pendingCandidateBatchingSupport = {};
   final Map<String, Timer> _candidateBatchTimers = {};
+  // Tracks how many batches have already been flushed per key so we can
+  // apply a tiered delay: fast on the first flush, slower on later ones.
+  final Map<String, int> _candidateBatchFlushCount = {};
+  // Callback invoked when the first signal of any type is received.
+  // Used to pre-warm TURN credentials before offer handling begins.
+  void Function()? onFirstSignalReceived;
   String get userId => _userId;
   bool get isListening => _isListening;
   String? get listeningDeviceId => _listeningDeviceId;
@@ -33,8 +38,7 @@ class WebRTCSignalingService {
     this._userId, {
     FirebaseDatabase? db,
     Duration candidateBatchWindow = const Duration(milliseconds: 200),
-  })  : _db = db ?? Zap.find<FirebaseDatabase>(),
-        _candidateBatchWindow = candidateBatchWindow;
+  })  : _db = db ?? Zap.find<FirebaseDatabase>();
 
   /// Purges all stale signals for this device, then starts listening for
   /// new signals written after [listen] is called.
@@ -76,6 +80,11 @@ class WebRTCSignalingService {
           Zap.log('WebRTC Signaling: Dropping message with missing senderId');
           return;
         }
+        // Fire-and-forget TURN pre-warm the instant any valid signal arrives.
+        // This overlaps the credential fetch with RTDB delivery latency so
+        // that _handleOffer's blocking _refreshTurnConfiguration is a cache
+        // hit by the time it runs.
+        onFirstSignalReceived?.call();
         switch (signal) {
           case final WebRTCOfferSignal offer:
             onOffer?.call(offer);
@@ -182,7 +191,18 @@ class WebRTCSignalingService {
     _pendingCandidateBatchingSupport[key] =
         (_pendingCandidateBatchingSupport[key] ?? false) || allowBatching;
     _candidateBatchTimers[key]?.cancel();
-    _candidateBatchTimers[key] = Timer(_candidateBatchWindow, () {
+    // Tiered batch window: fast on the first flush to minimise ICE setup
+    // latency, progressively slower on later flushes to cap RTDB writes.
+    //   flush 0 → 50 ms  (host + first srflx/relay candidates)
+    //   flush 1 → 100 ms (subsequent candidates)
+    //   flush 2+ → 300 ms (tail — save RTDB writes)
+    final flushCount = _candidateBatchFlushCount[key] ?? 0;
+    final tieredWindow = flushCount == 0
+        ? const Duration(milliseconds: 50)
+        : flushCount == 1
+            ? const Duration(milliseconds: 100)
+            : const Duration(milliseconds: 300);
+    _candidateBatchTimers[key] = Timer(tieredWindow, () {
       unawaited(_flushCandidateBatch(
         targetUserId: targetUserId,
         targetDeviceId: targetDeviceId,
@@ -199,6 +219,7 @@ class WebRTCSignalingService {
     _candidateBatchTimers.clear();
     _pendingCandidateSignals.clear();
     _pendingCandidateBatchingSupport.clear();
+    _candidateBatchFlushCount.clear();
     _subscription?.cancel();
     _isListening = false;
     _listeningDeviceId = null;
@@ -234,6 +255,9 @@ class WebRTCSignalingService {
     final allowBatching = _pendingCandidateBatchingSupport.remove(key) ?? false;
     final timer = _candidateBatchTimers.remove(key);
     timer?.cancel();
+    // Increment per-key flush counter for tiered window calculation.
+    _candidateBatchFlushCount[key] =
+        (_candidateBatchFlushCount[key] ?? 0) + 1;
     if (signals == null || signals.isEmpty) {
       return;
     }

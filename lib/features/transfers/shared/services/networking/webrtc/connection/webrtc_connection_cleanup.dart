@@ -174,6 +174,8 @@ extension WebRTCConnectionCleanup on WebRTCManager {
 
     targetSession.endSignalPending = false;
     targetSession.bufferedIncomingChunks.clear();
+    targetSession.decryptedWriteBuffer.clear();
+    targetSession.preGeneratedCryptoKeyPair = null;
     targetSession.queuedCandidates.clear();
     targetSession.preSessionCandidates.clear();
     targetSession.pendingOfferTransferIds.clear();

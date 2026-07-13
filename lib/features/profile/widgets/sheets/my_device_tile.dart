@@ -93,8 +93,16 @@ class MyDeviceTile extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Switch.adaptive(
+              Switch(
                 value: automation.isTrustedDevice(device.id),
+                thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+                  WidgetState.selected: Icon(
+                    Icons.verified_rounded,
+                  ),
+                  WidgetState.any: Icon(
+                    Icons.close_rounded,
+                  ),
+                }),
                 onChanged: (value) =>
                     automation.setTrustedDevice(device.id, value),
               ),

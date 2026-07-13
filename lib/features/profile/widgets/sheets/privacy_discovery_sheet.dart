@@ -69,7 +69,7 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
                   onChanged: _isSaving ? null : _updateVisibility,
                 ),
                 const SizedBox(height: 20),
-                SwitchListTile.adaptive(
+                SwitchListTile(
                   value: prefs.acceptsInvites,
                   onChanged: _isSaving ? null : _updateAcceptsInvites,
                   contentPadding: EdgeInsets.zero,
@@ -77,6 +77,14 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
                   subtitle: const Text(
                     'Turn this off to stop new Find People and QR requests.',
                   ),
+                  thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+                    WidgetState.selected: Icon(
+                      Icons.person_add_rounded,
+                    ),
+                    WidgetState.any: Icon(
+                      Icons.person_add_disabled_rounded,
+                    ),
+                  }),
                 ),
                 const SizedBox(height: 20),
                 Text(

@@ -22,6 +22,8 @@ import 'package:zap/features/profile/screens/settings_screen.dart';
 import 'package:zap/features/profile/screens/setup_checklist_screen.dart';
 import 'package:zap/features/transfers/file_selection/screens/file_selection_screen.dart';
 import 'package:zap/features/transfers/history/screens/history_screen.dart';
+import 'package:zap/features/transfers/history/screens/file_preview_screen.dart';
+import 'package:zap/features/transfers/history/screens/file_details_screen.dart';
 import 'package:zap/features/transfers/qr_share/screens/scan_screen.dart';
 import 'package:zap/features/transfers/qr_share/screens/show_qr_screen.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -58,6 +60,8 @@ GoRouter appRouter(Ref ref) {
           matchedLocation == AppRoutes.addFriend ||
           matchedLocation == AppRoutes.accountData ||
           matchedLocation == AppRoutes.notifications ||
+          matchedLocation == AppRoutes.filePreview ||
+          matchedLocation == AppRoutes.fileDetails ||
           matchedLocation == '/person';
 
       if (!hasSession && isProtectedRoute) {
@@ -102,6 +106,16 @@ GoRouter appRouter(Ref ref) {
       _boundRoute(
         AppRoutes.history,
         const HistoryScreen(),
+        () => ref.read(appShellServicesProvider),
+      ),
+      _boundRoute(
+        AppRoutes.filePreview,
+        const FilePreviewScreen(),
+        () => ref.read(appShellServicesProvider),
+      ),
+      _boundRoute(
+        AppRoutes.fileDetails,
+        const FileDetailsScreen(),
         () => ref.read(appShellServicesProvider),
       ),
       _boundRoute(

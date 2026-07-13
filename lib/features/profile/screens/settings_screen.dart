@@ -14,7 +14,7 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppScaffold(
       ambient: AmbientMode.breathe,
-      ambientColor: AppTokens.signalPurple,
+      ambientColor: AppTokens.signalBlue,
       padding: EdgeInsets.zero,
       appBar: const AppAppBar(
         titleText: 'Settings',

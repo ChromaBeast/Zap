@@ -56,17 +56,19 @@ class _NotificationPreferenceTile extends StatelessWidget {
   final String subtitle;
   final bool value;
   final ValueChanged<bool>? onChanged;
+  final WidgetStateProperty<Icon?>? thumbIcon;
 
   const _NotificationPreferenceTile({
     required this.title,
     required this.subtitle,
     required this.value,
     required this.onChanged,
+    this.thumbIcon,
   });
 
   @override
   Widget build(BuildContext context) {
-    return SwitchListTile.adaptive(
+    return SwitchListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(
         title,
@@ -75,6 +77,7 @@ class _NotificationPreferenceTile extends StatelessWidget {
       subtitle: Text(subtitle),
       value: value,
       onChanged: onChanged,
+      thumbIcon: thumbIcon,
     );
   }
 }
@@ -118,28 +121,40 @@ class _OverrideEditorTileState extends State<_OverrideEditorTile> {
       title: Text(widget.title),
       subtitle: Text(widget.subtitle),
       children: [
-        SwitchListTile.adaptive(
+        SwitchListTile(
           contentPadding: const EdgeInsets.only(left: 12, right: 8),
           title: const Text('Requests'),
           value: _request,
+          thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+            WidgetState.selected: Icon(Icons.download_rounded),
+            WidgetState.any: Icon(Icons.close_rounded),
+          }),
           onChanged: (value) {
             setState(() => _request = value);
             _emit();
           },
         ),
-        SwitchListTile.adaptive(
+        SwitchListTile(
           contentPadding: const EdgeInsets.only(left: 12, right: 8),
           title: const Text('Progress'),
           value: _progress,
+          thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+            WidgetState.selected: Icon(Icons.sync_rounded),
+            WidgetState.any: Icon(Icons.close_rounded),
+          }),
           onChanged: (value) {
             setState(() => _progress = value);
             _emit();
           },
         ),
-        SwitchListTile.adaptive(
+        SwitchListTile(
           contentPadding: const EdgeInsets.only(left: 12, right: 8),
           title: const Text('Completion'),
           value: _completion,
+          thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+            WidgetState.selected: Icon(Icons.check_circle_rounded),
+            WidgetState.any: Icon(Icons.close_rounded),
+          }),
           onChanged: (value) {
             setState(() => _completion = value);
             _emit();

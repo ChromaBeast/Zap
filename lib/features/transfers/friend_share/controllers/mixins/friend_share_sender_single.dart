@@ -38,17 +38,17 @@ extension FriendShareSenderSingle on FriendShareWorkflow {
         friendName: friendName,
       );
       _update(effectiveId, status: 'Preparing transfer...');
-      final progressFuture = _progressService.createProgressNode(
+      // Start the SHA-256 checksum in the background immediately. It will be
+      // awaited in _connectAcceptedSingle, just before sendData, by which point
+      // the ICE negotiation has typically consumed enough time for it to finish.
+      _primeChecksum(descriptor);
+      await _progressService.createProgressNode(
         transferId: effectiveId,
         recipientUid: friendUid,
         fileName: file.name,
         fileSize: file.size,
       );
-      _primeChecksum(descriptor);
-      await progressFuture;
       _telemetry.event(effectiveId, 'progress_node_created');
-      _update(effectiveId, status: 'Calculating integrity...');
-      await _ensureChecksum(descriptor);
       final requestId = await _createSingleRequest(
         file: file,
         descriptor: descriptor,

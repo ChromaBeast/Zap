@@ -120,8 +120,8 @@ extension FriendShareSenderSingleSupport on FriendShareWorkflow {
       batchCount: 1,
       phase: TransferUiPhase.transferring,
     );
-    await _progressService.markAccepted(transferId);
-    await _progressService.markConnecting(transferId);
+    unawaited(_progressService.markAccepted(transferId));
+    unawaited(_progressService.markConnecting(transferId));
     if (_deviceService.currentDeviceId == null) {
       await _failSingleSend(
         file: file,
@@ -136,6 +136,10 @@ extension FriendShareSenderSingleSupport on FriendShareWorkflow {
       return;
     }
 
+    // Ensure the background checksum is resolved before we open the data
+    // channel. The isolate was primed at send-time and has had at least the
+    // acceptance wait + ICE negotiation time to finish.
+    await _ensureChecksum(descriptor);
     await _establishConnectionAndSend(
       friendUid,
       deviceId,

@@ -84,6 +84,7 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
     session.fileSink = null;
     session.incomingTempPath = null;
     session.bufferedIncomingChunks.clear();
+    session.decryptedWriteBuffer.clear();
 
     if (session.dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
       session.dataChannel!

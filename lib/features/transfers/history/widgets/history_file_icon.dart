@@ -142,12 +142,15 @@ class HistoryFileIcon extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppTokens.r12),
-          child: SizedBox(
-            width: 44,
-            height: 44,
-            child: iconWidget,
+        Hero(
+          tag: 'history_media_${item.id}',
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppTokens.r12),
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: iconWidget,
+            ),
           ),
         ),
         Positioned(
