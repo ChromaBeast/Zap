@@ -208,4 +208,5 @@ extension NotificationServiceTransferNotifications on NotificationService {
       notificationDetails: NotificationDetails(android: androidDetails),
       payload: effectivePayload?.toJsonString(),
     );
+  }
 }
