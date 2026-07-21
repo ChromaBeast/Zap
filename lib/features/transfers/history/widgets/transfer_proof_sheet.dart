@@ -58,6 +58,12 @@ class TransferProofSheet extends StatelessWidget {
     final theme = Theme.of(context);
     final primaryEntry = entries.first;
 
+    final status = primaryEntry.status.toLowerCase();
+    final isFailed = status == 'failed' ||
+        status == 'cancelled' ||
+        status == 'timedout' ||
+        status == 'timeout';
+
     return SafeArea(
       top: false,
       child: Container(
@@ -89,9 +95,28 @@ class TransferProofSheet extends StatelessWidget {
                   physics: const BouncingScrollPhysics(),
                   child: Column(
                     children: [
-                      _buildHeader(theme, totalBytes),
+                      _buildHeader(theme, totalBytes, isFailed),
                       const SizedBox(height: 20),
                       _buildPillInfo(theme, primaryEntry),
+                      if (isFailed) ...[
+                        const SizedBox(height: 12),
+                        AppSignalBuilder(() {
+                          final isEnabled = controller.isAutoResumeEnabled(primaryEntry.id);
+                          return SwitchListTile.adaptive(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text(
+                              'Auto-resume on reconnect',
+                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                            ),
+                            subtitle: const Text(
+                              'Starts transfer automatically when peer is online',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                            value: isEnabled,
+                            onChanged: (_) => controller.toggleAutoResume(primaryEntry.id),
+                          );
+                        }),
+                      ],
                       if (batchMode) ...[
                         const Divider(height: 32),
                         _buildFileList(theme, entries),
@@ -109,7 +134,7 @@ class TransferProofSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(ThemeData theme, int totalBytes) {
+  Widget _buildHeader(ThemeData theme, int totalBytes, bool isFailed) {
     return Column(
       children: [
         Container(
@@ -117,9 +142,13 @@ class TransferProofSheet extends StatelessWidget {
           height: 56,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: const Color(0xFF2EAD62).withValues(alpha: 0.12),
+            color: (isFailed ? const Color(0xFFFF453A) : const Color(0xFF2EAD62)).withValues(alpha: 0.12),
           ),
-          child: const Icon(Icons.check_circle_rounded, color: Color(0xFF2EAD62), size: 36),
+          child: Icon(
+            isFailed ? Icons.error_outline_rounded : Icons.check_circle_rounded,
+            color: isFailed ? const Color(0xFFFF453A) : const Color(0xFF2EAD62),
+            size: 36,
+          ),
         ),
         const SizedBox(height: 12),
         Text(
@@ -131,9 +160,9 @@ class TransferProofSheet extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Transfer Successful',
+          isFailed ? 'Transfer Failed' : 'Transfer Successful',
           style: theme.textTheme.labelMedium?.copyWith(
-            color: const Color(0xFF2EAD62),
+            color: isFailed ? const Color(0xFFFF453A) : const Color(0xFF2EAD62),
             fontWeight: FontWeight.w700,
           ),
         ),

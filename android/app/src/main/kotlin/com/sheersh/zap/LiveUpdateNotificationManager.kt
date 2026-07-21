@@ -146,7 +146,9 @@ class LiveUpdateNotificationManager(
             transferId = transferId,
             title = payload["title"]?.toString()?.ifBlank { "Transfer failed" } ?: "Transfer failed",
             body = payload["body"]?.toString()?.ifBlank { "Transfer failed" } ?: "Transfer failed",
-            progress = payload.asProgressPercent(),
+            // Pass null so the ProgressStyle shows no bar on failure — a 0% bar
+            // would be confusing and doesn't accurately represent an error state.
+            progress = null,
             indeterminate = false,
             ongoing = false,
             shortCriticalText = payload["shortCriticalText"]?.toString()?.ifBlank { "Fail" } ?: "Fail",

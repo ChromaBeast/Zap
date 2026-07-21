@@ -202,9 +202,11 @@ class LanDiscoveryService extends AppResource {
       final endpoint = _endpointFromService(service);
       if (endpoint == null) continue;
       next[endpoint.cacheKey] = endpoint;
-      unawaited(_saveEndpointToCache(endpoint));
     }
     resolvedEndpoints.assignAll(next);
+    if (next.isNotEmpty) {
+      unawaited(_saveEndpointsToCache(next));
+    }
   }
 
   Future<bool> pingEndpoint(LanDiscoveredEndpoint endpoint,

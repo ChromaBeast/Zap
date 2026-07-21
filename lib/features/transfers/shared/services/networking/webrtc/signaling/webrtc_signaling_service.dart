@@ -15,6 +15,7 @@ class WebRTCSignalingService {
 
   final FirebaseDatabase _db;
   final String _userId;
+  final Duration candidateBatchWindow;
   StreamSubscription? _subscription;
   String? _listeningDeviceId;
   bool _isListening = false;
@@ -37,8 +38,8 @@ class WebRTCSignalingService {
   WebRTCSignalingService(
     this._userId, {
     FirebaseDatabase? db,
-    Duration candidateBatchWindow = const Duration(milliseconds: 200),
-  })  : _db = db ?? Zap.find<FirebaseDatabase>();
+    this.candidateBatchWindow = const Duration(milliseconds: 200),
+  }) : _db = db ?? Zap.find<FirebaseDatabase>();
 
   /// Purges all stale signals for this device, then starts listening for
   /// new signals written after [listen] is called.
@@ -197,11 +198,15 @@ class WebRTCSignalingService {
     //   flush 1 → 100 ms (subsequent candidates)
     //   flush 2+ → 300 ms (tail — save RTDB writes)
     final flushCount = _candidateBatchFlushCount[key] ?? 0;
-    final tieredWindow = flushCount == 0
-        ? const Duration(milliseconds: 50)
-        : flushCount == 1
-            ? const Duration(milliseconds: 100)
-            : const Duration(milliseconds: 300);
+    final baseWindowMs =
+        candidateBatchWindow.inMilliseconds.clamp(1, 5000).toInt();
+    final tieredWindow = Duration(
+      milliseconds: flushCount == 0
+          ? baseWindowMs
+          : flushCount == 1
+              ? (baseWindowMs * 2).clamp(1, 5000).toInt()
+              : (baseWindowMs * 3).clamp(1, 5000).toInt(),
+    );
     _candidateBatchTimers[key] = Timer(tieredWindow, () {
       unawaited(_flushCandidateBatch(
         targetUserId: targetUserId,

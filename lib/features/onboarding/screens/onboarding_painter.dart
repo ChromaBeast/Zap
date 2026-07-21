@@ -12,6 +12,7 @@ class OnboardingPageData {
   final Color color;
   final Color accent;
   final OnboardingIllustrationKind painter;
+  final int stepNumber;
 
   const OnboardingPageData({
     required this.title,
@@ -19,6 +20,7 @@ class OnboardingPageData {
     required this.color,
     required this.accent,
     required this.painter,
+    required this.stepNumber,
   });
 }
 

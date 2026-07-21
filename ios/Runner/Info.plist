@@ -74,5 +74,12 @@
 			</array>
 		</dict>
 	</array>
+
+	<!-- Background Execution: allows beginBackgroundTask to receive extended time for active transfers -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>processing</string>
+	</array>
 </dict>
 </plist>

@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/providers/feature_providers.dart';
@@ -12,6 +14,8 @@ import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/friends/screens/friends_screen.dart';
 import 'package:zap/features/transfers/history/screens/history_screen.dart';
 import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/features/app_shell/widgets/quick_actions_sheet.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
@@ -54,8 +58,17 @@ class _MainScreenState extends ConsumerState<MainScreen>
       } else if (latest == AppLifecycleState.paused ||
           latest == AppLifecycleState.inactive ||
           latest == AppLifecycleState.detached) {
-        ref.read(deviceServiceProvider).goOffline();
-        ref.read(friendsServiceProvider).stopListening();
+        final webrtc = Zap.isRegistered<WebRTCManager>() ? Zap.find<WebRTCManager>() : null;
+        final hasActive = webrtc != null && webrtc.hasActiveTransfers;
+        if (!hasActive) {
+          ref.read(deviceServiceProvider).goOffline();
+          ref.read(friendsServiceProvider).stopListening();
+        } else if (Platform.isIOS) {
+          AppToast.info(
+            'Transfer running in background',
+            detail: 'iOS allows up to ~30 seconds — keep the app open for large files.',
+          );
+        }
       }
     });
   }
@@ -79,7 +92,6 @@ class _MainScreenState extends ConsumerState<MainScreen>
     return ListenableBuilder(
       listenable: themeState,
       builder: (context, _) {
-        final theme = Theme.of(context);
         return Scaffold(
           extendBody: true,
           body: AppSignalBuilder(() => pages[controller.selectedIndex]),
@@ -182,11 +194,11 @@ class _MainScreenState extends ConsumerState<MainScreen>
                             width: 54,
                             height: 54,
                             decoration: BoxDecoration(
-                              color: theme.colorScheme.primary.withValues(alpha: 0.75),
+                              color: AppTokens.signalBlue.withValues(alpha: 0.85),
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                                  color: AppTokens.signalBlue.withValues(alpha: 0.28),
                                   blurRadius: 16,
                                   offset: const Offset(0, 8),
                                 ),

@@ -8,6 +8,8 @@ class FakeUser extends Fake implements fb.User {
   @override
   String get email => 'test@example.com';
   @override
+  String? get photoURL => null;
+  @override
   bool get emailVerified => true;
   @override
   bool get isAnonymous => false;

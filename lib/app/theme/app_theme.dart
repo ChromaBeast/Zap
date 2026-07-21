@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:zap/app/theme/app_color.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
 part 'app_theme_components.dart';
@@ -7,10 +6,8 @@ part 'app_theme_button_styles.dart';
 part 'app_theme_foundations.dart';
 
 class AppTheme {
-  static AppColor _activeAppColor = AppColor.blue;
-
-  static Color get primaryColor => _activeAppColor.primaryColor;
-  static Color get secondaryColor => _activeAppColor.secondaryColor;
+  static const Color primaryColor = AppTokens.signalBlue;
+  static const Color secondaryColor = AppTokens.signalAmber;
   static const Color accentTeal = AppTokens.signalGreen;
   static const Color warningColor = AppTokens.signalAmber;
   static const Color errorColor = AppTokens.signalRose;
@@ -52,28 +49,20 @@ class AppTheme {
     );
   }
 
-  static ThemeData get lightTheme => lightThemeFor(_activeAppColor);
-  static ThemeData get darkTheme => darkThemeFor(_activeAppColor);
-  static ThemeData get superDarkTheme => superDarkThemeFor(_activeAppColor);
-
-  static void setAppColor(AppColor appColor) {
-    _activeAppColor = appColor;
-  }
-
-  static ThemeData lightThemeFor(AppColor appColor) => _build(
-        primaryColor: appColor.primaryColor,
-        secondaryColor: appColor.secondaryColor,
+  static ThemeData get lightTheme => _build(
+        primaryColor: primaryColor,
+        secondaryColor: secondaryColor,
       );
 
-  static ThemeData darkThemeFor(AppColor appColor) => _build(
-        primaryColor: appColor.primaryColor,
-        secondaryColor: appColor.secondaryColor,
+  static ThemeData get darkTheme => _build(
+        primaryColor: primaryColor,
+        secondaryColor: secondaryColor,
         darkPalette: _darkPalette,
       );
 
-  static ThemeData superDarkThemeFor(AppColor appColor) => _build(
-        primaryColor: appColor.primaryColor,
-        secondaryColor: appColor.secondaryColor,
+  static ThemeData get superDarkTheme => _build(
+        primaryColor: primaryColor,
+        secondaryColor: secondaryColor,
         darkPalette: _superDarkPalette,
       );
 

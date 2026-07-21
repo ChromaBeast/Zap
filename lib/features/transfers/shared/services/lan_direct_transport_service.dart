@@ -51,6 +51,7 @@ class LanDirectTransportService extends AppResource {
   final activeTransfers = <ActiveTransfer>[].signal;
   final Map<String, TransferProgressWindowSampler> _progressSamplers = {};
   final Map<String, Socket> _activeSockets = {};
+  final Map<String, int> _lastNotificationMs = {};
   final Queue<Completer<void>> _incomingQueue = Queue<Completer<void>>();
   int _activeIncomingSockets = 0;
 
@@ -62,6 +63,7 @@ class LanDirectTransportService extends AppResource {
 
   Future<void> cancelTransfer(String transferId) async {
     final socket = _activeSockets.remove(transferId);
+    _lastNotificationMs.remove(transferId);
     if (socket != null) {
       Zap.log('LanDirectTransport: cancelling socket for transferId=$transferId');
       try {
@@ -91,6 +93,7 @@ class LanDirectTransportService extends AppResource {
   void onClose() {
     _authSub?.cancel();
     _progressSamplers.clear();
+    _lastNotificationMs.clear();
     unawaited(stopHosting());
     super.onClose();
   }

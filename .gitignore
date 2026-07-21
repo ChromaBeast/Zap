@@ -49,6 +49,7 @@ app.*.map.json
 /android/.kotlin
 service_account_key.json
 android/fastlane/api-key.json
+android/key.properties
 node_modules/
 .next/
 .vercel/

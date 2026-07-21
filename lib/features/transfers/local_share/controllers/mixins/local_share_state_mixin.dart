@@ -51,6 +51,7 @@ mixin _LocalShareStateMixin on AppFeatureState {
       etaRemaining: etaRemaining,
       phase: phase ?? (isDownload ? TransferUiPhase.waiting : TransferUiPhase.preparing),
     );
+    unawaited(ForegroundServiceManager.start());
   }
 
   void _update(

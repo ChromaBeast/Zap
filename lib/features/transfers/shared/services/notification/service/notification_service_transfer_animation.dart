@@ -20,6 +20,7 @@ Future<void> _advanceTransferNotificationAnimation(
   NotificationService service,
   String transferId,
 ) async {
+  // Pre-await guard: bail out if transfer has already ended.
   final currentState = service._transferNotificationsById[transferId];
   if (currentState == null || !currentState.ongoing) {
     _stopTransferNotificationAnimation(service, transferId);
@@ -30,41 +31,45 @@ Future<void> _advanceTransferNotificationAnimation(
     animationFrame: currentState.animationFrame + 1,
   );
   service._transferNotificationsById[transferId] = nextState;
+  service._lastTransferNotificationPostTimeMs[transferId] =
+      DateTime.now().millisecondsSinceEpoch;
   final notificationId =
       _notificationIdForKey(service, _transferNotificationKey(transferId));
+
+  // Compute appearance once to avoid duplicate work and state-divergence risk.
+  final appearance = _resolveTransferNotificationAppearance(
+    body: nextState.body,
+    detail: nextState.detail,
+    isDownload: nextState.isDownload,
+    ongoing: nextState.ongoing,
+    indeterminate: nextState.indeterminate,
+    showCompleteIcon:
+        nextState.visualState == _TransferNotificationVisualState.complete,
+    progress: nextState.progress,
+    stage: nextState.stage,
+  );
+
   final androidDetails = await _buildAndroidTransferNotificationDetails(
     nextState,
     progress: nextState.progress,
     ongoing: nextState.ongoing,
     indeterminate: nextState.indeterminate,
     isDownload: nextState.isDownload,
-    appearance: _resolveTransferNotificationAppearance(
-      body: nextState.body,
-      detail: nextState.detail,
-      isDownload: nextState.isDownload,
-      ongoing: nextState.ongoing,
-      indeterminate: nextState.indeterminate,
-      showCompleteIcon:
-          nextState.visualState == _TransferNotificationVisualState.complete,
-      progress: nextState.progress,
-      stage: nextState.stage,
-    ),
+    appearance: appearance,
   );
+
+  // Post-await guard: the transfer may have completed while we were building
+  // the notification details. If so, skip posting to avoid overwriting the
+  // terminal (complete/fail/cancel) notification that was already shown.
+  final stateAfterAwait = service._transferNotificationsById[transferId];
+  if (stateAfterAwait == null || !stateAfterAwait.ongoing) {
+    return;
+  }
 
   await service._localNotifications.show(
     id: notificationId,
     title: nextState.title,
-    body: _resolveTransferNotificationAppearance(
-      body: nextState.body,
-      detail: nextState.detail,
-      isDownload: nextState.isDownload,
-      ongoing: nextState.ongoing,
-      indeterminate: nextState.indeterminate,
-      showCompleteIcon:
-          nextState.visualState == _TransferNotificationVisualState.complete,
-      progress: nextState.progress,
-      stage: nextState.stage,
-    ).progressText,
+    body: appearance.progressText,
     notificationDetails: NotificationDetails(android: androidDetails),
     payload: nextState.payload?.toJsonString(),
   );
@@ -78,6 +83,7 @@ void _stopTransferNotificationAnimation(
   service._transferNotificationAnimationTimers.remove(transferId)?.cancel();
   if (clearState) {
     service._transferNotificationsById.remove(transferId);
+    service._lastTransferNotificationPostTimeMs.remove(transferId);
   }
 }
 

@@ -20,6 +20,10 @@ extension NotificationServiceInit on NotificationService {
   }
 
   Future<NotificationService> _initOnce() async {
+    // Cancel any subscriptions from a previous (failed) init attempt so that
+    // re-initialisation is idempotent and doesn't double-subscribe.
+    _cancelMessageSubscriptions();
+
     if (!_skipPlatformInitializationForTesting &&
         !kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.windows ||

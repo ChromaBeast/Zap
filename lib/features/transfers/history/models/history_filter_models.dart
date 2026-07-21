@@ -13,10 +13,20 @@ enum HistoryStatusFilter {
   pending,
 }
 
+enum HistoryCategory {
+  all,
+  images,
+  videos,
+  audio,
+  documents,
+  archives,
+}
+
 class HistoryFilterState {
   const HistoryFilterState({
     this.direction = HistoryDirectionFilter.all,
     this.status = HistoryStatusFilter.all,
+    this.category = HistoryCategory.all,
     this.route = '',
     this.from,
     this.to,
@@ -24,6 +34,7 @@ class HistoryFilterState {
 
   final HistoryDirectionFilter direction;
   final HistoryStatusFilter status;
+  final HistoryCategory category;
   final String route;
   final DateTime? from;
   final DateTime? to;
@@ -31,6 +42,7 @@ class HistoryFilterState {
   HistoryFilterState copyWith({
     HistoryDirectionFilter? direction,
     HistoryStatusFilter? status,
+    HistoryCategory? category,
     String? route,
     DateTime? from,
     DateTime? to,
@@ -39,6 +51,7 @@ class HistoryFilterState {
     return HistoryFilterState(
       direction: direction ?? this.direction,
       status: status ?? this.status,
+      category: category ?? this.category,
       route: route ?? this.route,
       from: clearDates ? null : (from ?? this.from),
       to: clearDates ? null : (to ?? this.to),

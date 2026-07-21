@@ -19,6 +19,7 @@ class AppGlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTokens.isDark(context);
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppTokens.r16),
       child: BackdropFilter(
@@ -28,6 +29,12 @@ class AppGlassCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppTokens.cardFor(context).withValues(alpha: opacity),
             borderRadius: BorderRadius.circular(AppTokens.r16),
+            border: Border.all(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : Colors.white.withValues(alpha: 0.6),
+              width: 1,
+            ),
           ),
           child: child,
         ),

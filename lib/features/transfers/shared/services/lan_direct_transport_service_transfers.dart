@@ -59,14 +59,19 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
         totalBytes: bytesTotal,
       ),
     );
-    await TransportTransferSupport.notifyProgress(
-      transferId: transferId,
-      fileName: fileName,
-      isDownload: isDownload,
-      progress: notificationProgress,
-      detail:
-          'Route: LAN socket | $speedLabel | ${TransferProgressFormatting.eta(snapshot.estimatedSecondsRemaining)}',
-    );
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final lastNotify = _lastNotificationMs[transferId] ?? 0;
+    if (bytesDone >= bytesTotal || nowMs - lastNotify >= 1000) {
+      _lastNotificationMs[transferId] = nowMs;
+      unawaited(TransportTransferSupport.notifyProgress(
+        transferId: transferId,
+        fileName: fileName,
+        isDownload: isDownload,
+        progress: notificationProgress,
+        detail:
+            'Route: LAN socket | $speedLabel | ${TransferProgressFormatting.eta(snapshot.estimatedSecondsRemaining)}',
+      ));
+    }
     return snapshot;
   }
 
@@ -93,6 +98,7 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
     required String status,
     required String detail,
   }) async {
+    _lastNotificationMs.remove(transferId);
     _putTransfer(_find(transferId)!.copyWith(
       status: status == 'completed' ? 'Completed' : 'Skipped',
       progress: 1,
@@ -132,6 +138,7 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
     required String targetLabel,
     required String detail,
   }) async {
+    _lastNotificationMs.remove(transferId);
     _putTransfer(_find(transferId)!.copyWith(
       status: 'Failed',
       phase: TransferUiPhase.failed,

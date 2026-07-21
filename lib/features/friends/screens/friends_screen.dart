@@ -30,7 +30,7 @@ class FriendsScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final canPop = Navigator.of(context).canPop();
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
-    final navClearance = 96.0 + bottomInset;
+    final navClearance = 80.0 + bottomInset;
     final contentBottomPadding = 180.0 + bottomInset;
 
     return DefaultTabController(

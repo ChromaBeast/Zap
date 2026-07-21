@@ -1,0 +1,33 @@
+﻿Analyzing zap...                                                
+
+   info - The member 'myDevices' overrides an inherited member but isn't annotated with '@override' - lib\shared\services\device\device_service.dart:44:34 - annotate_overrides
+  error - Target of URI doesn't exist: 'package:zap/features/transfers/shared/services/compatibility/compatibility_auditor.dart' - scripts\run_compatibility_audit.dart:3:8 - uri_does_not_exist
+  error - The function 'CompatibilityAuditor' isn't defined - scripts\run_compatibility_audit.dart:14:19 - undefined_function
+  error - Undefined name 'PlatformStatus' - scripts\run_compatibility_audit.dart:66:12 - undefined_identifier
+  error - Undefined name 'PlatformStatus' - scripts\run_compatibility_audit.dart:69:12 - undefined_identifier
+  error - Undefined name 'PlatformStatus' - scripts\run_compatibility_audit.dart:72:12 - undefined_identifier
+  error - Undefined name 'PlatformStatus' - scripts\run_compatibility_audit.dart:75:12 - undefined_identifier
+  error - Undefined name 'PlatformStatus' - scripts\run_compatibility_audit.dart:81:12 - undefined_identifier
+  error - Undefined name 'PlatformStatus' - scripts\run_compatibility_audit.dart:84:12 - undefined_identifier
+  error - Undefined name 'PlatformStatus' - scripts\run_compatibility_audit.dart:87:12 - undefined_identifier
+  error - Undefined name 'PlatformStatus' - scripts\run_compatibility_audit.dart:90:12 - undefined_identifier
+  error - Undefined name 'PlatformStatus' - scripts\run_compatibility_audit.dart:96:12 - undefined_identifier
+  error - Undefined name 'PlatformStatus' - scripts\run_compatibility_audit.dart:99:12 - undefined_identifier
+  error - Undefined name 'PlatformStatus' - scripts\run_compatibility_audit.dart:102:12 - undefined_identifier
+  error - Undefined name 'PlatformStatus' - scripts\run_compatibility_audit.dart:105:12 - undefined_identifier
+  error - Target of URI doesn't exist: 'package:zap/app/middleware/auth_middleware.dart' - test\app\middleware\auth_middleware_test.dart:6:8 - uri_does_not_exist
+  error - The function 'AuthMiddleware' isn't defined - test\app\middleware\auth_middleware_test.dart:17:24 - undefined_function
+  error - The function 'AuthMiddleware' isn't defined - test\app\middleware\auth_middleware_test.dart:30:24 - undefined_function
+  error - The function 'AuthMiddleware' isn't defined - test\app\middleware\auth_middleware_test.dart:43:24 - undefined_function
+  error - Target of URI doesn't exist: 'package:zap/app/routes/app_pages.dart' - test\app\routes\app_pages_test.dart:2:8 - uri_does_not_exist
+  error - Undefined name 'AppPages' - test\app\routes\app_pages_test.dart:7:24 - undefined_identifier
+  error - Missing concrete implementation of 'getter SmartTransferDeviceGateway.myDevices' - test\support\smart_transfer_test_support.dart:13:7 - non_abstract_class_inherits_abstract_member
+
+flutter : 22 issues found. (ran in 13.3s)
+At line:1 char:1
++ flutter analyze 2>&1 | Out-File -FilePath analyze_clean.txt; $content ...
++ ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (22 issues found. (ran in 13.3s):S 
+   tring) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

@@ -46,7 +46,7 @@ class QuickActionsSheet extends ConsumerWidget {
               icon: Icons.qr_code_rounded,
               title: 'Receive Files',
               subtitle: 'Show QR code to connect',
-              accentColor: AppTokens.signalGreen,
+              accentColor: AppTokens.signalBlue,
               onTap: () {
                 Navigator.pop(context);
                 Zap.toNamed(AppRoutes.showQr);
@@ -56,7 +56,7 @@ class QuickActionsSheet extends ConsumerWidget {
               icon: Icons.qr_code_scanner_rounded,
               title: 'Scan QR',
               subtitle: 'Scan a device QR code',
-              accentColor: AppTokens.signalPurple,
+              accentColor: AppTokens.signalBlue,
               onTap: () {
                 Navigator.pop(context);
                 Zap.toNamed(AppRoutes.scanQr);

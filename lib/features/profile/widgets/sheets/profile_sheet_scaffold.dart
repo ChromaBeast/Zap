@@ -17,7 +17,6 @@ class ProfileSheetScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardColor = Theme.of(context).cardColor;
-    final dividerColor = Theme.of(context).dividerColor;
     final textColor = Theme.of(context).colorScheme.onSurface;
     final subtitleColor = textColor.withValues(alpha: 0.58);
 

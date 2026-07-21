@@ -34,9 +34,10 @@ void main() {
         ),
       );
 
-      // Verify display name and email are rendered
+      // Verify the display name is rendered. Email is intentionally hidden
+      // when a display name is available.
       expect(find.text('Test Friend'), findsOneWidget);
-      expect(find.text('friend1@example.com'), findsOneWidget);
+      expect(find.text('friend1@example.com'), findsNothing);
 
       // Verify avatar letter representation for online friend
       expect(find.text('T'), findsOneWidget);

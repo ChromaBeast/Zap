@@ -220,5 +220,17 @@ extension WebRTCConnectionCleanup on WebRTCManager {
       'previousIceState': previousIceState,
       'previousDataState': previousDataState,
     });
+
+    if (!hasActiveTransfers) {
+      final state = WidgetsBinding.instance.lifecycleState;
+      if (state != null && state != AppLifecycleState.resumed) {
+        if (Zap.isRegistered<DeviceService>()) {
+          unawaited(Zap.find<DeviceService>().goOffline());
+        }
+        if (Zap.isRegistered<FriendsService>()) {
+          Zap.find<FriendsService>().stopListening();
+        }
+      }
+    }
   }
 }

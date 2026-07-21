@@ -39,7 +39,18 @@ extension NotificationServiceTransferNotifications on NotificationService {
       stage: stage,
     );
 
+    if (effectivePayload == null && transferId != null) {
+      // fileName was empty — payload could not be built. Log so this is
+      // visible during debugging instead of silently posting with no payload.
+      Zap.log(
+        'showTransferNotification: no payload built for transferId=$transferId '
+        '(fileName is empty). Notification will have no click-through action.',
+      );
+    }
+
     if (effectivePayload is TransferRequestNotificationPayload) {
+      // Request alerts: check master toggle only (request alerts have their
+      // own quiet-hours gate via the FCM path).
       if (!preferences.requestAlertsEnabled) {
         await _cancelNotificationKey(
           this,
@@ -48,6 +59,13 @@ extension NotificationServiceTransferNotifications on NotificationService {
         return;
       }
     } else if (effectivePayload is TransferActivityNotificationPayload) {
+      // Activity alerts: honour the master toggle, quiet hours, and
+      // per-friend / per-device overrides — matching the FCM path behaviour.
+      if (!_shouldDisplayNotificationPayload(effectivePayload, preferences)) {
+        await cancelTransferNotification(effectivePayload.transferId);
+        return;
+      }
+      // Additionally enforce progress/completion-specific toggles.
       final alertsEnabled = effectivePayload.isComplete
           ? preferences.completionAlertsEnabled
           : preferences.progressAlertsEnabled;
@@ -120,16 +138,39 @@ extension NotificationServiceTransferNotifications on NotificationService {
             animationFrame: existingState?.animationFrame ?? 0,
           );
 
-    if (effectiveState != null) {
-      if (ongoing &&
-          defaultTargetPlatform == TargetPlatform.android &&
-          !kIsWeb) {
-        _transferNotificationsById[transferId!] = effectiveState;
-        _ensureTransferNotificationAnimation(this, transferId);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final lastPostTime = transferId != null ? _lastTransferNotificationPostTimeMs[transferId] : null;
+    final hasAnimationTimer = transferId != null && _transferNotificationAnimationTimers.containsKey(transferId);
+    final isTooSoon = lastPostTime != null && (now - lastPostTime < 1000);
+    final shouldThrottle = ongoing && transferId != null && (hasAnimationTimer || isTooSoon);
+
+    if (shouldThrottle) {
+      if (effectiveState != null) {
+        _transferNotificationsById[transferId] = effectiveState;
+        if (defaultTargetPlatform == TargetPlatform.android && !kIsWeb) {
+          _ensureTransferNotificationAnimation(this, transferId);
+        }
+      }
+      return;
+    }
+
+    if (transferId != null) {
+      if (ongoing) {
+        _lastTransferNotificationPostTimeMs[transferId] = now;
       } else {
-        _stopTransferNotificationAnimation(this, transferId!,
-            clearState: false);
+        _lastTransferNotificationPostTimeMs.remove(transferId);
+      }
+    }
+
+    if (effectiveState != null) {
+      if (!ongoing) {
+        // Terminal notification: stop animation and clear tracking state.
+        _stopTransferNotificationAnimation(this, transferId!, clearState: false);
         _transferNotificationsById.remove(transferId);
+      } else {
+        // Ongoing notification: update state; defer timer start until after the
+        // live-update check so we don't start then immediately stop the timer.
+        _transferNotificationsById[transferId!] = effectiveState;
       }
     }
 
@@ -140,10 +181,15 @@ extension NotificationServiceTransferNotifications on NotificationService {
           appearance: appearance,
         );
     if (canUseLiveUpdates) {
-      if (transferId != null) {
-        _stopTransferNotificationAnimation(this, transferId, clearState: false);
-      }
       return;
+    }
+
+    // Live updates are not available. Start the animation timer now (Android only).
+    if (effectiveState != null &&
+        ongoing &&
+        defaultTargetPlatform == TargetPlatform.android &&
+        !kIsWeb) {
+      _ensureTransferNotificationAnimation(this, transferId!);
     }
 
     final androidDetails = await _buildAndroidTransferNotificationDetails(
@@ -297,5 +343,6 @@ extension NotificationServiceTransferNotifications on NotificationService {
     _stopTransferNotificationAnimation(this, transferId);
     await _cancelAndroidLiveTransferNotification(transferId);
     await _cancelNotificationKey(this, _transferNotificationKey(transferId));
+    _lastTransferNotificationPostTimeMs.remove(transferId);
   }
 }

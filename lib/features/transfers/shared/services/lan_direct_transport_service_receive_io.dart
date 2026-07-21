@@ -126,6 +126,7 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
     required String savedPath,
     required String status,
   }) async {
+    _lastNotificationMs.remove(transferId);
     _putTransfer(_find(transferId)!.copyWith(
       status: status == 'completed' ? 'Completed' : 'Skipped',
       progress: 1,
@@ -171,6 +172,7 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
     required int fileSize,
     required String detail,
   }) async {
+    _lastNotificationMs.remove(transferId);
     _putTransfer(_find(transferId)!.copyWith(
       status: 'Failed',
       phase: TransferUiPhase.failed,

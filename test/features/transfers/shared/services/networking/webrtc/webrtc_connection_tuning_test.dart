@@ -15,13 +15,13 @@ void main() {
         webRtcIceCandidatePoolSizeForProfile(
           WebRTCConnectionProfile.balanced,
         ),
-        4,
+        8,
       );
       expect(
         webRtcIceCandidatePoolSizeForProfile(
           WebRTCConnectionProfile.relayOptimized,
         ),
-        2,
+        4,
       );
     });
 
