@@ -14,8 +14,50 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    name: Validate Codebase
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.7
+          channel: stable
+          cache: true
+
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.pub-cache
+            .dart_tool
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            pub-${{ runner.os }}-
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Check handwritten Dart file lengths
+        run: dart run scripts/check_dart_file_lengths.dart
+
+      - name: Analyze Flutter app
+        run: flutter analyze lib
+
+      - name: Run Flutter tests
+        run: flutter test
+
   deploy:
     name: Deploy to Internal Track
+    needs: validate
     runs-on: ubuntu-latest
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
@@ -77,15 +119,6 @@ jobs:
 
       - name: Install Dependencies
         run: flutter pub get
-
-      - name: Check handwritten Dart file lengths
-        run: dart run scripts/check_dart_file_lengths.dart
-
-      - name: Analyze Flutter app
-        run: flutter analyze lib
-
-      - name: Run Flutter tests
-        run: flutter test
 
       - name: Setup Fastlane
         uses: ruby/setup-ruby@v1
