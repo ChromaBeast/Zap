@@ -81,12 +81,23 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
         : null,
   );
 
-  final idSource = payload is TransferRequestNotificationPayload &&
-          payload.requestId != null &&
-          payload.requestId!.trim().isNotEmpty
-      ? payload.requestId!
-      : (message.messageId ?? DateTime.now().millisecondsSinceEpoch.toString());
-  final notificationId = idSource.hashCode & 0x7fffffff;
+  // Derive the notification ID using the same key format used by the foreground
+  // service (_transferRequestKey / _notificationIdForKey) so that
+  // _cancelNotificationKey in the foreground can dismiss this notification.
+  final String notificationKey;
+  if (payload is TransferRequestNotificationPayload &&
+      payload.requestId != null &&
+      payload.requestId!.trim().isNotEmpty) {
+    notificationKey = 'transfer_request:${payload.requestId!.trim()}';
+  } else if (payload is TransferRequestNotificationPayload) {
+    final senderId = (payload.senderId ?? 'unknown').trim().toLowerCase();
+    final fileName = payload.filename.trim().toLowerCase();
+    notificationKey = 'transfer_request:$senderId:$fileName';
+  } else {
+    notificationKey =
+        'fcm:${message.messageId ?? DateTime.now().millisecondsSinceEpoch}';
+  }
+  final notificationId = notificationKey.hashCode & 0x7fffffff;
 
   await localNotifications.show(
     id: notificationId,
@@ -145,6 +156,8 @@ class NotificationService extends AppResource {
       <String, _TransferNotificationState>{};
   final Map<String, Timer> _transferNotificationAnimationTimers =
       <String, Timer>{};
+  final Map<String, int> _lastTransferNotificationPostTimeMs =
+      <String, int>{};
   _LiveUpdateCapability _liveUpdateCapability = _LiveUpdateCapability.unknown;
 
   static NotificationService get to => Zap.find<NotificationService>();
@@ -226,6 +239,7 @@ class NotificationService extends AppResource {
     _recentTransferRequestPayloads.clear();
     _disposeTransferNotificationAnimations();
     _transferNotificationsById.clear();
+    _lastTransferNotificationPostTimeMs.clear();
     _liveUpdateCapability = _LiveUpdateCapability.unknown;
     Zap.log('NotificationService: Cleaned up');
   }
@@ -237,6 +251,13 @@ class NotificationService extends AppResource {
     _initializing = null;
     _disposeTransferNotificationAnimations();
     _transferNotificationsById.clear();
+    _lastTransferNotificationPostTimeMs.clear();
+    // Keep in sync with cleanup() — clear all session-scoped tracking maps so
+    // a re-created service instance doesn't inherit stale state.
+    _notificationIdsByKey.clear();
+    _pendingTransferRequestKeys.clear();
+    _suppressedTransferRequestUi.clear();
+    _recentTransferRequestPayloads.clear();
     super.onClose();
   }
 }

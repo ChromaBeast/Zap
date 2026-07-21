@@ -200,6 +200,13 @@ mixin _LocalShareWebRTCMixin
           }
         }
       }
+      final hasActive = _transfers.values.any((t) =>
+          t.id != activeId &&
+          !t.phase.isTerminal &&
+          !TransferStringUtils.isTerminalStatus(t.status));
+      if (!hasActive) {
+        unawaited(ForegroundServiceManager.stop());
+      }
       _scheduleCleanup(activeId);
     };
     _webRTCManager.addTransferFinalizedListener(_transferFinalizedListener!);

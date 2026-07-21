@@ -1,12 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
+// A palette of muted, brand-adjacent hues used for deterministic avatar
+// backgrounds. These are intentionally de-saturated so text initials remain
+// legible at all times.
+const _avatarPalette = [
+  Color(0xFF1E4D8C), // muted navy-blue
+  Color(0xFF1A5C4A), // muted teal-green
+  Color(0xFF7A3A1E), // muted amber-brown
+  Color(0xFF4A2080), // muted indigo
+  Color(0xFF5A1A3A), // muted rose-plum
+  Color(0xFF2A4A30), // muted forest
+  Color(0xFF3A3A1E), // muted olive
+  Color(0xFF1E3A5A), // muted steel-blue
+];
+
+/// Returns a stable color derived from [seed] by hashing its characters.
+Color _deterministicColor(String seed) {
+  if (seed.isEmpty) return _avatarPalette.first;
+  final hash = seed.runes.fold<int>(0, (v, r) => v * 31 + r);
+  return _avatarPalette[hash.abs() % _avatarPalette.length];
+}
+
 class AppAvatar extends StatelessWidget {
   final String? imageUrl;
   final String? initials;
   final double size;
   final Color? statusColor;
   final IconData? fallbackIcon;
+  /// When provided, used as the avatar background.
+  /// When null and [imageUrl] is also null, a deterministic color is derived
+  /// from [initials] so every user gets a consistent, distinct background.
+  final Color? bgColor;
 
   const AppAvatar({
     super.key,
@@ -15,6 +40,7 @@ class AppAvatar extends StatelessWidget {
     this.size = 48,
     this.statusColor,
     this.fallbackIcon,
+    this.bgColor,
   });
 
   Color _getBgColor(BuildContext context, String? bg) {
@@ -38,24 +64,33 @@ class AppAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color bgColor = AppTokens.elevatedFor(context);
     final isAsset = imageUrl?.startsWith('assets/') == true;
-    if (isAsset) {
+
+    Color resolvedBg;
+    if (bgColor != null) {
+      resolvedBg = bgColor!;
+    } else if (isAsset) {
       final uri = Uri.tryParse(imageUrl!);
       final bgParam = uri?.queryParameters['bg'];
-      bgColor = _getBgColor(context, bgParam);
+      resolvedBg = _getBgColor(context, bgParam);
+    } else if (imageUrl == null || imageUrl!.isEmpty) {
+      // Derive a deterministic color from the initials so every user gets a
+      // distinct, consistent avatar background instead of the same neutral grey.
+      resolvedBg = _deterministicColor(initials ?? '');
+    } else {
+      resolvedBg = AppTokens.elevatedFor(context);
     }
 
     final avatarContainer = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: bgColor,
+        color: resolvedBg,
         shape: BoxShape.circle,
         boxShadow:
             statusColor == null ? null : AppTokens.glow(statusColor!, 16),
       ),
-      child: _avatarChild(context),
+      child: _avatarChild(context, resolvedBg),
     );
 
     if (statusColor == null) return avatarContainer;
@@ -83,7 +118,7 @@ class AppAvatar extends StatelessWidget {
     );
   }
 
-  Widget _avatarChild(BuildContext context) {
+  Widget _avatarChild(BuildContext context, Color bg) {
     if (imageUrl != null && imageUrl!.isNotEmpty) {
       final isAsset = imageUrl!.startsWith('assets/');
       if (isAsset) {
@@ -112,11 +147,13 @@ class AppAvatar extends StatelessWidget {
       );
     }
     if (initials != null && initials!.isNotEmpty) {
+      // Always render initials in white — the deterministic bg is dark enough
+      // to ensure legibility.
       return Center(
         child: Text(
           initials!.toUpperCase(),
           style: AppTokens.label.copyWith(
-            color: AppTokens.textFor(context),
+            color: Colors.white,
             fontSize: size * 0.36,
             fontWeight: FontWeight.w800,
           ),
@@ -131,7 +168,7 @@ class AppAvatar extends StatelessWidget {
       child: Icon(
         fallbackIcon ?? Icons.person_rounded,
         size: size * 0.5,
-        color: AppTokens.mutedTextFor(context),
+        color: Colors.white70,
       ),
     );
   }

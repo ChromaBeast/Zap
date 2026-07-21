@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
@@ -7,6 +8,7 @@ import 'package:zap/features/transfers/history/widgets/history_item_widget_parts
 import 'package:zap/shared/services/system/history/history_presentation.dart';
 import 'package:zap/shared/utils/file_type_utils.dart';
 import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/features/transfers/history/widgets/file_preview_context_menu.dart';
 
 enum _HistoryItemAction {
   details,
@@ -45,10 +47,12 @@ class HistoryItemWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         onTap: () => _handleTap(context, controller, bulk),
         onLongPress: () {
-          if (!bulk.enabled) {
-            controller.toggleBulkSelectionMode(true);
+          HapticFeedback.mediumImpact();
+          if (bulk.enabled) {
+            controller.toggleBulkEntry(item.id);
+          } else {
+            FilePreviewContextMenu.show(context, item, controller);
           }
-          controller.toggleBulkEntry(item.id);
         },
         child: Container(
           margin: const EdgeInsets.only(bottom: 12),

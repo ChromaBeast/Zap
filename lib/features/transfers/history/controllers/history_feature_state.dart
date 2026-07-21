@@ -7,7 +7,9 @@ import 'package:path/path.dart' as p;
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
+import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
@@ -21,6 +23,7 @@ import 'package:zap/features/transfers/remote_share/controllers/remote_share_wor
 part 'history_feature_state_resend.dart';
 part 'history_feature_state_activity.dart';
 part 'history_feature_state_bulk.dart';
+part 'history_feature_state_autoresume.dart';
 
 class HistoryFeatureState extends AppFeatureState {
   static const int _historyLimit = 50;
@@ -33,6 +36,9 @@ class HistoryFeatureState extends AppFeatureState {
   StreamSubscription<List<TransferHistoryTableData>>? _historySubscription;
   StreamSubscription<List<TransferHistoryTableData>>?
       _recentHistorySubscription;
+  final autoResumeIds = <String>{}.signal;
+  StreamSubscription? _devicesResumeSub;
+  StreamSubscription? _friendsResumeSub;
 
   // Use the generated class from Drift
   final history = <TransferHistoryTableData>[].signal;
@@ -90,6 +96,20 @@ class HistoryFeatureState extends AppFeatureState {
           return false;
         }
       }
+      if (filters.category != HistoryCategory.all) {
+        final ext = entry.fileName.contains('.') ? entry.fileName.split('.').last.toLowerCase() : '';
+        if (filters.category == HistoryCategory.images) {
+          if (!const {'jpg', 'jpeg', 'png', 'webp', 'bmp', 'heic', 'gif'}.contains(ext)) return false;
+        } else if (filters.category == HistoryCategory.videos) {
+          if (!const {'mp4', 'mkv', 'mov', 'avi', 'webm'}.contains(ext)) return false;
+        } else if (filters.category == HistoryCategory.audio) {
+          if (!const {'mp3', 'wav', 'm4a', 'aac', 'flac'}.contains(ext)) return false;
+        } else if (filters.category == HistoryCategory.documents) {
+          if (!const {'pdf', 'doc', 'docx', 'txt', 'csv', 'xls', 'xlsx', 'ppt', 'pptx', 'md'}.contains(ext)) return false;
+        } else if (filters.category == HistoryCategory.archives) {
+          if (!const {'zip', 'rar', '7z', 'tar', 'gz'}.contains(ext)) return false;
+        }
+      }
       return true;
     }).toList(growable: false);
   }
@@ -101,6 +121,7 @@ class HistoryFeatureState extends AppFeatureState {
   void onInit() {
     super.onInit();
     _bindHistoryStreams();
+    _initAutoResumeListeners();
   }
 
   Future<void> loadHistory() async {
@@ -199,6 +220,8 @@ class HistoryFeatureState extends AppFeatureState {
   void onClose() {
     _historySubscription?.cancel();
     _recentHistorySubscription?.cancel();
+    _devicesResumeSub?.cancel();
+    _friendsResumeSub?.cancel();
     super.onClose();
   }
 }

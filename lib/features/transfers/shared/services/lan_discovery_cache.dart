@@ -1,16 +1,18 @@
 part of 'lan_discovery_service.dart';
 
 extension LanDiscoveryCache on LanDiscoveryService {
-  Future<void> _saveEndpointToCache(LanDiscoveredEndpoint endpoint) async {
+  Future<void> _saveEndpointsToCache(Map<String, LanDiscoveredEndpoint> endpoints) async {
     try {
       final raw = _storage.read(LanDiscoveryService._cacheKey)
           as Map<dynamic, dynamic>?;
       final map =
           raw != null ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
-      map[endpoint.cacheKey] = endpoint.toJson();
+      for (final entry in endpoints.entries) {
+        map[entry.key] = entry.value.toJson();
+      }
       await _storage.write(LanDiscoveryService._cacheKey, map);
     } catch (error) {
-      Zap.log('LanDiscovery: cache save failed: $error');
+      Zap.log('LanDiscovery: cache batch save failed: $error');
     }
   }
 

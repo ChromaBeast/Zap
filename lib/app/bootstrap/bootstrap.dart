@@ -10,6 +10,7 @@ import 'package:zap/shared/services/firebase/firebase_service_manager.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/app/background/background_service_initializer.dart';
+import 'package:zap/shared/services/device/foreground_service_manager.dart';
 
 Future<void> bootstrapZapApp() async {
   final startupStopwatch = Stopwatch()..start();
@@ -68,6 +69,7 @@ Future<void> bootstrapZapApp() async {
   };
 
   await GetStorage.init();
+  await ForegroundServiceManager.initialize();
   await initBackgroundTransferService();
 
   final firebaseManager = FirebaseServiceManager();

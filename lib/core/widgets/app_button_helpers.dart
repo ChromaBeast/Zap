@@ -98,7 +98,7 @@ class _ZapButtonColors {
 
     return switch (variant) {
       AppButtonVariant.primary => _ZapButtonColors(
-          background: Theme.of(context).colorScheme.primary.withValues(alpha: opacity),
+          background: AppTokens.signalBlue.withValues(alpha: opacity),
           foreground: Colors.white,
           border: null,
         ),

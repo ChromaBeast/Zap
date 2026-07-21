@@ -53,16 +53,6 @@ class AutoTransferOrchestrator {
           completedProbes.add(result);
           completedCount++;
 
-          final scoreAdj = _routeQualityCache.scoreAdjustment(
-            targetKey: targetKey,
-            transportId: result.transportId,
-          );
-          final finalScore = _score(result, scoreAdj);
-          if (result.available && finalScore >= 80.0) {
-            completer.complete(completedProbes);
-            return;
-          }
-
           if (completedCount == activeProbesCount) {
             completer.complete(completedProbes);
           }

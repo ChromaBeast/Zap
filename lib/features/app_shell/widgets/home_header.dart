@@ -69,27 +69,42 @@ class HomeHeader extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: isDiscoverable ? AppTokens.signalGreen : Colors.grey.withValues(alpha: 0.6),
-                          shape: BoxShape.circle,
+                  GestureDetector(
+                    onTap: () => Zap.toNamed(AppRoutes.profile),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: isDiscoverable
+                                ? AppTokens.signalGreen
+                                : Colors.grey.withValues(alpha: 0.6),
+                            shape: BoxShape.circle,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        isDiscoverable
-                            ? '$nearbyCount nearby'
-                            : 'Hidden',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppTokens.mutedTextFor(context),
-                          fontWeight: FontWeight.w500,
+                        const SizedBox(width: 6),
+                        Text(
+                          isDiscoverable
+                              ? '$nearbyCount nearby'
+                              : 'Tap to go visible',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: isDiscoverable
+                                ? AppTokens.mutedTextFor(context)
+                                : AppTokens.signalBlue,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                      ),
-                    ],
+                        if (!isDiscoverable) ...[ 
+                          const SizedBox(width: 3),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            size: 13,
+                            color: AppTokens.signalBlue.withValues(alpha: 0.7),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ],
               ),

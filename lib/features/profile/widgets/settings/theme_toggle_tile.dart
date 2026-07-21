@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/theme/theme_settings_state.dart';
+import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/profile/widgets/settings/settings_choice_tile.dart';
 
 class ThemeModeTile extends ConsumerWidget {
@@ -18,7 +19,7 @@ class ThemeModeTile extends ConsumerWidget {
         final cardColor = theme.cardColor;
         final textColor = theme.colorScheme.onSurface;
         final subtitleColor = textColor.withValues(alpha: 0.62);
-        final accent = ctrl.primaryColor;
+        final accent = AppTheme.primaryColor;
         final iconBg = accent.withValues(
           alpha: isSuperDark
               ? 0.24

@@ -60,28 +60,31 @@ class ClipboardSendCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final primaryColor = theme.colorScheme.primary;
-
+    // Lighter opacity than FirstTransferCard (0.45/0.65) — signals transience.
     return AppGlassCard(
-      blur: 20,
-      opacity: isDark ? 0.45 : 0.65,
+      blur: 14,
+      opacity: isDark ? 0.28 : 0.45,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Dashed accent line — visual cue that this is a suggestion, not a
+          // persistent card.
+          _DashedAccentLine(),
+          const SizedBox(height: AppTokens.space12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
-                  color: primaryColor.withValues(alpha: isDark ? 0.15 : 0.08),
+                  color: AppTokens.signalBlue.withValues(alpha: isDark ? 0.15 : 0.08),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   _isUrl ? LucideIcons.link : LucideIcons.clipboard_paste,
-                  color: primaryColor,
-                  size: 20,
+                  color: AppTokens.signalBlue,
+                  size: 18,
                 ),
               ),
               const SizedBox(width: AppTokens.space12),
@@ -122,7 +125,25 @@ class ClipboardSendCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppTokens.space16),
+          const SizedBox(height: AppTokens.space12),
+          Row(
+            children: [
+              Icon(
+                LucideIcons.timer,
+                size: 11,
+                color: AppTokens.tertiaryTextFor(context),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                'Tap × to dismiss',
+                style: AppTokens.label.copyWith(
+                  color: AppTokens.tertiaryTextFor(context),
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTokens.space12),
           Row(
             children: [
               Expanded(
@@ -139,4 +160,42 @@ class ClipboardSendCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A short dashed horizontal line in brand cyan — marks this card as a
+/// transient suggestion rather than a structural onboarding element.
+class _DashedAccentLine extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 2,
+      child: CustomPaint(
+        painter: _DashPainter(color: AppTokens.signalBlue.withValues(alpha: 0.35)),
+        child: const SizedBox.expand(),
+      ),
+    );
+  }
+}
+
+class _DashPainter extends CustomPainter {
+  final Color color;
+  _DashPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+    double x = 0;
+    const dashWidth = 6.0;
+    const dashGap = 4.0;
+    while (x < size.width) {
+      canvas.drawLine(Offset(x, 0), Offset(x + dashWidth, 0), paint);
+      x += dashWidth + dashGap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashPainter old) => old.color != color;
 }

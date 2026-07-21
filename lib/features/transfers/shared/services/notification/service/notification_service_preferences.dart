@@ -216,9 +216,11 @@ bool _isWithinQuietHours(NotificationPreferencesSnapshot preferences) {
   if (startMinutes == endMinutes) return false;
 
   if (startMinutes < endMinutes) {
-    return minutesNow >= startMinutes && minutesNow <= endMinutes;
+    // Same-day window e.g. 09:00–17:00: exclusive end boundary.
+    return minutesNow >= startMinutes && minutesNow < endMinutes;
   }
-  return minutesNow >= startMinutes || minutesNow <= endMinutes;
+  // Cross-midnight window e.g. 22:00–07:00: exclusive end boundary.
+  return minutesNow >= startMinutes || minutesNow < endMinutes;
 }
 
 (int, int)? _parseQuietHour(String? value) {

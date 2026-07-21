@@ -105,8 +105,9 @@ extension NotificationServiceDisplay on NotificationService {
   Future<void> dismissTransferRequestNotification(String requestId) async {
     final normalized = requestId.trim();
     if (normalized.isEmpty) return;
+    // _cancelNotificationKey uses the full key hash — the same hash used when
+    // the notification was posted — so no additional cancel call is needed.
     await _cancelNotificationKey(this, 'transfer_request:$normalized');
-    await _localNotifications.cancel(id: normalized.hashCode & 0x7fffffff);
     _suppressedTransferRequestUi.remove(normalized);
     _recentTransferRequestPayloads.remove('transfer_request:$normalized');
   }

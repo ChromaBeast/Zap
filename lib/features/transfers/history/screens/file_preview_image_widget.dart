@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:vector_math/vector_math_64.dart' show Matrix4;
 
 class FilePreviewImageWidget extends StatefulWidget {
   final String filePath;
@@ -26,9 +25,9 @@ class _FilePreviewImageWidgetState extends State<FilePreviewImageWidget> {
     } else {
       final position = _doubleTapDetails?.localPosition ?? Offset.zero;
       setState(() {
-        _transformationController.value = Matrix4.identity()
-          ..translateByDouble(-position.dx * 1.5, -position.dy * 1.5)
-          ..scaleByDouble(2.5, 2.5);
+        _transformationController.value =
+            Matrix4.translationValues(-position.dx * 1.5, -position.dy * 1.5, 0.0) *
+                Matrix4.diagonal3Values(2.5, 2.5, 1.0);
       });
     }
   }

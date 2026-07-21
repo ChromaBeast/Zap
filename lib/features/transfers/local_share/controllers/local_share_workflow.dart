@@ -20,6 +20,7 @@ import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
+import 'package:zap/shared/services/device/foreground_service_manager.dart';
 import 'package:zap/shared/utils/transfer_string_utils.dart';
 
 part 'mixins/local_share_state_mixin.dart';

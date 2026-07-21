@@ -1,5 +1,9 @@
 part of '../remote_share_workflow.dart';
 
+// The nudge methods are implemented by a later mixin in the composed
+// workflow; analyzer cannot see those cross-mixin references here.
+// ignore_for_file: unused_element, unused_element_parameter
+
 mixin _RemoteShareStateMixin on AppFeatureState {
   AuthService get _authService;
   DeviceService get _deviceService;
@@ -62,6 +66,16 @@ mixin _RemoteShareStateMixin on AppFeatureState {
     Duration? retryAfter,
     required bool serverTriggered,
   });
+  Future<void> _sendSocialNudge(
+      String recipientUid, String recipientDeviceId, String filename,
+      {int? fileCount, int? totalSize});
+  Future<void> _sendFriendNudge(
+    String uid,
+    String filename, {
+    String? requestId,
+    int? fileCount,
+    int? totalSize,
+  });
   void _rememberRemoteFriendRecovery(
     ShareableFile file,
     String targetUid, {
@@ -81,16 +95,6 @@ mixin _RemoteShareStateMixin on AppFeatureState {
   void _updateRemoteRecovery(Iterable<String> transferIds,
       {required String status, String? detail});
   void _clearRemoteRecovery(Iterable<String> transferIds);
-  Future<void> _sendSocialNudge(
-      String recipientUid, String recipientDeviceId, String filename,
-      {int? fileCount, int? totalSize});
-  Future<void> _sendFriendNudge(
-    String uid,
-    String filename, {
-    String? requestId,
-    int? fileCount,
-    int? totalSize,
-  });
   Future<void> initiateUserTransfer(ShareableFile file, String targetUid,
       {String? transferId});
   Future<void> _startTransferToUserDevice(

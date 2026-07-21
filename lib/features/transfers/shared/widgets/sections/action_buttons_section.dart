@@ -25,7 +25,7 @@ class ActionButtonsSection extends StatelessWidget {
         label: 'Send Files',
         sub: 'Share anything',
         onTap: _beginSendFlow,
-        color: AppTokens.signalPurple,
+        color: AppTokens.signalBlue,
       ),
       _ActionTileData(
         icon: LucideIcons.cloud_download,
@@ -39,7 +39,7 @@ class ActionButtonsSection extends StatelessWidget {
         label: 'Scan QR',
         sub: 'Scan to connect',
         onTap: () => Zap.toNamed(AppRoutes.scanQr),
-        color: AppTokens.signalGreen,
+        color: AppTokens.signalBlue,
       ),
     ];
 

@@ -56,7 +56,9 @@ class _AuthShellState extends State<AuthShell>
     final isDark = AppTokens.isDark(context);
     final cardBgColor =
         AppTokens.cardFor(context).withValues(alpha: isDark ? 0.65 : 0.85);
-    final borderColor = AppTokens.borderFor(context).withValues(alpha: 0.15);
+    // Subtle uniform border — top edge gets a brand-cyan accent via BoxDecoration.
+    final sideBorderColor =
+        AppTokens.borderFor(context).withValues(alpha: 0.15);
 
     return AppScaffold(
       ambient: AmbientMode.breathe,
@@ -90,7 +92,7 @@ class _AuthShellState extends State<AuthShell>
                         child: Container(
                           padding: const EdgeInsets.fromLTRB(
                             AppTokens.space24,
-                            28.0,
+                            0,
                             AppTokens.space24,
                             AppTokens.space24,
                           ),
@@ -98,20 +100,56 @@ class _AuthShellState extends State<AuthShell>
                             color: cardBgColor,
                             borderRadius: BorderRadius.circular(
                                 AppTokens.radiusXl),
-                            border: Border.all(
-                                color: borderColor, width: 1.5),
-                            boxShadow: AppTokens.shadowMd,
+                            border: Border(
+                              top: BorderSide(
+                                color: AppTokens.signalBlue
+                                    .withValues(alpha: 0.55),
+                                width: 2,
+                              ),
+                              left: BorderSide(
+                                  color: sideBorderColor, width: 1),
+                              right: BorderSide(
+                                  color: sideBorderColor, width: 1),
+                              bottom: BorderSide(
+                                  color: sideBorderColor, width: 1),
+                            ),
+                            boxShadow: [
+                              ...AppTokens.shadowMd,
+                              BoxShadow(
+                                color: AppTokens.signalBlue
+                                    .withValues(alpha: 0.08),
+                                blurRadius: 40,
+                                offset: const Offset(0, -4),
+                              ),
+                            ],
                           ),
                           child: Column(
                             crossAxisAlignment:
                                 CrossAxisAlignment.stretch,
                             children: [
+                              // Brand-cyan top cap indicator
+                              Center(
+                                child: Container(
+                                  width: 40,
+                                  height: 3,
+                                  margin: const EdgeInsets.only(
+                                      top: AppTokens.space16,
+                                      bottom: AppTokens.space20),
+                                  decoration: BoxDecoration(
+                                    color: AppTokens.signalBlue
+                                        .withValues(alpha: 0.45),
+                                    borderRadius:
+                                        BorderRadius.circular(2),
+                                  ),
+                                ),
+                              ),
                               Text(
                                 widget.title,
                                 textAlign: TextAlign.center,
                                 style: AppTokens.displayMd.copyWith(
                                   color: AppTokens.textFor(context),
                                   fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.5,
                                 ),
                               ),
                               const SizedBox(height: AppTokens.space8),
@@ -128,7 +166,9 @@ class _AuthShellState extends State<AuthShell>
                               if (widget.footer != null) ...[
                                 const SizedBox(
                                     height: AppTokens.space24),
-                                Divider(color: borderColor),
+                                Divider(
+                                    color: sideBorderColor,
+                                    thickness: 1),
                                 const SizedBox(
                                     height: AppTokens.space16),
                                 widget.footer!,
@@ -173,24 +213,61 @@ class _AuthShellState extends State<AuthShell>
   }
 }
 
-class _ZapWordmark extends StatelessWidget {
+// ─── Wordmark ───────────────────────────────────────────────────────────────
+
+class _ZapWordmark extends StatefulWidget {
   const _ZapWordmark();
+
+  @override
+  State<_ZapWordmark> createState() => _ZapWordmarkState();
+}
+
+class _ZapWordmarkState extends State<_ZapWordmark>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ring;
+
+  @override
+  void initState() {
+    super.initState();
+    _ring = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _ring.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Container(
-          width: 72,
-          height: 72,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: AppTokens.glow(AppTokens.signalBlue, 32),
-          ),
-          child: Image.asset(
-            'assets/icons/zap_logo_mark_transparent.png',
+        AnimatedBuilder(
+          animation: _ring,
+          builder: (context, child) {
+            return CustomPaint(
+              painter: _PulseRingPainter(
+                progress: _ring.value,
+                color: AppTokens.signalBlue,
+              ),
+              child: child,
+            );
+          },
+          child: Container(
             width: 72,
             height: 72,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: AppTokens.glow(AppTokens.signalBlue, 48),
+            ),
+            child: Image.asset(
+              'assets/icons/zap_logo_mark_transparent.png',
+              width: 72,
+              height: 72,
+            ),
           ),
         ),
         const SizedBox(height: AppTokens.space12),
@@ -198,12 +275,59 @@ class _ZapWordmark extends StatelessWidget {
           'Zap',
           textAlign: TextAlign.center,
           style: AppTokens.displayMd.copyWith(
+            fontSize: 32,
             fontWeight: FontWeight.w900,
             color: AppTokens.textFor(context),
-            letterSpacing: -0.5,
+            letterSpacing: -1.2,
+          ),
+        ),
+        const SizedBox(height: AppTokens.space4),
+        Text(
+          'Transfer at the speed of light',
+          textAlign: TextAlign.center,
+          style: AppTokens.label.copyWith(
+            color: AppTokens.mutedTextFor(context),
+            letterSpacing: 0.2,
           ),
         ),
       ],
     );
   }
+}
+
+// ─── Pulsing ring painter ────────────────────────────────────────────────────
+
+class _PulseRingPainter extends CustomPainter {
+  final double progress;
+  final Color color;
+
+  const _PulseRingPainter({required this.progress, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final baseRadius = size.shortestSide / 2;
+
+    // Two staggered rings for a breathing effect
+    for (final offset in [0.0, 0.5]) {
+      final t = ((progress + offset) % 1.0);
+      final eased = Curves.easeOut.transform(t);
+      final radius = baseRadius + eased * 28;
+      final alpha = (1.0 - eased) * 0.35;
+
+      if (alpha <= 0) continue;
+      canvas.drawCircle(
+        center,
+        radius,
+        Paint()
+          ..color = color.withValues(alpha: alpha)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PulseRingPainter old) =>
+      old.progress != progress;
 }

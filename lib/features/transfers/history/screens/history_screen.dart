@@ -5,6 +5,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/core/widgets/app_empty_state.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/features/transfers/history/widgets/history_header.dart';
+import 'package:zap/features/transfers/history/widgets/history_category_chips.dart';
 import 'package:zap/features/transfers/history/widgets/history_timeline_list.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
@@ -38,6 +39,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 padding: EdgeInsets.zero,
                 child: HistoryHeader(),
               ),
+              AppSignalBuilder(() => ResponsiveContent(
+                padding: EdgeInsets.zero,
+                child: HistoryCategoryChips(controller: controller),
+              )),
               Expanded(
                 child: AppSignalBuilder(() {
                   if (controller.filteredHistory.isEmpty) {

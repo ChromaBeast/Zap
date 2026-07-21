@@ -110,23 +110,33 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> with WidgetsBindi
         children: [
           Center(
             child: Container(
-              padding: const EdgeInsets.all(AppTokens.space16),
+              padding: const EdgeInsets.all(AppTokens.space20),
               decoration: BoxDecoration(
                 color: AppTokens.signalBlue.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
-                boxShadow: AppTokens.glow(AppTokens.signalBlue, 28),
+                boxShadow: AppTokens.glow(AppTokens.signalBlue, 48),
               ),
-              child: const Icon(LucideIcons.mail_open, size: 48, color: AppTokens.signalBlue),
+              child: const Icon(
+                LucideIcons.mail_open,
+                size: 48,
+                color: AppTokens.signalBlue,
+              ),
             ),
           ),
           const SizedBox(height: AppTokens.space24),
           AppCard(
-            padding: const EdgeInsets.symmetric(horizontal: AppTokens.space16, vertical: AppTokens.space8),
-            color: AppTokens.signalPurple.withValues(alpha: 0.10),
-            borderColor: AppTokens.signalPurple.withValues(alpha: 0.18),
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.space16,
+                vertical: AppTokens.space8),
+            color: AppTokens.signalBlue.withValues(alpha: 0.10),
+            borderColor: AppTokens.signalBlue.withValues(alpha: 0.25),
             borderRadius: AppTokens.radiusFull,
             child: Center(
-              child: Text(email, style: AppTokens.titleMd.copyWith(color: AppTokens.signalPurple)),
+              child: Text(
+                email,
+                style: AppTokens.titleMd
+                    .copyWith(color: AppTokens.signalBlue),
+              ),
             ),
           ),
           const SizedBox(height: AppTokens.space24),

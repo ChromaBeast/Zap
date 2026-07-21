@@ -53,7 +53,7 @@ Widget wrapWithRiverpod(Widget child) {
           .overrideWith((ref) => FakeTransferWorkflowWarmupService()),
     ],
     child: MaterialApp(
-      home: Scaffold(body: child),
+      home: child,
     ),
   );
 }

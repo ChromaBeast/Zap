@@ -15,13 +15,15 @@ class _ResolvedIncoming {
 class _PendingRead {
   _PendingRead(this.length, this.completer);
   final int length;
-  final Completer<List<int>> completer;
+  final Completer<Uint8List> completer;
 }
 
 class _SocketReader {
   _SocketReader(Socket socket) {
     _subscription = socket.listen((List<int> data) {
-      _buffer.add(data);
+      final bytes = data is Uint8List ? data : Uint8List.fromList(data);
+      _chunks.addLast(bytes);
+      _chunksTotal += bytes.length;
       _checkBuffer();
     }, onDone: () {
       _closed = true;
@@ -33,14 +35,12 @@ class _SocketReader {
   }
 
   late final StreamSubscription<List<int>> _subscription;
-  final BytesBuilder _buffer = BytesBuilder(copy: false);
+  final Queue<Uint8List> _chunks = Queue<Uint8List>();
   final List<_PendingRead> _pendingReads = [];
   bool _closed = false;
   Object? _error;
-  Uint8List _unreadBytes = Uint8List(0);
-  int _readOffset = 0;
-
-  int get _bufferedLength => (_unreadBytes.length - _readOffset) + _buffer.length;
+  int _chunksTotal = 0;
+  int _frontOffset = 0;
 
   void _checkBuffer() {
     while (_pendingReads.isNotEmpty) {
@@ -50,28 +50,28 @@ class _SocketReader {
           read.completer.completeError(_error!);
         }
         _pendingReads.removeAt(0);
-      } else if (_bufferedLength >= read.length) {
-        final available = _unreadBytes.length - _readOffset;
-        if (available < read.length) {
-          final remaining = _unreadBytes.sublist(_readOffset);
-          final newBytes = _buffer.takeBytes();
-          final merged = Uint8List(remaining.length + newBytes.length);
-          merged.setRange(0, remaining.length, remaining);
-          merged.setRange(remaining.length, merged.length, newBytes);
-          _unreadBytes = merged;
-          _readOffset = 0;
+      } else if (_chunksTotal >= read.length) {
+        final result = Uint8List(read.length);
+        int bytesCopied = 0;
+        while (bytesCopied < read.length) {
+          final first = _chunks.first;
+          final available = first.length - _frontOffset;
+          final needed = read.length - bytesCopied;
+          if (available <= needed) {
+            result.setRange(bytesCopied, bytesCopied + available, first, _frontOffset);
+            bytesCopied += available;
+            _chunks.removeFirst();
+            _frontOffset = 0;
+          } else {
+            result.setRange(bytesCopied, bytesCopied + needed, first, _frontOffset);
+            bytesCopied += needed;
+            _frontOffset += needed;
+          }
         }
-        final wanted = _unreadBytes.sublist(_readOffset, _readOffset + read.length);
-        _readOffset += read.length;
-
-        // Compact if offset is large to avoid unbounded growth
-        if (_readOffset > 64 * 1024 && _readOffset > _unreadBytes.length ~/ 2) {
-          _unreadBytes = _unreadBytes.sublist(_readOffset);
-          _readOffset = 0;
-        }
+        _chunksTotal -= read.length;
 
         if (!read.completer.isCompleted) {
-          read.completer.complete(wanted);
+          read.completer.complete(result);
         }
         _pendingReads.removeAt(0);
       } else if (_closed) {
@@ -89,7 +89,7 @@ class _SocketReader {
     Duration timeout = const Duration(seconds: 8),
   }) async {
     final header = await readBytes(4, timeout: timeout);
-    final length = ByteData.sublistView(Uint8List.fromList(header)).getUint32(0);
+    final length = ByteData.sublistView(header).getUint32(0);
     final payload = await readBytes(length, timeout: timeout);
     final decoded = jsonDecode(utf8.decode(payload));
     return decoded is Map<String, dynamic>
@@ -97,11 +97,11 @@ class _SocketReader {
         : Map<String, dynamic>.from(decoded as Map);
   }
 
-  Future<List<int>> readBytes(
+  Future<Uint8List> readBytes(
     int length, {
     Duration timeout = const Duration(seconds: 8),
   }) {
-    final completer = Completer<List<int>>();
+    final completer = Completer<Uint8List>();
     final pending = _PendingRead(length, completer);
     _pendingReads.add(pending);
 

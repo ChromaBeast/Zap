@@ -30,6 +30,11 @@ class FileDetailsScreen extends StatelessWidget {
 
     final path = item.filePath ?? '';
     final exists = path.isNotEmpty && File(path).existsSync();
+    final status = item.status.toLowerCase();
+    final isFailed = status == 'failed' ||
+        status == 'cancelled' ||
+        status == 'timedout' ||
+        status == 'timeout';
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -69,6 +74,7 @@ class FileDetailsScreen extends StatelessWidget {
                 _buildDetailRow(context, 'Transfer Route', metadata.routeLabel),
                 _buildDetailRow(context, 'Security', metadata.encrypted ? 'End-to-End Encrypted' : 'Standard Connection'),
               ],
+              if (isFailed) _buildAutoResumeRow(context, controller, item.id),
             ]),
             const SizedBox(height: 32),
             _buildActions(context, controller, item, metadata),
@@ -81,6 +87,29 @@ class FileDetailsScreen extends StatelessWidget {
   void _copy(String text) {
     Clipboard.setData(ClipboardData(text: text));
     AppToast.success('Copied to clipboard');
+  }
+
+  Widget _buildAutoResumeRow(BuildContext context, HistoryFeatureState controller, String id) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: AppSignalBuilder(() {
+        final isEnabled = controller.isAutoResumeEnabled(id);
+        return SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            'Auto-resume on reconnect',
+            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          subtitle: const Text(
+            'Starts transfer automatically when peer is online',
+            style: TextStyle(fontSize: 12),
+          ),
+          value: isEnabled,
+          onChanged: (_) => controller.toggleAutoResume(id),
+        );
+      }),
+    );
   }
 
   Widget _buildSectionTitle(BuildContext context, String title) {

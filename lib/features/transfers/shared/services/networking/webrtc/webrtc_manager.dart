@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'dart:io'
     show File, Directory, IOSink, Platform, FileMode, FileSystemException, RandomAccessFile;
 import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
+import 'package:flutter/widgets.dart' show WidgetsBinding, AppLifecycleState;
 import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 import 'package:crypto/crypto.dart' as legacy_crypto;
@@ -36,6 +37,7 @@ import 'package:zap/shared/database/database.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
@@ -144,6 +146,10 @@ class WebRTCManager extends AppResource
         Zap.log('WebRTC: Proactive TURN refresh failed on onInit: $e');
       }));
     }
+  }
+
+  bool get hasActiveTransfers {
+    return _sessionStore.entries.any((entry) => _sessionHasLiveArtifacts(entry.value));
   }
 
   @override
