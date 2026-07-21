@@ -123,7 +123,7 @@ jobs:
 
       - name: Validate Google Play credentials
         working-directory: android
-        run: bundle exec fastlane run validate_play_store_json_key json_key:fastlane/api-key.json
+        run: bundle exec fastlane run validate_play_store_json_key json_key:"$(pwd)/fastlane/api-key.json"
 
       - name: Decode Keystore
         env:
