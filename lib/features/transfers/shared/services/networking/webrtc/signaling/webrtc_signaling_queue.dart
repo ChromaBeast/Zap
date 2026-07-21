@@ -17,3 +17,84 @@ class _QueuedCandidateBatch {
   final bool allowBatching;
   final List<WebRTCIceCandidateSignal> candidates;
 }
+
+extension WebRTCSignalingBatch on WebRTCSignalingService {
+  Future<void> _flushCandidateBatch({
+    required String targetUserId,
+    required String targetDeviceId,
+    required String senderDeviceId,
+    required String transferId,
+  }) async {
+    final key = _candidateBatchKey(
+      targetUserId: targetUserId,
+      targetDeviceId: targetDeviceId,
+      senderDeviceId: senderDeviceId,
+      transferId: transferId,
+    );
+    final signals = _pendingCandidateSignals.remove(key);
+    final allowBatching = _pendingCandidateBatchingSupport.remove(key) ?? false;
+    final timer = _candidateBatchTimers.remove(key);
+    timer?.cancel();
+    _candidateBatchFlushCount[key] =
+        (_candidateBatchFlushCount[key] ?? 0) + 1;
+    if (signals == null || signals.isEmpty) return;
+    final batch = _QueuedCandidateBatch(
+      targetUserId: targetUserId,
+      targetDeviceId: targetDeviceId,
+      senderDeviceId: senderDeviceId,
+      transferId: transferId,
+      allowBatching: allowBatching,
+      candidates: List<WebRTCIceCandidateSignal>.of(signals),
+    );
+    await _sendCandidateBatch(batch);
+  }
+
+  Future<void> _sendCandidateBatch(_QueuedCandidateBatch batch) async {
+    Zap.log('WebRTC Signaling: Sending candidate batch'
+        ' transfer=${batch.transferId}'
+        ' targetUser=${batch.targetUserId}'
+        ' targetDevice=${batch.targetDeviceId}'
+        ' senderDevice=${batch.senderDeviceId}'
+        ' allowBatching=${batch.allowBatching}'
+        ' count=${batch.candidates.length}');
+    final shouldSendBatch = batch.allowBatching && batch.candidates.length > 1;
+    if (!shouldSendBatch) {
+      for (final candidate in batch.candidates) {
+        await _db
+            .ref('signaling/${batch.targetUserId}/${batch.targetDeviceId}')
+            .push()
+            .set(
+              WebRTCIceCandidateSignal(
+                senderId: userId,
+                senderDeviceId: batch.senderDeviceId,
+                transferId: batch.transferId,
+                timestamp: candidate.timestamp,
+                candidate: candidate.candidate,
+                sdpMid: candidate.sdpMid,
+                sdpMLineIndex: candidate.sdpMLineIndex,
+              ).toJson(),
+            );
+      }
+      return;
+    }
+    for (var index = 0;
+        index < batch.candidates.length;
+        index += WebRTCSignalingService.maxCandidatesPerBatch) {
+      final end = (index + WebRTCSignalingService.maxCandidatesPerBatch <
+              batch.candidates.length)
+          ? index + WebRTCSignalingService.maxCandidatesPerBatch
+          : batch.candidates.length;
+      final message = WebRTCIceCandidateBatchSignal(
+        senderId: userId,
+        senderDeviceId: batch.senderDeviceId,
+        transferId: batch.transferId,
+        timestamp: DateTime.now().millisecondsSinceEpoch,
+        candidates: batch.candidates.sublist(index, end),
+      ).toJson();
+      await _db
+          .ref('signaling/${batch.targetUserId}/${batch.targetDeviceId}')
+          .push()
+          .set(message);
+    }
+  }
+}

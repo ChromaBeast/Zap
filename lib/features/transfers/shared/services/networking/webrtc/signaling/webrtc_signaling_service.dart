@@ -50,17 +50,11 @@ class WebRTCSignalingService {
     final ref = _db.ref('signaling/$_userId/$deviceId');
     Zap.log(
         'WebRTC Signaling: Listening on signaling/$_userId/$deviceId for inbound messages');
-    // Eagerly delete any leftover messages from previous sessions so they are
-    // never processed. This is safe because each signal is only relevant for
-    // one session and is deleted after processing anyway.
     try {
       await ref.remove();
     } catch (e) {
       Zap.log('WebRTC Signaling: Could not purge stale signals: $e');
     }
-    // Record a startup timestamp — any message written before this point
-    // (in the rare race where a write sneaks in before our remove completes)
-    // will be silently discarded and cleaned up.
     final startTime = DateTime.now().millisecondsSinceEpoch;
     _subscription = ref.onChildAdded.listen((event) {
       try {
@@ -69,22 +63,14 @@ class WebRTCSignalingService {
             ' transfer=${signal.transferId}'
             ' fromUser=${signal.senderId}'
             ' fromDevice=${signal.senderDeviceId}');
-        // Ignore messages that pre-date this listening session.
         if (signal.timestamp < startTime) {
           event.snapshot.ref.remove().catchError((_) {});
           return;
         }
-        // Security: drop messages with a missing or empty senderId —
-        // the RTDB rule already enforces this at write time, but we add a
-        // client-side guard for defence-in-depth.
         if (signal.senderId.trim().isEmpty) {
           Zap.log('WebRTC Signaling: Dropping message with missing senderId');
           return;
         }
-        // Fire-and-forget TURN pre-warm the instant any valid signal arrives.
-        // This overlaps the credential fetch with RTDB delivery latency so
-        // that _handleOffer's blocking _refreshTurnConfiguration is a cache
-        // hit by the time it runs.
         onFirstSignalReceived?.call();
         switch (signal) {
           case final WebRTCOfferSignal offer:
@@ -107,7 +93,6 @@ class WebRTCSignalingService {
       } catch (e) {
         Zap.log('WebRTC Signaling: Error handling message: $e');
       } finally {
-        // Always try to remove — catch permission errors gracefully.
         event.snapshot.ref.remove().catchError((e) {
           Zap.log('WebRTC Signaling: Could not delete signal: $e');
         });
@@ -132,7 +117,6 @@ class WebRTCSignalingService {
         ' targetUser=$targetUserId'
         ' targetDevice=$targetDeviceId'
         ' senderDevice=$senderDeviceId');
-    // Write to recipient's inbox
     await _db.ref('signaling/$targetUserId/$targetDeviceId').push().set({
       ...offerData.toJson(),
       'senderId': _userId,
@@ -192,11 +176,7 @@ class WebRTCSignalingService {
     _pendingCandidateBatchingSupport[key] =
         (_pendingCandidateBatchingSupport[key] ?? false) || allowBatching;
     _candidateBatchTimers[key]?.cancel();
-    // Tiered batch window: fast on the first flush to minimise ICE setup
-    // latency, progressively slower on later flushes to cap RTDB writes.
-    //   flush 0 → 50 ms  (host + first srflx/relay candidates)
-    //   flush 1 → 100 ms (subsequent candidates)
-    //   flush 2+ → 300 ms (tail — save RTDB writes)
+    // Tiered batch window: fast on the first flush, progressively slower later.
     final flushCount = _candidateBatchFlushCount[key] ?? 0;
     final baseWindowMs =
         candidateBatchWindow.inMilliseconds.clamp(1, 5000).toInt();
@@ -236,92 +216,6 @@ class WebRTCSignalingService {
     required String senderDeviceId,
     required String transferId,
   }) {
-    return [
-      targetUserId,
-      targetDeviceId,
-      senderDeviceId,
-      transferId,
-    ].join('|');
-  }
-
-  Future<void> _flushCandidateBatch({
-    required String targetUserId,
-    required String targetDeviceId,
-    required String senderDeviceId,
-    required String transferId,
-  }) async {
-    final key = _candidateBatchKey(
-      targetUserId: targetUserId,
-      targetDeviceId: targetDeviceId,
-      senderDeviceId: senderDeviceId,
-      transferId: transferId,
-    );
-    final signals = _pendingCandidateSignals.remove(key);
-    final allowBatching = _pendingCandidateBatchingSupport.remove(key) ?? false;
-    final timer = _candidateBatchTimers.remove(key);
-    timer?.cancel();
-    // Increment per-key flush counter for tiered window calculation.
-    _candidateBatchFlushCount[key] =
-        (_candidateBatchFlushCount[key] ?? 0) + 1;
-    if (signals == null || signals.isEmpty) {
-      return;
-    }
-    final batch = _QueuedCandidateBatch(
-      targetUserId: targetUserId,
-      targetDeviceId: targetDeviceId,
-      senderDeviceId: senderDeviceId,
-      transferId: transferId,
-      allowBatching: allowBatching,
-      candidates: List<WebRTCIceCandidateSignal>.of(signals),
-    );
-    await _sendCandidateBatch(batch);
-  }
-
-  Future<void> _sendCandidateBatch(_QueuedCandidateBatch batch) async {
-    Zap.log('WebRTC Signaling: Sending candidate batch'
-        ' transfer=${batch.transferId}'
-        ' targetUser=${batch.targetUserId}'
-        ' targetDevice=${batch.targetDeviceId}'
-        ' senderDevice=${batch.senderDeviceId}'
-        ' allowBatching=${batch.allowBatching}'
-        ' count=${batch.candidates.length}');
-    final shouldSendBatch = batch.allowBatching && batch.candidates.length > 1;
-    if (!shouldSendBatch) {
-      for (final candidate in batch.candidates) {
-        await _db
-            .ref('signaling/${batch.targetUserId}/${batch.targetDeviceId}')
-            .push()
-            .set(
-              WebRTCIceCandidateSignal(
-                senderId: _userId,
-                senderDeviceId: batch.senderDeviceId,
-                transferId: batch.transferId,
-                timestamp: candidate.timestamp,
-                candidate: candidate.candidate,
-                sdpMid: candidate.sdpMid,
-                sdpMLineIndex: candidate.sdpMLineIndex,
-              ).toJson(),
-            );
-      }
-      return;
-    }
-    for (var index = 0;
-        index < batch.candidates.length;
-        index += maxCandidatesPerBatch) {
-      final end = (index + maxCandidatesPerBatch < batch.candidates.length)
-          ? index + maxCandidatesPerBatch
-          : batch.candidates.length;
-      final message = WebRTCIceCandidateBatchSignal(
-        senderId: _userId,
-        senderDeviceId: batch.senderDeviceId,
-        transferId: batch.transferId,
-        timestamp: DateTime.now().millisecondsSinceEpoch,
-        candidates: batch.candidates.sublist(index, end),
-      ).toJson();
-      await _db
-          .ref('signaling/${batch.targetUserId}/${batch.targetDeviceId}')
-          .push()
-          .set(message);
-    }
+    return [targetUserId, targetDeviceId, senderDeviceId, transferId].join('|');
   }
 }

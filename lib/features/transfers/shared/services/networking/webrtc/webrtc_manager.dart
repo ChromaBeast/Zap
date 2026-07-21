@@ -67,6 +67,8 @@ part 'connection/webrtc_connection_handler_init.dart';
 part 'connection/webrtc_connection_handler_connect.dart';
 part 'connection/webrtc_connection_handler_connect_helpers.dart';
 part 'connection/webrtc_connection_handler_data.dart';
+part 'connection/webrtc_connection_handler_data_messages.dart';
+part 'connection/webrtc_connection_handler_slot.dart';
 part 'connection/webrtc_connection_handler_wait.dart';
 part 'connection/webrtc_connection_handler_utils.dart';
 part 'connection/webrtc_connection_lifecycle.dart';
@@ -87,6 +89,7 @@ part 'transfer/webrtc_transfer_receiver_disk.dart';
 part 'transfer/webrtc_transfer_receiver_history.dart';
 part 'transfer/webrtc_transfer_receiver_paths.dart';
 part 'transfer/webrtc_transfer_crypto_helpers.dart';
+part 'transfer/webrtc_transfer_crypto_models.dart';
 part 'signaling/webrtc_session_validation.dart';
 
 class WebRTCManager extends AppResource
