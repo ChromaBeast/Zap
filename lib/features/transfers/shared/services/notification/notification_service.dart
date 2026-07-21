@@ -31,6 +31,7 @@ part 'service/notification_service_display.dart';
 part 'service/notification_service_display_models_base.dart';
 part 'service/notification_service_display_models.dart';
 part 'service/notification_service_transfer_notifications.dart';
+part 'service/notification_service_transfer_wrappers.dart';
 part 'service/notification_service_transfer_animation.dart';
 part 'service/notification_service_live_updates.dart';
 part 'service/notification_service_transfer_request_actions.dart';
