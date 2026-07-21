@@ -109,9 +109,11 @@ jobs:
           test -n "$ANDROID_KEY_ALIAS"
 
       - name: Create API Key
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON }}
         run: |
           mkdir -p android/fastlane
-          printf '%s' "${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON }}" > android/fastlane/api-key.json
+          printf '%s' "$GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON" > android/fastlane/api-key.json
 
       - name: Verify Key Creation and Validate JSON
         run: |
@@ -124,14 +126,20 @@ jobs:
         run: bundle exec fastlane run validate_play_store_json_key json_key:fastlane/api-key.json
 
       - name: Decode Keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload-keystore.jks
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
 
       - name: Create key.properties
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          echo "storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" > android/key.properties
-          echo "keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}" >> android/key.properties
-          echo "keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}" >> android/key.properties
+          echo "storePassword=$ANDROID_KEYSTORE_PASSWORD" > android/key.properties
+          echo "keyPassword=$ANDROID_KEY_PASSWORD" >> android/key.properties
+          echo "keyAlias=$ANDROID_KEY_ALIAS" >> android/key.properties
           echo "storeFile=upload-keystore.jks" >> android/key.properties
 
       - name: Build and Deploy with Fastlane
