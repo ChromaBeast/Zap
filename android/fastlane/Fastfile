@@ -8,13 +8,13 @@ platform :android do
     
     # Build the AAB (skip clean in CI to preserve Gradle/Flutter build cache)
     if ENV['CI']
-      sh "cd #{project_root} && flutter build appbundle --release"
+      sh "cd #{project_root} && flutter build appbundle --release --flavor prod"
     else
-      sh "cd #{project_root} && flutter clean && flutter build appbundle --release"
+      sh "cd #{project_root} && flutter clean && flutter build appbundle --release --flavor prod"
     end
 
     # Use absolute path for the AAB file
-    aab_path = File.join(project_root, 'build', 'app', 'outputs', 'bundle', 'release', 'app-release.aab')
+    aab_path = File.join(project_root, 'build', 'app', 'outputs', 'bundle', 'prodRelease', 'app-prod-release.aab')
     
     upload_to_play_store(
       track: 'internal',
