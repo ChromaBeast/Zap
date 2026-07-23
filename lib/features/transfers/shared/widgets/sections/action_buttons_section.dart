@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
+import 'package:zap/shared/state/zap.dart';
 
 class ActionButtonsSection extends StatelessWidget {
   const ActionButtonsSection({super.key});
@@ -21,25 +22,40 @@ class ActionButtonsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = [
       _ActionTileData(
-        icon: LucideIcons.cloud_upload,
+        icon: LucideIcons.arrow_up_right,
         label: 'Send Files',
         sub: 'Share anything',
         onTap: _beginSendFlow,
-        color: AppTokens.signalBlue,
+        accentColor: AppTokens.signalBlue,
+        gradient: const LinearGradient(
+          colors: [Color(0xFF3B82F6), Color(0xFF6366F1)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
       ),
       _ActionTileData(
-        icon: LucideIcons.cloud_download,
+        icon: LucideIcons.arrow_down_left,
         label: 'Receive',
         sub: 'Show QR code',
         onTap: () => Zap.toNamed(AppRoutes.showQr),
-        color: AppTokens.signalBlue,
+        accentColor: AppTokens.signalGreen,
+        gradient: const LinearGradient(
+          colors: [Color(0xFF10B981), Color(0xFF059669)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
       ),
       _ActionTileData(
-        icon: LucideIcons.scan,
+        icon: LucideIcons.qr_code,
         label: 'Scan QR',
         sub: 'Scan to connect',
         onTap: () => Zap.toNamed(AppRoutes.scanQr),
-        color: AppTokens.signalBlue,
+        accentColor: AppTokens.signalAmber,
+        gradient: const LinearGradient(
+          colors: [Color(0xFFF59E0B), Color(0xFFD97706)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
       ),
     ];
 
@@ -50,16 +66,10 @@ class ActionButtonsSection extends StatelessWidget {
         return Expanded(
           child: Padding(
             padding: EdgeInsets.only(
-              left: index == 0 ? 0 : 8,
-              right: index == items.length - 1 ? 0 : 8,
+              left: index == 0 ? 0 : AppTokens.space4,
+              right: index == items.length - 1 ? 0 : AppTokens.space4,
             ),
-            child: _GlassActionCard(
-              icon: item.icon,
-              color: item.color,
-              label: item.label,
-              sub: item.sub,
-              onTap: item.onTap,
-            ),
+            child: _GlassActionCard(data: item),
           ),
         );
       }).toList(),
@@ -67,61 +77,76 @@ class ActionButtonsSection extends StatelessWidget {
   }
 }
 
-class _GlassActionCard extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String label;
-  final String sub;
-  final VoidCallback onTap;
+class _GlassActionCard extends StatefulWidget {
+  final _ActionTileData data;
 
-  const _GlassActionCard({
-    required this.icon,
-    required this.color,
-    required this.label,
-    required this.sub,
-    required this.onTap,
-  });
+  const _GlassActionCard({required this.data});
+
+  @override
+  State<_GlassActionCard> createState() => _GlassActionCardState();
+}
+
+class _GlassActionCardState extends State<_GlassActionCard> {
+  bool _isPressed = false;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final isDark = AppTokens.isDark(context);
+    final item = widget.data;
 
     return GestureDetector(
-      onTap: onTap,
-      child: AppGlassCard(
-        blur: 20,
-        opacity: isDark ? 0.45 : 0.65,
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(10),
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) => setState(() => _isPressed = false),
+      onTapCancel: () => setState(() => _isPressed = false),
+      onTap: item.onTap,
+      child: AnimatedScale(
+        scale: _isPressed ? 0.96 : 1.0,
+        duration: AppMotion.quick,
+        curve: AppMotion.spring,
+        child: AppGlassCard(
+          blur: 24,
+          opacity: isDark ? 0.55 : 0.75,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTokens.space12,
+            vertical: AppTokens.space16,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  gradient: item.gradient,
+                  borderRadius: BorderRadius.circular(AppTokens.r12),
+                  boxShadow: AppTokens.glow(item.accentColor, 12),
+                ),
+                alignment: Alignment.center,
+                child: Icon(item.icon, color: Colors.white, size: 20),
               ),
-              child: Icon(icon, color: color, size: 18),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              label,
-              style: AppTokens.bodyMd.copyWith(
-                fontWeight: FontWeight.w800,
-                color: AppTokens.textFor(context),
+              const SizedBox(height: AppTokens.space12),
+              Text(
+                item.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTokens.bodyMd.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppTokens.textFor(context),
+                  letterSpacing: -0.2,
+                ),
               ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              sub,
-              style: AppTokens.label.copyWith(
-                color: AppTokens.mutedTextFor(context),
-                fontWeight: FontWeight.w500,
+              const SizedBox(height: 2),
+              Text(
+                item.sub,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTokens.label.copyWith(
+                  color: AppTokens.mutedTextFor(context),
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -133,13 +158,15 @@ class _ActionTileData {
   final String label;
   final String sub;
   final VoidCallback onTap;
-  final Color color;
+  final Color accentColor;
+  final Gradient gradient;
 
   _ActionTileData({
     required this.icon,
     required this.label,
     required this.sub,
     required this.onTap,
-    required this.color,
+    required this.accentColor,
+    required this.gradient,
   });
 }

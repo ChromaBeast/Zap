@@ -1,0 +1,5 @@
+• Comprehensive UI/UX redesign featuring dark OLED & ambient radial mesh gradients.
+• Theme-adaptive glassmorphic floating navigation bar with Lucide icons.
+• Redesigned action cards and glowing hero banner for instant P2P transfers.
+• Enhanced touch targets, micro-interaction animations, and accessibility contrast.
+• Performance optimizations and file architecture refactoring.
