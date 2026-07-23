@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/features/app_shell/widgets/home_header_letter_reveal.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
@@ -18,6 +19,7 @@ class HomeHeader extends ConsumerWidget {
     final unreadCountAsync = ref.watch(unreadNotificationsCountProvider);
     final unreadCount = unreadCountAsync.value ?? 0;
     final theme = Theme.of(context);
+    final mutedText = AppTokens.mutedTextFor(context);
 
     return AppSignalBuilder(() {
       final authService = Zap.find<AuthService>();
@@ -52,7 +54,7 @@ class HomeHeader extends ConsumerWidget {
                 size: 48,
                 imageUrl: user?.photoURL,
                 initials: name.isEmpty ? 'Z' : name.substring(0, 1),
-                statusColor: isDiscoverable ? AppTokens.signalGreen : Colors.grey,
+                statusColor: isDiscoverable ? AppTokens.signalGreen : mutedText,
               ),
             ),
             const SizedBox(width: AppTokens.space12),
@@ -61,7 +63,7 @@ class HomeHeader extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _LetterReveal(
+                  LetterReveal(
                     text: 'Hey, $name',
                     style: AppTokens.titleLg.copyWith(
                       color: AppTokens.textFor(context),
@@ -79,7 +81,7 @@ class HomeHeader extends ConsumerWidget {
                           decoration: BoxDecoration(
                             color: isDiscoverable
                                 ? AppTokens.signalGreen
-                                : Colors.grey.withValues(alpha: 0.6),
+                                : mutedText.withValues(alpha: 0.6),
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -90,15 +92,15 @@ class HomeHeader extends ConsumerWidget {
                               : 'Tap to go visible',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: isDiscoverable
-                                ? AppTokens.mutedTextFor(context)
+                                ? mutedText
                                 : AppTokens.signalBlue,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        if (!isDiscoverable) ...[ 
+                        if (!isDiscoverable) ...[
                           const SizedBox(width: 3),
                           Icon(
-                            Icons.chevron_right_rounded,
+                            LucideIcons.chevron_right,
                             size: 13,
                             color: AppTokens.signalBlue.withValues(alpha: 0.7),
                           ),
@@ -144,65 +146,5 @@ class HomeHeader extends ConsumerWidget {
         ),
       );
     });
-  }
-}
-
-class _LetterReveal extends StatefulWidget {
-  final String text;
-  final TextStyle style;
-
-  const _LetterReveal({
-    required this.text,
-    required this.style,
-  });
-
-  @override
-  State<_LetterReveal> createState() => _LetterRevealState();
-}
-
-class _LetterRevealState extends State<_LetterReveal>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _opacityAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 400),
-    );
-    _opacityAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOut,
-    );
-    _controller.forward();
-  }
-
-  @override
-  void didUpdateWidget(covariant _LetterReveal oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.text != widget.text) {
-      _controller.forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _opacityAnimation,
-      child: Text(
-        widget.text,
-        style: widget.style,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
-    );
   }
 }
