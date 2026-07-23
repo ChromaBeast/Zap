@@ -56,3 +56,22 @@ node_modules/
 website/node_modules/
 website/.next/
 /.npm-cache
+
+# AI Assistant & IDE config
+.agents/
+.augment/
+.claude/
+.codebuddy/
+.codewhale/
+.continue/
+.cursor/
+.factory/
+.gemini/
+.github/prompts/
+.kilocode/
+.opencode/
+.qoder/
+.roo/
+.trae/
+.warp/
+.windsurf/
