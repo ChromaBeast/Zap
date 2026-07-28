@@ -1,6 +1,8 @@
 part of '../remote_share_workflow.dart';
 
 mixin _RemoteSharePreflightMixin on _RemoteShareStateMixin {
+  bool? _peerConnectionSupported;
+
   Future<bool> _preflightFriendTransfer(
       ShareableFile file, String targetUid) async {
     if (file.size <= 0) {
@@ -13,7 +15,9 @@ mixin _RemoteSharePreflightMixin on _RemoteShareStateMixin {
               'Max size is ${(_maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0)} GB.');
       return false;
     }
-    if (!await _webRTCManager.verifyPeerConnectionSupport()) {
+    _peerConnectionSupported ??=
+        await _webRTCManager.verifyPeerConnectionSupport();
+    if (!_peerConnectionSupported!) {
       AppToast.error('WebRTC not supported',
           detail: 'This device cannot establish peer connections.');
       return false;

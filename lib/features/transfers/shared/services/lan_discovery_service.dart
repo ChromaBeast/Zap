@@ -22,7 +22,9 @@ class LanDiscoveryService extends AppResource {
 
   static const serviceType = '_zap._tcp';
   static const Duration endpointCacheTtl = Duration(seconds: 30);
-  static const Duration _probeDebounce = Duration(milliseconds: 200);
+  // Debounce must be long enough that a re-probe can't be triggered before
+  // the previous NSD start has had time to surface peers (~500-1500 ms).
+  static const Duration _probeDebounce = Duration(seconds: 5);
 
   final AuthService _authService;
   final DeviceService _deviceService;
@@ -113,8 +115,15 @@ class LanDiscoveryService extends AppResource {
 
   Future<void> _probeNow() async {
     if (!isSupportedPlatform || _authService.currentUser == null) return;
+    // If discovery is already running, refresh resolved endpoints in-place.
+    // Stopping and restarting NSD flushes all resolved peer state, which means
+    // resolvedEndpointForDevice() returns null immediately after a restart and
+    // defeats the LAN fast-path for the first send after each probe.
+    if (_discovery != null) {
+      _refreshResolvedEndpoints();
+      return;
+    }
     try {
-      await stopDiscovery();
       await startDiscovery();
     } catch (error) {
       Zap.log('LanDiscovery: probeNow failed: $error');

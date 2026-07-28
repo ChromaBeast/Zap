@@ -68,7 +68,7 @@ mixin _RemoteShareFriendSendMixin
         batchCount: 1,
         phase: TransferUiPhase.waiting,
       );
-      await _progressService.createProgressNode(
+      final progressNodeFuture = _progressService.createProgressNode(
         transferId: effectiveTransferId,
         recipientUid: targetUid,
         fileName: file.name,
@@ -111,12 +111,13 @@ mixin _RemoteShareFriendSendMixin
       }
 
       streamSub = _requestService.watchRequest(targetUid, requestId).listen(
-        (event) {
+        (event) async {
           if (event == null) return;
           if (event.status == TransferRequestStatus.accepted &&
               event.acceptedDeviceId != null) {
             closeWaiters();
             _orchestration.markRequestResolved(requestId);
+            await progressNodeFuture;
             unawaited(_progressService.markAccepted(effectiveTransferId));
             unawaited(_progressService.markConnecting(effectiveTransferId));
             _clearRemoteRecovery([effectiveTransferId]);

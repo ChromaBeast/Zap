@@ -101,24 +101,21 @@ class SmartTransferCoordinator extends AppResource {
         final cached =
             _lanDiscoveryService!.cachedEndpointForDevice(ownerUid, device.id);
         if (cached != null) {
-          final reachable = await _lanDiscoveryService!.pingEndpoint(cached);
-          if (reachable) {
-            try {
-              final sent = await _lanDirectTransportService!
-                  .sendFilesToDevice(device, files, endpoint: cached);
-              if (sent) return SmartTransferLane.local;
-            } catch (e) {
-              // Purge the stale cache entry but do NOT rethrow — fall through
-              // to _autoRoute() so Nearby/WebRTC can be tried as a fallback.
-              Zap.log(
-                'SmartTransferCoordinator: cached LAN fast-path transfer '
-                'failed ($e) — falling through to auto-route.',
-              );
-              unawaited(
-                _lanDiscoveryService!.purgeCachedEndpoint(ownerUid, device.id),
-              );
-            }
-          } else {
+          try {
+            // Pass the cached endpoint directly — skip the ping TCP probe.
+            // A stale endpoint surfaces naturally as a connection failure inside
+            // sendFilesToDevice, which we catch below and use to purge the cache
+            // before falling through to _autoRoute().
+            final sent = await _lanDirectTransportService!
+                .sendFilesToDevice(device, files, endpoint: cached, silentFailure: true);
+            if (sent) return SmartTransferLane.local;
+          } catch (e) {
+            // Purge the stale cache entry but do NOT rethrow — fall through
+            // to _autoRoute() so Nearby/WebRTC can be tried as a fallback.
+            Zap.log(
+              'SmartTransferCoordinator: cached LAN fast-path transfer '
+              'failed ($e) — falling through to auto-route.',
+            );
             unawaited(
               _lanDiscoveryService!.purgeCachedEndpoint(ownerUid, device.id),
             );
