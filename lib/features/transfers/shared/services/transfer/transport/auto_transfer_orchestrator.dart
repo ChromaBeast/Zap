@@ -13,6 +13,11 @@ class AutoTransferOrchestrator {
     void Function(AutoTransferDecisionDiagnostics diagnostics)?
         onDecisionRecorded,
     this.probeTimeout = const Duration(milliseconds: 1800),
+    // Any transport whose probe score meets or exceeds this threshold is
+    // considered high-priority. The first such available result short-circuits
+    // the probe phase so we don't wait for slower transports to time out.
+    // LAN = 100, Nearby Native = 82 qualify; Nearby Compat and Remote do not.
+    this.earlyExitScoreThreshold = 80,
   })  : _transports = transports,
         _routeQualityCache = routeQualityCache ?? TransferRouteQualityCache(),
         _networkHintProvider = networkHintProvider,
@@ -24,6 +29,7 @@ class AutoTransferOrchestrator {
   final void Function(AutoTransferDecisionDiagnostics diagnostics)?
       _onDecisionRecorded;
   final Duration probeTimeout;
+  final double earlyExitScoreThreshold;
   AutoTransferDecisionDiagnostics? _lastDecision;
 
   AutoTransferDecisionDiagnostics? get lastDecision => _lastDecision;
@@ -52,6 +58,15 @@ class AutoTransferOrchestrator {
           if (completer.isCompleted) return;
           completedProbes.add(result);
           completedCount++;
+
+          // Early exit: a high-quality local transport (LAN ≥ 100, Nearby
+          // Native ≥ 82) has responded — no need to wait for slower probes to
+          // time out. Remaining in-flight probes are left to complete and are
+          // simply ignored once the completer is resolved.
+          if (result.available && result.score >= earlyExitScoreThreshold) {
+            completer.complete(completedProbes);
+            return;
+          }
 
           if (completedCount == activeProbesCount) {
             completer.complete(completedProbes);

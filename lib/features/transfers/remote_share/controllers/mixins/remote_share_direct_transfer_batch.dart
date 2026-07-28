@@ -127,28 +127,34 @@ Future<void> _sendDirectFilesToTargetBatch(
       },
     );
 
+    await Future.wait([
+      for (final entry in runtime.entries)
+        controller._progressService.createProgressNode(
+          transferId: entry.transferId,
+          recipientUid: targetUid,
+          fileName: entry.file.name,
+          fileSize: entry.file.size,
+          routeKind: connection.routeKind,
+          connectionSubtype: connection.connectionSubtype,
+        ),
+    ]);
     for (final entry in runtime.entries) {
-      await controller._progressService.createProgressNode(
-        transferId: entry.transferId,
-        recipientUid: targetUid,
-        fileName: entry.file.name,
-        fileSize: entry.file.size,
-        routeKind: connection.routeKind,
-        connectionSubtype: connection.connectionSubtype,
-      );
       controller._watchTransferRuntime(
         transferId: entry.transferId,
         senderUid: controller._authService.currentUser?.uid ?? '',
       );
-      await controller._progressService.markConnecting(
-        entry.transferId,
-        routeKind: connection.routeKind,
-        connectionSubtype: connection.connectionSubtype,
-        fallbackUsed: connection.fallbackUsed,
-        fallbackChain: connection.fallbackChain,
-        setupLatencyMs: connection.setupLatencyMs,
-      );
     }
+    await Future.wait([
+      for (final entry in runtime.entries)
+        controller._progressService.markConnecting(
+          entry.transferId,
+          routeKind: connection.routeKind,
+          connectionSubtype: connection.connectionSubtype,
+          fallbackUsed: connection.fallbackUsed,
+          fallbackChain: connection.fallbackChain,
+          setupLatencyMs: connection.setupLatencyMs,
+        ),
+    ]);
 
     final completed = await _sendDirectTransferEntries(runtime, connection);
     if (!completed) return;

@@ -69,7 +69,11 @@ class TransferRouteQualityCache {
   TransferRouteQualityCache({
     this.ttl = const Duration(minutes: 10),
     GetStorage? storage,
-  }) : _storage = storage;
+  }) : _storage = storage {
+    // Hydrate eagerly so the first send tap doesn't synchronously parse
+    // the JSON history list on the UI thread.
+    _hydrateIfNeeded();
+  }
 
   static const _storageKey = 'transfer.routeQuality.v1';
 

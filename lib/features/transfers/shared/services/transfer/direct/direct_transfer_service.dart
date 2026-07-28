@@ -89,16 +89,24 @@ class DirectTransferService extends AppResource {
       stopwatch: sessionStopwatch,
       onEvent: onEvent,
     );
+    final speculativeHash = _deviceService.currentNetworkHintHash;
+    final speculativeCachedEntry = _cachedRouteEntryFor(
+      target,
+      networkHintHash: speculativeHash,
+    );
+
     final sessionResult = await sessionResultFuture;
     final networkHintHash = sessionResult.sessionRecord?.networkHintHash ??
-        _deviceService.currentNetworkHintHash;
+        speculativeHash;
     final cacheKey =
         _routeCacheKeyFor(target, networkHintHash: networkHintHash);
     final hadCachedEntry = _routeCache.containsKey(cacheKey);
-    final cachedEntry = _cachedRouteEntryFor(
-      target,
-      networkHintHash: networkHintHash,
-    );
+    final cachedEntry = networkHintHash == speculativeHash
+        ? speculativeCachedEntry
+        : _cachedRouteEntryFor(
+            target,
+            networkHintHash: networkHintHash,
+          );
 
     if (cachedEntry != null) {
       onEvent?.call(
@@ -167,7 +175,11 @@ class DirectTransferService extends AppResource {
       );
     }
 
-    await _deviceService.refreshNetworkContext(syncToDatabase: false);
+    final isSameAccount =
+        _authService.currentUser?.uid == target.recipientUid;
+    if (isSameAccount) {
+      await _deviceService.refreshNetworkContext(syncToDatabase: false);
+    }
     final routePlanStopwatch = Stopwatch()..start();
     onEvent?.call(
       'route_plan_started',

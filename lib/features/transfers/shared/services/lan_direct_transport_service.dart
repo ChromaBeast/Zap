@@ -113,17 +113,20 @@ class LanDirectTransportService extends AppResource {
       return;
     }
     try {
-      await _deviceService.refreshNetworkContext();
+      // Bind first — the socket is what local peers actually need.
+      // Network refresh and Firestore update are both independent;
+      // fire them unawaited so they don't delay NSD advertising.
       final server = await ServerSocket.bind(InternetAddress.anyIPv4, 0);
       _server = server;
       server.listen(_handleIncomingSocket, onError: (Object error) {
         Zap.log('LanDirectTransport: server error: $error');
       });
-      await _deviceService.updateLanDirectStatus(
+      unawaited(_deviceService.refreshNetworkContext());
+      unawaited(_deviceService.updateLanDirectStatus(
         enabled: true,
         port: server.port,
         version: _protocolVersion,
-      );
+      ));
       if (Zap.isRegistered<LanDiscoveryService>()) {
         await Zap.find<LanDiscoveryService>().syncAdvertising(
           port: server.port,

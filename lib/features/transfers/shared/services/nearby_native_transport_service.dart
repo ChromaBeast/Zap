@@ -60,6 +60,9 @@ class NearbyNativeTransportService extends AppResource {
 
   StreamSubscription<User?>? _authSub;
   bool _started = false;
+  // Guards against concurrent start() invocations racing through
+  // _ensurePermissions and issuing duplicate Nearby Connections start calls.
+  bool _starting = false;
 
   bool get isSupportedPlatform => Platform.isAndroid;
   bool get isAvailable => isSupportedPlatform && _started;
@@ -87,38 +90,43 @@ class NearbyNativeTransportService extends AppResource {
   }
 
   Future<void> start() async {
-    if (!isSupportedPlatform || _started) return;
-    final user = _authService.currentUser;
-    final deviceId = _deviceService.currentDeviceId;
-    if (user == null || deviceId == null || deviceId.isEmpty) return;
-    if (!await _ensurePermissions()) return;
-    final endpointName = _endpointNameFor(
-      uid: user.uid,
-      deviceId: deviceId,
-      displayName: user.displayName ?? user.email?.split('@').first ?? 'Zap',
-    );
+    if (!isSupportedPlatform || _started || _starting) return;
+    _starting = true;
     try {
-      await _nearby.stopAdvertising();
-      await _nearby.stopDiscovery();
-      await _nearby.startAdvertising(
-        endpointName,
-        _strategy,
-        onConnectionInitiated: _onConnectionInitiated,
-        onConnectionResult: _onConnectionResult,
-        onDisconnected: _onDisconnected,
-        serviceId: _serviceId,
+      final user = _authService.currentUser;
+      final deviceId = _deviceService.currentDeviceId;
+      if (user == null || deviceId == null || deviceId.isEmpty) return;
+      if (!await _ensurePermissions()) return;
+      final endpointName = _endpointNameFor(
+        uid: user.uid,
+        deviceId: deviceId,
+        displayName: user.displayName ?? user.email?.split('@').first ?? 'Zap',
       );
-      await _nearby.startDiscovery(
-        endpointName,
-        _strategy,
-        onEndpointFound: _onEndpointFound,
-        onEndpointLost: _onEndpointLost,
-        serviceId: _serviceId,
-      );
-      _started = true;
-    } catch (error) {
-      _started = false;
-      Zap.log('NearbyNativeTransport: start failed: $error');
+      try {
+        await _nearby.stopAdvertising();
+        await _nearby.stopDiscovery();
+        await _nearby.startAdvertising(
+          endpointName,
+          _strategy,
+          onConnectionInitiated: _onConnectionInitiated,
+          onConnectionResult: _onConnectionResult,
+          onDisconnected: _onDisconnected,
+          serviceId: _serviceId,
+        );
+        await _nearby.startDiscovery(
+          endpointName,
+          _strategy,
+          onEndpointFound: _onEndpointFound,
+          onEndpointLost: _onEndpointLost,
+          serviceId: _serviceId,
+        );
+        _started = true;
+      } catch (error) {
+        _started = false;
+        Zap.log('NearbyNativeTransport: start failed: $error');
+      }
+    } finally {
+      _starting = false;
     }
   }
 
@@ -145,6 +153,12 @@ class NearbyNativeTransportService extends AppResource {
   }) async {
     final existing = _findPeerForDevice(uid: uid, deviceId: deviceId);
     if (existing != null) return existing;
+    // Tier-1: give Nearby a short window to surface an already-visible peer.
+    // If the peer isn't in range yet, return null immediately so the
+    // orchestrator can fall through to the next transport without burning the
+    // full 2.5 s timeout (which would stall every non-Nearby send).
+    const tier1 = Duration(milliseconds: 300);
+    final effectiveDuration = timeout < tier1 ? timeout : tier1;
     try {
       await nearbyPeers.stream
           .firstWhere(
@@ -152,7 +166,7 @@ class NearbyNativeTransportService extends AppResource {
               (peer) => peer.uid == uid && peer.deviceId == deviceId,
             ),
           )
-          .timeout(timeout);
+          .timeout(effectiveDuration);
     } catch (_) {}
     return _findPeerForDevice(uid: uid, deviceId: deviceId);
   }
