@@ -24,6 +24,11 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
         return;
       }
 
+      // Pre-warm TURN credentials in parallel with the Firestore session write.
+      // By the time startConnection runs, _refreshTurnConfiguration will be a
+      // cache hit (~1ms) instead of a blocking Firebase Function call (200–800ms).
+      _webRTCManager.prewarmTurnConfiguration();
+
       final allowPrivateHostCandidates =
           _deviceService.isLikelySameLocalNetwork(device);
       final sessionFuture = _sessionService.createSession(
