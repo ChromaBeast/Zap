@@ -38,7 +38,7 @@ class WebRTCSignalingService {
   WebRTCSignalingService(
     this._userId, {
     FirebaseDatabase? db,
-    this.candidateBatchWindow = const Duration(milliseconds: 200),
+    this.candidateBatchWindow = const Duration(milliseconds: 80),
   }) : _db = db ?? Zap.find<FirebaseDatabase>();
 
   /// Purges all stale signals for this device, then starts listening for

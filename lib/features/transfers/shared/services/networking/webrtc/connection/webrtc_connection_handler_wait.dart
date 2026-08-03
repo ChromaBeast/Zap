@@ -57,7 +57,7 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
       ),
     });
 
-    stalledIceWatchdog = Timer(const Duration(seconds: 4), () {
+    stalledIceWatchdog = Timer(const Duration(milliseconds: 2500), () {
       if (completer.isCompleted || stalledIceRestartFired) return;
       final session = sessionForWait();
       final peerConnection = session?.peerConnection;

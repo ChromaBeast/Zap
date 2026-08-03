@@ -1,6 +1,16 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCConnectionHandlerInit on WebRTCManager {
+  /// Eagerly starts a TURN configuration refresh in the background.
+  /// Safe to call multiple times — deduplication is handled internally.
+  /// Call this as early as possible before [startConnection] to ensure the
+  /// TURN config cache is warm and [startConnection] gets a near-instant hit.
+  void prewarmTurnConfiguration() {
+    unawaited(_refreshTurnConfiguration().catchError((e) {
+      Zap.log('WebRTC: Prewarm TURN configuration failed (non-fatal): $e');
+    }));
+  }
+
   bool isSignalingReadyForDevice(String deviceId) {
     return _myDeviceId == deviceId &&
         _signaling != null &&
