@@ -1,0 +1,5 @@
+• Instant WebRTC DataChannel connection setup and 0ms initial candidate delivery.
+• Peer-to-peer live transfer progress streaming over DataChannel.
+• Reduced cloud database reads and writes during active file transfers.
+• Custom coTURN STUN/TURN integration for reliable NAT traversal.
+• Stability improvements and battery performance optimizations.
