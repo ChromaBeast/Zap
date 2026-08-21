@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:zap/features/profile/models/user_data_export_result.dart';
 import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:share_plus/share_plus.dart';
@@ -11,17 +12,18 @@ class UserDataExportService extends AppResource {
       : _functions = functions ?? FirebaseFunctions.instance;
 
   final FirebaseFunctions _functions;
-  final _lastExport = NullableAppSignal<Map<String, dynamic>>();
+  final _lastExport = NullableAppSignal<UserDataExportResult>();
 
-  Map<String, dynamic>? get lastExport => _lastExport.value;
+  UserDataExportResult? get lastExport => _lastExport.value;
 
-  Future<Map<String, dynamic>> requestExport() async {
+  Future<UserDataExportResult> requestExport() async {
     await ensureCallableAuthReady(requireVerifiedEmail: true);
     final callable = _functions.httpsCallable('user_data_export_v1');
     final response = await callable.call(<String, dynamic>{});
-    final raw = Map<String, dynamic>.from(response.data as Map);
-    _lastExport.value = raw;
-    return raw;
+    final rawMap = Map<String, dynamic>.from(response.data as Map);
+    final result = UserDataExportResult.fromMap(rawMap);
+    _lastExport.value = result;
+    return result;
   }
 
   Future<void> downloadLatestExport() async {
@@ -32,7 +34,7 @@ class UserDataExportService extends AppResource {
     }
     await SharePlus.instance.share(
       ShareParams(
-        text: const JsonEncoder.withIndent('  ').convert(export),
+        text: const JsonEncoder.withIndent('  ').convert(export.raw),
       ),
     );
   }

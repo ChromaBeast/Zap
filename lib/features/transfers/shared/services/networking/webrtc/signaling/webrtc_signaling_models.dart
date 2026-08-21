@@ -1,3 +1,5 @@
+part 'webrtc_signaling_candidate_models.dart';
+
 class WebRTCSignalParseException implements Exception {
   final String message;
 
@@ -71,11 +73,13 @@ abstract class WebRTCSignalMessage {
 }
 
 const bool webRtcSupportsCandidateBatching = true;
+const bool webRtcSupportsNegotiatedDataChannel = true;
 
 class WebRTCOfferSignal extends WebRTCSignalMessage {
   final String sdp;
   final String sdpType;
   final bool supportsCandidateBatching;
+  final bool supportsNegotiatedDc;
 
   const WebRTCOfferSignal({
     required super.senderId,
@@ -85,6 +89,7 @@ class WebRTCOfferSignal extends WebRTCSignalMessage {
     required this.sdp,
     required this.sdpType,
     this.supportsCandidateBatching = false,
+    this.supportsNegotiatedDc = false,
   }) : super(type: 'offer');
 
   factory WebRTCOfferSignal.fromMap(Map<String, dynamic> data) {
@@ -98,6 +103,8 @@ class WebRTCOfferSignal extends WebRTCSignalMessage {
       sdpType: WebRTCSignalMessage._requireString(data, 'sdpType'),
       supportsCandidateBatching:
           WebRTCSignalMessage._readBool(data, 'supportsCandidateBatching'),
+      supportsNegotiatedDc:
+          WebRTCSignalMessage._readBool(data, 'supportsNegotiatedDc'),
     );
   }
 
@@ -108,6 +115,7 @@ class WebRTCOfferSignal extends WebRTCSignalMessage {
       'sdp': sdp,
       'sdpType': sdpType,
       'supportsCandidateBatching': supportsCandidateBatching,
+      'supportsNegotiatedDc': supportsNegotiatedDc,
     };
   }
 }
@@ -116,6 +124,7 @@ class WebRTCAnswerSignal extends WebRTCSignalMessage {
   final String sdp;
   final String sdpType;
   final bool supportsCandidateBatching;
+  final bool supportsNegotiatedDc;
 
   const WebRTCAnswerSignal({
     required super.senderId,
@@ -125,6 +134,7 @@ class WebRTCAnswerSignal extends WebRTCSignalMessage {
     required this.sdp,
     required this.sdpType,
     this.supportsCandidateBatching = false,
+    this.supportsNegotiatedDc = false,
   }) : super(type: 'answer');
 
   factory WebRTCAnswerSignal.fromMap(Map<String, dynamic> data) {
@@ -138,6 +148,8 @@ class WebRTCAnswerSignal extends WebRTCSignalMessage {
       sdpType: WebRTCSignalMessage._requireString(data, 'sdpType'),
       supportsCandidateBatching:
           WebRTCSignalMessage._readBool(data, 'supportsCandidateBatching'),
+      supportsNegotiatedDc:
+          WebRTCSignalMessage._readBool(data, 'supportsNegotiatedDc'),
     );
   }
 
@@ -148,115 +160,7 @@ class WebRTCAnswerSignal extends WebRTCSignalMessage {
       'sdp': sdp,
       'sdpType': sdpType,
       'supportsCandidateBatching': supportsCandidateBatching,
-    };
-  }
-}
-
-class WebRTCIceCandidateSignal extends WebRTCSignalMessage {
-  final String candidate;
-  final String? sdpMid;
-  final int? sdpMLineIndex;
-
-  const WebRTCIceCandidateSignal({
-    required super.senderId,
-    required super.senderDeviceId,
-    required super.transferId,
-    required super.timestamp,
-    required this.candidate,
-    required this.sdpMid,
-    required this.sdpMLineIndex,
-  }) : super(type: 'candidate');
-
-  factory WebRTCIceCandidateSignal.fromMap(Map<String, dynamic> data) {
-    final sdpMLineIndex = data['sdpMLineIndex'];
-    return WebRTCIceCandidateSignal(
-      senderId: WebRTCSignalMessage._requireString(data, 'senderId'),
-      senderDeviceId:
-          WebRTCSignalMessage._requireString(data, 'senderDeviceId'),
-      transferId: WebRTCSignalMessage._requireString(data, 'transferId'),
-      timestamp: WebRTCSignalMessage._readTimestamp(data),
-      candidate: WebRTCSignalMessage._requireString(data, 'candidate'),
-      sdpMid: data['sdpMid'] as String?,
-      sdpMLineIndex: sdpMLineIndex is int
-          ? sdpMLineIndex
-          : sdpMLineIndex is num
-              ? sdpMLineIndex.toInt()
-              : null,
-    );
-  }
-
-  @override
-  Map<String, dynamic> toJson() {
-    return {
-      ...super.toJson(),
-      'candidate': candidate,
-      'sdpMid': sdpMid,
-      'sdpMLineIndex': sdpMLineIndex,
-    };
-  }
-}
-
-class WebRTCIceCandidateBatchSignal extends WebRTCSignalMessage {
-  final List<WebRTCIceCandidateSignal> candidates;
-
-  const WebRTCIceCandidateBatchSignal({
-    required super.senderId,
-    required super.senderDeviceId,
-    required super.transferId,
-    required super.timestamp,
-    required this.candidates,
-  }) : super(type: 'candidate_batch');
-
-  factory WebRTCIceCandidateBatchSignal.fromMap(Map<String, dynamic> data) {
-    final rawCandidates = data['candidates'];
-    if (rawCandidates is! List) {
-      throw const WebRTCSignalParseException(
-        'Missing or invalid "candidates"',
-      );
-    }
-
-    final transferId = WebRTCSignalMessage._requireString(data, 'transferId');
-    final senderId = WebRTCSignalMessage._requireString(data, 'senderId');
-    final senderDeviceId =
-        WebRTCSignalMessage._requireString(data, 'senderDeviceId');
-    final timestamp = WebRTCSignalMessage._readTimestamp(data);
-    final candidates = rawCandidates.map((rawCandidate) {
-      if (rawCandidate is! Map) {
-        throw const WebRTCSignalParseException(
-          'Candidate batch entry must be a map',
-        );
-      }
-      final candidateData = <String, dynamic>{
-        'type': 'candidate',
-        'senderId': senderId,
-        'senderDeviceId': senderDeviceId,
-        'transferId': transferId,
-        'ts': timestamp,
-        ...Map<String, dynamic>.from(rawCandidate),
-      };
-      return WebRTCIceCandidateSignal.fromMap(candidateData);
-    }).toList(growable: false);
-
-    return WebRTCIceCandidateBatchSignal(
-      senderId: senderId,
-      senderDeviceId: senderDeviceId,
-      transferId: transferId,
-      timestamp: timestamp,
-      candidates: candidates,
-    );
-  }
-
-  @override
-  Map<String, dynamic> toJson() {
-    return {
-      ...super.toJson(),
-      'candidates': candidates
-          .map((candidate) => {
-                'candidate': candidate.candidate,
-                'sdpMid': candidate.sdpMid,
-                'sdpMLineIndex': candidate.sdpMLineIndex,
-              })
-          .toList(growable: false),
+      'supportsNegotiatedDc': supportsNegotiatedDc,
     };
   }
 }

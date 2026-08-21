@@ -1,7 +1,7 @@
 part of '../notification_service.dart';
 
 const Duration _transferRequestUiSuppressionWindow = Duration(seconds: 10);
-const Duration _transferIconAnimationInterval = Duration(milliseconds: 700);
+const Duration _transferIconAnimationInterval = Duration(milliseconds: 1500);
 const Duration _transferRequestResolveRetryDelay = Duration(milliseconds: 300);
 const int _transferRequestResolveRetryAttempts = 8;
 

@@ -97,4 +97,46 @@ extension WebRTCSignalingBatch on WebRTCSignalingService {
           .set(message);
     }
   }
+
+  Future<void> sendOffer(
+    String targetUserId,
+    String targetDeviceId,
+    String senderDeviceId,
+    String transferId,
+    WebRTCOfferSignal offerData,
+  ) async {
+    Zap.log('WebRTC Signaling: Sending offer'
+        ' transfer=$transferId'
+        ' targetUser=$targetUserId'
+        ' targetDevice=$targetDeviceId'
+        ' senderDevice=$senderDeviceId');
+    await _db.ref('signaling/$targetUserId/$targetDeviceId').push().set({
+      ...offerData.toJson(),
+      'senderId': userId,
+      'senderDeviceId': senderDeviceId,
+      'transferId': transferId,
+      'ts': DateTime.now().millisecondsSinceEpoch,
+    });
+  }
+
+  Future<void> sendAnswer(
+    String targetUserId,
+    String targetDeviceId,
+    String senderDeviceId,
+    String transferId,
+    WebRTCAnswerSignal answerData,
+  ) async {
+    Zap.log('WebRTC Signaling: Sending answer'
+        ' transfer=$transferId'
+        ' targetUser=$targetUserId'
+        ' targetDevice=$targetDeviceId'
+        ' senderDevice=$senderDeviceId');
+    await _db.ref('signaling/$targetUserId/$targetDeviceId').push().set({
+      ...answerData.toJson(),
+      'senderId': userId,
+      'senderDeviceId': senderDeviceId,
+      'transferId': transferId,
+      'ts': DateTime.now().millisecondsSinceEpoch,
+    });
+  }
 }

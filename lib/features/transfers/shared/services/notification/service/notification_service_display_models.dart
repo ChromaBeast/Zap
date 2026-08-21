@@ -19,7 +19,7 @@ _ResolvedTransferNotificationAppearance _resolveTransferNotificationAppearance({
         progress: progress,
       );
   final baseBody = body.trim().isEmpty ? 'Transfer update' : body.trim();
-  final baseBigText = detail == null || detail.trim().isEmpty
+  final baseBigText = (detail == null || detail.trim().isEmpty)
       ? baseBody
       : '$baseBody\n${detail.trim()}';
 

@@ -53,14 +53,25 @@ extension WebRTCSignalingHandler on WebRTCManager {
     final peerConnection = await createPeerConnection(config);
     session.peerConnection = peerConnection;
     _clearSessionConnectionSnapshot(session);
-    _logTransferState('peer_connection_created_for_offer',
-        transferId: sessionId,
-        data: {
-          'connectionProfile': session.connectionProfile.name,
-          'iceTransportPolicy': config['iceTransportPolicy'],
-          'iceCandidatePoolSize': config['iceCandidatePoolSize'],
-        });
+    _logTransferState('peer_connection_created_for_offer', transferId: sessionId, data: {
+      'profile': session.connectionProfile.name,
+      'policy': config['iceTransportPolicy'],
+      'pool': config['iceCandidatePoolSize'],
+    });
     _bindPeerConnectionHandlers(transferSessionId: sessionId);
+
+    if (session.remoteSupportsNegotiatedDataChannel) {
+      final dcInit = RTCDataChannelInit()
+        ..negotiated = true
+        ..id = 0
+        ..ordered = true;
+      final dataChannel = await peerConnection.createDataChannel(
+        'fileTransfer',
+        dcInit,
+      );
+      session.dataChannel = dataChannel;
+      _setupDataChannel(dataChannel, transferSessionId: sessionId);
+    }
 
     if (queuedCandidatesBeforeReset.isNotEmpty) {
       WebRTCIncomingCandidateRouter.restoreQueuedCandidates(
@@ -76,11 +87,7 @@ extension WebRTCSignalingHandler on WebRTCManager {
 
     if (!identical(session.peerConnection, peerConnection)) {
       Zap.log('WebRTC: Offer handling aborted because peer connection changed');
-      _logTransferState('offer_handling_aborted_stale_peer',
-          transferId: sessionId,
-          data: {
-            'sdpType': offer.type,
-          });
+      _logTransferState('offer_handling_aborted_stale_peer', transferId: sessionId);
       unawaited(peerConnection.close());
       return;
     }
@@ -141,6 +148,7 @@ extension WebRTCSignalingHandler on WebRTCManager {
           sdp: answer.sdp ?? '',
           sdpType: answer.type ?? 'answer',
           supportsCandidateBatching: webRtcSupportsCandidateBatching,
+          supportsNegotiatedDc: webRtcSupportsNegotiatedDataChannel,
         ),
       );
       _logTransferState('answer_sent', transferId: sessionId);

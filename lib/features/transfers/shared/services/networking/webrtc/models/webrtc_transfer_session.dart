@@ -17,6 +17,7 @@ class WebRTCTransferSession {
   bool isInitiator = false;
   bool allowPrivateHostCandidates = true;
   bool remoteSupportsCandidateBatching = false;
+  bool remoteSupportsNegotiatedDataChannel = false;
   WebRTCConnectionProfile connectionProfile = WebRTCConnectionProfile.balanced;
   String? lastReceivedOfferSdp;
   String? lastSelectedIcePairLogKey;

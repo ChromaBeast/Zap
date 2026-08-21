@@ -11,25 +11,26 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     }
     if (payload.type != PayloadType.BYTES || payload.bytes == null) return;
     final decoded = utf8.decode(payload.bytes!);
-    Map<String, dynamic> message;
+    NearbyNativePayloadMessage message;
     try {
-      message = jsonDecode(decoded) as Map<String, dynamic>;
+      final raw = jsonDecode(decoded) as Map<String, dynamic>;
+      message = NearbyNativePayloadMessage.fromMap(raw);
     } catch (_) {
       return;
     }
-    final type = message['type'] as String?;
+    final type = message.type;
     if (type == 'file_meta') {
-      final payloadId = (message['payloadId'] as num?)?.toInt();
+      final payloadId = message.payloadId;
       if (payloadId == null) return;
       _incomingMetas[payloadId] = _IncomingNearbyMeta(
         payloadId: payloadId,
-        transferId: message['transferId'] as String? ?? const Uuid().v4(),
-        fileName: message['fileName'] as String? ?? 'Incoming file',
-        relativePath: message['relativePath'] as String?,
-        size: (message['size'] as num?)?.toInt() ?? 0,
-        sha256: message['sha256'] as String?,
-        senderUid: message['senderUid'] as String?,
-        senderDeviceId: message['senderDeviceId'] as String?,
+        transferId: message.transferId ?? const Uuid().v4(),
+        fileName: message.fileName ?? 'Incoming file',
+        relativePath: message.relativePath,
+        size: message.size ?? 0,
+        sha256: message.sha256,
+        senderUid: message.raw['senderUid'] as String?,
+        senderDeviceId: message.raw['senderDeviceId'] as String?,
         endpointId: endpointId,
       );
       unawaited(_tryFinalizeIncoming(payloadId));

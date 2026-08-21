@@ -1,8 +1,8 @@
 part of '../webrtc_manager.dart';
 
 mixin _WebRTCManagerTurnConfigurationRefresh {
-  static const Duration _turnConfigCacheTtl = Duration(minutes: 5);
-  static const Duration _turnCredentialRefreshWindow = Duration(minutes: 2);
+  static const Duration _turnConfigCacheTtl = Duration(minutes: 30);
+  static const Duration _turnCredentialRefreshWindow = Duration(minutes: 10);
 
   TurnCredentialsService? get _turnCredentialsService;
   set _turnCredentialsService(TurnCredentialsService? value);

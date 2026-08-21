@@ -12,6 +12,7 @@ void main() {
         sdp: 'offer-sdp',
         sdpType: 'offer',
         supportsCandidateBatching: true,
+        supportsNegotiatedDc: true,
       );
       final answer = WebRTCAnswerSignal(
         senderId: 'user-2',
@@ -21,6 +22,7 @@ void main() {
         sdp: 'answer-sdp',
         sdpType: 'answer',
         supportsCandidateBatching: true,
+        supportsNegotiatedDc: true,
       );
 
       final parsedOffer = WebRTCSignalMessage.fromMap(offer.toJson());
@@ -33,12 +35,20 @@ void main() {
         isTrue,
       );
       expect(
+        parsedOffer.supportsNegotiatedDc,
+        isTrue,
+      );
+      expect(
         (parsedAnswer as WebRTCAnswerSignal).supportsCandidateBatching,
+        isTrue,
+      );
+      expect(
+        parsedAnswer.supportsNegotiatedDc,
         isTrue,
       );
     });
 
-    test('defaults batching support to false for older payloads', () {
+    test('defaults batching and negotiated dc support to false for older payloads', () {
       final parsedOffer = WebRTCSignalMessage.fromMap({
         'type': 'offer',
         'senderId': 'user-1',
@@ -63,7 +73,15 @@ void main() {
         isFalse,
       );
       expect(
+        parsedOffer.supportsNegotiatedDc,
+        isFalse,
+      );
+      expect(
         (parsedAnswer as WebRTCAnswerSignal).supportsCandidateBatching,
+        isFalse,
+      );
+      expect(
+        parsedAnswer.supportsNegotiatedDc,
         isFalse,
       );
     });

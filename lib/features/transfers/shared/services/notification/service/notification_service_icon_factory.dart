@@ -4,12 +4,16 @@ class _NotificationIconFactory {
   static const String _appIconAssetPath = AssetDirectory.logoTransparent;
   static const int _iconSize = 128;
   static const int _progressBuckets = 12;
+  static const int _maxCacheSize = 72;
 
   static Future<ui.Image>? _baseIconImageFuture;
   static Future<AndroidBitmap<Object>?>? _requestLargeIconFuture;
   static Future<AndroidBitmap<Object>?>? _completeLargeIconFuture;
   static Future<AndroidBitmap<Object>?>? _warningLargeIconFuture;
   static Future<AndroidBitmap<Object>?>? _errorLargeIconFuture;
+
+  static final Map<String, AndroidBitmap<Object>?> _resolvedProgressBitmaps =
+      <String, AndroidBitmap<Object>?>{};
   static final Map<String, Future<AndroidBitmap<Object>?>>
       _progressIconFutures = <String, Future<AndroidBitmap<Object>?>>{};
 
@@ -70,13 +74,39 @@ class _NotificationIconFactory {
                 _progressBuckets)
             .toStringAsFixed(2);
     final cacheKey = '${frame % 6}:${normalizedProgress ?? 'indeterminate'}';
-    return _progressIconFutures.putIfAbsent(
-      cacheKey,
-      () => _renderInProgressLargeIcon(
-        frame: frame,
-        progress: progress,
-      ),
-    );
+
+    if (_resolvedProgressBitmaps.containsKey(cacheKey)) {
+      return Future<AndroidBitmap<Object>?>.value(
+          _resolvedProgressBitmaps[cacheKey]);
+    }
+
+    if (_progressIconFutures.containsKey(cacheKey)) {
+      return _progressIconFutures[cacheKey]!;
+    }
+
+    _evictOldestCacheEntriesIfNeeded();
+
+    final future = _renderInProgressLargeIcon(
+      frame: frame,
+      progress: progress,
+    ).then((bitmap) {
+      _resolvedProgressBitmaps[cacheKey] = bitmap;
+      return bitmap;
+    });
+
+    _progressIconFutures[cacheKey] = future;
+    return future;
+  }
+
+  static void _evictOldestCacheEntriesIfNeeded() {
+    if (_progressIconFutures.length >= _maxCacheSize) {
+      final keysToRemove =
+          _progressIconFutures.keys.take(_maxCacheSize ~/ 4).toList();
+      for (final key in keysToRemove) {
+        _progressIconFutures.remove(key);
+        _resolvedProgressBitmaps.remove(key);
+      }
+    }
   }
 
   static Future<AndroidBitmap<Object>?> _loadRequestLargeIcon() async {
@@ -119,20 +149,10 @@ class _NotificationIconFactory {
         canvas.drawArc(outerRect, 0, math.pi * 2, false, trackPaint);
         if (progressSweep > 0) {
           canvas.drawArc(
-            outerRect,
-            -math.pi / 2,
-            progressSweep,
-            false,
-            progressPaint,
-          );
+              outerRect, -math.pi / 2, progressSweep, false, progressPaint);
         }
         canvas.drawArc(
-          outerRect,
-          spinnerStart,
-          spinnerSweep,
-          false,
-          spinnerPaint,
-        );
+            outerRect, spinnerStart, spinnerSweep, false, spinnerPaint);
 
         final inset = rect.width * 0.14;
         final destination = ui.Rect.fromLTWH(
@@ -143,12 +163,8 @@ class _NotificationIconFactory {
         );
         canvas.drawImageRect(
           baseImage,
-          ui.Rect.fromLTWH(
-            0,
-            0,
-            baseImage.width.toDouble(),
-            baseImage.height.toDouble(),
-          ),
+          ui.Rect.fromLTWH(0, 0, baseImage.width.toDouble(),
+              baseImage.height.toDouble()),
           destination,
           ui.Paint(),
         );
@@ -196,9 +212,8 @@ class _NotificationIconFactory {
           ..strokeWidth = 10
           ..strokeCap = ui.StrokeCap.round
           ..strokeJoin = ui.StrokeJoin.round;
-        final radius = rect.width / 2;
 
-        canvas.drawCircle(rect.center, radius - 6, circlePaint);
+        canvas.drawCircle(rect.center, (rect.width / 2) - 6, circlePaint);
         drawGlyph(canvas, rect, tickPaint);
       });
       if (iconBytes == null) {
@@ -217,22 +232,14 @@ class _NotificationIconFactory {
     final baseImage = await _loadBaseIconImage();
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder);
-    final rect = ui.Rect.fromLTWH(
-      0,
-      0,
-      _iconSize.toDouble(),
-      _iconSize.toDouble(),
-    );
+    final rect = ui.Rect.fromLTWH(0, 0, _iconSize.toDouble(), _iconSize.toDouble());
 
     await painter(canvas, rect, baseImage);
 
-    final renderedImage = await recorder.endRecording().toImage(
-          _iconSize,
-          _iconSize,
-        );
-    final byteData = await renderedImage.toByteData(
-      format: ui.ImageByteFormat.png,
-    );
+    final renderedImage =
+        await recorder.endRecording().toImage(_iconSize, _iconSize);
+    final byteData =
+        await renderedImage.toByteData(format: ui.ImageByteFormat.png);
     renderedImage.dispose();
     return byteData?.buffer.asUint8List();
   }

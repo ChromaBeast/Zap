@@ -85,16 +85,17 @@ class _SocketReader {
     }
   }
 
-  Future<Map<String, dynamic>> readFrame({
+  Future<LanSocketFrame> readFrame({
     Duration timeout = const Duration(seconds: 8),
   }) async {
     final header = await readBytes(4, timeout: timeout);
     final length = ByteData.sublistView(header).getUint32(0);
     final payload = await readBytes(length, timeout: timeout);
     final decoded = jsonDecode(utf8.decode(payload));
-    return decoded is Map<String, dynamic>
+    final map = decoded is Map<String, dynamic>
         ? decoded
         : Map<String, dynamic>.from(decoded as Map);
+    return LanSocketFrame.fromMap(map);
   }
 
   Future<Uint8List> readBytes(
@@ -125,8 +126,9 @@ class _SocketReader {
   }
 }
 
-Future<void> _writeFrame(Socket socket, Map<String, dynamic> value) async {
-  final payload = utf8.encode(jsonEncode(value));
+Future<void> _writeFrame(Socket socket, dynamic value) async {
+  final map = value is LanSocketFrame ? value.toMap() : Map<String, dynamic>.from(value as Map);
+  final payload = utf8.encode(jsonEncode(map));
   final header = ByteData(4)..setUint32(0, payload.length);
   socket.add(header.buffer.asUint8List());
   socket.add(payload);

@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/features/profile/models/user_data_export_result.dart';
 
-String? exportTimeLabel(Map<String, dynamic> export) {
-  final raw = export['createdAt'] ?? export['generatedAt'] ?? export['timestamp'];
-  if (raw == null) return 'recently';
-  final parsed = DateTime.tryParse(raw.toString());
-  if (parsed == null) return raw.toString();
-  return '${parsed.year}-${parsed.month.toString().padLeft(2, '0')}-${parsed.day.toString().padLeft(2, '0')}';
+String? exportTimeLabel(UserDataExportResult export) {
+  return export.formattedTimeLabel;
 }
 
 class ExportCard extends StatelessWidget {
