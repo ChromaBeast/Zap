@@ -78,9 +78,13 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
         });
     _bindPeerConnectionHandlers(transferSessionId: transferSessionId);
 
+    final dcInit = RTCDataChannelInit()
+      ..negotiated = true
+      ..id = 0
+      ..ordered = true;
     session.dataChannel = await session.peerConnection!.createDataChannel(
       'fileTransfer',
-      RTCDataChannelInit(),
+      dcInit,
     );
     _logTransferState('data_channel_created',
         transferId: transferSessionId,
@@ -88,6 +92,7 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
           'label': session.dataChannel?.label,
           'forceRelay': forceRelay,
           'connectionProfile': connectionProfile.name,
+          'negotiated': true,
         });
     _setupDataChannel(
       session.dataChannel!,
@@ -134,6 +139,7 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
         sdp: offer.sdp ?? '',
         sdpType: offer.type ?? 'offer',
         supportsCandidateBatching: webRtcSupportsCandidateBatching,
+        supportsNegotiatedDc: webRtcSupportsNegotiatedDataChannel,
       ),
     );
     _logTransferState('offer_sent', transferId: transferSessionId);
@@ -169,6 +175,7 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
         sdp: offer.sdp ?? '',
         sdpType: offer.type ?? 'offer',
         supportsCandidateBatching: webRtcSupportsCandidateBatching,
+        supportsNegotiatedDc: webRtcSupportsNegotiatedDataChannel,
       ),
     );
     _logTransferState('ice_restart_offer_sent', data: {

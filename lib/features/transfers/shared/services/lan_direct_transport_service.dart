@@ -10,6 +10,7 @@ import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/lan_discovery_service.dart';
+import 'package:zap/features/transfers/shared/services/lan_socket_frame.dart';
 import 'package:zap/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';

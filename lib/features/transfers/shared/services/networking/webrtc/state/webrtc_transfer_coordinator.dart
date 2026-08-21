@@ -45,6 +45,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     session.remoteDeviceId = data.senderDeviceId;
     session.remoteUserId = data.senderId;
     session.remoteSupportsCandidateBatching = data.supportsCandidateBatching;
+    session.remoteSupportsNegotiatedDataChannel = data.supportsNegotiatedDc;
 
     if (session.lastReceivedOfferSdp == data.sdp) {
       Zap.log('WebRTC: Duplicate offer for session, ignoring');
@@ -121,6 +122,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     }
 
     session!.remoteSupportsCandidateBatching = data.supportsCandidateBatching;
+    session.remoteSupportsNegotiatedDataChannel = data.supportsNegotiatedDc;
     _logTransferState('answer_received', transferId: transferId);
     final answer = RTCSessionDescription(data.sdp, data.sdpType);
     await _handleAnswer(answer, transferSessionId: transferId);
@@ -165,21 +167,8 @@ extension WebRTCTransferCoordinator on WebRTCManager {
       case WebRTCIncomingCandidateDisposition.queueActiveSession:
       case WebRTCIncomingCandidateDisposition.applyNow:
         _logTransferState('candidate_received', transferId: transferId, data: {
-          'candidateType': RegExp(r'typ ([a-zA-Z0-9]+)')
-                  .firstMatch(data.candidate)
-                  ?.group(1) ??
-              'unknown',
-          'candidateProtocol': RegExp(r'candidate:\S+ \d+ ([a-zA-Z0-9]+) \d+')
-                  .firstMatch(data.candidate)
-                  ?.group(1)
-                  ?.toLowerCase() ??
-              'unknown',
-          'candidateAddress':
-              RegExp(r'candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ \S+')
-                  .firstMatch(data.candidate)
-                  ?.group(1),
-          'candidateRelatedAddress':
-              RegExp(r'raddr (\S+)').firstMatch(data.candidate)?.group(1),
+          'candidateType': RegExp(r'typ (\w+)').firstMatch(data.candidate)?.group(1) ?? 'unknown',
+          'candidateProtocol': RegExp(r'candidate:\S+ \d+ (\w+)').firstMatch(data.candidate)?.group(1)?.toLowerCase() ?? 'unknown',
           'disposition': disposition.name,
         });
         await _handleRemoteCandidate(

@@ -81,6 +81,16 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
             reason: reason,
             notifyRemote: false,
           );
+        } else if (messageType == 'p2p_progress') {
+          final p2pTransferId = data['transferId']?.toString() ?? transferSessionId;
+          final bytes = (data['bytes'] as num?)?.toInt() ?? 0;
+          final total = (data['total'] as num?)?.toInt() ?? 0;
+          if (p2pTransferId != null && total > 0) {
+            final p = (bytes / total).clamp(0.0, 1.0);
+            for (final listener in List.of(_progressListeners)) {
+              listener(p2pTransferId, p);
+            }
+          }
         } else if (messageType == 'pause_transfer') {
           session.isPausedByRemote = true;
           session.flowControlCompleter ??= Completer<void>();
@@ -92,10 +102,6 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
           if (completer != null && !completer.isCompleted) completer.complete();
           Zap.log('FlowControl: Received resume_transfer from remote.');
         }
-      } on FormatException catch (e) {
-        Zap.log('Ignoring malformed data channel message: $e');
-        _logTransferState('data_channel_message_malformed',
-            transferId: transferSessionId, data: {'error': e.toString()});
       } catch (e) {
         Zap.log('Ignoring malformed data channel message: $e');
         _logTransferState('data_channel_message_malformed',

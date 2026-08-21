@@ -1,0 +1,4 @@
+• Optimized WebRTC peer connection latency for faster P2P file transfers.
+• Improved transfer initialization and direct LAN/Nearby connection setup speed.
+• Smart transfer routing enhancements for smoother batch file sharing.
+• Overall performance polish and stability fixes.

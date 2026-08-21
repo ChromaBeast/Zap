@@ -29,6 +29,7 @@ part 'service/notification_service_init.dart';
 part 'service/notification_service_token.dart';
 part 'service/notification_service_display.dart';
 part 'service/notification_service_display_models_base.dart';
+part 'service/notification_service_stage_inferrer.dart';
 part 'service/notification_service_display_models.dart';
 part 'service/notification_service_transfer_notifications.dart';
 part 'service/notification_service_transfer_wrappers.dart';
@@ -40,6 +41,7 @@ part 'service/notification_service_message_data.dart';
 part 'service/notification_service_icon_factory.dart';
 part 'service/notification_service_permissions.dart';
 part 'models/notification_preferences.dart';
+part 'models/live_transfer_notification_payload.dart';
 part 'service/notification_service_preferences.dart';
 
 @pragma('vm:entry-point')

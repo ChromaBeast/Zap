@@ -53,9 +53,7 @@ List<String> prioritizeTurnUrlsForTransport(
 
 mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
   static const List<String> _defaultStunUrls = [
-    'stun:stun.l.google.com:19302',
-    'stun:stun1.l.google.com:19302',
-    'stun:stun2.l.google.com:19302',
+    'stun:turn.sheershjaiswal.in:3478',
     'stun:stun.cloudflare.com:3478',
   ];
   static const List<String> _defaultTurnUrls = [
@@ -73,7 +71,7 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
       String.fromEnvironment('UNISHARE_TURN_URLS_AMERICAS', defaultValue: '');
   static const String _envTurnRegion =
       String.fromEnvironment('UNISHARE_TURN_REGION', defaultValue: '');
-  static const Duration _turnCredentialsTtlRequest = Duration(hours: 1);
+  static const Duration _turnCredentialsTtlRequest = Duration(hours: 6);
 
   List<String> _prioritizeTurnUrls(
     List<String> urls, {

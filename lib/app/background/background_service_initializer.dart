@@ -11,6 +11,7 @@ Future<void> initBackgroundTransferService() async {
     androidConfiguration: AndroidConfiguration(
       onStart: backgroundTransferMain,
       autoStart: false,
+      autoStartOnBoot: false,
       isForegroundMode: true,
       notificationChannelId: 'zap_bg_transfer',
       initialNotificationTitle: 'Zap Transfer',

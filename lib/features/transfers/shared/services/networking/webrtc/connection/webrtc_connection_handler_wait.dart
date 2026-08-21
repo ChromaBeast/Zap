@@ -80,7 +80,31 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
       }
     });
 
-    pollTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
+    void tryCompleteOnOpen(WebRTCTransferSession? session) {
+      if (session?.dataChannel?.state ==
+          RTCDataChannelState.RTCDataChannelOpen) {
+        pollTimer?.cancel();
+        timeoutTimer?.cancel();
+        stalledIceWatchdog?.cancel();
+        waitStopwatch.stop();
+        _logTransferState('wait_open_completed', data: {
+          ...buildWebRTCPhaseTelemetry(
+            phase: 'wait_open_completed',
+            elapsedMs: waitStopwatch.elapsedMilliseconds,
+            timeoutSeconds: timeoutSeconds,
+            peerState: sessionConnectionState(session),
+            iceState: sessionIceConnectionState(session),
+            dataChannelState: sessionDataChannelState(session),
+          ),
+        });
+        if (!completer.isCompleted) completer.complete();
+      }
+    }
+
+    tryCompleteOnOpen(initialSession);
+    if (completer.isCompleted) return completer.future;
+
+    pollTimer = Timer.periodic(const Duration(milliseconds: 50), (_) {
       final session = sessionForWait();
       if (transferSessionId != null &&
           session != null &&
@@ -111,21 +135,7 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
 
       if (session?.dataChannel?.state ==
           RTCDataChannelState.RTCDataChannelOpen) {
-        pollTimer?.cancel();
-        timeoutTimer?.cancel();
-        stalledIceWatchdog?.cancel();
-        waitStopwatch.stop();
-        _logTransferState('wait_open_completed', data: {
-          ...buildWebRTCPhaseTelemetry(
-            phase: 'wait_open_completed',
-            elapsedMs: waitStopwatch.elapsedMilliseconds,
-            timeoutSeconds: timeoutSeconds,
-            peerState: sessionConnectionState(session),
-            iceState: sessionIceConnectionState(session),
-            dataChannelState: sessionDataChannelState(session),
-          ),
-        });
-        if (!completer.isCompleted) completer.complete();
+        tryCompleteOnOpen(session);
         return;
       }
 

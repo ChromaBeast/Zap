@@ -61,19 +61,19 @@ extension NotificationServiceLiveUpdates on NotificationService {
         ? null
         : (state.progress!.clamp(0.0, 1.0) * 100).round();
 
-    final payload = <String, dynamic>{
-      'transferId': state.transferId,
-      'title': state.title,
-      'body': appearance.progressText,
-      'progressPercent': progressPercent,
-      'indeterminate': appearance.usesIndeterminateProgress && state.ongoing,
-      'ongoing': state.ongoing,
-      'shortCriticalText': _buildShortCriticalText(
+    final payload = LiveTransferNotificationPayload(
+      transferId: state.transferId,
+      title: state.title,
+      body: appearance.progressText,
+      progressPercent: progressPercent,
+      indeterminate: appearance.usesIndeterminateProgress && state.ongoing,
+      ongoing: state.ongoing,
+      shortCriticalText: _buildShortCriticalText(
         progressPercent: progressPercent,
         stage: state.stage,
       ),
-      'whenEpochMs': state.timestampMs,
-    };
+      whenEpochMs: state.timestampMs,
+    ).toMap();
 
     try {
       if (state.stage == TransferNotificationStage.completed) {

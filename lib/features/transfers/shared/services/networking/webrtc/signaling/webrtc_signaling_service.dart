@@ -106,46 +106,6 @@ class WebRTCSignalingService {
     _isListening = true;
   }
 
-  Future<void> sendOffer(
-      String targetUserId,
-      String targetDeviceId,
-      String senderDeviceId,
-      String transferId,
-      WebRTCOfferSignal offerData) async {
-    Zap.log('WebRTC Signaling: Sending offer'
-        ' transfer=$transferId'
-        ' targetUser=$targetUserId'
-        ' targetDevice=$targetDeviceId'
-        ' senderDevice=$senderDeviceId');
-    await _db.ref('signaling/$targetUserId/$targetDeviceId').push().set({
-      ...offerData.toJson(),
-      'senderId': _userId,
-      'senderDeviceId': senderDeviceId,
-      'transferId': transferId,
-      'ts': DateTime.now().millisecondsSinceEpoch,
-    });
-  }
-
-  Future<void> sendAnswer(
-      String targetUserId,
-      String targetDeviceId,
-      String senderDeviceId,
-      String transferId,
-      WebRTCAnswerSignal answerData) async {
-    Zap.log('WebRTC Signaling: Sending answer'
-        ' transfer=$transferId'
-        ' targetUser=$targetUserId'
-        ' targetDevice=$targetDeviceId'
-        ' senderDevice=$senderDeviceId');
-    await _db.ref('signaling/$targetUserId/$targetDeviceId').push().set({
-      ...answerData.toJson(),
-      'senderId': _userId,
-      'senderDeviceId': senderDeviceId,
-      'transferId': transferId,
-      'ts': DateTime.now().millisecondsSinceEpoch,
-    });
-  }
-
   Future<void> sendCandidate(
     String targetUserId,
     String targetDeviceId,
@@ -176,16 +136,17 @@ class WebRTCSignalingService {
     _pendingCandidateBatchingSupport[key] =
         (_pendingCandidateBatchingSupport[key] ?? false) || allowBatching;
     _candidateBatchTimers[key]?.cancel();
-    // Tiered batch window: fast on the first flush, progressively slower later.
+    // Tiered batch window: immediate 0ms on the first flush (host/srflx candidates),
+    // progressively batched for later relay candidates to optimize RTDB writes.
     final flushCount = _candidateBatchFlushCount[key] ?? 0;
     final baseWindowMs =
         candidateBatchWindow.inMilliseconds.clamp(1, 5000).toInt();
     final tieredWindow = Duration(
       milliseconds: flushCount == 0
-          ? baseWindowMs
+          ? 0
           : flushCount == 1
-              ? (baseWindowMs * 2).clamp(1, 5000).toInt()
-              : (baseWindowMs * 3).clamp(1, 5000).toInt(),
+              ? baseWindowMs
+              : (baseWindowMs * 2).clamp(1, 5000).toInt(),
     );
     _candidateBatchTimers[key] = Timer(tieredWindow, () {
       unawaited(_flushCandidateBatch(

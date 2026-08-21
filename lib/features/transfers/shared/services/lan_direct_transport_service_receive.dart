@@ -52,15 +52,15 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
   Future<void> _receiveFile(
     Socket socket,
     _SocketReader reader,
-    Map<String, dynamic> frame,
+    LanSocketFrame frame,
   ) async {
-    final transferId = frame['transferId'] as String? ?? const Uuid().v4();
+    final transferId = frame.transferId ?? const Uuid().v4();
     _activeSockets[transferId] = socket;
     try {
-      final fileName = frame['fileName'] as String? ?? 'Incoming file';
-      final relativePath = frame['relativePath'] as String?;
-      final size = (frame['size'] as num?)?.toInt() ?? 0;
-      final expectedSha256 = frame['sha256'] as String?;
+      final fileName = frame.fileName ?? 'Incoming file';
+      final relativePath = frame.raw['relativePath'] as String?;
+      final size = (frame.raw['size'] as num?)?.toInt() ?? frame.fileSize ?? 0;
+      final expectedSha256 = frame.raw['sha256'] as String?;
       final prefs = Zap.find<ReceivePreferencesService>();
       final destination = await prefs.initialDirectory();
       final storage =

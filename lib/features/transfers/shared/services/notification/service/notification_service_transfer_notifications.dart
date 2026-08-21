@@ -117,6 +117,26 @@ extension NotificationServiceTransferNotifications on NotificationService {
     final notificationId = transferId != null
         ? _notificationIdForKey(this, _transferNotificationKey(transferId))
         : DateTime.now().millisecondsSinceEpoch ~/ 1000;
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final lastPostTime =
+        transferId != null ? _lastTransferNotificationPostTimeMs[transferId] : null;
+
+    final isTerminal = !ongoing ||
+        appearance.stage == TransferNotificationStage.completed ||
+        appearance.stage == TransferNotificationStage.failed ||
+        appearance.stage == TransferNotificationStage.cancelled ||
+        appearance.stage == TransferNotificationStage.skipped;
+
+    final progressDelta = (safeProgress != null &&
+            existingState?.lastPostedProgress != null)
+        ? (safeProgress - existingState!.lastPostedProgress!).abs()
+        : 1.0;
+    final stageChanged = appearance.stage != existingState?.lastPostedStage;
+    final isTooSoon = lastPostTime != null && (now - lastPostTime < 1000);
+    final shouldThrottle =
+        ongoing && !isTerminal && !stageChanged && progressDelta < 0.02 && isTooSoon;
+
     final effectiveState = transferId == null
         ? null
         : _TransferNotificationState(
@@ -132,20 +152,19 @@ extension NotificationServiceTransferNotifications on NotificationService {
             indeterminate: indeterminate,
             visualState: appearance.visualState,
             timestampMs: showCompleteIcon
-                ? DateTime.now().millisecondsSinceEpoch
-                : existingState?.timestampMs ??
-                    DateTime.now().millisecondsSinceEpoch,
+                ? now
+                : existingState?.timestampMs ?? now,
             animationFrame: existingState?.animationFrame ?? 0,
+            lastPostedProgress: shouldThrottle
+                ? existingState?.lastPostedProgress
+                : safeProgress,
+            lastPostedStage: shouldThrottle
+                ? existingState?.lastPostedStage
+                : appearance.stage,
           );
 
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final lastPostTime = transferId != null ? _lastTransferNotificationPostTimeMs[transferId] : null;
-    final hasAnimationTimer = transferId != null && _transferNotificationAnimationTimers.containsKey(transferId);
-    final isTooSoon = lastPostTime != null && (now - lastPostTime < 1000);
-    final shouldThrottle = ongoing && transferId != null && (hasAnimationTimer || isTooSoon);
-
     if (shouldThrottle) {
-      if (effectiveState != null) {
+      if (transferId != null && effectiveState != null) {
         _transferNotificationsById[transferId] = effectiveState;
         if (defaultTargetPlatform == TargetPlatform.android && !kIsWeb) {
           _ensureTransferNotificationAnimation(this, transferId);
@@ -164,12 +183,9 @@ extension NotificationServiceTransferNotifications on NotificationService {
 
     if (effectiveState != null) {
       if (!ongoing) {
-        // Terminal notification: stop animation and clear tracking state.
         _stopTransferNotificationAnimation(this, transferId!, clearState: false);
         _transferNotificationsById.remove(transferId);
       } else {
-        // Ongoing notification: update state; defer timer start until after the
-        // live-update check so we don't start then immediately stop the timer.
         _transferNotificationsById[transferId!] = effectiveState;
       }
     }
@@ -184,7 +200,6 @@ extension NotificationServiceTransferNotifications on NotificationService {
       return;
     }
 
-    // Live updates are not available. Start the animation timer now (Android only).
     if (effectiveState != null &&
         ongoing &&
         defaultTargetPlatform == TargetPlatform.android &&

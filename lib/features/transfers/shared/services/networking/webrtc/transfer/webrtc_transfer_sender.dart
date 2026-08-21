@@ -152,6 +152,16 @@ extension WebRTCTransferSender on WebRTCManager {
             for (final listener in List.of(_progressListeners)) {
               listener(progressId, progress);
             }
+            if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
+              try {
+                channel.send(RTCDataChannelMessage(jsonEncode({
+                  'type': 'p2p_progress',
+                  'transferId': effectiveTransferId,
+                  'bytes': sent,
+                  'total': size,
+                })));
+              } catch (_) {}
+            }
           }
         }
       }
