@@ -9,8 +9,10 @@ extension DeviceServicePresence on DeviceService {
       'isOnline': true,
       'lastSeen': ServerValue.timestamp,
     });
+    // Friends read this node, so it follows the visibility preference rather
+    // than the actual connection state.
     await _db.ref('presence/${user.uid}/$_currentDeviceId').update({
-      'isOnline': true,
+      'isOnline': shareOnlineStatus.value,
       'lastSeen': ServerValue.timestamp,
     });
   }

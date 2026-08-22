@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
@@ -6,6 +7,7 @@ import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
 import 'package:zap/core/widgets/app_text_field.dart';
 import 'package:zap/core/widgets/app_button.dart';
 import 'package:zap/core/widgets/app_snackbar.dart';
+import 'package:zap/features/auth/widgets/auth_footer_link.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
@@ -19,6 +21,8 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _emailFocus = FocusNode();
+  final _passwordFocus = FocusNode();
   final _formKey = GlobalKey<FormState>();
   bool _isLoading = false;
 
@@ -26,6 +30,8 @@ class _LoginScreenState extends State<LoginScreen> {
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _emailFocus.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
@@ -37,6 +43,9 @@ class _LoginScreenState extends State<LoginScreen> {
           _emailController.text.trim(),
           _passwordController.text.trim(),
         );
+        // Closes the autofill scope so the platform offers to save the
+        // credentials that just worked.
+        TextInput.finishAutofillContext();
         await Zap.offAllNamed(AppRoutes.root);
       } catch (error) {
         if (!mounted) return;
@@ -70,10 +79,17 @@ class _LoginScreenState extends State<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               AppTextField(
-                label: 'Email Address',
+                label: 'Email address',
                 hint: 'name@example.com',
                 controller: _emailController,
+                focusNode: _emailFocus,
                 keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [
+                  AutofillHints.username,
+                  AutofillHints.email,
+                ],
+                onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter your email';
@@ -89,7 +105,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 label: 'Password',
                 hint: 'Enter password',
                 controller: _passwordController,
+                focusNode: _passwordFocus,
                 obscure: true,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.password],
+                onFieldSubmitted: (_) => _handleLogin(),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter your password';
@@ -105,24 +125,18 @@ class _LoginScreenState extends State<LoginScreen> {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => Zap.toNamed(AppRoutes.forgotPassword),
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppTokens.space8,
-                      vertical: AppTokens.space4,
-                    ),
-                  ),
                   child: Text(
-                    'Forgot Password?',
-                    style: AppTokens.label.copyWith(
+                    'Forgot password?',
+                    style: AppTokens.bodyMd.copyWith(
                       color: AppTokens.signalBlue,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: AppTokens.space24),
+              const SizedBox(height: AppTokens.space16),
               AppButton(
-                label: 'Sign In',
+                label: 'Sign in',
                 variant: AppButtonVariant.primary,
                 isLoading: _isLoading,
                 onTap: _handleLogin,
@@ -132,31 +146,10 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
-      footer: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            "Don't have an account? ",
-            style: AppTokens.bodyMd.copyWith(
-              color: AppTokens.mutedTextFor(context),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Zap.toNamed(AppRoutes.signup),
-            style: TextButton.styleFrom(
-              padding: EdgeInsets.zero,
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: Text(
-              'Create Account',
-              style: AppTokens.label.copyWith(
-                color: AppTokens.signalBlue,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
+      footer: AuthFooterLink(
+        prompt: "Don't have an account?",
+        actionLabel: 'Create account',
+        onTap: () => Zap.toNamed(AppRoutes.signup),
       ),
     );
   }

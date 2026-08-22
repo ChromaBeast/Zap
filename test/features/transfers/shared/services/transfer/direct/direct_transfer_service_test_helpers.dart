@@ -34,15 +34,23 @@ DirectTransferConnection _connection({
   );
 }
 
+class _FakeUser extends Mock implements User {
+  @override
+  String get uid => 'user-2';
+}
+
 class _FakeAuthService extends AuthService {
-  _FakeAuthService()
-      : super(
+  _FakeAuthService({User? user})
+      : mockUser = user ?? _FakeUser(),
+        super(
           auth: _MockFirebaseAuth(),
           firestore: _MockFirebaseFirestore(),
         );
 
+  User? mockUser;
+
   @override
-  User? get currentUser => null;
+  User? get currentUser => mockUser;
 }
 
 class _FakeDeviceService extends DeviceService {

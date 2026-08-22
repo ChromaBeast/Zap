@@ -27,31 +27,43 @@ class AppLocalizationsHi extends AppLocalizations {
   String get onboardingContinue => 'जारी रखें';
 
   @override
-  String get onboardingFinish => 'समाप्त';
+  String get onboardingFinish => 'शुरू करें';
 
   @override
   String get onboardingSetupChecklist => 'सेटअप चेकलिस्ट चलाएं';
 
   @override
-  String get onboardingSendTitle => 'सेकंडों में भेजें';
+  String onboardingStepLabel(int step, int total) {
+    return 'चरण $step / $total';
+  }
 
   @override
-  String get onboardingSendDescription =>
-      'फाइलें चुनें, लक्ष्य चुनें, और सार्वजनिक लिंक अपलोड किए बिना एक ही प्रवाह में भेजें।';
+  String get onboardingDiscoverTitle => 'डिवाइस खोजें';
 
   @override
-  String get onboardingPrivacyTitle => 'अपनी शर्तों पर खोजे जाएं';
+  String get onboardingDiscoverDescription =>
+      'आसपास के डिवाइस पलक झपकते ही दिख जाते हैं। कोई पेयरिंग नहीं, कोई पासवर्ड नहीं, बस टैप करें।';
 
   @override
-  String get onboardingPrivacyDescription =>
-      'लोग आपको केवल सटीक ईमेल से ढूंढ सकते हैं, और आप खोज छिपा सकते हैं या अविश्वसनीय लोगों को ब्लॉक कर सकते हैं।';
+  String get onboardingSelectTitle => 'अपनी फाइलें चुनें';
 
   @override
-  String get onboardingTrackTitle => 'हर ट्रांसफर ट्रैक करें';
+  String get onboardingSelectDescription =>
+      'फोटो, वीडियो, दस्तावेज़। सबको एक साथ जोड़ें और पूरा सेट एक बार में भेजें।';
 
   @override
-  String get onboardingTrackDescription =>
-      'अनुमतियां सक्षम करने और ट्रांसफर प्रगति को शुरू से अंत तक देखने के लिए सेटअप जांच का उपयोग करें।';
+  String get onboardingTransferTitle => 'तुरंत ट्रांसफर';
+
+  @override
+  String get onboardingTransferDescription =>
+      'फाइलों को वास्तविक समय में कमरे के आर-पार जाते देखें। कोई क्लाउड नहीं, कोई इंतज़ार नहीं।';
+
+  @override
+  String get onboardingVerifyTitle => 'हमेशा सत्यापित';
+
+  @override
+  String get onboardingVerifyDescription =>
+      'हर ट्रांसफर क्रिप्टोग्राफिक रूप से सत्यापित होता है, इसलिए फाइलें ठीक वैसी ही पहुंचती हैं जैसी भेजी गई थीं।';
 
   @override
   String get qrMyCodeTitle => 'मेरा QR कोड';

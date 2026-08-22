@@ -27,31 +27,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingContinue => 'Continue';
 
   @override
-  String get onboardingFinish => 'Finish';
+  String get onboardingFinish => 'Get started';
 
   @override
-  String get onboardingSetupChecklist => 'Run Setup Checklist';
+  String get onboardingSetupChecklist => 'Run setup checklist';
 
   @override
-  String get onboardingSendTitle => 'Send In Seconds';
+  String onboardingStepLabel(int step, int total) {
+    return 'Step $step of $total';
+  }
 
   @override
-  String get onboardingSendDescription =>
-      'Pick files, choose a target, and send in one flow without uploading to a public link first.';
+  String get onboardingDiscoverTitle => 'Discover devices';
 
   @override
-  String get onboardingPrivacyTitle => 'Stay Discoverable on Your Terms';
+  String get onboardingDiscoverDescription =>
+      'Nearby devices show up in an instant. No pairing, no passwords, just tap and go.';
 
   @override
-  String get onboardingPrivacyDescription =>
-      'People can find you by exact email only, and you can hide discovery or block anyone you do not trust.';
+  String get onboardingSelectTitle => 'Pick your files';
 
   @override
-  String get onboardingTrackTitle => 'Track Every Transfer';
+  String get onboardingSelectDescription =>
+      'Photos, videos, documents. Stack them up and send the whole set at once.';
 
   @override
-  String get onboardingTrackDescription =>
-      'Use setup checks to enable permissions and keep transfer progress visible from start to finish.';
+  String get onboardingTransferTitle => 'Instant transfer';
+
+  @override
+  String get onboardingTransferDescription =>
+      'Watch files move across the room in real time. No cloud, no waiting.';
+
+  @override
+  String get onboardingVerifyTitle => 'Always verified';
+
+  @override
+  String get onboardingVerifyDescription =>
+      'Every transfer is cryptographically verified, so files arrive exactly as they were sent.';
 
   @override
   String get qrMyCodeTitle => 'My QR Code';
