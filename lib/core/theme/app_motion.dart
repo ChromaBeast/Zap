@@ -1,4 +1,4 @@
-import 'package:flutter/animation.dart';
+import 'package:flutter/widgets.dart';
 
 /// Shared spring-first motion presets for Zap UI.
 class AppMotion {
@@ -25,6 +25,17 @@ class AppMotion {
   static const Curve decel = Curves.decelerate;
   static const Curve accel = Curves.easeIn;
 
+  /// Strong ease-out for anything entering or leaving the screen. Flutter's
+  /// built-in easings read as almost-linear at the 200ms durations above, so
+  /// entrances get this instead of [easeOut].
+  static const Curve emphasizedOut = Cubic(0.23, 1, 0.32, 1);
+
+  /// Strong ease-in-out for elements moving or morphing in place.
+  static const Curve emphasizedInOut = Cubic(0.77, 0, 0.175, 1);
+
+  /// iOS-style curve for sheets and panels that slide along one axis.
+  static const Curve sheet = Cubic(0.32, 0.72, 0, 1);
+
   static const SpringDescription cardSpring = SpringDescription(
     mass: 1,
     stiffness: 180,
@@ -40,4 +51,33 @@ class AppMotion {
     stiffness: 220,
     damping: 22,
   );
+
+  /// Whether the platform has asked for reduced motion.
+  ///
+  /// Reduced motion means *fewer and gentler* animations, not none: opacity and
+  /// colour transitions still explain what changed, so they stay. What goes is
+  /// movement -- translation, parallax, scale, and anything that loops forever.
+  /// Use [fadeFor] for the former and [moveFor] / [offsetFor] for the latter.
+  static bool isReduced(BuildContext context) =>
+      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+  /// Duration for opacity- and colour-only transitions. Kept under reduced
+  /// motion, just shortened, so a state change never hard-cuts.
+  static Duration fadeFor(BuildContext context, Duration duration) =>
+      isReduced(context) ? instant : duration;
+
+  /// Duration for motion that translates, scales or rotates. Collapses to zero
+  /// under reduced motion so the widget lands in its final position at once and
+  /// the paired fade carries the transition.
+  static Duration moveFor(BuildContext context, Duration duration) =>
+      isReduced(context) ? Duration.zero : duration;
+
+  /// Entrance travel, suppressed under reduced motion.
+  static Offset offsetFor(BuildContext context, Offset offset) =>
+      isReduced(context) ? Offset.zero : offset;
+
+  /// Stagger delay, collapsed under reduced motion so grouped content arrives
+  /// together instead of cascading.
+  static Duration staggerFor(BuildContext context, Duration delay) =>
+      isReduced(context) ? Duration.zero : delay;
 }

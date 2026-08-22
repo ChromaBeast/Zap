@@ -62,12 +62,29 @@ extension FriendsServiceDiscovery on FriendsService {
   Future<void> updateDiscoveryPreferences(
     FriendDiscoveryPreferences preferences,
   ) async {
+    await _mergeDiscoveryPrefs({
+      'visibility': preferences.visibility.firestoreValue,
+      'acceptsInvites': preferences.acceptsInvites,
+      'shareOnlineStatus': preferences.shareOnlineStatus,
+    });
+  }
+
+  /// Persists only the online-status preference, so callers that do not hold a
+  /// full [FriendDiscoveryPreferences] cannot clobber visibility or invites.
+  ///
+  /// Prefer [FriendsServiceVisibility.setOnlineStatusSharing], which also
+  /// applies the change to the RTDB presence node.
+  Future<void> updateOnlineStatusSharing(bool shareOnlineStatus) async {
+    await _mergeDiscoveryPrefs({'shareOnlineStatus': shareOnlineStatus});
+  }
+
+  /// Merge-writes [values] to `users/{uid}` and its mirrored public profile.
+  Future<void> _mergeDiscoveryPrefs(Map<String, dynamic> values) async {
     final currentUser = _auth.currentUser;
     if (currentUser == null) throw Exception('Not authenticated');
 
-    final updates = {
-      'visibility': preferences.visibility.firestoreValue,
-      'acceptsInvites': preferences.acceptsInvites,
+    final updates = <String, dynamic>{
+      ...values,
       'updatedAt': FieldValue.serverTimestamp(),
     };
 

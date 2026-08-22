@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
 /// Animated logo + tagline shown above the auth card.
@@ -19,7 +20,21 @@ class _ZapWordmarkState extends State<ZapWordmark>
     _ring = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2400),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // An infinite decorative loop is exactly what reduced motion is asking to be
+    // spared. Hold the ring at rest instead: the mark keeps its halo, minus the
+    // pulse.
+    if (AppMotion.isReduced(context)) {
+      if (_ring.isAnimating) _ring.stop();
+      _ring.value = 0;
+    } else if (!_ring.isAnimating) {
+      _ring.repeat();
+    }
   }
 
   @override
