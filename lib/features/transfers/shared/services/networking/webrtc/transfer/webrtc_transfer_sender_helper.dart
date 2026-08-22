@@ -14,6 +14,26 @@ class _WebRTCOutgoingSessionPrep {
   });
 }
 
+/// A chunk whose encryption has been dispatched to the cipher pool but whose
+/// frame has not been handed to the data channel yet.
+///
+/// [plainLength] is captured at dispatch time because the frame carries the
+/// encrypted length, and [recyclableBuffer] is the scratch buffer the plaintext
+/// was read into — returned to the sender's free list once the frame is on the
+/// channel, so a long transfer does not allocate a fresh chunk-sized buffer per
+/// chunk.
+class _PendingOutgoingChunk {
+  _PendingOutgoingChunk({
+    required this.frame,
+    required this.plainLength,
+    this.recyclableBuffer,
+  });
+
+  final Future<Uint8List> frame;
+  final int plainLength;
+  final Uint8List? recyclableBuffer;
+}
+
 extension WebRTCTransferSenderHelper on WebRTCManager {
   Future<_WebRTCOutgoingSessionPrep> _prepareOutgoingSession({
     required String name,

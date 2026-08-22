@@ -4,7 +4,11 @@ class _NotificationIconFactory {
   static const String _appIconAssetPath = AssetDirectory.logoTransparent;
   static const int _iconSize = 128;
   static const int _progressBuckets = 12;
-  static const int _maxCacheSize = 72;
+  // Must stay above the number of distinct cache keys the factory can produce
+  // (6 animation frames x (_progressBuckets + 1 rounded values + indeterminate)
+  // = 84). A smaller cap guarantees eviction mid-transfer and re-renders icons
+  // that were already encoded.
+  static const int _maxCacheSize = 96;
 
   static Future<ui.Image>? _baseIconImageFuture;
   static Future<AndroidBitmap<Object>?>? _requestLargeIconFuture;

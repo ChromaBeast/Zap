@@ -71,12 +71,10 @@ Future<void> _processAutomationQueue(TransferAutomationService service) async {
 
       try {
         final file = File(item.filePath);
-        final shareable = ShareableFile.fromPlatformFile(
-          PlatformFile(
-            name: p.basename(item.filePath),
-            path: item.filePath,
-            size: await file.length(),
-          ),
+        final shareable = ShareableFile(
+          name: p.basename(item.filePath),
+          path: item.filePath,
+          size: await file.length(),
         );
         await controller.sendFilesToDeviceBatch([shareable], target);
         _markSignatureSent(service, item.signature);

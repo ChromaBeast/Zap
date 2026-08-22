@@ -21,11 +21,44 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
       info: utf8.encode('webrtc-app-layer-secure-v1'),
     );
     final keyBytes = await derived.extractBytes();
-    return WebRTCAppLayerCryptoState(
+    final encryptionKeyBytes = Uint8List.fromList(keyBytes.sublist(0, 32));
+    final state = WebRTCAppLayerCryptoState(
       transferId: transferId,
-      encryptionKey: SecretKey(keyBytes.sublist(0, 32)),
+      encryptionKey: SecretKey(encryptionKeyBytes),
+      encryptionKeyBytes: encryptionKeyBytes,
       authKey: keyBytes.sublist(32, 64),
     );
+    if (!kIsWeb) {
+      // Spawned here rather than on first chunk: construction does not block,
+      // and the handshake still has a round trip to run, so the workers are
+      // warm by the time the first chunk needs one.
+      state.cipherPool = WebRTCChunkCipherPool(
+        keyBytes: encryptionKeyBytes,
+        workerCount: _chunkCipherWorkerCount(),
+      );
+    }
+    return state;
+  }
+
+  /// Leaves one core for the platform's WebRTC/SCTP threads and the UI isolate,
+  /// and caps the pool so a many-core desktop does not hold an unbounded number
+  /// of in-flight chunks in memory.
+  int _chunkCipherWorkerCount() {
+    final usable = Platform.numberOfProcessors - 1;
+    if (usable < 1) return 1;
+    return usable > 4 ? 4 : usable;
+  }
+
+  /// AAD binds each frame to its transfer, position, and length, so a frame
+  /// cannot be replayed at a different offset or in a different transfer.
+  Uint8List _chunkAadBytes({
+    required String transferId,
+    required int chunkIndex,
+    required int plainSize,
+    required int fileSize,
+  }) {
+    return utf8.encoder
+        .convert('$transferId|$chunkIndex|$plainSize|$fileSize');
   }
 
   Future<_WebRTCEncryptedPayload> _encryptJson(
@@ -58,10 +91,18 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
   Uint8List _generateCounterNonce(int chunkIndex) {
     final nonce = Uint8List(12);
     final bd = ByteData.sublistView(nonce);
-    bd.setUint64(4, chunkIndex, Endian.big);
+    // Write the counter as a big-endian uint32 into the last 4 bytes. This is
+    // byte-for-byte identical to `setUint64(4, chunkIndex, Endian.big)` because
+    // _throwIfNonceCounterUnsafe caps chunkIndex below 0xFFFF0000 < 2^32, so
+    // bytes 4..7 are always zero — but setUint64 throws UnsupportedError on
+    // dart2js, which has no 64-bit integers, and this runs before the kIsWeb
+    // branches in _encryptChunk/_decryptChunk.
+    bd.setUint32(8, chunkIndex, Endian.big);
     return nonce;
   }
 
+  /// Chunk encryption fallback for platforms without a worker pool (web).
+  /// Native chunks go through [WebRTCChunkCipher.encryptFrame] instead.
   Future<_WebRTCEncryptedPayload> _encryptChunk(
     WebRTCAppLayerCryptoState cryptoState, {
     required String transferId,
@@ -80,6 +121,8 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
     );
   }
 
+  /// Chunk decryption fallback for platforms without a worker pool (web).
+  /// Native chunks go through [WebRTCChunkCipher.decryptFrame] instead.
   Future<List<int>> _decryptChunk(
     WebRTCAppLayerCryptoState cryptoState, {
     required String transferId,
@@ -89,123 +132,61 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
     required _WebRTCEncryptedPayload encrypted,
   }) async {
     _throwIfNonceCounterUnsafe(chunkIndex);
-    final aad = '$transferId|$chunkIndex|$plainSize|$fileSize';
     final nonce = _generateCounterNonce(chunkIndex);
-    final aadBytes = utf8.encode(aad);
-
-    if (kIsWeb) {
-      return AesGcm.with256bits().decrypt(
-        SecretBox(
-          encrypted.cipherText,
-          nonce: nonce,
-          mac: Mac(encrypted.mac),
-        ),
-        secretKey: cryptoState.encryptionKey,
-        aad: aadBytes,
-      );
-    }
-
-    final keyBytes = await cryptoState.encryptionKey.extractBytes();
-    final cipherText = encrypted.cipherText is Uint8List
-        ? encrypted.cipherText
-        : Uint8List.fromList(encrypted.cipherText);
-    final macBytes = encrypted.mac is Uint8List
-        ? encrypted.mac
-        : Uint8List.fromList(encrypted.mac);
-
-    return Isolate.run(() async {
-      return AesGcm.with256bits().decrypt(
-        SecretBox(
-          cipherText,
-          nonce: nonce,
-          mac: Mac(macBytes),
-        ),
-        secretKey: SecretKey(keyBytes),
-        aad: aadBytes,
-      );
-    });
+    return AesGcm.with256bits().decrypt(
+      SecretBox(
+        encrypted.cipherText,
+        nonce: nonce,
+        mac: Mac(encrypted.mac),
+      ),
+      secretKey: cryptoState.encryptionKey,
+      aad: _chunkAadBytes(
+        transferId: transferId,
+        chunkIndex: chunkIndex,
+        plainSize: plainSize,
+        fileSize: fileSize,
+      ),
+    );
   }
 
+  /// Used for the `metadata_encrypted` control message only — a few hundred
+  /// bytes, once per transfer. Running that inline is cheaper than any form of
+  /// isolate hand-off, and the previous `Isolate.run` here paid a full spawn for
+  /// it.
   Future<_WebRTCEncryptedPayload> _encryptBytes(
     WebRTCAppLayerCryptoState cryptoState,
     List<int> bytes, {
     required List<int> nonce,
     required String aad,
   }) async {
-    final aadBytes = utf8.encode(aad);
-    if (kIsWeb) {
-      final box = await AesGcm.with256bits().encrypt(
-        bytes,
-        secretKey: cryptoState.encryptionKey,
-        nonce: nonce,
-        aad: aadBytes,
-      );
-      return _WebRTCEncryptedPayload(
-        nonce: box.nonce,
-        cipherText: box.cipherText,
-        mac: box.mac.bytes,
-      );
-    }
-
-    final keyBytes = await cryptoState.encryptionKey.extractBytes();
-    final bytesToSend = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
-    final nonceToSend = nonce is Uint8List ? nonce : Uint8List.fromList(nonce);
-
-    return Isolate.run(() async {
-      final box = await AesGcm.with256bits().encrypt(
-        bytesToSend,
-        secretKey: SecretKey(keyBytes),
-        nonce: nonceToSend,
-        aad: aadBytes,
-      );
-      return _WebRTCEncryptedPayload(
-        nonce: box.nonce,
-        cipherText: box.cipherText,
-        mac: box.mac.bytes,
-      );
-    });
+    final box = await AesGcm.with256bits().encrypt(
+      bytes,
+      secretKey: cryptoState.encryptionKey,
+      nonce: nonce,
+      aad: utf8.encode(aad),
+    );
+    return _WebRTCEncryptedPayload(
+      nonce: box.nonce,
+      cipherText: box.cipherText,
+      mac: box.mac.bytes,
+    );
   }
 
+  /// Counterpart to [_encryptBytes]; see the note there about running inline.
   Future<List<int>> _decryptBytes(
     WebRTCAppLayerCryptoState cryptoState,
     _WebRTCEncryptedPayload payload, {
     required String aad,
   }) async {
-    final aadBytes = utf8.encode(aad);
-    if (kIsWeb) {
-      return AesGcm.with256bits().decrypt(
-        SecretBox(
-          payload.cipherText,
-          nonce: payload.nonce,
-          mac: Mac(payload.mac),
-        ),
-        secretKey: cryptoState.encryptionKey,
-        aad: aadBytes,
-      );
-    }
-
-    final keyBytes = await cryptoState.encryptionKey.extractBytes();
-    final cipherText = payload.cipherText is Uint8List
-        ? payload.cipherText
-        : Uint8List.fromList(payload.cipherText);
-    final nonce = payload.nonce is Uint8List
-        ? payload.nonce
-        : Uint8List.fromList(payload.nonce);
-    final macBytes = payload.mac is Uint8List
-        ? payload.mac
-        : Uint8List.fromList(payload.mac);
-
-    return Isolate.run(() async {
-      return AesGcm.with256bits().decrypt(
-        SecretBox(
-          cipherText,
-          nonce: nonce,
-          mac: Mac(macBytes),
-        ),
-        secretKey: SecretKey(keyBytes),
-        aad: aadBytes,
-      );
-    });
+    return AesGcm.with256bits().decrypt(
+      SecretBox(
+        payload.cipherText,
+        nonce: payload.nonce,
+        mac: Mac(payload.mac),
+      ),
+      secretKey: cryptoState.encryptionKey,
+      aad: utf8.encode(aad),
+    );
   }
 
   List<int> _digest(List<int> key, String value) {
@@ -231,6 +212,7 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
         session.cryptoTransferId != transferId) {
       return;
     }
+    session.cryptoState?.cipherPool?.dispose();
     session.cryptoState = null;
     session.pendingCryptoKeyPair = null;
     session.cryptoHandshakeCompleter = null;
@@ -251,6 +233,15 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
     result.setRange(4, 4 + macLen, encrypted.mac);
     result.setRange(4 + macLen, result.length, encrypted.cipherText);
     return result;
+  }
+
+  /// Reads the plaintext length from a wire frame header without copying the
+  /// body. Used to build the AAD before handing the frame to the worker pool.
+  int _readFramePlainSize(Uint8List frame) {
+    if (frame.length < 20) {
+      throw const FormatException('Encrypted WebRTC chunk frame is too short.');
+    }
+    return ByteData.sublistView(frame, 0, 4).getUint32(0);
   }
 
   _WebRTCChunkFrame _decodeEncryptedChunkFrame(Uint8List frame) {

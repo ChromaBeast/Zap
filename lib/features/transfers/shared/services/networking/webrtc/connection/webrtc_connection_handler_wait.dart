@@ -1,6 +1,15 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCConnectionHandlerWait on WebRTCManager {
+  /// How long ICE may sit in `checking` before we force a relay-only restart.
+  static const Duration _stalledIceWatchdogDelay = Duration(milliseconds: 2500);
+
+  /// Cadence for the fallback poller. Data-channel open arrives as an event via
+  /// [WebRTCTransferSession.dataChannelOpenListeners], so this only has to catch
+  /// terminal peer/ICE states and session teardown — it no longer gates how fast
+  /// a successful connection is observed.
+  static const Duration _statePollInterval = Duration(milliseconds: 250);
+
   Future<void> waitUntilConnected({
     int timeoutSeconds = 30,
     String? transferSessionId,
@@ -46,6 +55,40 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
     Timer? timeoutTimer;
     Timer? stalledIceWatchdog;
     bool stalledIceRestartFired = false;
+    final listenerSession = initialSession;
+    void Function()? openListener;
+
+    void detachWait() {
+      pollTimer?.cancel();
+      timeoutTimer?.cancel();
+      stalledIceWatchdog?.cancel();
+      final listener = openListener;
+      openListener = null;
+      if (listener != null) {
+        listenerSession?.dataChannelOpenListeners.remove(listener);
+      }
+      waitStopwatch.stop();
+    }
+
+    void tryCompleteOnOpen(WebRTCTransferSession? session) {
+      if (session?.dataChannel?.state !=
+          RTCDataChannelState.RTCDataChannelOpen) {
+        return;
+      }
+      detachWait();
+      _logTransferState('wait_open_completed', data: {
+        ...buildWebRTCPhaseTelemetry(
+          phase: 'wait_open_completed',
+          elapsedMs: waitStopwatch.elapsedMilliseconds,
+          timeoutSeconds: timeoutSeconds,
+          peerState: sessionConnectionState(session),
+          iceState: sessionIceConnectionState(session),
+          dataChannelState: sessionDataChannelState(session),
+        ),
+      });
+      if (!completer.isCompleted) completer.complete();
+    }
+
     _logTransferState('wait_open_started', data: {
       ...buildWebRTCPhaseTelemetry(
         phase: 'wait_open_started',
@@ -57,7 +100,7 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
       ),
     });
 
-    stalledIceWatchdog = Timer(const Duration(milliseconds: 2500), () {
+    stalledIceWatchdog = Timer(_stalledIceWatchdogDelay, () {
       if (completer.isCompleted || stalledIceRestartFired) return;
       final session = sessionForWait();
       final peerConnection = session?.peerConnection;
@@ -72,47 +115,29 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
         _logTransferState('ice_stalled_watchdog_triggered', data: {
           'iceState': iceState.toString(),
           'hasTurnCredentials': hasTurnCredentials,
+          'watchdogMs': _stalledIceWatchdogDelay.inMilliseconds,
         });
-        Zap.log('WebRTC: ICE stalled after 4s — triggering relay-only restart');
+        Zap.log(
+            'WebRTC: ICE stalled after ${_stalledIceWatchdogDelay.inMilliseconds}ms '
+            '— triggering relay-only restart');
         unawaited(_restartIce(forceRelay: true).catchError((e) {
           Zap.log('WebRTC: Stalled-ICE relay restart failed: $e');
         }));
       }
     });
 
-    void tryCompleteOnOpen(WebRTCTransferSession? session) {
-      if (session?.dataChannel?.state ==
-          RTCDataChannelState.RTCDataChannelOpen) {
-        pollTimer?.cancel();
-        timeoutTimer?.cancel();
-        stalledIceWatchdog?.cancel();
-        waitStopwatch.stop();
-        _logTransferState('wait_open_completed', data: {
-          ...buildWebRTCPhaseTelemetry(
-            phase: 'wait_open_completed',
-            elapsedMs: waitStopwatch.elapsedMilliseconds,
-            timeoutSeconds: timeoutSeconds,
-            peerState: sessionConnectionState(session),
-            iceState: sessionIceConnectionState(session),
-            dataChannelState: sessionDataChannelState(session),
-          ),
-        });
-        if (!completer.isCompleted) completer.complete();
-      }
-    }
-
     tryCompleteOnOpen(initialSession);
     if (completer.isCompleted) return completer.future;
 
-    pollTimer = Timer.periodic(const Duration(milliseconds: 50), (_) {
+    openListener = () => tryCompleteOnOpen(sessionForWait());
+    listenerSession?.dataChannelOpenListeners.add(openListener!);
+
+    pollTimer = Timer.periodic(_statePollInterval, (_) {
       final session = sessionForWait();
       if (transferSessionId != null &&
           session != null &&
           _sessionCancelMatches(session)) {
-        pollTimer?.cancel();
-        timeoutTimer?.cancel();
-        stalledIceWatchdog?.cancel();
-        waitStopwatch.stop();
+        detachWait();
         if (!completer.isCompleted) {
           completer.completeError(
             WebRTCTransferCancelledException(_cancelFinalizationFor(session)),
@@ -121,10 +146,7 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
         return;
       }
       if (transferSessionId != null && session == null) {
-        pollTimer?.cancel();
-        timeoutTimer?.cancel();
-        stalledIceWatchdog?.cancel();
-        waitStopwatch.stop();
+        detachWait();
         if (!completer.isCompleted) {
           completer.completeError(
             StateError('Transfer session $transferSessionId was closed.'),
@@ -152,10 +174,7 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
           peerStateText.contains('Closed') ||
           iceStateText.contains('Failed') ||
           iceStateText.contains('Closed')) {
-        pollTimer?.cancel();
-        timeoutTimer?.cancel();
-        stalledIceWatchdog?.cancel();
-        waitStopwatch.stop();
+        detachWait();
         _logTransferState('wait_open_failed_state', data: {
           ...buildWebRTCPhaseTelemetry(
             phase: 'wait_open_failed_state',
@@ -174,9 +193,7 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
     });
 
     timeoutTimer = Timer(Duration(seconds: timeoutSeconds), () {
-      pollTimer?.cancel();
-      stalledIceWatchdog?.cancel();
-      waitStopwatch.stop();
+      detachWait();
       _logTransferState('wait_open_timed_out', data: {
         ...buildWebRTCPhaseTelemetry(
           phase: 'wait_open_timed_out',

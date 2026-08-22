@@ -182,6 +182,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
       connectionProfile: connectionProfile,
       turnServerGroup: turnServerGroup,
       turnUrls: turnUrls,
+      configuration: config,
     );
     _throwIfTransferCancelled(transferSessionId);
     artifactsStopwatch.stop();

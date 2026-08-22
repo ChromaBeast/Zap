@@ -195,7 +195,7 @@ Stream<List<int>> _createDirectTransferStream(
   int offset,
 ) {
   if (kIsWeb) {
-    return entry.file.file.xFile.openRead(offset);
+    return entry.file.file?.xFile.openRead(offset) ?? const Stream.empty();
   }
   return File(entry.file.path!).openRead(offset);
 }

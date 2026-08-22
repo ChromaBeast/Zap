@@ -1,4 +1,3 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
@@ -142,10 +141,8 @@ LocalNearbyPeer samplePeer({
       visibility: visibility,
     );
 
-ShareableFile sampleFile() => ShareableFile.fromPlatformFile(
-      PlatformFile(
-        name: 'sample.txt',
-        size: 12,
-        path: '/tmp/sample.txt',
-      ),
+ShareableFile sampleFile() => ShareableFile(
+      name: 'sample.txt',
+      size: 12,
+      path: '/tmp/sample.txt',
     );

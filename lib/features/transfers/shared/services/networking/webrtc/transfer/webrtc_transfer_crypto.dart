@@ -18,7 +18,19 @@ extension WebRTCTransferCrypto on WebRTCManager {
       _resetAppLayerCrypto(session, transferId: transferId);
       return;
     }
-    if (session.cryptoState?.transferId == transferId) {
+    // Reuse the derived key only while it is still unused. The receiver resets
+    // incomingChunkIndex to 0 for every `metadata` message it sees, so a retry
+    // of the same transferId that kept a partially-used key would leave the
+    // sender encrypting at chunk N while the receiver decrypts at chunk 0 —
+    // every MAC fails and the transfer dies with `write_error`. Resetting
+    // outgoingChunkIndex here instead would re-encrypt under an already-used
+    // (key, nonce) pair, which is a hard AES-GCM break, so when the counter has
+    // advanced we discard the key and run a fresh handshake. The ephemeral
+    // X25519 keypair is regenerated per handshake, so the new key differs even
+    // though HKDF's nonce (the transferId) does not.
+    if (session.cryptoState?.transferId == transferId &&
+        session.outgoingChunkIndex == 0) {
+      session.incomingChunkIndex = 0;
       return;
     }
 
@@ -31,6 +43,10 @@ extension WebRTCTransferCrypto on WebRTCManager {
     }
     final publicKey = await keyPair.extractPublicKey();
     final completer = Completer<void>();
+    // Drop any partially-used key now so a failed handshake cannot leave
+    // _buildOutgoingBinaryChunk encrypting under it.
+    session.cryptoState?.cipherPool?.dispose();
+    session.cryptoState = null;
     session.pendingCryptoKeyPair = keyPair;
     session.cryptoHandshakeCompleter = completer;
     session.cryptoTransferId = transferId;
@@ -69,6 +85,7 @@ extension WebRTCTransferCrypto on WebRTCManager {
     );
     final localKeyPair = await X25519().newKeyPair();
     final localPublicKey = await localKeyPair.extractPublicKey();
+    session.cryptoState?.cipherPool?.dispose();
     session.cryptoState = await _deriveAppLayerCryptoState(
       transferId: transferId,
       localKeyPair: localKeyPair,
@@ -115,6 +132,7 @@ extension WebRTCTransferCrypto on WebRTCManager {
       base64Url.decode(publicKeyB64),
       type: KeyPairType.x25519,
     );
+    session.cryptoState?.cipherPool?.dispose();
     session.cryptoState = await _deriveAppLayerCryptoState(
       transferId: transferId,
       localKeyPair: pendingKeyPair,

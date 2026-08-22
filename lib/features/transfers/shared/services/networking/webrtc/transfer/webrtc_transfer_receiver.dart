@@ -52,12 +52,16 @@ extension WebRTCTransferReceiver on WebRTCManager {
     }
 
     int partialSize = 0;
+    // The resolution is the authority on the expected checksum: it may come from
+    // a planned batch entry rather than from this message.
+    String? expectedSha256 = session.incomingSha256;
     if (!kIsWeb) {
       try {
         final resolution = await _resolveIncomingReceiveResolution(
           this,
           session: session,
         );
+        expectedSha256 = resolution.expectedSha256;
         final file = File(resolution.tempPath);
         if (await file.exists()) {
           partialSize = await file.length();
@@ -71,6 +75,11 @@ extension WebRTCTransferReceiver on WebRTCManager {
       }
     }
     session.receivedBytes = partialSize;
+    _startIncomingDigest(
+      session,
+      expectedSha256: expectedSha256,
+      resumeOffset: partialSize,
+    );
     if (session.receivedBytes > 0 &&
         session.expectedSize > 0 &&
         session.incomingTransferId != null) {
@@ -173,6 +182,9 @@ extension WebRTCTransferReceiver on WebRTCManager {
         await _flushDecryptedBuffer(session);
       }
     }
+    // Fed here rather than from the write buffer so the digest sees exactly the
+    // bytes that were accepted, in file order, including replayed pre-sink ones.
+    session.incomingDigest?.add(chunk);
     session.receivedBytes += chunk.length;
     if (session.expectedSize > 0 && session.incomingTransferId != null) {
       final progress = session.receivedBytes / session.expectedSize;

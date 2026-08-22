@@ -49,19 +49,20 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
       }
       if (channel.state == RTCDataChannelState.RTCDataChannelOpen &&
           session.hostedFile != null) {
+        final fileToUpload = session.hostedFile!;
+        final fileSize = await fileToUpload.length();
         Zap.log(
-            'Data channel open, sending hosted file: ${session.hostedFile?.name}');
+            'Data channel open, sending hosted file: ${fileToUpload.name}');
         _logTransferState('hosted_file_send_start',
             transferId: transferSessionId,
             data: {
-              'fileName': session.hostedFile?.name,
-              'fileSize': session.hostedFile?.size,
+              'fileName': fileToUpload.name,
+              'fileSize': fileSize,
             });
-        final fileToUpload = session.hostedFile!;
         try {
           await sendData(
             name: fileToUpload.name,
-            size: fileToUpload.size,
+            size: fileSize,
             transferSessionId: transferSessionId,
             createStream: (offset) {
               if (kIsWeb) {
@@ -122,6 +123,16 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
         X25519().newKeyPair().then((kp) {
           session.preGeneratedCryptoKeyPair = kp;
         }).catchError((_) {});
+      }
+      if (state == RTCDataChannelState.RTCDataChannelOpen &&
+          session.dataChannelOpenListeners.isNotEmpty) {
+        // Hand the open event straight to waitUntilConnected. Draining the list
+        // first keeps a listener that re-enters this path from looping.
+        final openListeners = List.of(session.dataChannelOpenListeners);
+        session.dataChannelOpenListeners.clear();
+        for (final listener in openListeners) {
+          listener();
+        }
       }
       maybeSendData();
     };

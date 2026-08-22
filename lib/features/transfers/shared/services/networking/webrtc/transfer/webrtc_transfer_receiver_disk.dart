@@ -107,6 +107,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
           final verified = await _verifyIncomingChecksum(
             finalFile.path,
             expectedSha256: resolution.expectedSha256,
+            precomputedSha256: await _finishIncomingDigest(session),
           );
           if (!verified) {
             status = 'failed';
@@ -212,6 +213,10 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
     session.outgoingStartedAt = null;
     session.bufferedIncomingChunks.clear();
     session.decryptedWriteBuffer.clear();
+    // No-op when the digest was already consumed above; this covers the skipped,
+    // failed and web paths, which never ask for its value.
+    session.incomingDigest?.dispose();
+    session.incomingDigest = null;
     _resetAppLayerCrypto(session, transferId: transferId);
   }
 }

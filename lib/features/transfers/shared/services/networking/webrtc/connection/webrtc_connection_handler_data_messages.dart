@@ -16,14 +16,25 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
         final messageType = data['type']?.toString();
         final messageTransferId =
             data['id']?.toString() ?? data['transferId']?.toString();
-        _logTransferState('data_channel_message_text',
-            transferId: messageTransferId ?? transferSessionId,
-            data: {'messageType': messageType});
-        if (_sessionCancelMatches(session, transferId: messageTransferId) &&
-            messageType != 'cancel') {
-          _logTransferState('data_channel_message_ignored_cancelled',
+        // Senders no longer emit `p2p_progress` — the receiver derives progress
+        // from receivedBytes/expectedSize — but builds still rolling out send it
+        // ~10x/second. It falls through to a no-op below; this guard keeps it
+        // from also costing a payload build + sanitize, two Crashlytics log
+        // calls, two buffered log-file lines and a telemetry record per frame,
+        // and from evicting the 250-entry debug ring buildDebugReport needs.
+        final isHighFrequencyMessage = messageType == 'p2p_progress';
+        if (!isHighFrequencyMessage) {
+          _logTransferState('data_channel_message_text',
               transferId: messageTransferId ?? transferSessionId,
               data: {'messageType': messageType});
+        }
+        if (_sessionCancelMatches(session, transferId: messageTransferId) &&
+            messageType != 'cancel') {
+          if (!isHighFrequencyMessage) {
+            _logTransferState('data_channel_message_ignored_cancelled',
+                transferId: messageTransferId ?? transferSessionId,
+                data: {'messageType': messageType});
+          }
           return;
         }
         if (messageType == 'crypto_init') {
@@ -81,16 +92,6 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
             reason: reason,
             notifyRemote: false,
           );
-        } else if (messageType == 'p2p_progress') {
-          final p2pTransferId = data['transferId']?.toString() ?? transferSessionId;
-          final bytes = (data['bytes'] as num?)?.toInt() ?? 0;
-          final total = (data['total'] as num?)?.toInt() ?? 0;
-          if (p2pTransferId != null && total > 0) {
-            final p = (bytes / total).clamp(0.0, 1.0);
-            for (final listener in List.of(_progressListeners)) {
-              listener(p2pTransferId, p);
-            }
-          }
         } else if (messageType == 'pause_transfer') {
           session.isPausedByRemote = true;
           session.flowControlCompleter ??= Completer<void>();
@@ -112,93 +113,105 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
     });
   }
 
+  /// Handles one arriving binary frame.
+  ///
+  /// Everything above the `dataQueue` chain runs synchronously in the data
+  /// channel's message callback, which matters twice over:
+  ///
+  ///  * Flow control only observes real backlog if `pendingWriteBytes` grows as
+  ///    frames arrive. Incrementing it inside the queue closure — where the
+  ///    matching decrement ran in the same closure's `finally` — meant it never
+  ///    held more than a single chunk, so the pause branch was unreachable and
+  ///    the receiver never asked a faster sender to back off.
+  ///  * Dispatching decryption here lets the cipher pool chew through several
+  ///    frames while the head frame is still being written to disk. The queue
+  ///    then serialises only the writes, which is the part that must stay
+  ///    ordered.
   void _handleDataChannelBinaryMessage(
     RTCDataChannelMessage message, {
     required WebRTCTransferSession session,
     required RTCDataChannel channel,
     required String? transferSessionId,
   }) {
+    if (_sessionCancelMatches(session,
+        transferId: session.incomingTransferId)) {
+      _logTransferState('receive_chunk_ignored_cancelled',
+          transferId: session.incomingTransferId ?? transferSessionId,
+          data: {'chunkBytes': message.binary.length});
+      return;
+    }
+
+    final frameBytes = message.binary.length;
+    // Only allocated for the first frame of a transfer. The queue can be
+    // several frames behind by the time it runs this one, and this is a
+    // wire-latency metric, so it has to be stamped on arrival.
+    final arrivedAt =
+        session.incomingFirstByteAt == null ? DateTime.now() : null;
+
+    session.pendingWriteBytes += frameBytes;
+    _refreshReceiveFlowControlMarks(session);
+    _maybePauseRemoteSender(session, channel: channel);
+
+    // _decodeIncomingBinaryChunk takes its chunk index synchronously, so
+    // dispatch order fixes chunk order even though the futures land out of it.
+    final decrypted = _decodeIncomingBinaryChunk(session, message.binary);
+
     session.dataQueue = session.dataQueue.then((_) async {
-      if (_sessionCancelMatches(session,
-          transferId: session.incomingTransferId)) {
-        _logTransferState('receive_chunk_ignored_cancelled',
-            transferId: session.incomingTransferId ?? transferSessionId,
-            data: {'chunkBytes': message.binary.length});
-        return;
-      }
-      if (session.fileSink == null) {
-        if (session.bufferedIncomingChunks.length >= 256) {
-          Zap.log(
-              'WebRTC: Pre-sink buffer cap (256 chunks) exceeded. Closing channel.');
-          unawaited(cancelActiveTransfer(
-            transferId: session.incomingTransferId,
-            transferSessionId: transferSessionId,
-            actor: 'receiver',
-            reason: 'buffer_overflow',
-          ));
+      try {
+        if (_sessionCancelMatches(session,
+            transferId: session.incomingTransferId)) {
+          decrypted.ignore();
+          _logTransferState('receive_chunk_ignored_cancelled',
+              transferId: session.incomingTransferId ?? transferSessionId,
+              data: {'chunkBytes': frameBytes});
           return;
         }
-        session.bufferedIncomingChunks.add(message.binary);
-        _logTransferState('receive_chunk_buffered_pre_metadata',
-            transferId: session.incomingTransferId ?? transferSessionId,
-            data: {
-              'chunkBytes': message.binary.length,
-              'bufferedCount': session.bufferedIncomingChunks.length,
-            });
-        return;
-      }
-      if (session.incomingTransferId != null &&
-          session.expectedSize > 0 &&
-          session.receivedBytes == 0) {
-        session.incomingFirstByteAt ??= DateTime.now();
-        _logTransferState('data_channel_first_binary_chunk',
-            transferId: session.incomingTransferId,
-            data: {
-              'chunkBytes': message.binary.length,
-              if (session.outgoingStartedAt != null &&
-                  session.incomingFirstByteAt != null)
-                'elapsedMs': session.incomingFirstByteAt!
-                    .difference(session.outgoingStartedAt!)
-                    .inMilliseconds,
-            });
-      }
-      final chunkBytesCount = message.binary.length;
-      session.pendingWriteBytes += chunkBytesCount;
-      final tuning = _sendTuningForProfile(session.connectionProfile);
-      final rxHighWaterMark = tuning.highWaterMark ~/ 2;
-      final rxLowWaterMark = tuning.lowWaterMark ~/ 2;
-      if (session.pendingWriteBytes > rxHighWaterMark &&
-          !session.isSenderPaused) {
-        session.isSenderPaused = true;
-        channel.send(RTCDataChannelMessage(jsonEncode({
-          'type': 'pause_transfer',
-          'id': session.incomingTransferId,
-        })));
-        Zap.log(
-          'FlowControl: Receiver buffer high (${session.pendingWriteBytes} bytes > $rxHighWaterMark). '
-          'Sent pause_transfer for ${session.incomingTransferId}.',
-        );
-      }
-      try {
-        final decrypted =
-            await _decodeIncomingBinaryChunk(session, message.binary);
-        await _handleIncomingChunk(decrypted,
+        final chunk = await decrypted;
+        if (session.fileSink == null) {
+          if (session.bufferedIncomingChunks.length >= 256) {
+            Zap.log(
+                'WebRTC: Pre-sink buffer cap (256 chunks) exceeded. Closing channel.');
+            unawaited(cancelActiveTransfer(
+              transferId: session.incomingTransferId,
+              transferSessionId: transferSessionId,
+              actor: 'receiver',
+              reason: 'buffer_overflow',
+            ));
+            return;
+          }
+          // Decrypted, not raw: the nonce counter advances per frame, so frames
+          // are only decryptable in arrival order. Buffering them raw and
+          // replaying them through _handleIncomingChunk once the sink opened
+          // wrote ciphertext to the file.
+          session.bufferedIncomingChunks.add(chunk);
+          _logTransferState('receive_chunk_buffered_pre_metadata',
+              transferId: session.incomingTransferId ?? transferSessionId,
+              data: {
+                'chunkBytes': chunk.length,
+                'bufferedCount': session.bufferedIncomingChunks.length,
+              });
+          return;
+        }
+        if (session.incomingTransferId != null &&
+            session.expectedSize > 0 &&
+            session.incomingFirstByteAt == null) {
+          session.incomingFirstByteAt = arrivedAt ?? DateTime.now();
+          _logTransferState('data_channel_first_binary_chunk',
+              transferId: session.incomingTransferId,
+              data: {
+                'chunkBytes': frameBytes,
+                if (session.outgoingStartedAt != null)
+                  'elapsedMs': session.incomingFirstByteAt!
+                      .difference(session.outgoingStartedAt!)
+                      .inMilliseconds,
+              });
+        }
+        await _handleIncomingChunk(chunk,
             transferSessionId: transferSessionId);
       } finally {
-        session.pendingWriteBytes -= chunkBytesCount;
+        session.pendingWriteBytes -= frameBytes;
         if (session.pendingWriteBytes < 0) session.pendingWriteBytes = 0;
-        if (session.isSenderPaused &&
-            session.pendingWriteBytes <= rxLowWaterMark) {
-          session.isSenderPaused = false;
-          channel.send(RTCDataChannelMessage(jsonEncode({
-            'type': 'resume_transfer',
-            'id': session.incomingTransferId,
-          })));
-          Zap.log(
-            'FlowControl: Receiver buffer low (${session.pendingWriteBytes} bytes <= $rxLowWaterMark). '
-            'Sent resume_transfer for ${session.incomingTransferId}.',
-          );
-        }
+        _maybeResumeRemoteSender(session, channel: channel);
       }
     }).catchError((e) {
       Zap.log('Error in dataQueue sequence: $e');
@@ -212,5 +225,57 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
         ));
       }
     });
+  }
+
+  /// Derives the receive-side watermarks from the session's connection profile,
+  /// recomputing only when the profile changes. The send tuning is halved
+  /// because the receiver's backlog is bounded by disk throughput rather than by
+  /// the SCTP send buffer.
+  void _refreshReceiveFlowControlMarks(WebRTCTransferSession session) {
+    if (session.rxTunedProfile == session.connectionProfile) return;
+    final tuning = _sendTuningForProfile(session.connectionProfile);
+    session.rxHighWaterMark = tuning.highWaterMark ~/ 2;
+    session.rxLowWaterMark = tuning.lowWaterMark ~/ 2;
+    session.rxTunedProfile = session.connectionProfile;
+  }
+
+  void _maybePauseRemoteSender(
+    WebRTCTransferSession session, {
+    required RTCDataChannel channel,
+  }) {
+    if (session.isSenderPaused ||
+        session.pendingWriteBytes <= session.rxHighWaterMark) {
+      return;
+    }
+    session.isSenderPaused = true;
+    channel.send(RTCDataChannelMessage(jsonEncode({
+      'type': 'pause_transfer',
+      'id': session.incomingTransferId,
+    })));
+    Zap.log(
+      'FlowControl: Receiver buffer high (${session.pendingWriteBytes} bytes > '
+      '${session.rxHighWaterMark}). '
+      'Sent pause_transfer for ${session.incomingTransferId}.',
+    );
+  }
+
+  void _maybeResumeRemoteSender(
+    WebRTCTransferSession session, {
+    required RTCDataChannel channel,
+  }) {
+    if (!session.isSenderPaused ||
+        session.pendingWriteBytes > session.rxLowWaterMark) {
+      return;
+    }
+    session.isSenderPaused = false;
+    channel.send(RTCDataChannelMessage(jsonEncode({
+      'type': 'resume_transfer',
+      'id': session.incomingTransferId,
+    })));
+    Zap.log(
+      'FlowControl: Receiver buffer low (${session.pendingWriteBytes} bytes <= '
+      '${session.rxLowWaterMark}). '
+      'Sent resume_transfer for ${session.incomingTransferId}.',
+    );
   }
 }

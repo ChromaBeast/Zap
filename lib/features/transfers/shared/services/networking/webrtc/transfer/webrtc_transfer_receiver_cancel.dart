@@ -115,6 +115,8 @@ extension WebRTCTransferReceiverCancel on WebRTCManager {
     session.webReceivedChunks.clear();
     session.bufferedIncomingChunks.clear();
     session.decryptedWriteBuffer.clear();
+    session.incomingDigest?.dispose();
+    session.incomingDigest = null;
     session.endSignalPending = false;
 
     if (!kIsWeb) {

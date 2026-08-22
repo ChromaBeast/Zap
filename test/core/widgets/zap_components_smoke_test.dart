@@ -102,7 +102,7 @@ void main() {
 
     expect(find.byIcon(LucideIcons.house), findsOneWidget);
     expect(find.byIcon(LucideIcons.users), findsOneWidget);
-    expect(find.byIcon(LucideIcons.history), findsOneWidget);
+    expect(find.byIcon(LucideIcons.rotate_ccw_clock), findsOneWidget);
 
     await tester.tap(find.byIcon(LucideIcons.users));
     await tester.pumpAndSettle();

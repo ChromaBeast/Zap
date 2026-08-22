@@ -13,7 +13,6 @@ import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/friend_share/services/friend_share_runtime_service.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
 import 'package:zap/shared/models/shareable_file.dart';
-import 'package:zap/shared/utils/platform_file_dedupe.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 

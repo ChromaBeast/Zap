@@ -1,6 +1,3 @@
-import 'dart:typed_data';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_route_models.dart';
@@ -28,7 +25,7 @@ void main() {
     test('falls back when a better route cannot start', () async {
       final first = _FakeTransport(
         id: 'first',
-        score: 90,
+        score: 70,
         sendStarted: false,
       );
       final fallback = _FakeTransport(id: 'fallback', score: 40);
@@ -174,11 +171,9 @@ AutoTransferJob _sampleJob() {
     ),
     files: [
       ShareableFile(
-        file: PlatformFile(
-          name: 'hello.txt',
-          size: 5,
-          bytes: Uint8List.fromList([1, 2, 3, 4, 5]),
-        ),
+        name: 'hello.txt',
+        size: 5,
+        path: '/tmp/hello.txt',
       ),
     ],
   );

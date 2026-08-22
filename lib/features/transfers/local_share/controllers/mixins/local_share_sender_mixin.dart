@@ -45,11 +45,12 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
       );
       final sessionId = await sessionFuture;
       _transferSessionIds[transferId] = sessionId;
+      final fileSize = await file.length();
       _webRTCManager.bindOutgoingTransferToSession(
         transferSessionId: sessionId,
         transferId: transferId,
         fileName: file.name,
-        fileSize: file.size,
+        fileSize: fileSize,
         sourcePath: file.path,
       );
       _setLiveCancelAction(transferId);
@@ -97,7 +98,7 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
         transferId: transferId,
         transferSessionId: sessionId,
         name: file.name,
-        size: file.size,
+        size: fileSize,
         sourcePath: file.path,
         createStream: (offset) {
           if (kIsWeb) {

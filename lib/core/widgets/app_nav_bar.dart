@@ -23,7 +23,7 @@ class AppNavBar extends StatelessWidget {
     final items = [
       (icon: LucideIcons.house, label: 'Home', badge: 0),
       (icon: LucideIcons.users, label: 'Friends', badge: friendRequestCount),
-      (icon: LucideIcons.history, label: 'History', badge: unseenTransferCount),
+      (icon: LucideIcons.rotate_ccw_clock, label: 'History', badge: unseenTransferCount),
     ];
 
     return SafeArea(

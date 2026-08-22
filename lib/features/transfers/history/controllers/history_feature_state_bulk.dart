@@ -38,14 +38,14 @@ extension HistoryFeatureStateBulk on HistoryFeatureState {
         .toList(growable: false);
     if (selectedEntries.isEmpty) return;
 
-    final platformFiles = <PlatformFile>[];
+    final shareableFiles = <ShareableFile>[];
     for (final entry in selectedEntries) {
       final path = entry.filePath;
       if (path == null || path.isEmpty) continue;
       if (!await _fileActions.exists(path)) continue;
       final file = File(path);
-      platformFiles.add(
-        PlatformFile(
+      shareableFiles.add(
+        ShareableFile(
           name: p.basename(path),
           path: path,
           size: await file.length(),
@@ -53,16 +53,16 @@ extension HistoryFeatureStateBulk on HistoryFeatureState {
       );
     }
 
-    if (platformFiles.isEmpty) {
+    if (shareableFiles.isEmpty) {
       AppToast.info('Selected files are no longer available');
       return;
     }
 
-    await _remoteShareController().prepareFilesForPicker(platformFiles);
+    await _remoteShareController().prepareFilesForPicker(shareableFiles);
     toggleBulkSelectionMode(false);
     if (Zap.currentRoute != AppRoutes.fileSelection) {
       Zap.toNamed(AppRoutes.fileSelection);
     }
-    AppToast.success('Prepared ${platformFiles.length} files for resend');
+    AppToast.success('Prepared ${shareableFiles.length} files for resend');
   }
 }

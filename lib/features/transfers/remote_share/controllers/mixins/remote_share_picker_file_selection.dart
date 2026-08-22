@@ -22,9 +22,8 @@ mixin _RemoteSharePickerFileSelectionMixin
         type: type,
         allowedExtensions: type == FileType.custom ? allowedExtensions : null,
       );
-      if (result != null) {
-        final pickedFiles =
-            result.files.map(ShareableFile.fromPlatformFile).toList();
+      if (result.isNotEmpty) {
+        final pickedFiles = await ShareableFile.fromPlatformFiles(result);
         _mergeSelectedFiles(
           pickedFiles,
           replaceSelection: replaceSelection,
@@ -80,9 +79,9 @@ mixin _RemoteSharePickerFileSelectionMixin
   }
 
   @override
-  void replaceSelectedPlatformFiles(Iterable<PlatformFile> files) {
+  void replaceSelectedFiles(Iterable<ShareableFile> files) {
     _mergeSelectedFiles(
-      files.map(ShareableFile.fromPlatformFile),
+      files,
       replaceSelection: true,
     );
   }

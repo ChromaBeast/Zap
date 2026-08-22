@@ -71,11 +71,15 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
   Future<bool> _verifyIncomingChecksum(
     String filePath, {
     String? expectedSha256,
+    String? precomputedSha256,
   }) async {
     if (expectedSha256 == null || expectedSha256.isEmpty) {
       return true;
     }
-    final actualSha256 = await TransferChecksum.sha256ForFilePath(filePath);
+    // Hashed on arrival when possible; reading the file back is a second full
+    // pass over every byte, after the transfer has already been reported done.
+    final actualSha256 = precomputedSha256 ??
+        await TransferChecksum.sha256ForFilePath(filePath);
     return actualSha256?.toLowerCase() == expectedSha256.toLowerCase();
   }
 }

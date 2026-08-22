@@ -54,14 +54,20 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
     required WebRTCConnectionProfile connectionProfile,
     required String turnServerGroup,
     required List<String> turnUrls,
+    Map<String, dynamic>? configuration,
   }) async {
     final session =
         _resolveSessionForTransfer(transferSessionId, activate: true);
     _throwIfTransferCancelled(transferSessionId);
-    final config = _buildRtcConfiguration(
-      connectionProfile: connectionProfile,
-      forceRelay: forceRelay,
-    );
+    // Callers that already built and reported a configuration hand it in: it is
+    // re-read from GetStorage otherwise, and a TURN credential refresh landing
+    // between the two builds would hand createPeerConnection a configuration
+    // different from the one the connect telemetry describes.
+    final config = configuration ??
+        _buildRtcConfiguration(
+          connectionProfile: connectionProfile,
+          forceRelay: forceRelay,
+        );
     if (forceRelay) {
       Zap.log('WebRTC: Forcing TURN relay for connection attempt');
     }

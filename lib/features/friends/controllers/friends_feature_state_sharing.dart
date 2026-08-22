@@ -65,17 +65,16 @@ extension FriendsFeatureStateSharing on FriendsFeatureState {
 
   Future<void> sendFileToFriend(Friend friend) async {
     final result = await FilePicker.pickFiles();
-    if (result == null || result.files.isEmpty) return;
-    final files = uniquePlatformFiles(result.files);
+    if (result.isEmpty) return;
+    final shareableFiles = await ShareableFile.fromPlatformFiles(result);
+    final files = uniqueShareableFiles(shareableFiles);
     if (files.isEmpty) return;
 
     final label = friend.friendDisplayName.isNotEmpty
         ? friend.friendDisplayName
         : friend.friendEmail;
-    final shareableFiles =
-        files.map(ShareableFile.fromPlatformFile).toList(growable: false);
     unawaited(Zap.find<FriendShareRuntimeService>().queueSendBatch(
-      shareableFiles,
+      files,
       friend.friendUserId,
       friendName: label,
     ));
