@@ -6,6 +6,8 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:cryptography/cryptography.dart';
 
 import '../models/webrtc_transfer_models.dart';
+import 'webrtc_chunk_cipher.dart';
+import 'webrtc_incremental_digest.dart';
 
 class WebRTCTransferSession {
   String? activeTransferSessionId;
@@ -60,6 +62,12 @@ class WebRTCTransferSession {
 
   IncomingTransferRequest? bufferedIncomingRequest;
   String? incomingTransferId;
+
+  /// Callbacks fired once when the data channel transitions to open, so
+  /// waitUntilConnected can react to the event instead of discovering it on the
+  /// next poll tick. Cleared as they fire.
+  final List<void Function()> dataChannelOpenListeners = [];
+
   Completer<int>? transferAcceptanceCompleter;
   Completer<void>? cryptoHandshakeCompleter;
   SimpleKeyPair? pendingCryptoKeyPair;
@@ -71,10 +79,23 @@ class WebRTCTransferSession {
   PlatformFile? hostedFile;
   final BytesBuilder decryptedWriteBuffer = BytesBuilder(copy: false);
 
+  /// Running SHA-256 over the incoming bytes, in file order. Only created when
+  /// the sender supplied a checksum and the transfer is hashable on the fly —
+  /// see `_startIncomingDigest`. Null means verification falls back to reading
+  /// the saved file.
+  WebRTCIncrementalDigest? incomingDigest;
 
   // Flow control & backpressure fields
   int pendingWriteBytes = 0;
   bool isSenderPaused = false;
+
+  /// Receive-side backpressure thresholds, derived from [connectionProfile].
+  /// Cached because they are consulted on every arriving frame, and the profile
+  /// only changes when the connection route is (re)classified — [rxTunedProfile]
+  /// records which profile the two marks were derived from.
+  WebRTCConnectionProfile? rxTunedProfile;
+  int rxHighWaterMark = 0;
+  int rxLowWaterMark = 0;
   bool isPausedByRemote = false;
   Completer<void>? flowControlCompleter;
 
@@ -89,13 +110,25 @@ class WebRTCTransferSession {
 }
 
 class WebRTCAppLayerCryptoState {
-  const WebRTCAppLayerCryptoState({
+  WebRTCAppLayerCryptoState({
     required this.transferId,
     required this.encryptionKey,
+    required this.encryptionKeyBytes,
     required this.authKey,
   });
 
   final String transferId;
   final SecretKey encryptionKey;
+
+  /// Raw 32 bytes of [encryptionKey], captured at derive time. `extractBytes()`
+  /// is async and was being awaited once per chunk purely to hand the key to a
+  /// throwaway isolate.
+  final Uint8List encryptionKeyBytes;
+
   final List<int> authKey;
+
+  /// Worker pool that owns this key's cipher. Null on web, where isolates are
+  /// unavailable and the inline path is used instead. Disposed together with
+  /// the crypto state.
+  WebRTCChunkCipher? cipherPool;
 }

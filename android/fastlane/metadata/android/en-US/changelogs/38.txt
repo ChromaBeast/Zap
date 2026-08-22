@@ -1,0 +1,5 @@
+• Faster remote & local peer-to-peer file transfers.
+• Live direct transfer progress streaming with reduced database overhead.
+• Upgraded file picking and large-file streaming engine.
+• Restored floating pill navigation bar and UI polish.
+• Battery life and background isolate resource optimizations.

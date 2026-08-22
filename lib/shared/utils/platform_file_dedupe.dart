@@ -6,7 +6,7 @@ String platformFileSelectionKey(PlatformFile file) {
     return 'path:$path';
   }
 
-  return 'fallback:${file.name}:${file.size}';
+  return 'fallback:${file.name}:${file.uri}';
 }
 
 List<PlatformFile> uniquePlatformFiles(

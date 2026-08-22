@@ -1,6 +1,5 @@
 import 'dart:io' show File;
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:zap/shared/models/shareable_file.dart';
 
@@ -33,11 +32,9 @@ class TransferRecoveryFile {
 
   ShareableFile toShareableFile() {
     return ShareableFile(
-      file: PlatformFile(
-        name: fileName,
-        size: fileSize,
-        path: filePath == '__content_uri__' ? null : filePath,
-      ),
+      name: fileName,
+      size: fileSize,
+      path: filePath == '__content_uri__' ? null : filePath,
       relativePath: relativePath ?? fileName,
       sourceRoot: sourceRoot,
     );

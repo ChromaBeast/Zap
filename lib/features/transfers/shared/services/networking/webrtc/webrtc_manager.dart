@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:isolate';
 import 'dart:io'
     show File, Directory, IOSink, Platform, FileMode, FileSystemException, RandomAccessFile;
 import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
@@ -21,6 +20,8 @@ import 'models/webrtc_transfer_admission_registry.dart';
 import 'models/webrtc_transfer_models.dart';
 import 'models/webrtc_transfer_session.dart';
 import 'models/webrtc_transfer_session_store.dart';
+import 'transfer/webrtc_chunk_cipher_pool.dart';
+import 'transfer/webrtc_incremental_digest_isolate.dart';
 
 import 'package:zap/shared/utils/web_file_saver.dart'
     if (dart.library.js_interop) 'package:zap/shared/utils/web_file_saver_web.dart'
@@ -88,6 +89,7 @@ part 'transfer/webrtc_transfer_receiver_cancel.dart';
 part 'transfer/webrtc_transfer_receiver_disk.dart';
 part 'transfer/webrtc_transfer_receiver_history.dart';
 part 'transfer/webrtc_transfer_receiver_paths.dart';
+part 'transfer/webrtc_transfer_receiver_digest.dart';
 part 'transfer/webrtc_transfer_crypto_helpers.dart';
 part 'transfer/webrtc_transfer_crypto_models.dart';
 part 'signaling/webrtc_session_validation.dart';

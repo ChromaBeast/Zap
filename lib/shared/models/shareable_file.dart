@@ -5,44 +5,72 @@ import 'package:path/path.dart' as p;
 
 class ShareableFile {
   ShareableFile({
-    required this.file,
+    required this.name,
+    required this.size,
+    this.path,
+    this.platformFile,
     String? relativePath,
     this.sourceRoot,
-  }) : relativePath = relativePath ?? file.name;
+  }) : relativePath = relativePath ?? name;
 
-  final PlatformFile file;
+  final String name;
+  final int size;
+  final String? path;
+  final PlatformFile? platformFile;
   final String relativePath;
   final String? sourceRoot;
 
-  String get name => file.name;
-  String get fileName => file.name;
-  int get size => file.size;
-  String? get path => file.path;
+  PlatformFile? get file => platformFile;
+  String get fileName => name;
   bool get cameFromDirectory => sourceRoot != null;
 
   String get normalizedRelativePath {
     final parts =
         p.split(relativePath).where((part) => part.isNotEmpty).toList();
-    return parts.isEmpty ? file.name : p.posix.joinAll(parts);
+    return parts.isEmpty ? name : p.posix.joinAll(parts);
   }
 
   String get displayPath =>
-      cameFromDirectory ? normalizedRelativePath : file.name;
+      cameFromDirectory ? normalizedRelativePath : name;
 
   ShareableFile copyWith({
-    PlatformFile? file,
+    String? name,
+    int? size,
+    String? path,
+    PlatformFile? platformFile,
     String? relativePath,
     String? sourceRoot,
   }) {
     return ShareableFile(
-      file: file ?? this.file,
+      name: name ?? this.name,
+      size: size ?? this.size,
+      path: path ?? this.path,
+      platformFile: platformFile ?? this.platformFile,
       relativePath: relativePath ?? this.relativePath,
       sourceRoot: sourceRoot ?? this.sourceRoot,
     );
   }
 
-  factory ShareableFile.fromPlatformFile(PlatformFile file) {
-    return ShareableFile(file: file);
+  static Future<ShareableFile> fromPlatformFile(
+    PlatformFile file, {
+    String? relativePath,
+    String? sourceRoot,
+  }) async {
+    final size = await file.length();
+    return ShareableFile(
+      name: file.name,
+      size: size,
+      path: file.path,
+      platformFile: file,
+      relativePath: relativePath,
+      sourceRoot: sourceRoot,
+    );
+  }
+
+  static Future<List<ShareableFile>> fromPlatformFiles(
+    Iterable<PlatformFile> files,
+  ) async {
+    return Future.wait(files.map(fromPlatformFile));
   }
 
   static Future<List<ShareableFile>> fromDirectory(String directoryPath) async {
@@ -64,11 +92,9 @@ class ShareableFile {
       final relativePath = p.relative(entity.path, from: root.path);
       final size = await entity.length();
       return ShareableFile(
-        file: PlatformFile(
-          name: fileName,
-          size: size,
-          path: entity.path,
-        ),
+        name: fileName,
+        size: size,
+        path: entity.path,
         relativePath: relativePath,
         sourceRoot: root.path,
       );

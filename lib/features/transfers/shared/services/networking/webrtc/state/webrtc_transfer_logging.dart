@@ -1,5 +1,25 @@
 part of '../webrtc_manager.dart';
 
+/// Stages that fire many times per connection or per transfer: every ICE
+/// candidate in both directions, every control frame, and the periodic progress
+/// records. They stay in the in-memory ring and in telemetry — `buildDebugReport`
+/// and the shareable transfer log are built from those — but in release builds
+/// they skip [Zap.log], whose Crashlytics breadcrumb is a platform-channel hop
+/// on the root isolate. Dozens of those during ICE gathering compete with the
+/// connection they are describing.
+const Set<String> _highFrequencyTransferStages = {
+  'local_candidate_generated',
+  'candidate_received',
+  'candidate_added',
+  'candidate_ignored',
+  'candidate_queued',
+  'data_channel_message_text',
+  'data_channel_message_ignored_cancelled',
+  'send_progress',
+  'receive_progress',
+  'receive_chunk_buffered_pre_metadata',
+};
+
 extension WebRTCTransferLogging on WebRTCManager {
   void _logTransferState(String stage,
       {String? transferId, Map<String, dynamic>? data}) {
@@ -40,10 +60,16 @@ extension WebRTCTransferLogging on WebRTCManager {
     if (_debugEvents.length > 250) {
       _debugEvents.removeAt(0);
     }
-    Zap.log('TransferState: ${event.toJson()}');
+
+    // Serialized once and shared by both sinks below; it used to be rebuilt for
+    // each of them.
+    final line = 'TransferState: ${event.toJson()}';
+    if (kDebugMode || !_highFrequencyTransferStages.contains(stage)) {
+      Zap.log(line);
+    }
     if (Zap.isRegistered<TransferLogFileService>()) {
       final logFile = Zap.find<TransferLogFileService>();
-      logFile.appendLine('TransferState: ${event.toJson()}');
+      logFile.appendLine(line);
       final pretty =
           _buildPrettySessionLine(stage, effectiveTransferId, sanitizedPayload);
       if (pretty != null) {

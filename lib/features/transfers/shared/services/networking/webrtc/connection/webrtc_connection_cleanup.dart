@@ -157,6 +157,7 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     targetSession.transferAcceptanceCompleter = null;
     targetSession.cryptoHandshakeCompleter = null;
     targetSession.pendingCryptoKeyPair = null;
+    targetSession.cryptoState?.cipherPool?.dispose();
     targetSession.cryptoState = null;
     targetSession.cryptoTransferId = null;
     targetSession.outgoingChunkIndex = 0;
@@ -175,6 +176,9 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     targetSession.endSignalPending = false;
     targetSession.bufferedIncomingChunks.clear();
     targetSession.decryptedWriteBuffer.clear();
+    targetSession.incomingDigest?.dispose();
+    targetSession.incomingDigest = null;
+    targetSession.dataChannelOpenListeners.clear();
     targetSession.preGeneratedCryptoKeyPair = null;
     targetSession.queuedCandidates.clear();
     targetSession.preSessionCandidates.clear();

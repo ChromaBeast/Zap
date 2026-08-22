@@ -57,6 +57,27 @@ website/node_modules/
 website/.next/
 /.npm-cache
 
+# Vendored third-party content.
+# 7,887 files / ~103MB of third-party skill markdown. Excluded so that
+# ripgrep-based agent search (Claude Code Grep, Antigravity) skips it.
+vendor/
+
+# Agent/analysis output dumps.
+# Never commit these: agents read them as if they were current, and they are
+# stale within minutes. Re-run the command and filter instead.
+analysis_output.txt
+analyze_*.txt
+flutter_analyze_output*.txt
+test_output*.txt
+test_machine.json
+db_instances*.json
+flutter_*.log
+*-debug.log
+*.vsix
+
+# Firebase local emulator/deploy cache
+.firebase/
+
 # AI Assistant & IDE config
 .agents/
 .augment/

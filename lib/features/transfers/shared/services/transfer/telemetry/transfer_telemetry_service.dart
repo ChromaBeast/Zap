@@ -21,6 +21,11 @@ class TransferTelemetryService extends AppResource {
   /// Maximum number of events to keep in memory.
   final int maxEvents;
 
+  /// Maximum number of per-step records retained for a single active session.
+  /// Without this the list grows for the whole transfer, and high-frequency
+  /// steps can retain thousands of records that nothing ever reads.
+  static const int _maxSessionEvents = 200;
+
   /// In-memory event buffer.
   final List<TransferTelemetryEvent> _events = [];
 
@@ -63,6 +68,9 @@ class TransferTelemetryService extends AppResource {
       timestamp: DateTime.now(),
       data: data,
     ));
+    while (session.events.length > _maxSessionEvents) {
+      session.events.removeAt(0);
+    }
 
     Zap.log('TransferTelemetry: $transferId $step ${data ?? ''}');
   }

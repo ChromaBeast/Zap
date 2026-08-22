@@ -25,12 +25,24 @@ class TransferChecksum {
     int isolateThresholdBytes = 10 * 1024 * 1024,
     ChecksumProgressCallback? onProgress,
   }) {
-    return sha256ForPlatformFile(
-      item.file,
-      useIsolate: useIsolate,
-      isolateThresholdBytes: isolateThresholdBytes,
-      onProgress: onProgress,
-    );
+    if (item.path != null && item.path!.isNotEmpty) {
+      return sha256ForFilePath(
+        item.path!,
+        useIsolate: useIsolate,
+        isolateThresholdBytes: isolateThresholdBytes,
+        onProgress: onProgress,
+        fileSize: item.size,
+      );
+    }
+    if (item.file != null) {
+      return sha256ForPlatformFile(
+        item.file!,
+        useIsolate: useIsolate,
+        isolateThresholdBytes: isolateThresholdBytes,
+        onProgress: onProgress,
+      );
+    }
+    return Future.value(null);
   }
 
   /// Calculates SHA256 for a PlatformFile, optionally in a background isolate.
@@ -40,18 +52,19 @@ class TransferChecksum {
     int isolateThresholdBytes = 10 * 1024 * 1024,
     ChecksumProgressCallback? onProgress,
   }) async {
+    final size = await file.length();
     if (file.path != null && file.path!.isNotEmpty) {
       return sha256ForFilePath(
         file.path!,
         useIsolate: useIsolate,
         isolateThresholdBytes: isolateThresholdBytes,
         onProgress: onProgress,
-        fileSize: file.size,
+        fileSize: size,
       );
     }
     // No path available (e.g. web platform) — stream via XFile to avoid
     // loading the entire file into memory with readAsBytes().
-    return _sha256ForStream(file.xFile.openRead(), fileSize: file.size);
+    return _sha256ForStream(file.xFile.openRead(), fileSize: size);
   }
 
   /// Computes SHA256 from a byte stream, optionally reporting progress.

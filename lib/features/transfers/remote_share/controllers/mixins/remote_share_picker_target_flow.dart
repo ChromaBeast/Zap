@@ -9,7 +9,7 @@ mixin _RemoteSharePickerTargetFlowMixin
     bool replaceSelection = true,
     bool allowRecentSuggestions = true,
   });
-  void replaceSelectedPlatformFiles(Iterable<PlatformFile> files);
+  void replaceSelectedFiles(Iterable<ShareableFile> files);
   Future<void> showSendTargetPicker({
     bool pickIfEmpty = false,
     bool allowChangeFiles = true,
@@ -94,12 +94,10 @@ mixin _RemoteSharePickerTargetFlowMixin
     );
     await sendFilesToDeviceBatch(
       [
-        ShareableFile.fromPlatformFile(
-          PlatformFile(
-            name: fileName,
-            path: filePath,
-            size: effectiveSize,
-          ),
+        ShareableFile(
+          name: fileName,
+          path: filePath,
+          size: effectiveSize,
         ),
       ],
       device,
@@ -131,8 +129,8 @@ mixin _RemoteSharePickerTargetFlowMixin
     );
   }
 
-  Future<void> prepareFilesForPicker(List<PlatformFile> files) async {
-    replaceSelectedPlatformFiles(files);
+  Future<void> prepareFilesForPicker(List<ShareableFile> files) async {
+    replaceSelectedFiles(files);
     if (Zap.currentRoute != AppRoutes.fileSelection) {
       await Zap.toNamed(AppRoutes.fileSelection);
       return;

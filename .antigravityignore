@@ -1,0 +1,56 @@
+# Antigravity agent exclusions (gitignore syntax).
+#
+# Purpose: keep the agent's indexer and file search off paths that cost tokens
+# and carry no signal. This is the reliable lever in Antigravity -- .gitignore
+# is only guaranteed to be respected when Strict Mode is enabled.
+#
+# Rule of thumb before adding a path here: if reading the file could never
+# change a decision about this codebase, exclude it.
+
+# Vendored third-party skills: 7,887 files, ~103MB, 5,203 markdown files.
+# This single entry removes ~99.8% of the markdown in the repo.
+vendor/
+
+# Build output and toolchain caches
+build/
+.dart_tool/
+.firebase/
+.npm-cache/
+coverage/
+node_modules/
+website/.next/
+.vercel/
+android/.kotlin/
+android/app/build/
+android/app/debug/
+android/app/profile/
+android/app/release/
+windows/flutter/ephemeral/
+ios/Flutter/ephemeral/
+
+# Generated Dart. Regenerate with:
+#   dart run build_runner build --delete-conflicting-outputs
+*.g.dart
+*.freezed.dart
+*.mocks.dart
+
+# Lockfiles: large, low signal. Use `flutter pub deps` / `npm ls` instead.
+pubspec.lock
+package-lock.json
+
+# Transient command output. Re-run the command; do not read a stale dump.
+*.log
+analysis_output.txt
+analyze_*.txt
+flutter_analyze_output*.txt
+test_output*.txt
+test_machine.json
+
+# Secrets and signing material
+service_account_key.json
+android/key.properties
+android/fastlane/api-key.json
+*.jks
+*.keystore
+.env
+.env.*

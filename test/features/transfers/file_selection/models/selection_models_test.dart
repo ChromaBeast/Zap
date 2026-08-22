@@ -1,4 +1,3 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/transfers/file_selection/models/selection_models.dart';
 import 'package:zap/shared/models/shareable_file.dart';
@@ -9,7 +8,9 @@ void main() {
     required int size,
   }) {
     return ShareableFile(
-      file: PlatformFile(name: name, size: size, path: 'C:/tmp/$name'),
+      name: name,
+      size: size,
+      path: 'C:/tmp/$name',
     );
   }
 
@@ -19,7 +20,9 @@ void main() {
     required int size,
   }) {
     return ShareableFile(
-      file: PlatformFile(name: name, size: size, path: 'C:/root/$relativePath'),
+      name: name,
+      size: size,
+      path: 'C:/root/$relativePath',
       relativePath: relativePath,
       sourceRoot: 'C:/root',
     );

@@ -22,10 +22,12 @@ class MainScreenNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = AppTokens.isDark(context);
-    final cardColor = AppTokens.cardFor(context);
-    final borderColor = AppTokens.borderFor(context);
-    final activeColor = AppTokens.signalBlue;
-    final inactiveColor = AppTokens.mutedTextFor(context);
+    final cardColor = isDark
+        ? const Color(0xFF161B22).withValues(alpha: 0.70)
+        : Colors.white.withValues(alpha: 0.85);
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.08)
+        : Colors.black.withValues(alpha: 0.06);
 
     final items = [
       (
@@ -39,120 +41,59 @@ class MainScreenNavBar extends StatelessWidget {
         count: badges.friendsTabBadge,
       ),
       (
-        icon: LucideIcons.history,
+        icon: LucideIcons.rotate_ccw_clock,
         label: 'History',
         count: badges.historyTabBadge,
       ),
     ];
 
     return SafeArea(
-      minimum: const EdgeInsets.fromLTRB(
-        AppTokens.space16,
-        0,
-        AppTokens.space16,
-        AppTokens.space16,
-      ),
+      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(AppTokens.radiusXl),
+            borderRadius: BorderRadius.circular(27),
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
               child: Container(
                 height: 54,
                 decoration: BoxDecoration(
-                  color: cardColor.withValues(alpha: isDark ? 0.75 : 0.90),
-                  borderRadius: BorderRadius.circular(AppTokens.radiusXl),
-                  border: Border.all(
-                    color: borderColor.withValues(alpha: isDark ? 0.3 : 0.6),
-                  ),
-                  boxShadow: AppTokens.shadowSm,
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(27),
+                  border: Border.all(color: borderColor),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.08),
+                      blurRadius: 16,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: AppTokens.space8),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: List.generate(items.length, (index) {
                     final item = items[index];
                     final isSelected = selectedIndex == index;
 
-                    return GestureDetector(
+                    return _NavBarItemButton(
+                      icon: item.icon,
+                      label: item.label,
+                      count: item.count,
+                      isSelected: isSelected,
+                      isDark: isDark,
                       onTap: () => onTabSelected(index),
-                      behavior: HitTestBehavior.opaque,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppTokens.space4,
-                        ),
-                        child: AnimatedContainer(
-                          duration: AppMotion.quick,
-                          curve: AppMotion.ease,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppTokens.space12,
-                            vertical: AppTokens.space8,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(
-                              AppTokens.radiusFull,
-                            ),
-                            color: isSelected
-                                ? activeColor.withValues(
-                                    alpha: isDark ? 0.20 : 0.12,
-                                  )
-                                : Colors.transparent,
-                          ),
-                          alignment: Alignment.center,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _NavBarBadgeIcon(
-                                icon: item.icon,
-                                count: item.count,
-                                color: isSelected ? activeColor : inactiveColor,
-                              ),
-                              if (isSelected) ...[
-                                const SizedBox(width: AppTokens.space4),
-                                Text(
-                                  item.label,
-                                  style: AppTokens.label.copyWith(
-                                    color: activeColor,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ),
                     );
                   }),
                 ),
               ),
             ),
           ),
-          const SizedBox(width: AppTokens.space12),
-          GestureDetector(
+          const SizedBox(width: 10),
+          _NavBarQuickActionButton(
             onTap: onQuickActions,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppTokens.radiusFull),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                child: Container(
-                  width: 54,
-                  height: 54,
-                  decoration: BoxDecoration(
-                    color: activeColor,
-                    shape: BoxShape.circle,
-                    boxShadow: AppTokens.glow(activeColor, 16),
-                  ),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    LucideIcons.ellipsis,
-                    color: Colors.white,
-                    size: 22,
-                  ),
-                ),
-              ),
-            ),
+            isDark: isDark,
           ),
         ],
       ),
@@ -160,27 +101,134 @@ class MainScreenNavBar extends StatelessWidget {
   }
 }
 
-class _NavBarBadgeIcon extends StatelessWidget {
+class _NavBarItemButton extends StatelessWidget {
   final IconData icon;
+  final String label;
   final int count;
-  final Color color;
+  final bool isSelected;
+  final bool isDark;
+  final VoidCallback onTap;
 
-  const _NavBarBadgeIcon({
+  const _NavBarItemButton({
     required this.icon,
+    required this.label,
     required this.count,
-    required this.color,
+    required this.isSelected,
+    required this.isDark,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final iconWidget = Icon(icon, color: color, size: 20);
-    if (count <= 0) return iconWidget;
+    final activeBg = isDark
+        ? const Color(0xFF2D3748).withValues(alpha: 0.85)
+        : AppTokens.signalBlue.withValues(alpha: 0.12);
+    final activeIconColor = isDark ? Colors.white : AppTokens.signalBlue;
+    final inactiveIconColor = isDark
+        ? Colors.white.withValues(alpha: 0.45)
+        : Colors.black.withValues(alpha: 0.45);
+
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: AnimatedContainer(
+            duration: AppMotion.quick,
+            curve: AppMotion.ease,
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isSelected ? activeBg : Colors.transparent,
+            ),
+            alignment: Alignment.center,
+            child: _NavBarBadge(
+              count: count,
+              child: Icon(
+                icon,
+                color: isSelected ? activeIconColor : inactiveIconColor,
+                size: 20,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavBarQuickActionButton extends StatelessWidget {
+  final VoidCallback onTap;
+  final bool isDark;
+
+  const _NavBarQuickActionButton({
+    required this.onTap,
+    required this.isDark,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Quick actions',
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(27),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                color: AppTokens.signalBlue.withValues(alpha: 0.90),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppTokens.signalBlue.withValues(alpha: isDark ? 0.35 : 0.25),
+                    blurRadius: 16,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              alignment: Alignment.center,
+              child: const Icon(
+                LucideIcons.ellipsis,
+                color: Colors.white,
+                size: 22,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavBarBadge extends StatelessWidget {
+  final int count;
+  final Widget child;
+
+  const _NavBarBadge({
+    required this.count,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (count <= 0) return child;
 
     final label = count > 99 ? '99+' : '$count';
     return Badge(
       label: Text(label),
       alignment: Alignment.topRight,
-      child: iconWidget,
+      child: child,
     );
   }
 }

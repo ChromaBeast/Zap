@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:path/path.dart' as p;
-import 'package:file_picker/file_picker.dart' show PlatformFile;
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
@@ -37,12 +36,12 @@ class ClipboardSendCard extends StatelessWidget {
       final tempFile = File(p.join(tempDir.path, fileName));
       await tempFile.writeAsString(text);
 
-      final platformFile = PlatformFile(
+      final size = await tempFile.length();
+      final shareableFile = ShareableFile(
         name: p.basename(tempFile.path),
-        size: await tempFile.length(),
+        size: size,
         path: tempFile.path,
       );
-      final shareableFile = ShareableFile.fromPlatformFile(platformFile);
 
       workflow.selectedFiles
         ..clear()

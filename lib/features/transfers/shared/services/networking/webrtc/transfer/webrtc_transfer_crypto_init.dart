@@ -67,7 +67,23 @@ extension WebRTCTransferCryptoInit on WebRTCManager {
     if (cryptoState == null || cryptoState.transferId != transferId) {
       return plainChunk;
     }
+    // Assigned synchronously so callers may dispatch several chunks
+    // concurrently and still frame them in order.
     final chunkIndex = session.outgoingChunkIndex++;
+    final cipherPool = cryptoState.cipherPool;
+    if (cipherPool != null) {
+      _throwIfNonceCounterUnsafe(chunkIndex);
+      return cipherPool.encryptFrame(
+        plainChunk: plainChunk,
+        nonce: _generateCounterNonce(chunkIndex),
+        aad: _chunkAadBytes(
+          transferId: transferId,
+          chunkIndex: chunkIndex,
+          plainSize: plainChunk.length,
+          fileSize: fileSize,
+        ),
+      );
+    }
     final encrypted = await _encryptChunk(
       cryptoState,
       transferId: transferId,
@@ -92,8 +108,26 @@ extension WebRTCTransferCryptoInit on WebRTCManager {
         cryptoState.transferId != transferId) {
       return binaryMessage;
     }
-    final frame = _decodeEncryptedChunkFrame(binaryMessage);
+    // Assigned synchronously so the caller may dispatch decryption on arrival
+    // and still order the writes by index.
     final chunkIndex = session.incomingChunkIndex++;
+    final cipherPool = cryptoState.cipherPool;
+    if (cipherPool != null) {
+      _throwIfNonceCounterUnsafe(chunkIndex);
+      // Only the 4-byte length header is read here; the pool's worker takes
+      // views onto the rest, so the ciphertext and MAC are never copied out.
+      return cipherPool.decryptFrame(
+        frame: binaryMessage,
+        nonce: _generateCounterNonce(chunkIndex),
+        aad: _chunkAadBytes(
+          transferId: transferId,
+          chunkIndex: chunkIndex,
+          plainSize: _readFramePlainSize(binaryMessage),
+          fileSize: session.expectedSize,
+        ),
+      );
+    }
+    final frame = _decodeEncryptedChunkFrame(binaryMessage);
     final decrypted = await _decryptChunk(
       cryptoState,
       transferId: transferId,

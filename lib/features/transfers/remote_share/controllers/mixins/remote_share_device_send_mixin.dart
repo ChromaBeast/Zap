@@ -6,10 +6,11 @@ mixin _RemoteShareDeviceSendMixin
     if (!_ensureAuthenticatedForSend()) return;
     try {
       final result = await FilePicker.pickFiles();
-      if (result == null) return;
+      if (result.isEmpty) return;
+      final files = await ShareableFile.fromPlatformFiles(result);
       await Zap.find<SmartTransferCoordinator>().sendToDevice(
         device,
-        result.files.map(ShareableFile.fromPlatformFile).toList(),
+        files,
       );
     } catch (e) {
       ErrorFeedbackMapper.showToast(

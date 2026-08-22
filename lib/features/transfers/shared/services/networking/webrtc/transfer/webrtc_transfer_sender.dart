@@ -52,11 +52,17 @@ extension WebRTCTransferSender on WebRTCManager {
 
     int sent = offset;
     int lastLoggedSent = offset;
+    int lastProgressLogMs = 0;
     var firstChunkLogged = false;
     // Throttle progress listener callbacks to ~100 ms to avoid per-chunk
     // work in notification and RTDB paths.
     int lastProgressNotifyMs = 0;
     const progressNotifyIntervalMs = 100;
+    // _logTransferState is not cheap — a payload build, a sanitize pass, a
+    // Crashlytics breadcrumb and a telemetry record each time — so the interval
+    // between progress records has to be bounded in time, not in bytes. The old
+    // every-10-MB rule fired ten times a second on a fast LAN link.
+    const progressLogIntervalMs = 2000;
     final sendTuning = _sendTuningForProfile(session.connectionProfile);
     final chunkSize = sendTuning.chunkSize;
     final highWaterMark = sendTuning.highWaterMark;
@@ -65,23 +71,91 @@ extension WebRTCTransferSender on WebRTCManager {
 
     bool shouldLogProgress() {
       if (sent == size) return true;
-      if (sent - lastLoggedSent >= 10 * 1024 * 1024) return true;
       if (size <= 0) return false;
       final currentProgress = sent / size;
       final previousProgress = lastLoggedSent / size;
-      return (currentProgress >= 0.25 && previousProgress < 0.25) ||
-          (currentProgress >= 0.50 && previousProgress < 0.50) ||
-          (currentProgress >= 0.75 && previousProgress < 0.75);
+      final crossedQuartile =
+          (currentProgress >= 0.25 && previousProgress < 0.25) ||
+              (currentProgress >= 0.50 && previousProgress < 0.50) ||
+              (currentProgress >= 0.75 && previousProgress < 0.75);
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      final due = crossedQuartile ||
+          (sent > lastLoggedSent &&
+              nowMs - lastProgressLogMs >= progressLogIntervalMs);
+      if (due) lastProgressLogMs = nowMs;
+      return due;
     }
 
+    final progressId = transferId ?? transferSessionId;
 
-    Future<void> sendProcessedChunk(Uint8List plainChunk) async {
-      if (transferSessionId != null) {
-        _throwIfTransferCancelled(
-          transferSessionId,
-          transferId: transferId ?? transferSessionId,
-        );
+    // `sent` counts plaintext bytes handed to channel.send, and the SCTP send
+    // buffer can hold megabytes of those before the peer sees any of them —
+    // reporting it directly drives the sender's UI to 100% while the receiver
+    // is still writing. Netting out bufferedAmount tracks bytes actually on the
+    // wire. bufferedAmount counts encrypted frames (20 bytes of length + MAC
+    // per chunk), so this under-reports by ~0.008% of a 256 KB chunk while
+    // frames are queued; the clamp absorbs that and the drain-loop flush below
+    // delivers the exact 1.0.
+    //
+    // Local listeners only. The receiver derives its own progress from
+    // receivedBytes/expectedSize, keyed on the same transferId, so forwarding
+    // this over the channel would add ~10 frames/sec of redundant traffic.
+    void notifyProgress({required bool force}) {
+      if (size <= 0 || progressId == null) return;
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      if (!force && nowMs - lastProgressNotifyMs < progressNotifyIntervalMs) {
+        return;
       }
+      lastProgressNotifyMs = nowMs;
+      final onWire = sent - (channel.bufferedAmount ?? 0);
+      final progress = (onWire / size).clamp(0.0, 1.0);
+      for (final listener in List.of(_progressListeners)) {
+        listener(progressId, progress);
+      }
+    }
+
+    void throwIfCancelled() {
+      if (transferSessionId == null) return;
+      _throwIfTransferCancelled(
+        transferSessionId,
+        transferId: transferId ?? transferSessionId,
+      );
+    }
+
+    // Encryption runs on the cipher pool's isolates, so several chunks can be
+    // ciphering while earlier frames are still being handed to the channel.
+    // Previously each chunk was encrypted and sent strictly in turn, which left
+    // every core but one idle for the duration of each frame. The window is
+    // sized to the pool so all workers stay busy while the head frame is being
+    // sent; going wider only buys queued memory.
+    final cipherConcurrency =
+        session.cryptoState?.cipherPool?.concurrency ?? 1;
+    final maxInFlight = cipherConcurrency + 1;
+    final inFlight = <_PendingOutgoingChunk>[];
+    final freeBuffers = <Uint8List>[];
+
+    Uint8List takeBuffer() =>
+        freeBuffers.isNotEmpty ? freeBuffers.removeLast() : Uint8List(chunkSize);
+
+    void dispatchChunk(Uint8List plainChunk, {Uint8List? recyclableBuffer}) {
+      // _buildOutgoingBinaryChunk assigns the chunk index synchronously, so
+      // dispatch order fixes frame order even though the futures resolve out of
+      // order.
+      inFlight.add(_PendingOutgoingChunk(
+        frame: _buildOutgoingBinaryChunk(
+          session,
+          plainChunk: plainChunk,
+          transferId: effectiveTransferId,
+          fileSize: size,
+        ),
+        plainLength: plainChunk.length,
+        recyclableBuffer: recyclableBuffer,
+      ));
+    }
+
+    Future<void> sendOldestChunk() async {
+      final pending = inFlight.removeAt(0);
+      throwIfCancelled();
 
       if (session.isPausedByRemote) {
         Zap.log('FlowControl: Sender paused by remote. Waiting for resume...');
@@ -96,25 +170,19 @@ extension WebRTCTransferSender on WebRTCManager {
         lowWaterMark: lowWaterMark,
       );
 
-      if (transferSessionId != null) {
-        _throwIfTransferCancelled(
-          transferSessionId,
-          transferId: transferId ?? transferSessionId,
-        );
+      throwIfCancelled();
+
+      final frame = await pending.frame;
+      await channel.send(RTCDataChannelMessage.fromBinary(frame));
+
+      // Safe to reuse only now: with encryption off the frame *is* the buffer,
+      // and the channel has taken its own copy by the time send completes.
+      final recyclable = pending.recyclableBuffer;
+      if (recyclable != null && freeBuffers.length < maxInFlight) {
+        freeBuffers.add(recyclable);
       }
 
-      final outgoingBinaryChunk = await _buildOutgoingBinaryChunk(
-        session,
-        plainChunk: plainChunk,
-        transferId: effectiveTransferId,
-        fileSize: size,
-      );
-
-      await channel.send(
-        RTCDataChannelMessage.fromBinary(outgoingBinaryChunk),
-      );
-
-      sent += plainChunk.length;
+      sent += pending.plainLength;
 
       if (!firstChunkLogged) {
         firstChunkLogged = true;
@@ -122,7 +190,7 @@ extension WebRTCTransferSender on WebRTCManager {
         _logTransferState('send_first_binary_chunk',
             transferId: transferId,
             data: {
-              'chunkBytes': plainChunk.length,
+              'chunkBytes': pending.plainLength,
               'sentBytes': sent,
               'fileSize': size,
               if (session.outgoingStartedAt != null)
@@ -141,76 +209,64 @@ extension WebRTCTransferSender on WebRTCManager {
         lastLoggedSent = sent;
       }
 
-      if (size > 0) {
-        final progressId = transferId ?? transferSessionId;
-        if (progressId != null) {
-          final nowMs = DateTime.now().millisecondsSinceEpoch;
-          final isDone = sent >= size;
-          if (isDone || nowMs - lastProgressNotifyMs >= progressNotifyIntervalMs) {
-            lastProgressNotifyMs = nowMs;
-            final progress = sent / size;
-            for (final listener in List.of(_progressListeners)) {
-              listener(progressId, progress);
+      notifyProgress(force: sent >= size);
+    }
+
+    var buffer = takeBuffer();
+    var bytesInBuffer = 0;
+
+    try {
+      await for (final chunk in stream) {
+        throwIfCancelled();
+
+        var chunkOffset = 0;
+        while (chunkOffset < chunk.length) {
+          final space = chunkSize - bytesInBuffer;
+          final toCopy = chunk.length - chunkOffset < space ? chunk.length - chunkOffset : space;
+          buffer.setRange(bytesInBuffer, bytesInBuffer + toCopy, chunk, chunkOffset);
+          bytesInBuffer += toCopy;
+          chunkOffset += toCopy;
+
+          if (bytesInBuffer == chunkSize) {
+            dispatchChunk(buffer, recyclableBuffer: buffer);
+            bytesInBuffer = 0;
+            if (inFlight.length >= maxInFlight) {
+              await sendOldestChunk();
             }
-            if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
-              try {
-                channel.send(RTCDataChannelMessage(jsonEncode({
-                  'type': 'p2p_progress',
-                  'transferId': effectiveTransferId,
-                  'bytes': sent,
-                  'total': size,
-                })));
-              } catch (_) {}
-            }
+            buffer = takeBuffer();
           }
         }
       }
-    }
 
-    var buffer = Uint8List(chunkSize);
-    var bytesInBuffer = 0;
-
-    await for (final chunk in stream) {
-      if (transferSessionId != null) {
-        _throwIfTransferCancelled(
-          transferSessionId,
-          transferId: transferId ?? transferSessionId,
-        );
+      if (bytesInBuffer > 0) {
+        // A view, so the backing buffer must not be recycled behind it.
+        dispatchChunk(Uint8List.sublistView(buffer, 0, bytesInBuffer));
       }
 
-      var chunkOffset = 0;
-      while (chunkOffset < chunk.length) {
-        final space = chunkSize - bytesInBuffer;
-        final toCopy = chunk.length - chunkOffset < space ? chunk.length - chunkOffset : space;
-        buffer.setRange(bytesInBuffer, bytesInBuffer + toCopy, chunk, chunkOffset);
-        bytesInBuffer += toCopy;
-        chunkOffset += toCopy;
-
-        if (bytesInBuffer == chunkSize) {
-          await sendProcessedChunk(buffer);
-          buffer = Uint8List(chunkSize);
-          bytesInBuffer = 0;
-        }
+      while (inFlight.isNotEmpty) {
+        await sendOldestChunk();
       }
-    }
-
-    if (bytesInBuffer > 0) {
-      await sendProcessedChunk(Uint8List.sublistView(buffer, 0, bytesInBuffer));
+    } finally {
+      // Abandoned on a cancel or read error: drop the frames so their pool
+      // errors do not surface as unhandled async errors.
+      for (final pending in inFlight) {
+        pending.frame.ignore();
+      }
+      inFlight.clear();
     }
 
     while ((channel.bufferedAmount ?? 0) > 0) {
-      if (transferSessionId != null) {
-        _throwIfTransferCancelled(
-          transferSessionId,
-          transferId: transferId ?? transferSessionId,
-        );
-      }
+      throwIfCancelled();
       await _waitForBufferedAmountBelow(
         channel,
         highWaterMark: 0,
         lowWaterMark: 0,
       );
     }
+
+    // The buffer is drained, so netted progress is now exactly sent/size.
+    // Without this the bar stalls a chunk or two short of 100%.
+    notifyProgress(force: true);
 
     await channel.send(RTCDataChannelMessage(jsonEncode({'type': 'end'})));
     _logTransferState('send_end_sent', transferId: transferId, data: {

@@ -44,7 +44,7 @@ extension FriendShareSenderConnection on FriendShareWorkflow {
           sourcePath: desc.file.path,
           createStream: (offset) {
             if (kIsWeb) {
-              return desc.file.file.readAsByteStream();
+              return desc.file.file?.readAsByteStream() ?? const Stream.empty();
             }
             return File(desc.file.path!).openRead(offset);
           },

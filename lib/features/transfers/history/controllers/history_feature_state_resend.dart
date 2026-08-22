@@ -11,8 +11,8 @@ extension HistoryFeatureStateResend on HistoryFeatureState {
       final path = item.filePath!;
       final file = File(path);
       final remoteShare = _remoteShareController();
-      remoteShare.replaceSelectedPlatformFiles([
-        PlatformFile(
+      remoteShare.replaceSelectedFiles([
+        ShareableFile(
           name: p.basename(path),
           size: await file.length(),
           path: path,
@@ -37,21 +37,21 @@ extension HistoryFeatureStateResend on HistoryFeatureState {
       return;
     }
 
-    final platformFiles = <PlatformFile>[];
+    final shareableFiles = <ShareableFile>[];
     for (final item in items) {
       final path = item.filePath;
       if (path == null || path.isEmpty) continue;
       if (!await _fileActions.exists(path)) continue;
       final file = File(path);
-      platformFiles.add(
-        PlatformFile(
+      shareableFiles.add(
+        ShareableFile(
           name: p.basename(path),
           path: path,
           size: await file.length(),
         ),
       );
     }
-    if (platformFiles.isEmpty) {
+    if (shareableFiles.isEmpty) {
       AppToast.info('Files are no longer available');
       return;
     }
@@ -59,9 +59,6 @@ extension HistoryFeatureStateResend on HistoryFeatureState {
     final remoteShare = _remoteShareController();
     final firstMetadata =
         _metadataService.metadataForBatch(batchId).firstOrNull;
-    final shareableFiles = platformFiles
-        .map(ShareableFile.fromPlatformFile)
-        .toList(growable: false);
 
     if (firstMetadata?.targetKind == TransferTargetKind.device) {
       final device = Zap.find<DeviceService>().myDevices.firstWhereOrNull(
@@ -83,7 +80,7 @@ extension HistoryFeatureStateResend on HistoryFeatureState {
       }
     }
 
-    await remoteShare.prepareFilesForPicker(platformFiles);
+    await remoteShare.prepareFilesForPicker(shareableFiles);
   }
 
   RemoteShareWorkflow _remoteShareController() {
