@@ -1,16 +1,26 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/features/auth/widgets/auth_card.dart';
+import 'package:zap/features/auth/widgets/auth_legal_footer.dart';
 import 'package:zap/features/auth/widgets/auth_shell_wordmark.dart';
-import 'package:zap/features/profile/utils/support_actions.dart';
 
-class AuthShell extends StatefulWidget {
+/// Shared frame for every auth screen: ambient background, centred scroll area,
+/// and a staggered entrance running wordmark -> card -> legal line.
+///
+/// The stagger replaces a single hand-rolled 500ms fade-and-slide over the whole
+/// column. Delays sit in the 60ms band, so the sequence reads as one arrival
+/// rather than three separate ones, and nothing waits on it to become tappable.
+class AuthShell extends StatelessWidget {
   final String title;
   final String subtitle;
   final Widget form;
   final Widget? footer;
   final bool showLegalFooter;
+
+  /// Forwarded to [AuthCard]. Change it to cross-fade the card's whole contents
+  /// when a screen replaces its own state in place.
+  final Object? transitionKey;
 
   const AuthShell({
     super.key,
@@ -19,47 +29,11 @@ class AuthShell extends StatefulWidget {
     required this.form,
     this.footer,
     this.showLegalFooter = true,
+    this.transitionKey,
   });
 
   @override
-  State<AuthShell> createState() => _AuthShellState();
-}
-
-class _AuthShellState extends State<AuthShell>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-  late final Animation<double> _fade;
-  late final Animation<Offset> _slide;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: AppTokens.slow,
-    );
-    _fade = CurvedAnimation(parent: _ctrl, curve: Curves.easeOut);
-    _slide = Tween<Offset>(
-      begin: const Offset(0, 0.06),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOut));
-    _ctrl.forward();
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final isDark = AppTokens.isDark(context);
-    final cardBgColor =
-        AppTokens.cardFor(context).withValues(alpha: isDark ? 0.65 : 0.85);
-    final sideBorderColor =
-        AppTokens.borderFor(context).withValues(alpha: 0.15);
-
     return AppScaffold(
       ambient: AmbientMode.breathe,
       padding: EdgeInsets.zero,
@@ -73,168 +47,32 @@ class _AuthShellState extends State<AuthShell>
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 400),
-            child: FadeTransition(
-              opacity: _fade,
-              child: SlideTransition(
-                position: _slide,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const ZapWordmark(),
-                    const SizedBox(height: AppTokens.space32),
-                    _AuthCard(
-                      title: widget.title,
-                      subtitle: widget.subtitle,
-                      sideBorderColor: sideBorderColor,
-                      cardBgColor: cardBgColor,
-                      form: widget.form,
-                      footer: widget.footer,
-                    ),
-                    if (widget.showLegalFooter) ...[
-                      const SizedBox(height: AppTokens.space24),
-                      _LegalFooter(sideBorderColor: sideBorderColor),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Auth card ───────────────────────────────────────────────────────────────
-
-class _AuthCard extends StatelessWidget {
-  const _AuthCard({
-    required this.title,
-    required this.subtitle,
-    required this.sideBorderColor,
-    required this.cardBgColor,
-    required this.form,
-    required this.footer,
-  });
-
-  final String title;
-  final String subtitle;
-  final Color sideBorderColor;
-  final Color cardBgColor;
-  final Widget form;
-  final Widget? footer;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppTokens.radiusXl),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(
-            AppTokens.space24,
-            0,
-            AppTokens.space24,
-            AppTokens.space24,
-          ),
-          decoration: BoxDecoration(
-            color: cardBgColor,
-            borderRadius: BorderRadius.circular(AppTokens.radiusXl),
-            border: Border(
-              top: BorderSide(
-                color: AppTokens.signalBlue.withValues(alpha: 0.55),
-                width: 2,
-              ),
-              left: BorderSide(color: sideBorderColor, width: 1),
-              right: BorderSide(color: sideBorderColor, width: 1),
-              bottom: BorderSide(color: sideBorderColor, width: 1),
-            ),
-            boxShadow: [
-              ...AppTokens.shadowMd,
-              BoxShadow(
-                color: AppTokens.signalBlue.withValues(alpha: 0.08),
-                blurRadius: 40,
-                offset: const Offset(0, -4),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 3,
-                  margin: const EdgeInsets.only(
-                      top: AppTokens.space16, bottom: AppTokens.space20),
-                  decoration: BoxDecoration(
-                    color: AppTokens.signalBlue.withValues(alpha: 0.45),
-                    borderRadius: BorderRadius.circular(2),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const AppEntranceStagger(child: ZapWordmark()),
+                const SizedBox(height: AppTokens.space32),
+                AppEntranceStagger(
+                  delay: const Duration(milliseconds: 60),
+                  child: AuthCard(
+                    title: title,
+                    subtitle: subtitle,
+                    form: form,
+                    footer: footer,
+                    transitionKey: transitionKey,
                   ),
                 ),
-              ),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: AppTokens.displayMd.copyWith(
-                  color: AppTokens.textFor(context),
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              const SizedBox(height: AppTokens.space8),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: AppTokens.bodyMd.copyWith(
-                  color: AppTokens.mutedTextFor(context),
-                ),
-              ),
-              const SizedBox(height: AppTokens.space24),
-              form,
-              if (footer != null) ...[
-                const SizedBox(height: AppTokens.space24),
-                Divider(color: sideBorderColor, thickness: 1),
-                const SizedBox(height: AppTokens.space16),
-                footer!,
+                if (showLegalFooter)
+                  const AppEntranceStagger(
+                    delay: Duration(milliseconds: 120),
+                    child: AuthLegalFooter(),
+                  ),
               ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Legal footer ────────────────────────────────────────────────────────────
-
-class _LegalFooter extends StatelessWidget {
-  const _LegalFooter({required this.sideBorderColor});
-  final Color sideBorderColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          'By continuing, you accept our ',
-          style: AppTokens.label.copyWith(
-            color: AppTokens.mutedTextFor(context),
-          ),
-        ),
-        GestureDetector(
-          onTap: SupportActions.openPrivacyPolicy,
-          child: Text(
-            'Privacy Policy',
-            style: AppTokens.label.copyWith(
-              color: AppTokens.signalBlue,
-              fontWeight: FontWeight.w700,
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }

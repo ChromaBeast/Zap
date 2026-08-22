@@ -81,9 +81,10 @@ extension DeviceServiceRegistration on DeviceService {
       'fcmToken': fcmToken,
     });
 
-    // Minimal public presence (used for friends online status).
+    // Minimal public presence (used for friends online status). Stays false
+    // when the user has turned off online-status sharing.
     await presenceRef.update({
-      'isOnline': true,
+      'isOnline': shareOnlineStatus.value,
       'lastSeen': ServerValue.timestamp,
     });
 

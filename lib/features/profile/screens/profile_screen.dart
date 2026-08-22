@@ -10,6 +10,7 @@ import 'package:zap/features/profile/utils/support_actions.dart';
 import 'package:zap/features/profile/widgets/user_profile_card.dart';
 import 'package:zap/features/profile/widgets/profile_settings_group.dart';
 import 'package:zap/features/profile/widgets/sheets/edit_profile_sheet.dart';
+import 'package:zap/features/profile/widgets/sheets/privacy_discovery_sheet.dart';
 import 'package:zap/features/profile/widgets/profile_settings_tile.dart';
 import 'package:zap/features/profile/widgets/settings/appearance_pickers.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -133,6 +134,11 @@ class ProfileScreen extends ConsumerWidget {
                         icon: Icons.notifications_none_rounded,
                         title: 'Notifications',
                         onTap: () => Zap.toNamed(AppRoutes.settings),
+                      ),
+                      ProfileSettingsTile(
+                        icon: Icons.lock_outline_rounded,
+                        title: 'Privacy & Discovery',
+                        onTap: PrivacyDiscoverySheet.show,
                       ),
                       ProfileSettingsTile(
                         icon: Icons.language_rounded,

@@ -5,6 +5,8 @@ import 'package:zap/features/app_shell/screens/home_screen_warmup_placeholders.d
 import 'package:zap/features/app_shell/widgets/clipboard_send_card.dart';
 import 'package:zap/features/app_shell/widgets/first_transfer_card.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
+import 'package:zap/features/transfers/shared/widgets/discovery/discovery_mode_banner.dart';
+import 'package:zap/features/transfers/shared/widgets/discovery/discovery_mode_selector.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/action_buttons_section.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_section.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/device_picker_section.dart';
@@ -54,6 +56,17 @@ class HomeBodyContent extends StatelessWidget {
         const AppEntranceStagger(
           delay: Duration(milliseconds: 100),
           child: ActionButtonsSection(),
+        ),
+        const SizedBox(height: AppTokens.space16),
+        const AppEntranceStagger(
+          delay: Duration(milliseconds: 125),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DiscoveryModeSelector(),
+              DiscoveryModeBanner(),
+            ],
+          ),
         ),
         const SizedBox(height: AppTokens.space24),
         if (warmupReady) ...[

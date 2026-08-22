@@ -12,6 +12,7 @@ import 'package:zap/shared/services/system/storage/sensitive_data_cipher_service
 import 'package:zap/shared/models/realtime_presence_models.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'package:zap/shared/models/device_model.dart';
+import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/friends/models/friend_discovery_models.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/models/friend_request_model.dart';
@@ -21,6 +22,7 @@ part 'management/friends_service_management.dart';
 part 'lifecycle/friends_service_lifecycle.dart';
 part 'presence/friends_service_presence.dart';
 part 'presence/friends_service_rtdb_sync.dart';
+part 'presence/friends_service_visibility.dart';
 part 'profiles/friends_service_profiles.dart';
 part 'discovery/friends_service_discovery.dart';
 part 'safety/friends_service_safety.dart';
@@ -74,6 +76,7 @@ class FriendsService extends AppResource {
   static const int _stalePresenceMs = DeviceModel.staleTTLSeconds * 1000;
   String? _currentUserId;
   String? _protectedCacheUserId;
+  String? _visibilityHydratedForUserId;
   bool _cacheLoaded = false;
 
   CollectionReference<Map<String, dynamic>> _incomingCol(String uid) =>

@@ -6,8 +6,8 @@ import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/app_shell/widgets/home_header_letter_reveal.dart';
+import 'package:zap/features/app_shell/widgets/home_header_visibility.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
-import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
 
@@ -18,7 +18,6 @@ class HomeHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final unreadCountAsync = ref.watch(unreadNotificationsCountProvider);
     final unreadCount = unreadCountAsync.value ?? 0;
-    final theme = Theme.of(context);
     final mutedText = AppTokens.mutedTextFor(context);
 
     return AppSignalBuilder(() {
@@ -27,17 +26,9 @@ class HomeHeader extends ConsumerWidget {
       final name = user?.displayName?.split(' ').first ??
           user?.email?.split('@').first ??
           'Friend';
-      final nearbyCount = Zap.isRegistered<LocalNearbyService>()
-          ? Zap.find<LocalNearbyService>().nearbyPeers.length
-          : Zap.isRegistered<DeviceService>()
-              ? Zap.find<DeviceService>()
-                  .myDevices
-                  .where((device) => device.isRecentlyActive)
-                  .length
-              : 0;
 
-      final discovery = Zap.maybeFind<OfflineNearbyService>();
-      final isDiscoverable = discovery?.isDiscoverable.value ?? false;
+      final device = Zap.maybeFind<DeviceService>(logOnFailure: false);
+      final isVisible = device?.shareOnlineStatus.value ?? true;
 
       return Padding(
         padding: const EdgeInsets.fromLTRB(
@@ -54,7 +45,7 @@ class HomeHeader extends ConsumerWidget {
                 size: 48,
                 imageUrl: user?.photoURL,
                 initials: name.isEmpty ? 'Z' : name.substring(0, 1),
-                statusColor: isDiscoverable ? AppTokens.signalGreen : mutedText,
+                statusColor: isVisible ? AppTokens.signalGreen : mutedText,
               ),
             ),
             const SizedBox(width: AppTokens.space12),
@@ -71,43 +62,7 @@ class HomeHeader extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  GestureDetector(
-                    onTap: () => Zap.toNamed(AppRoutes.profile),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: isDiscoverable
-                                ? AppTokens.signalGreen
-                                : mutedText.withValues(alpha: 0.6),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          isDiscoverable
-                              ? '$nearbyCount nearby'
-                              : 'Tap to go visible',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: isDiscoverable
-                                ? mutedText
-                                : AppTokens.signalBlue,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        if (!isDiscoverable) ...[
-                          const SizedBox(width: 3),
-                          Icon(
-                            LucideIcons.chevron_right,
-                            size: 13,
-                            color: AppTokens.signalBlue.withValues(alpha: 0.7),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
+                  const HomeHeaderVisibility(),
                 ],
               ),
             ),
