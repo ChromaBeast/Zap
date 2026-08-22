@@ -8,6 +8,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:network_info_plus/network_info_plus.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -19,6 +20,7 @@ import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_
 part 'device_service_registration.dart';
 part 'device_service_network_context.dart';
 part 'device_service_presence.dart';
+part 'device_service_visibility.dart';
 part 'device_service_utils.dart';
 
 class DeviceService extends AppResource
@@ -26,6 +28,7 @@ class DeviceService extends AppResource
     implements SmartTransferDeviceGateway {
   final FirebaseDatabase _db;
   final FirebaseAuth _auth;
+  GetStorage? _injectedPrefsStorage;
   final DeviceInfoPlugin _deviceInfo = DeviceInfoPlugin();
   String? _currentDeviceId;
   String? _lastRegisteredUid;
@@ -34,12 +37,24 @@ class DeviceService extends AppResource
   String? _currentLocalNetworkPrefix;
   StreamSubscription<User?>? _authSub;
 
-  DeviceService({FirebaseDatabase? db, FirebaseAuth? auth})
+  DeviceService({FirebaseDatabase? db, FirebaseAuth? auth, GetStorage? storage})
       : _db = db ?? FirebaseDatabase.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+        _auth = auth ?? FirebaseAuth.instance,
+        _injectedPrefsStorage = storage;
+
+  static const _shareOnlineStatusKey = 'presence.shareOnlineStatus';
+
+  /// Resolved lazily: constructing a [GetStorage] container needs the Flutter
+  /// binding, and tests build a DeviceService before one exists.
+  GetStorage get _prefsStorage => _injectedPrefsStorage ??= GetStorage();
 
   final _myDevices = <DeviceModel>[].signal;
   final _isLoading = false.signal;
+
+  /// Whether this account's presence is published to friends. See
+  /// `device_service_visibility.dart` — the flag gates every write to
+  /// `presence/{uid}/{deviceId}`.
+  final shareOnlineStatus = true.signal;
 
   @override
   AppSignalList<DeviceModel> get myDevices => _myDevices;
@@ -85,6 +100,8 @@ class DeviceService extends AppResource
   void onInit() {
     super.onInit();
     WidgetsBinding.instance.addObserver(this);
+    // Must run before any presence write so a hidden user never flashes online.
+    hydrateOnlineStatusVisibility();
     _authSub = _auth.authStateChanges().listen((user) {
       if (user != null) {
         // Prevent redundant registration if UID hasn't changed

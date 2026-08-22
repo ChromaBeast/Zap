@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'app_ambient_painter.dart';
 
@@ -52,6 +53,13 @@ class _ZapScaffoldState extends State<AppScaffold>
           ? const Duration(seconds: 2)
           : const Duration(seconds: 8),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Deferred from initState so the reduced-motion query is legal, and re-run
+    // whenever the platform setting changes.
     _syncAmbient();
   }
 
@@ -67,8 +75,16 @@ class _ZapScaffoldState extends State<AppScaffold>
   }
 
   void _syncAmbient() {
-    if (widget.ambient == AmbientMode.none) {
-      _ambientController.stop();
+    // A slow full-screen oscillation is the textbook case reduced motion exists
+    // to suppress, so hold the painter on a single static frame instead of
+    // removing the wash entirely.
+    final shouldRun =
+        widget.ambient != AmbientMode.none && !AppMotion.isReduced(context);
+    if (!shouldRun) {
+      if (_ambientController.isAnimating) {
+        _ambientController.stop();
+      }
+      _ambientController.value = 0;
       return;
     }
     if (!_ambientController.isAnimating) {

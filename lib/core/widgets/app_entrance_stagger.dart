@@ -5,7 +5,9 @@ import 'package:zap/core/theme/app_motion.dart';
 
 /// Staggered entrance animation that fades and slides a widget up.
 ///
-/// Uses [AppMotion.spring] curve for the slide-up physics and custom delay.
+/// Both halves are ease-out: an entrance that starts slow delays the exact
+/// moment the user is looking at. Under reduced motion the slide is dropped and
+/// the fade carries the entrance on its own.
 class AppEntranceStagger extends StatefulWidget {
   final Widget child;
   final Duration delay;
@@ -26,6 +28,7 @@ class _ZapEntranceStaggerState extends State<AppEntranceStagger>
   late final Animation<double> _slideAnimation;
   late final Animation<double> _opacityAnimation;
   Timer? _visibilityFallbackTimer;
+  bool _started = false;
 
   @override
   void initState() {
@@ -38,22 +41,29 @@ class _ZapEntranceStaggerState extends State<AppEntranceStagger>
     _opacityAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.0, 0.65, curve: Curves.easeIn),
+        curve: const Interval(0.0, 0.7, curve: Curves.easeOut),
       ),
     );
 
     _slideAnimation = Tween<double>(begin: 24.0, end: 0.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: AppMotion.spring,
+        curve: AppMotion.emphasizedOut,
       ),
     );
-
-    _startAnimation();
   }
 
-  void _startAnimation() {
-    final totalDuration = widget.delay + AppMotion.normal;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Deferred from initState so the reduced-motion query is legal here.
+    if (_started) return;
+    _started = true;
+    _startAnimation(AppMotion.staggerFor(context, widget.delay));
+  }
+
+  void _startAnimation(Duration delay) {
+    final totalDuration = delay + AppMotion.normal;
     _visibilityFallbackTimer =
         Timer(totalDuration + const Duration(milliseconds: 120), () {
       if (mounted && !_controller.isCompleted) {
@@ -61,12 +71,12 @@ class _ZapEntranceStaggerState extends State<AppEntranceStagger>
       }
     });
 
-    if (widget.delay == Duration.zero) {
+    if (delay == Duration.zero) {
       _controller.forward();
       return;
     }
 
-    Future<void>.delayed(widget.delay, () {
+    Future<void>.delayed(delay, () {
       if (mounted) {
         _controller.forward();
       }
@@ -82,15 +92,18 @@ class _ZapEntranceStaggerState extends State<AppEntranceStagger>
 
   @override
   Widget build(BuildContext context) {
+    final reduced = AppMotion.isReduced(context);
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
-        return Opacity(
+        final faded = Opacity(
           opacity: _opacityAnimation.value,
-          child: Transform.translate(
-            offset: Offset(0, _slideAnimation.value),
-            child: child,
-          ),
+          child: child,
+        );
+        if (reduced) return faded;
+        return Transform.translate(
+          offset: Offset(0, _slideAnimation.value),
+          child: faded,
         );
       },
       child: widget.child,

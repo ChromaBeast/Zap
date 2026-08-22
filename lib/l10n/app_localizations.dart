@@ -137,50 +137,68 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingFinish.
   ///
   /// In en, this message translates to:
-  /// **'Finish'**
+  /// **'Get started'**
   String get onboardingFinish;
 
   /// No description provided for @onboardingSetupChecklist.
   ///
   /// In en, this message translates to:
-  /// **'Run Setup Checklist'**
+  /// **'Run setup checklist'**
   String get onboardingSetupChecklist;
 
-  /// No description provided for @onboardingSendTitle.
+  /// Progress tag above each onboarding page title.
   ///
   /// In en, this message translates to:
-  /// **'Send In Seconds'**
-  String get onboardingSendTitle;
+  /// **'Step {step} of {total}'**
+  String onboardingStepLabel(int step, int total);
 
-  /// No description provided for @onboardingSendDescription.
+  /// No description provided for @onboardingDiscoverTitle.
   ///
   /// In en, this message translates to:
-  /// **'Pick files, choose a target, and send in one flow without uploading to a public link first.'**
-  String get onboardingSendDescription;
+  /// **'Discover devices'**
+  String get onboardingDiscoverTitle;
 
-  /// No description provided for @onboardingPrivacyTitle.
+  /// No description provided for @onboardingDiscoverDescription.
   ///
   /// In en, this message translates to:
-  /// **'Stay Discoverable on Your Terms'**
-  String get onboardingPrivacyTitle;
+  /// **'Nearby devices show up in an instant. No pairing, no passwords, just tap and go.'**
+  String get onboardingDiscoverDescription;
 
-  /// No description provided for @onboardingPrivacyDescription.
+  /// No description provided for @onboardingSelectTitle.
   ///
   /// In en, this message translates to:
-  /// **'People can find you by exact email only, and you can hide discovery or block anyone you do not trust.'**
-  String get onboardingPrivacyDescription;
+  /// **'Pick your files'**
+  String get onboardingSelectTitle;
 
-  /// No description provided for @onboardingTrackTitle.
+  /// No description provided for @onboardingSelectDescription.
   ///
   /// In en, this message translates to:
-  /// **'Track Every Transfer'**
-  String get onboardingTrackTitle;
+  /// **'Photos, videos, documents. Stack them up and send the whole set at once.'**
+  String get onboardingSelectDescription;
 
-  /// No description provided for @onboardingTrackDescription.
+  /// No description provided for @onboardingTransferTitle.
   ///
   /// In en, this message translates to:
-  /// **'Use setup checks to enable permissions and keep transfer progress visible from start to finish.'**
-  String get onboardingTrackDescription;
+  /// **'Instant transfer'**
+  String get onboardingTransferTitle;
+
+  /// No description provided for @onboardingTransferDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch files move across the room in real time. No cloud, no waiting.'**
+  String get onboardingTransferDescription;
+
+  /// No description provided for @onboardingVerifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Always verified'**
+  String get onboardingVerifyTitle;
+
+  /// No description provided for @onboardingVerifyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Every transfer is cryptographically verified, so files arrive exactly as they were sent.'**
+  String get onboardingVerifyDescription;
 
   /// No description provided for @qrMyCodeTitle.
   ///

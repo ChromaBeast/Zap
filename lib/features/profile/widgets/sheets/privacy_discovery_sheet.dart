@@ -86,6 +86,25 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
                     ),
                   }),
                 ),
+                const SizedBox(height: 4),
+                SwitchListTile(
+                  value: prefs.shareOnlineStatus,
+                  onChanged: _isSaving ? null : _updateShareOnlineStatus,
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Show my online status'),
+                  subtitle: const Text(
+                    'Turn this off to appear offline to friends while you use '
+                    'Zap.',
+                  ),
+                  thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+                    WidgetState.selected: Icon(
+                      Icons.visibility_rounded,
+                    ),
+                    WidgetState.any: Icon(
+                      Icons.visibility_off_rounded,
+                    ),
+                  }),
+                ),
                 const SizedBox(height: 20),
                 Text(
                   'Blocked People',
@@ -150,13 +169,31 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
     );
   }
 
+  Future<void> _updateShareOnlineStatus(bool value) async {
+    final prefs = _preferences;
+    if (prefs == null) return;
+    await _savePreferences(
+      prefs.copyWith(shareOnlineStatus: value),
+      successMessage:
+          value ? 'You appear online to friends' : 'You now appear offline',
+      // Routed through FriendsService so the RTDB presence node is rewritten
+      // straight away, not just the Firestore preference.
+      write: () => _friendsService.setOnlineStatusSharing(value),
+    );
+  }
+
   Future<void> _savePreferences(
     FriendDiscoveryPreferences next, {
     required String successMessage,
+    Future<void> Function()? write,
   }) async {
     setState(() => _isSaving = true);
     try {
-      await _friendsService.updateDiscoveryPreferences(next);
+      if (write != null) {
+        await write();
+      } else {
+        await _friendsService.updateDiscoveryPreferences(next);
+      }
       if (!mounted) return;
       setState(() => _preferences = next);
       AppToast.success(successMessage);

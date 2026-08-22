@@ -21,6 +21,7 @@ extension FriendsServiceLifecycle on FriendsService {
       _incomingRequests.clear();
       _outgoingRequests.clear();
       _protectedCacheUserId = null;
+      _visibilityHydratedForUserId = null;
       _cacheLoaded = false;
     }
 
@@ -33,6 +34,7 @@ extension FriendsServiceLifecycle on FriendsService {
 
     _currentUserId = userId;
     unawaited(_ensureLocalCacheProtected(userId));
+    unawaited(hydrateOnlineStatusSharing(userId));
   }
 
   Future<void> loadCachedFriends() async {

@@ -5,6 +5,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
+import 'package:zap/features/auth/widgets/auth_footer_link.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
 import 'package:zap/core/widgets/app_button.dart';
 import 'package:zap/core/widgets/app_card.dart';
@@ -103,7 +104,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> with WidgetsBindi
 
     return AuthShell(
       title: 'Verify your email',
-      subtitle: 'We sent a verification link to your email.',
+      subtitle: 'Open the link we sent, then come back here.',
       showLegalFooter: false,
       form: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -141,27 +142,30 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> with WidgetsBindi
           ),
           const SizedBox(height: AppTokens.space24),
           AppButton(
-            label: 'Check Verification Status',
+            label: 'Check verification status',
             variant: AppButtonVariant.primary,
             isLoading: _isChecking,
             onTap: () => _checkVerification(showSuccessToast: true),
+            fullWidth: true,
           ),
-          const SizedBox(height: AppTokens.space16),
+          const SizedBox(height: AppTokens.space12),
           AppButton(
-            label: _cooldownSeconds > 0 ? 'Resend Email (${_cooldownSeconds}s)' : 'Resend Email',
+            label: _cooldownSeconds > 0
+                ? 'Resend email (${_cooldownSeconds}s)'
+                : 'Resend email',
             variant: AppButtonVariant.ghost,
             onTap: _cooldownSeconds > 0 ? null : _resendVerificationEmail,
+            fullWidth: true,
           ),
         ],
       ),
-      footer: Center(
-        child: TextButton(
-          onPressed: () async {
-            await _authService.signOut();
-            Zap.offAllNamed(AppRoutes.login);
-          },
-          child: const Text('Sign Out', style: TextStyle(fontWeight: FontWeight.bold, color: AppTokens.signalRose)),
-        ),
+      footer: AuthFooterLink(
+        actionLabel: 'Sign out',
+        actionColor: AppTokens.signalRose,
+        onTap: () async {
+          await _authService.signOut();
+          await Zap.offAllNamed(AppRoutes.login);
+        },
       ),
     );
   }
