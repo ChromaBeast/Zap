@@ -153,7 +153,7 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
         'deviceId': deviceId,
       });
       return true;
-    } on FirebaseFunctionsException catch (e) {
+    } on ZapCallableException catch (e) {
       _releaseIncomingRequestAdmission(
         requestId,
         reason: 'friend_receive_accept_failed',
@@ -169,7 +169,7 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
         }
       } else {
         if (allowUiFeedback) {
-          AppToast.error('Accept failed', detail: e.message ?? e.code);
+          AppToast.error('Accept failed', detail: e.message);
         }
         Zap.log('FriendShare: acceptRequest failed: ${e.code} ${e.message}');
       }
@@ -228,3 +228,4 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
     );
   }
 }
+

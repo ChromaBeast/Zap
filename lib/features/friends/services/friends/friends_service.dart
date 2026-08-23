@@ -8,6 +8,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/notification/notification_service.dart';
 import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
+import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
 import 'package:zap/shared/services/system/storage/sensitive_data_cipher_service.dart';
 import 'package:zap/shared/models/realtime_presence_models.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
@@ -34,7 +35,9 @@ class FriendsService extends AppResource {
   final FirebaseDatabase _rtdb;
   final FirebaseAuth _auth;
   final AppDatabase _localDb;
-  final FirebaseFunctions _functions;
+  /// Nullable so Windows can run without the cloud_functions plugin; when
+  /// null, [zapInvokeFunction] routes calls over its desktop REST fallback.
+  final FirebaseFunctions? _functions;
   final SensitiveDataCipherService _cipher;
 
   FriendsService({
@@ -47,7 +50,7 @@ class FriendsService extends AppResource {
   })  : _firestore = firestore ?? FirebaseFirestore.instance,
         _rtdb = rtdb ?? FirebaseDatabase.instance,
         _auth = auth ?? FirebaseAuth.instance,
-        _functions = functions ?? FirebaseFunctions.instance,
+        _functions = functions,
         _cipher = cipher ??
             (Zap.isRegistered<SensitiveDataCipherService>()
                 ? Zap.find<SensitiveDataCipherService>()

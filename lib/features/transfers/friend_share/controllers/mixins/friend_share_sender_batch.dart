@@ -106,7 +106,7 @@ extension FriendShareSenderBatch on FriendShareWorkflow {
     } on WebRTCTransferCancelledException {
       // Per-file cancellation is handled inside the shared connection sender path.
       return;
-    } on FirebaseFunctionsException catch (e) {
+    } on ZapCallableException catch (e) {
       if (e.code == 'resource-exhausted') {
         for (final desc in descriptors) {
           await _progressService.markCancelled(desc.transferId);
@@ -121,12 +121,12 @@ extension FriendShareSenderBatch on FriendShareWorkflow {
       await _failBatchDescriptors(
         descriptors,
         status: 'Failed (request)',
-        detail: e.message ?? e.code,
+        detail: e.message,
         telemetryEnd: 'failed',
         telemetryData: {'code': e.code, 'message': e.message},
       );
       _retryBatch(descriptors, friendUid, friendName: friendName);
-      AppToast.error('Transfer request failed', detail: e.message ?? e.code);
+      AppToast.error('Transfer request failed', detail: e.message);
     } catch (e) {
       await _failBatchDescriptors(
         descriptors,
@@ -144,3 +144,4 @@ extension FriendShareSenderBatch on FriendShareWorkflow {
     }
   }
 }
+

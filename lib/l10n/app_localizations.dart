@@ -191,13 +191,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingVerifyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Always verified'**
+  /// **'Arrives intact'**
   String get onboardingVerifyTitle;
 
   /// No description provided for @onboardingVerifyDescription.
   ///
   /// In en, this message translates to:
-  /// **'Every transfer is cryptographically verified, so files arrive exactly as they were sent.'**
+  /// **'Transfers are integrity-checked end to end, so files arrive exactly as they were sent.'**
   String get onboardingVerifyDescription;
 
   /// No description provided for @qrMyCodeTitle.

@@ -3,7 +3,7 @@ import 'dart:io' show File;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:cloud_functions/cloud_functions.dart';
+import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
@@ -59,3 +59,4 @@ part 'mixins/friend_share_sender_batch_setup.dart';
 part 'mixins/friend_share_sender_single_failure_support.dart';
 part '../utils/friend_share_helpers.dart';
 part '../models/friend_share_models.dart';
+

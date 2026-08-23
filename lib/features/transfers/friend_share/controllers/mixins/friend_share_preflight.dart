@@ -185,7 +185,7 @@ extension FriendSharePreflight on FriendShareWorkflow {
     }
     try {
       await ensureCallableAuthReady(requireVerifiedEmail: true);
-      await FirebaseFunctions.instance.httpsCallable('SocialNudge').call({
+      await zapInvokeFunction(null, 'SocialNudge', {
         'senderId': _authService.currentUser?.uid,
         'senderDeviceId': _deviceService.currentDeviceId,
         'recipientUid': friendUid,

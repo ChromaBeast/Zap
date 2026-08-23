@@ -59,11 +59,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Watch files move across the room in real time. No cloud, no waiting.';
 
   @override
-  String get onboardingVerifyTitle => 'Always verified';
+  String get onboardingVerifyTitle => 'Arrives intact';
 
   @override
   String get onboardingVerifyDescription =>
-      'Every transfer is cryptographically verified, so files arrive exactly as they were sent.';
+      'Transfers are integrity-checked end to end, so files arrive exactly as they were sent.';
 
   @override
   String get qrMyCodeTitle => 'My QR Code';

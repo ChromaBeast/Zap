@@ -27,7 +27,7 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
 
     try {
       await _requestService.acceptRequest(request.id, deviceId);
-    } on FirebaseFunctionsException catch (e) {
+    } on ZapCallableException catch (e) {
       if (e.code == 'failed-precondition' ||
           e.code == 'not-found' ||
           e.code == 'permission-denied') {
@@ -38,7 +38,7 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
         _requestActionsInFlight.remove(request.id);
         return;
       }
-      AppToast.error('Accept failed', detail: e.message ?? e.code);
+      AppToast.error('Accept failed', detail: e.message);
       Zap.log('acceptRequest failed: ${e.code} ${e.message}');
       _requestActionsInFlight.remove(request.id);
       return;

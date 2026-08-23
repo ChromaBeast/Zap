@@ -46,10 +46,9 @@ transfers/
     networking/webrtc/          connection/ models/ state/ transfer/
     networking/offline_nearby/  LAN/hotspot transport
     networking/discovery/       UDP presence + NSD
-    notification/ share/ targets/ transfer/ compatibility/
+    notification/ share/ targets/ transfer/
 ```
 
-`features/home/`, `features/main/`, `features/qr_share/` are empty placeholders.
 The live QR code is `features/transfers/qr_share/`.
 
 Stack: Riverpod (+ custom `Zap` locator), GoRouter, Drift + GetStorage,

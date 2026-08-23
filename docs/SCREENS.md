@@ -1,5 +1,7 @@
 **Screens Overview**
 
+> **Status note:** Screen statuses in this document are outdated and not maintained against the code. The Radar and Global Search screens described below are **not implemented** (planned only). Treat this document as historical intent, not a spec.
+
 This document describes the purpose and main UI elements of each screen in the app (source file links included).
 
 - **Show QR (Purpose):** Displays your device connection QR code, allows copying the connection code, and toggling extra details.

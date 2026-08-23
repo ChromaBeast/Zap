@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
@@ -121,21 +122,20 @@ class TurnCredentialsService {
     final refresh = () async {
       try {
         await _authGuard(requireVerifiedEmail: true);
-        final callable = _functions.httpsCallable('GetTurnCredentials');
-        final result = await _callWithAuthRetry(
-          callable,
+        final result = await _invokeWithAuthRetry(
+          'GetTurnCredentials',
           <String, Object>{
             'ttlSeconds': _normalizeTtl(ttl).inSeconds,
           },
         );
 
         final credentials = TurnCredentials.fromCallableData(
-          result.data,
+          result,
           now: _clock(),
         );
         _cachedCredentials = credentials;
         return credentials;
-      } on FirebaseFunctionsException catch (error) {
+      } on ZapCallableException catch (error) {
         Zap.log('WebRTC: Failed to fetch TURN credentials: $error');
         return _fallbackCachedCredentials();
       } catch (error) {
@@ -182,20 +182,20 @@ class TurnCredentialsService {
     return Zap.find<AuthService>().hasVerifiedSession;
   }
 
-  Future<HttpsCallableResult<dynamic>> _callWithAuthRetry(
-    HttpsCallable callable,
+  Future<dynamic> _invokeWithAuthRetry(
+    String name,
     Map<String, Object> args,
   ) async {
     try {
-      return await callable.call(args);
-    } on FirebaseFunctionsException catch (error) {
+      return await zapInvokeFunction(_functions, name, args);
+    } on ZapCallableException catch (error) {
       if (error.code != 'unauthenticated') rethrow;
       Zap.log(
         'TurnCredentialsService: callable returned unauthenticated; '
         'refreshing auth token and retrying once.',
       );
       await _authGuard(requireVerifiedEmail: true);
-      return await callable.call(args);
+      return await zapInvokeFunction(_functions, name, args);
     }
   }
 }

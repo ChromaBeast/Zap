@@ -7,6 +7,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:zap/app/bootstrap/zap_app.dart';
 import 'package:zap/shared/services/firebase/firebase_service_manager.dart';
+import 'package:zap/shared/services/system/error/desktop_error_log_service.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/app/background/background_service_initializer.dart';
@@ -32,6 +33,11 @@ Future<void> bootstrapZapApp() async {
     }
     return true;
   };
+
+  // Desktop-only rotating local error log. Installed AFTER the handlers above
+  // so they are captured as the chained "prior" handlers; appends to
+  // zap-error.log first, then delegates to them. No-op on web/mobile.
+  await DesktopErrorLog.ensureInitialized();
 
   // Override ErrorWidget.builder with a graceful UI
   ErrorWidget.builder = (FlutterErrorDetails details) {

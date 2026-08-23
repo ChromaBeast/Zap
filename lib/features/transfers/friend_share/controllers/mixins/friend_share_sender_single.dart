@@ -122,7 +122,7 @@ extension FriendShareSenderSingle on FriendShareWorkflow {
         toastTitle: 'Connection timed out',
         toastDetail: 'Check your network and try again.',
       );
-    } on FirebaseFunctionsException catch (e) {
+    } on ZapCallableException catch (e) {
       if (e.code == 'resource-exhausted') {
         await _progressService.markCancelled(effectiveId);
         _applyRateLimitToTransfers([effectiveId], friendUid,
@@ -135,12 +135,12 @@ extension FriendShareSenderSingle on FriendShareWorkflow {
         transferId: effectiveId,
         friendName: friendName,
         status: 'Failed (request)',
-        detail: e.message ?? e.code,
+        detail: e.message,
         telemetryEnd: 'failed',
         telemetryData: {'code': e.code, 'message': e.message},
         scheduleCleanup: true,
         toastTitle: 'Transfer request failed',
-        toastDetail: e.message ?? e.code,
+        toastDetail: e.message,
       );
     } catch (e) {
       await _failSingleSend(
@@ -161,3 +161,4 @@ extension FriendShareSenderSingle on FriendShareWorkflow {
     }
   }
 }
+

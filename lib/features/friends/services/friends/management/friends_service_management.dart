@@ -9,8 +9,7 @@ extension FriendsServiceManagement on FriendsService {
 
     _isLoading.value = true;
     try {
-      final callable = FirebaseFunctions.instance.httpsCallable('RemoveFriend');
-      await callable.call({'friendUid': friend.friendUserId});
+      await zapInvokeFunction(_functions, 'RemoveFriend', {'friendUid': friend.friendUserId});
 
       await (_localDb.delete(_localDb.friendsTable)
             ..where((tbl) => tbl.userId.equals(currentUser.uid))
