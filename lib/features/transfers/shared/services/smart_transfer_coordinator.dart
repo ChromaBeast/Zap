@@ -15,6 +15,7 @@ import 'package:zap/features/transfers/shared/services/transfer/transport/transf
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport_models.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/models/shareable_file.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
 part 'smart_transfer_coordinator_extension.dart';
@@ -105,6 +106,7 @@ class SmartTransferCoordinator extends AppResource {
   @override
   void onInit() {
     super.onInit();
+    if (!CapabilityDetector.hasNearbyDiscoverySupport()) return;
     _localNearbyService.startWatchingNearby();
     unawaited(_localNearbyService.startOwnDevicePresence());
     // Ping cached trusted devices to warm connections and reduce first-click latency.
@@ -205,6 +207,7 @@ class SmartTransferCoordinator extends AppResource {
   }
 
   void startDiscoveryIfNeeded() {
+    if (!CapabilityDetector.hasNearbyDiscoverySupport()) return;
     final now = DateTime.now();
     final lastStart = _lastDiscoveryStart;
     if (lastStart == null || now.difference(lastStart) > const Duration(seconds: 5)) {

@@ -63,8 +63,6 @@ class DevicePickerSection extends StatelessWidget {
     if (authService == null ||
         friendsService == null ||
         deviceService == null ||
-        discovery == null ||
-        nativeDiscovery == null ||
         targetPrefs == null ||
         remoteWorkflow == null) {
       return const SizedBox.shrink();
@@ -83,10 +81,12 @@ class DevicePickerSection extends StatelessWidget {
       final deviceIds = devices.map((device) => device.id).toSet();
 
       final mergedPeers = <String, LocalNearbyPeer>{};
-      for (final peer in discovery.nearbyPeers) {
+      for (final peer
+          in discovery?.nearbyPeers ?? const <LocalNearbyPeer>[]) {
         mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
       }
-      for (final peer in nativeDiscovery.nearbyPeers) {
+      for (final peer
+          in nativeDiscovery?.nearbyPeers ?? const <LocalNearbyPeer>[]) {
         mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
       }
 

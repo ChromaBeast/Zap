@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/action_buttons_sheet.dart';
 import 'package:zap/app/theme/app_theme.dart';
@@ -13,13 +14,14 @@ class DiscoveryModeSelector extends StatelessWidget {
     final discovery = Zap.maybeFind<OfflineNearbyService>(
       from: 'DiscoveryModeSelector.build',
     );
-    if (discovery == null) {
+    final nearbySupported = CapabilityDetector.hasNearbyDiscoverySupport();
+    if (discovery == null && nearbySupported) {
       return const SizedBox.shrink();
     }
     final theme = Theme.of(context);
 
     return AppSignalBuilder(() {
-      final active = discovery.isDiscoverable.value;
+      final active = discovery?.isDiscoverable.value ?? false;
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -41,20 +43,22 @@ class DiscoveryModeSelector extends StatelessWidget {
                     icon: Icons.devices_other_rounded,
                     selected: !active,
                     onTap: () async {
-                      await discovery.disable();
+                      await discovery?.disable();
                     },
                   ),
-                  _Chip(
-                    label: 'Nearby',
-                    icon: Icons.wifi_tethering_rounded,
-                    selected: active,
-                    onTap: () async {
-                      final enabled = await discovery.enable();
-                      if (!enabled) {
-                        await showReceiveOptionsSheet(discovery);
-                      }
-                    },
-                  ),
+                  if (nearbySupported)
+                    _Chip(
+                      label: 'Nearby',
+                      icon: Icons.wifi_tethering_rounded,
+                      selected: active,
+                      onTap: () async {
+                        final service = discovery!;
+                        final enabled = await service.enable();
+                        if (!enabled) {
+                          await showReceiveOptionsSheet(service);
+                        }
+                      },
+                    ),
                 ],
               ),
             ),

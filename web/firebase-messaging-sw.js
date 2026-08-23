@@ -3,10 +3,10 @@ importScripts("https://www.gstatic.com/firebasejs/9.22.1/firebase-messaging-comp
 
 firebase.initializeApp({
   apiKey: "AIzaSyDYBeY_zHGFDEo6fZMctlUt9THazhRAaAY",
-  authDomain: "unishare-sheersh.firebaseapp.com",
-  databaseURL: "https://unishare-sheersh-default-rtdb.firebaseio.com",
-  projectId: "unishare-sheersh",
-  storageBucket: "unishare-sheersh.firebasestorage.app",
+  authDomain: "zap-by-sheersh.firebaseapp.com",
+  databaseURL: "https://zap-by-sheersh-default-rtdb.firebaseio.com",
+  projectId: "zap-by-sheersh",
+  storageBucket: "zap-by-sheersh.firebasestorage.app",
   messagingSenderId: "648089645835",
   appId: "1:648089645835:web:673e61a5b44a1bf905e80e"
 });
@@ -26,3 +26,4 @@ messaging.onBackgroundMessage((payload) => {
 
   return self.registration.showNotification(notificationTitle, notificationOptions);
 });
+

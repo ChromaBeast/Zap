@@ -19,6 +19,7 @@ import 'package:zap/features/transfers/shared/services/transfer_workflow_warmup_
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
 import 'package:zap/shared/services/system/notification/notification_service.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 
 part 'feature_providers.g.dart';
 
@@ -167,9 +168,13 @@ void appShellServices(Ref ref) {
     ..watch(friendShareRuntimeServiceProvider)
     ..watch(friendShareWorkflowProvider)
     ..watch(remoteShareWorkflowProvider)
-    ..watch(mainShellStateProvider)
-    ..watch(smartTransferCoordinatorProvider)
-    ..watch(transferWorkflowWarmupServiceProvider);
+    ..watch(mainShellStateProvider);
+
+  if (CapabilityDetector.hasNearbyDiscoverySupport()) {
+    ref.watch(smartTransferCoordinatorProvider);
+  }
+
+  ref.watch(transferWorkflowWarmupServiceProvider);
 
   unawaited(ref.watch(transferWorkflowWarmupServiceProvider).warmControllers());
 }
@@ -188,3 +193,4 @@ Stream<int> unreadNotificationsCount(Ref ref) {
   final service = ref.watch(systemNoticeServiceProvider);
   return service.watchUnreadCount();
 }
+

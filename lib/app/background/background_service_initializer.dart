@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'background_transfer_main.dart';
 
 Future<void> initBackgroundTransferService() async {
-  if (!Platform.isAndroid) return;
+  // Raw dart:io Platform access throws under dart2js — guard web first.
+  if (kIsWeb || !Platform.isAndroid) return;
 
   final service = FlutterBackgroundService();
   await service.configure(

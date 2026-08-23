@@ -14,6 +14,7 @@ import 'package:zap/features/transfers/shared/services/networking/offline_nearby
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 import 'device_carousel_skeleton.dart';
 
 class DeviceCarousel extends ConsumerWidget {
@@ -24,8 +25,11 @@ class DeviceCarousel extends ConsumerWidget {
     ref.watch(authServiceProvider);
     ref.watch(friendsServiceProvider);
     ref.watch(deviceServiceProvider);
-    ref.watch(localNearbyServiceProvider);
-    ref.watch(nearbyNativeTransportServiceProvider);
+    if (CapabilityDetector.hasNearbyDiscoverySupport()) {
+      ref
+        ..watch(localNearbyServiceProvider)
+        ..watch(nearbyNativeTransportServiceProvider);
+    }
     ref.watch(sendTargetPreferencesServiceProvider);
     ref.watch(remoteShareWorkflowProvider);
 

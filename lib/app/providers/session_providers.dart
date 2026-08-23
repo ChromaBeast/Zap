@@ -34,6 +34,7 @@ import 'package:zap/features/transfers/shared/services/transfer/workflow/remote_
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 
 part 'session_providers.g.dart';
 part 'session_providers_session_bootstrap.dart';

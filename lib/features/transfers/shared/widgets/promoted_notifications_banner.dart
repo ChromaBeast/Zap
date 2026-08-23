@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -28,7 +29,7 @@ class _PromotedNotificationsBannerState extends State<PromotedNotificationsBanne
   }
 
   Future<void> _checkEligibility() async {
-    if (!Platform.isAndroid) return;
+    if (kIsWeb || !Platform.isAndroid) return;
     
     final prompted = _storage.read<bool>(_storageKey) ?? false;
     if (prompted) return;

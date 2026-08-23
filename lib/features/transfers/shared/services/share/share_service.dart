@@ -14,8 +14,9 @@ class ShareService extends AppResource {
   void onInit() {
     super.onInit();
 
-    // Feature only supported on Android/iOS for now
-    if (!Platform.isAndroid && !Platform.isIOS) return;
+    // Feature only supported on Android/iOS for now. AppPlatform is
+    // kIsWeb-aware: raw dart:io Platform throws under dart2js.
+    if (!AppPlatform.isAndroid && !AppPlatform.isIOS) return;
 
     // Listen for shared files while app is running
     final handler = ShareHandler.instance;

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/core_providers.dart';
@@ -66,7 +65,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
         if (!hasActive) {
           ref.read(deviceServiceProvider).goOffline();
           ref.read(friendsServiceProvider).stopListening();
-        } else if (Platform.isIOS) {
+        } else if (!AppPlatform.isIOS) {
           AppToast.info(
             'Transfer running in background',
             detail:
@@ -131,3 +130,5 @@ class _MainScreenState extends ConsumerState<MainScreen>
     );
   }
 }
+
+

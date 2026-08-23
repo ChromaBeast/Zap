@@ -15,6 +15,8 @@ class PermissionService extends AppResource {
 
   /// Requests storage permissions based on Android version.
   Future<bool> requestStoragePermissions() async {
+    // dart:io Platform throws under dart2js; nothing to request on web.
+    if (AppPlatform.isWeb) return true;
     if (Platform.isAndroid) {
       final androidInfo = await _deviceInfo.androidInfo;
       if (androidInfo.version.sdkInt >= 33) {
@@ -47,6 +49,7 @@ class PermissionService extends AppResource {
   }
 
   Future<bool> requestLocationPermission() async {
+    if (AppPlatform.isWeb) return true;
     if (!Platform.isAndroid && !Platform.isIOS) {
       return true;
     }
@@ -110,3 +113,4 @@ class PermissionService extends AppResource {
     return true;
   }
 }
+
