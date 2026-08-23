@@ -94,6 +94,25 @@ class _CircularTargetCardState extends State<CircularTargetCard> {
                 ),
               ),
               const SizedBox(height: 2),
+              if (target.directReady) ...[
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: AppTokens.signalGreen.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(AppTokens.rFull),
+                  ),
+                  child: Text(
+                    'Direct · faster',
+                    style: AppTokens.label.copyWith(
+                      color: AppTokens.signalGreen,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 2),
+              ],
               Text(
                 target.initials != null
                     ? 'Friend'
@@ -117,6 +136,10 @@ class PickerTarget {
   final String type;
   final String? initials;
   final bool isOwnDevice;
+
+  /// Same-network direct transfer (LAN socket / nearby) is available to this
+  /// target — surfaces the 'Direct · faster' badge.
+  final bool directReady;
   final VoidCallback onTap;
   final VoidCallback? onSendTap;
 
@@ -125,6 +148,7 @@ class PickerTarget {
     required this.type,
     this.initials,
     this.isOwnDevice = false,
+    this.directReady = false,
     required this.onTap,
     this.onSendTap,
   });

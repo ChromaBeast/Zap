@@ -8,6 +8,7 @@ extension NearbyNativeTransportServiceCompletion on NearbyNativeTransportService
   }) async {
     _putTransfer((_findTransfer(meta.transferId) ??
             ActiveTransfer(
+              routeLabel: 'Nearby',
               id: meta.transferId,
               fileName: meta.fileName,
               status: 'Completed',
@@ -51,6 +52,7 @@ extension NearbyNativeTransportServiceCompletion on NearbyNativeTransportService
   Future<void> _failIncoming(_IncomingNearbyMeta meta, String detail) async {
     _putTransfer((_findTransfer(meta.transferId) ??
             ActiveTransfer(
+              routeLabel: 'Nearby',
               id: meta.transferId,
               fileName: meta.fileName,
               status: 'Failed',
@@ -79,3 +81,4 @@ extension NearbyNativeTransportServiceCompletion on NearbyNativeTransportService
     );
   }
 }
+

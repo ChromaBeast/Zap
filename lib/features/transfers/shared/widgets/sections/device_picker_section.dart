@@ -116,12 +116,16 @@ class DevicePickerSection extends StatelessWidget {
           PickerTarget(
             name: peer.displayName,
             type: deviceType,
+            // Nearby peers are same-network by definition.
+            directReady: true,
             onTap: () => remoteWorkflow.sendSelectedFilesToNearbyPeer(peer),
           ),
         );
       }
 
       for (final dev in devices) {
+        final directReady =
+            dev.lanDirectEnabled && deviceService.isLikelySameLocalNetwork(dev);
         allTargets.add(
           PickerTarget(
             name: dev.name,
@@ -130,6 +134,7 @@ class DevicePickerSection extends StatelessWidget {
                 ? 'laptop'
                 : 'phone',
             isOwnDevice: true,
+            directReady: directReady,
             onTap: () => remoteWorkflow.pickAndSendToDevice(dev),
             onSendTap: () async {
               final picked = await remoteWorkflow.pickFilesForSend(

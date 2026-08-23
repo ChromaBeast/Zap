@@ -217,6 +217,7 @@ class NearbyNativeTransportService extends AppResource {
         targetLabel: peer.displayName,
       );
       _putTransfer(ActiveTransfer(
+        routeLabel: 'Nearby',
         id: transferId,
         fileName: file.name,
         status: 'Sending nearby transfer...',
@@ -293,3 +294,4 @@ class NearbyNativeTransportService extends AppResource {
     return isSupportedPlatform && _started;
   }
 }
+

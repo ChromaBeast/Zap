@@ -74,6 +74,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
         _activeSockets[transferId] = socket;
         try {
           _putTransfer(ActiveTransfer(
+            routeLabel: 'LAN Direct',
             id: transferId,
             fileName: file.name,
             status: 'Sending over local network...',
@@ -250,3 +251,4 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
     }
   }
 }
+

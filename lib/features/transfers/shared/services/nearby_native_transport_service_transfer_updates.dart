@@ -14,6 +14,7 @@ extension NearbyNativeTransportServiceTransferUpdates on NearbyNativeTransportSe
     _putTransfer(
       (_findTransfer(transferId) ??
               ActiveTransfer(
+                routeLabel: 'Nearby',
                 id: transferId,
                 fileName: fileName,
                 status: isDownload
@@ -122,3 +123,4 @@ extension NearbyNativeTransportServiceTransferUpdates on NearbyNativeTransportSe
     );
   }
 }
+

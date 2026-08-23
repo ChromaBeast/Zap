@@ -36,6 +36,7 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
     _putTransfer(
       (_find(transferId) ??
               ActiveTransfer(
+                routeLabel: 'LAN Direct',
                 id: transferId,
                 fileName: fileName,
                 status: isDownload
@@ -163,3 +164,4 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
     );
   }
 }
+

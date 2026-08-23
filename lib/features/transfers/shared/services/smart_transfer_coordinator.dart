@@ -15,6 +15,7 @@ import 'package:zap/features/transfers/shared/services/transfer/transport/transf
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport_models.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/models/shareable_file.dart';
+import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
 part 'smart_transfer_coordinator_extension.dart';
 
@@ -36,7 +37,32 @@ class SmartTransferCoordinator extends AppResource {
   AutoTransferOrchestrator? _autoTransferOrchestrator;
   DateTime? _lastNetworkRefresh;
   DateTime? _lastDiscoveryStart;
+  DateTime? _lastFallbackToastAt;
   final AppSignalInt _routeDiagnosticsRevision = 0.signal;
+
+  /// Surfaces a LAN->internet fallback so users understand why a transfer is
+  /// on the slower path. Throttled: at most one toast per 10 seconds.
+  void _maybeNotifyRouteFallback(AutoTransferDecisionDiagnostics? diagnostics) {
+    if (diagnostics == null) return;
+    final selected = diagnostics.selectedTransportId;
+    if (selected == null || !selected.contains('webrtc')) return;
+    final directWasAvailable = diagnostics.candidates.any(
+      (candidate) => candidate.available && !candidate.transportId.contains('webrtc'),
+    );
+    if (!directWasAvailable) return;
+    final now = DateTime.now();
+    final last = _lastFallbackToastAt;
+    if (last != null && now.difference(last) < const Duration(seconds: 10)) {
+      return;
+    }
+    // Headless environments (unit tests, background isolates) have no UI.
+    final context = Zap.context;
+    if (context == null || !context.mounted) return;
+    _lastFallbackToastAt = now;
+    try {
+      AppToast.info('Wi-Fi direct unavailable — using internet route');
+    } catch (_) {}
+  }
 
   SmartTransferCoordinator({
     required SmartTransferAuthGateway authService,
@@ -153,6 +179,7 @@ class SmartTransferCoordinator extends AppResource {
         networkHintProvider: () => _deviceService.currentLocalNetworkPrefix,
         onDecisionRecorded: (_) {
           _routeDiagnosticsRevision.value += 1;
+          _maybeNotifyRouteFallback(_autoTransferOrchestrator!.lastDecision);
         },
       );
       _lastOrchestratorNetworkPrefix = currentPrefix;

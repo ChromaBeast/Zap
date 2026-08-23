@@ -64,6 +64,7 @@ extension OfflineNearbyReceive on OfflineNearbyService {
         final file = liveFiles[i];
         _addTransfer(
           ActiveTransfer(
+            routeLabel: 'Nearby',
             id: file.transferId,
             fileName: file.fileName,
             status: 'Waiting for sender...',
@@ -175,6 +176,7 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       final file = liveAcceptedFiles[i];
       _addTransfer(
         ActiveTransfer(
+          routeLabel: 'Nearby',
           id: file.transferId,
           fileName: file.fileName,
           status: 'Waiting for sender...',
@@ -203,3 +205,4 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     return acceptedRequest;
   }
 }
+

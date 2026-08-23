@@ -135,6 +135,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     }
 
     _putTransfer(ActiveTransfer(
+      routeLabel: 'Nearby',
       id: meta.transferId,
       fileName: meta.fileName,
       status: 'Receiving nearby transfer...',
@@ -187,3 +188,4 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     }
   }
 }
+
