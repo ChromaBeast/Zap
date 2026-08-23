@@ -100,12 +100,12 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
         rememberSenderTrust: false,
       );
     } else {
-      final sizeMb = (size / (1024 * 1024)).toStringAsFixed(2);
+      final sizeLabel = _humanFileSize(size);
       decision = await TransferAcceptDialog.show(
         titleText: 'Incoming File',
         senderLabel: 'Device: ${senderDevice?.name ?? deviceId}',
         summaryName: fileName,
-        sizeLabel: '$sizeMb MB',
+        sizeLabel: sizeLabel,
         fileOptions: [
           TransferAcceptFileOption(
             id: transferId,
@@ -165,4 +165,19 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
     _setLiveCancelAction(transferId);
     AppToast.loading('Downloading $fileName...');
   }
+}
+
+String _humanFileSize(int bytes) {
+  if (bytes <= 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  var i = 0;
+  var size = bytes.toDouble();
+  while (size >= 1024 && i < units.length - 1) {
+    size /= 1024;
+    i++;
+  }
+  final formatted = size == size.truncateToDouble()
+      ? size.toInt().toString()
+      : size.toStringAsFixed(1);
+  return '$formatted ${units[i]}';
 }

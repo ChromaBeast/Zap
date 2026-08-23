@@ -1,5 +1,9 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/app/theme/theme_settings_state.dart';
@@ -10,11 +14,13 @@ import 'package:zap/features/profile/utils/support_actions.dart';
 import 'package:zap/features/profile/widgets/user_profile_card.dart';
 import 'package:zap/features/profile/widgets/profile_settings_group.dart';
 import 'package:zap/features/profile/widgets/sheets/edit_profile_sheet.dart';
+import 'package:zap/features/profile/widgets/sheets/notification_settings_sheet.dart';
 import 'package:zap/features/profile/widgets/sheets/privacy_discovery_sheet.dart';
 import 'package:zap/features/profile/widgets/profile_settings_tile.dart';
 import 'package:zap/features/profile/widgets/settings/appearance_pickers.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -50,6 +56,42 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _reportIssue(BuildContext context) async {
+    final locale = Localizations.localeOf(context).toString();
+    final body = [
+      'App version: ${await _appVersion()}',
+      'Platform: ${Platform.operatingSystem}',
+      'Locale: $locale',
+    ].join('\n');
+    final uri = Uri.parse(
+      'mailto:${SupportActions.supportEmail}'
+      '?subject=${Uri.encodeComponent('Zap — Issue report')}'
+      '&body=${Uri.encodeComponent(body)}',
+    );
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched) {
+        throw StateError('No mail client handled the link.');
+      }
+    } catch (e) {
+      Zap.log('ProfileScreen: failed to open mail client: $e');
+      SupportActions.copySupportEmail();
+    }
+  }
+
+  Future<String> _appVersion() async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      return '${info.version}+${info.buildNumber}';
+    } catch (e) {
+      Zap.log('ProfileScreen: failed to load app version: $e');
+      return 'unknown';
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeCtrl = ref.watch(themeSettingsProvider);
@@ -73,7 +115,9 @@ class ProfileScreen extends ConsumerWidget {
         final username =
             userEmail.contains('@') ? userEmail.split('@').first : userEmail;
 
-        return CustomScrollView(
+        return ResponsiveContent(
+          padding: EdgeInsets.zero,
+          child: CustomScrollView(
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.symmetric(
@@ -133,7 +177,7 @@ class ProfileScreen extends ConsumerWidget {
                       ProfileSettingsTile(
                         icon: Icons.notifications_none_rounded,
                         title: 'Notifications',
-                        onTap: () => Zap.toNamed(AppRoutes.settings),
+                        onTap: NotificationSettingsSheet.show,
                       ),
                       ProfileSettingsTile(
                         icon: Icons.lock_outline_rounded,
@@ -162,7 +206,7 @@ class ProfileScreen extends ConsumerWidget {
                       ProfileSettingsTile(
                         icon: Icons.error_outline_rounded,
                         title: 'Report an Issue',
-                        onTap: SupportActions.copySupportEmail,
+                        onTap: () => _reportIssue(context),
                       ),
                       ProfileSettingsTile(
                         icon: Icons.help_outline_rounded,
@@ -204,6 +248,7 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ),
           ],
+          ),
         );
       }),
     );

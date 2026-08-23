@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/action_buttons_sheet.dart';
@@ -19,41 +20,56 @@ class DiscoveryModeSelector extends StatelessWidget {
 
     return AppSignalBuilder(() {
       final active = discovery.isDiscoverable.value;
-      return Material(
-        color: theme.cardColor.withValues(alpha: 0.88),
-        borderRadius: BorderRadius.circular(22),
-        child: Container(
-          decoration: BoxDecoration(
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Material(
+            color: theme.cardColor.withValues(alpha: 0.88),
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: theme.dividerColor.withValues(alpha: 0.82),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: theme.dividerColor.withValues(alpha: 0.82),
+                ),
+              ),
+              padding: const EdgeInsets.all(4),
+              child: Row(
+                children: [
+                  _Chip(
+                    label: 'My Devices',
+                    icon: Icons.devices_other_rounded,
+                    selected: !active,
+                    onTap: () async {
+                      await discovery.disable();
+                    },
+                  ),
+                  _Chip(
+                    label: 'Nearby',
+                    icon: Icons.wifi_tethering_rounded,
+                    selected: active,
+                    onTap: () async {
+                      final enabled = await discovery.enable();
+                      if (!enabled) {
+                        await showReceiveOptionsSheet(discovery);
+                      }
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
-          padding: const EdgeInsets.all(4),
-          child: Row(
-            children: [
-              _Chip(
-                label: 'My Devices',
-                icon: Icons.devices_other_rounded,
-                selected: !active,
-                onTap: () async {
-                  await discovery.disable();
-                },
-              ),
-              _Chip(
-                label: 'Nearby',
-                icon: Icons.wifi_tethering_rounded,
-                selected: active,
-                onTap: () async {
-                  final enabled = await discovery.enable();
-                  if (!enabled) {
-                    await showReceiveOptionsSheet(discovery);
-                  }
-                },
-              ),
-            ],
+          const SizedBox(height: AppTokens.space8),
+          Text(
+            active
+                ? 'Visible to nearby devices on this network'
+                : 'Only your signed-in devices',
+            textAlign: TextAlign.center,
+            style: AppTokens.bodyMd.copyWith(
+              color: AppTokens.mutedTextFor(context),
+            ),
           ),
-        ),
+        ],
       );
     });
   }

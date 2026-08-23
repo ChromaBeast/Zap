@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:zap/core/widgets/app_confirm_sheet.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
@@ -91,9 +92,10 @@ class HistoryItemWidget extends StatelessWidget {
                 )
               else
                 PopupMenuButton<_HistoryItemAction>(
+                  tooltip: 'More actions',
                   icon: Icon(Icons.more_horiz_rounded, color: subtitleColor),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                  onSelected: (action) => _handleAction(controller, action),
+                  onSelected: (action) => _handleAction(context, controller, action),
                   itemBuilder: (context) => _buildMenuItems(hasFile),
                 ),
             ],
@@ -134,7 +136,11 @@ class HistoryItemWidget extends StatelessWidget {
     ];
   }
 
-  Future<void> _handleAction(HistoryFeatureState controller, _HistoryItemAction action) async {
+  Future<void> _handleAction(
+    BuildContext context,
+    HistoryFeatureState controller,
+    _HistoryItemAction action,
+  ) async {
     switch (action) {
       case _HistoryItemAction.details:
         Zap.toNamed(AppRoutes.fileDetails, arguments: item);
@@ -152,7 +158,16 @@ class HistoryItemWidget extends StatelessWidget {
         await controller.removeEntry(item);
         return;
       case _HistoryItemAction.deleteFile:
-        await controller.removeEntry(item, deleteFile: true);
+        // Fix C1: deleting the local file is irreversible, so confirm first.
+        await AppConfirmSheet.show<void>(
+          context: context,
+          title: 'Delete File',
+          body:
+              '"${item.fileName}" will be permanently deleted from this device and removed from history.',
+          confirmLabel: 'Delete',
+          destructive: true,
+          onConfirm: () => controller.removeEntry(item, deleteFile: true),
+        );
         return;
     }
   }

@@ -115,7 +115,6 @@ class _CircularTargetCardState extends State<CircularTargetCard> {
 class PickerTarget {
   final String name;
   final String type;
-  final double signalStrength;
   final String? initials;
   final bool isOwnDevice;
   final VoidCallback onTap;
@@ -124,7 +123,6 @@ class PickerTarget {
   PickerTarget({
     required this.name,
     required this.type,
-    required this.signalStrength,
     this.initials,
     this.isOwnDevice = false,
     required this.onTap,

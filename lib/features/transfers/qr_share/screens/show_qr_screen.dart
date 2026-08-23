@@ -19,6 +19,7 @@ class ShowQrScreen extends StatefulWidget {
 class _ShowQrScreenState extends State<ShowQrScreen> {
   bool _showDetails = false;
   bool _copied = false;
+  bool _isRetrying = false;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +50,7 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: AppTokens.space24, vertical: AppTokens.space12),
             child: qrData.data == null
-                ? _buildNotReadyState()
+                ? _buildNotReadyState(qrData)
                 : Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -80,13 +81,17 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(
-          code,
-          style: AppTokens.titleMd.copyWith(
-            fontFamily: 'monospace',
-            letterSpacing: 4,
-            fontWeight: FontWeight.w800,
-            color: AppTokens.textFor(context),
+        Flexible(
+          child: Text(
+            code,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTokens.titleMd.copyWith(
+              fontFamily: 'monospace',
+              letterSpacing: 4,
+              fontWeight: FontWeight.w800,
+              color: AppTokens.textFor(context),
+            ),
           ),
         ),
         const SizedBox(width: AppTokens.space12),
@@ -117,11 +122,16 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
           child: _showDetails
               ? Padding(
                   padding: const EdgeInsets.only(top: AppTokens.space16),
-                  child: AppCard(
-                    child: SelectableText(
-                      data,
-                      style: AppTokens.bodyMd.copyWith(
-                        color: AppTokens.textFor(context),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 480),
+                      child: AppCard(
+                        child: SelectableText(
+                          data,
+                          style: AppTokens.bodyMd.copyWith(
+                            color: AppTokens.textFor(context),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -132,7 +142,8 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
     );
   }
 
-  Widget _buildNotReadyState() {
+  Widget _buildNotReadyState(_ConnectionQrData qrData) {
+    final canRetry = qrData.signedIn && !_isRetrying;
     return AppCard(
       glow: AppTokens.signalAmber,
       child: Padding(
@@ -143,25 +154,38 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
             const Icon(LucideIcons.triangle_alert, size: 48, color: AppTokens.signalAmber),
             const SizedBox(height: AppTokens.space16),
             Text(
-              'Connection Not Ready',
+              "Can't show your code yet",
               style: AppTokens.titleLg.copyWith(color: AppTokens.textFor(context)),
             ),
             const SizedBox(height: AppTokens.space8),
             Text(
-              'Sign in to build your broadcast credentials.',
+              qrData.signedIn
+                  ? 'Finishing setup for this device. Try again in a moment.'
+                  : "Sign in to Zap so nearby devices can verify it's really you.",
               textAlign: TextAlign.center,
               style: AppTokens.bodyMd.copyWith(color: AppTokens.mutedTextFor(context)),
             ),
             const SizedBox(height: AppTokens.space20),
-            AppButton(
-              label: 'Retry',
-              variant: AppButtonVariant.secondary,
-              onTap: () => setState(() {}),
+            Opacity(
+              opacity: canRetry ? 1 : 0.5,
+              child: AppButton(
+                label: _isRetrying ? 'Checking...' : 'Retry',
+                variant: AppButtonVariant.secondary,
+                onTap: canRetry ? _retryConnectionData : null,
+              ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _retryConnectionData() async {
+    if (_isRetrying) return;
+    setState(() => _isRetrying = true);
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+    if (!mounted) return;
+    setState(() => _isRetrying = false);
   }
 
   _ConnectionQrData _connectionData() {
@@ -180,6 +204,7 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
       data: data,
       deviceId: deviceId,
       displayName: displayName,
+      signedIn: uid != null,
     );
   }
 
@@ -199,9 +224,11 @@ class _ConnectionQrData {
   final String? data;
   final String deviceId;
   final String displayName;
+  final bool signedIn;
   const _ConnectionQrData({
     required this.data,
     required this.deviceId,
     required this.displayName,
+    required this.signedIn,
   });
 }

@@ -50,10 +50,13 @@ part of 'transfer_progress_item.dart';
       secondaryAction: () => Zap.toNamed(AppRoutes.setupChecklist),
     );
   }
+  // Receiver-side failures cannot self-serve a Retry: resume-from-byte only
+  // engages when the sender retries, and every Retry executor lives inside
+  // the send workflows. Lead with actionable guidance over plain navigation.
   return (
-    primaryLabel: 'View History',
-    primaryAction: () => Zap.toNamed(AppRoutes.history),
-    secondaryLabel: 'Setup Checklist',
-    secondaryAction: () => Zap.toNamed(AppRoutes.setupChecklist),
+    primaryLabel: 'Setup Checklist',
+    primaryAction: () => Zap.toNamed(AppRoutes.setupChecklist),
+    secondaryLabel: 'View History',
+    secondaryAction: () => Zap.toNamed(AppRoutes.history),
   );
 }

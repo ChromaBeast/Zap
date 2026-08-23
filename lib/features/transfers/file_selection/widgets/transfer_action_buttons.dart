@@ -72,6 +72,7 @@ class TransferActionButtons extends StatelessWidget {
                   ),
                   const SizedBox(width: AppTokens.space8),
                   IconButton(
+                    tooltip: 'Scan a QR code instead',
                     icon: const Icon(LucideIcons.qr_code),
                     onPressed:
                         canSend ? () => Zap.toNamed(AppRoutes.scanQr) : null,

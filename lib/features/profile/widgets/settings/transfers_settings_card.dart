@@ -35,6 +35,8 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
   bool get _supportsDirectoryPicker =>
       !kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
 
+  bool get _isAndroidManagedSave => !kIsWeb && Platform.isAndroid;
+
   Future<void> _pickDirectory() async {
     if (!_supportsDirectoryPicker || _isPicking) return;
     setState(() => _isPicking = true);
@@ -58,6 +60,7 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
     final autoAccept = _receivePreferences.silentReceiveTrusted;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final androidManaged = _isAndroidManagedSave;
 
     return AppGlassCard(
       blur: 20,
@@ -68,11 +71,15 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
           AppListTile(
             leading: const Icon(Icons.folder_open_rounded, color: AppTokens.signalBlue),
             title: 'Default Save Location',
-            subtitle: _directory ?? 'Loading...',
-            trailing: TextButton(
-              onPressed: _supportsDirectoryPicker ? _pickDirectory : null,
-              child: Text(_isPicking ? 'Choosing...' : 'Change'),
-            ),
+            subtitle: androidManaged
+                ? 'Saving to Downloads/Zap (managed by Android)'
+                : (_directory ?? 'Loading...'),
+            trailing: androidManaged
+                ? null
+                : TextButton(
+                    onPressed: _supportsDirectoryPicker ? _pickDirectory : null,
+                    child: Text(_isPicking ? 'Choosing...' : 'Change'),
+                  ),
           ),
           const _HairlineDivider(),
           AppListTile(

@@ -11,6 +11,8 @@ import 'package:zap/features/transfers/shared/services/targets/send_target_prefe
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart'
+    show AppWidthSize, appWidthSizeFor;
 import 'device_picker_card.dart';
 
 class DevicePickerSection extends StatelessWidget {
@@ -33,6 +35,19 @@ class DevicePickerSection extends StatelessWidget {
       ownerUid: ownerUid,
     );
     return [...recentDevices, ...remaining];
+  }
+
+  static Widget _sectionHeader(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
+      child: Text(
+        'Send To',
+        style: AppTokens.titleMd.copyWith(
+          color: AppTokens.textFor(context),
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+    );
   }
 
   @override
@@ -101,7 +116,6 @@ class DevicePickerSection extends StatelessWidget {
           PickerTarget(
             name: peer.displayName,
             type: deviceType,
-            signalStrength: 0.9,
             onTap: () => remoteWorkflow.sendSelectedFilesToNearbyPeer(peer),
           ),
         );
@@ -115,7 +129,6 @@ class DevicePickerSection extends StatelessWidget {
                     dev.os.toLowerCase().contains('mac')
                 ? 'laptop'
                 : 'phone',
-            signalStrength: 0.85,
             isOwnDevice: true,
             onTap: () => remoteWorkflow.pickAndSendToDevice(dev),
             onSendTap: () async {
@@ -141,7 +154,6 @@ class DevicePickerSection extends StatelessWidget {
           PickerTarget(
             name: fName,
             type: 'phone',
-            signalStrength: 0.75,
             initials: fName.characters.first.toUpperCase(),
             onTap: () async {
               final picked = await remoteWorkflow.pickFilesForSend(
@@ -157,7 +169,23 @@ class DevicePickerSection extends StatelessWidget {
       }
 
       if (allTargets.isEmpty) {
-        return const SizedBox.shrink();
+        return AppGlassCard(
+          blur: 20,
+          opacity: isDark ? 0.45 : 0.65,
+          padding: const EdgeInsets.all(AppTokens.space16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _sectionHeader(context),
+              Text(
+                'Connect a device or add a friend',
+                style: AppTokens.bodyMd.copyWith(
+                  color: AppTokens.mutedTextFor(context),
+                ),
+              ),
+            ],
+          ),
+        );
       }
 
       return AppGlassCard(
@@ -167,28 +195,38 @@ class DevicePickerSection extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
-              child: Text(
-                'Nearby Devices',
-                style: AppTokens.titleMd.copyWith(
-                  color: AppTokens.textFor(context),
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ),
-            SizedBox(
-              height: 104,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: EdgeInsets.zero,
-                physics: const BouncingScrollPhysics(),
-                itemCount: allTargets.length,
-                separatorBuilder: (context, index) => const SizedBox(width: 16),
-                itemBuilder: (context, index) {
-                  return CircularTargetCard(target: allTargets[index]);
-                },
-              ),
+            _sectionHeader(context),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                // Cards are fixed-width (76px) by design; on medium+ windows
+                // let them wrap into multiple rows instead of one long
+                // horizontal strip.
+                final wide =
+                    appWidthSizeFor(constraints.maxWidth) != AppWidthSize.compact;
+                if (wide) {
+                  return Wrap(
+                    spacing: 16,
+                    runSpacing: 12,
+                    children: allTargets
+                        .map((target) => CircularTargetCard(target: target))
+                        .toList(),
+                  );
+                }
+                return SizedBox(
+                  height: 104,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.zero,
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: allTargets.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(width: 16),
+                    itemBuilder: (context, index) {
+                      return CircularTargetCard(target: allTargets[index]);
+                    },
+                  ),
+                );
+              },
             ),
           ],
         ),
