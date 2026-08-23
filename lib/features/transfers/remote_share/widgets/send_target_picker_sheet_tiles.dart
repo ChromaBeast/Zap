@@ -21,8 +21,11 @@ SliverGridDelegateWithFixedCrossAxisCount _targetGridDelegateForWidth(
     );
   }
 
-  return const SliverGridDelegateWithFixedCrossAxisCount(
-    crossAxisCount: 4,
+  // The sheet spans full window width on desktop, so keep raising density
+  // past the old hard cap of 4 (~180px max tile extent, bounded at 8).
+  final columns = (width ~/ 192).clamp(4, 8).toInt();
+  return SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: columns,
     mainAxisSpacing: 18,
     crossAxisSpacing: 12,
     mainAxisExtent: 112,

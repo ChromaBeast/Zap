@@ -6,6 +6,8 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart'
+    show AppWidthSize, appWidthSizeFor;
 
 class ActionButtonsSection extends StatelessWidget {
   const ActionButtonsSection({super.key});
@@ -59,7 +61,7 @@ class ActionButtonsSection extends StatelessWidget {
       ),
     ];
 
-    return Row(
+    final row = Row(
       children: items.asMap().entries.map((entry) {
         final index = entry.key;
         final item = entry.value;
@@ -73,6 +75,21 @@ class ActionButtonsSection extends StatelessWidget {
           ),
         );
       }).toList(),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Cap the trio so glass cards don't balloon on wide windows.
+        final capped =
+            appWidthSizeFor(constraints.maxWidth) != AppWidthSize.compact;
+        if (!capped) return row;
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: row,
+          ),
+        );
+      },
     );
   }
 }

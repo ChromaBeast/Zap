@@ -8,9 +8,13 @@ enum AppWidthSize {
   expanded,
 }
 
+const double appCompactWidth = 700.0;
+const double appSplitWidth = 980.0;
+const double appExpandedWidth = 1100.0;
+
 AppWidthSize appWidthSizeFor(double width) {
-  if (width >= 1100) return AppWidthSize.expanded;
-  if (width >= 700) return AppWidthSize.medium;
+  if (width >= appExpandedWidth) return AppWidthSize.expanded;
+  if (width >= appCompactWidth) return AppWidthSize.medium;
   return AppWidthSize.compact;
 }
 
@@ -38,7 +42,7 @@ double appContentMaxWidthFor(double width) {
 
 double appContentMaxWidth(double width) => appContentMaxWidthFor(width);
 
-bool appUseSplitContent(double width) => width >= 980;
+bool appUseSplitContent(double width) => width >= appSplitWidth;
 
 bool appUsesTwoPaneLayout(double width) => appUseSplitContent(width);
 
@@ -63,6 +67,8 @@ int appAdaptiveGridCount(
 }
 
 int appTargetGridColumns(double width) => appAdaptiveGridCount(width);
+
+double appSheetMaxWidth(BuildContext context) => 560;
 
 class ResponsiveContent extends StatelessWidget {
   final Widget child;
@@ -96,6 +102,29 @@ class ResponsiveContent extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class ConstrainedSheetChild extends StatelessWidget {
+  final Widget child;
+
+  const ConstrainedSheetChild({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    return Align(
+      alignment: Alignment.topCenter,
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: appSheetMaxWidth(context)),
+        child: Padding(
+          padding:
+              EdgeInsets.symmetric(horizontal: appHorizontalPaddingFor(width)),
+          child: child,
+        ),
+      ),
     );
   }
 }

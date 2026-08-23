@@ -98,12 +98,16 @@ class HomeWarmupPlaceholderSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Container(
-            height: 10,
-            width: MediaQuery.sizeOf(context).width * 0.42,
-            decoration: BoxDecoration(
-              color: lineColor,
-              borderRadius: BorderRadius.circular(999),
+          // Fraction of the pane, not the window: this skeleton renders inside
+          // a constrained pane, so size from real parent constraints.
+          LayoutBuilder(
+            builder: (context, constraints) => Container(
+              height: 10,
+              width: constraints.maxWidth * 0.42,
+              decoration: BoxDecoration(
+                color: lineColor,
+                borderRadius: BorderRadius.circular(999),
+              ),
             ),
           ),
         ],

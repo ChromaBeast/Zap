@@ -24,7 +24,7 @@ class StickyBottomBar extends StatelessWidget {
             final summary = summarizeSelectedFiles(controller.selectedFiles);
             final hasFiles = summary.hasFiles;
 
-            return AppCard(
+            final card = AppCard(
               borderRadius: AppTokens.r20,
               elevated: true,
               child: Column(
@@ -77,6 +77,14 @@ class StickyBottomBar extends StatelessWidget {
                     ),
                   ],
                 ],
+              ),
+            );
+
+            return Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: card,
               ),
             );
           }),

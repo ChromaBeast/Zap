@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
@@ -28,6 +29,67 @@ void main() {
       expect(appContentMaxWidthFor(480), 480);
       expect(appContentMaxWidthFor(800), 840);
       expect(appContentMaxWidthFor(1440), 1180);
+    });
+  });
+
+  group('sheet layout helpers', () {
+    test('named breakpoints back the width buckets', () {
+      expect(appCompactWidth, 700.0);
+      expect(appSplitWidth, 980.0);
+      expect(appExpandedWidth, 1100.0);
+      expect(appWidthSizeFor(appCompactWidth), AppWidthSize.medium);
+      expect(appUsesTwoPaneLayout(appSplitWidth), isTrue);
+      expect(appWidthSizeFor(appExpandedWidth), AppWidthSize.expanded);
+    });
+
+    testWidgets('caps sheet width and centers content on wide windows',
+        (tester) async {
+      late BuildContext captured;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) {
+                captured = context;
+                return ConstrainedSheetChild(
+                  child:
+                      Container(key: const Key('wide-child'), height: 24),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+
+      expect(appSheetMaxWidth(captured), 560);
+
+      final box =
+          tester.renderObject<RenderBox>(find.byKey(const Key('wide-child')));
+      expect(box.size.width, 560 - appHorizontalPaddingFor(800) * 2);
+      expect(box.localToGlobal(Offset.zero).dx,
+          (800 - (560 - appHorizontalPaddingFor(800) * 2)) / 2);
+    });
+
+    testWidgets('keeps sheet content full width on compact windows',
+        (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ConstrainedSheetChild(
+              child: Container(key: const Key('compact-child'), height: 24),
+            ),
+          ),
+        ),
+      );
+
+      final box = tester.renderObject<RenderBox>(
+          find.byKey(const Key('compact-child')));
+      expect(box.size.width, 400 - appHorizontalPaddingFor(400) * 2);
+      expect(box.localToGlobal(Offset.zero).dx, appHorizontalPaddingFor(400));
     });
   });
 }

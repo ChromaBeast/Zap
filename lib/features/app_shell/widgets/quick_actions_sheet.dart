@@ -129,27 +129,34 @@ class _QuickActionCard extends StatelessWidget {
                 child: Icon(icon, color: accentColor, size: 24),
               ),
               const SizedBox(height: AppTokens.space12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTokens.titleMd.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: AppTokens.textFor(context),
+              Flexible(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTokens.titleMd.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: AppTokens.textFor(context),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: AppTokens.label.copyWith(
-                      color: AppTokens.mutedTextFor(context),
-                      fontWeight: FontWeight.normal,
+                    const SizedBox(height: 4),
+                    Flexible(
+                      child: Text(
+                        subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTokens.label.copyWith(
+                          color: AppTokens.mutedTextFor(context),
+                          fontWeight: FontWeight.normal,
+                        ),
+                      ),
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
