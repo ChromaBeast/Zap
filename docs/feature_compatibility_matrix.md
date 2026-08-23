@@ -1,6 +1,6 @@
 # Zap Feature Compatibility Matrix
 
-Generated: 2026-03-27T16:02:14.171381
+Reviewed: 2026-08-24 (hand-verified against code; see notes column for mechanisms)
 
 ## Legend
 
@@ -13,34 +13,49 @@ Generated: 2026-03-27T16:02:14.171381
 | Feature | Android | iOS | Windows | Notes |
 | --- | --- | --- | --- | --- |
 | Firebase Auth | Supported | Supported | Supported | Android: Firebase Authentication is fully supported.; iOS: Firebase Authentication is fully supported.; Windows: Firebase Authentication is fully supported. |
-| Firebase Realtime Database | Supported | Supported | Platform-Specific | Android: Full support with offline persistence enabled.; iOS: Full support with offline persistence enabled.; Windows: Supported, but offline persistence is unavailable on Windows. |
+| Firebase Realtime Database | Supported | Supported | Platform-Specific | Android: Full support with offline persistence enabled.; iOS: Full support with offline persistence enabled.; Windows: Supported, but offline persistence is unavailable on Windows (online-only). |
 | Firebase Firestore | Supported | Supported | Supported | Android: Firestore is fully supported.; iOS: Firestore is fully supported.; Windows: Firestore is fully supported. |
-| Firebase Functions | Supported | Supported | Supported | Android: Cloud Functions calls are supported.; iOS: Cloud Functions calls are supported.; Windows: Cloud Functions calls are supported. |
-| Firebase Messaging | Supported | Supported | Unsupported | Android: FCM works with background notifications.; iOS: FCM works through APNs integration.; Windows: FCM is unavailable; in-app status updates are the fallback. |
-| Firebase App Check | Supported | Supported | Unsupported | Android: Play Integrity is used in production.; iOS: App Attest is used in production.; Windows: App Check is unavailable on Windows. |
+| Firebase Functions | Supported | Supported | Supported | Android/iOS: cloud_functions plugin.; Windows: No native plugin — calls route over the gen-1 callable HTTP protocol via lib/shared/services/system/cloud_functions/ (Bearer ID token when signed in; region/project hardcoded to us-central1/zap-by-sheersh). |
+| Firebase Messaging | Supported | Supported | Unsupported | Android: FCM works with background notifications.; iOS: FCM works through APNs integration.; Windows: getToken() skipped; device advertises null token; in-app status updates are the fallback. |
+| Firebase App Check | Unsupported | Unsupported | Unsupported | Not implemented anywhere: no firebase_app_check dependency; capability predicate hardcoded false. Enforcement prerequisites documented in docs/ux_and_cross_platform_findings.md. |
 | WebRTC P2P Connections | Supported | Supported | Supported | Android: Peer-to-peer connections work normally.; iOS: Peer-to-peer connections work normally.; Windows: May require a firewall approval on first use. |
-| WebRTC File Transfer | Supported | Supported | Supported | Android: File transfer works across supported platforms.; iOS: File transfer works across supported platforms.; Windows: File transfer works across supported platforms. |
-| QR Code Scanning | Supported | Supported | Unsupported | Android: Camera-based QR scanning is supported.; iOS: Camera-based QR scanning is supported.; Windows: Manual code entry is required on Windows. |
-| QR Code Generation | Supported | Supported | Supported | Android: QR generation works normally.; iOS: QR generation works normally.; Windows: QR generation works normally. |
-| File Picker | Supported | Supported | Supported | Android: Scoped storage is supported for modern Android APIs.; iOS: Document picker works inside the app sandbox.; Windows: The native Windows file picker is used. |
-| Share Handler | Supported | Supported | Platform-Specific | Android: Android share intents are supported.; iOS: iOS share extension support is available.; Windows: Limited support; the standard file picker is the fallback. |
+| WebRTC File Transfer | Supported | Supported | Supported | Android: File transfer works across supported platforms.; iOS: File transfer works across supported platforms.; Windows: File transfer works across supported platforms. Max size 100 GB native (4 GiB web branch is dormant residue). |
+| QR Code Scanning | Supported | Supported | Platform-Specific | Android/iOS: camera scanning via mobile_scanner.; Windows: /scan-qr renders manual code entry as the primary surface (no dead camera view). |
+| QR Code Generation | Supported | Supported | Supported | qr_flutter renders identically on all platforms; copy-to-clipboard fallback exists. |
+| File Picker | Supported | Supported | Supported | Android: Scoped storage is supported for modern Android APIs.; iOS: Document picker works inside the app sandbox.; Windows: The native Windows file picker is used. Default save-location PICKER is desktop-only — mobile uses managed folders. |
+| Share Handler | Supported | Supported | Unsupported | Android: share intents supported.; iOS: share extension registered.; Windows: NO OS share-target intake and no fallback implemented (share_service.dart early-returns). |
 | File Path Handling | Supported | Supported | Supported | Android: Content and file URI paths are handled.; iOS: Sandbox paths are handled correctly.; Windows: Windows and UNC paths are handled correctly. |
-| Local Notifications | Supported | Supported | Supported | Android: Local notifications are fully supported.; iOS: Local notifications are fully supported.; Windows: Local notifications work through local_notifier. |
-| Push Notifications | Supported | Supported | Unsupported | Android: FCM push notifications support background handling.; iOS: Push notifications are delivered through APNs.; Windows: In-app status updates replace push notifications. |
-| Camera Permission | Supported | Supported | Unsupported | Android: Runtime camera permission is handled for QR scans.; iOS: Runtime camera permission is handled for QR scans.; Windows: Camera permission is not required. |
-| Storage Permission | Platform-Specific | Supported | Unsupported | Android: Android uses READ_MEDIA_* on API 33+ and legacy storage below that.; iOS: The document picker avoids explicit storage permission.; Windows: The standard file picker avoids storage permission. |
-| Notification Permission | Platform-Specific | Supported | Unsupported | Android: POST_NOTIFICATIONS is required on Android 13 and newer.; iOS: Notification permission is requested at runtime.; Windows: Notification permission is not required. |
-| Local Database (Drift) | Supported | Supported | Supported | Android: SQLite is available through native bindings.; iOS: SQLite is available through native bindings.; Windows: SQLite is available through Windows bindings. |
-| Database Migrations | Supported | Supported | Supported | Android: Migrations run consistently across platforms.; iOS: Migrations run consistently across platforms.; Windows: Migrations run consistently across platforms. |
-| Device Info | Supported | Supported | Supported | Android: Device information is available.; iOS: Device information is available.; Windows: Device information is available. |
-| Network Info | Supported | Supported | Supported | Android: Network information is available.; iOS: Network information is available.; Windows: Network information is available. |
+| Local Notifications | Supported | Supported | Supported | Android/iOS: flutter_local_notifications.; Windows: local_notifier toasts (tap-through only — no action buttons yet; FLN-windows FFI plugin linked but unused). |
+| Push Notifications | Supported | Supported | Unsupported | Android: FCM background handling.; iOS: APNs delivery.; Windows: in-app status updates replace push. |
+| Camera Permission | Supported | Supported | Unsupported | Android/iOS: runtime request before scanning.; Windows: no camera path exists by design — manual entry instead. |
+| Storage Permission | Platform-Specific | Supported | Unsupported | Android: READ_MEDIA_* on API 33+, legacy below.; iOS: photos/storage requested when the checklist asks.; Windows: pickers avoid storage permission. |
+| Notification Permission | Platform-Specific | Supported | Unsupported | Android: POST_NOTIFICATIONS required on 13+.; iOS: runtime request.; Windows: not required. |
+| Local Database (Drift) | Supported | Supported | Supported | SQLite via native bindings on all platforms. |
+| Database Migrations | Supported | Supported | Supported | Migrations run consistently across platforms. |
+| Device Info | Supported | Supported | Supported | Available on all platforms (windowsInfo.deviceId durability unverified across OS reinstall). |
+| Network Info | Supported | Supported | Supported | IP/local-prefix capture available; web branch is dropped-platform residue. |
+| Nearby Offline Transfer (UDP + HTTP) | Supported | Supported | Supported | RawDatagramSocket presence + HttpServer chunk transfer; Android multicast lock; reusePort fallback on desktop. Impossible on web (dart:io). |
+| NSD/mDNS Discovery | Supported | Supported | Supported | nsd + nsd_windows registered; Linux excluded from supported set despite plugin availability. |
+| LAN-Direct TCP Transfer | Supported | Supported | Supported | Same-LAN gated; Windows policy: send + host allowed, receive over WebRTC. Hosting failure clears advertisement silently today. |
+| TURN Relay Credentials | Supported | Supported | Supported | Plugin on Android/iOS; REST gateway fallback on desktop. Failure falls back to cached-or-null creds silently; a one-shot system notice ('Direct connections only') is emitted per session. |
+| Crashlytics | Supported | Supported | Platform-Specific | Mobile only. Windows compensates with a local rotating zap-error.log (no telemetry egress); see DesktopErrorLog. |
+| Background Transfer Service | Supported | Platform-Specific | Unsupported | Android: foreground service.; iOS: never started; ~30 s background budget warning shown for large files.; Windows: early return, no background receive. |
+| Video Preview | Supported | Supported | Unsupported | video_player has no Windows implementation; preview degrades to an error tile after attempting playback. |
+| Audio Preview | Supported | Supported | Supported | audioplayers incl. Windows registrant. |
+| In-App Update Flow | Supported | Platform-Specific | Unsupported | Android: Play immediate/flexible updates.; iOS: store-link only.; Windows: 'other' target has no store URI — a forced minVersion block there would surface an action-less message (latent bug if ever configured). |
+| Shorebird CodePush Patches | Supported | Platform-Specific | Platform-Specific | Patch download/check applies cross-platform where Shorebird is embedded; restart-to-apply uses the native channel on Android, else closes the app window. |
 
 ## Summary
 
-Total features analyzed: 22
+Total features analyzed: 32
 
 ### Platform Support Summary
 
-- Android: 20/22 fully supported
-- iOS: 22/22 fully supported
-- Windows: 13/22 fully supported
+- Android: 26/32 fully supported
+- iOS: 27/32 fully supported
+- Windows: 18/32 fully supported
+
+### Audit footnotes
+
+- `windows/flutter/generated_plugins.cmake` checked into git is STALE vs the real `.flutter-plugins-dependencies` manifest (omits device_info_plus, network_info_plus, package_info_plus, path_provider_windows, shared_preferences_windows, windows_file_picker). Harmless at build time (CI regenerates), misleading for audits — prefer `.flutter-plugins-dependencies`.
+- Cloud Functions REST gateway assumes gen-1 onCall protocol; re-verify if functions migrate to v2 or change region/project.

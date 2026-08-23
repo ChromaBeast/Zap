@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
+import 'package:zap/shared/services/system/notification/notification_service.dart'
+    as sys;
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
@@ -94,6 +96,26 @@ class TurnCredentialsService {
   TurnCredentials? _cachedCredentials;
   Future<TurnCredentials?>? _refresh;
 
+  /// One-shot guard: the relay-unavailable notice is surfaced at most once
+  /// per app session no matter how often refreshes fail.
+  static bool _relayUnavailableNotified = false;
+
+  void _notifyRelayUnavailableOnce() {
+    if (_relayUnavailableNotified) return;
+    _relayUnavailableNotified = true;
+    if (!Zap.isRegistered<sys.SystemNoticeService>()) return;
+    unawaited(
+      Zap.find<sys.SystemNoticeService>().addNotice(
+        title: 'Direct connections only',
+        message:
+            'Relay servers are unreachable right now. Transfers will use '
+            'direct connections and may fail on strict networks.',
+        type: 'turn_unavailable',
+        metadata: 'turn_unavailable_session',
+      ),
+    );
+  }
+
   Future<TurnCredentials?> getCredentials({
     bool force = false,
     Duration ttl = defaultTtl,
@@ -137,6 +159,7 @@ class TurnCredentialsService {
         return credentials;
       } on ZapCallableException catch (error) {
         Zap.log('WebRTC: Failed to fetch TURN credentials: $error');
+        _notifyRelayUnavailableOnce();
         return _fallbackCachedCredentials();
       } catch (error) {
         Zap.log('WebRTC: Failed to parse TURN credentials: $error');

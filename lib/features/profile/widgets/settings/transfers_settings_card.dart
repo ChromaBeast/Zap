@@ -35,7 +35,14 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
   bool get _supportsDirectoryPicker =>
       !kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
 
-  bool get _isAndroidManagedSave => !kIsWeb && Platform.isAndroid;
+  /// Android and iOS both manage the destination for the app; the row shows
+  /// an explanatory subtitle instead of a dead Change button.
+  bool get _isManagedSave =>
+      !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+
+  String get _managedSubtitle => Platform.isIOS
+      ? 'Saving to the app documents folder (managed by iOS)'
+      : 'Saving to Downloads/Zap (managed by Android)';
 
   Future<void> _pickDirectory() async {
     if (!_supportsDirectoryPicker || _isPicking) return;
@@ -60,7 +67,7 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
     final autoAccept = _receivePreferences.silentReceiveTrusted;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final androidManaged = _isAndroidManagedSave;
+    final managedSave = _isManagedSave;
 
     return AppGlassCard(
       blur: 20,
@@ -71,10 +78,10 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
           AppListTile(
             leading: const Icon(Icons.folder_open_rounded, color: AppTokens.signalBlue),
             title: 'Default Save Location',
-            subtitle: androidManaged
-                ? 'Saving to Downloads/Zap (managed by Android)'
+            subtitle: managedSave
+                ? _managedSubtitle
                 : (_directory ?? 'Loading...'),
-            trailing: androidManaged
+            trailing: managedSave
                 ? null
                 : TextButton(
                     onPressed: _supportsDirectoryPicker ? _pickDirectory : null,
