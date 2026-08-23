@@ -74,7 +74,7 @@ class _SignupScreenState extends State<SignupScreen> {
     if (p.length >= 6) score++;
     if (p.length >= 10) score++;
     if (p.contains(RegExp(r'[0-9]'))) score++;
-    if (p.contains(RegExp(r'[A-Z]')) || p.contains(RegExp(r'[!@#\$&*~]'))) {
+    if (p.contains(RegExp(r'[A-Z]')) || p.contains(RegExp(r'[^A-Za-z0-9]'))) {
       score++;
     }
     return score / 4.0;

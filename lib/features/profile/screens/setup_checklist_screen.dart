@@ -103,6 +103,7 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
         icon: Icons.swap_calls_rounded,
         color: AppTokens.signalAmber,
         action: _refresh,
+        actionLabel: 'Recheck',
       ),
       SetupItem(
         title: 'Can alert you',
@@ -143,27 +144,84 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
             ),
             Expanded(
               child: _loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppTokens.space16,
-                        AppTokens.space12,
-                        AppTokens.space16,
-                        AppTokens.space32,
+                  ? const _ChecklistSkeleton()
+                  : RefreshIndicator(
+                      color: AppTokens.signalBlue,
+                      backgroundColor: AppTokens.isDark(context)
+                          ? AppTokens.surfaceDark
+                          : AppTokens.surface,
+                      onRefresh: _refresh,
+                      child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppTokens.space16,
+                          AppTokens.space12,
+                          AppTokens.space16,
+                          AppTokens.space32,
+                        ),
+                        itemBuilder: (context, index) {
+                          return ChecklistCard(
+                            item: items[index],
+                            active: index == activeIndex,
+                          );
+                        },
+                        separatorBuilder: (_, __) =>
+                            const SizedBox(height: AppTokens.space12),
+                        itemCount: items.length,
                       ),
-                      itemBuilder: (context, index) {
-                        return ChecklistCard(
-                          item: items[index],
-                          active: index == activeIndex,
-                        );
-                      },
-                      separatorBuilder: (_, __) => const SizedBox(height: AppTokens.space12),
-                      itemCount: items.length,
                     ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ChecklistSkeleton extends StatelessWidget {
+  const _ChecklistSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(
+        AppTokens.space16,
+        AppTokens.space12,
+        AppTokens.space16,
+        AppTokens.space32,
+      ),
+      itemCount: 4,
+      separatorBuilder: (_, __) => const SizedBox(height: AppTokens.space12),
+      itemBuilder: (_, __) {
+        return AppCard(
+          borderRadius: AppTokens.r16,
+          child: Row(
+            children: [
+              const AppLoadingSkeleton(
+                width: 44,
+                height: 44,
+                radius: AppTokens.rFull,
+              ),
+              const SizedBox(width: AppTokens.space16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: const [
+                    AppLoadingSkeleton(width: 140, height: 14),
+                    SizedBox(height: AppTokens.space8),
+                    AppLoadingSkeleton(height: 12),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppTokens.space12),
+              AppLoadingSkeleton(
+                width: 88,
+                height: 40,
+                radius: AppTokens.r12,
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

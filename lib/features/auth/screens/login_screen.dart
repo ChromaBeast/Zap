@@ -8,6 +8,7 @@ import 'package:zap/core/widgets/app_text_field.dart';
 import 'package:zap/core/widgets/app_button.dart';
 import 'package:zap/core/widgets/app_snackbar.dart';
 import 'package:zap/features/auth/widgets/auth_footer_link.dart';
+import 'package:zap/features/auth/widgets/auth_inline_link.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
@@ -123,15 +124,9 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: AppTokens.space8),
               Align(
                 alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => Zap.toNamed(AppRoutes.forgotPassword),
-                  child: Text(
-                    'Forgot password?',
-                    style: AppTokens.bodyMd.copyWith(
-                      color: AppTokens.signalBlue,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                child: AuthInlineLink(
+                  label: 'Forgot password?',
+                  onTap: () => Zap.toNamed(AppRoutes.forgotPassword),
                 ),
               ),
               const SizedBox(height: AppTokens.space16),
