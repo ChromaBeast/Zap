@@ -12,6 +12,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Zap';
 
   @override
+  String get homeTitle => 'Zap';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get friendsTitle => 'Friends';
+
+  @override
+  String get receiveTitle => 'Receive';
+
+  @override
+  String get sendTitle => 'Send';
+
+  @override
+  String get themeTitle => 'Theme';
+
+  @override
+  String get languageTitle => 'Language';
+
+  @override
   String get settingsLanguage => 'Language';
 
   @override
@@ -59,11 +86,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Watch files move across the room in real time. No cloud, no waiting.';
 
   @override
-  String get onboardingVerifyTitle => 'Arrives intact';
+  String get onboardingVerifyTitle => 'Always verified';
 
   @override
   String get onboardingVerifyDescription =>
-      'Transfers are integrity-checked end to end, so files arrive exactly as they were sent.';
+      'Every transfer is cryptographically verified, so files arrive exactly as they were sent.';
 
   @override
   String get qrMyCodeTitle => 'My QR code';

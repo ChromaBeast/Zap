@@ -64,7 +64,7 @@ class ProfileScreen extends ConsumerWidget {
     ].join('\n');
     final uri = Uri.parse(
       'mailto:${SupportActions.supportEmail}'
-      '?subject=${Uri.encodeComponent('Zap â Issue report')}'
+      '?subject=${Uri.encodeComponent('Zap — Issue report')}'
       '&body=${Uri.encodeComponent(body)}',
     );
     try {
@@ -125,7 +125,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
-                    // ââ Hero card ââââââââââââââââââââââââââââââââââââââ
+                    // ── Hero card ──────────────────────────────────────
                     UserProfileCard(
                       name: userName,
                       subtitle: '@$username',
@@ -135,7 +135,7 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppTokens.space24),
 
-                    // ââ Account ââââââââââââââââââââââââââââââââââââââââ
+                    // ── Account ────────────────────────────────────────
                     const AppSectionHeader(title: 'Account', dim: true),
                     const SizedBox(height: AppTokens.space8),
                     ProfileSettingsGroup(
@@ -154,7 +154,7 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppTokens.space24),
 
-                    // ââ Preferences ââââââââââââââââââââââââââââââââââââ
+                    // ── Preferences ────────────────────────────────────
                     const AppSectionHeader(title: 'Preferences', dim: true),
                     const SizedBox(height: AppTokens.space8),
                     ProfileSettingsGroup(
@@ -192,7 +192,7 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppTokens.space24),
 
-                    // ââ Support ââââââââââââââââââââââââââââââââââââââââ
+                    // ── Support ────────────────────────────────────────
                     const AppSectionHeader(title: 'Support', dim: true),
                     const SizedBox(height: AppTokens.space8),
                     ProfileSettingsGroup(
@@ -201,6 +201,11 @@ class ProfileScreen extends ConsumerWidget {
                           icon: Icons.headset_mic_outlined,
                           title: 'Support',
                           onTap: SupportActions.copySupportEmail,
+                        ),
+                        ProfileSettingsTile(
+                          icon: Icons.privacy_tip_outlined,
+                          title: 'Privacy Policy',
+                          onTap: SupportActions.openPrivacyPolicy,
                         ),
                         ProfileSettingsTile(
                           icon: Icons.error_outline_rounded,
@@ -215,14 +220,14 @@ class ProfileScreen extends ConsumerWidget {
                             applicationName: 'Zap',
                             applicationVersion: '2.0.0',
                             applicationIcon: const FlutterLogo(size: 40),
-                            applicationLegalese: 'Â© 2026 Zap Authors',
+                            applicationLegalese: '© 2026 Zap Authors',
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: AppTokens.space24),
 
-                    // ââ Danger zone ââââââââââââââââââââââââââââââââââââ
+                    // ── Danger zone ────────────────────────────────────
                     ProfileSettingsGroup(
                       children: [
                         ProfileSettingsTile(

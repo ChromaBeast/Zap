@@ -104,6 +104,60 @@ abstract class AppLocalizations {
   /// **'Zap'**
   String get appTitle;
 
+  /// No description provided for @homeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Zap'**
+  String get homeTitle;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyTitle;
+
+  /// No description provided for @friendsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get friendsTitle;
+
+  /// No description provided for @receiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive'**
+  String get receiveTitle;
+
+  /// No description provided for @sendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendTitle;
+
+  /// No description provided for @themeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get themeTitle;
+
+  /// No description provided for @languageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageTitle;
+
   /// No description provided for @settingsLanguage.
   ///
   /// In en, this message translates to:
@@ -146,7 +200,7 @@ abstract class AppLocalizations {
   /// **'Run setup checklist'**
   String get onboardingSetupChecklist;
 
-  /// Progress tag above each onboarding page title.
+  /// No description provided for @onboardingStepLabel.
   ///
   /// In en, this message translates to:
   /// **'Step {step} of {total}'**
@@ -191,13 +245,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingVerifyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Arrives intact'**
+  /// **'Always verified'**
   String get onboardingVerifyTitle;
 
   /// No description provided for @onboardingVerifyDescription.
   ///
   /// In en, this message translates to:
-  /// **'Transfers are integrity-checked end to end, so files arrive exactly as they were sent.'**
+  /// **'Every transfer is cryptographically verified, so files arrive exactly as they were sent.'**
   String get onboardingVerifyDescription;
 
   /// No description provided for @qrMyCodeTitle.
