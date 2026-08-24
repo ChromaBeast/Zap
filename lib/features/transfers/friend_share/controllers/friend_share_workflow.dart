@@ -21,6 +21,7 @@ import 'package:zap/features/transfers/shared/services/transfer/direct/direct_tr
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/orchestration/transfer_orchestration_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
+import 'package:zap/features/transfers/shared/services/notification/models/transfer_notification_stage.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';

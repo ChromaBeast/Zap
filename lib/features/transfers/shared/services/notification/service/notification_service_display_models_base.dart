@@ -1,20 +1,5 @@
 part of '../notification_service.dart';
 
-enum TransferNotificationStage {
-  request,
-  preparing,
-  connecting,
-  waiting,
-  transferring,
-  resuming,
-  finalizing,
-  completed,
-  skipped,
-  failed,
-  cancelled,
-  neutral,
-}
-
 Future<AndroidNotificationDetails> _buildTransferRequestAndroidDetails({
   required bool includeActions,
 }) async {

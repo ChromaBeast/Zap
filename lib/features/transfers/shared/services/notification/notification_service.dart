@@ -16,6 +16,7 @@ import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/utils/asset_directory.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_payload.dart';
+import 'package:zap/features/transfers/shared/services/notification/models/transfer_notification_stage.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/shared/services/system/feedback/feedback_sound_service.dart';

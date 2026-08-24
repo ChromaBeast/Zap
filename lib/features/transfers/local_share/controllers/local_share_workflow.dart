@@ -16,6 +16,7 @@ import 'package:zap/features/transfers/shared/services/transfer/automation/trans
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
+import 'package:zap/features/transfers/shared/services/notification/models/transfer_notification_stage.dart';
 import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
