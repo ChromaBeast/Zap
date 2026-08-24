@@ -10,7 +10,7 @@ import 'onboarding_painter.dart';
 /// in `hi`, where the words are different lengths entirely.
 ///
 /// Accent policy: the first three steps stay on brand blue and only the closing
-/// "integrity" page shifts to green, which is the app's success colour. The
+/// "verified" page shifts to green, which is the app's success colour. The
 /// earlier set spent amber on steps 1 and 2 as decoration, and amber is the
 /// warning colour everywhere else in Zap.
 List<OnboardingPageData> buildOnboardingPages(AppLocalizations? l10n) {
@@ -46,9 +46,9 @@ List<OnboardingPageData> buildOnboardingPages(AppLocalizations? l10n) {
       stepNumber: 3,
     ),
     OnboardingPageData(
-      title: l10n?.onboardingVerifyTitle ?? 'Arrives intact',
+      title: l10n?.onboardingVerifyTitle ?? 'Always verified',
       description: l10n?.onboardingVerifyDescription ??
-          'Transfers are integrity-checked end to end, so files arrive '
+          'Every transfer is cryptographically verified, so files arrive '
               'exactly as they were sent.',
       color: AppTokens.signalBlue,
       accent: AppTokens.signalGreen,

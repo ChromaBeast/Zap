@@ -34,7 +34,7 @@ class HomeHeaderVisibility extends StatelessWidget {
   Future<void> _apply(bool value) async {
     final friends = Zap.maybeFind<FriendsService>(logOnFailure: false);
     if (friends == null) {
-      // No signed-in friends session yet â still honour the local preference.
+      // No signed-in friends session yet — still honour the local preference.
       await Zap.maybeFind<DeviceService>()?.setShareOnlineStatus(value);
       return;
     }
@@ -76,7 +76,7 @@ class HomeHeaderVisibility extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             Text(
-              isVisible ? 'Visible to friends' : 'Hidden â tap to go visible',
+              isVisible ? 'Visible to friends' : 'Hidden — tap to go visible',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: isVisible ? mutedText : AppTokens.signalBlue,
                 fontWeight: FontWeight.w500,
