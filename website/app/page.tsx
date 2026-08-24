@@ -25,7 +25,7 @@ export default function HomePage() {
           {/* Mega Display Typography */}
           <h1 className="hero-mega-headline">
             SEND ANYTHING. <br />
-            <span className="text-yellow-accent hero-underline">
+            <span className="text-signal-blue hero-underline">
               NO LIMITS.
             </span>{" "}
             INSTANTLY.
@@ -59,8 +59,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. Kinetic Yellow Marquee Strip */}
-      <TickerMarquee theme="yellow" />
+      {/* 2. Kinetic Signal Blue Marquee Strip */}
+      <TickerMarquee theme="signal-blue" />
 
       {/* 3. 3-Column Stats & Engineering Proof Points */}
       <StatsGrid />

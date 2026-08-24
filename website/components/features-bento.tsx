@@ -8,7 +8,7 @@ export function FeaturesBento() {
           <span className="dashed-badge">● Engineering &amp; Security</span>
           <h2 className="section-title">
             Full control over <br />
-            <span className="text-yellow-accent">every single byte.</span>
+            <span className="text-signal-blue">every single byte.</span>
           </h2>
           <p className="section-desc-center">
             Engineered with deep protocol guards, preflight storage validation, and local SQLite audit trails.

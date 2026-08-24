@@ -1,6 +1,6 @@
 interface TickerMarqueeProps {
   items?: string[];
-  theme?: "yellow" | "dark";
+  theme?: "signal-blue" | "dark";
   reverse?: boolean;
 }
 
@@ -17,11 +17,13 @@ const defaultItems = [
 
 export function TickerMarquee({
   items = defaultItems,
-  theme = "yellow",
+  theme = "signal-blue",
   reverse = false,
 }: TickerMarqueeProps) {
   const containerClass =
-    theme === "yellow" ? "marquee-strip marquee-yellow" : "marquee-strip marquee-dark";
+    theme === "signal-blue"
+      ? "marquee-strip marquee-signal-blue"
+      : "marquee-strip marquee-dark";
   const animClass = reverse ? "marquee-track marquee-reverse" : "marquee-track";
 
   return (
