@@ -89,6 +89,7 @@ flutter:
     - shorebird.yaml
     - assets/icons/
     - assets/avatars/
+    - assets/sfx/
   fonts:
     - family: GoogleSans
       fonts:
