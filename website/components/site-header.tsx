@@ -1,10 +1,10 @@
 import Link from "next/link";
 
 const navItems = [
-  { href: "/#simulator", label: "Simulator" },
-  { href: "/#modes", label: "Transports" },
-  { href: "/#features", label: "Capabilities" },
-  { href: "/#faq", label: "FAQ" },
+  { href: "/#transports", label: "Transports" },
+  { href: "/#architecture", label: "Architecture" },
+  { href: "/#capabilities", label: "Capabilities" },
+  { href: "/#security", label: "Security" },
   { href: "/privacy", label: "Privacy" },
 ];
 
@@ -16,7 +16,7 @@ export function SiteHeader() {
           <span className="brand-lockup__mark" />
           <span className="brand-lockup__text">
             <strong>Zap</strong>
-            <span>P2P File Transfer</span>
+            <span className="brand-version">v2.0.0</span>
           </span>
         </Link>
 
@@ -28,12 +28,16 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <Link
-          href="mailto:hello@sheershjaiswal.in?subject=Zap%20App%20Inquiry"
-          className="site-header__cta"
-        >
-          Contact
-        </Link>
+        <div className="site-header__actions">
+          <Link
+            href="https://github.com/ChromaBeast/Zap"
+            target="_blank"
+            rel="noreferrer"
+            className="site-header__btn"
+          >
+            GitHub ↗
+          </Link>
+        </div>
       </div>
     </header>
   );
