@@ -46,12 +46,14 @@ const sections = [
 export default function PrivacyPage() {
   return (
     <main>
-      <section className="section privacy-hero">
+      <section className="privacy-hero">
         <div className="container">
           <div className="privacy-hero__inner">
-            <div className="section-tag">PRIVACY POLICY</div>
-            <h1 className="section-title">
-              Zap uses permissions to move your files — not to collect data about you.
+            <div className="hero-badge">
+              <span>PRIVACY POLICY</span>
+            </div>
+            <h1 className="hero-title" style={{ fontSize: "clamp(2.2rem, 4.5vw, 3.4rem)", textAlign: "left", margin: "16px 0" }}>
+              Zap uses permissions to move your files — not to collect your data.
             </h1>
             <p className="privacy-hero__meta">
               Last updated: August 2026 · App version 1.0.28 · Android &amp; Windows
@@ -61,14 +63,14 @@ export default function PrivacyPage() {
               network and storage access to do its job — this page explains exactly
               what that means.
             </p>
-            <div className="hero-actions" style={{ marginTop: "24px" }}>
-              <Link href="/" className="button button--secondary">
+            <div style={{ display: "flex", gap: "12px", marginTop: "24px" }}>
+              <Link href="/" className="btn btn--secondary">
                 ← Back to home
               </Link>
               <Link
                 href="/privacy.md"
                 target="_blank"
-                className="button button--tertiary"
+                className="btn btn--secondary"
               >
                 Raw Markdown ↗
               </Link>
@@ -77,7 +79,7 @@ export default function PrivacyPage() {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section section--alt">
         <div className="container privacy-layout">
           <aside className="privacy-summary">
             <h2>Core commitments</h2>
