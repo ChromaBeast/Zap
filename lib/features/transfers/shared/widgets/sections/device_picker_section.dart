@@ -37,19 +37,6 @@ class DevicePickerSection extends StatelessWidget {
     return [...recentDevices, ...remaining];
   }
 
-  static Widget _sectionHeader(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
-      child: Text(
-        'Send to',
-        style: AppTokens.titleMd.copyWith(
-          color: AppTokens.textFor(context),
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final authService = Zap.maybeFind<AuthService>();
@@ -68,30 +55,29 @@ class DevicePickerSection extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final isDark = AppTokens.isDark(context);
+    final currentUser = authService.currentUser;
 
     return AppSignalBuilder(() {
       final devices = _orderedDevices(
         deviceService.myDevices.where((d) => d.isOnline).toList(),
-        ownerUid: authService.currentUser?.uid,
+        ownerUid: currentUser?.uid,
         targetPrefs: targetPrefs,
       );
       final sortedFriends = targetPrefs.sortFriends(friendsService.friends);
       final deviceIds = devices.map((device) => device.id).toSet();
 
       final mergedPeers = <String, LocalNearbyPeer>{};
-      for (final peer
-          in discovery?.nearbyPeers ?? const <LocalNearbyPeer>[]) {
+      for (final peer in discovery?.nearbyPeers ?? const <LocalNearbyPeer>[]) {
         mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
       }
-      for (final peer
-          in nativeDiscovery?.nearbyPeers ?? const <LocalNearbyPeer>[]) {
+      for (final peer in nativeDiscovery?.nearbyPeers ?? const <LocalNearbyPeer>[]) {
         mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
       }
 
       final peers = mergedPeers.values
-          .where((peer) => peer.deviceId != deviceService.currentDeviceId &&
+          .where((peer) =>
+              peer.deviceId != deviceService.currentDeviceId &&
               !deviceIds.contains(peer.deviceId))
           .toList(growable: false);
 
@@ -102,30 +88,30 @@ class DevicePickerSection extends StatelessWidget {
 
       final allTargets = <PickerTarget>[];
 
+      // 1. Nearby Subnet / Local Hotspot Peers
       for (final peer in peers) {
         final lowerName = peer.displayName.toLowerCase();
         final deviceType = lowerName.contains('windows') ||
                 lowerName.contains('mac') ||
                 lowerName.contains('pc') ||
-                lowerName.contains('laptop') ||
-                lowerName.contains('desktop') ||
-                lowerName.contains('computer')
+                lowerName.contains('laptop')
             ? 'laptop'
             : 'phone';
         allTargets.add(
           PickerTarget(
             name: peer.displayName,
             type: deviceType,
-            // Nearby peers are same-network by definition.
-            directReady: true,
+            initials: peer.displayName.isNotEmpty
+                ? peer.displayName.characters.first.toUpperCase()
+                : null,
+            isOnline: true,
             onTap: () => remoteWorkflow.sendSelectedFilesToNearbyPeer(peer),
           ),
         );
       }
 
+      // 2. User's Own Signed-in Devices (with User DP + Device Badge)
       for (final dev in devices) {
-        final directReady =
-            dev.lanDirectEnabled && deviceService.isLikelySameLocalNetwork(dev);
         allTargets.add(
           PickerTarget(
             name: dev.name,
@@ -133,22 +119,18 @@ class DevicePickerSection extends StatelessWidget {
                     dev.os.toLowerCase().contains('mac')
                 ? 'laptop'
                 : 'phone',
+            imageUrl: currentUser?.photoURL,
+            initials: currentUser?.displayName?.isNotEmpty == true
+                ? currentUser!.displayName!.characters.first.toUpperCase()
+                : 'Me',
             isOwnDevice: true,
-            directReady: directReady,
+            isOnline: dev.isOnline,
             onTap: () => remoteWorkflow.pickAndSendToDevice(dev),
-            onSendTap: () async {
-              final picked = await remoteWorkflow.pickFilesForSend(
-                replaceSelection: true,
-                allowRecentSuggestions: true,
-              );
-              if (picked) {
-                await remoteWorkflow.sendFilesToDeviceAndRemember(dev);
-              }
-            },
           ),
         );
       }
 
+      // 3. Authenticated Friends (with Profile DP)
       for (final friend in friends) {
         final fName = friend.friendDisplayName.isNotEmpty
             ? friend.friendDisplayName
@@ -159,7 +141,9 @@ class DevicePickerSection extends StatelessWidget {
           PickerTarget(
             name: fName,
             type: 'phone',
+            imageUrl: friend.photoUrl,
             initials: fName.characters.first.toUpperCase(),
+            isOnline: friend.isOnline.value,
             onTap: () async {
               final picked = await remoteWorkflow.pickFilesForSend(
                 replaceSelection: true,
@@ -181,9 +165,16 @@ class DevicePickerSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _sectionHeader(context),
               Text(
-                'Connect a device or add a friend',
+                'Nearby & Friends',
+                style: AppTokens.titleMd.copyWith(
+                  color: AppTokens.textFor(context),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: AppTokens.space4),
+              Text(
+                'Open Zap on another device to send files instantly.',
                 style: AppTokens.bodyMd.copyWith(
                   color: AppTokens.mutedTextFor(context),
                 ),
@@ -200,12 +191,18 @@ class DevicePickerSection extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _sectionHeader(context),
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
+              child: Text(
+                'Send to',
+                style: AppTokens.titleMd.copyWith(
+                  color: AppTokens.textFor(context),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
             LayoutBuilder(
               builder: (context, constraints) {
-                // Cards are fixed-width (76px) by design; on medium+ windows
-                // let them wrap into multiple rows instead of one long
-                // horizontal strip.
                 final wide =
                     appWidthSizeFor(constraints.maxWidth) != AppWidthSize.compact;
                 if (wide) {
