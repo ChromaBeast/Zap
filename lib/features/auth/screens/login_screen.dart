@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
@@ -7,6 +8,7 @@ import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
 import 'package:zap/core/widgets/app_text_field.dart';
 import 'package:zap/core/widgets/app_button.dart';
 import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/features/auth/widgets/auth_checkbox.dart';
 import 'package:zap/features/auth/widgets/auth_footer_link.dart';
 import 'package:zap/features/auth/widgets/auth_inline_link.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
@@ -26,6 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordFocus = FocusNode();
   final _formKey = GlobalKey<FormState>();
   bool _isLoading = false;
+  bool _rememberMe = true;
 
   @override
   void dispose() {
@@ -44,8 +47,6 @@ class _LoginScreenState extends State<LoginScreen> {
           _emailController.text.trim(),
           _passwordController.text.trim(),
         );
-        // Closes the autofill scope so the platform offers to save the
-        // credentials that just worked.
         TextInput.finishAutofillContext();
         await Zap.offAllNamed(AppRoutes.root);
       } catch (error) {
@@ -69,9 +70,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final iconColor = AppTokens.mutedTextFor(context);
+
     return AuthShell(
-      title: 'Welcome back',
-      subtitle: 'Sign in to continue sharing files instantly.',
+      title: "Let's Sign in",
+      subtitle: 'Get started with a registered account',
       form: AutofillGroup(
         child: Form(
           key: _formKey,
@@ -79,10 +82,11 @@ class _LoginScreenState extends State<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               AppTextField(
-                label: 'Email address',
-                hint: 'name@example.com',
+                label: 'Email',
+                hint: 'email@example.com',
                 controller: _emailController,
                 focusNode: _emailFocus,
+                prefixIcon: Icon(LucideIcons.mail, size: 18, color: iconColor),
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [
@@ -106,6 +110,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 hint: 'Enter password',
                 controller: _passwordController,
                 focusNode: _passwordFocus,
+                prefixIcon: Icon(LucideIcons.lock, size: 18, color: iconColor),
                 obscure: true,
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.password],
@@ -120,15 +125,22 @@ class _LoginScreenState extends State<LoginScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: AppTokens.space8),
-              Align(
-                alignment: Alignment.centerRight,
-                child: AuthInlineLink(
-                  label: 'Forgot password?',
-                  onTap: () => Zap.toNamed(AppRoutes.forgotPassword),
-                ),
+              const SizedBox(height: AppTokens.space12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  AuthCheckbox(
+                    value: _rememberMe,
+                    onChanged: (v) => setState(() => _rememberMe = v),
+                    labelText: 'Remember me',
+                  ),
+                  AuthInlineLink(
+                    label: 'Forgot password?',
+                    onTap: () => Zap.toNamed(AppRoutes.forgotPassword),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppTokens.space16),
+              const SizedBox(height: AppTokens.space20),
               AppButton(
                 label: 'Sign in',
                 variant: AppButtonVariant.primary,
