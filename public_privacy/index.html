@@ -243,31 +243,35 @@
           </div>
           <article class="privacy-card">
             <p class="privacy-updated">Last updated: March 2026</p>
-            <p>
-              Zap uses device permissions only for transfer-related features.
-              Shared files move directly between devices and are not stored on
-              our servers.
-            </p>
+            <p>Zap processes the information needed to provide accounts, discovery, notifications, and peer-to-peer transfers. This policy does not identify a separate legal entity because none is specified here.</p>
             <div class="privacy-grid">
               <section>
-                <h3>1. Information we collect</h3>
-                <p>Camera access is used only for QR scanning. Local network and storage access are used only to discover devices and transfer files you choose to send or receive.</p>
+                <h3>1. Account and profile data</h3>
+                <p>When you create an account, Zap processes your email address, Firebase Auth account identifier, and profile or display information you provide. Friend, blocking, request, device, and session data may be processed for sharing and discovery.</p>
               </section>
               <section>
-                <h3>2. Data security</h3>
-                <p>Files are transferred directly between peers and encrypted in transit. Zap does not inspect or retain the contents of the files you transfer.</p>
+                <h3>2. Firebase services</h3>
+                <p>Firebase Authentication supports sign-in and account management. Cloud Firestore and Realtime Database support profiles, friends, requests, signaling, discovery, and transfer operations. Cloud Functions support server operations such as account deletion. Firebase Cloud Messaging supports notifications. Firebase Crashlytics may receive crash reports, diagnostic information, device or app information, identifiers, and event metadata.</p>
               </section>
               <section>
-                <h3>3. Third-party services</h3>
-                <p>Firebase is used for authentication, signaling, notifications, and related app services. Those services may process operational data needed to run the app.</p>
+                <h3>3. Transfers and files</h3>
+                <p>Files are intended to transfer peer-to-peer over WebRTC or a nearby local connection. Zap does not intentionally upload file contents to Firebase, but signaling, transfer requests, file names, sizes, peer or device identifiers, status, timestamps, and related metadata may be processed. Transfer history and received files may remain on your device until you remove them.</p>
               </section>
               <section>
-                <h3>4. Policy updates</h3>
-                <p>If this policy changes, the updated version will be published here with a new date so you can review it before continuing to use Zap.</p>
+                <h3>4. Permissions and local storage</h3>
+                <p>Depending on the feature and device, Zap may request photo, video, audio, storage, camera, location, and notification permissions for file selection, QR scanning, nearby discovery, and notifications. Zap stores app data locally, including transfer history, settings, notices, and temporary transfer state. Permissions are controlled in your operating-system settings.</p>
               </section>
               <section>
-                <h3>5. Contact</h3>
-                <p>Email <a href="mailto:hello@sheershjaiswal.in">hello@sheershjaiswal.in</a> with privacy questions, product demo requests, or launch inquiries.</p>
+                <h3>5. Retention, deletion, and security</h3>
+                <p>Account and operational data is retained as needed to provide Zap and meet applicable obligations; periods vary by data type and service. In the app, open Profile &gt; Account &amp; Data &gt; Delete account to delete your account and request deletion of associated server-side profile, friend, request, and known transfer data. This does not automatically remove device-local files or history, peer-held copies, backups, or data retained for security, legal, or fraud-prevention purposes. Zap uses authenticated access, encrypted transfer paths, and other appropriate controls, but no method is completely secure.</p>
+              </section>
+              <section>
+                <h3>6. Third parties and contact</h3>
+                <p>Firebase and related infrastructure are third-party processors used to operate Zap and have their own terms and privacy documentation. For privacy questions or an account-deletion request when in-app deletion is unavailable, email <a href="mailto:hello@sheershjaiswal.in?subject=Zap%20account%20deletion">hello@sheershjaiswal.in</a>.</p>
+              </section>
+              <section>
+                <h3>7. Policy updates</h3>
+                <p>If this policy changes, the updated version will be published here with a new date.</p>
               </section>
             </div>
           </article>
