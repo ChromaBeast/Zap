@@ -130,7 +130,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: AppTokens.space16,
-              vertical: AppTokens.space10,
+              vertical: AppTokens.space12,
             ),
             decoration: BoxDecoration(
               color: AppTokens.signalBlue.withValues(alpha: 0.08),

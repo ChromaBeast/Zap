@@ -119,7 +119,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 onFieldSubmitted: (_) => _emailFocus.requestFocus(),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter your name' : null,
               ),
-              const SizedBox(height: AppTokens.space14),
+              const SizedBox(height: AppTokens.space16),
               AppTextField(
                 label: 'Email',
                 hint: 'email@example.com',
@@ -132,7 +132,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                 validator: (v) => (v == null || !v.contains('@')) ? 'Please enter a valid email' : null,
               ),
-              const SizedBox(height: AppTokens.space14),
+              const SizedBox(height: AppTokens.space16),
               AppTextField(
                 label: 'Password',
                 hint: 'At least 6 characters',
@@ -149,7 +149,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 valueListenable: _strength,
                 builder: (context, value, _) => PasswordStrengthMeter(strength: value),
               ),
-              const SizedBox(height: AppTokens.space14),
+              const SizedBox(height: AppTokens.space16),
               AppTextField(
                 label: 'Confirm password',
                 hint: 'Repeat your password',

@@ -42,11 +42,31 @@ class PermissionService extends AppResource {
     return true; // Web/Desktop assume true or handle differently
   }
 
+  /// Checks if storage/photo permissions are granted.
+  Future<bool> isStoragePermissionGranted() async {
+    if (AppPlatform.isWeb) return true;
+    if (!Platform.isAndroid && !Platform.isIOS) return true;
+    final photos = await Permission.photos.status;
+    final storage = await Permission.storage.status;
+    final videos = await Permission.videos.status;
+    final audio = await Permission.audio.status;
+    return photos.isGranted || storage.isGranted || videos.isGranted || audio.isGranted;
+  }
+
+  /// Checks if camera permission is granted.
+  Future<bool> isCameraPermissionGranted() async {
+    if (AppPlatform.isWeb) return true;
+    if (!Platform.isAndroid && !Platform.isIOS) return true;
+    final status = await Permission.camera.status;
+    return status.isGranted;
+  }
+
   /// Requests camera permission for QR scanning.
   Future<bool> requestCameraPermission() async {
     final status = await Permission.camera.request();
     return status.isGranted;
   }
+
 
   Future<bool> requestLocationPermission() async {
     if (AppPlatform.isWeb) return true;

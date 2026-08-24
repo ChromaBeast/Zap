@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 class SetupItem {
   final String title;
   final String subtitle;
+  final String? completedSubtitle;
+  final String? estimatedTime;
   final bool complete;
   final IconData icon;
   final Color color;
@@ -12,6 +14,8 @@ class SetupItem {
   const SetupItem({
     required this.title,
     required this.subtitle,
+    this.completedSubtitle,
+    this.estimatedTime,
     required this.complete,
     required this.icon,
     required this.color,
@@ -19,3 +23,4 @@ class SetupItem {
     this.actionLabel,
   });
 }
+
