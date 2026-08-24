@@ -24,13 +24,12 @@ class AuthCheckbox extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       checked: value,
-      role: SemanticsRole.checkbox,
       child: InkWell(
         onTap: () => onChanged(!value),
         borderRadius: BorderRadius.circular(AppTokens.r8),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            vertical: AppTokens.space6,
+            vertical: AppTokens.space4,
             horizontal: AppTokens.space2,
           ),
           child: Row(
@@ -65,17 +64,17 @@ class AuthCheckbox extends StatelessWidget {
                       )
                     : null,
               ),
-              const SizedBox(width: AppTokens.space10),
-              if (labelText != null)
-                Text(
-                  labelText!,
-                  style: AppTokens.bodyMd.copyWith(
-                    color: AppTokens.textFor(context),
-                    fontWeight: FontWeight.w500,
-                  ),
-                )
-              else
-                Flexible(child: label!),
+              const SizedBox(width: AppTokens.space8),
+              Flexible(
+                child: label ??
+                    Text(
+                      labelText!,
+                      style: AppTokens.bodyMd.copyWith(
+                        color: AppTokens.textFor(context),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+              ),
             ],
           ),
         ),

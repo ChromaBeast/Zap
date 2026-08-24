@@ -32,7 +32,7 @@ class AuthCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppTokens.surfaceFor(context),
+        color: AppTokens.cardFor(context),
         borderRadius: radius,
         border: Border.all(
           color: isDark

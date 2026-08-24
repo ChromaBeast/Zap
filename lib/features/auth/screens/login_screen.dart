@@ -127,12 +127,13 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: AppTokens.space12),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  AuthCheckbox(
-                    value: _rememberMe,
-                    onChanged: (v) => setState(() => _rememberMe = v),
-                    labelText: 'Remember me',
+                  Expanded(
+                    child: AuthCheckbox(
+                      value: _rememberMe,
+                      onChanged: (v) => setState(() => _rememberMe = v),
+                      labelText: 'Remember me',
+                    ),
                   ),
                   AuthInlineLink(
                     label: 'Forgot password?',

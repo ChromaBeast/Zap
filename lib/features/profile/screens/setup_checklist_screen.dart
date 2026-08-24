@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/features/profile/models/setup_item.dart';
+import 'package:zap/features/profile/widgets/checklist/checklist_first_setup_card.dart';
+import 'package:zap/features/profile/widgets/checklist/checklist_more_things_card.dart';
+import 'package:zap/features/profile/widgets/checklist/checklist_skeleton.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/features/profile/models/setup_item.dart';
-import 'package:zap/features/profile/widgets/progress_hero.dart';
-import 'package:zap/features/profile/widgets/checklist_card.dart';
 
 class SetupChecklistScreen extends StatefulWidget {
   const SetupChecklistScreen({super.key});
@@ -31,9 +31,10 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
   }
 
   Future<void> _refresh() async {
-    final notificationState = await _permissions.getNotificationPermissionState();
-    final storageGranted = await _isStorageGrantedForPlatform();
-    final cameraGranted = (await Permission.camera.status).isGranted;
+    final notificationState =
+        await _permissions.getNotificationPermissionState();
+    final storageGranted = await _permissions.isStoragePermissionGranted();
+    final cameraGranted = await _permissions.isCameraPermissionGranted();
     final locationGranted = await _permissions.isLocationPermissionGranted();
     final notificationsGranted =
         notificationState == NotificationPermissionState.granted ||
@@ -49,69 +50,71 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
     });
   }
 
-  Future<bool> _isStorageGrantedForPlatform() async {
-    final photos = await Permission.photos.status;
-    final storage = await Permission.storage.status;
-    final videos = await Permission.videos.status;
-    final audio = await Permission.audio.status;
-    return photos.isGranted || storage.isGranted || videos.isGranted || audio.isGranted;
-  }
+  List<SetupItem> _buildItems() => [
+        SetupItem(
+          title: 'Photos & Files',
+          subtitle: 'To pick files to send and save received ones.',
+          completedSubtitle: 'Ready to pick & save files!',
+          estimatedTime: '~ 1 min',
+          complete: _storageGranted,
+          icon: Icons.folder_open_rounded,
+          color: AppTokens.signalBlue,
+          action: () async {
+            await _permissions.requestStoragePermissions();
+            await _refresh();
+          },
+        ),
+        SetupItem(
+          title: 'Local Network',
+          subtitle: 'To find nearby devices on Wi-Fi without internet.',
+          completedSubtitle: 'Nearby Wi-Fi discovery active!',
+          estimatedTime: '~ 1 min',
+          complete: _locationGranted,
+          icon: Icons.radar_rounded,
+          color: AppTokens.signalBlue,
+          action: () async {
+            await _permissions.requestLocationPermission();
+            await _refresh();
+          },
+        ),
+        SetupItem(
+          title: 'Camera',
+          subtitle: 'To pair devices by scanning QR codes.',
+          completedSubtitle: 'Looking official already!',
+          estimatedTime: '~ 30 sec',
+          complete: _cameraGranted,
+          icon: Icons.qr_code_scanner_rounded,
+          color: AppTokens.signalPurple,
+          action: () async {
+            await _permissions.requestCameraPermission();
+            await _refresh();
+          },
+        ),
+        SetupItem(
+          title: 'Notifications',
+          subtitle: 'To alert you when transfers finish in background.',
+          completedSubtitle: 'Background alerts enabled!',
+          estimatedTime: '~ 15 sec',
+          complete: _notificationsGranted,
+          icon: Icons.notifications_active_rounded,
+          color: AppTokens.signalGreen,
+          action: () async {
+            await _permissions.requestNotificationPermission();
+            await _refresh();
+          },
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) {
-    final items = [
-      SetupItem(
-        title: 'Photos & Files',
-        subtitle: 'To pick files to send and save received ones.',
-        complete: _storageGranted,
-        icon: Icons.folder_open_rounded,
-        color: AppTokens.signalBlue,
-        action: () async {
-          await _permissions.requestStoragePermissions();
-          await _refresh();
-        },
-      ),
-      SetupItem(
-        title: 'Local Network',
-        subtitle: 'To find nearby devices on Wi-Fi without internet.',
-        complete: _locationGranted,
-        icon: Icons.radar_rounded,
-        color: AppTokens.signalBlue,
-        action: () async {
-          await _permissions.requestLocationPermission();
-          await _refresh();
-        },
-      ),
-      SetupItem(
-        title: 'Camera',
-        subtitle: 'To pair devices by scanning QR codes.',
-        complete: _cameraGranted,
-        icon: Icons.qr_code_scanner_rounded,
-        color: AppTokens.signalPurple,
-        action: () async {
-          await _permissions.requestCameraPermission();
-          await _refresh();
-        },
-      ),
-      SetupItem(
-        title: 'Notifications',
-        subtitle: 'To alert you when an incoming transfer finishes in background.',
-        complete: _notificationsGranted,
-        icon: Icons.notifications_active_rounded,
-        color: AppTokens.signalGreen,
-        action: () async {
-          await _permissions.requestNotificationPermission();
-          await _refresh();
-        },
-      ),
-    ];
+    final items = _buildItems();
     final completeCount = items.where((item) => item.complete).length;
-    final completion = completeCount / items.length;
-    final activeIndex = items.indexWhere((item) => !item.complete);
+    final completion = items.isNotEmpty ? completeCount / items.length : 0.0;
 
     return AppScaffold(
       ambient: AmbientMode.breathe,
-      ambientColor: completion == 1.0 ? AppTokens.signalGreen : AppTokens.signalBlue,
+      ambientColor:
+          completion == 1.0 ? AppTokens.signalGreen : AppTokens.signalBlue,
       padding: EdgeInsets.zero,
       safeArea: false,
       appBar: AppAppBar(
@@ -123,91 +126,61 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
       ),
       body: SafeArea(
         top: false,
-        child: Column(
-          children: [
-            ProgressHero(
-              completion: completion,
-              completeCount: completeCount,
-              totalCount: items.length,
-            ),
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: AppMotion.fadeFor(context, AppMotion.normal),
-                child: _loading
-                    ? const _ChecklistSkeleton(key: ValueKey('checklist-skeleton'))
-                    : KeyedSubtree(
-                        key: const ValueKey('checklist-content'),
-                        child: RefreshIndicator(
-                          color: AppTokens.signalBlue,
-                          backgroundColor: AppTokens.isDark(context)
-                              ? AppTokens.surfaceDark
-                              : AppTokens.surface,
-                          onRefresh: _refresh,
-                          child: ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(
-                              AppTokens.space16,
-                              AppTokens.space12,
-                              AppTokens.space16,
-                              AppTokens.space32,
+        child: AnimatedSwitcher(
+          duration: AppMotion.fadeFor(context, AppMotion.normal),
+          child: _loading
+              ? const ChecklistSkeleton(key: ValueKey('checklist-skeleton'))
+              : RefreshIndicator(
+                  key: const ValueKey('checklist-content'),
+                  color: AppTokens.signalBlue,
+                  backgroundColor: AppTokens.isDark(context)
+                      ? AppTokens.surfaceDark
+                      : AppTokens.surface,
+                  onRefresh: _refresh,
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTokens.space16,
+                      AppTokens.space12,
+                      AppTokens.space16,
+                      AppTokens.space32,
+                    ),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isWide = constraints.maxWidth >= 768;
+                        if (isWide) {
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: ChecklistFirstSetupCard(
+                                  items: items,
+                                  onRefresh: _refresh,
+                                  onClose: () => Navigator.maybePop(context),
+                                ),
+                              ),
+                              const SizedBox(width: AppTokens.space20),
+                              const Expanded(child: ChecklistMoreThingsCard()),
+                            ],
+                          );
+                        }
+                        return Column(
+                          children: [
+                            ChecklistFirstSetupCard(
+                              items: items,
+                              onRefresh: _refresh,
+                              onClose: () => Navigator.maybePop(context),
                             ),
-                            itemBuilder: (context, index) {
-                              return ChecklistCard(
-                                item: items[index],
-                                active: index == activeIndex,
-                              );
-                            },
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: AppTokens.space12),
-                            itemCount: items.length,
-                          ),
-                        ),
-                      ),
-              ),
-            ),
-          ],
+                            const SizedBox(height: AppTokens.space20),
+                            const ChecklistMoreThingsCard(),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ),
         ),
       ),
-    );
-  }
-}
-
-class _ChecklistSkeleton extends StatelessWidget {
-  const _ChecklistSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(
-        AppTokens.space16,
-        AppTokens.space12,
-        AppTokens.space16,
-        AppTokens.space32,
-      ),
-      itemCount: 4,
-      separatorBuilder: (_, __) => const SizedBox(height: AppTokens.space12),
-      itemBuilder: (_, __) {
-        return AppCard(
-          borderRadius: AppTokens.r16,
-          child: Row(
-            children: [
-              const AppLoadingSkeleton(width: 42, height: 42, radius: AppTokens.rFull),
-              const SizedBox(width: AppTokens.space16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
-                    AppLoadingSkeleton(width: 140, height: 14),
-                    SizedBox(height: AppTokens.space8),
-                    AppLoadingSkeleton(height: 12),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppTokens.space12),
-              AppLoadingSkeleton(width: 80, height: 36, radius: AppTokens.r12),
-            ],
-          ),
-        );
-      },
     );
   }
 }
