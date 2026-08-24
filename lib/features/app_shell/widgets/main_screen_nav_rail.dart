@@ -56,14 +56,14 @@ class MainScreenNavRail extends StatelessWidget {
     return SafeArea(
       minimum: const EdgeInsets.fromLTRB(16, 16, 0, 16),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppTokens.r24),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
           child: Container(
             width: 88,
             decoration: BoxDecoration(
               color: cardColor,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(AppTokens.r24),
               border: Border.all(color: borderColor),
               boxShadow: [
                 BoxShadow(
