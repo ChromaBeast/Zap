@@ -61,17 +61,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // One shell across both states, keyed on which one is showing, so the card
-    // cross-fades its heading and body together instead of hard-cutting.
     return AuthShell(
       transitionKey: _sentSuccess,
-      title: _sentSuccess ? 'Check your inbox' : 'Reset your password',
+      title: _sentSuccess ? 'Check your inbox' : 'Reset password',
       subtitle: _sentSuccess
           ? 'We sent a reset link to ${_emailController.text.trim()}'
           : "Enter your email and we'll send a reset link.",
-      form: _sentSuccess ? _sentBody() : _formBody(),
-      // No footer in the success state: the primary button below already carries
-      // this exact action, and the old version showed both.
+      form: _sentSuccess ? _sentBody() : _formBody(context),
       footer: _sentSuccess
           ? null
           : AuthFooterLink(
@@ -111,7 +107,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     );
   }
 
-  Widget _formBody() {
+  Widget _formBody(BuildContext context) {
+    final iconColor = AppTokens.mutedTextFor(context);
     return AutofillGroup(
       child: Form(
         key: _formKey,
@@ -119,10 +116,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AppTextField(
-              label: 'Email address',
-              hint: 'name@example.com',
+              label: 'Email',
+              hint: 'email@example.com',
               controller: _emailController,
               focusNode: _emailFocus,
+              prefixIcon: Icon(LucideIcons.mail, size: 18, color: iconColor),
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.done,
               autofillHints: const [

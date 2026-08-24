@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
+import 'package:zap/features/auth/utils/password_strength.dart';
 import 'package:zap/core/widgets/app_text_field.dart';
 import 'package:zap/core/widgets/app_button.dart';
 import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/features/auth/widgets/auth_checkbox.dart';
 import 'package:zap/features/auth/widgets/auth_footer_link.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
 import 'package:zap/features/auth/widgets/password_strength_meter.dart';
@@ -20,22 +23,19 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
-  final _usernameController = TextEditingController();
+  final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-
-  final _usernameFocus = FocusNode();
+  final _nameFocus = FocusNode();
   final _emailFocus = FocusNode();
   final _passwordFocus = FocusNode();
   final _confirmFocus = FocusNode();
-
   final _formKey = GlobalKey<FormState>();
   final _confirmKey = GlobalKey<FormFieldState<String>>();
-
-  /// Only the meter listens, so typing a password no longer rebuilds the form.
   final _strength = ValueNotifier<double>(0);
   bool _isLoading = false;
+  bool _agreeTerms = true;
 
   @override
   void initState() {
@@ -46,11 +46,11 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   void dispose() {
     _passwordController.removeListener(_onPasswordChanged);
-    _usernameController.dispose();
+    _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
-    _usernameFocus.dispose();
+    _nameFocus.dispose();
     _emailFocus.dispose();
     _passwordFocus.dispose();
     _confirmFocus.dispose();
@@ -59,29 +59,18 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   void _onPasswordChanged() {
-    _strength.value = _passwordStrength();
-    // Editing the password after confirming it used to leave a stale "matched"
-    // state behind, because the confirm field only revalidates on its own edits.
+    _strength.value = calculatePasswordStrength(_passwordController.text);
     if (_confirmPasswordController.text.isNotEmpty) {
       _confirmKey.currentState?.validate();
     }
   }
 
-  double _passwordStrength() {
-    final p = _passwordController.text;
-    if (p.isEmpty) return 0;
-    int score = 0;
-    if (p.length >= 6) score++;
-    if (p.length >= 10) score++;
-    if (p.contains(RegExp(r'[0-9]'))) score++;
-    if (p.contains(RegExp(r'[A-Z]')) || p.contains(RegExp(r'[^A-Za-z0-9]'))) {
-      score++;
-    }
-    return score / 4.0;
-  }
-
   Future<void> _handleSignup() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!_agreeTerms) {
+      AppToast.error('Terms required', detail: 'Please accept terms & conditions.');
+      return;
+    }
     setState(() => _isLoading = true);
     try {
       final auth = Zap.find<AuthService>();
@@ -89,35 +78,16 @@ class _SignupScreenState extends State<SignupScreen> {
         _emailController.text.trim(),
         _passwordController.text.trim(),
       );
-      // The credentials are known good now, so let the platform offer to save
-      // them before we leave the screen.
       TextInput.finishAutofillContext();
-      await auth.updateDisplayName(_usernameController.text.trim());
+      await auth.updateDisplayName(_nameController.text.trim());
       try {
         await auth.sendEmailVerification();
-        if (mounted) {
-          AppToast.success(
-            'We sent a verification email. Check your inbox to continue.',
-          );
-        }
-      } catch (e) {
-        if (mounted) {
-          final f = authFeedbackMessage(
-            e,
-            fallbackTitle: 'Verification email failed',
-            fallbackDetail: 'You can resend it from the next screen.',
-          );
-          AppToast.error(f.title, detail: f.detail);
-        }
-      }
+        if (mounted) AppToast.success('Verification email sent. Check inbox.');
+      } catch (_) {}
       await Zap.offAllNamed(AppRoutes.root);
     } catch (e) {
       if (mounted) {
-        final f = authFeedbackMessage(
-          e,
-          fallbackTitle: 'Signup failed',
-          fallbackDetail: 'Please try again.',
-        );
+        final f = authFeedbackMessage(e, fallbackTitle: 'Signup failed', fallbackDetail: 'Please try again.');
         AppToast.error(f.title, detail: f.detail);
       }
     } finally {
@@ -127,9 +97,11 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final iconColor = AppTokens.mutedTextFor(context);
+
     return AuthShell(
-      title: 'Create your account',
-      subtitle: 'Start sharing files with friends in seconds.',
+      title: 'Create account',
+      subtitle: 'Create an account to continue',
       form: AutofillGroup(
         child: Form(
           key: _formKey,
@@ -137,75 +109,67 @@ class _SignupScreenState extends State<SignupScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               AppTextField(
-                label: 'Display name',
-                hint: 'How friends will see you',
-                controller: _usernameController,
-                focusNode: _usernameFocus,
+                label: 'Full name',
+                hint: 'John Doe',
+                controller: _nameController,
+                focusNode: _nameFocus,
+                prefixIcon: Icon(LucideIcons.user, size: 18, color: iconColor),
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.name],
                 onFieldSubmitted: (_) => _emailFocus.requestFocus(),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Please enter a name' : null,
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter your name' : null,
               ),
-              const SizedBox(height: AppTokens.space16),
+              const SizedBox(height: AppTokens.space14),
               AppTextField(
-                label: 'Email address',
-                hint: 'name@example.com',
+                label: 'Email',
+                hint: 'email@example.com',
                 controller: _emailController,
                 focusNode: _emailFocus,
+                prefixIcon: Icon(LucideIcons.mail, size: 18, color: iconColor),
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
-                autofillHints: const [
-                  AutofillHints.newUsername,
-                  AutofillHints.email,
-                ],
+                autofillHints: const [AutofillHints.newUsername, AutofillHints.email],
                 onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
-                validator: (v) => (v == null || !v.contains('@'))
-                    ? 'Please enter a valid email'
-                    : null,
+                validator: (v) => (v == null || !v.contains('@')) ? 'Please enter a valid email' : null,
               ),
-              const SizedBox(height: AppTokens.space16),
+              const SizedBox(height: AppTokens.space14),
               AppTextField(
                 label: 'Password',
                 hint: 'At least 6 characters',
                 controller: _passwordController,
                 focusNode: _passwordFocus,
+                prefixIcon: Icon(LucideIcons.lock, size: 18, color: iconColor),
                 obscure: true,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.newPassword],
-                autovalidateMode: AutovalidateMode.onUserInteraction,
                 onFieldSubmitted: (_) => _confirmFocus.requestFocus(),
-                validator: (v) => (v == null || v.length < 6)
-                    ? 'Password must be at least 6 characters'
-                    : null,
+                validator: (v) => (v == null || v.length < 6) ? 'Password must be at least 6 characters' : null,
               ),
               ValueListenableBuilder<double>(
                 valueListenable: _strength,
-                builder: (context, value, _) =>
-                    PasswordStrengthMeter(strength: value),
+                builder: (context, value, _) => PasswordStrengthMeter(strength: value),
               ),
-              const SizedBox(height: AppTokens.space16),
+              const SizedBox(height: AppTokens.space14),
               AppTextField(
                 label: 'Confirm password',
                 hint: 'Repeat your password',
                 controller: _confirmPasswordController,
                 focusNode: _confirmFocus,
                 fieldKey: _confirmKey,
+                prefixIcon: Icon(LucideIcons.shield_check, size: 18, color: iconColor),
                 obscure: true,
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.newPassword],
-                autovalidateMode: AutovalidateMode.onUserInteraction,
                 onFieldSubmitted: (_) => _handleSignup(),
-                validator: (v) {
-                  if (v == null || v.isEmpty) {
-                    return 'Please confirm your password';
-                  }
-                  return v != _passwordController.text
-                      ? 'Passwords do not match'
-                      : null;
-                },
+                validator: (v) => (v != _passwordController.text) ? 'Passwords do not match' : null,
               ),
-              const SizedBox(height: AppTokens.space24),
+              const SizedBox(height: AppTokens.space12),
+              AuthCheckbox(
+                value: _agreeTerms,
+                onChanged: (v) => setState(() => _agreeTerms = v),
+                labelText: 'I agree with the terms and conditions',
+              ),
+              const SizedBox(height: AppTokens.space20),
               AppButton(
                 label: 'Create account',
                 variant: AppButtonVariant.primary,
@@ -220,8 +184,6 @@ class _SignupScreenState extends State<SignupScreen> {
       footer: AuthFooterLink(
         prompt: 'Already have an account?',
         actionLabel: 'Sign in',
-        // offNamed, not back(): signup is reachable from the auth wrapper with no
-        // back stack behind it.
         onTap: () => Zap.offNamed(AppRoutes.login),
       ),
     );
