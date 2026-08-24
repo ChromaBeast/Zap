@@ -106,7 +106,7 @@ extension OfflineNearbyServer on OfflineNearbyService {
         },
       );
       unawaited(_showReceiverVerification(senderName, session));
-    } on _OfflineNearbyJsonRequestException catch (error) {
+    } on OfflineNearbyJsonRequestException catch (error) {
       await _writeJson(
         request.response,
         error.statusCode,
@@ -156,7 +156,7 @@ extension OfflineNearbyServer on OfflineNearbyService {
       session.verified = true;
       request.response.statusCode = HttpStatus.ok;
       await request.response.close();
-    } on _OfflineNearbyJsonRequestException catch (error) {
+    } on OfflineNearbyJsonRequestException catch (error) {
       request.response.statusCode = error.statusCode;
       request.response.write(error.errorCode);
       await request.response.close();
@@ -250,7 +250,7 @@ extension OfflineNearbyServer on OfflineNearbyService {
         HttpStatus.ok,
         {'ok': true, 'cancelled': true},
       );
-    } on _OfflineNearbyJsonRequestException catch (error) {
+    } on OfflineNearbyJsonRequestException catch (error) {
       await _writeJson(
         request.response,
         error.statusCode,

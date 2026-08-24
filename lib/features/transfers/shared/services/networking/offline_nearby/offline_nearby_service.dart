@@ -55,6 +55,7 @@ import 'package:zap/shared/utils/transfer_string_utils.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
 import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_request_payload.dart';
 
 part 'offline_nearby_internal_models.dart';
 part 'offline_nearby_peer.dart';

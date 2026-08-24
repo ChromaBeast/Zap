@@ -16,6 +16,7 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
+import 'package:zap/features/transfers/shared/services/notification/models/transfer_notification_stage.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
