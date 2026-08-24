@@ -3,7 +3,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/profile/controllers/profile_feature_state.dart';
 import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
 
@@ -68,25 +68,25 @@ class _StatsGrid extends StatelessWidget {
       children: [
         _StatRow(
           icon: Icons.swap_horiz,
-          label: 'Total Transfers',
+          label: 'Total transfers',
           value: '$totalFiles files',
         ),
         const SizedBox(height: 12),
         _StatRow(
           icon: Icons.upload_outlined,
-          label: 'Data Sent',
+          label: 'Data sent',
           value: FileSizeFormatter.format(totalBytesSent),
         ),
         const SizedBox(height: 12),
         _StatRow(
           icon: Icons.download_outlined,
-          label: 'Data Received',
+          label: 'Data received',
           value: FileSizeFormatter.format(totalBytesReceived),
         ),
         const SizedBox(height: 12),
         _StatRow(
           icon: Icons.storage_outlined,
-          label: 'Total Data Moved',
+          label: 'Total data moved',
           value: FileSizeFormatter.format(totalBytes),
         ),
       ],
@@ -154,7 +154,7 @@ class _ClearHistoryButton extends StatelessWidget {
     return OutlinedButton.icon(
       onPressed: () => _confirm(context, controller),
       icon: const Icon(Icons.delete_sweep_outlined),
-      label: const Text('Clear Transfer History'),
+      label: const Text('Clear transfer history'),
       style: OutlinedButton.styleFrom(
         foregroundColor: AppTheme.errorColor,
         side: const BorderSide(color: AppTheme.errorColor),

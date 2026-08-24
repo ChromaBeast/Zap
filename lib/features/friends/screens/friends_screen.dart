@@ -1,13 +1,14 @@
 import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/widgets/tabs/friends_tab.dart';
 import 'package:zap/features/friends/widgets/tabs/requests_tab.dart';
+import 'package:zap/core/widgets/app_page_header.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
-import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 
@@ -44,12 +45,12 @@ class FriendsScreen extends StatelessWidget {
               children: [
                 ResponsiveContent(
                   padding: EdgeInsets.zero,
-                  child: CustomAppBar(
+                  child: AppPageHeader(
                     title: 'Friends',
                     subtitle: 'Manage your connections and requests',
                     leading: canPop
-                        ? CustomAppBarButton(
-                            icon: Icons.arrow_back_ios_new_rounded,
+                        ? AppPageHeaderButton(
+                            icon: LucideIcons.arrow_left,
                             onPressed: Zap.back,
                           )
                         : null,
@@ -91,7 +92,7 @@ class FriendsScreen extends StatelessWidget {
                             unselectedLabelColor:
                                 theme.colorScheme.onSurface.withValues(alpha: 0.62),
                             labelStyle: theme.textTheme.labelLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                             tabs: const [
                               Tab(text: 'Friends'),
@@ -183,7 +184,7 @@ class _GlowingAddFriendFab extends StatelessWidget {
                 Icon(Icons.person_add_alt_1_rounded, color: Colors.white, size: 20),
                 SizedBox(width: 10),
                 Text(
-                  'Find People',
+                  'Find people',
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,

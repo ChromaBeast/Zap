@@ -125,7 +125,7 @@ extension FriendShareRecovery on FriendShareWorkflow {
       _dismissRecoveredFriendJob(job);
       return;
     }
-    _recovery.updateJob(job.jobId, status: 'Retrying...', detail: null);
+    _recovery.updateJob(job.jobId, status: 'Retrying…', detail: null);
     final shareableFiles =
         files.map((file) => file.toShareableFile()).toList(growable: false);
     final transferIds =

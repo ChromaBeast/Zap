@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/app/bindings/authenticated_transfer_workflow_adapters.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
@@ -64,14 +65,18 @@ class AuthenticatedSessionBinding extends AppModule {
         fenix: true,
       );
     }
-    if (!Zap.isRegistered<LanDirectTransportService>()) {
-      Zap.lazyPut<LanDirectTransportService>(
-        () => LanDirectTransportService(),
-        fenix: true,
-      );
+    if (CapabilityDetector.hasLanTransportSupport()) {
+      if (!Zap.isRegistered<LanDirectTransportService>()) {
+        Zap.lazyPut<LanDirectTransportService>(
+          () => LanDirectTransportService(),
+          fenix: true,
+        );
+      }
+      _putIfMissing(LanDiscoveryService(), permanent: true);
     }
-    _putIfMissing(LanDiscoveryService(), permanent: true);
-    _putIfMissing(NearbyNativeTransportService(), permanent: true);
+    if (CapabilityDetector.hasNearbyDiscoverySupport()) {
+      _putIfMissing(NearbyNativeTransportService(), permanent: true);
+    }
     if (!Zap.isRegistered<SmartTransferRoutePlanner>()) {
       Zap.lazyPut<SmartTransferRoutePlanner>(
         () => SmartTransferRoutePlanner(),
@@ -114,7 +119,9 @@ class AuthenticatedSessionBinding extends AppModule {
       Zap.lazyPut<ShareService>(() => ShareService(), fenix: true);
     }
 
-    _putIfMissing(LocalNearbyService(), permanent: true);
+    if (CapabilityDetector.hasNearbyDiscoverySupport()) {
+      _putIfMissing(LocalNearbyService(), permanent: true);
+    }
 
     _scheduleDeferredTasks();
   }

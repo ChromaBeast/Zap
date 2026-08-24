@@ -49,7 +49,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('Data & Storage'), findsOneWidget);
-      expect(find.text('Clear Transfer History'), findsOneWidget);
+      expect(find.text('Clear transfer history'), findsOneWidget);
       expect(find.byType(SingleChildScrollView), findsOneWidget);
     },
   );

@@ -41,7 +41,7 @@ class _NearbyRecoveryBanner extends StatelessWidget {
                       isDiscoverable: false,
                     ),
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                   ),
                   const SizedBox(height: 4),

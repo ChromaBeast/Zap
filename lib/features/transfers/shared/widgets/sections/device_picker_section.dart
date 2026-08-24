@@ -11,6 +11,8 @@ import 'package:zap/features/transfers/shared/services/targets/send_target_prefe
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart'
+    show AppWidthSize, appWidthSizeFor;
 import 'device_picker_card.dart';
 
 class DevicePickerSection extends StatelessWidget {
@@ -35,6 +37,19 @@ class DevicePickerSection extends StatelessWidget {
     return [...recentDevices, ...remaining];
   }
 
+  static Widget _sectionHeader(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
+      child: Text(
+        'Send to',
+        style: AppTokens.titleMd.copyWith(
+          color: AppTokens.textFor(context),
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final authService = Zap.maybeFind<AuthService>();
@@ -48,8 +63,6 @@ class DevicePickerSection extends StatelessWidget {
     if (authService == null ||
         friendsService == null ||
         deviceService == null ||
-        discovery == null ||
-        nativeDiscovery == null ||
         targetPrefs == null ||
         remoteWorkflow == null) {
       return const SizedBox.shrink();
@@ -68,10 +81,12 @@ class DevicePickerSection extends StatelessWidget {
       final deviceIds = devices.map((device) => device.id).toSet();
 
       final mergedPeers = <String, LocalNearbyPeer>{};
-      for (final peer in discovery.nearbyPeers) {
+      for (final peer
+          in discovery?.nearbyPeers ?? const <LocalNearbyPeer>[]) {
         mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
       }
-      for (final peer in nativeDiscovery.nearbyPeers) {
+      for (final peer
+          in nativeDiscovery?.nearbyPeers ?? const <LocalNearbyPeer>[]) {
         mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
       }
 
@@ -101,13 +116,16 @@ class DevicePickerSection extends StatelessWidget {
           PickerTarget(
             name: peer.displayName,
             type: deviceType,
-            signalStrength: 0.9,
+            // Nearby peers are same-network by definition.
+            directReady: true,
             onTap: () => remoteWorkflow.sendSelectedFilesToNearbyPeer(peer),
           ),
         );
       }
 
       for (final dev in devices) {
+        final directReady =
+            dev.lanDirectEnabled && deviceService.isLikelySameLocalNetwork(dev);
         allTargets.add(
           PickerTarget(
             name: dev.name,
@@ -115,8 +133,8 @@ class DevicePickerSection extends StatelessWidget {
                     dev.os.toLowerCase().contains('mac')
                 ? 'laptop'
                 : 'phone',
-            signalStrength: 0.85,
             isOwnDevice: true,
+            directReady: directReady,
             onTap: () => remoteWorkflow.pickAndSendToDevice(dev),
             onSendTap: () async {
               final picked = await remoteWorkflow.pickFilesForSend(
@@ -141,7 +159,6 @@ class DevicePickerSection extends StatelessWidget {
           PickerTarget(
             name: fName,
             type: 'phone',
-            signalStrength: 0.75,
             initials: fName.characters.first.toUpperCase(),
             onTap: () async {
               final picked = await remoteWorkflow.pickFilesForSend(
@@ -157,7 +174,23 @@ class DevicePickerSection extends StatelessWidget {
       }
 
       if (allTargets.isEmpty) {
-        return const SizedBox.shrink();
+        return AppGlassCard(
+          blur: 20,
+          opacity: isDark ? 0.45 : 0.65,
+          padding: const EdgeInsets.all(AppTokens.space16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _sectionHeader(context),
+              Text(
+                'Connect a device or add a friend',
+                style: AppTokens.bodyMd.copyWith(
+                  color: AppTokens.mutedTextFor(context),
+                ),
+              ),
+            ],
+          ),
+        );
       }
 
       return AppGlassCard(
@@ -167,28 +200,37 @@ class DevicePickerSection extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
-              child: Text(
-                'Nearby Devices',
-                style: AppTokens.titleMd.copyWith(
-                  color: AppTokens.textFor(context),
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ),
-            SizedBox(
-              height: 104,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: EdgeInsets.zero,
-                physics: const BouncingScrollPhysics(),
-                itemCount: allTargets.length,
-                separatorBuilder: (context, index) => const SizedBox(width: 16),
-                itemBuilder: (context, index) {
-                  return CircularTargetCard(target: allTargets[index]);
-                },
-              ),
+            _sectionHeader(context),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                // Cards are fixed-width (76px) by design; on medium+ windows
+                // let them wrap into multiple rows instead of one long
+                // horizontal strip.
+                final wide =
+                    appWidthSizeFor(constraints.maxWidth) != AppWidthSize.compact;
+                if (wide) {
+                  return Wrap(
+                    spacing: 16,
+                    runSpacing: 12,
+                    children: allTargets
+                        .map((target) => CircularTargetCard(target: target))
+                        .toList(),
+                  );
+                }
+                return SizedBox(
+                  height: 104,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.zero,
+                    itemCount: allTargets.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(width: 16),
+                    itemBuilder: (context, index) {
+                      return CircularTargetCard(target: allTargets[index]);
+                    },
+                  ),
+                );
+              },
             ),
           ],
         ),

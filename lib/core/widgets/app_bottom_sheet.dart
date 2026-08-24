@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class AppBottomSheet extends StatelessWidget {
   final String? title;
@@ -49,6 +50,16 @@ class AppBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: appSheetMaxWidth(context)),
+        child: _buildSurface(context),
+      ),
+    );
+  }
+
+  Widget _buildSurface(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         color: AppTokens.cardFor(context),
@@ -94,8 +105,12 @@ class AppBottomSheet extends StatelessWidget {
                   tooltip: 'Close',
                   icon: const Icon(LucideIcons.x, size: 20),
                   color: AppTokens.mutedTextFor(context),
+                  constraints: const BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 44,
+                  ),
+                  padding: EdgeInsets.zero,
                   onPressed: () => Navigator.pop(context),
-                  visualDensity: VisualDensity.compact,
                 ),
               ],
             ),

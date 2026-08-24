@@ -24,7 +24,7 @@ class ConnectionSettingsCard extends StatelessWidget {
       padding: EdgeInsets.zero,
       child: AppSettingsTile(
         icon: Icons.route_rounded,
-        title: 'Connection Routing',
+        title: 'Connection routing',
         subtitle: routingLabel,
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => ConnectionRoutingSheet.show(context),

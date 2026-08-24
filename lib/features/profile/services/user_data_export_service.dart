@@ -3,24 +3,27 @@ import 'dart:convert';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:zap/features/profile/models/user_data_export_result.dart';
 import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
+import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 
 class UserDataExportService extends AppResource {
   UserDataExportService({FirebaseFunctions? functions})
-      : _functions = functions ?? FirebaseFunctions.instance;
+      : _functions = functions;
 
-  final FirebaseFunctions _functions;
+  /// Nullable so Windows can run without the cloud_functions plugin; when
+  /// null, [zapInvokeFunction] routes calls over its desktop REST fallback.
+  final FirebaseFunctions? _functions;
   final _lastExport = NullableAppSignal<UserDataExportResult>();
 
   UserDataExportResult? get lastExport => _lastExport.value;
 
   Future<UserDataExportResult> requestExport() async {
     await ensureCallableAuthReady(requireVerifiedEmail: true);
-    final callable = _functions.httpsCallable('user_data_export_v1');
-    final response = await callable.call(<String, dynamic>{});
-    final rawMap = Map<String, dynamic>.from(response.data as Map);
+    final response = await zapInvokeFunction(
+        _functions, 'user_data_export_v1', <String, dynamic>{});
+    final rawMap = Map<String, dynamic>.from(response as Map);
     final result = UserDataExportResult.fromMap(rawMap);
     _lastExport.value = result;
     return result;

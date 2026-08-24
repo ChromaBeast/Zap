@@ -15,6 +15,8 @@ import 'package:zap/features/transfers/shared/services/transfer/transport/transf
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport_models.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/models/shareable_file.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 
 part 'smart_transfer_coordinator_extension.dart';
 
@@ -36,7 +38,32 @@ class SmartTransferCoordinator extends AppResource {
   AutoTransferOrchestrator? _autoTransferOrchestrator;
   DateTime? _lastNetworkRefresh;
   DateTime? _lastDiscoveryStart;
+  DateTime? _lastFallbackToastAt;
   final AppSignalInt _routeDiagnosticsRevision = 0.signal;
+
+  /// Surfaces a LAN->internet fallback so users understand why a transfer is
+  /// on the slower path. Throttled: at most one toast per 10 seconds.
+  void _maybeNotifyRouteFallback(AutoTransferDecisionDiagnostics? diagnostics) {
+    if (diagnostics == null) return;
+    final selected = diagnostics.selectedTransportId;
+    if (selected == null || !selected.contains('webrtc')) return;
+    final directWasAvailable = diagnostics.candidates.any(
+      (candidate) => candidate.available && !candidate.transportId.contains('webrtc'),
+    );
+    if (!directWasAvailable) return;
+    final now = DateTime.now();
+    final last = _lastFallbackToastAt;
+    if (last != null && now.difference(last) < const Duration(seconds: 10)) {
+      return;
+    }
+    // Headless environments (unit tests, background isolates) have no UI.
+    final context = Zap.context;
+    if (context == null || !context.mounted) return;
+    _lastFallbackToastAt = now;
+    try {
+      AppToast.info('Wi-Fi direct unavailable â using internet route');
+    } catch (_) {}
+  }
 
   SmartTransferCoordinator({
     required SmartTransferAuthGateway authService,
@@ -79,6 +106,7 @@ class SmartTransferCoordinator extends AppResource {
   @override
   void onInit() {
     super.onInit();
+    if (!CapabilityDetector.hasNearbyDiscoverySupport()) return;
     _localNearbyService.startWatchingNearby();
     unawaited(_localNearbyService.startOwnDevicePresence());
     // Ping cached trusted devices to warm connections and reduce first-click latency.
@@ -102,7 +130,7 @@ class SmartTransferCoordinator extends AppResource {
             _lanDiscoveryService!.cachedEndpointForDevice(ownerUid, device.id);
         if (cached != null) {
           try {
-            // Pass the cached endpoint directly — skip the ping TCP probe.
+            // Pass the cached endpoint directly â skip the ping TCP probe.
             // A stale endpoint surfaces naturally as a connection failure inside
             // sendFilesToDevice, which we catch below and use to purge the cache
             // before falling through to _autoRoute().
@@ -110,11 +138,11 @@ class SmartTransferCoordinator extends AppResource {
                 .sendFilesToDevice(device, files, endpoint: cached, silentFailure: true);
             if (sent) return SmartTransferLane.local;
           } catch (e) {
-            // Purge the stale cache entry but do NOT rethrow — fall through
+            // Purge the stale cache entry but do NOT rethrow â fall through
             // to _autoRoute() so Nearby/WebRTC can be tried as a fallback.
             Zap.log(
               'SmartTransferCoordinator: cached LAN fast-path transfer '
-              'failed ($e) — falling through to auto-route.',
+              'failed ($e) â falling through to auto-route.',
             );
             unawaited(
               _lanDiscoveryService!.purgeCachedEndpoint(ownerUid, device.id),
@@ -153,6 +181,7 @@ class SmartTransferCoordinator extends AppResource {
         networkHintProvider: () => _deviceService.currentLocalNetworkPrefix,
         onDecisionRecorded: (_) {
           _routeDiagnosticsRevision.value += 1;
+          _maybeNotifyRouteFallback(_autoTransferOrchestrator!.lastDecision);
         },
       );
       _lastOrchestratorNetworkPrefix = currentPrefix;
@@ -178,6 +207,7 @@ class SmartTransferCoordinator extends AppResource {
   }
 
   void startDiscoveryIfNeeded() {
+    if (!CapabilityDetector.hasNearbyDiscoverySupport()) return;
     final now = DateTime.now();
     final lastStart = _lastDiscoveryStart;
     if (lastStart == null || now.difference(lastStart) > const Duration(seconds: 5)) {

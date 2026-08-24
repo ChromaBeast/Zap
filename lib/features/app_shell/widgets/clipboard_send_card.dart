@@ -7,7 +7,7 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 
 class ClipboardSendCard extends StatelessWidget {
   const ClipboardSendCard({
@@ -59,14 +59,14 @@ class ClipboardSendCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    // Lighter opacity than FirstTransferCard (0.45/0.65) — signals transience.
+    // Lighter opacity than FirstTransferCard (0.45/0.65) â signals transience.
     return AppGlassCard(
       blur: 14,
       opacity: isDark ? 0.28 : 0.45,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Dashed accent line — visual cue that this is a suggestion, not a
+          // Dashed accent line â visual cue that this is a suggestion, not a
           // persistent card.
           _DashedAccentLine(),
           const SizedBox(height: AppTokens.space12),
@@ -92,10 +92,10 @@ class ClipboardSendCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _isUrl ? 'Share Copied Link' : 'Share Copied Text',
+                      _isUrl ? 'Share copied link' : 'Share copied text',
                       style: AppTokens.titleMd.copyWith(
                         color: AppTokens.textFor(context),
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: AppTokens.space4),
@@ -134,7 +134,7 @@ class ClipboardSendCard extends StatelessWidget {
               ),
               const SizedBox(width: 4),
               Text(
-                'Tap × to dismiss',
+                'Tap Ã to dismiss',
                 style: AppTokens.label.copyWith(
                   color: AppTokens.tertiaryTextFor(context),
                   fontWeight: FontWeight.w400,
@@ -147,7 +147,7 @@ class ClipboardSendCard extends StatelessWidget {
             children: [
               Expanded(
                 child: AppButton(
-                  label: 'Send to Device',
+                  label: 'Send to device',
                   icon: LucideIcons.send,
                   onTap: () => _handleSend(context),
                   size: AppButtonSize.sm,
@@ -161,7 +161,7 @@ class ClipboardSendCard extends StatelessWidget {
   }
 }
 
-/// A short dashed horizontal line in brand cyan — marks this card as a
+/// A short dashed horizontal line in brand cyan â marks this card as a
 /// transient suggestion rather than a structural onboarding element.
 class _DashedAccentLine extends StatelessWidget {
   @override

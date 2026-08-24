@@ -1,3 +1,5 @@
+> Superseded historical design doc; describes a pre-Zap architecture (GetX/iOS-era). Kept for history only.
+
 # Zap Mobile Design Definition
 
 This document applies the `mobile-design` skill to Zap as it exists today. It defines the mobile design direction for the current Flutter app rather than proposing a generic design system.

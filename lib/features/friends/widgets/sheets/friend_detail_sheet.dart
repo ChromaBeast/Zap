@@ -20,7 +20,7 @@ class FriendDetailSheet extends StatefulWidget {
   static Future<void> show(BuildContext context, Friend friend, FriendsFeatureState controller) {
     return AppBottomSheet.show<void>(
       context: context,
-      title: 'Friend Details',
+      title: 'Friend details',
       child: FriendDetailSheet(friend: friend, controller: controller),
     );
   }
@@ -97,7 +97,7 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
           children: [
             Expanded(
               child: AppButton(
-                label: 'Quick Share Files',
+                label: 'Quick share files',
                 icon: LucideIcons.send,
                 onTap: () {
                   Navigator.pop(context);
@@ -112,7 +112,7 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
           children: [
             Expanded(
               child: AppButton(
-                label: isFavorite ? 'Remove Favorite' : 'Mark Favorite',
+                label: isFavorite ? 'Remove favorite' : 'Mark favorite',
                 icon: isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
                 variant: AppButtonVariant.secondary,
                 onTap: () {
@@ -125,7 +125,7 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
             const SizedBox(width: 12),
             Expanded(
               child: AppButton(
-                label: 'Remove Friend',
+                label: 'Remove friend',
                 icon: LucideIcons.user_minus,
                 variant: AppButtonVariant.destructive,
                 onTap: () async {

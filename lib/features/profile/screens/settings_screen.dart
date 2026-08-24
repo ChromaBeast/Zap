@@ -6,6 +6,7 @@ import 'package:zap/features/profile/widgets/settings/connection_settings_card.d
 import 'package:zap/features/profile/widgets/settings/appearance_settings_card.dart';
 import 'package:zap/features/profile/widgets/settings/notifications_settings_card.dart';
 import 'package:zap/features/profile/widgets/settings/setup_settings_card.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -19,7 +20,9 @@ class SettingsScreen extends StatelessWidget {
       appBar: const AppAppBar(
         titleText: 'Settings',
       ),
-      body: CustomScrollView(
+      body: ResponsiveContent(
+        padding: EdgeInsets.zero,
+        child: CustomScrollView(
         slivers: [
           SliverPadding(
             padding: const EdgeInsets.symmetric(
@@ -61,6 +64,7 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

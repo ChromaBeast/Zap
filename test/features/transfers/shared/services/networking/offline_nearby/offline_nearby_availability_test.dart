@@ -29,7 +29,7 @@ void main() {
           availability,
           isDiscoverable: true,
         ),
-        'Stop Nearby',
+        'Stop nearby',
       );
     });
 
@@ -58,7 +58,7 @@ void main() {
           availability,
           isDiscoverable: false,
         ),
-        'Grant Permission',
+        'Grant permission',
       );
     });
 
@@ -107,7 +107,7 @@ void main() {
           availability,
           isDiscoverable: false,
         ),
-        'Try Again',
+        'Try again',
       );
     });
   });

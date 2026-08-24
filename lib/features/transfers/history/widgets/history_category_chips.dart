@@ -13,7 +13,7 @@ class HistoryCategoryChips extends StatelessWidget {
 
   String _getCategoryLabel(HistoryCategory category) {
     return switch (category) {
-      HistoryCategory.all => 'All Files',
+      HistoryCategory.all => 'All files',
       HistoryCategory.images => 'Photos',
       HistoryCategory.videos => 'Videos',
       HistoryCategory.audio => 'Music & Audio',
@@ -38,55 +38,66 @@ class HistoryCategoryChips extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Container(
-      height: 48,
+      // Min-height so chips can grow at larger text scales instead of
+      // clipping labels like 'Music & Audio'.
+      constraints: const BoxConstraints(minHeight: 48),
       margin: const EdgeInsets.only(bottom: 12),
-      child: ListView.separated(
+      // Plain scroll view + Row: unlike a shrinkWrap list this stays valid
+      // under the unbounded height the screen's Column provides.
+      child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 20),
-        itemCount: HistoryCategory.values.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final category = HistoryCategory.values[index];
-          final isSelected = controller.filterState.value.category == category;
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final category in HistoryCategory.values) ...[
+              if (category != HistoryCategory.values.first)
+                const SizedBox(width: 8),
+              _categoryChip(theme, category),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 
-          return ChoiceChip(
-            showCheckmark: false,
-            avatar: Icon(
-              _getCategoryIcon(category),
-              size: 16,
-              color: isSelected ? Colors.white : theme.colorScheme.onSurface.withValues(alpha: 0.6),
-            ),
-            label: Text(
-              _getCategoryLabel(category),
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
-                color: isSelected ? Colors.white : theme.colorScheme.onSurface.withValues(alpha: 0.8),
-              ),
-            ),
-            selected: isSelected,
-            onSelected: (selected) {
-              if (selected) {
-                controller.updateFilters(
-                  controller.filterState.value.copyWith(category: category),
-                );
-              }
-            },
-            selectedColor: AppTokens.signalBlue,
-            backgroundColor: theme.cardColor,
-            elevation: 0,
-            pressElevation: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: BorderSide(
-                color: isSelected
-                    ? Colors.transparent
-                    : theme.dividerColor.withValues(alpha: 0.08),
-              ),
-            ),
+  Widget _categoryChip(ThemeData theme, HistoryCategory category) {
+    final isSelected = controller.filterState.value.category == category;
+    return ChoiceChip(
+      showCheckmark: false,
+      avatar: Icon(
+        _getCategoryIcon(category),
+        size: 16,
+        color: isSelected ? Colors.white : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+      ),
+      label: Text(
+        _getCategoryLabel(category),
+        style: TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: 13,
+          color: isSelected ? Colors.white : theme.colorScheme.onSurface.withValues(alpha: 0.8),
+        ),
+      ),
+      selected: isSelected,
+      onSelected: (selected) {
+        if (selected) {
+          controller.updateFilters(
+            controller.filterState.value.copyWith(category: category),
           );
-        },
+        }
+      },
+      selectedColor: AppTokens.signalBlue,
+      backgroundColor: theme.cardColor,
+      elevation: 0,
+      pressElevation: 0,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(
+          color: isSelected
+              ? Colors.transparent
+              : theme.dividerColor.withValues(alpha: 0.08),
+        ),
       ),
     );
   }

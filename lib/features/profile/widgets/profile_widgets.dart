@@ -58,7 +58,7 @@ class ProfileHero extends StatelessWidget {
               textAlign: TextAlign.center,
               style: AppTokens.displayLg.copyWith(
                 color: AppTokens.textFor(context),
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.5,
               ),
             ),
@@ -78,7 +78,7 @@ class ProfileHero extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
               ),
               child: Text(
-                'Edit Profile',
+                'Edit profile',
                 style: AppTokens.bodyMd.copyWith(
                   color: theme.colorScheme.primary,
                   fontWeight: FontWeight.w700,

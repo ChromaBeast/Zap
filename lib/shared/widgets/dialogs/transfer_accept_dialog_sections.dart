@@ -196,7 +196,7 @@ class _FileListHeader extends StatelessWidget {
           child: Text(
             'Files to receive',
             style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),

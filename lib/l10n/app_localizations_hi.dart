@@ -59,11 +59,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'फाइलों को वास्तविक समय में कमरे के आर-पार जाते देखें। कोई क्लाउड नहीं, कोई इंतज़ार नहीं।';
 
   @override
-  String get onboardingVerifyTitle => 'हमेशा सत्यापित';
+  String get onboardingVerifyTitle => 'सलामत पहुंचती हैं';
 
   @override
   String get onboardingVerifyDescription =>
-      'हर ट्रांसफर क्रिप्टोग्राफिक रूप से सत्यापित होता है, इसलिए फाइलें ठीक वैसी ही पहुंचती हैं जैसी भेजी गई थीं।';
+      'ट्रांसफर की अखंडता शुरू से आखिर तक जांची जाती है, इसलिए फाइलें ठीक वैसी ही पहुंचती हैं जैसी भेजी गई थीं।';
 
   @override
   String get qrMyCodeTitle => 'मेरा QR कोड';

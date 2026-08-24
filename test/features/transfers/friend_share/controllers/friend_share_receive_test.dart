@@ -107,10 +107,10 @@ void main() {
       expect(acquired.single.data['transferId'], isNull);
       expect(controller.transfers, hasLength(1));
       expect(controller.transfers.single.id, request.senderTransferId);
-      expect(controller.transfers.single.status, 'Waiting for sender...');
+      expect(controller.transfers.single.status, 'Waiting for sender…');
       expect(_eventsFor(webRTCManager, 'transfer_admission_released'), isEmpty);
       await tester.pump(const Duration(seconds: 119));
-      expect(controller.transfers.single.status, 'Waiting for sender...');
+      expect(controller.transfers.single.status, 'Waiting for sender…');
       expect(_eventsFor(webRTCManager, 'transfer_admission_released'), isEmpty);
       await tester.pump(const Duration(seconds: 1));
       expect(controller.transfers.single.status, 'Transfer unavailable');
@@ -152,13 +152,13 @@ void main() {
         controller.transfers
             .firstWhere((transfer) => transfer.id == 'remote-a')
             .status,
-        'Finalizing...',
+        'Finalizing…',
       );
       expect(
         controller.transfers
             .firstWhere((transfer) => transfer.id == 'remote-b')
             .status,
-        'Waiting for sender...',
+        'Waiting for sender…',
       );
       expect(_eventsFor(webRTCManager, 'transfer_admission_released'), isEmpty);
       firebaseDatabase.emitProgressNode(
@@ -174,7 +174,7 @@ void main() {
         controller.transfers
             .firstWhere((transfer) => transfer.id == 'remote-b')
             .status,
-        'Finalizing...',
+        'Finalizing…',
       );
       expect(_eventsFor(webRTCManager, 'transfer_admission_released'), isEmpty);
       await tester.pump(TransferProgressService.defaultTerminalRetention);
@@ -206,7 +206,7 @@ void main() {
         controller.transfers
             .firstWhere((transfer) => transfer.id == 'remote-b')
             .status,
-        'Waiting for sender...',
+        'Waiting for sender…',
       );
       expect(_eventsFor(webRTCManager, 'transfer_admission_released'), isEmpty);
       if (Zap.isDialogOpen ?? false) {

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
@@ -8,7 +9,7 @@ import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
 
 part 'notification_settings_sheet_status.dart';
@@ -276,7 +277,7 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                       backgroundColor: AppTheme.primaryColor,
                     ),
                     child: Text(_isBusy
-                        ? 'Updating...'
+                        ? 'Updatingâ¦'
                         : _actionLabel(permissionState)!),
                   ),
                 ],

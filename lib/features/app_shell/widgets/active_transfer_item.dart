@@ -122,6 +122,7 @@ class _ActiveTransferItemState extends State<ActiveTransferItem>
                     style: AppTokens.label.copyWith(
                       fontSize: 9,
                       color: AppTokens.textFor(context),
+                      fontFeatures: AppTokens.tabularNums,
                     ),
                   ),
                 ),
@@ -142,6 +143,7 @@ class _ActiveTransferItemState extends State<ActiveTransferItem>
                   speedText,
                   style: AppTokens.label.copyWith(
                     color: AppTokens.mutedTextFor(context),
+                    fontFeatures: AppTokens.tabularNums,
                   ),
                 ),
               ],

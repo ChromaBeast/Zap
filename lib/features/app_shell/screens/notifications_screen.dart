@@ -20,7 +20,7 @@ class NotificationsScreen extends ConsumerWidget {
       ambient: AmbientMode.none,
       padding: EdgeInsets.zero,
       appBar: AppAppBar(
-        titleText: 'Notification Center',
+        titleText: 'Notification center',
         showDivider: true,
         blur: true,
         actions: [

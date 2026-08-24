@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_pressable.dart';
 
 class AppCard extends StatefulWidget {
   final Widget child;
@@ -33,13 +34,6 @@ class AppCard extends StatefulWidget {
 }
 
 class _ZapCardState extends State<AppCard> {
-  bool _pressed = false;
-
-  void _setPressed(bool value) {
-    if (widget.onTap == null || _pressed == value) return;
-    setState(() => _pressed = value);
-  }
-
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(widget.borderRadius ?? AppTokens.r16);
@@ -49,62 +43,71 @@ class _ZapCardState extends State<AppCard> {
             : AppTokens.cardFor(context));
     final shadow = widget.elevated ? AppTokens.shadowMd : AppTokens.shadowSm;
 
-    Widget card = AnimatedScale(
-      scale: _pressed ? 0.97 : 1,
-      curve: AppMotion.spring,
-      duration: AppMotion.quick,
-      child: AnimatedContainer(
-        duration: AppMotion.normal,
-        curve: AppMotion.ease,
-        padding: widget.padding ?? const EdgeInsets.all(AppTokens.space16),
-        decoration: BoxDecoration(
-          color: fill,
-          borderRadius: radius,
-          border: widget.borderColor == null
-              ? null
-              : Border.all(color: widget.borderColor!),
-          boxShadow: [
-            ...shadow,
-            if (widget.glow != null)
-              BoxShadow(
-                color: widget.glow!.withValues(alpha: 0.20),
-                blurRadius: 34,
-                spreadRadius: -2,
-              ),
-          ],
-          gradient: widget.glow == null
-              ? null
-              : RadialGradient(
-                  center: const Alignment(0, -0.15),
-                  radius: 1.2,
-                  colors: [
-                    widget.glow!.withValues(alpha: 0.16),
-                    fill,
-                  ],
+    Widget surface({required bool pressed, required bool focused}) {
+      final showBorder = focused || widget.borderColor != null;
+      return AnimatedScale(
+        scale: pressed ? 0.97 : 1,
+        curve: AppMotion.spring,
+        duration: AppMotion.quick,
+        child: AnimatedContainer(
+          duration: AppMotion.normal,
+          curve: AppMotion.ease,
+          padding: widget.padding ?? const EdgeInsets.all(AppTokens.space16),
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: radius,
+            border: showBorder
+                ? Border.all(
+                    color: focused
+                        ? AppTokens.signalBlue.withValues(alpha: 0.7)
+                        : widget.borderColor!,
+                  )
+                : null,
+            boxShadow: [
+              ...shadow,
+              if (widget.glow != null)
+                BoxShadow(
+                  color: widget.glow!.withValues(alpha: 0.20),
+                  blurRadius: 34,
+                  spreadRadius: -2,
                 ),
+            ],
+            gradient: widget.glow == null
+                ? null
+                : RadialGradient(
+                    center: const Alignment(0, -0.15),
+                    radius: 1.2,
+                    colors: [
+                      widget.glow!.withValues(alpha: 0.16),
+                      fill,
+                    ],
+                  ),
+          ),
+          child: widget.child,
         ),
-        child: widget.child,
-      ),
-    );
+      );
+    }
 
-    if (widget.onTap != null) {
-      card = Semantics(
-        button: true,
-        label: widget.semanticLabel,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: (_) => _setPressed(true),
-          onTapUp: (_) => _setPressed(false),
-          onTapCancel: () => _setPressed(false),
-          onTap: widget.onTap,
-          child: card,
-        ),
+    if (widget.onTap == null) {
+      return Padding(
+        padding: widget.margin ?? EdgeInsets.zero,
+        child: surface(pressed: false, focused: false),
       );
     }
 
     return Padding(
       padding: widget.margin ?? EdgeInsets.zero,
-      child: card,
+      child: Semantics(
+        button: true,
+        label: widget.semanticLabel,
+        child: AppPressable(
+          onTap: widget.onTap,
+          builder: (context,
+              {required hovered, required pressed, required focused}) {
+            return surface(pressed: pressed, focused: focused);
+          },
+        ),
+      ),
     );
   }
 }

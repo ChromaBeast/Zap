@@ -8,15 +8,15 @@ class PrivacyPolicyScreen extends StatelessWidget {
 
   static const _sections = [
     (
-      'Zap Privacy Policy',
+      'Zap privacy policy',
       'Last updated: March 2026\n\nZap uses your device permissions only for transfer-related features. Shared files move directly between devices and are not stored on our servers.',
     ),
     (
-      'Information We Collect',
+      'Information we collect',
       'Camera access is used only for QR scanning. Local network and storage access are used only to discover devices and transfer files that you choose to send or receive.',
     ),
     (
-      'Data Security',
+      'Data security',
       'Files are transferred directly between peers and are encrypted in transit. Zap does not inspect or keep the contents of the files you transfer.',
     ),
     (
@@ -32,7 +32,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
       ambientColor: AppTokens.signalPurple,
       padding: EdgeInsets.zero,
       safeArea: false,
-      appBar: const AppAppBar(titleText: 'Privacy Policy'),
+      appBar: const AppAppBar(titleText: 'Privacy policy'),
       body: SafeArea(
         top: false,
         child: CustomScrollView(
@@ -138,7 +138,7 @@ class _ContactCard extends StatelessWidget {
           ),
           const SizedBox(height: AppTokens.space16),
           AppButton(
-            label: 'Copy Email',
+            label: 'Copy email',
             icon: Icons.copy_rounded,
             variant: AppButtonVariant.ghost,
             onTap: SupportActions.copySupportEmail,

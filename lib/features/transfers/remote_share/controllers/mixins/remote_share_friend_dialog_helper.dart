@@ -12,11 +12,16 @@ Future<void> _showRemoteShareFriendSelectionDialog(
   friendsService.ensureListening();
   await Zap.dialog(
     AppConfirmDialog(
-      titleText: 'Select Friend',
-      content: SizedBox(
-        height: 300,
-        width: double.maxFinite,
-        child: Column(
+      titleText: 'Select friend',
+      content: LayoutBuilder(
+        builder: (context, constraints) {
+          final available = constraints.maxHeight.isFinite
+              ? constraints.maxHeight
+              : Zap.height;
+          return SizedBox(
+            height: (available * 0.55).clamp(140.0, 340.0),
+            width: double.maxFinite,
+            child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Expanded(
@@ -94,7 +99,9 @@ Future<void> _showRemoteShareFriendSelectionDialog(
             ),
           ],
         ),
-      ),
+      );
+        },
+        ),
       secondaryLabel: 'Cancel',
       onSecondary: () => Zap.back(),
     ),

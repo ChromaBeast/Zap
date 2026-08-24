@@ -84,10 +84,19 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
         });
     _bindPeerConnectionHandlers(transferSessionId: transferSessionId);
 
+    // Negotiated channels must exist on both peers before negotiation and
+    // never fire onDataChannel. A peer that predates the capability flag
+    // would neither create the id-0 channel nor learn about ours, hanging
+    // the transfer, so fall back to the in-band channel until the remote
+    // has advertised support (its answer carries the flag for later
+    // reconnects within this session).
+    final negotiateDataChannel = session.remoteSupportsNegotiatedDataChannel;
     final dcInit = RTCDataChannelInit()
-      ..negotiated = true
-      ..id = 0
+      ..negotiated = negotiateDataChannel
       ..ordered = true;
+    if (negotiateDataChannel) {
+      dcInit.id = 0;
+    }
     session.dataChannel = await session.peerConnection!.createDataChannel(
       'fileTransfer',
       dcInit,
@@ -98,7 +107,7 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
           'label': session.dataChannel?.label,
           'forceRelay': forceRelay,
           'connectionProfile': connectionProfile.name,
-          'negotiated': true,
+          'negotiated': negotiateDataChannel,
         });
     _setupDataChannel(
       session.dataChannel!,
@@ -145,7 +154,7 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
         sdp: offer.sdp ?? '',
         sdpType: offer.type ?? 'offer',
         supportsCandidateBatching: webRtcSupportsCandidateBatching,
-        supportsNegotiatedDc: webRtcSupportsNegotiatedDataChannel,
+        supportsNegotiatedDc: session.remoteSupportsNegotiatedDataChannel,
       ),
     );
     _logTransferState('offer_sent', transferId: transferSessionId);

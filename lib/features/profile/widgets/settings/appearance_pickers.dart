@@ -10,7 +10,7 @@ class LanguagePickerSheet extends ConsumerWidget {
   static Future<void> show(BuildContext context) {
     return AppBottomSheet.show<void>(
       context: context,
-      title: 'Select Language',
+      title: 'Select language',
       child: const LanguagePickerSheet(),
     );
   }

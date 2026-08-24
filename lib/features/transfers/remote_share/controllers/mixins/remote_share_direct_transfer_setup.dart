@@ -32,7 +32,7 @@ List<_DirectTransferBatchEntry> _buildDirectTransferEntries(
       controller._addTransfer(ActiveTransfer(
         id: effectiveTransferId,
         fileName: files[i].name,
-        status: 'Preparing...',
+        status: 'Preparing…',
         progress: 0.0,
         isDownload: false,
         targetLabel: displayName,
@@ -43,7 +43,7 @@ List<_DirectTransferBatchEntry> _buildDirectTransferEntries(
     } else {
       controller._updateTransfer(
         effectiveTransferId,
-        status: 'Preparing...',
+        status: 'Preparing…',
         targetLabel: displayName,
         batchIndex: i + 1,
         batchCount: files.length,

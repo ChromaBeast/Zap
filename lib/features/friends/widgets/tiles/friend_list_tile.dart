@@ -116,11 +116,19 @@ class _FriendManagementAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppAvatar(
+    final avatar = AppAvatar(
       size: 48,
       imageUrl: photoUrl,
       initials: label.isNotEmpty ? label[0].toUpperCase() : '?',
       statusColor: isOnline ? _onlineFriendColor : Colors.grey,
+    );
+    if (isOnline) return avatar;
+    return Semantics(
+      label: 'Offline or hidden',
+      child: Tooltip(
+        message: 'Offline or hidden',
+        child: avatar,
+      ),
     );
   }
 }

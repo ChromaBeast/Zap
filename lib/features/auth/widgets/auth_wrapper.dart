@@ -79,7 +79,7 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
       if (!controller.isReady) {
         return const AppLoading(
           isFullScreen: true,
-          message: 'Starting Zap...',
+          message: 'Starting Zap…',
         );
       }
 
@@ -141,7 +141,7 @@ class _ShellRouteRedirect extends StatelessWidget {
 
     return const AppLoading(
       isFullScreen: true,
-      message: 'Opening Zap...',
+      message: 'Opening Zap…',
     );
   }
 }

@@ -20,7 +20,7 @@ class _StatusCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppTokens.r18),
       ),
       child: Row(
         children: [
@@ -29,7 +29,7 @@ class _StatusCard extends StatelessWidget {
             height: 46,
             decoration: BoxDecoration(
               color: data.color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppTokens.r14),
             ),
             alignment: Alignment.center,
             child: Icon(data.icon, color: data.color),
@@ -43,7 +43,7 @@ class _StatusCard extends StatelessWidget {
                   data.title,
                   style: TextStyle(
                     color: textColor,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -83,13 +83,13 @@ class _StatusCard extends StatelessWidget {
               'This device can show Zap alerts without a separate notification prompt.',
         ),
       NotificationPermissionState.granted => (
-          color: const Color(0xFF2E7D32),
+          color: AppTokens.successStrong,
           icon: Icons.check_circle_outline_rounded,
           title: 'Notifications are on',
           subtitle: 'Transfer alerts are enabled for this device.',
         ),
       NotificationPermissionState.denied => (
-          color: const Color(0xFFEF6C00),
+          color: AppTokens.signalAmber,
           icon: Icons.notifications_off_outlined,
           title: 'Notifications are off',
           subtitle:

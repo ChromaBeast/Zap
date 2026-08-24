@@ -3,11 +3,14 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
 import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
+import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
 
 class TransferSessionService extends AppResource {
   static const int _keepAliveThrottleMs = 5 * 60 * 1000;
 
-  final FirebaseFunctions _functions;
+  /// Nullable so Windows can run without the cloud_functions plugin; when
+  /// null, [zapInvokeFunction] routes calls over its desktop REST fallback.
+  final FirebaseFunctions? _functions;
   final AuthService _authService;
   final Future<void> Function({bool requireVerifiedEmail}) _authGuard;
   final Map<String, int> _lastKeepAliveAt = <String, int>{};
@@ -16,7 +19,7 @@ class TransferSessionService extends AppResource {
     FirebaseFunctions? functions,
     AuthService? authService,
     Future<void> Function({bool requireVerifiedEmail})? authGuard,
-  })  : _functions = functions ?? FirebaseFunctions.instance,
+  })  : _functions = functions,
         _authService = authService ?? Zap.find<AuthService>(),
         _authGuard = authGuard ?? ensureCallableAuthReady;
 
@@ -42,9 +45,8 @@ class TransferSessionService extends AppResource {
     String? transferId,
   }) async {
     await _authGuard(requireVerifiedEmail: true);
-    final callable = _functions.httpsCallable('CreateTransferSession');
     final result = await _callWithAuthRetry(() {
-      return callable.call({
+      return zapInvokeFunction(_functions, 'CreateTransferSession', {
         'recipientUid': recipientUid,
         'recipientDeviceId': recipientDeviceId,
         'senderDeviceId': senderDeviceId,
@@ -52,16 +54,16 @@ class TransferSessionService extends AppResource {
       });
     });
 
-    final sessionId = (result.data as Map?)?['transferId'] as String?;
+    final data = result as Map?;
+    final sessionId = data?['transferId'] as String?;
     if (sessionId == null || sessionId.isEmpty) {
       throw Exception('Failed to create transfer session');
     }
     final authorizationMode =
-        ((result.data as Map?)?['authorizationMode'] as String?) ??
+        (data?['authorizationMode'] as String?) ??
             TransferAuthorizationMode.unknown;
-    final networkHintHash =
-        (result.data as Map?)?['networkHintHash'] as String?;
-    final expiresAt = ((result.data as Map?)?['expiresAt'] as num?)?.toInt();
+    final networkHintHash = data?['networkHintHash'] as String?;
+    final expiresAt = (data?['expiresAt'] as num?)?.toInt();
 
     final senderUid = _authService.currentUser?.uid;
     TransferSessionRecord? sessionRecord;
@@ -100,9 +102,9 @@ class TransferSessionService extends AppResource {
     _lastKeepAliveAt[transferId] = now;
     try {
       await _authGuard(requireVerifiedEmail: true);
-      final callable = _functions.httpsCallable('KeepTransferSessionAlive');
       await _callWithAuthRetry(() {
-        return callable.call({'transferId': transferId});
+        return zapInvokeFunction(
+            _functions, 'KeepTransferSessionAlive', {'transferId': transferId});
       });
     } catch (error) {
       _lastKeepAliveAt.remove(transferId);
@@ -121,7 +123,7 @@ class TransferSessionService extends AppResource {
   ) async {
     try {
       return await action();
-    } on FirebaseFunctionsException catch (error) {
+    } on ZapCallableException catch (error) {
       if (error.code != 'unauthenticated') rethrow;
       Zap.log(
         'TransferSessionService callable returned unauthenticated; '

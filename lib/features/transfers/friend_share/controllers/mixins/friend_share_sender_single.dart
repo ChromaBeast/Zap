@@ -37,7 +37,7 @@ extension FriendShareSenderSingle on FriendShareWorkflow {
         friendUid,
         friendName: friendName,
       );
-      _update(effectiveId, status: 'Preparing transfer...');
+      _update(effectiveId, status: 'Preparing transfer…');
       // Start the SHA-256 checksum in the background immediately. It will be
       // awaited in _connectAcceptedSingle, just before sendData, by which point
       // the ICE negotiation has typically consumed enough time for it to finish.
@@ -57,7 +57,7 @@ extension FriendShareSenderSingle on FriendShareWorkflow {
         friendName: friendName,
       );
 
-      _update(effectiveId, status: 'Waiting for acceptance...');
+      _update(effectiveId, status: 'Waiting for acceptance…');
       _setAction(
         effectiveId,
         label: 'Cancel',
@@ -65,7 +65,7 @@ extension FriendShareSenderSingle on FriendShareWorkflow {
             _cancelPendingRequest(friendUid, requestId, [effectiveId]),
       );
       _update(effectiveId, detail: 'Tap Cancel to stop');
-      AppToast.loading('Waiting for acceptance...');
+      AppToast.loading('Waiting for acceptance…');
 
       final result =
           await _waitForAcceptance(friendUid, requestId, effectiveId);
@@ -122,7 +122,7 @@ extension FriendShareSenderSingle on FriendShareWorkflow {
         toastTitle: 'Connection timed out',
         toastDetail: 'Check your network and try again.',
       );
-    } on FirebaseFunctionsException catch (e) {
+    } on ZapCallableException catch (e) {
       if (e.code == 'resource-exhausted') {
         await _progressService.markCancelled(effectiveId);
         _applyRateLimitToTransfers([effectiveId], friendUid,
@@ -135,12 +135,12 @@ extension FriendShareSenderSingle on FriendShareWorkflow {
         transferId: effectiveId,
         friendName: friendName,
         status: 'Failed (request)',
-        detail: e.message ?? e.code,
+        detail: e.message,
         telemetryEnd: 'failed',
         telemetryData: {'code': e.code, 'message': e.message},
         scheduleCleanup: true,
         toastTitle: 'Transfer request failed',
-        toastDetail: e.message ?? e.code,
+        toastDetail: e.message,
       );
     } catch (e) {
       await _failSingleSend(
@@ -161,3 +161,4 @@ extension FriendShareSenderSingle on FriendShareWorkflow {
     }
   }
 }
+

@@ -187,6 +187,21 @@ Win32Window::MessageHandler(HWND hwnd,
       }
       return 0;
 
+    case WM_GETMINMAXINFO: {
+      // Keep the window inside the app's usable layout range: the Dart side
+      // adapts below 700 logical px (see responsive_content.dart), so clamp
+      // to a floor that still fits the compact layout at any DPI.
+      UINT dpi = GetDpiForWindow(hwnd);
+      if (dpi == 0) {
+        dpi = USER_DEFAULT_SCREEN_DPI;
+      }
+      const float scale = dpi / static_cast<float>(USER_DEFAULT_SCREEN_DPI);
+      auto info = reinterpret_cast<MINMAXINFO*>(lparam);
+      info->ptMinTrackSize.x = static_cast<LONG>(420 * scale);
+      info->ptMinTrackSize.y = static_cast<LONG>(560 * scale);
+      return 0;
+    }
+
     case WM_DPICHANGED: {
       auto newRectSize = reinterpret_cast<RECT*>(lparam);
       LONG newWidth = newRectSize->right - newRectSize->left;

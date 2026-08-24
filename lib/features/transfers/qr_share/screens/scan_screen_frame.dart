@@ -1,6 +1,10 @@
 part of 'scan_screen.dart';
 
 class _CutoutPainter extends CustomPainter {
+  final double cutoutSide;
+
+  const _CutoutPainter({required this.cutoutSide});
+
   @override
   void paint(Canvas canvas, Size size) {
     final backgroundPath = Path()
@@ -9,8 +13,8 @@ class _CutoutPainter extends CustomPainter {
       ..addRRect(RRect.fromRectAndRadius(
         Rect.fromCenter(
           center: Offset(size.width / 2, size.height / 2),
-          width: 260,
-          height: 260,
+          width: cutoutSide,
+          height: cutoutSide,
         ),
         const Radius.circular(AppTokens.r24),
       ));
@@ -25,13 +29,15 @@ class _CutoutPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _CutoutPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _CutoutPainter oldDelegate) =>
+      oldDelegate.cutoutSide != cutoutSide;
 }
 
 class _ScanFrame extends StatefulWidget {
   final bool success;
+  final double side;
 
-  const _ScanFrame({required this.success});
+  const _ScanFrame({required this.success, required this.side});
 
   @override
   State<_ScanFrame> createState() => _ScanFrameState();
@@ -71,19 +77,19 @@ class _ScanFrameState extends State<_ScanFrame>
     final frameColor =
         widget.success ? AppTokens.signalGreen : AppTokens.signalBlue;
     return SizedBox(
-      width: 260,
-      height: 260,
+      width: widget.side,
+      height: widget.side,
       child: Stack(
         children: [
           CustomPaint(
-            size: const Size(260, 260),
+            size: Size(widget.side, widget.side),
             painter: _CornersPainter(color: frameColor),
           ),
           if (!widget.success)
             AnimatedBuilder(
               animation: _lineController,
               builder: (context, _) {
-                final y = _lineController.value * 260;
+                final y = _lineController.value * widget.side;
                 return Positioned(
                   top: y,
                   left: 4,
