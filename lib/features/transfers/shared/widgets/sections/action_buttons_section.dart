@@ -6,8 +6,6 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/shared/widgets/surfaces/responsive_content.dart'
-    show AppWidthSize, appWidthSizeFor;
 
 class ActionButtonsSection extends StatelessWidget {
   const ActionButtonsSection({super.key});
@@ -22,145 +20,129 @@ class ActionButtonsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = [
-      _ActionTileData(
-        icon: LucideIcons.arrow_up_right,
-        label: 'Send files',
-        sub: 'Share anything',
-        onTap: _beginSendFlow,
-        accentColor: AppTokens.signalBlue,
-        gradient: const LinearGradient(
-          colors: [AppTokens.signalBlue, AppTokens.signalBlue],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      _ActionTileData(
-        icon: LucideIcons.arrow_down_left,
-        label: 'Receive',
-        sub: 'Show QR code',
-        onTap: () => Zap.toNamed(AppRoutes.showQr),
-        accentColor: AppTokens.signalGreen,
-        gradient: const LinearGradient(
-          colors: [AppTokens.signalGreen, AppTokens.signalGreen],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      _ActionTileData(
-        icon: LucideIcons.qr_code,
-        label: 'Scan QR',
-        sub: 'Scan to connect',
-        onTap: () => Zap.toNamed(AppRoutes.scanQr),
-        accentColor: AppTokens.signalAmber,
-        gradient: const LinearGradient(
-          colors: [AppTokens.signalAmber, AppTokens.signalAmber],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-    ];
+    final isDark = AppTokens.isDark(context);
 
-    final row = Row(
-      children: items.asMap().entries.map((entry) {
-        final index = entry.key;
-        final item = entry.value;
-        return Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(
-              left: index == 0 ? 0 : AppTokens.space4,
-              right: index == items.length - 1 ? 0 : AppTokens.space4,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // 1. Primary "Send Files" Hero Card
+        _HeroSendCard(onTap: _beginSendFlow, isDark: isDark),
+        const SizedBox(height: AppTokens.space12),
+
+        // 2. Secondary Quick Actions (Receive & Scan QR)
+        Row(
+          children: [
+            Expanded(
+              child: _SecondaryActionCard(
+                icon: LucideIcons.arrow_down_left,
+                label: 'Receive',
+                subtitle: 'Show QR code',
+                accentColor: AppTokens.signalGreen,
+                onTap: () => Zap.toNamed(AppRoutes.showQr),
+                isDark: isDark,
+              ),
             ),
-            child: _GlassActionCard(data: item),
-          ),
-        );
-      }).toList(),
-    );
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Cap the trio so glass cards don't balloon on wide windows.
-        final capped =
-            appWidthSizeFor(constraints.maxWidth) != AppWidthSize.compact;
-        if (!capped) return row;
-        return Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: row,
-          ),
-        );
-      },
+            const SizedBox(width: AppTokens.space12),
+            Expanded(
+              child: _SecondaryActionCard(
+                icon: LucideIcons.qr_code,
+                label: 'Scan QR',
+                subtitle: 'Scan to connect',
+                accentColor: AppTokens.signalPurple,
+                onTap: () => Zap.toNamed(AppRoutes.scanQr),
+                isDark: isDark,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
 
-class _GlassActionCard extends StatefulWidget {
-  final _ActionTileData data;
+class _HeroSendCard extends StatefulWidget {
+  final VoidCallback onTap;
+  final bool isDark;
 
-  const _GlassActionCard({required this.data});
+  const _HeroSendCard({required this.onTap, required this.isDark});
 
   @override
-  State<_GlassActionCard> createState() => _GlassActionCardState();
+  State<_HeroSendCard> createState() => _HeroSendCardState();
 }
 
-class _GlassActionCardState extends State<_GlassActionCard> {
-  bool _isPressed = false;
+class _HeroSendCardState extends State<_HeroSendCard> {
+  bool _pressed = false;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTokens.isDark(context);
-    final item = widget.data;
-
     return GestureDetector(
-      onTapDown: (_) => setState(() => _isPressed = true),
-      onTapUp: (_) => setState(() => _isPressed = false),
-      onTapCancel: () => setState(() => _isPressed = false),
-      onTap: item.onTap,
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTap: widget.onTap,
       child: AnimatedScale(
-        scale: _isPressed ? 0.96 : 1.0,
+        scale: _pressed ? 0.98 : 1.0,
         duration: AppMotion.quick,
         curve: AppMotion.spring,
-        child: AppGlassCard(
-          blur: 24,
-          opacity: isDark ? 0.55 : 0.75,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppTokens.r20),
+            color: AppTokens.signalBlue.withValues(alpha: widget.isDark ? 0.12 : 0.08),
+            border: Border.all(
+              color: AppTokens.signalBlue.withValues(alpha: 0.3),
+              width: 1.2,
+            ),
+          ),
           padding: const EdgeInsets.symmetric(
-            horizontal: AppTokens.space12,
+            horizontal: AppTokens.space20,
             vertical: AppTokens.space16,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
-                  gradient: item.gradient,
-                  borderRadius: BorderRadius.circular(AppTokens.r12),
-                  boxShadow: AppTokens.glow(item.accentColor, 12),
+                  color: AppTokens.signalBlue,
+                  borderRadius: BorderRadius.circular(AppTokens.r14),
                 ),
                 alignment: Alignment.center,
-                child: Icon(item.icon, color: Colors.white, size: 20),
-              ),
-              const SizedBox(height: AppTokens.space12),
-              Text(
-                item.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTokens.bodyMd.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppTokens.textFor(context),
-                  letterSpacing: -0.2,
+                child: const Icon(
+                  LucideIcons.arrow_up_right,
+                  color: Colors.white,
+                  size: 24,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                item.sub,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTokens.label.copyWith(
-                  color: AppTokens.mutedTextFor(context),
-                  fontWeight: FontWeight.w500,
+              const SizedBox(width: AppTokens.space16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Send files',
+                      style: AppTokens.titleLg.copyWith(
+                        color: AppTokens.textFor(context),
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Photos, videos, or full directories',
+                      style: AppTokens.bodyMd.copyWith(
+                        color: AppTokens.mutedTextFor(context),
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
                 ),
+              ),
+              const SizedBox(width: AppTokens.space8),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppTokens.signalBlue,
+                size: 22,
               ),
             ],
           ),
@@ -170,20 +152,91 @@ class _GlassActionCardState extends State<_GlassActionCard> {
   }
 }
 
-class _ActionTileData {
+class _SecondaryActionCard extends StatefulWidget {
   final IconData icon;
   final String label;
-  final String sub;
-  final VoidCallback onTap;
+  final String subtitle;
   final Color accentColor;
-  final Gradient gradient;
+  final VoidCallback onTap;
+  final bool isDark;
 
-  _ActionTileData({
+  const _SecondaryActionCard({
     required this.icon,
     required this.label,
-    required this.sub,
-    required this.onTap,
+    required this.subtitle,
     required this.accentColor,
-    required this.gradient,
+    required this.onTap,
+    required this.isDark,
   });
+
+  @override
+  State<_SecondaryActionCard> createState() => _SecondaryActionCardState();
+}
+
+class _SecondaryActionCardState extends State<_SecondaryActionCard> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _pressed ? 0.96 : 1.0,
+        duration: AppMotion.quick,
+        curve: AppMotion.spring,
+        child: AppGlassCard(
+          blur: 20,
+          opacity: widget.isDark ? 0.45 : 0.65,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTokens.space12,
+            vertical: AppTokens.space12,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: widget.accentColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppTokens.r10),
+                ),
+                alignment: Alignment.center,
+                child: Icon(widget.icon, color: widget.accentColor, size: 18),
+              ),
+              const SizedBox(width: AppTokens.space8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      widget.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTokens.bodyMd.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppTokens.textFor(context),
+                      ),
+                    ),
+                    Text(
+                      widget.subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTokens.label.copyWith(
+                        color: AppTokens.mutedTextFor(context),
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

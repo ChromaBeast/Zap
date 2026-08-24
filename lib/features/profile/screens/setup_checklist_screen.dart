@@ -3,13 +3,11 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
-import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/profile/models/setup_item.dart';
 import 'package:zap/features/profile/widgets/progress_hero.dart';
 import 'package:zap/features/profile/widgets/checklist_card.dart';
-
 
 class SetupChecklistScreen extends StatefulWidget {
   const SetupChecklistScreen({super.key});
@@ -25,7 +23,6 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
   bool _cameraGranted = false;
   bool _locationGranted = false;
   bool _notificationsGranted = false;
-  bool _webrtcReady = false;
 
   @override
   void initState() {
@@ -48,7 +45,6 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
       _cameraGranted = cameraGranted;
       _locationGranted = locationGranted;
       _notificationsGranted = notificationsGranted;
-      _webrtcReady = Zap.isRegistered<WebRTCManager>();
       _loading = false;
     });
   }
@@ -65,8 +61,8 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
   Widget build(BuildContext context) {
     final items = [
       SetupItem(
-        title: 'Can access files',
-        subtitle: 'Pick files to send and save received ones.',
+        title: 'Photos & Files',
+        subtitle: 'To pick files to send and save received ones.',
         complete: _storageGranted,
         icon: Icons.folder_open_rounded,
         color: AppTokens.signalBlue,
@@ -76,19 +72,8 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
         },
       ),
       SetupItem(
-        title: 'Can scan QR',
-        subtitle: 'Pair devices by scanning Zap QR codes.',
-        complete: _cameraGranted,
-        icon: Icons.qr_code_scanner_rounded,
-        color: AppTokens.signalPurple,
-        action: () async {
-          await _permissions.requestCameraPermission();
-          await _refresh();
-        },
-      ),
-      SetupItem(
-        title: 'Can discover nearby',
-        subtitle: 'Find nearby devices automatically.',
+        title: 'Local Network',
+        subtitle: 'To find nearby devices on Wi-Fi without internet.',
         complete: _locationGranted,
         icon: Icons.radar_rounded,
         color: AppTokens.signalBlue,
@@ -98,17 +83,19 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
         },
       ),
       SetupItem(
-        title: 'Direct transfer ready',
-        subtitle: 'Peer-to-peer transfer engine is initialized.',
-        complete: _webrtcReady,
-        icon: Icons.swap_calls_rounded,
-        color: AppTokens.signalAmber,
-        action: _refresh,
-        actionLabel: 'Recheck',
+        title: 'Camera',
+        subtitle: 'To pair devices by scanning QR codes.',
+        complete: _cameraGranted,
+        icon: Icons.qr_code_scanner_rounded,
+        color: AppTokens.signalPurple,
+        action: () async {
+          await _permissions.requestCameraPermission();
+          await _refresh();
+        },
       ),
       SetupItem(
-        title: 'Can alert you',
-        subtitle: 'Incoming transfer and friend request alerts.',
+        title: 'Notifications',
+        subtitle: 'To alert you when an incoming transfer finishes in background.',
         complete: _notificationsGranted,
         icon: Icons.notifications_active_rounded,
         color: AppTokens.signalGreen,
@@ -128,7 +115,7 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
       padding: EdgeInsets.zero,
       safeArea: false,
       appBar: AppAppBar(
-        titleText: 'Setup',
+        titleText: 'Permissions Setup',
         leading: IconButton(
           icon: const Icon(Icons.close_rounded),
           onPressed: () => Navigator.maybePop(context),
@@ -147,36 +134,34 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
               child: AnimatedSwitcher(
                 duration: AppMotion.fadeFor(context, AppMotion.normal),
                 child: _loading
-                    ? const _ChecklistSkeleton(
-                        key: ValueKey('checklist-skeleton'),
-                      )
+                    ? const _ChecklistSkeleton(key: ValueKey('checklist-skeleton'))
                     : KeyedSubtree(
                         key: const ValueKey('checklist-content'),
                         child: RefreshIndicator(
-                      color: AppTokens.signalBlue,
-                      backgroundColor: AppTokens.isDark(context)
-                          ? AppTokens.surfaceDark
-                          : AppTokens.surface,
-                      onRefresh: _refresh,
-                      child: ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppTokens.space16,
-                          AppTokens.space12,
-                          AppTokens.space16,
-                          AppTokens.space32,
+                          color: AppTokens.signalBlue,
+                          backgroundColor: AppTokens.isDark(context)
+                              ? AppTokens.surfaceDark
+                              : AppTokens.surface,
+                          onRefresh: _refresh,
+                          child: ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppTokens.space16,
+                              AppTokens.space12,
+                              AppTokens.space16,
+                              AppTokens.space32,
+                            ),
+                            itemBuilder: (context, index) {
+                              return ChecklistCard(
+                                item: items[index],
+                                active: index == activeIndex,
+                              );
+                            },
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: AppTokens.space12),
+                            itemCount: items.length,
+                          ),
                         ),
-                        itemBuilder: (context, index) {
-                          return ChecklistCard(
-                            item: items[index],
-                            active: index == activeIndex,
-                          );
-                        },
-                        separatorBuilder: (_, __) =>
-                            const SizedBox(height: AppTokens.space12),
-                        itemCount: items.length,
                       ),
-                      ),
-                    ),
               ),
             ),
           ],
@@ -205,11 +190,7 @@ class _ChecklistSkeleton extends StatelessWidget {
           borderRadius: AppTokens.r16,
           child: Row(
             children: [
-              const AppLoadingSkeleton(
-                width: 44,
-                height: 44,
-                radius: AppTokens.rFull,
-              ),
+              const AppLoadingSkeleton(width: 42, height: 42, radius: AppTokens.rFull),
               const SizedBox(width: AppTokens.space16),
               Expanded(
                 child: Column(
@@ -222,11 +203,7 @@ class _ChecklistSkeleton extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppTokens.space12),
-              AppLoadingSkeleton(
-                width: 88,
-                height: 40,
-                radius: AppTokens.r12,
-              ),
+              AppLoadingSkeleton(width: 80, height: 36, radius: AppTokens.r12),
             ],
           ),
         );
