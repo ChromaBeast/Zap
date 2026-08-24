@@ -84,13 +84,13 @@ String nearbyAvailabilityActionLabel(
   required bool isDiscoverable,
 }) {
   if (isDiscoverable) {
-    return 'Stop Nearby';
+    return 'Stop nearby';
   }
 
   return switch (availability.kind) {
-    LocalNearbyAvailabilityKind.ready => 'Enable Nearby',
-    LocalNearbyAvailabilityKind.missingPermission => 'Grant Permission',
+    LocalNearbyAvailabilityKind.ready => 'Enable nearby',
+    LocalNearbyAvailabilityKind.missingPermission => 'Grant permission',
     LocalNearbyAvailabilityKind.missingNetwork => 'Retry',
-    LocalNearbyAvailabilityKind.startupError => 'Try Again',
+    LocalNearbyAvailabilityKind.startupError => 'Try again',
   };
 }

@@ -59,7 +59,7 @@ class _NearbyReceiveRecoveryCard extends StatelessWidget {
                         Text(
                           title,
                           style: Zap.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: -0.2,
                           ),
                         ),

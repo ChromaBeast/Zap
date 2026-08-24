@@ -102,7 +102,6 @@ extension TransferRequestServiceRequests on TransferRequestService {
     if (sender == null) throw Exception('Not authenticated');
     await _authGuard(requireVerifiedEmail: true);
 
-    final callable = _functions.httpsCallable('CreateTransferRequest');
     final payload = CreateTransferRequestPayload(
       recipientUid: recipientUid,
       senderDeviceId: senderDeviceId,
@@ -113,11 +112,11 @@ extension TransferRequestServiceRequests on TransferRequestService {
       files: files,
     );
     final result = await _callWithRetry(() {
-      return callable.call(payload.toJson());
+      return zapInvokeFunction(
+          _functions, 'CreateTransferRequest', payload.toJson());
     });
 
-    return CreateTransferRequestResult.fromCallableResult(result.data)
-        .requestId;
+    return CreateTransferRequestResult.fromCallableResult(result).requestId;
   }
 
   Future<void> acceptRequest(
@@ -129,7 +128,6 @@ extension TransferRequestServiceRequests on TransferRequestService {
     if (uid == null) return;
     await _authGuard(requireVerifiedEmail: true);
 
-    final callable = _functions.httpsCallable('RespondTransferRequest');
     final payload = RespondTransferRequestPayload(
       requestId: requestId,
       action: 'accepted',
@@ -137,7 +135,8 @@ extension TransferRequestServiceRequests on TransferRequestService {
       acceptedSenderTransferIds: acceptedSenderTransferIds,
     );
     await _callWithRetry(() {
-      return callable.call(payload.toJson());
+      return zapInvokeFunction(
+          _functions, 'RespondTransferRequest', payload.toJson());
     });
   }
 
@@ -146,10 +145,9 @@ extension TransferRequestServiceRequests on TransferRequestService {
     if (uid == null) return;
     await _authGuard(requireVerifiedEmail: true);
 
-    final callable = _functions.httpsCallable('RespondTransferRequest');
     const action = 'rejected';
     await _callWithRetry(() {
-      return callable.call(
+      return zapInvokeFunction(_functions, 'RespondTransferRequest',
           RespondTransferRequestPayload(requestId: requestId, action: action)
               .toJson());
     });
@@ -160,14 +158,14 @@ extension TransferRequestServiceRequests on TransferRequestService {
     if (uid == null) return;
     await _authGuard(requireVerifiedEmail: true);
 
-    final callable = _functions.httpsCallable('RespondTransferRequest');
     final payload = RespondTransferRequestPayload(
       requestId: requestId,
       action: 'cancelled',
       recipientUid: recipientUid,
     );
     await _callWithRetry(() {
-      return callable.call(payload.toJson());
+      return zapInvokeFunction(
+          _functions, 'RespondTransferRequest', payload.toJson());
     });
   }
 

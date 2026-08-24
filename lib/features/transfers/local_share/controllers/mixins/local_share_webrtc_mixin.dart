@@ -59,8 +59,8 @@ mixin _LocalShareWebRTCMixin
     _setActions(transferId);
     _update(
       transferId,
-      status: 'Cancelling...',
-      detail: 'Stopping transfer...',
+      status: 'Cancelling…',
+      detail: 'Stopping transfer…',
       phase: TransferUiPhase.cancelled,
     );
     try {
@@ -95,8 +95,8 @@ mixin _LocalShareWebRTCMixin
             : _etaRemainingForProgress(transferId, displayProgress),
         status: isTerminalProgress
             ? (transfer.isDownload
-                ? 'Finalizing...'
-                : 'Waiting for receiver...')
+                ? 'Finalizing…'
+                : 'Waiting for receiver…')
             : null,
         phase: isTerminalProgress
             ? TransferUiPhase.verifying
@@ -111,11 +111,11 @@ mixin _LocalShareWebRTCMixin
           progress: displayProgress,
           status: isTerminalProgress
               ? (transfer.isDownload
-                  ? 'Finalizing...'
-                  : 'Waiting for receiver...')
+                  ? 'Finalizing…'
+                  : 'Waiting for receiver…')
               : (transfer.isDownload
-                  ? 'Receiving on this device...'
-                  : 'Sending to recipient...'),
+                  ? 'Receiving on this device…'
+                  : 'Sending to recipient…'),
           stage: isTerminalProgress
               ? TransferNotificationStage.finalizing
               : TransferNotificationStage.transferring,
@@ -216,7 +216,7 @@ mixin _LocalShareWebRTCMixin
       final pct = ((receivedBytes / totalBytes) * 100).clamp(0, 100);
       _update(
         transferId,
-        status: 'Resuming... ${pct.toStringAsFixed(0)}%',
+        status: 'Resuming… ${pct.toStringAsFixed(0)}%',
         phase: TransferUiPhase.transferring,
       );
       _setLiveCancelAction(transferId);
@@ -228,7 +228,7 @@ mixin _LocalShareWebRTCMixin
       final pct = ((offset / totalBytes) * 100).clamp(0, 100);
       _update(
         transferId,
-        status: 'Resuming... ${pct.toStringAsFixed(0)}%',
+        status: 'Resuming… ${pct.toStringAsFixed(0)}%',
         phase: TransferUiPhase.transferring,
       );
       _setLiveCancelAction(transferId);

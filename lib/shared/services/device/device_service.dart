@@ -42,6 +42,9 @@ class DeviceService extends AppResource
         _auth = auth ?? FirebaseAuth.instance,
         _injectedPrefsStorage = storage;
 
+  /// Base prefix of the per-account [GetStorage] cache key holding the
+  /// "share online status" preference; the signed-in UID is appended so
+  /// accounts sharing a device never inherit each other's visibility.
   static const _shareOnlineStatusKey = 'presence.shareOnlineStatus';
 
   /// Resolved lazily: constructing a [GetStorage] container needs the Flutter

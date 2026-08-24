@@ -29,7 +29,7 @@ extension FriendShareHelpers on FriendShareWorkflow {
     _transfers[id] = ActiveTransfer(
       id: id,
       fileName: fileName,
-      status: 'Initialising...',
+      status: 'Initialising…',
       progress: 0.0,
       isDownload: isDownload,
       targetLabel: targetLabel,

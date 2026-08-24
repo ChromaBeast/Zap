@@ -7,7 +7,6 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
 /// The tappable online-status row under the home greeting.
 ///
@@ -27,7 +26,7 @@ class HomeHeaderVisibility extends StatelessWidget {
       title: 'Go hidden',
       body: 'Friends will see you as offline until you turn this back on. '
           'Transfers you start yourself keep working.',
-      confirmLabel: 'Go Hidden',
+      confirmLabel: 'Go hidden',
       onConfirm: () => unawaited(_apply(false)),
     );
   }

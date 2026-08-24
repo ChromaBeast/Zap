@@ -74,6 +74,7 @@ extension OfflineNearbyRecovery on OfflineNearbyService {
       for (var i = 0; i < filesToShow.length; i += 1) {
         final file = filesToShow[i];
         _addTransfer(ActiveTransfer(
+          routeLabel: 'Nearby',
           id: file.transferId,
           fileName: file.fileName,
           status: status,
@@ -141,3 +142,4 @@ extension OfflineNearbyRecovery on OfflineNearbyService {
     }
   }
 }
+

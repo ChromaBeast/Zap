@@ -17,9 +17,10 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
           'nearby_${DateTime.now().microsecondsSinceEpoch}_$i';
       _transferCleanupTimers.remove(transferId)?.cancel();
       _addTransfer(ActiveTransfer(
+        routeLabel: 'Nearby',
         id: transferId,
         fileName: files[i].name,
-        status: 'Preparing nearby transfer...',
+        status: 'Preparing nearby transfer…',
         progress: 0.0,
         isDownload: false,
         targetLabel: targetLabel,
@@ -145,3 +146,4 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
     }
   }
 }
+

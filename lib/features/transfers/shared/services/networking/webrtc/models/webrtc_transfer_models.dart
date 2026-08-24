@@ -189,9 +189,9 @@ extension WebRTCConnectionProfileX on WebRTCConnectionProfile {
       case WebRTCConnectionProfile.balanced:
         return 'Balanced';
       case WebRTCConnectionProfile.lanOptimized:
-        return 'LAN Optimized';
+        return 'LAN optimized';
       case WebRTCConnectionProfile.relayOptimized:
-        return 'Relay Optimized';
+        return 'Relay optimized';
     }
   }
 }
@@ -218,8 +218,8 @@ class WebRTCConnectionStrategy {
         return const [
           WebRTCConnectionAttempt(
             forceRelay: false,
-            waitingStatus: 'Connecting...',
-            retryStatus: 'Retrying (relay)...',
+            waitingStatus: 'Connecting…',
+            retryStatus: 'Retrying (relay)…',
             retryDetail: 'Attempting TURN fallback.',
           ),
         ];
@@ -227,8 +227,8 @@ class WebRTCConnectionStrategy {
         return const [
           WebRTCConnectionAttempt(
             forceRelay: false,
-            waitingStatus: 'Connecting...',
-            retryStatus: 'Retrying (relay)...',
+            waitingStatus: 'Connecting…',
+            retryStatus: 'Retrying (relay)…',
             retryDetail: 'Attempting TURN fallback.',
           ),
         ];
@@ -239,8 +239,8 @@ class WebRTCConnectionStrategy {
     return const [
       WebRTCConnectionAttempt(
         forceRelay: true,
-        waitingStatus: 'Connecting (relay)...',
-        retryStatus: 'Retrying (direct)...',
+        waitingStatus: 'Connecting (relay)…',
+        retryStatus: 'Retrying (direct)…',
         retryDetail: 'Trying direct ICE candidates as fallback.',
       ),
     ];

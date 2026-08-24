@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/controllers/auth_update_gate_state.dart';
 
+/// Forced-update / Shorebird restart gate shown before authentication.
+///
+/// Deliberately a standalone full-screen gate rather than an [AuthCard]
+/// layout, but it speaks the same design language: breathe ambient behind a
+/// glass panel lit by a single signal-blue accent, token typography, and
+/// [AppButton] actions. The old hand-rolled surface-to-primary gradient is
+/// subsumed by the ambient wash, which is already signal-blue and dark-aware.
 class AuthUpdateGateScreen extends StatelessWidget {
   const AuthUpdateGateScreen({
     super.key,
@@ -12,95 +20,91 @@ class AuthUpdateGateScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = AppTokens.isDark(context);
+    final radius = BorderRadius.circular(AppTokens.radiusXl);
 
-    return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              theme.colorScheme.surface,
-              theme.colorScheme.surface.withValues(alpha: 0.96),
-              AppTheme.primaryColor.withValues(alpha: 0.04),
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: theme.cardColor,
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(
-                      color: theme.dividerColor.withValues(alpha: 0.58),
+    return AppScaffold(
+      ambient: AmbientMode.breathe,
+      ambientColor: AppTokens.signalBlue,
+      body: Center(
+        child: SingleChildScrollView(
+          // Scrollable so a long localized message or large text scale can
+          // never clip the actions off a small screen.
+          padding: const EdgeInsets.symmetric(vertical: AppTokens.space24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: DecoratedBox(
+              // Same single downward, accent-tinted shadow as AuthCard.
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppTokens.signalBlue
+                        .withValues(alpha: isDark ? 0.18 : 0.12),
+                    blurRadius: 32,
+                    spreadRadius: -4,
+                    offset: const Offset(0, 12),
+                  ),
+                ],
+              ),
+              child: AppGlassCard(
+                blur: 12,
+                opacity: isDark ? 0.65 : 0.85,
+                borderRadius: AppTokens.radiusXl,
+                accentBorderTop: AppTokens.signalBlue.withValues(alpha: 0.55),
+                padding: const EdgeInsets.all(AppTokens.space24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _UpdateHeader(state: state),
+                    const SizedBox(height: AppTokens.space24),
+                    Text(
+                      state.title,
+                      textAlign: TextAlign.center,
+                      style: AppTokens.displayLg.copyWith(
+                        color: AppTokens.textFor(context),
+                      ),
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.10),
-                        blurRadius: 30,
-                        offset: const Offset(0, 20),
+                    const SizedBox(height: AppTokens.space12),
+                    Text(
+                      state.message,
+                      textAlign: TextAlign.center,
+                      style: AppTokens.body.copyWith(
+                        color: AppTokens.mutedTextFor(context),
+                      ),
+                    ),
+                    const SizedBox(height: AppTokens.space16),
+                    _VersionChip(versionLabel: state.currentVersionLabel),
+                    const SizedBox(height: AppTokens.space24),
+                    if (state.isChecking)
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: AppTokens.space16),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                    AppButton(
+                      label: state.primaryActionLabel,
+                      variant: AppButtonVariant.primary,
+                      // Loading takes over only where the action is unavailable
+                      // anyway, so tap availability matches the previous
+                      // enabled/disabled FilledButton in every combination.
+                      isLoading:
+                          state.isChecking && !state.primaryActionEnabled,
+                      onTap: state.primaryActionEnabled
+                          ? state.onPrimaryAction
+                          : null,
+                      fullWidth: true,
+                    ),
+                    if (state.showSecondaryAction) ...[
+                      const SizedBox(height: AppTokens.space12),
+                      AppButton(
+                        label: state.secondaryActionLabel!,
+                        variant: AppButtonVariant.ghost,
+                        onTap: state.onSecondaryAction,
+                        fullWidth: true,
                       ),
                     ],
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 28, 22, 22),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _UpdateHeader(state: state),
-                        const SizedBox(height: 24),
-                        Text(
-                          state.title,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          state.message,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurface.withValues(
-                              alpha: 0.72,
-                            ),
-                            height: 1.45,
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        _VersionChip(versionLabel: state.currentVersionLabel),
-                        const SizedBox(height: 24),
-                        if (state.isChecking)
-                          const Padding(
-                            padding: EdgeInsets.only(bottom: 18),
-                            child: Center(child: CircularProgressIndicator()),
-                          ),
-                        FilledButton(
-                          onPressed: state.primaryActionEnabled
-                              ? state.onPrimaryAction
-                              : null,
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(double.infinity, 52),
-                          ),
-                          child: Text(state.primaryActionLabel),
-                        ),
-                        if (state.showSecondaryAction) ...[
-                          const SizedBox(height: 12),
-                          TextButton(
-                            onPressed: state.onSecondaryAction,
-                            child: Text(state.secondaryActionLabel!),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
+                  ],
                 ),
               ),
             ),
@@ -118,36 +122,31 @@ class _UpdateHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final iconColor = state.isBlockingUpdate
-        ? AppTheme.primaryColor
-        : theme.colorScheme.primary;
-
     return Column(
       children: [
         Container(
           width: 76,
           height: 76,
           decoration: BoxDecoration(
-            color: iconColor.withValues(alpha: 0.12),
+            color: AppTokens.signalBlue.withValues(alpha: 0.12),
             shape: BoxShape.circle,
+            boxShadow: AppTokens.glow(AppTokens.signalBlue, 28),
           ),
           child: Icon(
             state.isBlockingUpdate
                 ? Icons.system_update_alt_rounded
                 : Icons.sync,
             size: 38,
-            color: iconColor,
+            color: AppTokens.signalBlue,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppTokens.space12),
         Text(
           state.isBlockingUpdate ? 'Zap update' : 'Update check',
           textAlign: TextAlign.center,
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: iconColor,
+          style: AppTokens.bodyMd.copyWith(
+            color: AppTokens.signalBlue,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.3,
           ),
         ),
       ],
@@ -162,20 +161,22 @@ class _VersionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Align(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppTokens.space16,
+          vertical: AppTokens.space8,
+        ),
         decoration: BoxDecoration(
-          color:
-              theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.65),
-          borderRadius: BorderRadius.circular(999),
+          color: AppTokens.elevatedFor(context),
+          borderRadius: BorderRadius.circular(AppTokens.rFull),
         ),
         child: Text(
           versionLabel.isEmpty
               ? 'Version unavailable'
               : 'Current version: $versionLabel',
-          style: theme.textTheme.labelMedium?.copyWith(
+          style: AppTokens.bodyMd.copyWith(
+            color: AppTokens.mutedTextFor(context),
             fontWeight: FontWeight.w700,
           ),
         ),

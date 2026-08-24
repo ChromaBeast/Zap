@@ -87,8 +87,6 @@ class AppAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         color: resolvedBg,
         shape: BoxShape.circle,
-        boxShadow:
-            statusColor == null ? null : AppTokens.glow(statusColor!, 16),
       ),
       child: _avatarChild(context, resolvedBg),
     );
@@ -110,7 +108,6 @@ class AppAvatar extends StatelessWidget {
               color: statusColor,
               shape: BoxShape.circle,
               border: Border.all(color: AppTokens.cardFor(context), width: 2),
-              boxShadow: AppTokens.glow(statusColor!, 10),
             ),
           ),
         ),
@@ -155,7 +152,7 @@ class AppAvatar extends StatelessWidget {
           style: AppTokens.label.copyWith(
             color: Colors.white,
             fontSize: size * 0.36,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       );

@@ -1,11 +1,12 @@
 import 'dart:async';
 import 'dart:io' show File, Platform;
 
-import 'package:cloud_functions/cloud_functions.dart';
+import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/models/shareable_file.dart';
@@ -15,6 +16,7 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
+import 'package:zap/features/transfers/shared/services/notification/models/transfer_notification_stage.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
@@ -42,7 +44,7 @@ import 'package:zap/shared/utils/transfer_checksum.dart';
 import 'package:zap/shared/utils/transfer_string_utils.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/friend_share/services/friend_share_runtime_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/transfers/remote_share/widgets/send_target_picker_sheet.dart';
@@ -214,3 +216,4 @@ class RemoteShareWorkflow extends AppFeatureState
     await _cancelTransferFromUi(transferId);
   }
 }
+

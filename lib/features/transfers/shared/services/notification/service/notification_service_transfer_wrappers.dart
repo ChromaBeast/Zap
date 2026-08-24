@@ -59,6 +59,7 @@ extension NotificationServiceTransferWrappers on NotificationService {
     String? status,
     String? detail,
   }) {
+    FeedbackSounds.instance.play(SoundEvent.transferCompleted);
     return showTransferNotification(
       title: fileName,
       body: status ??
@@ -81,6 +82,7 @@ extension NotificationServiceTransferWrappers on NotificationService {
     required String status,
     String? detail,
   }) {
+    FeedbackSounds.instance.play(SoundEvent.transferFailed);
     return showTransferNotification(
       title: fileName,
       body: status,

@@ -140,6 +140,17 @@ flutter run -d android
 flutter run -d windows
 ```
 
+### 5. Build on Windows
+
+Windows is a primary target. Building or running it locally requires Visual Studio with the **Desktop development with C++** workload (MSVC, CMake, Windows SDK) — see [Visual Studio installation guidance](https://docs.flutter.dev/get-started/install/windows/desktop).
+
+```bash
+flutter run -d windows
+flutter build windows --release
+```
+
+The release build lands in `build/windows/x64/runner/Release`. CI packages it as an unsigned `Zap-windows-x64.zip` on tag pushes; signing steps are stubbed in `.github/workflows/deploy_windows.yml` until certificate secrets exist.
+
 ## Transfer Modes
 
 ### Remote / Friend Share
@@ -186,7 +197,7 @@ cd functions/social_nudge && npm test && cd ../..
 dart run scripts/check_dart_file_lengths.dart
 ```
 
-- The checked-in GitHub Actions workflows include a PR validation job and an Android internal deployment job.
+- The checked-in GitHub Actions workflows include a PR validation job, an Android internal deployment job, and an unsigned Windows artifact job.
 
 ## Contributing
 

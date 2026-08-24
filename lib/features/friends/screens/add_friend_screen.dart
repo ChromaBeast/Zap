@@ -9,7 +9,6 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_discovery_models.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
 
 class AddFriendScreen extends ConsumerStatefulWidget {
   const AddFriendScreen({super.key});
@@ -28,7 +27,7 @@ class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
     return AppScaffold(
       ambient: AmbientMode.breathe,
       ambientColor: AppTokens.signalPurple,
-      appBar: const AppAppBar(titleText: 'Find People'),
+      appBar: const AppAppBar(titleText: 'Find people'),
       body: Column(
         children: [
           _buildModeChipsRow(),
@@ -66,13 +65,13 @@ class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
           ),
           const SizedBox(width: AppTokens.space8),
           AppChip(
-            label: 'QR Code',
+            label: 'QR code',
             isSelected: _activeTab == 'qr',
             onTap: () => setState(() => _activeTab = 'qr'),
           ),
           const SizedBox(width: AppTokens.space8),
           AppChip(
-            label: 'Invite Link',
+            label: 'Invite link',
             isSelected: _activeTab == 'invite',
             onTap: () => setState(() => _activeTab = 'invite'),
           ),
@@ -180,7 +179,7 @@ class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
             AppQRDisplay(data: payload, size: 220),
             const SizedBox(height: AppTokens.space24),
             AppButton(
-              label: 'Scan Their QR',
+              label: 'Scan their QR',
               variant: AppButtonVariant.secondary,
               icon: LucideIcons.scan,
               onTap: controller.scanPersonQr,
@@ -204,12 +203,12 @@ class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
           child: Column(
             children: [
               Text(
-                'Share Invite Link',
+                'Share invite link',
                 style: AppTokens.titleLg.copyWith(color: AppTokens.textFor(context)),
               ),
               const SizedBox(height: AppTokens.space12),
               AppTextField(
-                label: 'Your Invite Link',
+                label: 'Your invite link',
                 controller: TextEditingController(text: inviteLink),
                 readOnly: true,
                 suffixIcon: IconButton(
@@ -222,7 +221,7 @@ class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
               ),
               const SizedBox(height: AppTokens.space20),
               AppButton(
-                label: 'Share Link',
+                label: 'Share link',
                 variant: AppButtonVariant.primary,
                 fullWidth: true,
                 onTap: () {

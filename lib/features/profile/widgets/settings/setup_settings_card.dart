@@ -68,7 +68,7 @@ class _SetupSettingsCardState extends State<SetupSettingsCard> {
       padding: EdgeInsets.zero,
       child: AppSettingsTile(
         icon: Icons.checklist_rounded,
-        title: 'Run Setup Checklist',
+        title: 'Run setup checklist',
         subtitle: 'Configure permissions and options',
         trailing: AppProgressRing(
           value: _completion,

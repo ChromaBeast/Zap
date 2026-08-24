@@ -1,31 +1,17 @@
 part of '../notification_service.dart';
 
-enum TransferNotificationStage {
-  request,
-  preparing,
-  connecting,
-  waiting,
-  transferring,
-  resuming,
-  finalizing,
-  completed,
-  skipped,
-  failed,
-  cancelled,
-  neutral,
-}
-
 Future<AndroidNotificationDetails> _buildTransferRequestAndroidDetails({
   required bool includeActions,
 }) async {
   return AndroidNotificationDetails(
     'zap_transfers',
-    'File Transfers',
+    'File transfers',
     channelDescription: 'Notifications for incoming file transfers',
     importance: Importance.max,
     priority: Priority.high,
     onlyAlertOnce: true,
     showWhen: true,
+    sound: const RawResourceAndroidNotificationSound('zap_request'),
     color: const ui.Color(0xFF2563EB),
     largeIcon: await _NotificationIconFactory.requestLargeIcon(),
     actions: includeActions ? _transferRequestActions : null,
@@ -35,7 +21,7 @@ Future<AndroidNotificationDetails> _buildTransferRequestAndroidDetails({
 Future<AndroidNotificationDetails> _buildDefaultAndroidMessageDetails() async {
   return AndroidNotificationDetails(
     'zap_messages',
-    'Zap Updates',
+    'Zap updates',
     channelDescription: 'General Zap notifications',
     importance: Importance.high,
     priority: Priority.high,

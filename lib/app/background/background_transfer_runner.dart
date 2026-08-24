@@ -52,7 +52,7 @@ class BackgroundTransferRunner {
     await _postLiveUpdate(
       liveTransferId: liveTransferId,
       filename: job.filename,
-      body: 'Connecting...',
+      body: 'Connecting…',
       indeterminate: true,
       shortCriticalText: 'Link',
     );
@@ -96,7 +96,7 @@ class BackgroundTransferRunner {
         _postLiveUpdate(
           liveTransferId: liveTransferId,
           filename: job.filename,
-          body: 'Receiving... $progressPercent%',
+          body: 'Receiving… $progressPercent%',
           progressPercent: progressPercent,
           indeterminate: false,
           shortCriticalText: '$progressPercent%',

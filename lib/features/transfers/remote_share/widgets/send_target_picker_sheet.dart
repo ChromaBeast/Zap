@@ -49,7 +49,7 @@ Future<void> showSendTargetPickerSheet(
                   ? controller.selectedFiles.first.name
                   : '$count files';
               return _SheetTitleBlock(
-                title: 'Send To',
+                title: 'Send to',
                 subtitle: count == 0
                     ? 'Pick a device, friend, or nearby receiver.'
                     : 'Tap an avatar to send $primaryName.',
@@ -63,7 +63,7 @@ Future<void> showSendTargetPickerSheet(
                 if (allowChangeFiles)
                   _HeaderActionChip(
                     icon: Icons.add_rounded,
-                    label: 'Change Files',
+                    label: 'Change files',
                     onTap: () async {
                       await controller.pickFilesForSend(
                         replaceSelection: true,
@@ -126,7 +126,6 @@ Future<void> showSendTargetPickerSheet(
 
                 return CustomScrollView(
                   shrinkWrap: true,
-                  physics: const BouncingScrollPhysics(),
                   slivers: [
                     if (filteredPeers.isNotEmpty)
                       _TargetGridSection(

@@ -70,7 +70,7 @@ class _CircularTargetCardState extends State<CircularTargetCard> {
                         target.initials!,
                         style: AppTokens.titleMd.copyWith(
                           color: accentColor,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           fontSize: 15,
                         ),
                       )
@@ -88,16 +88,35 @@ class _CircularTargetCardState extends State<CircularTargetCard> {
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: AppTokens.textFor(context),
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   fontSize: 12,
                   letterSpacing: -0.2,
                 ),
               ),
               const SizedBox(height: 2),
+              if (target.directReady) ...[
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: AppTokens.signalGreen.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(AppTokens.rFull),
+                  ),
+                  child: Text(
+                    'Direct · faster',
+                    style: AppTokens.label.copyWith(
+                      color: AppTokens.signalGreen,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 2),
+              ],
               Text(
                 target.initials != null
                     ? 'Friend'
-                    : (target.isOwnDevice ? 'My Device' : (isLaptop ? 'PC' : 'Phone')),
+                    : (target.isOwnDevice ? 'My device' : (isLaptop ? 'PC' : 'Phone')),
                 style: AppTokens.label.copyWith(
                   color: AppTokens.mutedTextFor(context),
                   fontSize: 9.5,
@@ -115,18 +134,21 @@ class _CircularTargetCardState extends State<CircularTargetCard> {
 class PickerTarget {
   final String name;
   final String type;
-  final double signalStrength;
   final String? initials;
   final bool isOwnDevice;
+
+  /// Same-network direct transfer (LAN socket / nearby) is available to this
+  /// target — surfaces the 'Direct · faster' badge.
+  final bool directReady;
   final VoidCallback onTap;
   final VoidCallback? onSendTap;
 
   PickerTarget({
     required this.name,
     required this.type,
-    required this.signalStrength,
     this.initials,
     this.isOwnDevice = false,
+    this.directReady = false,
     required this.onTap,
     this.onSendTap,
   });

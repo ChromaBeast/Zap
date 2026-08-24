@@ -1,10 +1,10 @@
 import Link from "next/link";
 
 const navItems = [
-  { href: "#modes", label: "Modes" },
-  { href: "#features", label: "Features" },
-  { href: "#demo", label: "How it works" },
-  { href: "#trust", label: "Security" },
+  { href: "/#simulator", label: "Simulator" },
+  { href: "/#modes", label: "Transports" },
+  { href: "/#features", label: "Capabilities" },
+  { href: "/#faq", label: "FAQ" },
   { href: "/privacy", label: "Privacy" },
 ];
 
@@ -16,7 +16,7 @@ export function SiteHeader() {
           <span className="brand-lockup__mark" />
           <span className="brand-lockup__text">
             <strong>Zap</strong>
-            <span>Direct file transfer</span>
+            <span>P2P File Transfer</span>
           </span>
         </Link>
 
@@ -29,10 +29,10 @@ export function SiteHeader() {
         </nav>
 
         <Link
-          href="mailto:hello@sheershjaiswal.in?subject=Zap%20Website%20Demo"
+          href="mailto:hello@sheershjaiswal.in?subject=Zap%20App%20Inquiry"
           className="site-header__cta"
         >
-          Request demo
+          Contact
         </Link>
       </div>
     </header>

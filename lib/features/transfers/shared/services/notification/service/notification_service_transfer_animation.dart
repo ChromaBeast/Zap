@@ -117,7 +117,7 @@ Future<AndroidNotificationDetails> _buildAndroidTransferNotificationDetails(
 
   return AndroidNotificationDetails(
     'zap_transfers_manual',
-    'Manual Transfers',
+    'Manual transfers',
     channelDescription: 'Notifications for manual file transfers',
     importance: Importance.max,
     priority: Priority.high,

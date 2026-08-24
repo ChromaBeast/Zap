@@ -1,4 +1,7 @@
 @Timeout(Duration(minutes: 3))
+@Skip(
+    'Manual benchmark, not a correctness test; run with '
+    '--run-skipped: see the doc comment below')
 library;
 
 import 'dart:convert';

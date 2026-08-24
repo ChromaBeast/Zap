@@ -7,6 +7,7 @@ class SetupItem {
   final IconData icon;
   final Color color;
   final Future<void> Function() action;
+  final String? actionLabel;
 
   const SetupItem({
     required this.title,
@@ -15,5 +16,6 @@ class SetupItem {
     required this.icon,
     required this.color,
     required this.action,
+    this.actionLabel,
   });
 }

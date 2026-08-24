@@ -12,7 +12,7 @@ extension OfflineNearbySecurityDialogs on OfflineNearbyService {
   ) async {
     final result = await Zap.dialog<bool>(
       AppConfirmDialog(
-        titleText: 'Verify Nearby Device',
+        titleText: 'Verify nearby device',
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -23,12 +23,12 @@ extension OfflineNearbySecurityDialogs on OfflineNearbyService {
               child: Text(
                 _formatVerificationCode(session.verificationCode),
                 style:
-                    const TextStyle(fontSize: 32, fontWeight: FontWeight.w800),
+                    const TextStyle(fontSize: 32, fontWeight: FontWeight.w700),
               ),
             ),
           ],
         ),
-        primaryLabel: 'Code Matches',
+        primaryLabel: 'Code matches',
         onPrimary: () => Zap.back(result: true),
         secondaryLabel: 'Cancel',
         onSecondary: () => Zap.back(result: false),
@@ -46,7 +46,7 @@ extension OfflineNearbySecurityDialogs on OfflineNearbyService {
     if (Zap.isDialogOpen ?? false) return;
     await Zap.dialog<void>(
       AppConfirmDialog(
-        titleText: 'Verify Nearby Device',
+        titleText: 'Verify nearby device',
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,12 +58,12 @@ extension OfflineNearbySecurityDialogs on OfflineNearbyService {
               child: Text(
                 _formatVerificationCode(session.verificationCode),
                 style:
-                    const TextStyle(fontSize: 32, fontWeight: FontWeight.w800),
+                    const TextStyle(fontSize: 32, fontWeight: FontWeight.w700),
               ),
             ),
           ],
         ),
-        primaryLabel: 'Code Matches',
+        primaryLabel: 'Code matches',
         onPrimary: () {
           session.receiverReady = true;
           Zap.back<void>();

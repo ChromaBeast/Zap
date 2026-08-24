@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_haptics.dart';
+import 'package:zap/core/widgets/app_pressable.dart';
 
 part 'app_button_helpers.dart';
 
@@ -44,27 +45,14 @@ class AppButton extends StatefulWidget {
 }
 
 class _ZapButtonState extends State<AppButton> {
-  bool _pressed = false;
-  bool _hovered = false;
-
   bool get _loading => widget.loading ?? widget.isLoading;
-
-  void _setPressed(bool value) {
-    if (widget.onTap == null || _loading || _pressed == value) return;
-    setState(() => _pressed = value);
-  }
 
   void _handleTap() {
     if (widget.onTap == null || _loading) return;
     if (widget.variant == AppButtonVariant.primary) {
-      HapticFeedback.mediumImpact();
+      AppHaptics.fire(AppHapticTier.medium);
     }
     widget.onTap!();
-  }
-
-  void _setHovered(bool value) {
-    if (widget.onTap == null || _loading || _hovered == value) return;
-    setState(() => _hovered = value);
   }
 
   @override
@@ -94,12 +82,6 @@ class _ZapButtonState extends State<AppButton> {
     final radius = widget.compact || resolvedSize == AppButtonSize.sm
         ? AppTokens.r12
         : AppTokens.r16;
-    final lift = _pressed
-        ? 2.0
-        : _hovered
-            ? -4.0
-            : 0.0;
-    final visualScale = _pressed ? 0.98 : 1.0;
     final success = widget.state == ButtonState.success;
     final error = widget.state == ButtonState.error;
     final stateBackground = success
@@ -125,21 +107,24 @@ class _ZapButtonState extends State<AppButton> {
         button: true,
         enabled: enabled,
         label: widget.semanticLabel ?? widget.label,
-        child: MouseRegion(
-          onEnter: (_) => _setHovered(true),
-          onExit: (_) => _setHovered(false),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (_) => _setPressed(true),
-            onTapUp: (_) => _setPressed(false),
-            onTapCancel: () => _setPressed(false),
-            onTap: enabled ? _handleTap : null,
-            child: AnimatedSlide(
-              offset: Offset(0, lift / minimumHeight),
+        child: AppPressable(
+          onTap: enabled ? _handleTap : null,
+          builder:
+              (context, {required hovered, required pressed, required focused}) {
+            final ring = focused
+                ? BoxShadow(
+                    color: AppTokens.signalBlue.withValues(alpha: 0.55),
+                    blurRadius: 0,
+                    spreadRadius: 2.5,
+                  )
+                : null;
+            return AnimatedSlide(
+              offset: Offset(
+                  0, (pressed ? 2 : hovered ? -4 : 0) / minimumHeight),
               duration: AppMotion.hoverDuration,
               curve: AppMotion.ease,
               child: AnimatedScale(
-                scale: visualScale,
+                scale: pressed ? 0.98 : 1.0,
                 duration: AppMotion.hoverDuration,
                 curve: AppMotion.spring,
                 child: AnimatedContainer(
@@ -149,7 +134,8 @@ class _ZapButtonState extends State<AppButton> {
                     minWidth: resolvedSize == AppButtonSize.sm ? 64 : 88,
                     minHeight: minimumHeight,
                   ),
-                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                  padding:
+                      EdgeInsets.symmetric(horizontal: horizontalPadding),
                   decoration: BoxDecoration(
                     color: stateBackground,
                     borderRadius: BorderRadius.circular(radius),
@@ -164,8 +150,9 @@ class _ZapButtonState extends State<AppButton> {
                                       : AppTokens.signalBlue)
                               .withValues(alpha: success ? 0.36 : 0.24),
                           blurRadius: success ? 30 : 24,
-                          offset: Offset(0, _pressed ? 2 : 8),
+                          offset: Offset(0, pressed ? 2 : 8),
                         ),
+                      if (ring != null) ring,
                     ],
                   ),
                   child: Stack(
@@ -193,8 +180,8 @@ class _ZapButtonState extends State<AppButton> {
                   ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );

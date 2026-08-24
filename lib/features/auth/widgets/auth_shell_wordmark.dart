@@ -78,7 +78,7 @@ class _ZapWordmarkState extends State<ZapWordmark>
           textAlign: TextAlign.center,
           style: AppTokens.displayMd.copyWith(
             fontSize: 32,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
             color: AppTokens.textFor(context),
             letterSpacing: -1.2,
           ),

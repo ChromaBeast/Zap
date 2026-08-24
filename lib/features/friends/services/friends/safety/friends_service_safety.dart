@@ -22,8 +22,7 @@ extension FriendsServiceSafety on FriendsService {
 
     _isLoading.value = true;
     try {
-      final callable = _functions.httpsCallable('BlockUser');
-      await callable.call({
+      await zapInvokeFunction(_functions, 'BlockUser', {
         'targetUid': targetUserId,
         'email': email.trim(),
         'displayName': displayName.trim(),

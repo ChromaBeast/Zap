@@ -16,8 +16,10 @@ import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/utils/asset_directory.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_payload.dart';
+import 'package:zap/features/transfers/shared/services/notification/models/transfer_notification_stage.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/shared/services/system/feedback/feedback_sound_service.dart';
 import 'package:local_notifier/local_notifier.dart';
 import 'package:zap/features/transfers/shared/services/transfer/workflow/incoming_transfer_workflow_service.dart';
 import 'package:zap/firebase_options.dart';
@@ -255,7 +257,7 @@ class NotificationService extends AppResource {
     _disposeTransferNotificationAnimations();
     _transferNotificationsById.clear();
     _lastTransferNotificationPostTimeMs.clear();
-    // Keep in sync with cleanup() — clear all session-scoped tracking maps so
+    // Keep in sync with cleanup() â clear all session-scoped tracking maps so
     // a re-created service instance doesn't inherit stale state.
     _notificationIdsByKey.clear();
     _pendingTransferRequestKeys.clear();

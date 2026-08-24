@@ -5,7 +5,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_bottom_sheet.dart';
 import 'package:zap/core/widgets/app_button.dart';
 import 'package:zap/core/widgets/app_text_field.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 
 class ConnectionRoutingSheet extends StatefulWidget {
   const ConnectionRoutingSheet({super.key});
@@ -13,7 +13,7 @@ class ConnectionRoutingSheet extends StatefulWidget {
   static Future<void> show(BuildContext context) {
     return AppBottomSheet.show<void>(
       context: context,
-      title: 'Connection Routing',
+      title: 'Connection routing',
       isScrollControlled: true,
       child: const ConnectionRoutingSheet(),
     );
@@ -92,7 +92,7 @@ class _ConnectionRoutingSheetState extends State<ConnectionRoutingSheet> {
         ),
         const SizedBox(height: AppTokens.space24),
         AppButton(
-          label: 'Save Changes',
+          label: 'Save changes',
           onTap: _save,
           fullWidth: true,
         ),

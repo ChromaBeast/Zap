@@ -11,10 +11,10 @@ extension FriendsServiceDiscovery on FriendsService {
       throw Exception('Please enter a valid email address');
     }
 
-    final callable = _functions.httpsCallable('FindPeopleByEmail');
-    final result = await callable.call({'email': normalizedEmail});
+    final result = await zapInvokeFunction(
+        _functions, 'FindPeopleByEmail', {'email': normalizedEmail});
     return FriendSearchResult.fromCallable(
-      (result.data as Map?) ?? const <String, dynamic>{},
+      (result as Map?) ?? const <String, dynamic>{},
     );
   }
 
@@ -29,8 +29,7 @@ extension FriendsServiceDiscovery on FriendsService {
 
     _isLoading.value = true;
     try {
-      final callable = _functions.httpsCallable('SendFriendRequest');
-      final payload = <String, dynamic>{
+      final payload = <String, Object?>{
         if (lookupToken != null && lookupToken.isNotEmpty)
           'lookupToken': lookupToken,
         if (targetUserId != null && targetUserId.isNotEmpty)
@@ -38,7 +37,7 @@ extension FriendsServiceDiscovery on FriendsService {
         'email': email,
         'displayName': displayName,
       };
-      await callable.call(payload);
+      await zapInvokeFunction(_functions, 'SendFriendRequest', payload);
       AppToast.success('Friend request sent');
     } finally {
       _isLoading.value = false;

@@ -2,24 +2,44 @@ import Link from "next/link";
 
 const sections = [
   {
-    title: "Information we collect",
+    title: "1. Core Principles & Zero-Knowledge Architecture",
     body:
-      "Camera access is used only for QR scanning. Local network and storage access are used only to discover devices and transfer files you choose to send or receive.",
+      "Zap is built around direct peer-to-peer transfers. Your files travel straight between sender and receiver devices over local Wi-Fi, personal hotspot, or WebRTC data channels. Transferred files are never stored, cached, indexed, or inspected on our servers or any cloud storage.",
   },
   {
-    title: "Data security",
+    title: "2. Information We Process",
     body:
-      "Files are transferred directly between peers and encrypted in transit. Zap does not inspect or retain the contents of the files you transfer.",
+      "We process only the minimum operational metadata necessary to run the app: your email and Firebase Auth UID for sign-in; your display name, avatar, and device ID for contact discovery; and ephemeral WebRTC signaling data (SDP/ICE) to establish connections. Transfer history is kept strictly on your local device.",
   },
   {
-    title: "Third-party services",
+    title: "3. Cryptographic Security & Transport Protocols",
     body:
-      "Firebase is used for authentication, signaling, notifications, and related app services. Those services may process the operational data required to run the app.",
+      "Nearby and local transfers are encrypted with AES-256-GCM using ephemeral X25519 ECDH key exchange with unique nonces. Remote transfers use DTLS/SRTP over WebRTC with optional TURN privacy relay. Every transfer is validated with end-to-end SHA-256 checksums to guarantee integrity.",
   },
   {
-    title: "Policy updates",
+    title: "4. Device Permissions & Purpose",
     body:
-      "If this policy changes, the updated version will be published here with a new date so you can review it before continuing to use Zap.",
+      "Camera access is used solely to scan recipient pairing QR codes. Storage and media access are used to pick files and save incoming transfers. Local network and Wi-Fi access allow Network Service Discovery (NSD) and UDP multicast. Notifications display transfer progress in the foreground.",
+  },
+  {
+    title: "5. Third-Party Sub-processors",
+    body:
+      "We rely on Google Firebase (Authentication, Cloud Firestore, Realtime Database, Cloud Functions, Cloud Messaging, and Crashlytics) for backend infrastructure and STUN/TURN relays for NAT traversal. Relays cannot decrypt your file payloads.",
+  },
+  {
+    title: "6. Data Retention, Deletion, and User Control",
+    body:
+      "You can permanently delete your account and all associated server-side data anytime via Profile > Account & Data > Delete Account. Local history can be cleared instantly in settings or by uninstalling the application.",
+  },
+  {
+    title: "7. User Rights (GDPR & CCPA)",
+    body:
+      "You have full rights to access, rectify, export, or erase your data, and to revoke device permissions at any time through your operating system settings.",
+  },
+  {
+    title: "8. Children's Privacy",
+    body:
+      "Zap is not directed to children under 13 (or under 16 in the EEA). We do not knowingly collect personal information from children.",
   },
 ];
 
@@ -31,13 +51,20 @@ export default function PrivacyPage() {
           <p className="eyebrow">PRIVACY POLICY</p>
           <h1>Zap uses permissions to move files, not to turn your data into a product.</h1>
           <p className="hero__lede">
-            Last updated: April 8, 2026. The short version is simple: Zap is
-            built around direct transfer between devices, and shared files are
-            not stored on our servers as a generic upload flow.
+            Last updated: August 25, 2026 (Version 2.1.0). Zap is built around
+            direct zero-knowledge transfers between devices. Shared files are
+            never stored on our servers.
           </p>
           <div className="button-row">
             <Link href="/" className="button button--ghost button--light">
               Back to home
+            </Link>
+            <Link
+              href="/privacy.md"
+              target="_blank"
+              className="button button--primary"
+            >
+              View Raw Markdown (.md)
             </Link>
           </div>
         </div>
@@ -46,12 +73,13 @@ export default function PrivacyPage() {
       <section className="section section--light">
         <div className="container privacy-layout">
           <article className="privacy-summary">
-            <h2>What matters most</h2>
+            <h2>Core Commitments</h2>
             <ul>
-              <li>Camera access is for QR pairing.</li>
-              <li>Local network access is for device discovery and transfer.</li>
-              <li>Files move directly between peers.</li>
-              <li>Firebase supports app operations like auth and signaling.</li>
+              <li>Direct P2P transfers; zero server-side file storage.</li>
+              <li>AES-256-GCM and X25519 cryptographic security.</li>
+              <li>Camera strictly for QR pairing; no recording.</li>
+              <li>Local network discovery with zero tracking.</li>
+              <li>One-tap in-app account and data deletion.</li>
             </ul>
           </article>
 
@@ -64,9 +92,9 @@ export default function PrivacyPage() {
             ))}
 
             <article className="privacy-section-card">
-              <h3>Contact</h3>
+              <h3>Contact & Data Inquiries</h3>
               <p>
-                Questions about privacy or launch readiness can be sent to{" "}
+                For privacy inquiries or account requests, contact{" "}
                 <Link href="mailto:hello@sheershjaiswal.in">
                   hello@sheershjaiswal.in
                 </Link>

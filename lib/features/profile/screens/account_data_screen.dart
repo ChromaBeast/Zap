@@ -6,7 +6,6 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/profile/services/account_deletion_service.dart';
 import 'package:zap/features/profile/services/user_data_export_service.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
 import 'account_data_widgets.dart';
 
 class AccountDataScreen extends StatefulWidget {
@@ -61,7 +60,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
     _deletePhraseController.clear();
     AppBottomSheet.show<void>(
       context: context,
-      title: 'Delete Account',
+      title: 'Delete account',
       isScrollControlled: true,
       child: StatefulBuilder(
         builder: (context, setSheetState) {
@@ -85,7 +84,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
               ),
               const SizedBox(height: AppTokens.space16),
               AppTextField(
-                label: 'Confirm Password',
+                label: 'Confirm password',
                 hint: 'Enter your password',
                 obscure: true,
                 controller: _passwordController,
@@ -93,7 +92,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
               ),
               const SizedBox(height: AppTokens.space24),
               AppButton(
-                label: 'Delete Permanently',
+                label: 'Delete permanently',
                 variant: AppButtonVariant.destructive,
                 fullWidth: true,
                 isLoading: _isBusy,
@@ -157,7 +156,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                       DownloadCard(onDownload: exportService.downloadLatestExport),
                     ],
                     const SizedBox(height: AppTokens.space24),
-                    const AppSectionHeader(title: 'Danger Zone', color: AppTokens.signalRose),
+                    const AppSectionHeader(title: 'Danger zone', color: AppTokens.signalRose),
                     const SizedBox(height: AppTokens.space8),
                     DeleteCard(onDelete: () => _showDeleteBottomSheet(context, email)),
                   ]),

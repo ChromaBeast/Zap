@@ -9,7 +9,7 @@ import 'package:zap/features/auth/widgets/auth_footer_link.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
 import 'package:zap/core/widgets/app_button.dart';
 import 'package:zap/core/widgets/app_card.dart';
-import 'package:zap/core/widgets/app_snackbar.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
 class VerifyEmailScreen extends StatefulWidget {
@@ -64,11 +64,11 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> with WidgetsBindi
       await _authService.sendEmailVerification();
       if (!mounted) return;
       _startCooldown();
-      AppSnackbar.show(context, 'Verification email sent.', type: AppSnackbarType.success);
+      AppToast.success('Verification email sent.');
     } catch (error) {
       if (!mounted) return;
       final f = authFeedbackMessage(error, fallbackTitle: 'Resend failed', fallbackDetail: 'Try again soon.');
-      AppSnackbar.show(context, '${f.title}: ${f.detail}', type: AppSnackbarType.error);
+      AppToast.error(f.title, detail: f.detail);
     }
   }
 
@@ -80,18 +80,18 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> with WidgetsBindi
       if (!mounted) return;
       if (user?.emailVerified == true) {
         if (showSuccessToast) {
-          AppSnackbar.show(context, 'Email verified. Opening Zap...', type: AppSnackbarType.success);
+          AppToast.success('Email verified. Opening Zap.');
         }
         await Zap.offAllNamed(AppRoutes.root);
         return;
       }
       if (showSuccessToast) {
-        AppSnackbar.show(context, 'Still waiting for verification.', type: AppSnackbarType.info);
+        AppToast.info('Still waiting for verification.');
       }
     } catch (error) {
       final f = authFeedbackMessage(error, fallbackTitle: 'Refresh failed', fallbackDetail: 'Try again soon.');
       if (showSuccessToast && mounted) {
-        AppSnackbar.show(context, '${f.title}: ${f.detail}', type: AppSnackbarType.error);
+        AppToast.error(f.title, detail: f.detail);
       }
     } finally {
       if (mounted) setState(() => _isChecking = false);

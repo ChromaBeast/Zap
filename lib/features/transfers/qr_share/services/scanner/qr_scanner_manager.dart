@@ -57,11 +57,11 @@ class _QRScannerScreenState extends State<_QRScannerScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            CustomAppBar(
-              title: 'Scan QR Code',
+            AppPageHeader(
+              title: 'Scan QR code',
               implyLeading: true,
               actions: [
-                CustomAppBarButton(
+                AppPageHeaderButton(
                   icon: Icons.flash_on,
                   onPressed: () => _scannerController.toggleTorch(),
                 ),

@@ -6,6 +6,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
+import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
 
 part 'transfer_request_service_requests.dart';
 part 'transfer_request_models.dart';
@@ -19,7 +20,10 @@ class TransferRequestService extends AppResource {
   final FirebaseDatabase _db;
   final AuthService _authService;
   final FirebaseFirestore _firestore;
-  final FirebaseFunctions _functions;
+
+  /// Nullable so Windows can run without the cloud_functions plugin: when
+  /// null, [zapInvokeFunction] routes calls over its desktop REST fallback.
+  final FirebaseFunctions? _functions;
   final Future<void> Function({bool requireVerifiedEmail}) _authGuard;
 
   TransferRequestService({
@@ -31,7 +35,7 @@ class TransferRequestService extends AppResource {
   })  : _db = db ?? FirebaseDatabase.instance,
         _authService = authService ?? Zap.find<AuthService>(),
         _firestore = firestore ?? FirebaseFirestore.instance,
-        _functions = functions ?? FirebaseFunctions.instance,
+        _functions = functions,
         _authGuard = authGuard ?? ensureCallableAuthReady;
 
   StreamSubscription? _requestsSub;

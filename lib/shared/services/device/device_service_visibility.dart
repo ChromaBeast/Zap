@@ -13,12 +13,28 @@ part of 'device_service.dart';
 /// Only the `presence/` node is gated. `users/{uid}/devices/{id}/isOnline` is
 /// owner-read only, so the user's own device list stays accurate while hidden.
 extension DeviceServiceVisibility on DeviceService {
-  /// Loads the cached preference. Safe to call before Firebase is ready; an
-  /// absent cache leaves the default (visible) in place.
-  void hydrateOnlineStatusVisibility() {
-    final cached = _prefsStorage.read<bool>(
-      DeviceService._shareOnlineStatusKey,
-    );
+  String _shareOnlineStatusKeyFor(String uid) =>
+      '${DeviceService._shareOnlineStatusKey}.$uid';
+
+  /// Loads the cached preference for [uid], defaulting to the signed-in
+  /// account. Safe to call before Firebase is ready; an absent cache leaves
+  /// the default (visible) in place.
+  void hydrateOnlineStatusVisibility({String? uid}) {
+    uid ??= _auth.currentUser?.uid;
+    if (uid == null) return;
+    final scopedKey = _shareOnlineStatusKeyFor(uid);
+    var cached = _prefsStorage.read<bool>(scopedKey);
+    if (cached == null) {
+      // One-time upgrade path from the pre-account-scoped key: attribute it
+      // to whoever is signing in now, re-scope it, and drop the shared key.
+      final legacy =
+          _prefsStorage.read<bool>(DeviceService._shareOnlineStatusKey);
+      if (legacy != null) {
+        cached = legacy;
+        unawaited(_prefsStorage.write(scopedKey, legacy));
+        unawaited(_prefsStorage.remove(DeviceService._shareOnlineStatusKey));
+      }
+    }
     if (cached != null) {
       shareOnlineStatus.value = cached;
     }
@@ -29,7 +45,10 @@ extension DeviceServiceVisibility on DeviceService {
   Future<void> setShareOnlineStatus(bool value) async {
     if (shareOnlineStatus.value == value) return;
     shareOnlineStatus.value = value;
-    await _prefsStorage.write(DeviceService._shareOnlineStatusKey, value);
+    final uid = _auth.currentUser?.uid;
+    if (uid != null) {
+      await _prefsStorage.write(_shareOnlineStatusKeyFor(uid), value);
+    }
     await applyPresenceVisibility();
   }
 
@@ -41,7 +60,9 @@ extension DeviceServiceVisibility on DeviceService {
     try {
       await _db.ref('presence/${user.uid}/$deviceId').update({
         'isOnline': shareOnlineStatus.value,
-        'lastSeen': ServerValue.timestamp,
+        // Friends can read this node: while hidden, never advance lastSeen,
+        // or they could watch activity timestamps move.
+        if (shareOnlineStatus.value) 'lastSeen': ServerValue.timestamp,
       });
     } catch (e) {
       Zap.log('DeviceService: applyPresenceVisibility failed: $e');

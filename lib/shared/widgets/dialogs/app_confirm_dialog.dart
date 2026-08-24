@@ -53,7 +53,7 @@ class AppConfirmDialog extends StatelessWidget {
               borderRadius: BorderRadius.circular(18),
             ),
             textStyle: theme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           child: Text(secondaryLabel!),
@@ -78,7 +78,7 @@ class AppConfirmDialog extends StatelessWidget {
                 borderRadius: BorderRadius.circular(18),
               ),
               textStyle: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             child: Text(primaryLabel!),
@@ -98,7 +98,7 @@ class AppConfirmDialog extends StatelessWidget {
                 borderRadius: BorderRadius.circular(18),
               ),
               textStyle: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             child: Text(primaryLabel!),

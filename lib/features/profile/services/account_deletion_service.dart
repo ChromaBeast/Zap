@@ -3,17 +3,20 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
+import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
 
 class AccountDeletionService extends AppResource {
   AccountDeletionService({
     FirebaseFunctions? functions,
     FirebaseAuth? auth,
     AuthService? authService,
-  })  : _functions = functions ?? FirebaseFunctions.instance,
+  })  : _functions = functions,
         _auth = auth ?? FirebaseAuth.instance,
         _authService = authService ?? Zap.find<AuthService>();
 
-  final FirebaseFunctions _functions;
+  /// Nullable so Windows can run without the cloud_functions plugin; when
+  /// null, [zapInvokeFunction] routes calls over its desktop REST fallback.
+  final FirebaseFunctions? _functions;
   final FirebaseAuth _auth;
   final AuthService _authService;
 
@@ -31,8 +34,7 @@ class AccountDeletionService extends AppResource {
     await user.reauthenticateWithCredential(credential);
     await ensureCallableAuthReady(auth: _auth, requireVerifiedEmail: true);
 
-    final callable = _functions.httpsCallable('account_delete_v1');
-    await callable.call(<String, dynamic>{});
+    await zapInvokeFunction(_functions, 'account_delete_v1', <String, dynamic>{});
 
     await user.delete();
     await _authService.signOut();

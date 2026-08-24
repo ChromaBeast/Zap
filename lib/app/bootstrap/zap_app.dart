@@ -7,6 +7,7 @@ import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/core/widgets/app_scroll_behavior.dart';
 
 class ZapApp extends ConsumerWidget {
   const ZapApp({super.key});
@@ -22,6 +23,7 @@ class ZapApp extends ConsumerWidget {
       builder: (context, _) => MaterialApp.router(
         title: 'Zap',
         debugShowCheckedModeBanner: false,
+        scrollBehavior: const AppScrollBehavior(),
         theme: AppTheme.lightTheme,
         darkTheme: theme.activeDarkTheme,
         themeMode: theme.materialThemeMode,

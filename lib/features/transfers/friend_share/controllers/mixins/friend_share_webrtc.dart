@@ -5,7 +5,7 @@ Future<void> _showFriendShareSavedDialog(String path) async {
   for (var attempt = 0; attempt < 12; attempt += 1) {
     if (!(Zap.isDialogOpen ?? false)) {
       Zap.dialog(AppConfirmDialog(
-        titleText: 'File Received',
+        titleText: 'File received',
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,8 +76,8 @@ extension FriendShareWebRtc on FriendShareWorkflow {
     _setActions(transferId);
     _update(
       transferId,
-      status: 'Cancelling...',
-      detail: 'Stopping transfer...',
+      status: 'Cancelling…',
+      detail: 'Stopping transfer…',
       phase: TransferUiPhase.cancelled,
     );
     try {
@@ -127,7 +127,7 @@ extension FriendShareWebRtc on FriendShareWorkflow {
           fileName: t.fileName,
           isDownload: t.isDownload,
           progress: progress >= 1.0 ? 0.99 : progress,
-          status: progress >= 1.0 ? 'Finalizing...' : 'Transferring...',
+          status: progress >= 1.0 ? 'Finalizing…' : 'Transferring…',
           stage: progress >= 1.0
               ? TransferNotificationStage.finalizing
               : TransferNotificationStage.transferring,
@@ -141,7 +141,7 @@ extension FriendShareWebRtc on FriendShareWorkflow {
       final pct = ((receivedBytes / totalBytes) * 100).clamp(0, 100);
       _update(
         transferId,
-        status: 'Resuming... ${pct.toStringAsFixed(0)}%',
+        status: 'Resuming… ${pct.toStringAsFixed(0)}%',
         phase: TransferUiPhase.transferring,
       );
       _setLiveCancelAction(transferId);
@@ -157,7 +157,7 @@ extension FriendShareWebRtc on FriendShareWorkflow {
       final pct = ((offset / totalBytes) * 100).clamp(0, 100);
       _update(
         transferId,
-        status: 'Resuming... ${pct.toStringAsFixed(0)}%',
+        status: 'Resuming… ${pct.toStringAsFixed(0)}%',
         phase: TransferUiPhase.transferring,
       );
       _setLiveCancelAction(transferId);

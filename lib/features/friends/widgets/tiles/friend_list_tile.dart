@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/core/widgets/widgets.dart';
-
-const _onlineFriendColor = Color(0xFF2EAD62);
 
 class FriendListTile extends StatelessWidget {
   final Friend friend;
@@ -32,7 +31,7 @@ class FriendListTile extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(AppTokens.r18),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Row(
@@ -50,7 +49,7 @@ class FriendListTile extends StatelessWidget {
                       Text(
                         label,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -0.2,
                         ),
                         maxLines: 1,
@@ -116,11 +115,19 @@ class _FriendManagementAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppAvatar(
+    final avatar = AppAvatar(
       size: 48,
       imageUrl: photoUrl,
       initials: label.isNotEmpty ? label[0].toUpperCase() : '?',
-      statusColor: isOnline ? _onlineFriendColor : Colors.grey,
+      statusColor: isOnline ? AppTokens.signalGreen : Colors.grey,
+    );
+    if (isOnline) return avatar;
+    return Semantics(
+      label: 'Offline or hidden',
+      child: Tooltip(
+        message: 'Offline or hidden',
+        child: avatar,
+      ),
     );
   }
 }

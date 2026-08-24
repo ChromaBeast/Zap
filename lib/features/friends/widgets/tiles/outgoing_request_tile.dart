@@ -41,7 +41,7 @@ class OutgoingRequestTile extends StatelessWidget {
                       Text(
                         primaryLabel,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -0.2,
                         ),
                         maxLines: 1,

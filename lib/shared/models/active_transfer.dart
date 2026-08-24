@@ -9,6 +9,10 @@ class ActiveTransfer {
   final bool isDownload;
   final TransferUiPhase phase;
   final String? detail;
+
+  /// User-facing transport label (e.g. 'LAN Direct', 'Nearby', 'Internet').
+  /// When null the progress row falls back to its detail-text heuristic.
+  final String? routeLabel;
   final String? targetLabel;
   final int? batchIndex;
   final int? batchCount;
@@ -32,6 +36,7 @@ class ActiveTransfer {
     required this.isDownload,
     TransferUiPhase? phase,
     this.detail,
+    this.routeLabel,
     this.targetLabel,
     this.batchIndex,
     this.batchCount,
@@ -55,6 +60,7 @@ class ActiveTransfer {
     bool? isDownload,
     TransferUiPhase? phase,
     String? detail,
+    String? routeLabel,
     String? targetLabel,
     int? batchIndex,
     int? batchCount,
@@ -79,6 +85,7 @@ class ActiveTransfer {
       isDownload: isDownload ?? this.isDownload,
       phase: phase ?? inferTransferUiPhase(status ?? this.status),
       detail: detail ?? this.detail,
+      routeLabel: routeLabel ?? this.routeLabel,
       targetLabel: targetLabel ?? this.targetLabel,
       batchIndex: batchIndex ?? this.batchIndex,
       batchCount: batchCount ?? this.batchCount,
@@ -99,3 +106,4 @@ class ActiveTransfer {
     );
   }
 }
+

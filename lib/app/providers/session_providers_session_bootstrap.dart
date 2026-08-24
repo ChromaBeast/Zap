@@ -32,11 +32,6 @@ void authenticatedSessionServices(Ref ref) {
     ..watch(transferTelemetryServiceProvider)
     ..watch(transferOrchestrationServiceProvider)
     ..watch(directTransferServiceProvider)
-    ..watch(lanDirectTransportServiceProvider)
-    ..watch(lanDiscoveryServiceProvider)
-    ..watch(nearbyNativeTransportServiceProvider)
-    ..watch(localNearbyServiceProvider)
-    ..watch(smartTransferRoutePlannerProvider)
     ..watch(transferRequestServiceProvider)
     ..watch(transferProgressServiceProvider)
     ..watch(incomingTransferWorkflowServiceProvider)
@@ -44,6 +39,18 @@ void authenticatedSessionServices(Ref ref) {
     ..watch(qrModuleManagerProvider)
     ..watch(notificationServiceProvider)
     ..watch(shareServiceProvider);
+
+  if (CapabilityDetector.hasLanTransportSupport()) {
+    ref
+      ..watch(lanDirectTransportServiceProvider)
+      ..watch(lanDiscoveryServiceProvider)
+      ..watch(smartTransferRoutePlannerProvider);
+  }
+  if (CapabilityDetector.hasNearbyDiscoverySupport()) {
+    ref
+      ..watch(nearbyNativeTransportServiceProvider)
+      ..watch(localNearbyServiceProvider);
+  }
 
   _scheduleSessionDeferredTasks(ref);
 }

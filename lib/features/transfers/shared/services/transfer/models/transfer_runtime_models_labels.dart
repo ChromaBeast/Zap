@@ -4,19 +4,19 @@ String transferRuntimeStatusLabel(TransferRuntimeSnapshot snapshot) {
   final routeLabel = transferConnectionSubtypeLabel(snapshot.connectionSubtype);
   switch (snapshot.stage) {
     case TransferRuntimeStage.pending:
-      return 'Waiting for acceptance...';
+      return 'Waiting for acceptance…';
     case TransferRuntimeStage.accepted:
       return 'Accepted';
     case TransferRuntimeStage.connecting:
       return routeLabel == null
-          ? 'Connecting...'
-          : 'Connecting via $routeLabel...';
+          ? 'Connecting…'
+          : 'Connecting via $routeLabel…';
     case TransferRuntimeStage.transferring:
       return routeLabel == null
-          ? 'Transferring...'
-          : 'Transferring via $routeLabel...';
+          ? 'Transferring…'
+          : 'Transferring via $routeLabel…';
     case TransferRuntimeStage.finalizing:
-      return 'Finalizing...';
+      return 'Finalizing…';
     case TransferRuntimeStage.completed:
       if (snapshot.completionReason == 'skipped') {
         return 'Skipped existing file';
@@ -29,7 +29,7 @@ String transferRuntimeStatusLabel(TransferRuntimeSnapshot snapshot) {
           ? snapshot.failureReason!
           : 'Failed';
   }
-  return 'Preparing...';
+  return 'Preparing…';
 }
 
 String? transferConnectionSubtypeLabel(String subtype) {

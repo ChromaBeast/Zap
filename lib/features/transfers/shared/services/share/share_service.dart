@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_shell_navigation.dart';
 import 'package:share_handler/share_handler.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 
 import 'dart:io';
@@ -14,8 +14,9 @@ class ShareService extends AppResource {
   void onInit() {
     super.onInit();
 
-    // Feature only supported on Android/iOS for now
-    if (!Platform.isAndroid && !Platform.isIOS) return;
+    // Feature only supported on Android/iOS for now. AppPlatform is
+    // kIsWeb-aware: raw dart:io Platform throws under dart2js.
+    if (!AppPlatform.isAndroid && !AppPlatform.isIOS) return;
 
     // Listen for shared files while app is running
     final handler = ShareHandler.instance;

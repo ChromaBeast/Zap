@@ -55,7 +55,7 @@ extension NearbyNativeTransportServiceIncomingAccept
     }
 
     final decision = await TransferAcceptDialog.show(
-      titleText: 'Incoming Nearby File',
+      titleText: 'Incoming nearby file',
       senderLabel: senderLabel,
       summaryName: meta.fileName,
       sizeLabel: '${(meta.size / (1024 * 1024)).toStringAsFixed(2)} MB',
