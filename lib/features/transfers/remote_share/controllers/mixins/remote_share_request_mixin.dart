@@ -81,7 +81,7 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
         primaryAction: () {
           _updateTransfer(
             transferId,
-            status: 'Accepting...',
+            status: 'Accepting…',
             detail: _requestDetail(req),
             targetLabel: senderLabel,
             batchIndex: 1,
@@ -96,7 +96,7 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
           if (!_requestActionsInFlight.add(req.id)) return;
           _updateTransfer(
             transferId,
-            status: 'Declining...',
+            status: 'Declining…',
             detail: _requestDetail(req),
             targetLabel: senderLabel,
             batchIndex: 1,

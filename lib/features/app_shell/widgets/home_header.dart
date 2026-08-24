@@ -58,7 +58,7 @@ class HomeHeader extends ConsumerWidget {
                     text: 'Hey, $name',
                     style: AppTokens.titleLg.copyWith(
                       color: AppTokens.textFor(context),
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 2),

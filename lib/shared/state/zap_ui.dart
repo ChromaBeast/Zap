@@ -25,13 +25,21 @@ Future<T?> _showZapBottomSheet<T>(
   bool ignoreSafeArea = false,
   Color? backgroundColor,
 }) {
+  final ctx = Zap.context;
+  if (ctx == null) return Future<T?>.value();
   _activeOverlaysCount++;
   return showModalBottomSheet<T>(
-    context: Zap.context!,
+    context: ctx,
     isScrollControlled: isScrollControlled,
     useSafeArea: !ignoreSafeArea,
     backgroundColor: backgroundColor,
-    builder: (_) => widget,
+    builder: (_) => Align(
+      alignment: Alignment.bottomCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: appSheetMaxWidth(ctx)),
+        child: widget,
+      ),
+    ),
   ).then((value) {
     _activeOverlaysCount--;
     return value;

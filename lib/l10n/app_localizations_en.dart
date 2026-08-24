@@ -12,6 +12,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Zap';
 
   @override
+  String get homeTitle => 'Zap';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get friendsTitle => 'Friends';
+
+  @override
+  String get receiveTitle => 'Receive';
+
+  @override
+  String get sendTitle => 'Send';
+
+  @override
+  String get themeTitle => 'Theme';
+
+  @override
+  String get languageTitle => 'Language';
+
+  @override
   String get settingsLanguage => 'Language';
 
   @override
@@ -66,7 +93,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Every transfer is cryptographically verified, so files arrive exactly as they were sent.';
 
   @override
-  String get qrMyCodeTitle => 'My QR Code';
+  String get qrMyCodeTitle => 'My QR code';
 
   @override
   String get qrSetupNotReadyTitle => 'QR setup is not ready yet';
@@ -76,7 +103,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please wait for device registration to finish, then open this screen again.';
 
   @override
-  String get qrScanToConnect => 'Scan to Connect';
+  String get qrScanToConnect => 'Scan to connect';
 
   @override
   String get qrConnectionCode => 'Connection code';

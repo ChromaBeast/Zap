@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_haptics.dart';
 
 /// Spring toggle with a selection-click haptic on every value change.
 class AppToggle extends StatelessWidget {
@@ -22,7 +22,7 @@ class AppToggle extends StatelessWidget {
 
   void _toggle() {
     if (onChanged == null) return;
-    HapticFeedback.selectionClick();
+    AppHaptics.fire(AppHapticTier.selection);
     onChanged!(!value);
   }
 

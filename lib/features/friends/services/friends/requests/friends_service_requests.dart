@@ -53,8 +53,8 @@ extension FriendsServiceRequests on FriendsService {
 
     _isLoading.value = true;
     try {
-      final callable = _functions.httpsCallable('AcceptFriendRequest');
-      await callable.call({'requesterUid': request.fromUserId});
+      await zapInvokeFunction(
+          _functions, 'AcceptFriendRequest', {'requesterUid': request.fromUserId});
       AppToast.success('Friend request accepted');
     } catch (e) {
       AppToast.error('Failed to accept request', detail: e.toString());

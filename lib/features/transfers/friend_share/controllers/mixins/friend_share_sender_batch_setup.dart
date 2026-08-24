@@ -28,7 +28,7 @@ extension FriendShareSenderBatchSetup on FriendShareWorkflow {
       _setAction(transferId);
       _update(
         transferId,
-        status: 'Preparing...',
+        status: 'Preparing…',
         targetLabel: targetLabel,
         batchIndex: i + 1,
         batchCount: files.length,

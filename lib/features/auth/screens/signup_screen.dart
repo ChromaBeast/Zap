@@ -6,7 +6,7 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
 import 'package:zap/core/widgets/app_text_field.dart';
 import 'package:zap/core/widgets/app_button.dart';
-import 'package:zap/core/widgets/app_snackbar.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/auth/widgets/auth_footer_link.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
 import 'package:zap/features/auth/widgets/password_strength_meter.dart';
@@ -74,7 +74,7 @@ class _SignupScreenState extends State<SignupScreen> {
     if (p.length >= 6) score++;
     if (p.length >= 10) score++;
     if (p.contains(RegExp(r'[0-9]'))) score++;
-    if (p.contains(RegExp(r'[A-Z]')) || p.contains(RegExp(r'[!@#\$&*~]'))) {
+    if (p.contains(RegExp(r'[A-Z]')) || p.contains(RegExp(r'[^A-Za-z0-9]'))) {
       score++;
     }
     return score / 4.0;
@@ -96,10 +96,8 @@ class _SignupScreenState extends State<SignupScreen> {
       try {
         await auth.sendEmailVerification();
         if (mounted) {
-          AppSnackbar.show(
-            context,
+          AppToast.success(
             'We sent a verification email. Check your inbox to continue.',
-            type: AppSnackbarType.success,
           );
         }
       } catch (e) {
@@ -109,11 +107,7 @@ class _SignupScreenState extends State<SignupScreen> {
             fallbackTitle: 'Verification email failed',
             fallbackDetail: 'You can resend it from the next screen.',
           );
-          AppSnackbar.show(
-            context,
-            '${f.title}: ${f.detail}',
-            type: AppSnackbarType.error,
-          );
+          AppToast.error(f.title, detail: f.detail);
         }
       }
       await Zap.offAllNamed(AppRoutes.root);
@@ -124,11 +118,7 @@ class _SignupScreenState extends State<SignupScreen> {
           fallbackTitle: 'Signup failed',
           fallbackDetail: 'Please try again.',
         );
-        AppSnackbar.show(
-          context,
-          '${f.title}: ${f.detail}',
-          type: AppSnackbarType.error,
-        );
+        AppToast.error(f.title, detail: f.detail);
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);

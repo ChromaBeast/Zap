@@ -126,7 +126,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
           );
         } else {
           notificationService.showTransferNotification(
-            title: 'Incoming Transfer',
+            title: 'Incoming transfer',
             body: 'Incoming file request',
             detail:
                 '${session.incomingFileName ?? 'A file'} is ready to review.',

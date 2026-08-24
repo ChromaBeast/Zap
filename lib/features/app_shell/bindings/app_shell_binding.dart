@@ -21,6 +21,7 @@ import 'package:zap/features/transfers/shared/services/transfer/workflow/remote_
 import 'package:zap/features/transfers/shared/services/transfer_workflow_warmup_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 
 class AppShellBinding extends AppModule {
   static bool _deferredTasksScheduled = false;
@@ -39,16 +40,18 @@ class AppShellBinding extends AppModule {
     }
 
 
-    if (!Zap.isRegistered<SmartTransferCoordinator>()) {
-      Zap.lazyPut<SmartTransferCoordinator>(
-        () => SmartTransferCoordinator(
-          authService: Zap.find<AuthService>(),
-          deviceService: Zap.find<DeviceService>(),
-          localNearbyService: Zap.find<LocalNearbyService>(),
-          remoteSendWorkflow: Zap.find<RemoteSendWorkflowService>(),
-          storage: GetStorage(),
-        ),
-      );
+    if (CapabilityDetector.hasNearbyDiscoverySupport()) {
+      if (!Zap.isRegistered<SmartTransferCoordinator>()) {
+        Zap.lazyPut<SmartTransferCoordinator>(
+          () => SmartTransferCoordinator(
+            authService: Zap.find<AuthService>(),
+            deviceService: Zap.find<DeviceService>(),
+            localNearbyService: Zap.find<LocalNearbyService>(),
+            remoteSendWorkflow: Zap.find<RemoteSendWorkflowService>(),
+            storage: GetStorage(),
+          ),
+        );
+      }
     }
 
     if (!Zap.isRegistered<TransferWorkflowWarmupService>()) {

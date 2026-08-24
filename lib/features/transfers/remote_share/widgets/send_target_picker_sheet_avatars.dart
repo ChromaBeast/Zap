@@ -1,7 +1,7 @@
 part of 'send_target_picker_sheet.dart';
 
-const _onlineFriendColor = Color(0xFF2EAD62);
-const _nearbyColor = Color(0xFF00A99D);
+const _onlineFriendColor = AppTokens.signalGreen;
+const _nearbyColor = AppTokens.tealSignal;
 
 class _DeviceAvatar extends StatelessWidget {
   const _DeviceAvatar({required this.device});
@@ -50,7 +50,7 @@ class _FriendAvatar extends StatelessWidget {
               _friendLabel(friend).characters.first.toUpperCase(),
               style: const TextStyle(
                 color: _onlineFriendColor,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 fontSize: 22,
               ),
             )
@@ -93,7 +93,7 @@ Color _deviceAccent(String os) {
     case 'web':
       return const Color(0xFFEA8600);
     default:
-      return const Color(0xFF135BEC);
+      return AppTokens.signalBlue;
   }
 }
 

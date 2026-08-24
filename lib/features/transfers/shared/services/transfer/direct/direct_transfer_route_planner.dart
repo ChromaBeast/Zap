@@ -113,10 +113,10 @@ List<DirectTransferAttemptPlan> buildDirectTransferAttemptsForPlan({
     allowPrivateHostCandidates: cachedEntry.allowPrivateHostCandidates,
     connectionProfile: cachedEntry.connectionProfile,
     status: cachedEntry.forceRelay
-        ? 'Connecting (relay)...'
+        ? 'Connecting (relay)…'
         : (cachedEntry.sameLocalNetwork
-            ? 'Connecting on local network...'
-            : 'Connecting...'),
+            ? 'Connecting on local network…'
+            : 'Connecting…'),
   );
 
   final reordered = <DirectTransferAttemptPlan>[cachedAttempt];

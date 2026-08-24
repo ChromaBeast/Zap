@@ -1,0 +1,106 @@
+name: Deploy Windows Artifact
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate Codebase
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.7
+          channel: stable
+          cache: true
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Check handwritten Dart file lengths
+        run: dart run scripts/check_dart_file_lengths.dart
+
+      - name: Analyze Flutter app
+        run: flutter analyze lib
+
+      - name: Run Flutter tests
+        run: flutter test
+
+  build:
+    name: Build and Package Windows
+    needs: validate
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.7
+          channel: stable
+          cache: true
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Analyze Flutter app
+        run: flutter analyze lib
+
+      - name: Run Flutter tests
+        run: flutter test
+
+      - name: Build Windows release
+        run: flutter build windows --release
+
+      # --- Code signing hooks (DISABLED) ---
+      # Do not uncomment until these repo secrets exist:
+      #   WINDOWS_PFX_BASE64   - base64-encoded code-signing certificate (.pfx)
+      #   WINDOWS_PFX_PASSWORD - certificate private-key password
+      #
+      # - name: Decode code-signing certificate
+      #   env:
+      #     WINDOWS_PFX_BASE64: ${{ secrets.WINDOWS_PFX_BASE64 }}
+      #   run: |
+      #     New-Item -ItemType Directory -Force -Path signing | Out-Null
+      #     [IO.File]::WriteAllBytes("signing/release.pfx", [Convert]::FromBase64String($env:WINDOWS_PFX_BASE64))
+      #
+      # - name: Sign zap.exe with signtool
+      #   env:
+      #     WINDOWS_PFX_PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
+      #   run: |
+      #     $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter signtool.exe |
+      #       Where-Object { $_.FullName -match '\\x64\\' } |
+      #       Select-Object -First 1 -ExpandProperty FullName
+      #     & $signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 `
+      #       /f signing/release.pfx /p "$env:WINDOWS_PFX_PASSWORD" `
+      #       "build/windows/x64/runner/Release/zap.exe"
+      #
+      # MSIX alternative (requires adding the msix dev_dependency to pubspec.yaml first):
+      # - name: Build signed MSIX package
+      #   run: dart run msix:create
+
+      - name: Package build folder
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath "artifacts/Zap-windows-x64.zip" -Force
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zap-windows-x64
+          path: artifacts/Zap-windows-x64.zip
+          if-no-files-found: error

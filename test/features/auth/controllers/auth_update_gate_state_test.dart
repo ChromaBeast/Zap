@@ -31,7 +31,7 @@ void main() {
       currentVersionLabel: '1.0.48+48',
       title: 'Checking for updates',
       message: 'Please wait.',
-      primaryActionLabel: 'Checking...',
+      primaryActionLabel: 'Checking…',
       canDismiss: false,
       primaryActionEnabled: false,
       onPrimaryAction: () {},
@@ -40,7 +40,7 @@ void main() {
     expect(state, isNotNull);
     expect(state!.isChecking, isTrue);
     expect(state.title, 'Checking for updates');
-    expect(state.primaryActionLabel, 'Checking...');
+    expect(state.primaryActionLabel, 'Checking…');
     expect(state.canDismiss, isFalse);
   });
 

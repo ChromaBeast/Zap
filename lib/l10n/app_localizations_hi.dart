@@ -9,16 +9,43 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
-  String get appTitle => '????';
+  String get appTitle => 'ज़ैप';
 
   @override
-  String get settingsLanguage => '????';
+  String get homeTitle => 'ज़ैप';
 
   @override
-  String get languageEnglish => '?????????';
+  String get profileTitle => 'प्रोफ़ाइल';
 
   @override
-  String get languageHindi => '?????';
+  String get settingsTitle => 'सेटिंग्स';
+
+  @override
+  String get historyTitle => 'इतिहास';
+
+  @override
+  String get friendsTitle => 'मित्र';
+
+  @override
+  String get receiveTitle => 'प्राप्त करें';
+
+  @override
+  String get sendTitle => 'भेजें';
+
+  @override
+  String get themeTitle => 'थीम';
+
+  @override
+  String get languageTitle => 'भाषा';
+
+  @override
+  String get settingsLanguage => 'भाषा';
+
+  @override
+  String get languageEnglish => 'अंग्रेज़ी';
+
+  @override
+  String get languageHindi => 'हिंदी';
 
   @override
   String get onboardingSkip => 'छोड़ें';
@@ -42,10 +69,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onboardingDiscoverDescription =>
-      'आसपास के डिवाइस पलक झपकते ही दिख जाते हैं। कोई पेयरिंग नहीं, कोई पासवर्ड नहीं, बस टैप करें।';
+      'आस-पास के डिवाइस पल भर में दिख जाते हैं। कोई पेयरिंग नहीं, कोई पासवर्ड नहीं, बस टैप करें और शुरू करें।';
 
   @override
-  String get onboardingSelectTitle => 'अपनी फाइलें चुनें';
+  String get onboardingSelectTitle => 'फाइलें चुनें';
 
   @override
   String get onboardingSelectDescription =>

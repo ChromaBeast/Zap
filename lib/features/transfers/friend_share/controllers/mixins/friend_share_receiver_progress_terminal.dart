@@ -19,7 +19,7 @@ void _handleFriendShareProgressStatus(
             Future<void>.value());
     controller._update(
       localTransferId,
-      status: 'Finalizing...',
+      status: 'Finalizing…',
       progress: 0.99,
       etaRemaining: null,
       phase: TransferUiPhase.verifying,
@@ -50,7 +50,7 @@ void _handleFriendShareProgressStatus(
 
   controller._update(
     localTransferId,
-    status: 'Receiving...',
+    status: 'Receiving…',
     phase: TransferUiPhase.transferring,
   );
 }

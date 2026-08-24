@@ -23,7 +23,7 @@ import 'package:zap/shared/services/system/history/history_file_actions_service.
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';
 import 'package:zap/shared/utils/transfer_checksum.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 
 part 'nearby_native_transport_service_connection.dart';
 part 'nearby_native_transport_service_payload.dart';
@@ -217,9 +217,10 @@ class NearbyNativeTransportService extends AppResource {
         targetLabel: peer.displayName,
       );
       _putTransfer(ActiveTransfer(
+        routeLabel: 'Nearby',
         id: transferId,
         fileName: file.name,
-        status: 'Sending nearby transfer...',
+        status: 'Sending nearby transferâ¦',
         progress: 0,
         isDownload: false,
         phase: TransferUiPhase.transferring,
@@ -293,3 +294,4 @@ class NearbyNativeTransportService extends AppResource {
     return isSupportedPlatform && _started;
   }
 }
+

@@ -89,17 +89,17 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
   @override
   Widget build(BuildContext context) {
     return ProfileSheetScaffold(
-      title: 'Receive Defaults',
+      title: 'Receive defaults',
       subtitle: 'Choose how trusted incoming files should be saved.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _SettingCard(
             title: 'Default save folder',
-            subtitle: _directory ?? 'Loading...',
+            subtitle: _directory ?? 'Loading…',
             trailing: FilledButton.tonal(
               onPressed: _supportsDirectoryPicker ? _pickDirectory : null,
-              child: Text(_isPicking ? 'Choosing...' : 'Change'),
+              child: Text(_isPicking ? 'Choosing…' : 'Change'),
             ),
           ),
           const SizedBox(height: 12),
@@ -142,7 +142,7 @@ class _ReceiveDefaultsSheetState extends State<ReceiveDefaultsSheet> {
           ),
           const SizedBox(height: 12),
           _ReceiveToggleCard(
-            title: 'Quick Accept',
+            title: 'Quick accept',
             subtitle:
                 'Skip the folder and settings prompt and immediately accept transfers using your defaults.',
             value: _quickAccept,

@@ -11,7 +11,7 @@ Future<bool> _sendDirectTransferEntries(
     final queued = runtime.entries[j].transferId;
     controller._updateTransfer(
       queued,
-      status: 'Queued in batch...',
+      status: 'Queued in batch…',
       detail: 'Waiting for the active connection.',
     );
     if (controller._transferSessionIds.containsKey(queued)) {
@@ -31,7 +31,7 @@ Future<bool> _sendDirectTransferEntries(
     }
 
     controller._currentTransferId = entry.transferId;
-    controller._updateTransfer(entry.transferId, status: 'Sending...');
+    controller._updateTransfer(entry.transferId, status: 'Sending…');
     controller._setLiveCancelAction(entry.transferId);
 
     try {

@@ -22,17 +22,22 @@ String _buildTransferSubtitle(ActiveTransfer transfer) {
   final total = transfer.totalBytes;
   final phase = transfer.phase;
   
-  // Resolve connection type (LAN, WebRTC, etc)
+  // Resolve connection type. An explicit routeLabel from the transport wins;
+  // otherwise fall back to the legacy detail-text heuristic.
+  final explicitRoute = transfer.routeLabel;
   final detail = (transfer.detail ?? transfer.status).toLowerCase();
   final String route;
-  if (detail.contains('lan')) {
-    route = 'LAN';
+  if (explicitRoute != null && explicitRoute.isNotEmpty) {
+    route = explicitRoute;
+  } else if (detail.contains('lan')) {
+    route = 'LAN Direct';
   } else if (detail.contains('nearby') || detail.contains('local')) {
     route = 'Nearby';
-  } else if (detail.contains('friend')) {
-    route = 'Relay';
-  } else if (detail.contains('remote') || detail.contains('web')) {
-    route = 'Remote';
+  } else if (detail.contains('friend') ||
+      detail.contains('relay') ||
+      detail.contains('remote') ||
+      detail.contains('web')) {
+    route = 'Internet';
   } else {
     route = transfer.isDownload ? 'Incoming' : 'Direct';
   }

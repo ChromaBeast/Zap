@@ -97,8 +97,8 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
         _updateTransfer(
           desc.transferId,
           status: sentBytes > bytes.length
-              ? 'Resuming nearby transfer...'
-              : 'Uploading...',
+              ? 'Resuming nearby transfer…'
+              : 'Uploading…',
           progress: totalBytes <= 0 ? 0.0 : sentBytes / totalBytes,
         );
       }

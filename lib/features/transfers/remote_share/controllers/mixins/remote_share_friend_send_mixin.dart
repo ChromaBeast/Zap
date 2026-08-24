@@ -29,7 +29,7 @@ mixin _RemoteShareFriendSendMixin
     _addTransfer(ActiveTransfer(
       id: effectiveTransferId,
       fileName: file.name,
-      status: 'Preparing...',
+      status: 'Preparing…',
       progress: 0.0,
       isDownload: false,
       targetLabel: targetLabel,
@@ -62,7 +62,7 @@ mixin _RemoteShareFriendSendMixin
       );
       _updateTransfer(
         effectiveTransferId,
-        status: 'Creating request...',
+        status: 'Creating request…',
         targetLabel: targetLabel,
         batchIndex: 1,
         batchCount: 1,
@@ -199,7 +199,7 @@ mixin _RemoteShareFriendSendMixin
           infoToast: true,
         );
       });
-    } on FirebaseFunctionsException catch (e) {
+    } on ZapCallableException catch (e) {
       if (Zap.isDialogOpen ?? false) Zap.back();
       if (e.code == 'resource-exhausted') {
         _applyRateLimitToTransfer(effectiveTransferId, targetUid,
@@ -211,11 +211,11 @@ mixin _RemoteShareFriendSendMixin
         targetUid: targetUid,
         transferId: effectiveTransferId,
         status: 'Failed (request)',
-        detail: e.message ?? e.code,
+        detail: e.message,
         telemetryEnd: 'failed',
         telemetryData: {'code': e.code, 'message': e.message},
         toastTitle: 'Failed to send request',
-        toastDetail: e.message ?? e.toString(),
+        toastDetail: e.toString(),
       );
     } catch (e) {
       if (Zap.isDialogOpen ?? false) Zap.back();
@@ -233,3 +233,4 @@ mixin _RemoteShareFriendSendMixin
     }
   }
 }
+

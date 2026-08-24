@@ -67,11 +67,11 @@ class _TransfersSettingsGroupState
           AppListTile(
             leading: const Icon(Icons.folder_open_rounded,
                 color: AppTokens.signalBlue),
-            title: 'Default Save Location',
-            subtitle: _directory ?? 'Loading...',
+            title: 'Default save location',
+            subtitle: _directory ?? 'Loading…',
             trailing: TextButton(
               onPressed: _supportsDirectoryPicker ? _pickDirectory : null,
-              child: Text(_isPicking ? 'Choosing...' : 'Change'),
+              child: Text(_isPicking ? 'Choosing…' : 'Change'),
             ),
           ),
           AppListTile(
@@ -100,7 +100,7 @@ class _TransfersSettingsGroupState
           AppListTile(
             leading: const Icon(Icons.file_copy_rounded,
                 color: AppTokens.signalBlue),
-            title: 'Duplicate Handling',
+            title: 'Duplicate handling',
             subtitle: 'Action on existing files',
             trailing: DropdownButtonHideUnderline(
               child: DropdownButton<DuplicateNamePolicy>(

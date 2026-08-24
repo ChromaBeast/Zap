@@ -22,6 +22,7 @@ import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
+import 'package:zap/shared/services/system/notification/notification_service.dart';
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';
 import 'package:zap/shared/utils/transfer_checksum.dart';
 import 'package:zap/shared/utils/transfer_string_utils.dart';
@@ -137,7 +138,29 @@ class LanDirectTransportService extends AppResource {
     } catch (error) {
       Zap.log('LanDirectTransport: startHosting failed: $error');
       await _deviceService.clearLanDirectStatus();
+      _notifyHostingUnavailableOnce();
     }
+  }
+
+  /// One-shot per session: tell the user why peers won't offer direct Wi-Fi
+  /// transfers to this device (e.g. port bind blocked by firewall policy).
+  static bool _hostingNoticeShown = false;
+
+  void _notifyHostingUnavailableOnce() {
+    if (_hostingNoticeShown) return;
+    _hostingNoticeShown = true;
+    if (!Zap.isRegistered<SystemNoticeService>()) return;
+    unawaited(
+      Zap.find<SystemNoticeService>().addNotice(
+        title: 'Direct Wi-Fi receiving unavailable',
+        message:
+            'This device could not start its local transfer server, so other '
+            'devices cannot send to it over Wi-Fi directly. Internet '
+            'transfers still work.',
+        type: 'lan_host_unavailable',
+        metadata: 'lan_host_unavailable_session',
+      ),
+    );
   }
 
   Future<void> stopHosting() async {

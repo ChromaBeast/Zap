@@ -18,6 +18,11 @@ Future<void> _handleRemoteShareAcceptDialog(
     bytesNeeded: size,
   );
   final myUid = controller._authService.currentUser?.uid;
+  final senderLabel = _remoteSenderLabel(
+    controller,
+    senderId,
+    remoteUserId: remoteUserId,
+  );
   final admission = TransferAdmissionService.resolve().evaluateIncoming(
     senderUid: remoteUserId,
     recipientUid: myUid,
@@ -43,7 +48,7 @@ Future<void> _handleRemoteShareAcceptDialog(
       ),
     );
     controller._webRTCManager.acceptIncomingTransfer();
-    AppToast.loading('Downloading $fileName...');
+    _announceTrustedAutoAccept(fileName, senderLabel);
     final effectiveId = transferId.isNotEmpty
         ? transferId
         : DateTime.now().millisecondsSinceEpoch.toString();
@@ -51,10 +56,10 @@ Future<void> _handleRemoteShareAcceptDialog(
     controller._addTransfer(ActiveTransfer(
       id: effectiveId,
       fileName: fileName,
-      status: 'Downloading...',
+      status: 'Downloading…',
       progress: 0.0,
       isDownload: true,
-      targetLabel: senderId,
+      targetLabel: senderLabel,
       batchIndex: 1,
       batchCount: 1,
       phase: TransferUiPhase.transferring,
@@ -84,10 +89,10 @@ Future<void> _handleRemoteShareAcceptDialog(
     return;
   }
   final decision = await TransferAcceptDialog.show(
-    titleText: 'Incoming File Request',
-    senderLabel: 'Device: $senderId',
+    titleText: 'Incoming file request',
+    senderLabel: senderLabel,
     summaryName: fileName,
-    sizeLabel: '${(size / 1024 / 1024).toStringAsFixed(2)} MB',
+    sizeLabel: _humanFileSize(size),
     fileOptions: [
       TransferAcceptFileOption(
         id: transferId,
@@ -144,23 +149,23 @@ Future<void> _handleRemoteShareAcceptDialog(
     ),
   );
   controller._webRTCManager.acceptIncomingTransfer();
-  AppToast.loading('Downloading $fileName...');
+  AppToast.loading('Downloading $fileName…');
   final effectiveId = transferId.isNotEmpty
       ? transferId
       : DateTime.now().millisecondsSinceEpoch.toString();
-  controller._currentTransferId = effectiveId;
-  controller._addTransfer(ActiveTransfer(
-    id: effectiveId,
-    fileName: fileName,
-    status: 'Downloading...',
-    progress: 0.0,
-    isDownload: true,
-    targetLabel: senderId,
-    batchIndex: 1,
-    batchCount: 1,
-    phase: TransferUiPhase.transferring,
-  ));
-  if (remoteUserId != null) {
+    controller._currentTransferId = effectiveId;
+    controller._addTransfer(ActiveTransfer(
+      id: effectiveId,
+      fileName: fileName,
+      status: 'Downloading…',
+      progress: 0.0,
+      isDownload: true,
+      targetLabel: senderLabel,
+      batchIndex: 1,
+      batchCount: 1,
+      phase: TransferUiPhase.transferring,
+    ));
+    if (remoteUserId != null) {
     controller._transferRuntimeOwners[effectiveId] = remoteUserId;
     controller._watchTransferRuntime(
       transferId: effectiveId,
@@ -177,9 +182,60 @@ Future<void> _handleRemoteShareAcceptDialog(
       transferId: effectiveId,
       fileName: fileName,
       isDownload: true,
-      status: 'Receiving on this device...',
+      status: 'Receiving on this device…',
       detail: 'Saving to your selected folder.',
       stage: TransferNotificationStage.transferring,
     );
   }
+}
+
+String _remoteSenderLabel(
+  _RemoteShareStateMixin controller,
+  String deviceId, {
+  String? remoteUserId,
+}) {
+  if (remoteUserId != null && remoteUserId.isNotEmpty) {
+    final friend = controller._friendsService.friends
+        .firstWhereOrNull((f) => f.friendUserId == remoteUserId);
+    final displayName = friend?.friendDisplayName.trim() ?? '';
+    if (displayName.isNotEmpty) return displayName;
+  }
+  final device = controller._deviceService.myDevices
+      .firstWhereOrNull((d) => d.id == deviceId);
+  final deviceName = device?.name.trim() ?? '';
+  if (deviceName.isNotEmpty) return deviceName;
+  final shortId = deviceId.length > 5 ? deviceId.substring(0, 5) : deviceId;
+  return 'Device • $shortId';
+}
+
+void _announceTrustedAutoAccept(String fileName, String senderLabel) {
+  final ctx = Zap.context;
+  if (ctx == null) {
+    AppToast.loading('Downloading $fileName…');
+    return;
+  }
+  ScaffoldMessenger.maybeOf(ctx)
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 4),
+        content: Text('Auto-accepted from $senderLabel — transfer starting'),
+      ),
+    );
+}
+
+String _humanFileSize(int bytes) {
+  if (bytes <= 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  var i = 0;
+  var size = bytes.toDouble();
+  while (size >= 1024 && i < units.length - 1) {
+    size /= 1024;
+    i++;
+  }
+  final formatted = size == size.truncateToDouble()
+      ? size.toInt().toString()
+      : size.toStringAsFixed(1);
+  return '$formatted ${units[i]}';
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,6 +67,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   Future<void> _checkClipboard() async {
+    if (kIsWeb) return;
     try {
       final data = await Clipboard.getData(Clipboard.kTextPlain);
       final text = data?.text;

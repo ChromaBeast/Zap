@@ -7,7 +7,12 @@ import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/core/widgets/app_empty_state.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_list_tile.dart';
 import 'package:zap/features/friends/widgets/sheets/friend_detail_sheet.dart';
-import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart'
+    show
+        AppWidthSize,
+        ResponsiveContent,
+        appWidthSizeFor,
+        appContentMaxWidth;
 
 class FriendsTab extends StatelessWidget {
   final FriendsFeatureState controller;
@@ -33,7 +38,7 @@ class FriendsTab extends StatelessWidget {
             iconData: Icons.people_outline,
             headline: 'No friends yet',
             subtext: 'Add a friend to start sharing.',
-            actionLabel: 'Add Friend',
+            actionLabel: 'Add friend',
             onAction: () => context.push(AppRoutes.addFriend),
           ),
         );
@@ -68,21 +73,57 @@ class FriendsTab extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    child: ListView.builder(
-                      padding: EdgeInsets.fromLTRB(20, 4, 20, bottomPadding),
-                      itemCount: friends.length,
-                      itemBuilder: (context, index) {
-                        final friend = friends[index];
-                        return FriendListTile(
-                          friend: friend,
-                          onTap: () => FriendDetailSheet.show(
-                            context,
-                            friend,
-                            controller,
+                    child: LayoutBuilder(
+                      builder: (context, inner) {
+                        final wide = appWidthSizeFor(inner.maxWidth) !=
+                            AppWidthSize.compact;
+                        if (!wide) {
+                          return ListView.builder(
+                            padding:
+                                EdgeInsets.fromLTRB(20, 4, 20, bottomPadding),
+                            itemCount: friends.length,
+                            itemBuilder: (context, index) {
+                              final friend = friends[index];
+                              return FriendListTile(
+                                friend: friend,
+                                onTap: () => FriendDetailSheet.show(
+                                  context,
+                                  friend,
+                                  controller,
+                                ),
+                                onRemove: () => controller.removeFriend(friend),
+                                onToggleFavorite: () =>
+                                    controller.toggleFavorite(friend),
+                              );
+                            },
+                          );
+                        }
+                        // Two-column feel on medium/expanded windows; tiles
+                        // are width-flexible rows so they reflow safely.
+                        return GridView.builder(
+                          padding:
+                              EdgeInsets.fromLTRB(20, 4, 20, bottomPadding),
+                          gridDelegate:
+                              const SliverGridDelegateWithMaxCrossAxisExtent(
+                            maxCrossAxisExtent: 440,
+                            mainAxisExtent: 76,
+                            crossAxisSpacing: 12,
                           ),
-                          onRemove: () => controller.removeFriend(friend),
-                          onToggleFavorite: () =>
-                              controller.toggleFavorite(friend),
+                          itemCount: friends.length,
+                          itemBuilder: (context, index) {
+                            final friend = friends[index];
+                            return FriendListTile(
+                              friend: friend,
+                              onTap: () => FriendDetailSheet.show(
+                                context,
+                                friend,
+                                controller,
+                              ),
+                              onRemove: () => controller.removeFriend(friend),
+                              onToggleFavorite: () =>
+                                  controller.toggleFavorite(friend),
+                            );
+                          },
                         );
                       },
                     ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 
 class FriendInitialAvatar extends StatelessWidget {
   final String label;
@@ -32,7 +33,7 @@ class FriendInitialAvatar extends StatelessWidget {
             label.isNotEmpty ? label[0].toUpperCase() : '?',
             style: TextStyle(
               fontSize: 20,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: accent,
             ),
           ),
@@ -44,7 +45,7 @@ class FriendInitialAvatar extends StatelessWidget {
             width: 13,
             height: 13,
             decoration: BoxDecoration(
-              color: isOnline ? const Color(0xFF00B8A9) : theme.dividerColor,
+              color: isOnline ? AppTokens.tealSignal : theme.dividerColor,
               shape: BoxShape.circle,
               border: Border.all(color: theme.cardColor, width: 2),
             ),
@@ -79,12 +80,12 @@ class FriendCardSurface extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(AppTokens.r28),
           child: Ink(
             padding: padding,
             decoration: BoxDecoration(
               color: theme.cardColor,
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(AppTokens.r28),
               border: Border.all(color: borderColor),
               boxShadow: [
                 BoxShadow(
@@ -141,14 +142,14 @@ class FriendActionButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           minimumSize: const Size.fromHeight(48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppTokens.r16),
             side: prominent
                 ? BorderSide.none
                 : BorderSide(color: baseColor.withValues(alpha: 0.12)),
           ),
           textStyle: const TextStyle(
             fontSize: 13,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),

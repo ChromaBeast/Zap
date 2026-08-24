@@ -42,7 +42,7 @@ mixin _LocalShareStateMixin on AppFeatureState {
     _transfers[id] = ActiveTransfer(
       id: id,
       fileName: fileName,
-      status: 'Connecting...',
+      status: 'Connecting…',
       progress: 0.0,
       isDownload: isDownload,
       targetLabel: targetLabel,

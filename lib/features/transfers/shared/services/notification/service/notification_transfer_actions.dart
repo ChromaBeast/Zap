@@ -215,7 +215,7 @@ Future<void> _showTransferActionFallbackNotification({
     notificationDetails: const NotificationDetails(
       android: AndroidNotificationDetails(
         'zap_transfers',
-        'File Transfers',
+        'File transfers',
         channelDescription: 'Notifications for incoming file transfers',
         importance: Importance.high,
         priority: Priority.high,

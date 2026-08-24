@@ -51,7 +51,7 @@ Future<void> _promptFriendShareRequestAcceptance(
     controller._handledRequestIds.add(request.id);
     controller._update(
       requestTransferId,
-      status: 'Accepting...',
+      status: 'Accepting…',
       detail: controller._requestDetail(request),
       phase: TransferUiPhase.waiting,
     );
@@ -76,7 +76,7 @@ Future<void> _promptFriendShareRequestAcceptance(
     );
   } else {
     decision = await TransferAcceptDialog.show(
-      titleText: files.length > 1 ? 'Incoming Files' : 'Incoming File',
+      titleText: files.length > 1 ? 'Incoming files' : 'Incoming file',
       senderLabel: 'From ${request.senderName ?? 'Someone'}',
       summaryName: controller._requestSummaryName(request),
       sizeLabel: FileSizeFormatter.format(totalSize),
@@ -107,7 +107,7 @@ Future<void> _promptFriendShareRequestAcceptance(
     controller._handledRequestIds.add(request.id);
     controller._update(
       requestTransferId,
-      status: 'Declining...',
+      status: 'Declining…',
       detail: controller._requestDetail(request),
       phase: TransferUiPhase.cancelled,
     );
@@ -171,7 +171,7 @@ Future<void> _promptFriendShareRequestAcceptance(
   controller._handledRequestIds.add(request.id);
   controller._update(
     requestTransferId,
-    status: 'Accepting...',
+    status: 'Accepting…',
     detail: controller._requestDetail(request),
     phase: TransferUiPhase.waiting,
   );

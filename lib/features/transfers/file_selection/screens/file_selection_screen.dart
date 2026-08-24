@@ -12,6 +12,7 @@ import 'package:zap/features/transfers/remote_share/controllers/remote_share_wor
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class FileSelectionScreen extends ConsumerWidget {
   const FileSelectionScreen({super.key});
@@ -33,7 +34,7 @@ class FileSelectionScreen extends ConsumerWidget {
         primaryLabel: 'Discard',
         onPrimary: () => Zap.back<bool>(result: true),
         primaryDestructive: true,
-        secondaryLabel: 'Keep Editing',
+        secondaryLabel: 'Keep editing',
         onSecondary: () => Zap.back<bool>(result: false),
       ),
     );
@@ -61,7 +62,7 @@ class FileSelectionScreen extends ConsumerWidget {
           padding: EdgeInsets.zero,
           bottomNavigationBar: StickyBottomBar(controller: controller),
           appBar: AppAppBar(
-            titleText: 'Select Files',
+            titleText: 'Select files',
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),
               onPressed: () => _closeSelectionScreen(context, controller),
@@ -69,7 +70,9 @@ class FileSelectionScreen extends ConsumerWidget {
           ),
           body: _FileSelectionDropSurface(
             controller: controller,
-            child: Column(
+            child: ResponsiveContent(
+              padding: EdgeInsets.zero,
+              child: Column(
               children: [
                 CategoryChipsRow(controller: controller),
                 AddFilesZone(controller: controller),
@@ -83,6 +86,7 @@ class FileSelectionScreen extends ConsumerWidget {
                 SelectedFilesList(controller: controller),
               ],
             ),
+              ),
           ),
         ),
       ),

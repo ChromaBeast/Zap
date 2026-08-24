@@ -62,7 +62,7 @@ class TransferAcceptDestinationCard extends StatelessWidget {
             trailing: canChooseDirectory
                 ? TextButton(
                     onPressed: onPickDirectory,
-                    child: Text(isPickingDirectory ? 'Choosing...' : 'Change'),
+                    child: Text(isPickingDirectory ? 'Choosing…' : 'Change'),
                   )
                 : const Text('Downloads'),
           ),

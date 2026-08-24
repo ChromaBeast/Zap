@@ -9,7 +9,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/history/models/transfer_proof_export.dart';
 
 class FileDetailsScreen extends StatelessWidget {
@@ -48,7 +48,7 @@ class FileDetailsScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildSectionTitle(context, 'File Information'),
+            _buildSectionTitle(context, 'File information'),
             const SizedBox(height: 10),
             _buildCard(context, cardBg, [
               _buildDetailRow(context, 'Name', item.fileName, onCopy: () => _copy(item.fileName)),
@@ -56,23 +56,23 @@ class FileDetailsScreen extends StatelessWidget {
               _buildDetailRow(context, 'Type', item.fileName.split('.').last.toUpperCase()),
               _buildDetailRow(
                 context,
-                'Status on Disk',
+                'Status on disk',
                 exists ? 'Available locally' : 'Not on device',
                 valueColor: exists ? AppTokens.signalGreen : AppTokens.signalRose,
               ),
               if (path.isNotEmpty)
-                _buildDetailRow(context, 'Storage Path', path, isMonospace: true, onCopy: () => _copy(path)),
+                _buildDetailRow(context, 'Storage path', path, isMonospace: true, onCopy: () => _copy(path)),
             ]),
             const SizedBox(height: 24),
-            _buildSectionTitle(context, 'Transfer Information'),
+            _buildSectionTitle(context, 'Transfer information'),
             const SizedBox(height: 10),
             _buildCard(context, cardBg, [
-              _buildDetailRow(context, 'Direction', item.isSender ? 'Sent File' : 'Received File'),
+              _buildDetailRow(context, 'Direction', item.isSender ? 'Sent file' : 'Received file'),
               _buildDetailRow(context, 'Opponent', item.userOrDeviceName, onCopy: () => _copy(item.userOrDeviceName)),
-              _buildDetailRow(context, 'Completed At', item.timestamp.toLocal().toString()),
+              _buildDetailRow(context, 'Completed at', item.timestamp.toLocal().toString()),
               if (metadata != null) ...[
-                _buildDetailRow(context, 'Transfer Route', metadata.routeLabel),
-                _buildDetailRow(context, 'Security', metadata.encrypted ? 'End-to-End Encrypted' : 'Standard Connection'),
+                _buildDetailRow(context, 'Transfer route', metadata.routeLabel),
+                _buildDetailRow(context, 'Security', metadata.encrypted ? 'End-to-end encrypted' : 'Standard connection'),
               ],
               if (isFailed) _buildAutoResumeRow(context, controller, item.id),
             ]),
@@ -117,7 +117,7 @@ class FileDetailsScreen extends StatelessWidget {
       title,
       style: Theme.of(context).textTheme.titleSmall?.copyWith(
             color: Theme.of(context).colorScheme.primary,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             letterSpacing: 0.5,
           ),
     );
@@ -204,7 +204,7 @@ class FileDetailsScreen extends StatelessWidget {
             ),
             onPressed: () => _shareProof(item, metadata),
             icon: const Icon(Icons.ios_share_rounded, size: 20),
-            label: const Text('Share Receipt', style: TextStyle(fontWeight: FontWeight.w700)),
+            label: const Text('Share receipt', style: TextStyle(fontWeight: FontWeight.w700)),
           ),
         ),
         const SizedBox(width: 14),
@@ -218,7 +218,7 @@ class FileDetailsScreen extends StatelessWidget {
               await controller.resendEntry(item);
             },
             icon: const Icon(Icons.refresh_rounded, size: 20),
-            label: const Text('Resend File', style: TextStyle(fontWeight: FontWeight.w700)),
+            label: const Text('Resend file', style: TextStyle(fontWeight: FontWeight.w700)),
           ),
         ),
       ],
@@ -234,7 +234,7 @@ class FileDetailsScreen extends StatelessWidget {
       );
       await SharePlus.instance.share(
         ShareParams(
-          text: 'Zap Transfer Proof\n${const JsonEncoder.withIndent('  ').convert(payload.toJson())}',
+          text: 'Zap transfer proof\n${const JsonEncoder.withIndent('  ').convert(payload.toJson())}',
         ),
       );
       AppToast.success('Receipt exported successfully');

@@ -2,6 +2,10 @@ part of 'device_service.dart';
 
 extension DeviceServiceRegistration on DeviceService {
   Future<void> _registerCurrentDevice(String uid) async {
+    // Re-hydrate now that the UID is known: onInit runs before Firebase may
+    // have restored the session, and the presence write below must reflect
+    // THIS account's cached preference, never another account's.
+    hydrateOnlineStatusVisibility(uid: uid);
     String deviceId = '';
     String deviceName = '';
     String os = '';
@@ -82,10 +86,11 @@ extension DeviceServiceRegistration on DeviceService {
     });
 
     // Minimal public presence (used for friends online status). Stays false
-    // when the user has turned off online-status sharing.
+    // when the user has turned off online-status sharing, and lastSeen is
+    // not advanced while hidden so friends cannot track activity.
     await presenceRef.update({
       'isOnline': shareOnlineStatus.value,
-      'lastSeen': ServerValue.timestamp,
+      if (shareOnlineStatus.value) 'lastSeen': ServerValue.timestamp,
     });
 
     // Initialize WebRTC signaling
@@ -104,7 +109,7 @@ extension DeviceServiceRegistration on DeviceService {
     });
     presenceRef.onDisconnect().update({
       'isOnline': false,
-      'lastSeen': ServerValue.timestamp,
+      if (shareOnlineStatus.value) 'lastSeen': ServerValue.timestamp,
     });
   }
 }

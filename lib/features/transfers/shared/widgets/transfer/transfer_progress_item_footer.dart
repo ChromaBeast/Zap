@@ -39,6 +39,7 @@ Widget? _buildTransferProgressFooter({
           style: theme.textTheme.bodySmall?.copyWith(
             color: tertiaryText,
             height: 1.25,
+            fontFeatures: AppTokens.tabularNums,
           ),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,

@@ -21,8 +21,11 @@ SliverGridDelegateWithFixedCrossAxisCount _targetGridDelegateForWidth(
     );
   }
 
-  return const SliverGridDelegateWithFixedCrossAxisCount(
-    crossAxisCount: 4,
+  // The sheet spans full window width on desktop, so keep raising density
+  // past the old hard cap of 4 (~180px max tile extent, bounded at 8).
+  final columns = (width ~/ 192).clamp(4, 8).toInt();
+  return SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: columns,
     mainAxisSpacing: 18,
     crossAxisSpacing: 12,
     mainAxisExtent: 112,
@@ -47,7 +50,7 @@ class _SheetTitleBlock extends StatelessWidget {
         Text(
           title,
           style: Zap.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 6),
@@ -72,7 +75,7 @@ class _SectionHeader extends StatelessWidget {
     return Text(
       title,
       style: Zap.textTheme.labelLarge?.copyWith(
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w700,
         color: Zap.theme.colorScheme.onSurface.withValues(alpha: 0.78),
       ),
     );
@@ -211,7 +214,7 @@ class _RemoteDeviceRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Zap.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 4),

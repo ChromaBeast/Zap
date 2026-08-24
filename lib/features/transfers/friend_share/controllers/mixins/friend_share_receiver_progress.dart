@@ -21,7 +21,7 @@ void _watchFriendShareAcceptedFiles(
     );
     controller._update(
       localId,
-      status: 'Waiting for sender...',
+      status: 'Waiting for sender…',
       targetLabel: senderLabel ?? senderUid,
       batchIndex: i + 1,
       batchCount: files.length,
@@ -72,7 +72,7 @@ void _watchFriendShareSingleFile(
   );
   controller._update(
     transferId,
-    status: 'Waiting for sender...',
+    status: 'Waiting for sender…',
     targetLabel: senderLabel ?? senderUid,
     batchIndex: 1,
     batchCount: 1,

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/core_providers.dart';
@@ -8,6 +7,7 @@ import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/app_shell/screens/home_screen.dart';
 import 'package:zap/features/app_shell/widgets/main_screen_nav_bar.dart';
+import 'package:zap/features/app_shell/widgets/main_screen_nav_rail.dart';
 import 'package:zap/features/app_shell/widgets/quick_actions_sheet.dart';
 import 'package:zap/features/friends/screens/friends_screen.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
@@ -15,7 +15,8 @@ import 'package:zap/features/transfers/history/screens/history_screen.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});
@@ -64,11 +65,11 @@ class _MainScreenState extends ConsumerState<MainScreen>
         if (!hasActive) {
           ref.read(deviceServiceProvider).goOffline();
           ref.read(friendsServiceProvider).stopListening();
-        } else if (Platform.isIOS) {
+        } else if (!AppPlatform.isIOS) {
           AppToast.info(
             'Transfer running in background',
             detail:
-                'iOS allows up to ~30 seconds — keep the app open for large files.',
+                'iOS allows up to ~30 seconds â keep the app open for large files.',
           );
         }
       }
@@ -94,19 +95,40 @@ class _MainScreenState extends ConsumerState<MainScreen>
     return ListenableBuilder(
       listenable: themeState,
       builder: (context, _) {
+        // Side rail at the expanded breakpoint; floating pill below it.
+        final useSideNav =
+            appWidthSizeFor(MediaQuery.sizeOf(context).width) ==
+            AppWidthSize.expanded;
+        final page = AppSignalBuilder(() => pages[controller.selectedIndex]);
         return Scaffold(
           extendBody: true,
-          body: AppSignalBuilder(() => pages[controller.selectedIndex]),
-          bottomNavigationBar: AppSignalBuilder(
-            () => MainScreenNavBar(
-              selectedIndex: controller.selectedIndex,
-              onTabSelected: controller.changeIndex,
-              onQuickActions: () => QuickActionsSheet.show(context),
-              badges: controller.navBadges.value,
-            ),
-          ),
+          body: useSideNav
+              ? Row(
+                  children: [
+                    MainScreenNavRail(
+                      selectedIndex: controller.selectedIndex,
+                      onTabSelected: controller.changeIndex,
+                      onQuickActions: () => QuickActionsSheet.show(context),
+                      badges: controller.navBadges.value,
+                    ),
+                    Expanded(child: page),
+                  ],
+                )
+              : page,
+          bottomNavigationBar: useSideNav
+              ? null
+              : AppSignalBuilder(
+                  () => MainScreenNavBar(
+                    selectedIndex: controller.selectedIndex,
+                    onTabSelected: controller.changeIndex,
+                    onQuickActions: () => QuickActionsSheet.show(context),
+                    badges: controller.navBadges.value,
+                  ),
+                ),
         );
       },
     );
   }
 }
+
+

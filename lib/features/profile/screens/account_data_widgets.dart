@@ -26,7 +26,7 @@ class ExportCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Your Data',
+            'Your data',
             style: AppTokens.titleMd.copyWith(color: AppTokens.textFor(context)),
           ),
           const SizedBox(height: AppTokens.space8),
@@ -47,7 +47,7 @@ class ExportCard extends StatelessWidget {
           ],
           const SizedBox(height: AppTokens.space16),
           AppButton(
-            label: 'Request Export',
+            label: 'Request export',
             variant: AppButtonVariant.secondary,
             isLoading: isBusy,
             onTap: onRequest,
@@ -69,7 +69,7 @@ class DownloadCard extends StatelessWidget {
       glow: AppTokens.signalGreen,
       child: Row(
         children: [
-          const AppStatusBadge(status: AppStatus.success, label: 'Export Ready'),
+          const AppStatusBadge(status: AppStatus.success, label: 'Export ready'),
           const Spacer(),
           AppButton(
             label: 'Download',
@@ -95,7 +95,7 @@ class DeleteCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Delete Account',
+            'Delete account',
             style: AppTokens.titleMd.copyWith(color: AppTokens.textFor(context)),
           ),
           const SizedBox(height: AppTokens.space8),
@@ -107,7 +107,7 @@ class DeleteCard extends StatelessWidget {
           ),
           const SizedBox(height: AppTokens.space16),
           AppButton(
-            label: 'Delete Account',
+            label: 'Delete account',
             variant: AppButtonVariant.destructive,
             onTap: onDelete,
           ),

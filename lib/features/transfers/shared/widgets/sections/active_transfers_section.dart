@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/friend_share/controllers/friend_share_workflow.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
@@ -94,10 +96,10 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
                   Icon(Icons.warning_amber_rounded, color: AppTokens.signalAmber, size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    'Needs Attention',
+                    'Needs attention',
                     style: AppTokens.titleMd.copyWith(
                       color: AppTokens.textFor(context),
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -129,10 +131,10 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
                   Icon(Icons.swap_calls_rounded, color: AppTokens.signalBlue, size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    'Active Transfers',
+                    'Active transfers',
                     style: AppTokens.titleMd.copyWith(
                       color: AppTokens.textFor(context),
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -174,7 +176,13 @@ class _TransferGroupList extends StatelessWidget {
       padding: EdgeInsets.zero,
       itemCount: transfers.length,
       separatorBuilder: (_, __) => const SizedBox(height: AppTokens.space8),
-      itemBuilder: (context, index) => TransferProgressItem(transfer: transfers[index]),
+      itemBuilder: (context, index) => AppEntranceStagger(
+        delay: AppMotion.staggerFor(
+          context,
+          Duration(milliseconds: 60 * index),
+        ),
+        child: TransferProgressItem(transfer: transfers[index]),
+      ),
     );
   }
 }
@@ -200,10 +208,10 @@ class _LoadingSection extends StatelessWidget {
               Icon(Icons.swap_calls_rounded, color: AppTokens.signalBlue, size: 20),
               const SizedBox(width: 8),
               Text(
-                'Active Transfers',
+                'Active transfers',
                 style: AppTokens.titleMd.copyWith(
                   color: AppTokens.textFor(context),
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],

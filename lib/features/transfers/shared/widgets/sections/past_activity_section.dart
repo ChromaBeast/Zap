@@ -43,7 +43,9 @@ class _PastActivitySectionState extends State<PastActivitySection> {
     return AppSignalBuilder(() {
       final files = historyController.recentTerminalHistory;
       if (files.isEmpty) return const SizedBox.shrink();
-      final displayFiles = files.take(6).toList(); // Show up to 6 most recent files in a 3-column grid
+      // Show up to 6 most recent files; tiles cap at ~132px wide so the grid
+      // stays thumbnail-sized on wide windows instead of ballooning.
+      final displayFiles = files.take(6).toList();
 
       return AppGlassCard(
         blur: 20,
@@ -58,10 +60,10 @@ class _PastActivitySectionState extends State<PastActivitySection> {
                 Padding(
                   padding: const EdgeInsets.only(left: 4),
                   child: Text(
-                    'Recent Activity',
+                    'Recent activity',
                     style: AppTokens.titleMd.copyWith(
                       color: AppTokens.textFor(context),
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -71,7 +73,7 @@ class _PastActivitySectionState extends State<PastActivitySection> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     child: Text(
-                      'See All',
+                      'See all',
                       style: AppTokens.bodyMd.copyWith(
                         color: theme.colorScheme.primary,
                         fontWeight: FontWeight.w700,
@@ -86,8 +88,8 @@ class _PastActivitySectionState extends State<PastActivitySection> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: displayFiles.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 132,
                 crossAxisSpacing: 8,
                 mainAxisSpacing: 8,
                 childAspectRatio: 1,

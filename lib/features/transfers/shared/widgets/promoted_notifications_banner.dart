@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -28,7 +29,7 @@ class _PromotedNotificationsBannerState extends State<PromotedNotificationsBanne
   }
 
   Future<void> _checkEligibility() async {
-    if (!Platform.isAndroid) return;
+    if (kIsWeb || !Platform.isAndroid) return;
     
     final prompted = _storage.read<bool>(_storageKey) ?? false;
     if (prompted) return;
@@ -80,7 +81,7 @@ class _PromotedNotificationsBannerState extends State<PromotedNotificationsBanne
                 const SizedBox(width: AppTokens.space12),
                 Expanded(
                   child: Text(
-                    'Enable Status Bar Updates',
+                    'Enable status bar updates',
                     style: AppTokens.titleMd.copyWith(
                       color: AppTokens.textFor(context),
                       fontWeight: FontWeight.w700,
@@ -89,10 +90,14 @@ class _PromotedNotificationsBannerState extends State<PromotedNotificationsBanne
                 ),
                 IconButton(
                   icon: const Icon(LucideIcons.x, size: 16),
+                  tooltip: 'Dismiss',
                   onPressed: _dismiss,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  splashRadius: 16,
+                  visualDensity: VisualDensity.compact,
+                  style: IconButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                 ),
               ],
             ),

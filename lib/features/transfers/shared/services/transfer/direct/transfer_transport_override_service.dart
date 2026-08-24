@@ -24,9 +24,9 @@ extension TransferTransportOverrideX on TransferTransportOverride {
       case TransferTransportOverride.auto:
         return 'Auto';
       case TransferTransportOverride.forceDirect:
-        return 'Force Direct';
+        return 'Force direct';
       case TransferTransportOverride.forceRelay:
-        return 'Force Relay';
+        return 'Force relay';
     }
   }
 

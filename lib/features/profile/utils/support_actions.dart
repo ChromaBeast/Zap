@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/profile/screens/privacy_policy_screen.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 
 class SupportActions {
   SupportActions._();

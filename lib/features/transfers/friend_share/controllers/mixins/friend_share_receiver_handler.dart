@@ -76,7 +76,7 @@ extension FriendShareReceiverHandler on FriendShareWorkflow {
           if (!_requestActionsInFlight.add(req.id)) return;
           _handledRequestIds.add(req.id);
           _update(transferId,
-              status: 'Declining...',
+              status: 'Declining…',
               detail: _requestDetail(req),
               targetLabel: senderLabel,
               batchIndex: 1,
