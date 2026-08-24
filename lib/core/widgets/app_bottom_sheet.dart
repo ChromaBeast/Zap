@@ -32,11 +32,17 @@ class AppBottomSheet extends StatelessWidget {
       backgroundColor: Colors.transparent,
       builder: (context) => TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
-        duration: AppMotion.normal,
-        curve: AppMotion.spring,
+        duration: AppMotion.fadeFor(context, AppMotion.normal),
+        curve: AppMotion.sheet,
         builder: (context, value, child) => Transform.translate(
-          offset: Offset(0, 28 * (1 - value)),
-          child: Opacity(opacity: value.clamp(0, 1), child: child),
+          offset: AppMotion.offsetFor(
+            context,
+            Offset(0, 24 * (1 - value)),
+          ),
+          child: Opacity(
+            opacity: AppMotion.isReduced(context) ? 1 : value.clamp(0, 1),
+            child: child,
+          ),
         ),
         child: AppBottomSheet(
           title: title,

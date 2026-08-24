@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
+import 'package:zap/shared/services/system/feedback/feedback_sound_service.dart';
+import 'package:zap/shared/state/zap.dart';
 
 class NotificationsSettingsCard extends StatefulWidget {
   const NotificationsSettingsCard({super.key});
@@ -11,12 +13,25 @@ class NotificationsSettingsCard extends StatefulWidget {
 }
 
 class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
+  FeedbackSettingsState? _feedback;
+
+  @override
+  void initState() {
+    super.initState();
+    try {
+      _feedback = Zap.find<FeedbackSettingsState>();
+    } catch (_) {
+      _feedback = null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final notificationService = NotificationService.to;
     final prefs = notificationService.notificationPreferences;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final feedback = _feedback;
 
     return AppGlassCard(
       blur: 20,
@@ -59,6 +74,40 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
               subtitle: 'Alert on incoming files',
             ),
           ),
+          if (feedback != null) ...[
+            const _HairlineDivider(),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.space16,
+                vertical: AppTokens.space12,
+              ),
+              child: AppToggle(
+                value: feedback.soundsEnabled,
+                onChanged: (val) async {
+                  await feedback.setSoundsEnabled(val);
+                  setState(() {});
+                },
+                label: 'Sound effects',
+                subtitle: 'Play a cue when transfers finish or fail',
+              ),
+            ),
+            const _HairlineDivider(),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.space16,
+                vertical: AppTokens.space12,
+              ),
+              child: AppToggle(
+                value: feedback.hapticsEnabled,
+                onChanged: (val) async {
+                  await feedback.setHapticsEnabled(val);
+                  setState(() {});
+                },
+                label: 'Haptic feedback',
+                subtitle: 'Vibration on taps and outcomes',
+              ),
+            ),
+          ],
         ],
       ),
     );
