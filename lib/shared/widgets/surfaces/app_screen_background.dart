@@ -19,27 +19,16 @@ class AppScreenBackground extends StatelessWidget {
       height: double.infinity,
       decoration: BoxDecoration(
         color: theme.scaffoldBackgroundColor,
-        gradient: isDark
-            ? const RadialGradient(
-                center: Alignment(-0.8, -0.6),
-                radius: 1.4,
-                colors: [
-                  Color(0xFF1E1B4B), // Deep indigo ambient glow
-                  Color(0xFF0F172A), // Midnight background
-                  Color(0xFF090D16), // Rich dark slate
-                ],
-                stops: [0.0, 0.5, 1.0],
-              )
-            : const RadialGradient(
-                center: Alignment(-0.8, -0.6),
-                radius: 1.4,
-                colors: [
-                  Color(0xFFEFF6FF), // Soft sky blue ambient
-                  Color(0xFFFAF9F7), // Warm light background
-                  Color(0xFFF1F5F9), // Subtle light surface
-                ],
-                stops: [0.0, 0.5, 1.0],
-              ),
+        // Warm token base with a faint brand-accent wash in the upper-left.
+        gradient: RadialGradient(
+          center: const Alignment(-0.8, -0.6),
+          radius: 1.4,
+          colors: [
+            AppTokens.signalBlue.withValues(alpha: isDark ? 0.10 : 0.06),
+            if (isDark) AppTokens.bgDark else AppTokens.bg,
+          ],
+          stops: const [0.0, 1.0],
+        ),
       ),
       child: child,
     );
