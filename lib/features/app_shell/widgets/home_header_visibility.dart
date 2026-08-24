@@ -7,7 +7,6 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/core/widgets/app_toast.dart';
 
 /// The tappable online-status row under the home greeting.
 ///

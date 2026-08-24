@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -30,6 +29,7 @@ class FeedbackSettingsState extends AppFeatureState
   bool _soundsEnabled = true;
   bool _hapticsEnabled = true;
 
+  @override
   bool get soundsEnabled => _soundsEnabled;
   bool get hapticsEnabled => _hapticsEnabled;
 

@@ -9,7 +9,6 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/core/widgets/app_toast.dart';
 
 class ShowQrScreen extends StatefulWidget {
   const ShowQrScreen({super.key});

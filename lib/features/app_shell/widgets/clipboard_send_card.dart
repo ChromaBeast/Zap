@@ -7,7 +7,6 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/core/widgets/app_toast.dart';
 
 class ClipboardSendCard extends StatelessWidget {
   const ClipboardSendCard({
