@@ -54,9 +54,7 @@ export function ArchitectureMatrix() {
             {rows.map((row) => (
               <tr key={row.feature}>
                 <td className="td-feature">{row.feature}</td>
-                <td className="td-zap">
-                  <span className="zap-cell">✓ {row.zap}</span>
-                </td>
+                <td className="td-zap">{row.zap}</td>
                 <td className="td-other">{row.cloud}</td>
                 <td className="td-other">{row.osLocked}</td>
               </tr>

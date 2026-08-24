@@ -995,3 +995,51 @@ a {
   line-height: 1.7;
   color: var(--text-secondary);
 }
+
+.privacy-section-card a {
+  color: var(--accent-cyan);
+  text-decoration: underline;
+  text-decoration-color: rgba(0, 212, 255, 0.35);
+  text-underline-offset: 2px;
+}
+
+/* Privacy Hero */
+.privacy-hero__inner {
+  max-width: 760px;
+}
+
+.privacy-hero__meta {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 14px 0 10px 0;
+}
+
+.privacy-hero__lede {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin: 0;
+}
+
+/* Peer avatar icon (SVG, not emoji) */
+.peer-avatar-icon {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-dim);
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Transfer count label inside title */
+.transfer-count {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
