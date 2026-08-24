@@ -18,8 +18,8 @@ export function LogoStage({ tone = "dark" }: LogoStageProps) {
         />
       </div>
       <div className="logo-stage__caption">
-        <span>Zap identity</span>
-        <strong>Ultra-fast. Encrypted. Direct.</strong>
+        <span>Zap Transfer Core</span>
+        <strong>Peer-to-peer · Encrypted · Cross-platform</strong>
       </div>
     </div>
   );

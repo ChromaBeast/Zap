@@ -3,96 +3,96 @@ export const modes = [
     icon: "⚡",
     title: "Remote transfer",
     body:
-      "Device-to-device file transfer over Firebase-signaled WebRTC. Your files travel a direct peer path — no relay, no cloud storage step.",
+      "Direct device-to-device streaming over WebRTC data channels with Firebase-signaled connection negotiation and optional TURN relay.",
   },
   {
     icon: "👥",
-    title: "Friend-based sharing",
+    title: "Friend sessions",
     body:
-      "Add friends once. Send to them directly with a request/accept flow that keeps discovery controlled and personal.",
+      "Persistent identity pairing and mutual friend requests. Initiate direct transfers to trusted devices without recurring QR scans.",
   },
   {
     icon: "📡",
     title: "Offline nearby",
     body:
-      "Same network or personal hotspot? Zap uses local UDP discovery and an encrypted HTTP session — no internet required.",
+      "Local Wi-Fi and hotspot transfers using UDP presence and Network Service Discovery (NSD) — zero internet connectivity required.",
   },
 ];
 
 export const proofPoints = [
   {
-    label: "Transfer modes",
+    label: "Transfer routes",
     value: "3",
-    detail: "Remote · Friends · Nearby",
+    detail: "WebRTC · Direct LAN · Offline hotspot",
   },
   {
-    label: "Encryption",
-    value: "AES-GCM",
-    detail: "X25519 identity keys, per-session payloads",
+    label: "Payload encryption",
+    value: "AES-256-GCM",
+    detail: "X25519 ECDH key exchange & per-packet nonces",
   },
   {
-    label: "Integrity",
-    value: "Verified",
-    detail: "Checksum on every file, every transfer",
+    label: "Data integrity",
+    value: "SHA-256",
+    detail: "Cryptographic hash verification on every file",
   },
 ];
 
 export const features = [
   {
-    title: "Batch transfers & folder support",
-    body: "Send multiple files or entire folder trees with relative-path preservation intact.",
+    title: "Batch & folder preservation",
+    body: "Transfer entire directory structures with relative paths preserved across platforms.",
   },
   {
-    title: "Duplicate handling",
-    body: "Keep both, replace, or skip — Zap surfaces the choice and respects your decision.",
+    title: "Duplicate resolution",
+    body: "Explicit overwrite, rename, or skip prompts before writing incoming files.",
   },
   {
-    title: "Persistent history",
-    body: "Every transfer is logged. Open, reveal, resend, remove, or delete from one view.",
+    title: "Local database history",
+    body: "Drift SQLite persistence for session logs, checksum audits, and file paths.",
   },
   {
-    title: "Durable recovery",
-    body: "Interrupted transfers resume where they left off. Progress is not discarded.",
+    title: "Resumable streaming",
+    body: "Chunked transfer protocol with resume capability on interrupted connections.",
   },
   {
-    title: "QR pairing",
-    body: "Scan to connect. No account sharing, no link forwarding.",
+    title: "QR safety pairing",
+    body: "Out-of-band identity key and fingerprint validation via camera scan.",
   },
   {
-    title: "Storage preflight",
-    body: "Receiver-side space check before the transfer begins — no mid-transfer surprises.",
+    title: "Receiver storage preflight",
+    body: "Validates available target disk space before socket streaming begins.",
   },
 ];
 
 export const howItWorks = [
   {
     step: "01",
-    title: "Pick your route",
-    body: "Choose Remote for cross-network transfers, Friends for trusted contacts, or Nearby for offline local sharing.",
+    title: "Select route & payload",
+    body: "Pick files or folders and select Remote (WebRTC), Friends, or Local Nearby discovery.",
   },
   {
     step: "02",
-    title: "Pair with confidence",
-    body: "QR code, friend identity, or local discovery — each path shows you exactly who you are connecting to before a byte moves.",
+    title: "Verify session handshake",
+    body: "Perform X25519 key exchange or WebRTC SDP negotiation with fingerprint verification.",
   },
   {
     step: "03",
-    title: "Files land verified",
-    body: "Checksum validation confirms every file arrived intact. History records the session. Recovery handles anything that interrupted.",
+    title: "Stream & verify checksum",
+    body: "Payload streams directly between devices. SHA-256 digests validate integrity on arrival.",
   },
 ];
 
 export const securityPoints = [
   {
-    title: "End-to-end encrypted nearby",
-    body: "X25519 device identity keys and AES-GCM encrypted payloads protect every offline nearby session from discovery to delivery.",
+    title: "Zero server-side file storage",
+    body: "File payloads never transit or get stored on central servers. Cloud services handle only authentication and signaling.",
   },
   {
-    title: "Verification code pairing",
-    body: "Both devices confirm a shared code before a session opens. You see who you are connecting to — always.",
+    title: "Authenticated encryption",
+    body: "Nearby transfers use X25519 ECDH keys with AES-256-GCM authenticated encryption and nonces to prevent replay attacks.",
   },
   {
-    title: "No server-side file storage",
-    body: "Zap does not hold your files. Firebase handles auth and signaling only. Your data moves between devices, not through ours.",
+    title: "WebRTC DTLS / SRTP",
+    body: "Remote transfers run over DTLS-encrypted WebRTC channels with optional TURN privacy relay to mask IP addresses.",
   },
 ];

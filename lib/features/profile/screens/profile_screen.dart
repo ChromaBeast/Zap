@@ -117,136 +117,142 @@ class ProfileScreen extends ConsumerWidget {
         return ResponsiveContent(
           padding: EdgeInsets.zero,
           child: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppTokens.space16,
-                vertical: AppTokens.space16,
-              ),
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  // ââ Hero card ââââââââââââââââââââââââââââââââââââââ
-                  UserProfileCard(
-                    name: userName,
-                    subtitle: '@$username',
-                    imageUrl: user?.photoURL,
-                    onTap: () =>
-                        EditProfileSheet.show(context, userName, user?.photoURL),
-                  ),
-                  const SizedBox(height: AppTokens.space24),
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppTokens.space16,
+                  vertical: AppTokens.space16,
+                ),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    // ââ Hero card ââââââââââââââââââââââââââââââââââââââ
+                    UserProfileCard(
+                      name: userName,
+                      subtitle: '@$username',
+                      imageUrl: user?.photoURL,
+                      onTap: () => EditProfileSheet.show(
+                          context, userName, user?.photoURL),
+                    ),
+                    const SizedBox(height: AppTokens.space24),
 
-                  // ââ Account ââââââââââââââââââââââââââââââââââââââââ
-                  const AppSectionHeader(title: 'Account', dim: true),
-                  const SizedBox(height: AppTokens.space8),
-                  ProfileSettingsGroup(
-                    children: [
-                      ProfileSettingsTile(
-                        icon: Icons.person_outline_rounded,
-                        title: 'Profile details',
-                        onTap: () => Zap.toNamed(AppRoutes.accountData),
-                      ),
-                      ProfileSettingsTile(
-                        icon: Icons.shield_outlined,
-                        title: 'Password',
-                        onTap: () => _sendPasswordReset(context, userEmail),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppTokens.space24),
-
-                  // ââ Preferences ââââââââââââââââââââââââââââââââââââ
-                  const AppSectionHeader(title: 'Preferences', dim: true),
-                  const SizedBox(height: AppTokens.space8),
-                  ProfileSettingsGroup(
-                    children: [
-                      ProfileSettingsTile(
-                        icon: Icons.dark_mode_outlined,
-                        title: 'Dark mode',
-                        trailing: AppToggle(
-                          value: isDark,
-                          onChanged: (val) {
-                            themeCtrl.setSelection(
-                              val
-                                  ? AppThemeSelection.dark
-                                  : AppThemeSelection.light,
-                            );
-                          },
+                    // ââ Account ââââââââââââââââââââââââââââââââââââââââ
+                    const AppSectionHeader(title: 'Account', dim: true),
+                    const SizedBox(height: AppTokens.space8),
+                    ProfileSettingsGroup(
+                      children: [
+                        ProfileSettingsTile(
+                          icon: Icons.person_outline_rounded,
+                          title: 'Profile details',
+                          onTap: () => Zap.toNamed(AppRoutes.accountData),
                         ),
-                      ),
-                      ProfileSettingsTile(
-                        icon: Icons.notifications_none_rounded,
-                        title: 'Notifications',
-                        onTap: NotificationSettingsSheet.show,
-                      ),
-                      ProfileSettingsTile(
-                        icon: Icons.lock_outline_rounded,
-                        title: 'Privacy & Discovery',
-                        onTap: PrivacyDiscoverySheet.show,
-                      ),
-                      ProfileSettingsTile(
-                        icon: Icons.language_rounded,
-                        title: 'Language',
-                        onTap: () => LanguagePickerSheet.show(context),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppTokens.space24),
-
-                  // ââ Support ââââââââââââââââââââââââââââââââââââââââ
-                  const AppSectionHeader(title: 'Support', dim: true),
-                  const SizedBox(height: AppTokens.space8),
-                  ProfileSettingsGroup(
-                    children: [
-                      ProfileSettingsTile(
-                        icon: Icons.headset_mic_outlined,
-                        title: 'Support',
-                        onTap: SupportActions.copySupportEmail,
-                      ),
-                      ProfileSettingsTile(
-                        icon: Icons.error_outline_rounded,
-                        title: 'Report an issue',
-                        onTap: () => _reportIssue(context),
-                      ),
-                      ProfileSettingsTile(
-                        icon: Icons.help_outline_rounded,
-                        title: 'About Zap',
-                        onTap: () => showAboutDialog(
-                          context: context,
-                          applicationName: 'Zap',
-                          applicationVersion: '2.0.0',
-                          applicationIcon: const FlutterLogo(size: 40),
-                          applicationLegalese: 'Â© 2026 Zap Authors',
+                        ProfileSettingsTile(
+                          icon: Icons.shield_outlined,
+                          title: 'Password',
+                          onTap: () => _sendPasswordReset(context, userEmail),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppTokens.space24),
+                      ],
+                    ),
+                    const SizedBox(height: AppTokens.space24),
 
-                  // ââ Danger zone ââââââââââââââââââââââââââââââââââââ
-                  ProfileSettingsGroup(
-                    children: [
-                      ProfileSettingsTile(
-                        icon: Icons.logout_rounded,
-                        title: 'Log out',
-                        destructive: true,
-                        onTap: () => _logout(context),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppTokens.space40),
-                  Center(
-                    child: Text(
-                      'Zap v2.0.0',
-                      style: AppTokens.label.copyWith(
-                        color: AppTokens.tertiaryTextFor(context),
+                    // ââ Preferences ââââââââââââââââââââââââââââââââââââ
+                    const AppSectionHeader(title: 'Preferences', dim: true),
+                    const SizedBox(height: AppTokens.space8),
+                    ProfileSettingsGroup(
+                      children: [
+                        ProfileSettingsTile(
+                          icon: Icons.dark_mode_outlined,
+                          title: 'Dark mode',
+                          trailing: AppToggle(
+                            value: isDark,
+                            onChanged: (val) {
+                              themeCtrl.setSelection(
+                                val
+                                    ? AppThemeSelection.dark
+                                    : AppThemeSelection.light,
+                              );
+                            },
+                          ),
+                        ),
+                        ProfileSettingsTile(
+                          icon: Icons.notifications_none_rounded,
+                          title: 'Notifications',
+                          onTap: NotificationSettingsSheet.show,
+                        ),
+                        ProfileSettingsTile(
+                          icon: Icons.lock_outline_rounded,
+                          title: 'Privacy & Discovery',
+                          onTap: PrivacyDiscoverySheet.show,
+                        ),
+                        ProfileSettingsTile(
+                          icon: Icons.language_rounded,
+                          title: 'Language',
+                          onTap: () => LanguagePickerSheet.show(context),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppTokens.space24),
+
+                    // ââ Support ââââââââââââââââââââââââââââââââââââââââ
+                    const AppSectionHeader(title: 'Support', dim: true),
+                    const SizedBox(height: AppTokens.space8),
+                    ProfileSettingsGroup(
+                      children: [
+                        ProfileSettingsTile(
+                          icon: Icons.headset_mic_outlined,
+                          title: 'Support',
+                          onTap: SupportActions.copySupportEmail,
+                        ),
+                        ProfileSettingsTile(
+                          icon: Icons.error_outline_rounded,
+                          title: 'Report an issue',
+                          onTap: () => _reportIssue(context),
+                        ),
+                        ProfileSettingsTile(
+                          icon: Icons.help_outline_rounded,
+                          title: 'About Zap',
+                          onTap: () => showAboutDialog(
+                            context: context,
+                            applicationName: 'Zap',
+                            applicationVersion: '2.0.0',
+                            applicationIcon: const FlutterLogo(size: 40),
+                            applicationLegalese: 'Â© 2026 Zap Authors',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppTokens.space24),
+
+                    // ââ Danger zone ââââââââââââââââââââââââââââââââââââ
+                    ProfileSettingsGroup(
+                      children: [
+                        ProfileSettingsTile(
+                          icon: Icons.delete_outline_rounded,
+                          title: 'Delete account',
+                          destructive: true,
+                          onTap: () => Zap.toNamed(AppRoutes.accountData),
+                        ),
+                        ProfileSettingsTile(
+                          icon: Icons.logout_rounded,
+                          title: 'Log out',
+                          destructive: true,
+                          onTap: () => _logout(context),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppTokens.space40),
+                    Center(
+                      child: Text(
+                        'Zap v2.0.0',
+                        style: AppTokens.label.copyWith(
+                          color: AppTokens.tertiaryTextFor(context),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: AppTokens.space24),
-                ]),
+                    const SizedBox(height: AppTokens.space24),
+                  ]),
+                ),
               ),
-            ),
-          ],
+            ],
           ),
         );
       }),
