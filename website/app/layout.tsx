@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bebas_Neue, Geist, Geist_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
+
+const bebasNeue = Bebas_Neue({
+  weight: "400",
+  variable: "--font-bebas",
+  subsets: ["latin"],
+  display: "swap",
+});
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,9 +24,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Zap — Direct Peer-to-Peer File Transfer",
+  title: "Zap — Send Anything. No Limits. Instantly.",
   description:
-    "Open-source, direct device-to-device file transfer engine for Android and Windows. Zero cloud file storage.",
+    "High-speed direct peer-to-peer file transfer engine for Android and Windows. Zero cloud servers, zero file size limits, 100% private.",
 };
 
 export default function RootLayout({
@@ -28,7 +35,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html
+      lang="en"
+      className={`${bebasNeue.variable} ${geistSans.variable} ${geistMono.variable}`}
+    >
       <body className="antialiased font-sans">
         <SiteHeader />
         {children}

@@ -13,7 +13,6 @@ import 'package:zap/shared/utils/transfer_string_utils.dart';
 import 'package:zap/core/widgets/app_progress_bar.dart';
 
 part 'transfer_progress_item_content.dart';
-part 'transfer_progress_item_content_metrics.dart';
 part 'transfer_progress_item_content_labels.dart';
 part 'transfer_progress_item_footer.dart';
 part 'transfer_progress_item_recovery.dart';
@@ -27,8 +26,15 @@ class TransferProgressItem extends StatefulWidget {
 }
 
 class _TransferProgressItemState extends State<TransferProgressItem> {
+  // Bounded to prevent unbounded memory growth across a long session.
+  static const int _maxFeedbackIds = 500;
   static final Set<String> _startedFeedbackIds = <String>{};
   static final Set<String> _terminalFeedbackIds = <String>{};
+
+  static void _trackId(Set<String> set, String id) {
+    if (set.length >= _maxFeedbackIds) set.clear();
+    set.add(id);
+  }
 
   late TransferUiPhase _lastPhase;
   late double _lastProgress;
@@ -74,13 +80,13 @@ class _TransferProgressItemState extends State<TransferProgressItem> {
     if (_isTerminal(transfer) || _startedFeedbackIds.contains(transfer.id)) {
       return;
     }
-    _startedFeedbackIds.add(transfer.id);
+    _trackId(_startedFeedbackIds, transfer.id);
     _feedback?.onTransferStarted();
   }
 
   void _notifyTerminal(ActiveTransfer transfer) {
     if (_terminalFeedbackIds.contains(transfer.id)) return;
-    _terminalFeedbackIds.add(transfer.id);
+    _trackId(_terminalFeedbackIds, transfer.id);
     switch (transfer.phase) {
       case TransferUiPhase.completed:
         if ((transfer.batchCount ?? 1) > 1) {

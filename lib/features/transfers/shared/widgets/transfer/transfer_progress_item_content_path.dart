@@ -1,1 +1,0 @@
-// Unused path/painter file.
