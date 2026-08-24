@@ -48,8 +48,8 @@ List<OnboardingPageData> buildOnboardingPages(AppLocalizations? l10n) {
     OnboardingPageData(
       title: l10n?.onboardingVerifyTitle ?? 'Always verified',
       description: l10n?.onboardingVerifyDescription ??
-          'Every transfer is cryptographically verified, so files arrive '
-              'exactly as they were sent.',
+          'Every transfer is verified end-to-end, so files arrive '
+          'exactly as they were sent.',
       color: AppTokens.signalBlue,
       accent: AppTokens.signalGreen,
       painter: OnboardingIllustrationKind.proof,

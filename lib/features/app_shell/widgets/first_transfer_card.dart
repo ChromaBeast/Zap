@@ -57,7 +57,7 @@ class FirstTransferCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Send your first file',
+                        'Send files',
                         style: AppTokens.titleLg.copyWith(
                           color: AppTokens.textFor(context),
                           fontWeight: FontWeight.w700,
@@ -66,7 +66,7 @@ class FirstTransferCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Instant peer-to-peer file transfer',
+                        'Direct device-to-device sharing',
                         style: AppTokens.label.copyWith(
                           color: AppTokens.mutedTextFor(context),
                           fontWeight: FontWeight.w500,
@@ -79,7 +79,7 @@ class FirstTransferCard extends StatelessWidget {
             ),
             const SizedBox(height: AppTokens.space16),
             Text(
-              'Run the setup checks once, then pick a nearby device or friend and send.',
+              'Select photos, videos, or folders to send directly to nearby devices or friends.',
               style: AppTokens.bodyMd.copyWith(
                 color: AppTokens.textFor(context).withValues(alpha: 0.85),
                 height: 1.45,

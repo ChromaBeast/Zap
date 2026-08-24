@@ -245,13 +245,8 @@ class ProfileScreen extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: AppTokens.space40),
-                    Center(
-                      child: Text(
-                        'Zap v2.0.0',
-                        style: AppTokens.label.copyWith(
-                          color: AppTokens.tertiaryTextFor(context),
-                        ),
-                      ),
+                    const Center(
+                      child: AppVersionLabel(),
                     ),
                     const SizedBox(height: AppTokens.space24),
                   ]),
