@@ -8,7 +8,7 @@ export function DownloadCta() {
 
         <h2 className="download-headline">
           Move files without limits. <br />
-          <span className="text-yellow-accent">Download Zap today.</span>
+          <span className="text-signal-blue">Download Zap today.</span>
         </h2>
 
         <p className="download-subtitle">

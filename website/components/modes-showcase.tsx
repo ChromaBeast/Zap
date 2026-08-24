@@ -14,7 +14,7 @@ export function ModesShowcase() {
           <span className="dashed-badge">● 03 Transfer Paths</span>
           <h2 className="section-title">
             Connect anywhere. <br />
-            <span className="text-yellow-accent">Even with zero internet.</span>
+            <span className="text-signal-blue">Even with zero internet.</span>
           </h2>
           <p className="section-desc-center">
             Zap intelligently picks the best route depending on your network conditions, physical proximity, and security requirements.

@@ -9,7 +9,7 @@ export function StepsSection() {
             <span className="dashed-badge">● Step-by-Step Flow</span>
             <h2 className="section-title">
               Zero complexity. <br />
-              <span className="text-yellow-accent">Three direct steps.</span>
+              <span className="text-signal-blue">Three direct steps.</span>
             </h2>
           </div>
           <p className="section-desc-inline">
