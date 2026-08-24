@@ -20,28 +20,17 @@ export function TickerMarquee({
   theme = "yellow",
   reverse = false,
 }: TickerMarqueeProps) {
-  const isYellow = theme === "yellow";
+  const containerClass =
+    theme === "yellow" ? "marquee-strip marquee-yellow" : "marquee-strip marquee-dark";
+  const animClass = reverse ? "marquee-track marquee-reverse" : "marquee-track";
 
   return (
-    <div
-      className={`relative overflow-hidden py-3 border-y select-none ${
-        isYellow
-          ? "bg-[#f7c900] text-black border-black/20"
-          : "bg-[#09090c] text-neutral-400 border-white/10"
-      }`}
-    >
-      <div
-        className={`flex whitespace-nowrap gap-8 font-mono text-xs md:text-sm font-bold tracking-widest uppercase ${
-          reverse ? "animate-marquee-reverse" : "animate-marquee"
-        }`}
-      >
-        {/* Double repeat for seamless looping */}
+    <div className={containerClass} aria-hidden="true">
+      <div className={animClass}>
         {[...items, ...items].map((item, idx) => (
-          <div key={idx} className="inline-flex items-center gap-6">
+          <div key={idx} className="marquee-item">
             <span>{item}</span>
-            <span className={isYellow ? "text-black/60" : "text-[#f7c900]"}>
-              ⚡
-            </span>
+            <span className="marquee-spark">⚡</span>
           </div>
         ))}
       </div>

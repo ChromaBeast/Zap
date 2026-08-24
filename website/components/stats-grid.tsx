@@ -1,12 +1,9 @@
-import Link from "next/link";
-
 interface StatItem {
   number: string;
   unit?: string;
   title: string;
   badge: string;
   description: string;
-  link?: string;
 }
 
 const stats: StatItem[] = [
@@ -38,58 +35,43 @@ const stats: StatItem[] = [
 
 export function StatsGrid() {
   return (
-    <section id="overview" className="relative py-20 px-4 bg-[#0a0a0d] border-b border-white/10">
-      <div className="max-w-6xl mx-auto">
+    <section id="overview" className="section-dark stats-section">
+      <div className="site-container">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <div className="section-head-split">
           <div>
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-dashed border-[#f7c900]/50 text-[#f7c900] font-mono text-xs uppercase tracking-widest mb-3">
-              ● Engineering Truths
-            </span>
-            <h2 className="text-3xl md:text-5xl font-bold font-sans tracking-tight text-white">
-              Built for speed. <br className="hidden sm:inline" />
-              <span className="text-neutral-400">Engineered for absolute privacy.</span>
+            <span className="dashed-badge">● Engineering Truths</span>
+            <h2 className="section-title">
+              Built for speed. <br />
+              <span className="text-secondary-muted">
+                Engineered for absolute privacy.
+              </span>
             </h2>
           </div>
-          <p className="text-sm text-neutral-400 max-w-sm font-sans">
+          <p className="section-desc-inline">
             Zap bypasses cloud storage completely. Devices speak directly over socket protocols with zero middleman inspection.
           </p>
         </div>
 
         {/* 3-Column Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="stats-cards-grid">
           {stats.map((stat, idx) => (
-            <div
-              key={idx}
-              className="relative group bg-[#111116] border border-white/10 hover:border-white/20 p-8 rounded-2xl flex flex-col justify-between transition-all hover:bg-[#15151c]"
-            >
+            <div key={idx} className="stat-box-card">
               <div>
-                <div className="flex items-center justify-between mb-6">
-                  <span className="text-xs font-mono text-neutral-400 uppercase tracking-wider">
-                    {stat.badge}
-                  </span>
-                  <span className="w-8 h-8 rounded-full border border-dashed border-white/20 flex items-center justify-center text-xs text-neutral-400 group-hover:border-[#f7c900] group-hover:text-[#f7c900] transition-colors">
-                    ↗
-                  </span>
+                <div className="stat-card-header">
+                  <span className="stat-badge-text">{stat.badge}</span>
+                  <span className="stat-circle-icon">↗</span>
                 </div>
 
-                <div className="flex items-baseline gap-2 mb-4">
-                  <span className="text-5xl md:text-6xl font-bold font-mono tracking-tight text-white group-hover:text-[#f7c900] transition-colors">
-                    {stat.number}
-                  </span>
+                <div className="stat-number-row">
+                  <span className="stat-huge-number">{stat.number}</span>
                   {stat.unit && (
-                    <span className="text-lg font-mono text-neutral-400 uppercase">
-                      {stat.unit}
-                    </span>
+                    <span className="stat-unit-text">{stat.unit}</span>
                   )}
                 </div>
 
-                <h3 className="text-lg font-semibold text-white mb-2">
-                  {stat.title}
-                </h3>
-                <p className="text-xs md:text-sm text-neutral-400 leading-relaxed">
-                  {stat.description}
-                </p>
+                <h3 className="stat-card-title">{stat.title}</h3>
+                <p className="stat-card-desc">{stat.description}</p>
               </div>
             </div>
           ))}
