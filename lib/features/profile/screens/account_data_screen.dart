@@ -6,7 +6,6 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/profile/services/account_deletion_service.dart';
 import 'package:zap/features/profile/services/user_data_export_service.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/core/widgets/app_toast.dart';
 import 'account_data_widgets.dart';
 
 class AccountDataScreen extends StatefulWidget {

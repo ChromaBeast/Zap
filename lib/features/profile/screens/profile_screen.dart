@@ -19,7 +19,6 @@ import 'package:zap/features/profile/widgets/sheets/privacy_discovery_sheet.dart
 import 'package:zap/features/profile/widgets/profile_settings_tile.dart';
 import 'package:zap/features/profile/widgets/settings/appearance_pickers.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class ProfileScreen extends ConsumerWidget {
