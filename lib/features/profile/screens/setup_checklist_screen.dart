@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
@@ -143,9 +144,15 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
               totalCount: items.length,
             ),
             Expanded(
-              child: _loading
-                  ? const _ChecklistSkeleton()
-                  : RefreshIndicator(
+              child: AnimatedSwitcher(
+                duration: AppMotion.fadeFor(context, AppMotion.normal),
+                child: _loading
+                    ? const _ChecklistSkeleton(
+                        key: ValueKey('checklist-skeleton'),
+                      )
+                    : KeyedSubtree(
+                        key: const ValueKey('checklist-content'),
+                        child: RefreshIndicator(
                       color: AppTokens.signalBlue,
                       backgroundColor: AppTokens.isDark(context)
                           ? AppTokens.surfaceDark
@@ -168,7 +175,9 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
                             const SizedBox(height: AppTokens.space12),
                         itemCount: items.length,
                       ),
+                      ),
                     ),
+              ),
             ),
           ],
         ),
@@ -178,7 +187,7 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
 }
 
 class _ChecklistSkeleton extends StatelessWidget {
-  const _ChecklistSkeleton();
+  const _ChecklistSkeleton({super.key});
 
   @override
   Widget build(BuildContext context) {

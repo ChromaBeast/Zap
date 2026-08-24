@@ -133,6 +133,7 @@ extension NotificationServiceDisplay on NotificationService {
     final notificationId = _notificationIdForKey(this, notificationKey);
     if (payload is TransferRequestNotificationPayload) {
       _pendingTransferRequestKeys.add(notificationKey);
+      FeedbackSounds.instance.play(SoundEvent.transferRequest);
     }
 
     final androidDetails = payload is TransferRequestNotificationPayload

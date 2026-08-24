@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_haptics.dart';
 import 'package:zap/core/widgets/app_pressable.dart';
 
 part 'app_button_helpers.dart';
@@ -50,7 +50,7 @@ class _ZapButtonState extends State<AppButton> {
   void _handleTap() {
     if (widget.onTap == null || _loading) return;
     if (widget.variant == AppButtonVariant.primary) {
-      HapticFeedback.mediumImpact();
+      AppHaptics.fire(AppHapticTier.medium);
     }
     widget.onTap!();
   }

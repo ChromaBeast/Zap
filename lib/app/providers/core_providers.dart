@@ -9,6 +9,7 @@ import 'package:zap/shared/services/system/app_update/app_update_config_source.d
 import 'package:zap/shared/services/system/app_update/app_update_coordinator.dart';
 import 'package:zap/shared/services/system/app_update/app_update_service.dart';
 import 'package:zap/shared/services/system/locale/locale_service.dart';
+import 'package:zap/shared/services/system/feedback/feedback_sound_service.dart';
 import 'package:zap/shared/services/system/onboarding/onboarding_service.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/services/system/shorebird/shorebird_service.dart';
@@ -79,6 +80,15 @@ Stream<User?> authUserChanges(Ref ref) {
 ThemeSettingsState themeSettings(Ref ref) {
   final state = registeredAppResource<ThemeSettingsState>(
     ref, () => ThemeSettingsState(storage: ref.watch(appStorageProvider)),
+  );
+  return state;
+}
+
+@Riverpod(keepAlive: true)
+FeedbackSettingsState feedbackSettings(Ref ref) {
+  final state = registeredAppResource<FeedbackSettingsState>(
+    ref,
+    () => FeedbackSettingsState(storage: ref.watch(appStorageProvider)),
   );
   return state;
 }
