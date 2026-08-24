@@ -77,86 +77,29 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
 
       if (combined.isEmpty) return const SizedBox.shrink();
 
-      final attentionNeeded = combined
-          .where((item) => item.actionLabel != null || item.secondaryActionLabel != null)
-          .toList();
-      final activeOnly = combined
-          .where((item) => item.actionLabel == null && item.secondaryActionLabel == null)
-          .toList();
+      // Sort: items needing action first, then active, then terminal.
+      final sorted = [...combined]
+        ..sort((a, b) {
+          final aNeeds = (a.actionLabel != null) ? 0 : 1;
+          final bNeeds = (b.actionLabel != null) ? 0 : 1;
+          return aNeeds.compareTo(bNeeds);
+        });
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const PromotedNotificationsBanner(),
-          if (attentionNeeded.isNotEmpty) ...[
-            Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
-              child: Row(
-                children: [
-                  Icon(Icons.warning_amber_rounded, color: AppTokens.signalAmber, size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Needs attention',
-                    style: AppTokens.titleMd.copyWith(
-                      color: AppTokens.textFor(context),
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AppTokens.signalAmber.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      '${attentionNeeded.length}',
-                      style: AppTokens.label.copyWith(
-                        color: AppTokens.signalAmber,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
+            child: Text(
+              'Transfers',
+              style: AppTokens.titleMd.copyWith(
+                color: AppTokens.textFor(context),
+                fontWeight: FontWeight.w600,
               ),
             ),
-            _TransferGroupList(transfers: attentionNeeded),
-            const SizedBox(height: AppTokens.space16),
-          ],
-          if (activeOnly.isNotEmpty) ...[
-            Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
-              child: Row(
-                children: [
-                  Icon(Icons.swap_calls_rounded, color: AppTokens.signalBlue, size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Active transfers',
-                    style: AppTokens.titleMd.copyWith(
-                      color: AppTokens.textFor(context),
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AppTokens.signalBlue.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      '${activeOnly.length}',
-                      style: AppTokens.label.copyWith(
-                        color: AppTokens.signalBlue,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            _TransferGroupList(transfers: activeOnly),
-          ],
+          ),
+          _TransferGroupList(transfers: sorted),
           const SizedBox(height: AppTokens.space16),
         ],
       );

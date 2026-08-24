@@ -14,53 +14,36 @@ String _formatBytes(int bytes) {
   return '$bytes B';
 }
 
+/// Builds a clean, human-readable subtitle for a transfer card.
+/// Max 2 segments — direction + progress info (speed/ETA or size ratio).
+/// All internal route/protocol labels are stripped from user-visible output.
 String _buildTransferSubtitle(ActiveTransfer transfer) {
   final direction = transfer.isDownload ? 'Receiving' : 'Sending';
-  
+  final phase = transfer.phase;
   final speed = transfer.currentSpeedBps ?? transfer.averageSpeedBps;
   final transferred = transfer.transferredBytes;
   final total = transfer.totalBytes;
-  final phase = transfer.phase;
-  
-  // Resolve connection type. An explicit routeLabel from the transport wins;
-  // otherwise fall back to the legacy detail-text heuristic.
-  final explicitRoute = transfer.routeLabel;
-  final detail = (transfer.detail ?? transfer.status).toLowerCase();
-  final String route;
-  if (explicitRoute != null && explicitRoute.isNotEmpty) {
-    route = explicitRoute;
-  } else if (detail.contains('lan')) {
-    route = 'LAN Direct';
-  } else if (detail.contains('nearby') || detail.contains('local')) {
-    route = 'Nearby';
-  } else if (detail.contains('friend') ||
-      detail.contains('relay') ||
-      detail.contains('remote') ||
-      detail.contains('web')) {
-    route = 'Internet';
-  } else {
-    route = transfer.isDownload ? 'Incoming' : 'Direct';
+
+  if (phase == TransferUiPhase.completed && total != null) {
+    return '$direction  •  ${_formatBytes(total)}';
   }
 
-  final parts = <String>[
-    '$direction • $route',
-  ];
-  
-  if (transferred != null && total != null) {
-    if (phase == TransferUiPhase.completed) {
-      parts.add(_formatBytes(total));
-    } else {
-      parts.add('${_formatBytes(transferred)} / ${_formatBytes(total)}');
+  if (phase == TransferUiPhase.transferring) {
+    // Prefer ETA + speed if available.
+    if (speed != null && speed > 0 && transfer.etaRemaining != null) {
+      final eta = transfer.etaRemaining!.inSeconds;
+      return '$direction  •  ${TransferProgressFormatting.speed(speed)}'
+          ' · ${TransferProgressFormatting.eta(eta)} left';
+    }
+    // Fallback to size progress.
+    if (transferred != null && total != null) {
+      return '$direction  •  '
+          '${_formatBytes(transferred)} of ${_formatBytes(total)}';
+    }
+    if (speed != null && speed > 0) {
+      return '$direction  •  ${TransferProgressFormatting.speed(speed)}';
     }
   }
-  
-  if (phase == TransferUiPhase.transferring && speed != null && speed > 0) {
-    parts.add(TransferProgressFormatting.speed(speed));
-  }
-  
-  if (phase == TransferUiPhase.transferring && transfer.etaRemaining != null) {
-    parts.add('${TransferProgressFormatting.eta(transfer.etaRemaining!.inSeconds)} left');
-  }
 
-  return parts.join('  •  ');
+  return direction;
 }
