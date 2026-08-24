@@ -35,16 +35,16 @@ a { color: inherit; text-decoration: none; }
 .text-secondary-muted { color: var(--text-secondary); }
 .relative-z { position: relative; z-index: 2; }
 
-/* Floating Pill Navbar */
-.header-wrapper { position: fixed; top: 16px; left: 0; right: 0; z-index: 50; display: flex; justify-content: center; padding: 0 16px; pointer-events: none; }
-.pill-navbar { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 10px 20px; border-radius: 999px; background: rgba(28, 27, 25, 0.9); border: 1px solid var(--border-subtle); backdrop-filter: blur(16px); box-shadow: 0 16px 32px rgba(0, 0, 0, 0.4); font-size: 13px; }
-.brand-link { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-primary); }
+/* Sticky Header */
+.site-header { position: sticky; top: 0; z-index: 50; background: rgba(17, 17, 16, 0.85); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border-subtle); height: 60px; display: flex; align-items: center; }
+.header-inner { display: flex; align-items: center; justify-content: space-between; }
+.brand-link { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-primary); font-size: 15px; }
 .brand-dot-pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--signal-blue); box-shadow: 0 0 10px var(--signal-blue); }
-.nav-links { display: none; align-items: center; gap: 20px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-secondary); font-weight: 600; }
+.nav-links { display: none; align-items: center; gap: 24px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-secondary); font-weight: 600; }
 @media (min-width: 768px) { .nav-links { display: flex; } }
 .nav-links a:hover { color: var(--text-primary); }
-.btn-pill-action { display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: var(--signal-blue); color: #fff; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; transition: transform 0.2s, background 0.2s; box-shadow: 0 0 14px rgba(61, 142, 255, 0.35); }
-.btn-pill-action:hover { background: #fff; color: #000; transform: scale(1.04); }
+.btn-header-action { display: flex; align-items: center; gap: 6px; padding: 7px 16px; border-radius: 999px; background: var(--signal-blue); color: #fff; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; transition: transform 0.2s, background 0.2s; box-shadow: 0 0 14px rgba(61, 142, 255, 0.35); }
+.btn-header-action:hover { background: #fff; color: #000; transform: scale(1.04); }
 
 /* Dashed Badges & Buttons */
 .dashed-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; border: 1px dashed rgba(61, 142, 255, 0.5); background: rgba(61, 142, 255, 0.08); color: var(--signal-blue); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 16px; }

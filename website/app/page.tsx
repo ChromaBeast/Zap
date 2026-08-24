@@ -16,12 +16,6 @@ export default function HomePage() {
         <div className="hero-glow-orb" />
 
         <div className="hero-content-box">
-          {/* Dashed Spec Pill Badge */}
-          <div className="hero-pill-badge">
-            <span className="pill-dot" />
-            <span>P2P Direct Transfer Engine</span>
-          </div>
-
           {/* Mega Display Typography */}
           <h1 className="hero-mega-headline">
             SEND ANYTHING. <br />
