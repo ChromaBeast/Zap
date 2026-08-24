@@ -9,9 +9,8 @@ export function ModesShowcase() {
       </div>
 
       <div className="site-container relative-z">
-        {/* Header with dashed badge */}
+        {/* Header without pill */}
         <div className="section-head-center">
-          <span className="dashed-badge">● 03 Transfer Paths</span>
           <h2 className="section-title">
             Connect anywhere. <br />
             <span className="text-signal-blue">Even with zero internet.</span>

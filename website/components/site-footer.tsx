@@ -14,22 +14,23 @@ export function SiteFooter() {
             <p className="footer-brand-desc">
               Open-source, direct device-to-device file transfer engine for Android and Windows. Zero cloud servers, 100% private.
             </p>
-            <div className="footer-badges-row">
+            <div className="footer-links-row">
               <Link
                 href="https://github.com/ChromaBeast/Zap"
                 target="_blank"
                 rel="noreferrer"
-                className="dashed-badge-link"
+                className="footer-sub-link"
               >
-                ○ GitHub Repo ↗
+                GitHub Repository ↗
               </Link>
+              <span className="footer-dot-sep">·</span>
               <Link
                 href="https://github.com/ChromaBeast/Zap/issues"
                 target="_blank"
                 rel="noreferrer"
-                className="dashed-badge-link"
+                className="footer-sub-link"
               >
-                ○ Report Bug ↗
+                Report an Issue ↗
               </Link>
             </div>
           </div>
@@ -80,7 +81,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        {/* Mega Typographic Wordmark (Inspired by SLATE footer) */}
+        {/* Mega Typographic Wordmark */}
         <div className="footer-wordmark-wrapper" aria-hidden="true">
           <span className="footer-mega-wordmark">ZAP</span>
         </div>

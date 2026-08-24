@@ -2,8 +2,8 @@ import Link from "next/link";
 
 export function SiteHeader() {
   return (
-    <header className="site-header">
-      <div className="site-container header-inner">
+    <header className="header-wrapper">
+      <div className="pill-navbar">
         {/* Brand */}
         <Link href="/" className="brand-link" aria-label="Zap Home">
           <span className="brand-dot-pulse" />
@@ -24,7 +24,7 @@ export function SiteHeader() {
             href="https://github.com/ChromaBeast/Zap/releases"
             target="_blank"
             rel="noreferrer"
-            className="btn-header-action"
+            className="btn-pill-action"
           >
             <span>Get App</span>
             <span className="arrow-icon">↗</span>

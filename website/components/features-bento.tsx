@@ -5,7 +5,6 @@ export function FeaturesBento() {
     <section id="features" className="section-night features-section">
       <div className="site-container">
         <div className="section-head-center">
-          <span className="dashed-badge">● Engineering &amp; Security</span>
           <h2 className="section-title">
             Full control over <br />
             <span className="text-signal-blue">every single byte.</span>
