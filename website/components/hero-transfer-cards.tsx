@@ -6,7 +6,7 @@ interface TransferCard {
   route: string;
   icon: string;
   progress: number;
-  rotation: string;
+  tiltClass: string;
 }
 
 const mockTransfers: TransferCard[] = [
@@ -18,7 +18,7 @@ const mockTransfers: TransferCard[] = [
     route: "Direct LAN Stream",
     icon: "🎬",
     progress: 100,
-    rotation: "-rotate-3 hover:rotate-0",
+    tiltClass: "card-tilt-left",
   },
   {
     name: "Design_Assets_Folder/",
@@ -28,7 +28,7 @@ const mockTransfers: TransferCard[] = [
     route: "Offline Hotspot",
     icon: "📁",
     progress: 88,
-    rotation: "rotate-2 hover:rotate-0",
+    tiltClass: "card-tilt-right",
   },
   {
     name: "Database_Backup_Encrypted.sqlite",
@@ -38,53 +38,42 @@ const mockTransfers: TransferCard[] = [
     route: "P2P WebRTC",
     icon: "🔒",
     progress: 100,
-    rotation: "-rotate-1 hover:rotate-0",
+    tiltClass: "card-tilt-subtle",
   },
 ];
 
 export function HeroTransferCards() {
   return (
-    <div className="relative w-full max-w-4xl mx-auto my-12 grid grid-cols-1 md:grid-cols-3 gap-6 px-4">
+    <div className="hero-cards-stage">
       {mockTransfers.map((card, idx) => (
-        <div
-          key={idx}
-          className={`relative group bg-[#111116] border border-white/10 hover:border-[#f7c900] rounded-2xl p-5 shadow-2xl transition-all duration-300 transform ${card.rotation} hover:scale-105 hover:z-20 cursor-default`}
-        >
+        <div key={idx} className={`hero-transfer-card ${card.tiltClass}`}>
           {/* Top Tag & Route */}
-          <div className="flex items-center justify-between text-[11px] font-mono mb-3">
-            <span className="px-2 py-0.5 rounded-full bg-white/5 text-[#f7c900] border border-[#f7c900]/30 font-semibold uppercase tracking-wider">
-              {card.route}
-            </span>
-            <span className="text-neutral-400 font-medium">{card.speed}</span>
+          <div className="card-top-row">
+            <span className="card-route-badge">{card.route}</span>
+            <span className="card-speed-label">{card.speed}</span>
           </div>
 
           {/* Icon & File Details */}
-          <div className="flex items-start gap-3 my-2">
-            <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform">
-              {card.icon}
-            </div>
-            <div className="overflow-hidden">
-              <h4 className="text-white text-sm font-semibold truncate font-mono">
-                {card.name}
-              </h4>
-              <p className="text-xs text-neutral-400 mt-0.5">
+          <div className="card-file-body">
+            <div className="card-file-icon">{card.icon}</div>
+            <div className="card-file-details">
+              <h4 className="card-file-name">{card.name}</h4>
+              <p className="card-file-meta">
                 {card.size} · {card.type}
               </p>
             </div>
           </div>
 
           {/* Progress Bar */}
-          <div className="mt-4 pt-3 border-t border-white/5">
-            <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+          <div className="card-progress-box">
+            <div className="card-progress-track">
               <div
-                className="bg-[#f7c900] h-full rounded-full transition-all duration-500 shadow-[0_0_8px_#f7c900]"
+                className="card-progress-bar"
                 style={{ width: `${card.progress}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[10px] font-mono text-neutral-400 mt-2">
-              <span className="text-emerald-400 flex items-center gap-1">
-                ✓ Bit-exact match
-              </span>
+            <div className="card-progress-meta">
+              <span className="text-verified">✓ Bit-exact match</span>
               <span>{card.progress === 100 ? "Completed" : `${card.progress}%`}</span>
             </div>
           </div>

@@ -2,44 +2,93 @@ import Link from "next/link";
 
 export function SiteFooter() {
   return (
-    <footer className="site-footer">
-      <div className="site-footer__inner">
-        <div className="site-footer__brand">
-          <div className="footer-brand-title">
-            <span className="brand-dot" />
-            <strong>Zap</strong>
+    <footer className="site-footer-root">
+      <div className="site-container">
+        {/* Top Link Columns */}
+        <div className="footer-links-grid">
+          <div className="footer-brand-col">
+            <div className="footer-brand-header">
+              <span className="brand-dot-pulse" />
+              <span className="footer-brand-title">ZAP FILE TRANSFER</span>
+            </div>
+            <p className="footer-brand-desc">
+              Open-source, direct device-to-device file transfer engine for Android and Windows. Zero cloud servers, 100% private.
+            </p>
+            <div className="footer-badges-row">
+              <Link
+                href="https://github.com/ChromaBeast/Zap"
+                target="_blank"
+                rel="noreferrer"
+                className="dashed-badge-link"
+              >
+                ○ GitHub Repo ↗
+              </Link>
+              <Link
+                href="https://github.com/ChromaBeast/Zap/issues"
+                target="_blank"
+                rel="noreferrer"
+                className="dashed-badge-link"
+              >
+                ○ Report Bug ↗
+              </Link>
+            </div>
           </div>
-          <p className="footer-desc">
-            Direct, fast, and private file transfer between Android and Windows.
-          </p>
-          <p className="footer-copy">
-            © {new Date().getFullYear()} Sheersh Jaiswal · Open source under MIT
-          </p>
+
+          <div className="footer-nav-col">
+            <div className="footer-col-heading">Navigation</div>
+            <ul className="footer-links-list">
+              <li>
+                <Link href="#overview">Overview</Link>
+              </li>
+              <li>
+                <Link href="#modes">Transfer Routes</Link>
+              </li>
+              <li>
+                <Link href="#how-it-works">How It Works</Link>
+              </li>
+              <li>
+                <Link href="#features">Security Specs</Link>
+              </li>
+            </ul>
+          </div>
+
+          <div className="footer-nav-col">
+            <div className="footer-col-heading">Downloads &amp; Legal</div>
+            <ul className="footer-links-list">
+              <li>
+                <Link
+                  href="https://github.com/ChromaBeast/Zap/releases"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Android APK ↗
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="https://github.com/ChromaBeast/Zap/releases"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Windows Installer ↗
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacy">Privacy Policy</Link>
+              </li>
+            </ul>
+          </div>
         </div>
 
-        <div className="site-footer__links">
-          <div className="footer-group">
-            <span className="footer-title">App</span>
-            <Link href="/#features">Features</Link>
-            <Link href="/#how-it-works">How it works</Link>
-            <Link href="/#platforms">Platforms</Link>
-          </div>
+        {/* Mega Typographic Wordmark (Inspired by SLATE footer) */}
+        <div className="footer-wordmark-wrapper" aria-hidden="true">
+          <span className="footer-mega-wordmark">ZAP</span>
+        </div>
 
-          <div className="footer-group">
-            <span className="footer-title">Resources</span>
-            <Link href="https://github.com/ChromaBeast/Zap" target="_blank" rel="noreferrer">
-              GitHub ↗
-            </Link>
-            <Link href="https://github.com/ChromaBeast/Zap/releases" target="_blank" rel="noreferrer">
-              Releases ↗
-            </Link>
-            <Link href="/privacy">Privacy Policy</Link>
-          </div>
-
-          <div className="footer-group">
-            <span className="footer-title">Contact</span>
-            <Link href="mailto:hello@sheershjaiswal.in">hello@sheershjaiswal.in</Link>
-          </div>
+        {/* Bottom copyright */}
+        <div className="footer-bottom-row">
+          <span>© {new Date().getFullYear()} ChromaBeast · Open Source MIT License</span>
+          <span>Fast · Private · Device-to-Device</span>
         </div>
       </div>
     </footer>
