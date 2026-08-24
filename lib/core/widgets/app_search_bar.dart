@@ -13,7 +13,7 @@ class AppSearchBar extends StatefulWidget {
   const AppSearchBar({
     super.key,
     this.controller,
-    this.hint = 'Search...',
+    this.hint = 'Search…',
     this.onChanged,
     this.onClear,
     this.autoFocus = false,

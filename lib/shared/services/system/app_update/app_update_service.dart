@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/services/system/app_update/app_update_coordinator.dart';
 import 'package:zap/shared/services/system/app_update/app_update_models.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 
 class AppUpdateService extends AppResource with WidgetsBindingObserver {
   AppUpdateService({
@@ -65,15 +65,15 @@ class AppUpdateService extends AppResource with WidgetsBindingObserver {
   }
 
   String get primaryActionLabel {
-    if (isRunningPrimaryAction.value) return 'Starting update...';
-    if (!hasCompletedInitialCheck.value) return 'Checking...';
+    if (isRunningPrimaryAction.value) return 'Starting updateâ¦';
+    if (!hasCompletedInitialCheck.value) return 'Checkingâ¦';
 
     return switch (evaluation?.actionIntent?.kind) {
       AppUpdateActionKind.androidImmediateUpdate => 'Update now',
       AppUpdateActionKind.openStore => 'Update now',
       AppUpdateActionKind.restartApp => 'Restart app',
       AppUpdateActionKind.downloadShorebirdPatch => 'Download update',
-      _ when !hasCompletedInitialCheck.value && isChecking => 'Checking...',
+      _ when !hasCompletedInitialCheck.value && isChecking => 'Checkingâ¦',
       _ => 'Retry',
     };
   }

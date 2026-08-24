@@ -104,14 +104,14 @@ List<DirectTransferAttemptPlan> buildDirectTransferAttempts({
             ? WebRTCConnectionProfile.lanOptimized
             : WebRTCConnectionProfile.balanced,
         status: routePlan.sameLocalNetwork
-            ? 'Connecting on local network...'
-            : 'Connecting...',
+            ? 'Connecting on local network…'
+            : 'Connecting…',
       );
   const relayAttempt = DirectTransferAttemptPlan(
     forceRelay: true,
     allowPrivateHostCandidates: false,
     connectionProfile: WebRTCConnectionProfile.relayOptimized,
-    status: 'Connecting (relay)...',
+    status: 'Connecting (relay)…',
   );
 
   if (overrideMode == TransferTransportOverride.forceDirect) {

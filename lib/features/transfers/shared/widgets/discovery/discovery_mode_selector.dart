@@ -39,7 +39,7 @@ class DiscoveryModeSelector extends StatelessWidget {
               child: Row(
                 children: [
                   _Chip(
-                    label: 'My Devices',
+                    label: 'My devices',
                     icon: Icons.devices_other_rounded,
                     selected: !active,
                     onTap: () async {
@@ -133,7 +133,7 @@ class _Chip extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: fg,
-                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                       fontSize: 13,
                     ),
                   ),

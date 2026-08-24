@@ -40,7 +40,7 @@ class AppDialog extends StatelessWidget {
             ? Text(
                 titleText!,
                 style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: -0.3,
                 ),
               )

@@ -41,10 +41,10 @@ class DevicePickerSection extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
       child: Text(
-        'Send To',
+        'Send to',
         style: AppTokens.titleMd.copyWith(
           color: AppTokens.textFor(context),
-          fontWeight: FontWeight.w900,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
@@ -222,7 +222,6 @@ class DevicePickerSection extends StatelessWidget {
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: EdgeInsets.zero,
-                    physics: const BouncingScrollPhysics(),
                     itemCount: allTargets.length,
                     separatorBuilder: (context, index) =>
                         const SizedBox(width: 16),

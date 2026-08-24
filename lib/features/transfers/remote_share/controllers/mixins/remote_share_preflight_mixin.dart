@@ -52,7 +52,7 @@ mixin _RemoteSharePreflightMixin on _RemoteShareStateMixin {
         contentText: '$friendLabel appears offline. Send the request anyway?',
         secondaryLabel: 'Cancel',
         onSecondary: () => Zap.back(result: false),
-        primaryLabel: 'Send Anyway',
+        primaryLabel: 'Send anyway',
         onPrimary: () => Zap.back(result: true),
       ),
     );

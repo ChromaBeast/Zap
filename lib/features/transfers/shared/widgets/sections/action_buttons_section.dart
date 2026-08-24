@@ -25,12 +25,12 @@ class ActionButtonsSection extends StatelessWidget {
     final items = [
       _ActionTileData(
         icon: LucideIcons.arrow_up_right,
-        label: 'Send Files',
+        label: 'Send files',
         sub: 'Share anything',
         onTap: _beginSendFlow,
         accentColor: AppTokens.signalBlue,
         gradient: const LinearGradient(
-          colors: [Color(0xFF3B82F6), Color(0xFF6366F1)],
+          colors: [AppTokens.signalBlue, AppTokens.signalBlue],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -42,7 +42,7 @@ class ActionButtonsSection extends StatelessWidget {
         onTap: () => Zap.toNamed(AppRoutes.showQr),
         accentColor: AppTokens.signalGreen,
         gradient: const LinearGradient(
-          colors: [Color(0xFF10B981), Color(0xFF059669)],
+          colors: [AppTokens.signalGreen, AppTokens.signalGreen],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -54,7 +54,7 @@ class ActionButtonsSection extends StatelessWidget {
         onTap: () => Zap.toNamed(AppRoutes.scanQr),
         accentColor: AppTokens.signalAmber,
         gradient: const LinearGradient(
-          colors: [Color(0xFFF59E0B), Color(0xFFD97706)],
+          colors: [AppTokens.signalAmber, AppTokens.signalAmber],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -147,7 +147,7 @@ class _GlassActionCardState extends State<_GlassActionCard> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTokens.bodyMd.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: AppTokens.textFor(context),
                   letterSpacing: -0.2,
                 ),

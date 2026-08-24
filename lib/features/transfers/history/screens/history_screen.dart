@@ -45,7 +45,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     // delete in HistoryItemWidget).
     AppConfirmSheet.show<void>(
       context: context,
-      title: 'Delete Files',
+      title: 'Delete files',
       body: '$count selected transfers will be permanently deleted from this '
           'device and removed from history.',
       confirmLabel: 'Delete',

@@ -3,7 +3,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 
 class EditProfileSheet extends StatefulWidget {
   final String currentName;
@@ -18,7 +18,7 @@ class EditProfileSheet extends StatefulWidget {
   static Future<void> show(BuildContext context, String currentName, String? currentPhotoUrl) {
     return AppBottomSheet.show<void>(
       context: context,
-      title: 'Edit Profile',
+      title: 'Edit profile',
       isScrollControlled: true,
       child: EditProfileSheet(
         currentName: currentName,
@@ -138,13 +138,13 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         ),
         const SizedBox(height: AppTokens.space24),
         AppTextField(
-          label: 'Display Name',
+          label: 'Display name',
           controller: _nameController,
           hint: 'Enter your name',
         ),
         const SizedBox(height: AppTokens.space20),
         Text(
-          'Choose Avatar',
+          'Choose avatar',
           style: AppTokens.bodyMd.copyWith(
             fontWeight: FontWeight.bold,
             color: AppTokens.textFor(context),
@@ -191,7 +191,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         ),
         const SizedBox(height: AppTokens.space20),
         Text(
-          'Choose Background Color',
+          'Choose background color',
           style: AppTokens.bodyMd.copyWith(
             fontWeight: FontWeight.bold,
             color: AppTokens.textFor(context),
@@ -238,7 +238,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         ),
         const SizedBox(height: AppTokens.space32),
         AppButton(
-          label: 'Save Changes',
+          label: 'Save changes',
           isLoading: _isLoading,
           fullWidth: true,
           onTap: _save,

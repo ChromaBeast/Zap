@@ -16,7 +16,7 @@ import 'package:zap/features/transfers/history/models/history_activity_preview_e
 import 'package:zap/features/transfers/history/models/history_filter_models.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 
 part 'history_feature_state_resend.dart';

@@ -27,7 +27,7 @@ class AppearanceSettingsCard extends ConsumerWidget {
         children: [
           AppSettingsTile(
             icon: ctrl.isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-            title: 'Dark Mode',
+            title: 'Dark mode',
             subtitle: ctrl.selection.label,
             trailing: Switch(
               value: ctrl.isDark,

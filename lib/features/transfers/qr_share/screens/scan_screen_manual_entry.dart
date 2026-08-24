@@ -9,7 +9,7 @@ extension _ScanScreenManualEntry on _ScanScreenState {
       backgroundColor: Colors.transparent,
       builder: (context) {
         return AppBottomSheet(
-          title: 'Enter Code',
+          title: 'Enter code',
           child: Padding(
             padding: EdgeInsets.only(
                 bottom: MediaQuery.viewInsetsOf(context).bottom +
@@ -18,7 +18,7 @@ extension _ScanScreenManualEntry on _ScanScreenState {
               mainAxisSize: MainAxisSize.min,
               children: [
                 AppTextField(
-                  label: 'Connection Code',
+                  label: 'Connection code',
                   controller: textController,
                   prefixIcon: const Icon(LucideIcons.keyboard),
                 ),
@@ -69,7 +69,7 @@ extension _ScanScreenManualEntry on _ScanScreenState {
                 ),
                 const SizedBox(height: AppTokens.space20),
                 AppButton(
-                  label: 'Enter Code',
+                  label: 'Enter code',
                   fullWidth: true,
                   onTap: _showManualEntrySheet,
                 ),

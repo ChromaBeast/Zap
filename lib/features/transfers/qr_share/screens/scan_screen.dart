@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -93,6 +95,11 @@ class _ScanScreenState extends State<ScanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Scan window tracks the shorter viewport edge so the guide stays aligned
+    // with the decode region on phones, tablets, and desktop cameras alike.
+    final screen = MediaQuery.sizeOf(context);
+    final scanSide =
+        math.min(screen.width, screen.height).clamp(200.0, 280.0).toDouble();
     return Scaffold(
       backgroundColor: AppTokens.bgDark,
       body: Stack(
@@ -108,7 +115,7 @@ class _ScanScreenState extends State<ScanScreen> {
             ),
             Positioned.fill(
               child: CustomPaint(
-                painter: _CutoutPainter(),
+                painter: _CutoutPainter(cutoutSide: scanSide),
               ),
             ),
           ],
@@ -117,7 +124,7 @@ class _ScanScreenState extends State<ScanScreen> {
             left: 0,
             right: 0,
             child: AppAppBar(
-              titleText: 'Scan Code',
+              titleText: 'Scan code',
               leading: AppIconButton(
                 icon: LucideIcons.arrow_left,
                 onTap: () => Zap.back(result: false),
@@ -134,7 +141,7 @@ class _ScanScreenState extends State<ScanScreen> {
           ),
           if (_cameraSupported) ...[
             Center(
-              child: _ScanFrame(success: _success),
+              child: _ScanFrame(success: _success, side: scanSide),
             ),
             Positioned(
               left: AppTokens.space20,
@@ -173,7 +180,7 @@ class _ScanScreenState extends State<ScanScreen> {
               children: [
                 Expanded(
                   child: AppButton(
-                    label: 'Try Again',
+                    label: 'Try again',
                     variant: AppButtonVariant.ghost,
                     onTap: () => setState(() => _errorMessage = null),
                   ),
@@ -181,7 +188,7 @@ class _ScanScreenState extends State<ScanScreen> {
                 const SizedBox(width: AppTokens.space12),
                 Expanded(
                   child: AppButton(
-                    label: 'Enter Code',
+                    label: 'Enter code',
                     variant: AppButtonVariant.secondary,
                     onTap: _showManualEntrySheet,
                   ),
@@ -200,7 +207,7 @@ class _ScanScreenState extends State<ScanScreen> {
                 ),
                 const SizedBox(width: AppTokens.space12),
                 Text(
-                  'Scanning connection QR...',
+                  'Scanning connection QR…',
                   style:
                       AppTokens.bodyMd.copyWith(color: AppTokens.inkPrimaryDk),
                 ),
@@ -208,7 +215,7 @@ class _ScanScreenState extends State<ScanScreen> {
             ),
             const SizedBox(height: AppTokens.space16),
             AppButton(
-              label: 'Manual Code',
+              label: 'Manual code',
               variant: AppButtonVariant.secondary,
               fullWidth: true,
               onTap: _showManualEntrySheet,

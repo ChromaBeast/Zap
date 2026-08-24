@@ -32,10 +32,10 @@ class TransferActionButtons extends StatelessWidget {
           final canSend = summary.canSend;
 
           final primaryLabel = !summary.hasFiles
-              ? 'Add Files'
+              ? 'Add files'
               : summary.hasInvalidFiles
-                  ? 'Remove Invalid Files'
-                  : 'Choose Target';
+                  ? 'Remove invalid files'
+                  : 'Choose target';
 
           return Column(
             mainAxisSize: MainAxisSize.min,

@@ -22,7 +22,7 @@ class QuickActionsSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return AppBottomSheet(
-      title: 'Quick Actions',
+      title: 'Quick actions',
       child: Padding(
         padding: const EdgeInsets.only(bottom: AppTokens.space16),
         child: GridView.count(
@@ -35,7 +35,7 @@ class QuickActionsSheet extends ConsumerWidget {
           children: [
             _QuickActionCard(
               icon: Icons.cloud_upload_outlined,
-              title: 'Send Files',
+              title: 'Send files',
               subtitle: 'Share any file or media',
               accentColor: AppTokens.signalBlue,
               onTap: () {
@@ -45,7 +45,7 @@ class QuickActionsSheet extends ConsumerWidget {
             ),
             _QuickActionCard(
               icon: Icons.qr_code_rounded,
-              title: 'Receive Files',
+              title: 'Receive files',
               subtitle: 'Show QR code to connect',
               accentColor: AppTokens.signalBlue,
               onTap: () {

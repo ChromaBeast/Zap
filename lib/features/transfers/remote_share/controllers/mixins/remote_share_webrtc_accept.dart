@@ -56,7 +56,7 @@ Future<void> _handleRemoteShareAcceptDialog(
     controller._addTransfer(ActiveTransfer(
       id: effectiveId,
       fileName: fileName,
-      status: 'Downloading...',
+      status: 'Downloading…',
       progress: 0.0,
       isDownload: true,
       targetLabel: senderLabel,
@@ -89,7 +89,7 @@ Future<void> _handleRemoteShareAcceptDialog(
     return;
   }
   final decision = await TransferAcceptDialog.show(
-    titleText: 'Incoming File Request',
+    titleText: 'Incoming file request',
     senderLabel: senderLabel,
     summaryName: fileName,
     sizeLabel: _humanFileSize(size),
@@ -149,7 +149,7 @@ Future<void> _handleRemoteShareAcceptDialog(
     ),
   );
   controller._webRTCManager.acceptIncomingTransfer();
-  AppToast.loading('Downloading $fileName...');
+  AppToast.loading('Downloading $fileName…');
   final effectiveId = transferId.isNotEmpty
       ? transferId
       : DateTime.now().millisecondsSinceEpoch.toString();
@@ -157,7 +157,7 @@ Future<void> _handleRemoteShareAcceptDialog(
     controller._addTransfer(ActiveTransfer(
       id: effectiveId,
       fileName: fileName,
-      status: 'Downloading...',
+      status: 'Downloading…',
       progress: 0.0,
       isDownload: true,
       targetLabel: senderLabel,
@@ -182,7 +182,7 @@ Future<void> _handleRemoteShareAcceptDialog(
       transferId: effectiveId,
       fileName: fileName,
       isDownload: true,
-      status: 'Receiving on this device...',
+      status: 'Receiving on this device…',
       detail: 'Saving to your selected folder.',
       stage: TransferNotificationStage.transferring,
     );
@@ -211,7 +211,7 @@ String _remoteSenderLabel(
 void _announceTrustedAutoAccept(String fileName, String senderLabel) {
   final ctx = Zap.context;
   if (ctx == null) {
-    AppToast.loading('Downloading $fileName...');
+    AppToast.loading('Downloading $fileName…');
     return;
   }
   ScaffoldMessenger.maybeOf(ctx)

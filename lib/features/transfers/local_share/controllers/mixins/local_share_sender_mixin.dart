@@ -57,7 +57,7 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
 
       _update(
         transferId,
-        status: 'Connecting...',
+        status: 'Connecting…',
         phase: TransferUiPhase.preparing,
       );
       _setLiveCancelAction(transferId);
@@ -79,7 +79,7 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
 
       _update(
         transferId,
-        status: 'Starting transfer...',
+        status: 'Starting transfer…',
         phase: TransferUiPhase.waiting,
       );
       _setLiveCancelAction(transferId);
@@ -88,7 +88,7 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           transferId: transferId,
           fileName: file.name,
           isDownload: false,
-          status: 'Starting transfer...',
+          status: 'Starting transfer…',
           detail: 'Preparing the selected device to receive automatically.',
           stage: TransferNotificationStage.waiting,
         );

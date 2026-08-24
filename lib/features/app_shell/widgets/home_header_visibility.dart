@@ -7,7 +7,7 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 
 /// The tappable online-status row under the home greeting.
 ///
@@ -27,7 +27,7 @@ class HomeHeaderVisibility extends StatelessWidget {
       title: 'Go hidden',
       body: 'Friends will see you as offline until you turn this back on. '
           'Transfers you start yourself keep working.',
-      confirmLabel: 'Go Hidden',
+      confirmLabel: 'Go hidden',
       onConfirm: () => unawaited(_apply(false)),
     );
   }
@@ -35,7 +35,7 @@ class HomeHeaderVisibility extends StatelessWidget {
   Future<void> _apply(bool value) async {
     final friends = Zap.maybeFind<FriendsService>(logOnFailure: false);
     if (friends == null) {
-      // No signed-in friends session yet — still honour the local preference.
+      // No signed-in friends session yet â still honour the local preference.
       await Zap.maybeFind<DeviceService>()?.setShareOnlineStatus(value);
       return;
     }
@@ -77,7 +77,7 @@ class HomeHeaderVisibility extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             Text(
-              isVisible ? 'Visible to friends' : 'Hidden — tap to go visible',
+              isVisible ? 'Visible to friends' : 'Hidden â tap to go visible',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: isVisible ? mutedText : AppTokens.signalBlue,
                 fontWeight: FontWeight.w500,

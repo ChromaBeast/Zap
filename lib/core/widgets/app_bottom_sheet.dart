@@ -105,8 +105,12 @@ class AppBottomSheet extends StatelessWidget {
                   tooltip: 'Close',
                   icon: const Icon(LucideIcons.x, size: 20),
                   color: AppTokens.mutedTextFor(context),
+                  constraints: const BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 44,
+                  ),
+                  padding: EdgeInsets.zero,
                   onPressed: () => Navigator.pop(context),
-                  visualDensity: VisualDensity.compact,
                 ),
               ],
             ),

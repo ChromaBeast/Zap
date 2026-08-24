@@ -24,17 +24,9 @@ class FirstTransferCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppTokens.r20),
-        gradient: LinearGradient(
-          colors: isDark
-              ? const [Color(0xFF1E1B4B), Color(0xFF0F172A)]
-              : const [Color(0xFFEFF6FF), Color(0xFFF5F3FF)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        border: Border.all(
-          color: AppTokens.signalBlue.withValues(alpha: isDark ? 0.35 : 0.25),
-        ),
-        boxShadow: AppTokens.glow(AppTokens.signalBlue, 20),
+        color: AppTokens.cardFor(context),
+        border: Border.all(color: AppTokens.borderFor(context)),
+        boxShadow: AppTokens.shadowSm,
       ),
       child: AppGlassCard(
         blur: 24,
@@ -49,16 +41,13 @@ class FirstTransferCard extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFF59E0B), Color(0xFFEF4444)],
-                    ),
+                    color: AppTokens.signalBlue.withValues(alpha: 0.14),
                     shape: BoxShape.circle,
-                    boxShadow: AppTokens.glow(AppTokens.signalAmber, 16),
                   ),
                   alignment: Alignment.center,
                   child: const Icon(
-                    LucideIcons.rocket,
-                    color: Colors.white,
+                    LucideIcons.zap,
+                    color: AppTokens.signalBlue,
                     size: 22,
                   ),
                 ),
@@ -68,11 +57,11 @@ class FirstTransferCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Ready to Zap?',
+                        'Send your first file',
                         style: AppTokens.titleLg.copyWith(
                           color: AppTokens.textFor(context),
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.3,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: AppTokens.trackingTight,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -90,7 +79,7 @@ class FirstTransferCard extends StatelessWidget {
             ),
             const SizedBox(height: AppTokens.space16),
             Text(
-              'Complete setup checks, then send your first file in under 30 seconds with zero configuration.',
+              'Run the setup checks once, then pick a nearby device or friend and send.',
               style: AppTokens.bodyMd.copyWith(
                 color: AppTokens.textFor(context).withValues(alpha: 0.85),
                 height: 1.45,
@@ -102,7 +91,7 @@ class FirstTransferCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: AppButton(
-                    label: 'Start Transfer',
+                    label: 'Start transfer',
                     icon: LucideIcons.arrow_right,
                     onTap: _startTransfer,
                     size: AppButtonSize.sm,
@@ -111,7 +100,7 @@ class FirstTransferCard extends StatelessWidget {
                 const SizedBox(width: AppTokens.space8),
                 AppIconButton(
                   icon: LucideIcons.list_checks,
-                  tooltip: 'Setup Checklist',
+                  tooltip: 'Setup checklist',
                   onTap: () => Zap.toNamed(AppRoutes.setupChecklist),
                 ),
               ],

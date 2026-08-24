@@ -53,14 +53,14 @@ class MainScreenNavBar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(27),
+            borderRadius: BorderRadius.circular(AppTokens.r28),
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
               child: Container(
                 height: 54,
                 decoration: BoxDecoration(
                   color: cardColor,
-                  borderRadius: BorderRadius.circular(27),
+                  borderRadius: BorderRadius.circular(AppTokens.r28),
                   border: Border.all(color: borderColor),
                   boxShadow: [
                     BoxShadow(
@@ -140,8 +140,8 @@ class _NavBarItemButton extends StatelessWidget {
           child: AnimatedContainer(
             duration: AppMotion.quick,
             curve: AppMotion.ease,
-            width: 42,
-            height: 42,
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: isSelected ? activeBg : Colors.transparent,
@@ -180,7 +180,7 @@ class _NavBarQuickActionButton extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(27),
+          borderRadius: BorderRadius.circular(AppTokens.r28),
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
             child: Container(

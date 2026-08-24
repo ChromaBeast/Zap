@@ -29,7 +29,7 @@ mixin _RemoteShareFriendSendMixin
     _addTransfer(ActiveTransfer(
       id: effectiveTransferId,
       fileName: file.name,
-      status: 'Preparing...',
+      status: 'Preparing…',
       progress: 0.0,
       isDownload: false,
       targetLabel: targetLabel,
@@ -62,7 +62,7 @@ mixin _RemoteShareFriendSendMixin
       );
       _updateTransfer(
         effectiveTransferId,
-        status: 'Creating request...',
+        status: 'Creating request…',
         targetLabel: targetLabel,
         batchIndex: 1,
         batchCount: 1,

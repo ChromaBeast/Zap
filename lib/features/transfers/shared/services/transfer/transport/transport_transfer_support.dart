@@ -74,7 +74,7 @@ class TransportTransferSupport {
       final noticeService = Zap.find<sys.SystemNoticeService>();
       final isSuccess = status.toLowerCase() == 'completed' || status.toLowerCase() == 'accepted';
       final type = isSuccess ? 'transfer_completed' : 'transfer_failed';
-      final title = isSuccess ? 'Transfer Completed' : 'Transfer Failed';
+      final title = isSuccess ? 'Transfer completed' : 'Transfer failed';
       final message = isSender
           ? (isSuccess ? 'Sent "$fileName" to $userOrDeviceName' : 'Failed to send "$fileName" to $userOrDeviceName')
           : (isSuccess ? 'Received "$fileName" from $userOrDeviceName' : 'Failed to receive "$fileName" from $userOrDeviceName');

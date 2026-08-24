@@ -64,6 +64,8 @@ class _ZapListTileState extends State<AppListTile> {
                   widget.titleWidget ??
                       Text(
                         widget.title ?? '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: AppTokens.titleMd.copyWith(
                           color:
                               widget.titleColor ?? AppTokens.textFor(context),
@@ -73,6 +75,8 @@ class _ZapListTileState extends State<AppListTile> {
                     const SizedBox(height: AppTokens.space4),
                     Text(
                       widget.subtitle!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: AppTokens.bodyMd.copyWith(
                         color: AppTokens.mutedTextFor(context),
                       ),

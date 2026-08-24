@@ -60,10 +60,10 @@ class _PastActivitySectionState extends State<PastActivitySection> {
                 Padding(
                   padding: const EdgeInsets.only(left: 4),
                   child: Text(
-                    'Recent Activity',
+                    'Recent activity',
                     style: AppTokens.titleMd.copyWith(
                       color: AppTokens.textFor(context),
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -73,7 +73,7 @@ class _PastActivitySectionState extends State<PastActivitySection> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     child: Text(
-                      'See All',
+                      'See all',
                       style: AppTokens.bodyMd.copyWith(
                         color: theme.colorScheme.primary,
                         fontWeight: FontWeight.w700,

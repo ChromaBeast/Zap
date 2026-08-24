@@ -210,9 +210,9 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
         content: Text(
           'Stop $fileName now? Partial data will be removed and the transfer will not resume.',
         ),
-        primaryLabel: 'Cancel Transfer',
+        primaryLabel: 'Cancel transfer',
         onPrimary: () => Zap.back(result: true),
-        secondaryLabel: 'Keep Going',
+        secondaryLabel: 'Keep going',
         onSecondary: () => Zap.back(result: false),
       ),
       barrierDismissible: false,

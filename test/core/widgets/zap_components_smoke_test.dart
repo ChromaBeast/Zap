@@ -80,37 +80,6 @@ void main() {
     expect(find.text('report.pdf'), findsOneWidget);
   });
 
-  testWidgets('AppNavBar exposes the four planned shell tabs', (tester) async {
-    var selectedIndex = 0;
-
-    await tester.pumpWidget(
-      MaterialApp(
-        home: StatefulBuilder(
-          builder: (context, setState) {
-            return Scaffold(
-              bottomNavigationBar: AppNavBar(
-                currentIndex: selectedIndex,
-                friendRequestCount: 2,
-                unseenTransferCount: 3,
-                onTap: (index) => setState(() => selectedIndex = index),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-
-    expect(find.byIcon(LucideIcons.house), findsOneWidget);
-    expect(find.byIcon(LucideIcons.users), findsOneWidget);
-    expect(find.byIcon(LucideIcons.rotate_ccw_clock), findsOneWidget);
-
-    await tester.tap(find.byIcon(LucideIcons.users));
-    await tester.pumpAndSettle();
-
-    expect(selectedIndex, 1);
-    expect(find.text('Friends'), findsOneWidget);
-  });
-
   testWidgets('AppScaffold lays out scrollable body content', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

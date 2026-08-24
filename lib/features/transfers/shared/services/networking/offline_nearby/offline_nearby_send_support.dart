@@ -20,7 +20,7 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
         routeLabel: 'Nearby',
         id: transferId,
         fileName: files[i].name,
-        status: 'Preparing nearby transfer...',
+        status: 'Preparing nearby transfer…',
         progress: 0.0,
         isDownload: false,
         targetLabel: targetLabel,

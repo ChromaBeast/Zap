@@ -77,7 +77,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
             routeLabel: 'LAN Direct',
             id: transferId,
             fileName: file.name,
-            status: 'Sending over local network...',
+            status: 'Sending over local network…',
             progress: 0,
             isDownload: false,
             phase: TransferUiPhase.preparing,

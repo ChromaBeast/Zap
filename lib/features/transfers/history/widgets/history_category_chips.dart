@@ -13,7 +13,7 @@ class HistoryCategoryChips extends StatelessWidget {
 
   String _getCategoryLabel(HistoryCategory category) {
     return switch (category) {
-      HistoryCategory.all => 'All Files',
+      HistoryCategory.all => 'All files',
       HistoryCategory.images => 'Photos',
       HistoryCategory.videos => 'Videos',
       HistoryCategory.audio => 'Music & Audio',

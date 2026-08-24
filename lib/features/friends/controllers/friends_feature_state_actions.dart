@@ -7,7 +7,7 @@ extension FriendsFeatureStateActions on FriendsFeatureState {
         : friend.friendEmail;
     final confirmed = await Zap.dialog<bool>(
       AppConfirmDialog(
-        titleText: 'Remove Friend',
+        titleText: 'Remove friend',
         contentText: 'Are you sure you want to remove $label?',
         secondaryLabel: 'Cancel',
         onSecondary: () => Zap.back(result: false),
@@ -88,7 +88,7 @@ extension FriendsFeatureStateActions on FriendsFeatureState {
   }) async {
     final confirmed = await Zap.dialog<bool>(
       AppConfirmDialog(
-        titleText: 'Block User',
+        titleText: 'Block user',
         contentText:
             'Block $label? They will not be able to find you or send new requests.',
         secondaryLabel: 'Cancel',

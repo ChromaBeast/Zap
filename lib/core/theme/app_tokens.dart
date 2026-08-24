@@ -1,4 +1,7 @@
+import 'dart:ui' show FontFeature;
+
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_motion.dart';
 
 enum AmbientMode { none, breathe, pulse, particles }
 
@@ -24,6 +27,12 @@ class AppTokens {
   static const Color signalGreen = Color(0xFF30D158);
   static const Color signalRose = Color(0xFFFF453A);
   static const Color signalPurple = Color(0xFFBF5AF2);
+
+  // Derived state tints. Strong green for small badge text/icons where
+  // signalGreen lacks contrast on light surfaces; tint for badge fills.
+  static const Color successStrong = Color(0xFF16A34A);
+  static const Color successTint = Color(0xFFDCFCE7);
+  static const Color tealSignal = Color(0xFF00B8A9);
 
   // Text.
   static const Color inkPrimary = Color(0xFF1A1916);
@@ -57,14 +66,14 @@ class AppTokens {
   static const TextStyle hero = TextStyle(
     fontFamily: fontFamily,
     fontSize: 40,
-    fontWeight: FontWeight.w800,
+    fontWeight: FontWeight.w700,
     height: 1,
     letterSpacing: 0,
   );
   static const TextStyle displayLg = TextStyle(
     fontFamily: fontFamily,
     fontSize: 28,
-    fontWeight: FontWeight.w800,
+    fontWeight: FontWeight.w700,
     height: 1.1,
     letterSpacing: 0,
   );
@@ -132,10 +141,14 @@ class AppTokens {
   static const double xxl = space48;
 
   static const double r8 = 8;
+  static const double r10 = 10;
   static const double r12 = 12;
+  static const double r14 = 14;
   static const double r16 = 16;
+  static const double r18 = 18;
   static const double r20 = 20;
   static const double r24 = 24;
+  static const double r28 = 28;
   static const double r32 = 32;
   static const double rFull = 999;
 
@@ -145,16 +158,28 @@ class AppTokens {
   static const double radiusXl = r24;
   static const double radiusFull = rFull;
 
-  static const Duration instant = Duration(milliseconds: 100);
-  static const Duration quick = Duration(milliseconds: 200);
-  static const Duration normal = Duration(milliseconds: 350);
-  static const Duration slow = Duration(milliseconds: 500);
-  static const Duration glacial = Duration(milliseconds: 800);
+  // Motion lives in [AppMotion] (core/theme/app_motion.dart); these aliases
+  // exist so existing call sites keep compiling. Do not add new values here.
+  static const Duration instant = AppMotion.instant;
+  static const Duration quick = AppMotion.quick;
+  static const Duration normal = AppMotion.normal;
+  static const Duration slow = AppMotion.slow;
+  static const Duration glacial = AppMotion.glacial;
 
-  static const Curve spring = Curves.elasticOut;
-  static const Curve ease = Curves.easeInOutCubic;
-  static const Curve decel = Curves.decelerate;
-  static const Curve accel = Curves.easeIn;
+  static const Curve spring = AppMotion.spring;
+  static const Curve ease = AppMotion.ease;
+  static const Curve decel = AppMotion.decel;
+  static const Curve accel = AppMotion.accel;
+
+  // Letter-spacing. Tight for display sizes, wide for tag/label caps, and
+  // generous tracking only for monospace connection codes.
+  static const double trackingTight = -0.3;
+  static const double trackingCaps = 0.8;
+  static const double trackingCode = 4;
+
+  /// Tabular figures for live-updating numeric data (transfer speeds, sizes,
+  /// percentages) so digits keep a fixed advance width and don't jitter.
+  static const List<FontFeature> tabularNums = [FontFeature.tabularFigures()];
 
   static List<BoxShadow> glow(Color color, double radius) => [
         BoxShadow(

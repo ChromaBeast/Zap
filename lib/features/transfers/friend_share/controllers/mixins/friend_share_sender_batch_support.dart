@@ -11,7 +11,7 @@ extension FriendShareSenderBatchSupport on FriendShareWorkflow {
       friendUid,
       friendName: friendName,
     );
-    _updateBatchStatus(descriptors, 'Preparing transfer...');
+    _updateBatchStatus(descriptors, 'Preparing transfer…');
     // Prime all checksums immediately in parallel background isolates so they
     // can race against the network round-trips ahead.
     for (final desc in descriptors) {
@@ -41,7 +41,7 @@ extension FriendShareSenderBatchSupport on FriendShareWorkflow {
     final totalSize = descriptors.fold<int>(0, (sum, d) => sum + d.file.size);
     final summaryName = '${descriptors.length} files';
 
-    _updateBatchStatus(descriptors, 'Creating request...');
+    _updateBatchStatus(descriptors, 'Creating request…');
     final dispatch = await _orchestration.ensureFriendRequest(
       recipientUid: friendUid,
       fileName: summaryName,
@@ -81,7 +81,7 @@ extension FriendShareSenderBatchSupport on FriendShareWorkflow {
     String deviceId, {
     String? friendName,
   }) async {
-    _updateBatchStatus(acceptedDescriptors, 'Connecting...');
+    _updateBatchStatus(acceptedDescriptors, 'Connecting…');
     for (final descriptor in acceptedDescriptors) {
       unawaited(_progressService.markAccepted(descriptor.transferId));
       unawaited(_progressService.markConnecting(descriptor.transferId));

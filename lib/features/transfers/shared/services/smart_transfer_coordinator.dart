@@ -16,7 +16,7 @@ import 'package:zap/features/transfers/shared/services/transfer/transport/transf
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 
 part 'smart_transfer_coordinator_extension.dart';
 
@@ -61,7 +61,7 @@ class SmartTransferCoordinator extends AppResource {
     if (context == null || !context.mounted) return;
     _lastFallbackToastAt = now;
     try {
-      AppToast.info('Wi-Fi direct unavailable — using internet route');
+      AppToast.info('Wi-Fi direct unavailable â using internet route');
     } catch (_) {}
   }
 
@@ -130,7 +130,7 @@ class SmartTransferCoordinator extends AppResource {
             _lanDiscoveryService!.cachedEndpointForDevice(ownerUid, device.id);
         if (cached != null) {
           try {
-            // Pass the cached endpoint directly — skip the ping TCP probe.
+            // Pass the cached endpoint directly â skip the ping TCP probe.
             // A stale endpoint surfaces naturally as a connection failure inside
             // sendFilesToDevice, which we catch below and use to purge the cache
             // before falling through to _autoRoute().
@@ -138,11 +138,11 @@ class SmartTransferCoordinator extends AppResource {
                 .sendFilesToDevice(device, files, endpoint: cached, silentFailure: true);
             if (sent) return SmartTransferLane.local;
           } catch (e) {
-            // Purge the stale cache entry but do NOT rethrow — fall through
+            // Purge the stale cache entry but do NOT rethrow â fall through
             // to _autoRoute() so Nearby/WebRTC can be tried as a fallback.
             Zap.log(
               'SmartTransferCoordinator: cached LAN fast-path transfer '
-              'failed ($e) — falling through to auto-route.',
+              'failed ($e) â falling through to auto-route.',
             );
             unawaited(
               _lanDiscoveryService!.purgeCachedEndpoint(ownerUid, device.id),

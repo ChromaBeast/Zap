@@ -22,7 +22,7 @@ extension FriendShareSenderSingleSupport on FriendShareWorkflow {
     _setAction(transferId);
     _update(
       transferId,
-      status: 'Preparing...',
+      status: 'Preparing…',
       phase: TransferUiPhase.preparing,
     );
     _telemetry.start(transferId, type: 'friend_send', context: {
@@ -58,7 +58,7 @@ extension FriendShareSenderSingleSupport on FriendShareWorkflow {
   }) async {
     _update(
       transferId,
-      status: 'Creating request...',
+      status: 'Creating request…',
       targetLabel: friendName ?? friendUid,
       batchIndex: 1,
       batchCount: 1,
@@ -114,7 +114,7 @@ extension FriendShareSenderSingleSupport on FriendShareWorkflow {
   }) async {
     _update(
       transferId,
-      status: 'Connecting...',
+      status: 'Connecting…',
       targetLabel: friendName ?? friendUid,
       batchIndex: 1,
       batchCount: 1,

@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
-class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
+/// Large in-page header block with title, optional subtitle, and trailing
+/// actions. Distinct from [AppAppBar]: this is body content on scrollable
+/// pages (history, friends, scanner status), not a toolbar.
+class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final String? subtitle;
   final Widget? leading;
@@ -15,7 +19,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final TextStyle? titleStyle;
   final TextStyle? subtitleStyle;
 
-  const CustomAppBar({
+  const AppPageHeader({
     super.key,
     required this.title,
     this.subtitle,
@@ -52,7 +56,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               children: [
                 if (resolvedLeading != null) ...[
                   resolvedLeading,
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppTokens.space12),
                 ],
                 Expanded(
                   child: Column(
@@ -63,20 +67,20 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                         style: titleStyle ??
                             AppTokens.titleLg.copyWith(
                               color: AppTokens.textFor(context),
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w700,
                               letterSpacing: -0.5,
                             ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       if (subtitle != null) ...[
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppTokens.space4),
                         Text(
                           subtitle!,
                           style: subtitleStyle ??
                               theme.textTheme.bodySmall?.copyWith(
                                 color: AppTokens.mutedTextFor(context),
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -86,7 +90,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                   ),
                 ),
                 if (actions.isNotEmpty) ...[
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppTokens.space12),
                   ..._buildActions(),
                 ],
               ],
@@ -110,8 +114,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       return null;
     }
 
-    return CustomAppBarButton(
-      icon: Icons.arrow_back_ios_new_rounded,
+    return AppPageHeaderButton(
+      icon: LucideIcons.arrow_left,
       onPressed: onBack ?? () => Navigator.of(context).maybePop(),
     );
   }
@@ -120,7 +124,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     final children = <Widget>[];
     for (var index = 0; index < actions.length; index++) {
       if (index > 0) {
-        children.add(const SizedBox(width: 10));
+        children.add(const SizedBox(width: AppTokens.space8));
       }
       children.add(actions[index]);
     }
@@ -128,7 +132,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-class CustomAppBarButton extends StatelessWidget {
+class AppPageHeaderButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onPressed;
   final Color? foregroundColor;
@@ -137,14 +141,14 @@ class CustomAppBarButton extends StatelessWidget {
   final double size;
   final double iconSize;
 
-  const CustomAppBarButton({
+  const AppPageHeaderButton({
     super.key,
     required this.icon,
     this.onPressed,
     this.foregroundColor,
     this.backgroundColor,
     this.borderColor,
-    this.size = 50,
+    this.size = 44,
     this.iconSize = 18,
   });
 
@@ -156,13 +160,13 @@ class CustomAppBarButton extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onPressed,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppTokens.r18),
         child: Ink(
           width: size,
           height: size,
           decoration: BoxDecoration(
             color: backgroundColor ?? theme.cardColor.withValues(alpha: 0.92),
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(AppTokens.r18),
             border: Border.all(
               color: borderColor ?? theme.dividerColor.withValues(alpha: 0.8),
             ),

@@ -50,7 +50,7 @@ class _SheetTitleBlock extends StatelessWidget {
         Text(
           title,
           style: Zap.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 6),
@@ -75,7 +75,7 @@ class _SectionHeader extends StatelessWidget {
     return Text(
       title,
       style: Zap.textTheme.labelLarge?.copyWith(
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w700,
         color: Zap.theme.colorScheme.onSurface.withValues(alpha: 0.78),
       ),
     );
@@ -214,7 +214,7 @@ class _RemoteDeviceRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Zap.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 4),

@@ -67,7 +67,7 @@ extension OfflineNearbyReceive on OfflineNearbyService {
             routeLabel: 'Nearby',
             id: file.transferId,
             fileName: file.fileName,
-            status: 'Waiting for sender...',
+            status: 'Waiting for sender…',
             progress: 0.0,
             isDownload: true,
             targetLabel: senderLabel,
@@ -96,7 +96,7 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     }
 
     final decision = await TransferAcceptDialog.show(
-      titleText: files.length > 1 ? 'Incoming Files' : 'Incoming File',
+      titleText: files.length > 1 ? 'Incoming files' : 'Incoming file',
       senderLabel: senderLabel,
       summaryName:
           files.length > 1 ? '${files.length} files' : files.first.fileName,
@@ -179,7 +179,7 @@ extension OfflineNearbyReceive on OfflineNearbyService {
           routeLabel: 'Nearby',
           id: file.transferId,
           fileName: file.fileName,
-          status: 'Waiting for sender...',
+          status: 'Waiting for sender…',
           progress: 0.0,
           isDownload: true,
           targetLabel: senderLabel,

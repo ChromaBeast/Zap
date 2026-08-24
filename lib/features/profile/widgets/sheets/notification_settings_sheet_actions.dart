@@ -91,8 +91,8 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
         NotificationPermissionState.notRequired ||
         NotificationPermissionState.granted =>
           null,
-        NotificationPermissionState.denied => 'Turn On Notifications',
-        NotificationPermissionState.permanentlyDenied => 'Open System Settings',
+        NotificationPermissionState.denied => 'Turn on notifications',
+        NotificationPermissionState.permanentlyDenied => 'Open system settings',
       };
 
   void _showFriendOverridesSheet(BuildContext context) {
@@ -114,8 +114,8 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
           child: Column(
             children: [
               const Text(
-                'Friend Notification Rules',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                'Friend notification rules',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
               ),
               const SizedBox(height: 12),
               Expanded(
@@ -167,8 +167,8 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
           child: Column(
             children: [
               const Text(
-                'Device Notification Rules',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                'Device notification rules',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
               ),
               const SizedBox(height: 12),
               Expanded(

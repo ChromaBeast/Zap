@@ -3,7 +3,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/action_option_tile.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 
@@ -36,9 +36,9 @@ Future<void> showSendOptionsSheet(RemoteShareWorkflow controller) {
             ),
             const SizedBox(height: 18),
             Text(
-              'Send Files',
+              'Send files',
               style: Zap.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 8),
@@ -51,7 +51,7 @@ Future<void> showSendOptionsSheet(RemoteShareWorkflow controller) {
             const SizedBox(height: 20),
             ActionOptionTile(
               icon: Icons.devices_other_rounded,
-              title: 'My Devices',
+              title: 'My devices',
               subtitle:
                   'Pick a file, then send to another device on your account.',
               onTap: () async {
@@ -125,9 +125,9 @@ Future<void> showReceiveOptionsSheet(OfflineNearbyService discovery) {
             ),
             const SizedBox(height: 18),
             Text(
-              'Receive Files',
+              'Receive files',
               style: Zap.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 8),
@@ -140,7 +140,7 @@ Future<void> showReceiveOptionsSheet(OfflineNearbyService discovery) {
             const SizedBox(height: 20),
             ActionOptionTile(
               icon: Icons.qr_code_rounded,
-              title: 'Show My QR',
+              title: 'Show my QR',
               subtitle: 'Let your own devices scan and connect quickly.',
               onTap: () {
                 Zap.back();

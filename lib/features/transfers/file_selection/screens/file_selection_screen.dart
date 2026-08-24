@@ -34,7 +34,7 @@ class FileSelectionScreen extends ConsumerWidget {
         primaryLabel: 'Discard',
         onPrimary: () => Zap.back<bool>(result: true),
         primaryDestructive: true,
-        secondaryLabel: 'Keep Editing',
+        secondaryLabel: 'Keep editing',
         onSecondary: () => Zap.back<bool>(result: false),
       ),
     );
@@ -62,7 +62,7 @@ class FileSelectionScreen extends ConsumerWidget {
           padding: EdgeInsets.zero,
           bottomNavigationBar: StickyBottomBar(controller: controller),
           appBar: AppAppBar(
-            titleText: 'Select Files',
+            titleText: 'Select files',
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),
               onPressed: () => _closeSelectionScreen(context, controller),

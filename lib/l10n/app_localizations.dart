@@ -203,7 +203,7 @@ abstract class AppLocalizations {
   /// No description provided for @qrMyCodeTitle.
   ///
   /// In en, this message translates to:
-  /// **'My QR Code'**
+  /// **'My QR code'**
   String get qrMyCodeTitle;
 
   /// No description provided for @qrSetupNotReadyTitle.
@@ -221,7 +221,7 @@ abstract class AppLocalizations {
   /// No description provided for @qrScanToConnect.
   ///
   /// In en, this message translates to:
-  /// **'Scan to Connect'**
+  /// **'Scan to connect'**
   String get qrScanToConnect;
 
   /// No description provided for @qrConnectionCode.

@@ -39,9 +39,10 @@ class ProgressHero extends StatelessWidget {
                   child: Text(
                     '${(completion * 100).round()}%',
                     style: AppTokens.titleLg.copyWith(
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       color: AppTokens.textFor(context),
                       letterSpacing: -0.5,
+                      fontFeatures: AppTokens.tabularNums,
                     ),
                   ),
                 ),
@@ -53,7 +54,7 @@ class ProgressHero extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      complete ? 'All Systems Active' : 'System Configuration',
+                      complete ? 'All systems active' : 'System configuration',
                       style: AppTokens.titleLg.copyWith(
                         color: AppTokens.textFor(context),
                         fontWeight: FontWeight.bold,
@@ -85,7 +86,8 @@ class ProgressHero extends StatelessWidget {
                           '$completeCount of $totalCount configured',
                           style: AppTokens.label.copyWith(
                             color: baseColor,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: AppTokens.tabularNums,
                           ),
                         ),
                       ],

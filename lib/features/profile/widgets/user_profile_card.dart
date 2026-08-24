@@ -50,7 +50,7 @@ class UserProfileCard extends StatelessWidget {
                       name,
                       style: AppTokens.displayMd.copyWith(
                         color: AppTokens.textFor(context),
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

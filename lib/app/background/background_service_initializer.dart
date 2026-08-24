@@ -16,7 +16,7 @@ Future<void> initBackgroundTransferService() async {
       autoStartOnBoot: false,
       isForegroundMode: true,
       notificationChannelId: 'zap_bg_transfer',
-      initialNotificationTitle: 'Zap Transfer',
+      initialNotificationTitle: 'Zap transfer',
       initialNotificationContent: 'Preparing to receive…',
       foregroundServiceNotificationId: 99913,
     ),

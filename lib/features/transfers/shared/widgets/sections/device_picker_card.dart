@@ -70,7 +70,7 @@ class _CircularTargetCardState extends State<CircularTargetCard> {
                         target.initials!,
                         style: AppTokens.titleMd.copyWith(
                           color: accentColor,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           fontSize: 15,
                         ),
                       )
@@ -88,7 +88,7 @@ class _CircularTargetCardState extends State<CircularTargetCard> {
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: AppTokens.textFor(context),
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   fontSize: 12,
                   letterSpacing: -0.2,
                 ),
@@ -107,7 +107,7 @@ class _CircularTargetCardState extends State<CircularTargetCard> {
                     style: AppTokens.label.copyWith(
                       color: AppTokens.signalGreen,
                       fontSize: 9,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -116,7 +116,7 @@ class _CircularTargetCardState extends State<CircularTargetCard> {
               Text(
                 target.initials != null
                     ? 'Friend'
-                    : (target.isOwnDevice ? 'My Device' : (isLaptop ? 'PC' : 'Phone')),
+                    : (target.isOwnDevice ? 'My device' : (isLaptop ? 'PC' : 'Phone')),
                 style: AppTokens.label.copyWith(
                   color: AppTokens.mutedTextFor(context),
                   fontSize: 9.5,

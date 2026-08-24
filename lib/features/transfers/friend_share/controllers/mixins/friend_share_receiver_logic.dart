@@ -124,7 +124,7 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
 
     if (allowUiFeedback) {
       AppToast.info(
-        'Waiting for sender connection...',
+        'Waiting for sender connection…',
         detail: 'Transfer accepted',
       );
     }

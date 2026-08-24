@@ -47,7 +47,7 @@ class StickyBottomBar extends StatelessWidget {
                   AppButton(
                     variant: AppButtonVariant.primary,
                     fullWidth: true,
-                    label: hasFiles ? 'Choose Target' : 'Add Files',
+                    label: hasFiles ? 'Choose target' : 'Add files',
                     onTap: hasFiles
                         ? () => controller.showSendTargetPicker(
                               pickIfEmpty: false,
@@ -61,11 +61,12 @@ class StickyBottomBar extends StatelessWidget {
                   if (hasFiles) ...[
                     const SizedBox(height: AppTokens.space8),
                     GestureDetector(
+                      behavior: HitTestBehavior.opaque,
                       onTap: () {
                         controller.clearSelectedFiles();
                       },
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                         child: Text(
                           'Discard',
                           style: AppTokens.bodyMd.copyWith(

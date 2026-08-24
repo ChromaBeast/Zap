@@ -28,7 +28,7 @@ extension FriendDiscoveryVisibilityX on FriendDiscoveryVisibility {
   String get label {
     switch (this) {
       case FriendDiscoveryVisibility.discoverableByExactEmail:
-        return 'Exact Email';
+        return 'Exact email';
       case FriendDiscoveryVisibility.hidden:
         return 'Hidden';
     }

@@ -40,16 +40,16 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
                 id: transferId,
                 fileName: fileName,
                 status: isDownload
-                    ? 'Receiving over local network...'
-                    : 'Sending over local network...',
+                    ? 'Receiving over local network…'
+                    : 'Sending over local network…',
                 progress: progress,
                 isDownload: isDownload,
                 phase: TransferUiPhase.transferring,
               ))
           .copyWith(
         status: isDownload
-            ? 'Receiving over local network...'
-            : 'Sending over local network...',
+            ? 'Receiving over local network…'
+            : 'Sending over local network…',
         progress: progressClamped,
         phase: TransferUiPhase.transferring,
         detail: 'Route: LAN socket | $speedLabel',
@@ -87,7 +87,7 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
       fileName: fileName,
       isDownload: isDownload,
       status:
-          isDownload ? 'Receiving on this device...' : 'Starting transfer...',
+          isDownload ? 'Receiving on this device…' : 'Starting transfer…',
       detail: detail,
     );
   }

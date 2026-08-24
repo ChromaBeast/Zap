@@ -51,7 +51,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       _webRTCManager.acceptIncomingTransfer();
       _update(
         transferId,
-        status: 'Downloading...',
+        status: 'Downloading…',
         phase: TransferUiPhase.transferring,
       );
       _setLiveCancelAction(transferId);
@@ -80,7 +80,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       _webRTCManager.acceptIncomingTransfer();
       _update(
         transferId,
-        status: 'Downloading...',
+        status: 'Downloading…',
         phase: TransferUiPhase.transferring,
       );
       _setLiveCancelAction(transferId);
@@ -102,7 +102,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
     } else {
       final sizeLabel = _humanFileSize(size);
       decision = await TransferAcceptDialog.show(
-        titleText: 'Incoming File',
+        titleText: 'Incoming file',
         senderLabel: 'Device: ${senderDevice?.name ?? deviceId}',
         summaryName: fileName,
         sizeLabel: sizeLabel,
@@ -159,11 +159,11 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
     _webRTCManager.acceptIncomingTransfer();
     _update(
       transferId,
-      status: 'Downloading...',
+      status: 'Downloading…',
       phase: TransferUiPhase.transferring,
     );
     _setLiveCancelAction(transferId);
-    AppToast.loading('Downloading $fileName...');
+    AppToast.loading('Downloading $fileName…');
   }
 }
 

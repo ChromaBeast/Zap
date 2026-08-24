@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -7,7 +9,7 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 
 class ShowQrScreen extends StatefulWidget {
   const ShowQrScreen({super.key});
@@ -31,7 +33,7 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
       padding: EdgeInsets.zero,
       safeArea: false,
       appBar: AppAppBar(
-        titleText: 'My Code',
+        titleText: 'My code',
         actions: [
           AppIconButton(
             icon: LucideIcons.share_2,
@@ -46,31 +48,44 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
         ],
       ),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: AppTokens.space24, vertical: AppTokens.space12),
-            child: qrData.data == null
-                ? _buildNotReadyState(qrData)
-                : Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      AppEntranceStagger(
-                        delay: Duration.zero,
-                        child: AppQRDisplay(data: qrData.data!, branded: true),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Budget for code row + details toggle + gaps so the scannable
+            // code always fits on screen, including short landscape phones.
+            const reservedHeight = 236.0;
+            final qrSize = math.min(
+              (constraints.maxHeight - reservedHeight).clamp(180.0, 320.0),
+              constraints.maxWidth - 48,
+            ).toDouble();
+            return Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppTokens.space24, vertical: AppTokens.space12),
+                child: qrData.data == null
+                    ? _buildNotReadyState(qrData)
+                    : Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          AppEntranceStagger(
+                            delay: Duration.zero,
+                            child:
+                                AppQRDisplay(data: qrData.data!, size: qrSize, branded: true),
+                          ),
+                          const SizedBox(height: AppTokens.space32),
+                          AppEntranceStagger(
+                            delay: const Duration(milliseconds: 100),
+                            child: _buildConnectionCodeRow(qrData.deviceId),
+                          ),
+                          const SizedBox(height: AppTokens.space24),
+                          AppEntranceStagger(
+                            delay: const Duration(milliseconds: 200),
+                            child: _buildDetailsExpandable(qrData.data!),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: AppTokens.space32),
-                      AppEntranceStagger(
-                        delay: const Duration(milliseconds: 100),
-                        child: _buildConnectionCodeRow(qrData.deviceId),
-                      ),
-                      const SizedBox(height: AppTokens.space24),
-                      AppEntranceStagger(
-                        delay: const Duration(milliseconds: 200),
-                        child: _buildDetailsExpandable(qrData.data!),
-                      ),
-                    ],
-                  ),
-          ),
+              ),
+            );
+          },
         ),
       ),
     );
@@ -88,8 +103,8 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
             overflow: TextOverflow.ellipsis,
             style: AppTokens.titleMd.copyWith(
               fontFamily: 'monospace',
-              letterSpacing: 4,
-              fontWeight: FontWeight.w800,
+              letterSpacing: AppTokens.trackingCode,
+              fontWeight: FontWeight.w700,
               color: AppTokens.textFor(context),
             ),
           ),
@@ -169,7 +184,7 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
             Opacity(
               opacity: canRetry ? 1 : 0.5,
               child: AppButton(
-                label: _isRetrying ? 'Checking...' : 'Retry',
+                label: _isRetrying ? 'Checkingâ¦' : 'Retry',
                 variant: AppButtonVariant.secondary,
                 onTap: canRetry ? _retryConnectionData : null,
               ),
@@ -196,7 +211,7 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
     final user = authService.currentUser;
     final displayName = user?.displayName?.trim().isNotEmpty == true
         ? user!.displayName!.trim()
-        : user?.email?.split('@').first ?? 'My Device';
+        : user?.email?.split('@').first ?? 'My device';
     final data = uid == null || deviceId == 'unknown'
         ? null
         : 'Zap://connect?id=$deviceId&name=${Uri.encodeComponent(displayName)}&uid=$uid';

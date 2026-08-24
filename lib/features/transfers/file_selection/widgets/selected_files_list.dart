@@ -21,7 +21,7 @@ class SelectedFilesList extends StatelessWidget {
         final files = controller.selectedFiles;
         if (files.isEmpty) {
           return const AppEmptyState(
-            title: 'No Files Selected',
+            title: 'No files selected',
             subtitle: 'Add files or a folder to build a transfer batch.',
           );
         }

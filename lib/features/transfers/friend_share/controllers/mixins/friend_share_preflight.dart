@@ -120,7 +120,7 @@ extension FriendSharePreflight on FriendShareWorkflow {
           ),
           ElevatedButton(
             onPressed: () => Zap.back(result: true),
-            child: const Text('Send Anyway'),
+            child: const Text('Send anyway'),
           ),
         ],
       ),

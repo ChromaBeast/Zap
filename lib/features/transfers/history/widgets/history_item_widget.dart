@@ -161,7 +161,7 @@ class HistoryItemWidget extends StatelessWidget {
         // Fix C1: deleting the local file is irreversible, so confirm first.
         await AppConfirmSheet.show<void>(
           context: context,
-          title: 'Delete File',
+          title: 'Delete file',
           body:
               '"${item.fileName}" will be permanently deleted from this device and removed from history.',
           confirmLabel: 'Delete',

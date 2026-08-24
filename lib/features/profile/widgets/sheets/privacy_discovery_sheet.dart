@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/friends/models/friend_discovery_models.dart';
 import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
 
@@ -54,7 +54,7 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
                   style: Theme.of(context)
                       .textTheme
                       .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w800),
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 12),
                 _VisibilityTile(
@@ -107,11 +107,11 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  'Blocked People',
+                  'Blocked people',
                   style: Theme.of(context)
                       .textTheme
                       .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w800),
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 12),
                 if (_blockedUsers.isEmpty)

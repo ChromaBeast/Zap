@@ -15,7 +15,7 @@ import 'package:zap/features/transfers/history/screens/history_screen.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
@@ -69,7 +69,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
           AppToast.info(
             'Transfer running in background',
             detail:
-                'iOS allows up to ~30 seconds — keep the app open for large files.',
+                'iOS allows up to ~30 seconds â keep the app open for large files.',
           );
         }
       }

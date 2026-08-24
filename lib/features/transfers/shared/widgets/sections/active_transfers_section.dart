@@ -94,10 +94,10 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
                   Icon(Icons.warning_amber_rounded, color: AppTokens.signalAmber, size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    'Needs Attention',
+                    'Needs attention',
                     style: AppTokens.titleMd.copyWith(
                       color: AppTokens.textFor(context),
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -129,10 +129,10 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
                   Icon(Icons.swap_calls_rounded, color: AppTokens.signalBlue, size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    'Active Transfers',
+                    'Active transfers',
                     style: AppTokens.titleMd.copyWith(
                       color: AppTokens.textFor(context),
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -200,10 +200,10 @@ class _LoadingSection extends StatelessWidget {
               Icon(Icons.swap_calls_rounded, color: AppTokens.signalBlue, size: 20),
               const SizedBox(width: 8),
               Text(
-                'Active Transfers',
+                'Active transfers',
                 style: AppTokens.titleMd.copyWith(
                   color: AppTokens.textFor(context),
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],

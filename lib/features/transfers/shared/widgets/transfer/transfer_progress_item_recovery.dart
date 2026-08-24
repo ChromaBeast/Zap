@@ -24,29 +24,29 @@ part of 'transfer_progress_item.dart';
 
   if (hasPermissionIssue) {
     return (
-      primaryLabel: 'Open Settings',
+      primaryLabel: 'Open settings',
       primaryAction: () {
         if (Zap.isRegistered<PermissionService>()) {
           Zap.find<PermissionService>().openSystemSettings();
         }
       },
-      secondaryLabel: 'Setup Checklist',
+      secondaryLabel: 'Setup checklist',
       secondaryAction: () => Zap.toNamed(AppRoutes.setupChecklist),
     );
   }
   if (hasTimeoutIssue) {
     return (
-      primaryLabel: 'Setup Checklist',
+      primaryLabel: 'Setup checklist',
       primaryAction: () => Zap.toNamed(AppRoutes.setupChecklist),
-      secondaryLabel: 'View History',
+      secondaryLabel: 'View history',
       secondaryAction: () => Zap.toNamed(AppRoutes.history),
     );
   }
   if (hasChecksumIssue) {
     return (
-      primaryLabel: 'View Receipt',
+      primaryLabel: 'View receipt',
       primaryAction: () => Zap.toNamed(AppRoutes.history),
-      secondaryLabel: 'Setup Checklist',
+      secondaryLabel: 'Setup checklist',
       secondaryAction: () => Zap.toNamed(AppRoutes.setupChecklist),
     );
   }
@@ -54,9 +54,9 @@ part of 'transfer_progress_item.dart';
   // engages when the sender retries, and every Retry executor lives inside
   // the send workflows. Lead with actionable guidance over plain navigation.
   return (
-    primaryLabel: 'Setup Checklist',
+    primaryLabel: 'Setup checklist',
     primaryAction: () => Zap.toNamed(AppRoutes.setupChecklist),
-    secondaryLabel: 'View History',
+    secondaryLabel: 'View history',
     secondaryAction: () => Zap.toNamed(AppRoutes.history),
   );
 }

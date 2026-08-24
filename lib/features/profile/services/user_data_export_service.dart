@@ -6,7 +6,7 @@ import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
 import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 
 class UserDataExportService extends AppResource {
   UserDataExportService({FirebaseFunctions? functions})

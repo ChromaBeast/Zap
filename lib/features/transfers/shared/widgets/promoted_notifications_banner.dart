@@ -81,7 +81,7 @@ class _PromotedNotificationsBannerState extends State<PromotedNotificationsBanne
                 const SizedBox(width: AppTokens.space12),
                 Expanded(
                   child: Text(
-                    'Enable Status Bar Updates',
+                    'Enable status bar updates',
                     style: AppTokens.titleMd.copyWith(
                       color: AppTokens.textFor(context),
                       fontWeight: FontWeight.w700,

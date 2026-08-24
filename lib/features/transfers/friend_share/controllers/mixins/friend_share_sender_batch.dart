@@ -51,9 +51,9 @@ extension FriendShareSenderBatch on FriendShareWorkflow {
       );
       final requestId = await _createBatchRequest(descriptors, friendUid);
 
-      _updateBatchStatus(descriptors, 'Waiting for acceptance...');
+      _updateBatchStatus(descriptors, 'Waiting for acceptance…');
       _armBatchCancelAction(descriptors, friendUid, requestId);
-      AppToast.loading('Waiting for acceptance...');
+      AppToast.loading('Waiting for acceptance…');
 
       final result = await _waitForAcceptance(
           friendUid, requestId, descriptors.first.transferId);

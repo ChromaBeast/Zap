@@ -27,7 +27,7 @@ class FilePreviewContextMenu extends StatelessWidget {
     showGeneralDialog(
       context: context,
       barrierDismissible: true,
-      barrierLabel: 'Dismiss Preview',
+      barrierLabel: 'Dismiss preview',
       barrierColor: Colors.black.withValues(alpha: 0.4),
       transitionDuration: const Duration(milliseconds: 250),
       pageBuilder: (context, animation, secondaryAnimation) {
@@ -128,7 +128,7 @@ class FilePreviewContextMenu extends StatelessWidget {
                     _buildMenuAction(
                       context,
                       icon: Icons.open_in_new_rounded,
-                      label: 'Open File',
+                      label: 'Open file',
                       onTap: () {
                         Zap.back();
                         FileTypeUtils.handleTap(item, controller);
@@ -139,7 +139,7 @@ class FilePreviewContextMenu extends StatelessWidget {
                   _buildMenuAction(
                     context,
                     icon: Icons.info_outline_rounded,
-                    label: 'View Details',
+                    label: 'View details',
                     onTap: () {
                       Zap.back();
                       Zap.toNamed(AppRoutes.fileDetails, arguments: item);

@@ -59,7 +59,7 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
         _addTransfer(ActiveTransfer(
           id: transferId,
           fileName: file.fileName,
-          status: 'Waiting for sender...',
+          status: 'Waiting for sender…',
           progress: 0.0,
           isDownload: true,
           targetLabel: senderLabel,
@@ -72,7 +72,7 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
             transferId: transferId,
             fileName: file.fileName,
             isDownload: true,
-            status: 'Waiting for sender...',
+            status: 'Waiting for sender…',
             detail: 'Accepted on this device.',
             stage: TransferNotificationStage.waiting,
           );
@@ -85,7 +85,7 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
       _addTransfer(ActiveTransfer(
         id: transferId,
         fileName: request.fileName ?? '',
-        status: 'Waiting for sender...',
+        status: 'Waiting for sender…',
         progress: 0.0,
         isDownload: true,
         targetLabel: senderLabel,
@@ -98,14 +98,14 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
           transferId: transferId,
           fileName: request.fileName ?? '',
           isDownload: true,
-          status: 'Waiting for sender...',
+          status: 'Waiting for sender…',
           detail: 'Accepted on this device.',
           stage: TransferNotificationStage.waiting,
         );
       }
     }
 
-    AppToast.info('Waiting for connection...', detail: 'Transfer accepted');
+    AppToast.info('Waiting for connection…', detail: 'Transfer accepted');
     _requestActionsInFlight.remove(request.id);
   }
 }

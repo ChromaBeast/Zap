@@ -88,7 +88,7 @@ class RequestsTab extends StatelessWidget {
                           count: incoming.length,
                           trailing: PopupMenuButton<String>(
                             icon: const Icon(Icons.more_horiz_rounded),
-                            tooltip: 'Bulk Actions',
+                            tooltip: 'Bulk actions',
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(18),
                             ),
@@ -114,11 +114,11 @@ class RequestsTab extends StatelessWidget {
                             itemBuilder: (_) => [
                               const PopupMenuItem(
                                 value: 'accept_all',
-                                child: Text('Accept All'),
+                                child: Text('Accept all'),
                               ),
                               const PopupMenuItem(
                                 value: 'decline_all',
-                                child: Text('Decline All'),
+                                child: Text('Decline all'),
                               ),
                             ],
                           ),

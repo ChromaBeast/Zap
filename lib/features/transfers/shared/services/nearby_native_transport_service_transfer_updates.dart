@@ -18,16 +18,16 @@ extension NearbyNativeTransportServiceTransferUpdates on NearbyNativeTransportSe
                 id: transferId,
                 fileName: fileName,
                 status: isDownload
-                    ? 'Receiving nearby transfer...'
-                    : 'Sending nearby transfer...',
+                    ? 'Receiving nearby transfer…'
+                    : 'Sending nearby transfer…',
                 progress: progress,
                 isDownload: isDownload,
                 phase: TransferUiPhase.transferring,
               ))
           .copyWith(
         status: isDownload
-            ? 'Receiving nearby transfer...'
-            : 'Sending nearby transfer...',
+            ? 'Receiving nearby transfer…'
+            : 'Sending nearby transfer…',
         progress: progressClamped,
         phase: TransferUiPhase.transferring,
         detail: 'Route: Nearby native',
@@ -53,8 +53,8 @@ extension NearbyNativeTransportServiceTransferUpdates on NearbyNativeTransportSe
       fileName: fileName,
       isDownload: isDownload,
       status: isDownload
-          ? 'Receiving nearby transfer...'
-          : 'Sending nearby transfer...',
+          ? 'Receiving nearby transfer…'
+          : 'Sending nearby transfer…',
       detail: detail,
     );
   }

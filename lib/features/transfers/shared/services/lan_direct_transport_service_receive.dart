@@ -112,7 +112,7 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         routeLabel: 'LAN Direct',
         id: transferId,
         fileName: fileName,
-        status: 'Receiving over local network...',
+        status: 'Receiving over local network…',
         progress: size == 0 ? 0 : offset / size,
         isDownload: true,
         phase: TransferUiPhase.transferring,

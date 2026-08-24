@@ -77,21 +77,21 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
         children: [
           AppListTile(
             leading: const Icon(Icons.folder_open_rounded, color: AppTokens.signalBlue),
-            title: 'Default Save Location',
+            title: 'Default save location',
             subtitle: managedSave
                 ? _managedSubtitle
-                : (_directory ?? 'Loading...'),
+                : (_directory ?? 'Loading…'),
             trailing: managedSave
                 ? null
                 : TextButton(
                     onPressed: _supportsDirectoryPicker ? _pickDirectory : null,
-                    child: Text(_isPicking ? 'Choosing...' : 'Change'),
+                    child: Text(_isPicking ? 'Choosing…' : 'Change'),
                   ),
           ),
           const _HairlineDivider(),
           AppListTile(
             leading: const Icon(Icons.file_copy_rounded, color: AppTokens.signalBlue),
-            title: 'Duplicate Handling',
+            title: 'Duplicate handling',
             subtitle: 'Action on existing files',
             trailing: DropdownButtonHideUnderline(
               child: DropdownButton<DuplicateNamePolicy>(

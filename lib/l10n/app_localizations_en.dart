@@ -66,7 +66,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Transfers are integrity-checked end to end, so files arrive exactly as they were sent.';
 
   @override
-  String get qrMyCodeTitle => 'My QR Code';
+  String get qrMyCodeTitle => 'My QR code';
 
   @override
   String get qrSetupNotReadyTitle => 'QR setup is not ready yet';
@@ -76,7 +76,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please wait for device registration to finish, then open this screen again.';
 
   @override
-  String get qrScanToConnect => 'Scan to Connect';
+  String get qrScanToConnect => 'Scan to connect';
 
   @override
   String get qrConnectionCode => 'Connection code';

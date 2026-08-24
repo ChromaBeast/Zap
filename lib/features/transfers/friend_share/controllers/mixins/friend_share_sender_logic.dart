@@ -121,7 +121,7 @@ extension FriendShareSenderLogic on FriendShareWorkflow {
   Future<void> _cancelPendingRequest(
       String friendUid, String requestId, Iterable<String> transferIds) async {
     for (final id in transferIds) {
-      _update(id, status: 'Cancelling...');
+      _update(id, status: 'Cancelling…');
       _setAction(id);
     }
     try {
