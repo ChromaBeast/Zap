@@ -90,18 +90,18 @@ export const howItWorks = [
 
 export const securityPoints = [
   {
-    tag: "Security Guard 01",
-    title: "Zero Cloud Payload Transit",
+    tag: "01 · Storage Architecture",
+    title: "Zero Server-Side Storage",
     body: "File payloads stream strictly device-to-device and never touch central servers. Cloud services handle only authentication and signaling.",
   },
   {
-    tag: "Security Guard 02",
-    title: "Authenticated AES-256-GCM",
+    tag: "02 · Cryptographic Core",
+    title: "AES-256-GCM & X25519 ECDH",
     body: "Nearby transfers use ephemeral X25519 ECDH key exchange with AES-256-GCM encryption and per-chunk nonces to prevent replay attacks.",
   },
   {
-    tag: "Security Guard 03",
-    title: "DTLS / SRTP Channels",
+    tag: "03 · Transport Security",
+    title: "DTLS-Encrypted Channels",
     body: "Remote transfers run over DTLS-encrypted WebRTC channels with optional TURN privacy relay to mask IP addresses on public networks.",
   },
 ];
