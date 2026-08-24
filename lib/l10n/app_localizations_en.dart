@@ -90,7 +90,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingVerifyDescription =>
-      'Every transfer is cryptographically verified, so files arrive exactly as they were sent.';
+      'Every transfer is verified end-to-end, so files arrive exactly as they were sent.';
 
   @override
   String get qrMyCodeTitle => 'My QR code';

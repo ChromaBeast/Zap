@@ -45,3 +45,4 @@ export 'app_transfer_tile.dart';
 export 'app_waveform.dart';
 export 'app_text_scale_limiter.dart';
 export 'app_markdown_view.dart';
+export 'app_version_label.dart';

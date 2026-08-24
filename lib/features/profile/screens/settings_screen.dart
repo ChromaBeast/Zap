@@ -51,13 +51,8 @@ class SettingsScreen extends StatelessWidget {
                 const SizedBox(height: AppTokens.space8),
                 const SetupSettingsCard(),
                 const SizedBox(height: AppTokens.space40),
-                Center(
-                  child: Text(
-                    'Zap v2.0.0',
-                    style: AppTokens.label.copyWith(
-                      color: AppTokens.inkTertiary.withValues(alpha: 0.7),
-                    ),
-                  ),
+                const Center(
+                  child: AppVersionLabel(),
                 ),
                 const SizedBox(height: AppTokens.space48),
               ]),
