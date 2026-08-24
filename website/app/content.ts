@@ -39,28 +39,34 @@ export const proofPoints = [
 
 export const features = [
   {
-    title: "Batch & folder preservation",
-    body: "Transfer entire directory structures with relative paths preserved across platforms.",
+    icon: "📁",
+    title: "Directory Tree Preservation",
+    body: "Transfer entire folder hierarchies across Android and Windows with relative paths preserved.",
   },
   {
-    title: "Duplicate resolution",
-    body: "Explicit overwrite, rename, or skip prompts before writing incoming files.",
+    icon: "⚡",
+    title: "Resumable Chunk Streaming",
+    body: "Fault-tolerant socket protocol with automatic resume capability on interrupted connections.",
   },
   {
-    title: "Local database history",
-    body: "Drift SQLite persistence for session logs, checksum audits, and file paths.",
+    icon: "🛡️",
+    title: "Smart Duplicate Resolution",
+    body: "Explicit overwrite, rename, or skip prompts before writing incoming files to protect your data.",
   },
   {
-    title: "Resumable streaming",
-    body: "Chunked transfer protocol with resume capability on interrupted connections.",
+    icon: "💾",
+    title: "Target Disk Preflight",
+    body: "Verifies available destination storage before socket streaming begins to prevent partial writes.",
   },
   {
-    title: "QR safety pairing",
-    body: "Out-of-band identity key and fingerprint validation via camera scan.",
+    icon: "📷",
+    title: "Camera QR Safety Pairing",
+    body: "Instant out-of-band identity key and cryptographic fingerprint validation via camera scan.",
   },
   {
-    title: "Receiver storage preflight",
-    body: "Validates available target disk space before socket streaming begins.",
+    icon: "🗄️",
+    title: "Local SQLite Audit Trail",
+    body: "Drift-backed local persistence for session logs, checksum audits, and complete transfer history.",
   },
 ];
 
@@ -84,15 +90,18 @@ export const howItWorks = [
 
 export const securityPoints = [
   {
-    title: "Zero server-side file storage",
-    body: "File payloads never transit or get stored on central servers. Cloud services handle only authentication and signaling.",
+    tag: "Security Guard 01",
+    title: "Zero Cloud Payload Transit",
+    body: "File payloads stream strictly device-to-device and never touch central servers. Cloud services handle only authentication and signaling.",
   },
   {
-    title: "Authenticated encryption",
-    body: "Nearby transfers use X25519 ECDH keys with AES-256-GCM authenticated encryption and nonces to prevent replay attacks.",
+    tag: "Security Guard 02",
+    title: "Authenticated AES-256-GCM",
+    body: "Nearby transfers use ephemeral X25519 ECDH key exchange with AES-256-GCM encryption and per-chunk nonces to prevent replay attacks.",
   },
   {
-    title: "WebRTC DTLS / SRTP",
-    body: "Remote transfers run over DTLS-encrypted WebRTC channels with optional TURN privacy relay to mask IP addresses.",
+    tag: "Security Guard 03",
+    title: "DTLS / SRTP Channels",
+    body: "Remote transfers run over DTLS-encrypted WebRTC channels with optional TURN privacy relay to mask IP addresses on public networks.",
   },
 ];
