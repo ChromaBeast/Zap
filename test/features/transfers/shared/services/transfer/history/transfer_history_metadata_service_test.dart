@@ -1,66 +1,293 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
+import 'package:zap/shared/state/zap.dart';
+
+import '../../../../../../shared/get_storage_test_support.dart';
+import '../../../../../../shared/fake_encrypted_local_storage.dart';
 
 void main() {
-  group('TransferHistoryMetadata', () {
-    test('survives JSON serialization round-trip', () {
-      final original = TransferHistoryMetadata(
-        historyId: 'history-1',
-        transferId: 'transfer-1',
-        batchId: 'batch-1',
+  late GetStorage storage;
+
+  setUp(() async {
+    Zap.reset();
+    Zap.testMode = true;
+    storage = await initTestStorage('transfer_history_metadata_service_test');
+  });
+
+  tearDown(() {
+    Zap.reset();
+  });
+
+  test('stores fallback metadata under the history id', () {
+    final service = _service(storage);
+    expect(service.metadataForHistory('h1'), isNull);
+
+    service.attachToHistory(
+      'h1',
+      fallback: _meta('h1').copyWith(routeType: TransferRouteType.direct),
+    );
+
+    final stored = service.metadataForHistory('h1');
+    expect(stored!.historyId, 'h1');
+    expect(stored.routeType, TransferRouteType.direct);
+  });
+
+  test('stages by transferId and ignores entries without any key', () {
+    final service = _service(storage);
+    service.stageTransfer(_meta('hist-1').copyWith(transferId: 'tx-1'));
+    service.stageTransfer(const TransferHistoryMetadata(historyId: ''));
+
+    service.attachToHistory(
+      'hist-1',
+      transferId: 'tx-1',
+      fallback: _meta('hist-1').copyWith(status: 'from-fallback'),
+    );
+
+    final attached = service.metadataForHistory('hist-1')!;
+    expect(attached.transferId, 'tx-1');
+    expect(attached.status, 'from-fallback');
+  });
+
+  test('updateStagedTransfer ignores unknown ids and patches reach attach', () {
+    final service = _service(storage);
+    service.stageTransfer(_meta('hist-1').copyWith(transferId: 'tx-1'));
+    service.updateStagedTransfer('unknown-id', status: 'nope');
+    service.updateStagedTransfer(
+      'tx-1',
+      routeType: TransferRouteType.relay,
+      encrypted: true,
+      verificationState: TransferVerificationState.verified,
+      senderLabel: 'Phone',
+      savedPath: '/out/a.txt',
+      completedAt: DateTime.fromMillisecondsSinceEpoch(5000),
+      status: 'completed',
+    );
+    service.attachToHistory(
+      'hist-1',
+      transferId: 'tx-1',
+      fallback: _meta('hist-fallback'),
+    );
+
+    final patched = service.metadataForHistory('hist-1')!;
+    expect(patched.routeType, TransferRouteType.relay);
+    expect(patched.encrypted, isTrue);
+    expect(patched.verificationState, TransferVerificationState.verified);
+    expect(patched.senderLabel, 'Phone');
+    expect(patched.savedPath, '/out/a.txt');
+    expect(patched.completedAt, DateTime.fromMillisecondsSinceEpoch(5000));
+    expect(patched.status, 'completed');
+  });
+
+  test('attach fills unknown staged fields from fallback and ORs encryption',
+      () {
+    final service = _service(storage);
+    service.stageTransfer(_meta('hist-1').copyWith(transferId: 'tx-1'));
+    service.attachToHistory(
+      'hist-1',
+      transferId: 'tx-1',
+      fallback: _meta('fallback').copyWith(
         routeType: TransferRouteType.direct,
         encrypted: true,
-        verificationState: TransferVerificationState.verified,
-        senderLabel: 'Alice',
-        receiverLabel: 'Bob',
-        savedPath: '/downloads/file.txt',
-        sourcePath: '/documents/file.txt',
-        targetKind: TransferTargetKind.device,
-        targetUid: 'user-2',
-        targetDeviceId: 'device-2',
-        sourceDeviceId: 'device-1',
-        startedAt: DateTime(2026, 1, 15, 10, 30),
-        completedAt: DateTime(2026, 1, 15, 10, 35),
-        authorizationMode: 'friends',
+        verificationState: TransferVerificationState.failed,
+        senderLabel: 'Sender',
+        savedPath: '/fallback/out.bin',
+        targetKind: TransferTargetKind.friend,
+        targetUid: 'uid-9',
+        startedAt: DateTime.fromMillisecondsSinceEpoch(100),
+        completedAt: DateTime.fromMillisecondsSinceEpoch(200),
         status: 'completed',
-      );
+      ),
+    );
 
-      final json = original.toJson();
-      final restored = TransferHistoryMetadata.fromJson(json);
+    final merged = service.metadataForHistory('hist-1')!;
+    expect(merged.transferId, 'tx-1');
+    expect(merged.routeType, TransferRouteType.direct);
+    expect(merged.encrypted, isTrue);
+    expect(merged.verificationState, TransferVerificationState.failed);
+    expect(merged.targetKind, TransferTargetKind.friend);
+    expect(merged.senderLabel, 'Sender');
+    expect(merged.savedPath, '/fallback/out.bin');
+    expect(merged.targetUid, 'uid-9');
+    expect(merged.startedAt, DateTime.fromMillisecondsSinceEpoch(100));
+    expect(merged.completedAt, DateTime.fromMillisecondsSinceEpoch(200));
+    expect(merged.status, 'completed');
 
-      expect(restored.historyId, original.historyId);
-      expect(restored.transferId, original.transferId);
-      expect(restored.batchId, original.batchId);
-      expect(restored.routeType, original.routeType);
-      expect(restored.encrypted, original.encrypted);
-      expect(restored.verificationState, original.verificationState);
-      expect(restored.senderLabel, original.senderLabel);
-      expect(restored.receiverLabel, original.receiverLabel);
-      expect(restored.savedPath, original.savedPath);
-      expect(restored.sourcePath, original.sourcePath);
-      expect(restored.targetKind, original.targetKind);
-      expect(restored.targetUid, original.targetUid);
-      expect(restored.targetDeviceId, original.targetDeviceId);
-      expect(restored.sourceDeviceId, original.sourceDeviceId);
-      expect(restored.authorizationMode, original.authorizationMode);
-      expect(restored.status, original.status);
-    });
-
-    test('handles minimal metadata with defaults', () {
-      final minimal = TransferHistoryMetadata(
-        historyId: 'history-2',
-      );
-
-      final json = minimal.toJson();
-      final restored = TransferHistoryMetadata.fromJson(json);
-
-      expect(restored.historyId, 'history-2');
-      expect(restored.routeType, TransferRouteType.unknown);
-      expect(restored.encrypted, false);
-      expect(restored.verificationState, TransferVerificationState.none);
-      expect(restored.targetKind, TransferTargetKind.unknown);
-      expect(restored.senderLabel, isNull);
-      expect(restored.receiverLabel, isNull);
-    });
+    service.updateStagedTransfer('tx-1', status: 'zombie');
+    expect(service.metadataForHistory('hist-1')!.status, 'completed');
   });
+
+  test('known staged values win over fallback values', () {
+    final service = _service(storage);
+    service.stageTransfer(_meta('hist-2').copyWith(
+      transferId: 'tx-2',
+      routeType: TransferRouteType.nearby,
+      verificationState: TransferVerificationState.skipped,
+      senderLabel: 'Staged sender',
+    ));
+
+    service.attachToHistory(
+      'hist-2',
+      transferId: 'tx-2',
+      fallback: _meta('fallback').copyWith(
+        routeType: TransferRouteType.relay,
+        encrypted: true,
+        verificationState: TransferVerificationState.verified,
+        senderLabel: 'Fallback sender',
+        savedPath: '/fallback/out.bin',
+      ),
+    );
+
+    final merged = service.metadataForHistory('hist-2')!;
+    expect(merged.routeType, TransferRouteType.nearby);
+    expect(merged.verificationState, TransferVerificationState.skipped);
+    expect(merged.senderLabel, 'Staged sender');
+    expect(merged.savedPath, '/fallback/out.bin');
+    expect(merged.encrypted, isTrue);
+  });
+
+  test('explicit attach arguments win over the merged base', () {
+    final service = _service(storage);
+    service.stageTransfer(_meta('hist-3').copyWith(transferId: 'tx-3'));
+    service.attachToHistory(
+      'hist-3',
+      transferId: 'tx-3',
+      fallback: _meta('fallback'),
+      savedPath: '/final/out.bin',
+      completedAt: DateTime.fromMillisecondsSinceEpoch(900),
+      status: 'cancelled',
+    );
+
+    final attached = service.metadataForHistory('hist-3')!;
+    expect(attached.savedPath, '/final/out.bin');
+    expect(attached.completedAt, DateTime.fromMillisecondsSinceEpoch(900));
+    expect(attached.status, 'cancelled');
+
+    service.attachToHistory(
+      'hist-4',
+      fallback: _meta('fallback'),
+      workflowStatus: TransferWorkflowStatus.completed,
+    );
+    expect(service.metadataForHistory('hist-4')!.status,
+        TransferWorkflowStatus.completed.wireName);
+  });
+
+  test('batch queries filter, sort, and reject blank ids', () {
+    final service = _service(storage);
+    expect(service.metadataForBatch(null), isEmpty);
+    expect(service.metadataForBatch(''), isEmpty);
+
+    final later = DateTime.fromMillisecondsSinceEpoch(2000);
+    final earlier = DateTime.fromMillisecondsSinceEpoch(1000);
+    service.attachToHistory(
+      'b-late',
+      fallback: _meta('b-late')
+          .copyWith(batchId: 'batch-1', startedAt: earlier, completedAt: later),
+    );
+    service.attachToHistory(
+      'b-early',
+      fallback:
+          _meta('b-early').copyWith(batchId: 'batch-1', startedAt: earlier),
+    );
+    service.attachToHistory(
+      'other',
+      fallback: _meta('other').copyWith(batchId: 'batch-2'),
+    );
+
+    final ordered = service.metadataForBatch('batch-1');
+    expect(ordered.map((m) => m.historyId), ['b-early', 'b-late']);
+    expect(ordered.first.startedAt, earlier);
+    expect(ordered.last.completedAt, later);
+  });
+
+  test('removeHistory deletes only the requested entry', () {
+    final service = _service(storage);
+    service.attachToHistory('h1', fallback: _meta('h1'));
+    service.attachToHistory('h2', fallback: _meta('h2'));
+
+    service.removeHistory('h1');
+
+    expect(service.metadataForHistory('h1'), isNull);
+    expect(service.metadataForHistory('h2'), isNotNull);
+  });
+
+  test('clearAll wipes entries, staged data, and both persisted keys', () {
+    final encrypted = FakeEncryptedLocalStorage();
+    final service = _service(storage, encrypted);
+    service.stageTransfer(_meta('s1').copyWith(transferId: 'tx-s'));
+    service.attachToHistory('h1', fallback: _meta('h1'));
+
+    service.clearAll();
+
+    expect(service.metadataForHistory('h1'), isNull);
+    expect(encrypted.store['history.metadata.entries'], isNull);
+    expect(encrypted.store['history.metadata.staged'], isNull);
+  });
+
+  test('hydrates legacy plaintext entries from GetStorage', () async {
+    storage.write('history.metadata.entries', {
+      'legacy-1': _meta('legacy-1').toJson(),
+    });
+    final encrypted = FakeEncryptedLocalStorage();
+    final service = _service(storage, encrypted);
+
+    service.onInit();
+    await settle();
+
+    expect(service.metadataForHistory('legacy-1'), isNotNull);
+    expect(storage.read('history.metadata.entries'), isNull);
+    expect(encrypted.store['history.metadata.entries'], isNotNull);
+  });
+
+  test('rehydrates prior sessions from the encrypted store', () async {
+    final encrypted = FakeEncryptedLocalStorage();
+    final first = _service(storage, encrypted);
+    first.onInit();
+    await settle();
+    first.attachToHistory(
+      'hist-r',
+      transferId: 'tx-r',
+      fallback: _meta('hist-r').copyWith(transferId: 'tx-r'),
+      completedAt: DateTime.fromMillisecondsSinceEpoch(7777),
+      status: 'completed',
+    );
+
+    final second = _service(storage, encrypted);
+    second.onInit();
+    await settle();
+
+    final restored = second.metadataForHistory('hist-r')!;
+    expect(restored.completedAt, DateTime.fromMillisecondsSinceEpoch(7777));
+    expect(restored.status, 'completed');
+  });
+
+  test('maps WebRTC connection routes to history route types', () {
+    final service = _service(storage);
+    expect(service.routeTypeForWebRtc(WebRTCConnectionRoute.localNetwork),
+        TransferRouteType.direct);
+    expect(service.routeTypeForWebRtc(WebRTCConnectionRoute.directInternet),
+        TransferRouteType.direct);
+    expect(service.routeTypeForWebRtc(WebRTCConnectionRoute.relayed),
+        TransferRouteType.relay);
+    expect(service.routeTypeForWebRtc(WebRTCConnectionRoute.unknown),
+        TransferRouteType.unknown);
+  });
+}
+
+TransferHistoryMetadataService _service(GetStorage storage,
+        [FakeEncryptedLocalStorage? encrypted]) =>
+    TransferHistoryMetadataService(
+      storage: storage,
+      encryptedStorage: encrypted ?? FakeEncryptedLocalStorage(),
+    );
+
+TransferHistoryMetadata _meta(String historyId) =>
+    TransferHistoryMetadata(historyId: historyId);
+
+Future<void> settle() async {
+  for (var i = 0; i < 25; i += 1) {
+    await Future<void>.delayed(Duration.zero);
+  }
+  await Future<void>.delayed(const Duration(milliseconds: 5));
 }

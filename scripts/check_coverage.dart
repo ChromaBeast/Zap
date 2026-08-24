@@ -11,15 +11,40 @@ void main() async {
   int totalFound = 0;
   int totalHit = 0;
 
+  // Generated code (*.g.dart / *.freezed.dart) is not hand-testable and is
+  // excluded from the analyzer elsewhere too.
+  final excluded = RegExp(r'\.(g|freezed)\.dart$');
+
+  String? currentFile;
+  int fileFound = 0;
+  int fileHit = 0;
+
+  void flush() {
+    if (currentFile == null) return;
+    if (excluded.hasMatch(currentFile!)) {
+      currentFile = null;
+      return;
+    }
+    totalFound += fileFound;
+    totalHit += fileHit;
+    currentFile = null;
+  }
+
   for (final line in lines) {
-    if (line.startsWith('LF:')) {
-      final val = int.tryParse(line.substring(3).trim());
-      if (val != null) totalFound += val;
+    if (line.startsWith('SF:')) {
+      flush();
+      currentFile = line.substring(3).trim();
+      fileFound = 0;
+      fileHit = 0;
+    } else if (line.startsWith('LF:')) {
+      fileFound += int.tryParse(line.substring(3).trim()) ?? 0;
     } else if (line.startsWith('LH:')) {
-      final val = int.tryParse(line.substring(3).trim());
-      if (val != null) totalHit += val;
+      fileHit += int.tryParse(line.substring(3).trim()) ?? 0;
+    } else if (line.startsWith('end_of_record')) {
+      flush();
     }
   }
+  flush();
 
   if (totalFound == 0) {
     stdout.writeln('No lines found for coverage calculations.');
