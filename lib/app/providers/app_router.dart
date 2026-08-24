@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';

@@ -1,5 +1,9 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/app/theme/theme_settings_state.dart';
@@ -10,11 +14,13 @@ import 'package:zap/features/profile/utils/support_actions.dart';
 import 'package:zap/features/profile/widgets/user_profile_card.dart';
 import 'package:zap/features/profile/widgets/profile_settings_group.dart';
 import 'package:zap/features/profile/widgets/sheets/edit_profile_sheet.dart';
+import 'package:zap/features/profile/widgets/sheets/notification_settings_sheet.dart';
 import 'package:zap/features/profile/widgets/sheets/privacy_discovery_sheet.dart';
 import 'package:zap/features/profile/widgets/profile_settings_tile.dart';
 import 'package:zap/features/profile/widgets/settings/appearance_pickers.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -22,9 +28,9 @@ class ProfileScreen extends ConsumerWidget {
   Future<void> _logout(BuildContext context) async {
     await AppConfirmSheet.show<void>(
       context: context,
-      title: 'Log Out',
+      title: 'Log out',
       body: 'Sign out of Zap on this device?',
-      confirmLabel: 'Log Out',
+      confirmLabel: 'Log out',
       destructive: true,
       onConfirm: () async {
         await Zap.find<AuthService>().signOut();
@@ -36,9 +42,9 @@ class ProfileScreen extends ConsumerWidget {
   Future<void> _sendPasswordReset(BuildContext context, String email) async {
     await AppConfirmSheet.show<void>(
       context: context,
-      title: 'Reset Password',
+      title: 'Reset password',
       body: 'Send a password reset link to $email?',
-      confirmLabel: 'Send Link',
+      confirmLabel: 'Send link',
       onConfirm: () async {
         try {
           await Zap.find<AuthService>().sendPasswordResetEmail(email);
@@ -48,6 +54,42 @@ class ProfileScreen extends ConsumerWidget {
         }
       },
     );
+  }
+
+  Future<void> _reportIssue(BuildContext context) async {
+    final locale = Localizations.localeOf(context).toString();
+    final body = [
+      'App version: ${await _appVersion()}',
+      'Platform: ${Platform.operatingSystem}',
+      'Locale: $locale',
+    ].join('\n');
+    final uri = Uri.parse(
+      'mailto:${SupportActions.supportEmail}'
+      '?subject=${Uri.encodeComponent('Zap â Issue report')}'
+      '&body=${Uri.encodeComponent(body)}',
+    );
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched) {
+        throw StateError('No mail client handled the link.');
+      }
+    } catch (e) {
+      Zap.log('ProfileScreen: failed to open mail client: $e');
+      SupportActions.copySupportEmail();
+    }
+  }
+
+  Future<String> _appVersion() async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      return '${info.version}+${info.buildNumber}';
+    } catch (e) {
+      Zap.log('ProfileScreen: failed to load app version: $e');
+      return 'unknown';
+    }
   }
 
   @override
@@ -68,12 +110,14 @@ class ProfileScreen extends ConsumerWidget {
 
         final userName = user?.displayName?.trim().isNotEmpty == true
             ? user!.displayName!.trim()
-            : 'Zap User';
+            : 'Zap user';
         final userEmail = user?.email ?? 'user@example.com';
         final username =
             userEmail.contains('@') ? userEmail.split('@').first : userEmail;
 
-        return CustomScrollView(
+        return ResponsiveContent(
+          padding: EdgeInsets.zero,
+          child: CustomScrollView(
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.symmetric(
@@ -82,7 +126,7 @@ class ProfileScreen extends ConsumerWidget {
               ),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
-                  // ── Hero card ──────────────────────────────────────
+                  // ââ Hero card ââââââââââââââââââââââââââââââââââââââ
                   UserProfileCard(
                     name: userName,
                     subtitle: '@$username',
@@ -92,14 +136,14 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppTokens.space24),
 
-                  // ── Account ────────────────────────────────────────
+                  // ââ Account ââââââââââââââââââââââââââââââââââââââââ
                   const AppSectionHeader(title: 'Account', dim: true),
                   const SizedBox(height: AppTokens.space8),
                   ProfileSettingsGroup(
                     children: [
                       ProfileSettingsTile(
                         icon: Icons.person_outline_rounded,
-                        title: 'Profile Details',
+                        title: 'Profile details',
                         onTap: () => Zap.toNamed(AppRoutes.accountData),
                       ),
                       ProfileSettingsTile(
@@ -111,14 +155,14 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppTokens.space24),
 
-                  // ── Preferences ────────────────────────────────────
+                  // ââ Preferences ââââââââââââââââââââââââââââââââââââ
                   const AppSectionHeader(title: 'Preferences', dim: true),
                   const SizedBox(height: AppTokens.space8),
                   ProfileSettingsGroup(
                     children: [
                       ProfileSettingsTile(
                         icon: Icons.dark_mode_outlined,
-                        title: 'Dark Mode',
+                        title: 'Dark mode',
                         trailing: AppToggle(
                           value: isDark,
                           onChanged: (val) {
@@ -133,7 +177,7 @@ class ProfileScreen extends ConsumerWidget {
                       ProfileSettingsTile(
                         icon: Icons.notifications_none_rounded,
                         title: 'Notifications',
-                        onTap: () => Zap.toNamed(AppRoutes.settings),
+                        onTap: NotificationSettingsSheet.show,
                       ),
                       ProfileSettingsTile(
                         icon: Icons.lock_outline_rounded,
@@ -149,7 +193,7 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppTokens.space24),
 
-                  // ── Support ────────────────────────────────────────
+                  // ââ Support ââââââââââââââââââââââââââââââââââââââââ
                   const AppSectionHeader(title: 'Support', dim: true),
                   const SizedBox(height: AppTokens.space8),
                   ProfileSettingsGroup(
@@ -161,8 +205,8 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                       ProfileSettingsTile(
                         icon: Icons.error_outline_rounded,
-                        title: 'Report an Issue',
-                        onTap: SupportActions.copySupportEmail,
+                        title: 'Report an issue',
+                        onTap: () => _reportIssue(context),
                       ),
                       ProfileSettingsTile(
                         icon: Icons.help_outline_rounded,
@@ -172,14 +216,14 @@ class ProfileScreen extends ConsumerWidget {
                           applicationName: 'Zap',
                           applicationVersion: '2.0.0',
                           applicationIcon: const FlutterLogo(size: 40),
-                          applicationLegalese: '© 2026 Zap Authors',
+                          applicationLegalese: 'Â© 2026 Zap Authors',
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: AppTokens.space24),
 
-                  // ── Danger zone ────────────────────────────────────
+                  // ââ Danger zone ââââââââââââââââââââââââââââââââââââ
                   ProfileSettingsGroup(
                     children: [
                       ProfileSettingsTile(
@@ -204,6 +248,7 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ),
           ],
+          ),
         );
       }),
     );

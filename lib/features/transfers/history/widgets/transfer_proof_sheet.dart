@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
@@ -79,8 +80,8 @@ class TransferProofSheet extends StatelessWidget {
           children: [
             const BottomSheetDragHandle(),
             Text(
-              batchMode ? 'Batch Summary' : 'Transfer Summary',
-              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              batchMode ? 'Batch summary' : 'Transfer summary',
+              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 16),
             Flexible(
@@ -142,11 +143,11 @@ class TransferProofSheet extends StatelessWidget {
           height: 56,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: (isFailed ? const Color(0xFFFF453A) : const Color(0xFF2EAD62)).withValues(alpha: 0.12),
+            color: (isFailed ? AppTokens.signalRose : AppTokens.successStrong).withValues(alpha: 0.12),
           ),
           child: Icon(
             isFailed ? Icons.error_outline_rounded : Icons.check_circle_rounded,
-            color: isFailed ? const Color(0xFFFF453A) : const Color(0xFF2EAD62),
+            color: isFailed ? AppTokens.signalRose : AppTokens.successStrong,
             size: 36,
           ),
         ),
@@ -154,15 +155,16 @@ class TransferProofSheet extends StatelessWidget {
         Text(
           FileSizeFormatter.format(totalBytes),
           style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
             letterSpacing: -0.5,
+            fontFeatures: AppTokens.tabularNums,
           ),
         ),
         const SizedBox(height: 4),
         Text(
-          isFailed ? 'Transfer Failed' : 'Transfer Successful',
+          isFailed ? 'Transfer failed' : 'Transfer successful',
           style: theme.textTheme.labelMedium?.copyWith(
-            color: isFailed ? const Color(0xFFFF453A) : const Color(0xFF2EAD62),
+            color: isFailed ? AppTokens.signalRose : AppTokens.successStrong,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -215,6 +217,7 @@ class TransferProofSheet extends StatelessWidget {
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                fontFeatures: AppTokens.tabularNums,
               ),
             ),
           ],
@@ -236,7 +239,7 @@ class TransferProofSheet extends StatelessWidget {
               Zap.back();
               Zap.toNamed(AppRoutes.fileDetails, arguments: entries.first);
             },
-            child: const Text('View Details', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: const Text('View details', style: TextStyle(fontWeight: FontWeight.w700)),
           ),
         ),
         const SizedBox(width: 12),

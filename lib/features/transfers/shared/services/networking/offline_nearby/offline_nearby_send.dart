@@ -50,7 +50,7 @@ extension OfflineNearbySend on OfflineNearbyService {
       _rememberNearbyRecovery(peer, descriptors);
       final requestFiles = <Map<String, dynamic>>[];
       for (final desc in descriptors) {
-        _updateTransfer(desc.transferId, status: 'Calculating integrity...');
+        _updateTransfer(desc.transferId, status: 'Calculating integrity…');
         desc.sha256 = await TransferChecksum.sha256ForShareableFile(desc.file);
         requestFiles.add(
           _OfflineNearbyRequestFile(

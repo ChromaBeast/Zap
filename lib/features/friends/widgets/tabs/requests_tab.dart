@@ -4,7 +4,12 @@ import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/core/widgets/app_empty_state.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_request_tile.dart';
 import 'package:zap/features/friends/widgets/tiles/outgoing_request_tile.dart';
-import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart'
+    show
+        ResponsiveContent,
+        AppWidthSize,
+        appWidthSizeFor,
+        appContentMaxWidth;
 import 'package:zap/core/theme/app_tokens.dart';
 import 'requests_tab_helpers.dart';
 
@@ -42,83 +47,128 @@ class RequestsTab extends StatelessWidget {
               constraints: BoxConstraints(
                 maxWidth: appContentMaxWidth(constraints.maxWidth),
               ),
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(
-                  AppTokens.space20,
-                  AppTokens.space12,
-                  AppTokens.space20,
-                  bottomPadding,
-                ),
-                children: [
-                  if (incoming.isNotEmpty) ...[
-                    SectionHeader(
-                      title: 'Received',
-                      count: incoming.length,
-                      trailing: PopupMenuButton<String>(
-                        icon: const Icon(Icons.more_horiz_rounded),
-                        tooltip: 'Bulk Actions',
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
+              child: LayoutBuilder(
+                builder: (context, inner) {
+                  // On medium/expanded windows, flow request cards into two
+                  // columns (capped card width) instead of full-width rows.
+                  final wide =
+                      appWidthSizeFor(inner.maxWidth) != AppWidthSize.compact;
+                  final cardWidth = wide ? _cardWidthFor(inner.maxWidth) : null;
+
+                  List<Widget> requestCards(
+                    int count,
+                    Widget Function(int index) build,
+                  ) {
+                    final tiles =
+                        List.generate(count, build, growable: false);
+                    if (cardWidth == null) return tiles;
+                    return [
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: tiles
+                            .map((tile) =>
+                                SizedBox(width: cardWidth, child: tile))
+                            .toList(),
+                      ),
+                    ];
+                  }
+
+                  return ListView(
+                    padding: EdgeInsets.fromLTRB(
+                      AppTokens.space20,
+                      AppTokens.space12,
+                      AppTokens.space20,
+                      bottomPadding,
+                    ),
+                    children: [
+                      if (incoming.isNotEmpty) ...[
+                        SectionHeader(
+                          title: 'Received',
+                          count: incoming.length,
+                          trailing: PopupMenuButton<String>(
+                            icon: const Icon(Icons.more_horiz_rounded),
+                            tooltip: 'Bulk actions',
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            onSelected: (val) {
+                              if (val == 'accept_all') {
+                                confirmBulkAction(
+                                  context,
+                                  title: 'Accept all requests?',
+                                  message:
+                                      'This will accept ${incoming.length} incoming requests.',
+                                  action: controller.acceptAllIncomingRequests,
+                                );
+                              } else if (val == 'decline_all') {
+                                confirmBulkAction(
+                                  context,
+                                  title: 'Decline all requests?',
+                                  message:
+                                      'This will decline ${incoming.length} incoming requests.',
+                                  action: controller.declineAllIncomingRequests,
+                                );
+                              }
+                            },
+                            itemBuilder: (_) => [
+                              const PopupMenuItem(
+                                value: 'accept_all',
+                                child: Text('Accept all'),
+                              ),
+                              const PopupMenuItem(
+                                value: 'decline_all',
+                                child: Text('Decline all'),
+                              ),
+                            ],
+                          ),
                         ),
-                        onSelected: (val) {
-                          if (val == 'accept_all') {
-                            confirmBulkAction(
-                              context,
-                              title: 'Accept all requests?',
-                              message: 'This will accept ${incoming.length} incoming requests.',
-                              action: controller.acceptAllIncomingRequests,
-                            );
-                          } else if (val == 'decline_all') {
-                            confirmBulkAction(
-                              context,
-                              title: 'Decline all requests?',
-                              message: 'This will decline ${incoming.length} incoming requests.',
-                              action: controller.declineAllIncomingRequests,
-                            );
-                          }
-                        },
-                        itemBuilder: (_) => [
-                          const PopupMenuItem(
-                            value: 'accept_all',
-                            child: Text('Accept All'),
+                        const SizedBox(height: 10),
+                        ...requestCards(
+                          incoming.length,
+                          (index) => FriendRequestTile(
+                            request: incoming[index],
+                            onAccept: () =>
+                                controller.acceptRequest(incoming[index]),
+                            onReject: () =>
+                                controller.rejectRequest(incoming[index]),
+                            onBlock: () =>
+                                controller.blockRequester(incoming[index]),
                           ),
-                          const PopupMenuItem(
-                            value: 'decline_all',
-                            child: Text('Decline All'),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                      if (outgoing.isNotEmpty) ...[
+                        SectionHeader(
+                          title: 'Sent',
+                          count: outgoing.length,
+                        ),
+                        const SizedBox(height: 10),
+                        ...requestCards(
+                          outgoing.length,
+                          (index) => OutgoingRequestTile(
+                            request: outgoing[index],
+                            onCancel: () =>
+                                controller.cancelOutgoingRequest(outgoing[index]),
                           ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    ...incoming.map(
-                      (req) => FriendRequestTile(
-                        request: req,
-                        onAccept: () => controller.acceptRequest(req),
-                        onReject: () => controller.rejectRequest(req),
-                        onBlock: () => controller.blockRequester(req),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                  if (outgoing.isNotEmpty) ...[
-                    SectionHeader(
-                      title: 'Sent',
-                      count: outgoing.length,
-                    ),
-                    const SizedBox(height: 10),
-                    ...outgoing.map(
-                      (req) => OutgoingRequestTile(
-                        request: req,
-                        onCancel: () => controller.cancelOutgoingRequest(req),
-                      ),
-                    ),
-                  ],
-                ],
+                        ),
+                      ],
+                    ],
+                  );
+                },
               ),
             ),
           );
         },
       );
     });
+  }
+
+  double _cardWidthFor(double listWidth) {
+    // Two columns inside the ListView's horizontal padding, capped so cards
+    // don't balloon at the expanded clamp.
+    final avail = listWidth - AppTokens.space20 * 2;
+    final half = (avail - 12) / 2;
+    return half > 480 ? 480 : half;
   }
 }

@@ -47,7 +47,7 @@ extension HistoryFeatureStateAutoResume on HistoryFeatureState {
 
         for (final match in matches) {
           toggleAutoResume(match.id);
-          AppToast.info('Device "${device.name}" reconnected. Resuming failed transfer...');
+          AppToast.info('Device "${device.name}" reconnected. Resuming failed transfer…');
           resendEntry(match);
         }
       }
@@ -75,7 +75,7 @@ extension HistoryFeatureStateAutoResume on HistoryFeatureState {
 
         for (final match in matches) {
           toggleAutoResume(match.id);
-          AppToast.info('Friend "${friend.friendDisplayName}" is online. Resuming failed transfer...');
+          AppToast.info('Friend "${friend.friendDisplayName}" is online. Resuming failed transfer…');
           resendEntry(match);
         }
       }

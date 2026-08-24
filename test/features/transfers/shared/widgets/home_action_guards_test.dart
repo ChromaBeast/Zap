@@ -14,7 +14,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Send Files'));
+    await tester.tap(find.text('Send files'));
     await tester.pump();
     expect(tester.takeException(), isNull);
   });
@@ -29,7 +29,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Start Transfer'));
+    await tester.tap(find.text('Start transfer'));
     await tester.pump();
     expect(tester.takeException(), isNull);
   });

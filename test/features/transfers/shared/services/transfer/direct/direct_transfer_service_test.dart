@@ -87,8 +87,8 @@ void main() {
         onStatus: (status, {detail}) => statuses.add(status),
       );
       expect(statuses, [
-        'Connecting (relay)...',
-        'Connecting...',
+        'Connecting (relay)…',
+        'Connecting…',
       ]);
       expect(webRTCClient.waitForConnectionSlotCalls, hasLength(2));
       expect(webRTCClient.startConnectionCalls, hasLength(2));

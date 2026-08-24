@@ -5,7 +5,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
+import 'package:zap/core/widgets/app_page_header.dart';
 
 class HistoryHeader extends ConsumerWidget {
   const HistoryHeader({super.key});
@@ -19,7 +19,7 @@ class HistoryHeader extends ConsumerWidget {
       final totalFiles = analytics.total;
       final totalVolume = FileSizeFormatter.format(analytics.totalBytes);
 
-      return CustomAppBar(
+      return AppPageHeader(
         title: 'History',
         subtitle: '$totalFiles transfers  •  ${analytics.sentCount} sent  •  $totalVolume volume',
         actions: [
@@ -27,7 +27,7 @@ class HistoryHeader extends ConsumerWidget {
             icon: const Icon(LucideIcons.trash_2, size: 20),
             color: AppTokens.signalRose,
             onPressed: () => controller.clearHistory(),
-            tooltip: 'Clear History',
+            tooltip: 'Clear history',
           ),
         ],
       );

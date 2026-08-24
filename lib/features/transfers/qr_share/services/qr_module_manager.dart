@@ -9,9 +9,9 @@ import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_
 import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
-import 'package:zap/shared/widgets/surfaces/custom_app_bar.dart';
+import 'package:zap/core/widgets/app_page_header.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 
 part 'scanner/qr_scanner_manager.dart';
 part 'qr_module_manager_models.dart';
@@ -152,7 +152,7 @@ class QRModuleManager extends AppResource {
         return false;
       }
 
-      AppToast.info('Connecting to ${name ?? "Unknown Device"}â€¦');
+      AppToast.info('Connecting to ${name ?? "Unknown Device"}Ã¢â¬Â¦');
 
       final deviceService = Zap.find<DeviceService>();
       final authService = Zap.find<AuthService>();

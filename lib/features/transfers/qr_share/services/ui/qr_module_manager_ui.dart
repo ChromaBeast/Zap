@@ -37,7 +37,7 @@ extension QRModuleManagerUI on QRModuleManager {
 
     await Zap.dialog(
       AppConfirmDialog(
-        titleText: 'Manual Connection',
+        titleText: 'Manual connection',
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,7 +50,7 @@ extension QRModuleManagerUI on QRModuleManager {
             TextField(
               controller: controller,
               decoration: const InputDecoration(
-                labelText: 'Connection Code',
+                labelText: 'Connection code',
                 hintText: 'Zap://connect?id=...',
                 border: OutlineInputBorder(),
               ),
@@ -79,9 +79,9 @@ extension QRModuleManagerUI on QRModuleManager {
         contentText: status.isPermanentlyDenied || status.isRestricted
             ? 'Camera access is blocked in system settings. Open Settings to enable it, or enter the connection code manually.'
             : 'Camera access is needed to scan QR codes. Open Settings to enable it, or enter the connection code manually.',
-        primaryLabel: 'Open Settings',
+        primaryLabel: 'Open settings',
         onPrimary: () => Zap.back(result: _CameraRecoveryAction.openSettings),
-        secondaryLabel: 'Enter Manually',
+        secondaryLabel: 'Enter manually',
         onSecondary: () => Zap.back(result: _CameraRecoveryAction.manual),
       ),
     );

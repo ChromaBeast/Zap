@@ -231,7 +231,7 @@ class _AccentTag extends StatelessWidget {
           style: AppTokens.label.copyWith(
             color: color,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
+            letterSpacing: AppTokens.trackingCaps,
           ),
         ),
       ],

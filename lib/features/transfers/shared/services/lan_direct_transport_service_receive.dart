@@ -109,9 +109,10 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         if (await progressFile.exists()) await progressFile.delete();
       }
       _putTransfer(ActiveTransfer(
+        routeLabel: 'LAN Direct',
         id: transferId,
         fileName: fileName,
-        status: 'Receiving over local network...',
+        status: 'Receiving over local network…',
         progress: size == 0 ? 0 : offset / size,
         isDownload: true,
         phase: TransferUiPhase.transferring,
@@ -206,3 +207,4 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
     }
   }
 }
+

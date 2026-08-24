@@ -84,7 +84,7 @@ class _DiscoveryBannerContent extends StatelessWidget {
                     'Visible nearby',
                     style: TextStyle(
                       color: Colors.white,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       fontSize: 15,
                     ),
                   ),
@@ -121,7 +121,7 @@ class _DiscoveryBannerContent extends StatelessWidget {
               ),
               child: const Text(
                 'Stop',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
               ),
             ),
           ],

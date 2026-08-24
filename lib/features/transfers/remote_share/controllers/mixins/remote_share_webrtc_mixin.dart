@@ -6,7 +6,7 @@ Future<void> _showRemoteShareSavedDialog(String path) async {
     if (!(Zap.isDialogOpen ?? false)) {
       Zap.dialog(
         AppConfirmDialog(
-          titleText: 'File Received',
+          titleText: 'File received',
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,8 +85,8 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
     _setTransferActions(transferId);
     _updateTransfer(
       transferId,
-      status: 'Cancelling...',
-      detail: 'Stopping transfer...',
+      status: 'Cancelling…',
+      detail: 'Stopping transfer…',
       phase: TransferUiPhase.cancelled,
     );
     try {
@@ -145,7 +145,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
           fileName: transfer.fileName,
           isDownload: transfer.isDownload,
           progress: progress >= 1.0 ? 0.99 : progress,
-          status: progress >= 1.0 ? 'Finalizing...' : 'Transferring...',
+          status: progress >= 1.0 ? 'Finalizing…' : 'Transferring…',
           stage: progress >= 1.0
               ? TransferNotificationStage.finalizing
               : TransferNotificationStage.transferring,
@@ -167,7 +167,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
       final pct = ((offset / totalBytes) * 100).clamp(0, 100);
       _updateTransfer(
         id,
-        status: 'Resuming... ${pct.toStringAsFixed(0)}%',
+        status: 'Resuming… ${pct.toStringAsFixed(0)}%',
         phase: TransferUiPhase.transferring,
       );
       _setLiveCancelAction(id);
@@ -209,7 +209,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
     final pct = ((receivedBytes / totalBytes) * 100).clamp(0, 100);
     _updateTransfer(
       id,
-      status: 'Resuming... ${pct.toStringAsFixed(0)}%',
+      status: 'Resuming… ${pct.toStringAsFixed(0)}%',
       phase: TransferUiPhase.transferring,
     );
     _setLiveCancelAction(id);

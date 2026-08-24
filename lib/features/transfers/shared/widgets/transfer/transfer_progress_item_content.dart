@@ -55,12 +55,12 @@ Widget _buildTransferProgressContent({
 
   final badgeBg = isTerminal
       ? (phase == TransferUiPhase.completed
-          ? const Color(0xFFDCFCE7)
+          ? AppTokens.successTint
           : cs.errorContainer)
       : cs.primaryContainer;
   final badgeFg = isTerminal
       ? (phase == TransferUiPhase.completed
-          ? const Color(0xFF16A34A)
+          ? AppTokens.successStrong
           : cs.error)
       : cs.primary;
   final badgeLabel = phase == TransferUiPhase.completed
@@ -103,7 +103,7 @@ Widget _buildTransferProgressContent({
               height: 30,
               decoration: BoxDecoration(
                 color: accentColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(7),
+                borderRadius: BorderRadius.circular(AppTokens.r8),
               ),
               alignment: Alignment.center,
               child: AppFileGlyph(
@@ -149,6 +149,7 @@ Widget _buildTransferProgressContent({
                             fontSize: 10,
                             fontWeight: FontWeight.w500,
                             color: badgeFg,
+                            fontFeatures: AppTokens.tabularNums,
                           ),
                         ),
                       ),
@@ -160,6 +161,7 @@ Widget _buildTransferProgressContent({
                     style: TextStyle(
                       fontSize: 11,
                       color: cs.onSurfaceVariant,
+                      fontFeatures: AppTokens.tabularNums,
                     ),
                   ),
                   if (!isTerminal && progress > 0) ...[

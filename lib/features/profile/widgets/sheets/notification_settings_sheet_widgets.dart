@@ -31,7 +31,7 @@ class _NotificationPreferenceCard extends StatelessWidget {
           Text(
             title,
             style: TextStyle(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: textColor,
             ),
           ),

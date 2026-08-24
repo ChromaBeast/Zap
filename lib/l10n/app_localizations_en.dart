@@ -59,14 +59,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Watch files move across the room in real time. No cloud, no waiting.';
 
   @override
-  String get onboardingVerifyTitle => 'Always verified';
+  String get onboardingVerifyTitle => 'Arrives intact';
 
   @override
   String get onboardingVerifyDescription =>
-      'Every transfer is cryptographically verified, so files arrive exactly as they were sent.';
+      'Transfers are integrity-checked end to end, so files arrive exactly as they were sent.';
 
   @override
-  String get qrMyCodeTitle => 'My QR Code';
+  String get qrMyCodeTitle => 'My QR code';
 
   @override
   String get qrSetupNotReadyTitle => 'QR setup is not ready yet';
@@ -76,7 +76,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please wait for device registration to finish, then open this screen again.';
 
   @override
-  String get qrScanToConnect => 'Scan to Connect';
+  String get qrScanToConnect => 'Scan to connect';
 
   @override
   String get qrConnectionCode => 'Connection code';

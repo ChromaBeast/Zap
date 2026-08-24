@@ -1,4 +1,4 @@
-import 'package:cloud_functions/cloud_functions.dart';
+import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
 import 'package:zap/features/friends/models/friend_discovery_models.dart';
 import 'package:zap/shared/state/zap.dart';
 
@@ -52,9 +52,9 @@ class FriendsSearchHelper {
   }
 
   static String friendErrorMessage(Object error) {
-    if (error is FirebaseFunctionsException) {
-      final message = error.message?.trim();
-      if (message != null && message.isNotEmpty) {
+    if (error is ZapCallableException) {
+      final message = error.message.trim();
+      if (message.isNotEmpty) {
         return message;
       }
     }
@@ -67,3 +67,4 @@ class FriendsSearchHelper {
     return raw;
   }
 }
+

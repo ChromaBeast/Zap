@@ -54,7 +54,7 @@ import 'package:zap/shared/utils/transfer_checksum.dart';
 import 'package:zap/shared/utils/transfer_string_utils.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 
 part 'offline_nearby_internal_models.dart';
 part 'offline_nearby_peer.dart';

@@ -6,7 +6,7 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
 import 'package:zap/core/widgets/app_text_field.dart';
 import 'package:zap/core/widgets/app_button.dart';
-import 'package:zap/core/widgets/app_snackbar.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/auth/widgets/auth_footer_link.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -48,10 +48,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         fallbackTitle: 'Reset failed',
         fallbackDetail: 'Please try again.',
       );
-      AppSnackbar.show(
-        context,
-        '${feedback.title}: ${feedback.detail}',
-        type: AppSnackbarType.error,
+      AppToast.error(
+        feedback.title,
+        detail: feedback.detail,
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);

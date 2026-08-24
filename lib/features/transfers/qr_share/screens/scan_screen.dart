@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -6,8 +8,10 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 
 part 'scan_screen_frame.dart';
+part 'scan_screen_manual_entry.dart';
 
 class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key});
@@ -19,7 +23,11 @@ class ScanScreen extends StatefulWidget {
 class _ScanScreenState extends State<ScanScreen> {
   final QRModuleManager _qrManager = QRModuleManager.to;
   final RemoteShareWorkflow _remoteShare = Zap.find<RemoteShareWorkflow>();
-  final MobileScannerController _scannerController = MobileScannerController();
+
+  /// Only created on camera-capable platforms; desktop renders manual entry.
+  MobileScannerController? _scannerController;
+
+  bool get _cameraSupported => CapabilityDetector.hasCameraSupport();
 
   bool _isProcessing = false;
   bool _success = false;
@@ -27,8 +35,16 @@ class _ScanScreenState extends State<ScanScreen> {
   String? _errorMessage;
 
   @override
+  void initState() {
+    super.initState();
+    if (_cameraSupported) {
+      _scannerController = MobileScannerController();
+    }
+  }
+
+  @override
   void dispose() {
-    _scannerController.dispose();
+    _scannerController?.dispose();
     super.dispose();
   }
 
@@ -77,92 +93,63 @@ class _ScanScreenState extends State<ScanScreen> {
     });
   }
 
-  void _showManualEntrySheet() {
-    final textController = TextEditingController();
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return AppBottomSheet(
-          title: 'Enter Code',
-          child: Padding(
-            padding: EdgeInsets.only(
-                bottom: MediaQuery.viewInsetsOf(context).bottom +
-                    AppTokens.space24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppTextField(
-                  label: 'Connection Code',
-                  controller: textController,
-                  prefixIcon: const Icon(LucideIcons.keyboard),
-                ),
-                const SizedBox(height: AppTokens.space20),
-                AppButton(
-                  label: 'Connect',
-                  fullWidth: true,
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    final code = textController.text.trim();
-                    if (code.isNotEmpty) {
-                      _handleConnectionCode('Zap://connect?id=$code');
-                    }
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
+    // Scan window tracks the shorter viewport edge so the guide stays aligned
+    // with the decode region on phones, tablets, and desktop cameras alike.
+    final screen = MediaQuery.sizeOf(context);
+    final scanSide =
+        math.min(screen.width, screen.height).clamp(200.0, 280.0).toDouble();
     return Scaffold(
       backgroundColor: AppTokens.bgDark,
       body: Stack(
         children: [
-          Positioned.fill(
-            child: MobileScanner(
-              controller: _scannerController,
-              onDetect: _handleBarcode,
+          if (!_cameraSupported)
+            Positioned.fill(child: _buildManualEntryBody())
+          else ...[
+            Positioned.fill(
+              child: MobileScanner(
+                controller: _scannerController,
+                onDetect: _handleBarcode,
+              ),
             ),
-          ),
-          Positioned.fill(
-            child: CustomPaint(
-              painter: _CutoutPainter(),
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _CutoutPainter(cutoutSide: scanSide),
+              ),
             ),
-          ),
+          ],
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             child: AppAppBar(
-              titleText: 'Scan Code',
+              titleText: 'Scan code',
               leading: AppIconButton(
                 icon: LucideIcons.arrow_left,
                 onTap: () => Zap.back(result: false),
               ),
               actions: [
-                AppIconButton(
-                  icon: Icons.flash_on_rounded,
-                  onTap: () => _scannerController.toggleTorch(),
-                ),
+                if (_cameraSupported)
+                  AppIconButton(
+                    icon: Icons.flash_on_rounded,
+                    onTap: () => _scannerController?.toggleTorch(),
+                  ),
                 const SizedBox(width: AppTokens.space12),
               ],
             ),
           ),
-          Center(
-            child: _ScanFrame(success: _success),
-          ),
-          Positioned(
-            left: AppTokens.space20,
-            right: AppTokens.space20,
-            bottom: AppTokens.space32,
-            child: _buildStatusPanel(),
-          ),
+          if (_cameraSupported) ...[
+            Center(
+              child: _ScanFrame(success: _success, side: scanSide),
+            ),
+            Positioned(
+              left: AppTokens.space20,
+              right: AppTokens.space20,
+              bottom: AppTokens.space32,
+              child: _buildStatusPanel(),
+            ),
+          ],
         ],
       ),
     );
@@ -193,7 +180,7 @@ class _ScanScreenState extends State<ScanScreen> {
               children: [
                 Expanded(
                   child: AppButton(
-                    label: 'Try Again',
+                    label: 'Try again',
                     variant: AppButtonVariant.ghost,
                     onTap: () => setState(() => _errorMessage = null),
                   ),
@@ -201,7 +188,7 @@ class _ScanScreenState extends State<ScanScreen> {
                 const SizedBox(width: AppTokens.space12),
                 Expanded(
                   child: AppButton(
-                    label: 'Enter Code',
+                    label: 'Enter code',
                     variant: AppButtonVariant.secondary,
                     onTap: _showManualEntrySheet,
                   ),
@@ -220,7 +207,7 @@ class _ScanScreenState extends State<ScanScreen> {
                 ),
                 const SizedBox(width: AppTokens.space12),
                 Text(
-                  'Scanning connection QR...',
+                  'Scanning connection QR…',
                   style:
                       AppTokens.bodyMd.copyWith(color: AppTokens.inkPrimaryDk),
                 ),
@@ -228,7 +215,7 @@ class _ScanScreenState extends State<ScanScreen> {
             ),
             const SizedBox(height: AppTokens.space16),
             AppButton(
-              label: 'Manual Code',
+              label: 'Manual code',
               variant: AppButtonVariant.secondary,
               fullWidth: true,
               onTap: _showManualEntrySheet,

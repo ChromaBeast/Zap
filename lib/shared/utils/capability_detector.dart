@@ -80,4 +80,18 @@ class CapabilityDetector {
     // Database support is available on all platforms
     return true;
   }
+
+  /// Returns true if the platform supports direct LAN transport transfers
+  static bool hasLanTransportSupport() {
+    // LAN transports bind raw sockets; unsupported on web
+    return !PlatformDetector.isWeb &&
+        (PlatformDetector.isMobile || PlatformDetector.isDesktop);
+  }
+
+  /// Returns true if the platform supports nearby peer discovery
+  static bool hasNearbyDiscoverySupport() {
+    // Nearby discovery uses NSD/multicast; unsupported on web
+    return !PlatformDetector.isWeb &&
+        (PlatformDetector.isMobile || PlatformDetector.isDesktop);
+  }
 }

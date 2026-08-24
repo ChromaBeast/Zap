@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:open_filex/open_filex.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
 import 'package:zap/shared/database/database.dart';
-import 'package:zap/shared/widgets/feedback/app_toast.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/shared/state/zap.dart';
 
@@ -22,9 +22,9 @@ class FilePreviewActionBar extends StatelessWidget {
       return;
     }
     try {
-      final result = await OpenFilex.open(path);
-      if (result.type != ResultType.done) {
-        AppToast.error('Could not open file', detail: result.message);
+      final opened = await HistoryFileActionsService().openPath(path);
+      if (!opened) {
+        AppToast.error('Could not open file');
       }
     } catch (e) {
       AppToast.error('Failed to open file', detail: e.toString());
@@ -85,7 +85,7 @@ class FilePreviewActionBar extends StatelessWidget {
                 onPressed: _handleOpen,
                 icon: const Icon(Icons.open_in_new_rounded, size: 20),
                 label: const Text(
-                  'Open in...',
+                  'Open inâ¦',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
@@ -129,3 +129,4 @@ class FilePreviewActionBar extends StatelessWidget {
     );
   }
 }
+

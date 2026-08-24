@@ -32,7 +32,7 @@ class AuthLegalFooter extends StatelessWidget {
                 vertical: AppTokens.space16,
               ),
               child: Text(
-                'Privacy Policy',
+                'Privacy policy',
                 style: AppTokens.label.copyWith(
                   color: AppTokens.signalBlue,
                   fontWeight: FontWeight.w700,

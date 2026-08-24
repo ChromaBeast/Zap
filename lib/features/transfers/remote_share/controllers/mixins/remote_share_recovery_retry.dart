@@ -15,7 +15,7 @@ extension _RemoteShareRecoveryRetry on _RemoteShareRecoveryMixin {
       _dismissRecoveredRemoteJob(job);
       return;
     }
-    _recovery.updateJob(job.jobId, status: 'Retrying...', detail: null);
+    _recovery.updateJob(job.jobId, status: 'Retrying…', detail: null);
     if (job.kind == TransferRecoveryKind.remoteFriend) {
       final targetUid = job.stringMeta('targetUid');
       if (targetUid == null) {

@@ -37,7 +37,7 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
                 );
                 setState(() {});
               },
-              label: 'Transfer Completions',
+              label: 'Transfer completions',
               subtitle: 'Notify on completed files',
             ),
           ),
@@ -55,7 +55,7 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
                 );
                 setState(() {});
               },
-              label: 'Transfer Requests',
+              label: 'Transfer requests',
               subtitle: 'Alert on incoming files',
             ),
           ),

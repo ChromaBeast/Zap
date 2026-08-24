@@ -104,7 +104,7 @@ class HistoryItemMeta extends StatelessWidget {
             statusText,
             style: AppTokens.label.copyWith(
               color: badgeColor,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               fontSize: 10,
             ),
           ),

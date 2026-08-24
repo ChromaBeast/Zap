@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 part 'zap_lifecycle.dart';
 part 'zap_signals.dart';

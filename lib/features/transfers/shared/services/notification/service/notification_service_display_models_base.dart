@@ -20,7 +20,7 @@ Future<AndroidNotificationDetails> _buildTransferRequestAndroidDetails({
 }) async {
   return AndroidNotificationDetails(
     'zap_transfers',
-    'File Transfers',
+    'File transfers',
     channelDescription: 'Notifications for incoming file transfers',
     importance: Importance.max,
     priority: Priority.high,
@@ -35,7 +35,7 @@ Future<AndroidNotificationDetails> _buildTransferRequestAndroidDetails({
 Future<AndroidNotificationDetails> _buildDefaultAndroidMessageDetails() async {
   return AndroidNotificationDetails(
     'zap_messages',
-    'Zap Updates',
+    'Zap updates',
     channelDescription: 'General Zap notifications',
     importance: Importance.high,
     priority: Priority.high,

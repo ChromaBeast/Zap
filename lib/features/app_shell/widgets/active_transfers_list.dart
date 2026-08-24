@@ -5,6 +5,7 @@ import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/features/transfers/friend_share/controllers/friend_share_workflow.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
@@ -19,9 +20,14 @@ class ActiveTransfersList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(remoteShareWorkflowProvider);
     ref.watch(friendShareWorkflowProvider);
-    ref.watch(localNearbyServiceProvider);
-    ref.watch(lanDirectTransportServiceProvider);
-    ref.watch(nearbyNativeTransportServiceProvider);
+    if (CapabilityDetector.hasLanTransportSupport()) {
+      ref.watch(lanDirectTransportServiceProvider);
+    }
+    if (CapabilityDetector.hasNearbyDiscoverySupport()) {
+      ref
+        ..watch(localNearbyServiceProvider)
+        ..watch(nearbyNativeTransportServiceProvider);
+    }
 
     final remote = Zap.maybeFind<RemoteShareWorkflow>();
     final friend = Zap.maybeFind<FriendShareWorkflow>();

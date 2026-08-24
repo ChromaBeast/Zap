@@ -128,7 +128,7 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
     final writtenBytes = await tempFile.length();
     _updateTransfer(
       transferId,
-      status: chunkIndex > 0 ? 'Resuming...' : 'Receiving...',
+      status: chunkIndex > 0 ? 'Resuming…' : 'Receiving…',
       progress: file.fileSize <= 0 ? 0.0 : writtenBytes / file.fileSize,
     );
 

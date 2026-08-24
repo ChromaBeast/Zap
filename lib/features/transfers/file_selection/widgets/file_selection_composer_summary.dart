@@ -97,7 +97,7 @@ class FileSelectionComposerSummary extends StatelessWidget {
                         : 'Build your send queue',
                     style: AppTokens.titleMd.copyWith(
                       color: AppTokens.textFor(context),
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -229,7 +229,7 @@ class _SummaryMetric extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AppTokens.titleMd.copyWith(
                 color: AppTokens.textFor(context),
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],

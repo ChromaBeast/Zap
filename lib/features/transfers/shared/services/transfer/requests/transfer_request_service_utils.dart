@@ -47,7 +47,7 @@ extension TransferRequestServiceUtils on TransferRequestService {
     while (true) {
       try {
         return await action();
-      } on FirebaseFunctionsException catch (e) {
+      } on ZapCallableException catch (e) {
         attempt += 1;
         if (e.code == 'unauthenticated' && !didRefreshAfterUnauthenticated) {
           didRefreshAfterUnauthenticated = true;

@@ -119,7 +119,7 @@ class ProfileHeader extends StatelessWidget {
             ),
             const SizedBox(width: AppTokens.space8),
             AppButton(
-              label: 'Show My QR',
+              label: 'Show my QR',
               variant: AppButtonVariant.secondary,
               compact: true,
               icon: Icons.qr_code_rounded,

@@ -68,8 +68,8 @@ class TransferTelemetryService extends AppResource {
       timestamp: DateTime.now(),
       data: data,
     ));
-    while (session.events.length > _maxSessionEvents) {
-      session.events.removeAt(0);
+    if (session.events.length > _maxSessionEvents) {
+      session.events.removeRange(0, session.events.length - _maxSessionEvents);
     }
 
     Zap.log('TransferTelemetry: $transferId $step ${data ?? ''}');

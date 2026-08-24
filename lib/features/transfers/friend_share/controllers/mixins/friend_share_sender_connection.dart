@@ -12,7 +12,7 @@ extension FriendShareSenderConnection on FriendShareWorkflow {
     for (final (_, desc) in files.indexed) {
       _update(
         desc.transferId,
-        status: 'Sending...',
+        status: 'Sending…',
         targetLabel: desc.targetLabel,
         batchIndex: desc.batchIndex,
         batchCount: desc.batchCount,
@@ -24,7 +24,7 @@ extension FriendShareSenderConnection on FriendShareWorkflow {
           transferId: desc.transferId,
           fileName: desc.file.name,
           isDownload: false,
-          status: 'Starting transfer...',
+          status: 'Starting transfer…',
           detail: 'Direct connection is open.',
           stage: TransferNotificationStage.transferring,
         );

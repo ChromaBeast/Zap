@@ -42,7 +42,7 @@ class StorageCard extends StatelessWidget {
               GestureDetector(
                 onTap: () => DataStorageSheet.show(),
                 child: Text(
-                  'Manage Files',
+                  'Manage files',
                   style: AppTokens.label.copyWith(
                     color: AppTokens.signalBlue,
                     fontWeight: FontWeight.bold,

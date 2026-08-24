@@ -10,11 +10,16 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
   final discovery = Zap.find<OfflineNearbyService>();
   await Zap.dialog(
     AppConfirmDialog(
-      titleText: 'Select Nearby Device',
-      content: SizedBox(
-        height: 360,
-        width: double.maxFinite,
-        child: AppSignalBuilder(() {
+      titleText: 'Select nearby device',
+      content: LayoutBuilder(
+        builder: (context, constraints) {
+          final available = constraints.maxHeight.isFinite
+              ? constraints.maxHeight
+              : Zap.height;
+          return SizedBox(
+            height: (available * 0.6).clamp(140.0, 360.0),
+            width: double.maxFinite,
+            child: AppSignalBuilder(() {
           final devices = controller._deviceService.myDevices;
           final peers = discovery.nearbyPeers;
           if (devices.isEmpty && peers.isEmpty) {
@@ -29,7 +34,7 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
                   child: Text(
-                    'My Devices',
+                    'My devices',
                     style: Zap.textTheme.labelLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -39,9 +44,11 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                   ListTile(
                     leading: Stack(
                       children: [
-                        const CircleAvatar(
-                          backgroundColor: Color(0x1A135BEC),
-                          child: Icon(Icons.devices, color: Colors.blue),
+                        CircleAvatar(
+                          backgroundColor:
+                              AppTokens.signalBlue.withValues(alpha: 0.10),
+                          child: const Icon(Icons.devices,
+                              color: AppTokens.signalBlue),
                         ),
                         Positioned(
                           right: 2,
@@ -51,7 +58,7 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                             height: 10,
                             decoration: BoxDecoration(
                               color: device.isOnline
-                                  ? Colors.green
+                                  ? AppTokens.signalGreen
                                   : Zap.theme.dividerColor,
                               shape: BoxShape.circle,
                               border: Border.all(
@@ -76,7 +83,7 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
                   child: Text(
-                    'Local Nearby',
+                    'Local nearby',
                     style: Zap.textTheme.labelLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -102,7 +109,9 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
             ],
           );
         }),
-      ),
+      );
+        },
+        ),
       secondaryLabel: 'Cancel',
       onSecondary: () => Zap.back(),
     ),
