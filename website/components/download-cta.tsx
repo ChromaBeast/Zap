@@ -4,8 +4,6 @@ export function DownloadCta() {
   return (
     <section id="download" className="section-dark download-section">
       <div className="site-container-narrow">
-        <span className="dashed-badge">● Ready to Transfer</span>
-
         <h2 className="download-headline">
           Move files without limits. <br />
           <span className="text-signal-blue">Download Zap today.</span>

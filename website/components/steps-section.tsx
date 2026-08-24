@@ -6,7 +6,6 @@ export function StepsSection() {
       <div className="site-container">
         <div className="section-head-split">
           <div>
-            <span className="dashed-badge">● Step-by-Step Flow</span>
             <h2 className="section-title">
               Zero complexity. <br />
               <span className="text-signal-blue">Three direct steps.</span>

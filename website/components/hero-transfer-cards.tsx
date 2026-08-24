@@ -49,7 +49,7 @@ export function HeroTransferCards() {
         <div key={idx} className={`hero-transfer-card ${card.tiltClass}`}>
           {/* Top Tag & Route */}
           <div className="card-top-row">
-            <span className="card-route-badge">{card.route}</span>
+            <span className="card-route-label">{card.route}</span>
             <span className="card-speed-label">{card.speed}</span>
           </div>
 

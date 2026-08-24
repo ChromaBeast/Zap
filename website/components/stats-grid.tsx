@@ -2,7 +2,7 @@ interface StatItem {
   number: string;
   unit?: string;
   title: string;
-  badge: string;
+  category: string;
   description: string;
 }
 
@@ -10,7 +10,7 @@ const stats: StatItem[] = [
   {
     number: "3",
     unit: "Paths",
-    badge: "○ Architecture",
+    category: "Architecture",
     title: "Independent Transfer Routes",
     description:
       "Seamlessly fall back between WebRTC remote data channels, local Wi-Fi LAN streaming, and zero-network offline hotspot.",
@@ -18,7 +18,7 @@ const stats: StatItem[] = [
   {
     number: "256",
     unit: "Bit",
-    badge: "○ Cryptography",
+    category: "Cryptography",
     title: "Authenticated AES-GCM",
     description:
       "Per-packet nonces and X25519 ECDH key exchange prevent replay attacks and man-in-the-middle tampering.",
@@ -26,7 +26,7 @@ const stats: StatItem[] = [
   {
     number: "100",
     unit: "%",
-    badge: "○ Integrity",
+    category: "Integrity",
     title: "Bit-Exact SHA-256 Matches",
     description:
       "Cryptographic digests are calculated during stream writing, validating zero file corruption upon arrival.",
@@ -40,7 +40,6 @@ export function StatsGrid() {
         {/* Section Header */}
         <div className="section-head-split">
           <div>
-            <span className="dashed-badge">● Engineering Truths</span>
             <h2 className="section-title">
               Built for speed. <br />
               <span className="text-secondary-muted">
@@ -59,7 +58,7 @@ export function StatsGrid() {
             <div key={idx} className="stat-box-card">
               <div>
                 <div className="stat-card-header">
-                  <span className="stat-badge-text">{stat.badge}</span>
+                  <span className="stat-category-text">{stat.category}</span>
                   <span className="stat-circle-icon">↗</span>
                 </div>
 

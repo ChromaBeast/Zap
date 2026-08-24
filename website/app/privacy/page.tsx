@@ -43,69 +43,79 @@ const sections = [
   },
 ];
 
+const commitments = [
+  "Files go directly device-to-device. Zero server storage.",
+  "AES-256-GCM encryption with X25519 key exchange on every nearby transfer.",
+  "Camera permission used only for QR pairing — never for photos.",
+  "Local network discovery with no tracking or analytics.",
+  "One-tap full account and data deletion from within the app.",
+  "Transfer history stored only on your own device.",
+];
+
 export default function PrivacyPage() {
   return (
-    <main>
-      <section className="privacy-hero">
-        <div className="container">
-          <div className="privacy-hero__inner">
-            <div className="hero-badge">
-              <span>PRIVACY POLICY</span>
-            </div>
-            <h1 className="hero-title" style={{ fontSize: "clamp(2.2rem, 4.5vw, 3.4rem)", textAlign: "left", margin: "16px 0" }}>
-              Zap uses permissions to move your files — not to collect your data.
-            </h1>
-            <p className="privacy-hero__meta">
-              Last updated: August 2026 · App version 1.0.28 · Android &amp; Windows
-            </p>
-            <p className="privacy-hero__lede">
-              Files you transfer in Zap never touch our servers. The app needs
-              network and storage access to do its job — this page explains exactly
-              what that means.
-            </p>
-            <div style={{ display: "flex", gap: "12px", marginTop: "24px" }}>
-              <Link href="/" className="btn btn--secondary">
-                ← Back to home
-              </Link>
-              <Link
-                href="/privacy.md"
-                target="_blank"
-                className="btn btn--secondary"
-              >
-                Raw Markdown ↗
-              </Link>
-            </div>
+    <main className="privacy-page-root">
+      {/* Privacy Hero Header */}
+      <section className="privacy-hero-section">
+        <div className="privacy-hero-content">
+          <div className="privacy-page-tag">● Privacy Policy &amp; Security</div>
+          <h1 className="privacy-hero-title">
+            Zap uses permissions to move your files — not to collect your data.
+          </h1>
+          <p className="privacy-meta-text">
+            Last updated: August 2026 · App version 1.0.28 · Android &amp; Windows
+          </p>
+          <p className="privacy-lead-text">
+            Files you transfer in Zap never touch our servers. The app needs
+            network and storage access to do its job — this page explains exactly
+            what that means.
+          </p>
+          <div className="privacy-actions-row">
+            <Link href="/" className="btn-privacy-action">
+              ← Back to Home
+            </Link>
+            <Link
+              href="https://github.com/ChromaBeast/Zap"
+              target="_blank"
+              rel="noreferrer"
+              className="btn-privacy-action"
+            >
+              GitHub Source ↗
+            </Link>
           </div>
         </div>
       </section>
 
-      <section className="section section--alt">
-        <div className="container privacy-layout">
-          <aside className="privacy-summary">
-            <h2>Core commitments</h2>
-            <ul>
-              <li>Files go directly device-to-device. Zero server storage.</li>
-              <li>AES-256-GCM encryption with X25519 key exchange on every nearby transfer.</li>
-              <li>Camera permission used only for QR pairing — never for photos.</li>
-              <li>Local network discovery with no tracking or analytics.</li>
-              <li>One-tap full account and data deletion from within the app.</li>
-              <li>Transfer history stored only on your own device.</li>
+      {/* Main Content Layout */}
+      <section className="privacy-body-section">
+        <div className="privacy-layout-grid">
+          {/* Sticky Sidebar */}
+          <aside className="privacy-sidebar-card">
+            <h2 className="privacy-sidebar-title">Core Commitments</h2>
+            <ul className="privacy-commitments-list">
+              {commitments.map((item, idx) => (
+                <li key={idx} className="privacy-commitment-item">
+                  <span className="commitment-check">✓</span>
+                  <span>{item}</span>
+                </li>
+              ))}
             </ul>
           </aside>
 
-          <div className="privacy-sections">
-            {sections.map((section) => (
-              <article key={section.title} className="privacy-section-card">
-                <h3>{section.title}</h3>
-                <p>{section.body}</p>
+          {/* Detailed Policy Sections Stack */}
+          <div className="privacy-articles-stack">
+            {sections.map((section, idx) => (
+              <article key={idx} className="privacy-article-card">
+                <h3 className="privacy-article-title">{section.title}</h3>
+                <p className="privacy-article-body">{section.body}</p>
               </article>
             ))}
 
-            <article className="privacy-section-card">
-              <h3>Contact &amp; Data Inquiries</h3>
-              <p>
-                For privacy questions or data requests, email{" "}
-                <Link href="mailto:hello@sheershjaiswal.in">
+            <article className="privacy-article-card">
+              <h3 className="privacy-article-title">Contact &amp; Data Inquiries</h3>
+              <p className="privacy-article-body">
+                For privacy questions, data requests, or security audits, contact{" "}
+                <Link href="mailto:hello@sheershjaiswal.in" className="privacy-contact-link">
                   hello@sheershjaiswal.in
                 </Link>
                 .
