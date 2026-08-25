@@ -4,8 +4,6 @@ import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
 /// Reusable modern checkbox row for auth screens.
-///
-/// Features smooth animated states and an accessible 44px tap target.
 class AuthCheckbox extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
@@ -22,6 +20,9 @@ class AuthCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const activeColor = Color(0xFF6E56CF);
+    final isDark = AppTokens.isDark(context);
+
     return Semantics(
       checked: value,
       child: InkWell(
@@ -34,6 +35,7 @@ class AuthCheckbox extends StatelessWidget {
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               AnimatedContainer(
                 duration: AppMotion.quick,
@@ -42,24 +44,28 @@ class AuthCheckbox extends StatelessWidget {
                 height: 20,
                 decoration: BoxDecoration(
                   color: value
-                      ? AppTokens.signalBlue
-                      : AppTokens.elevatedFor(context),
+                      ? activeColor
+                      : (isDark ? const Color(0xFF1E1D1B) : Colors.white),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
                     color: value
-                        ? AppTokens.signalBlue
-                        : AppTokens.mutedTextFor(context)
-                            .withValues(alpha: 0.45),
+                        ? activeColor
+                        : (isDark ? const Color(0xFF3E3D3A) : const Color(0xFFCBD5E1)),
                     width: 1.5,
                   ),
                   boxShadow: value
-                      ? AppTokens.glow(AppTokens.signalBlue, 8)
+                      ? [
+                          BoxShadow(
+                            color: activeColor.withValues(alpha: 0.25),
+                            blurRadius: 8,
+                          ),
+                        ]
                       : null,
                 ),
                 child: value
                     ? const Icon(
                         LucideIcons.check,
-                        size: 14,
+                        size: 13,
                         color: Colors.white,
                       )
                     : null,
@@ -72,6 +78,7 @@ class AuthCheckbox extends StatelessWidget {
                       style: AppTokens.bodyMd.copyWith(
                         color: AppTokens.textFor(context),
                         fontWeight: FontWeight.w500,
+                        fontSize: 13.5,
                       ),
                     ),
               ),

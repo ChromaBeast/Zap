@@ -4,11 +4,11 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
-import 'package:zap/core/widgets/app_text_field.dart';
-import 'package:zap/core/widgets/app_button.dart';
 import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/features/auth/widgets/auth_button.dart';
 import 'package:zap/features/auth/widgets/auth_footer_link.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
+import 'package:zap/features/auth/widgets/auth_text_field.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -48,10 +48,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         fallbackTitle: 'Reset failed',
         fallbackDetail: 'Please try again.',
       );
-      AppToast.error(
-        feedback.title,
-        detail: feedback.detail,
-      );
+      AppToast.error(feedback.title, detail: feedback.detail);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -67,7 +64,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       subtitle: _sentSuccess
           ? 'We sent a reset link to ${_emailController.text.trim()}'
           : "Enter your email and we'll send a reset link.",
-      form: _sentSuccess ? _sentBody() : _formBody(context),
+      form: _sentSuccess ? _sentBody() : _formBody(),
       footer: _sentSuccess
           ? null
           : AuthFooterLink(
@@ -83,7 +80,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       children: [
         Center(
           child: Container(
-            padding: const EdgeInsets.all(AppTokens.space20),
+            width: 80,
+            height: 80,
             decoration: BoxDecoration(
               color: AppTokens.signalGreen.withValues(alpha: 0.12),
               shape: BoxShape.circle,
@@ -97,54 +95,45 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           ),
         ),
         const SizedBox(height: AppTokens.space32),
-        AppButton(
+        AuthButton(
           label: 'Back to sign in',
-          variant: AppButtonVariant.primary,
           onTap: _backToLogin,
-          fullWidth: true,
         ),
       ],
     );
   }
 
-  Widget _formBody(BuildContext context) {
-    final iconColor = AppTokens.mutedTextFor(context);
+  Widget _formBody() {
+    const iconColor = Color(0xFF94A3B8);
+
     return AutofillGroup(
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppTextField(
+            AuthTextField(
               label: 'Email',
+              isRequired: true,
               hint: 'email@example.com',
               controller: _emailController,
               focusNode: _emailFocus,
-              prefixIcon: Icon(LucideIcons.mail, size: 18, color: iconColor),
+              prefixIcon: const Icon(LucideIcons.mail, size: 18, color: iconColor),
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.done,
-              autofillHints: const [
-                AutofillHints.username,
-                AutofillHints.email,
-              ],
+              autofillHints: const [AutofillHints.username, AutofillHints.email],
               onFieldSubmitted: (_) => _handleReset(),
               validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your email';
-                }
-                if (!value.contains('@')) {
-                  return 'Please enter a valid email';
-                }
+                if (value == null || value.isEmpty) return 'Please enter your email';
+                if (!value.contains('@')) return 'Please enter a valid email';
                 return null;
               },
             ),
             const SizedBox(height: AppTokens.space24),
-            AppButton(
+            AuthButton(
               label: 'Send reset link',
-              variant: AppButtonVariant.primary,
               isLoading: _isLoading,
               onTap: _handleReset,
-              fullWidth: true,
             ),
           ],
         ),

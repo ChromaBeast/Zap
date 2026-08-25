@@ -20,29 +20,29 @@ class ChecklistMoreThingsCard extends StatelessWidget {
         onTap: () => context.push(AppRoutes.fileSelection),
       ),
       ChecklistDiscoveryItem(
+        icon: Icons.person_add_outlined,
+        title: 'Add a friend',
+        onTap: () => context.push(AppRoutes.addFriend),
+      ),
+      ChecklistDiscoveryItem(
+        icon: Icons.notifications_none_rounded,
+        title: 'Set up transfer alerts',
+        onTap: () => context.push(AppRoutes.notifications),
+      ),
+      ChecklistDiscoveryItem(
         icon: Icons.qr_code_scanner_rounded,
         title: 'Scan a QR code',
         onTap: () => context.push(AppRoutes.scanQr),
       ),
       ChecklistDiscoveryItem(
         icon: Icons.qr_code_2_rounded,
-        title: 'Show receive QR',
+        title: 'Connect QR receiver',
         onTap: () => context.push(AppRoutes.showQr),
-      ),
-      ChecklistDiscoveryItem(
-        icon: Icons.person_add_outlined,
-        title: 'Add a friend',
-        onTap: () => context.push(AppRoutes.addFriend),
       ),
       ChecklistDiscoveryItem(
         icon: Icons.badge_outlined,
         title: 'Customize profile & avatar',
         onTap: () => context.push(AppRoutes.profile),
-      ),
-      ChecklistDiscoveryItem(
-        icon: Icons.tune_rounded,
-        title: 'Configure network & transfers',
-        onTap: () => context.push(AppRoutes.settings),
       ),
     ];
   }
@@ -51,18 +51,26 @@ class ChecklistMoreThingsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = customItems ?? _defaultItems(context);
     final isDark = AppTokens.isDark(context);
-    final cardBg = isDark
-        ? AppTokens.surfaceDark.withValues(alpha: 0.3)
-        : AppTokens.surface.withValues(alpha: 0.45);
-    final borderColor = AppTokens.borderFor(context).withValues(alpha: 0.1);
+    final cardBg = isDark ? const Color(0xFF1C1B1A) : Colors.white;
 
     return Container(
       decoration: BoxDecoration(
         color: cardBg,
-        borderRadius: BorderRadius.circular(AppTokens.r24),
-        border: Border.all(color: borderColor),
+        borderRadius: BorderRadius.circular(AppTokens.r28),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.black.withValues(alpha: 0.04),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
-      padding: const EdgeInsets.all(AppTokens.space20),
+      padding: const EdgeInsets.all(AppTokens.space24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -75,13 +83,13 @@ class ChecklistMoreThingsCard extends StatelessWidget {
               fontSize: 18,
             ),
           ),
-          const SizedBox(height: AppTokens.space16),
+          const SizedBox(height: AppTokens.space16 + 2),
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: items.length,
             separatorBuilder: (_, __) =>
-                const SizedBox(height: AppTokens.space8),
+                const SizedBox(height: AppTokens.space8 + 2),
             itemBuilder: (context, index) {
               return ChecklistDiscoveryTile(item: items[index]);
             },

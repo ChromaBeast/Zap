@@ -25,24 +25,22 @@ class ChecklistDiscoveryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = AppTokens.isDark(context);
     final bg = isDark
-        ? AppTokens.surfaceDark.withValues(alpha: 0.6)
-        : AppTokens.surface.withValues(alpha: 0.8);
-    final borderColor = AppTokens.borderFor(context).withValues(alpha: 0.12);
+        ? AppTokens.surfaceDark.withValues(alpha: 0.7)
+        : const Color(0xFFF5F6F8);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: item.onTap,
-        borderRadius: BorderRadius.circular(AppTokens.r16),
+        borderRadius: BorderRadius.circular(AppTokens.r18),
         child: Container(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppTokens.space16,
+            horizontal: AppTokens.space16 + 2,
             vertical: AppTokens.space16,
           ),
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.circular(AppTokens.r16),
-            border: Border.all(color: borderColor),
+            borderRadius: BorderRadius.circular(AppTokens.r18),
           ),
           child: Row(
             children: [
@@ -51,20 +49,21 @@ class ChecklistDiscoveryTile extends StatelessWidget {
                 size: 20,
                 color: AppTokens.textFor(context),
               ),
-              const SizedBox(width: AppTokens.space16),
+              const SizedBox(width: AppTokens.space12 + 2),
               Expanded(
                 child: Text(
                   item.title,
                   style: AppTokens.titleMd.copyWith(
                     color: AppTokens.textFor(context),
                     fontWeight: FontWeight.w500,
+                    fontSize: 15,
                   ),
                 ),
               ),
-              Icon(
+              const Icon(
                 Icons.chevron_right_rounded,
-                size: 20,
-                color: AppTokens.mutedTextFor(context),
+                size: 18,
+                color: Color(0xFF8A8D93),
               ),
             ],
           ),

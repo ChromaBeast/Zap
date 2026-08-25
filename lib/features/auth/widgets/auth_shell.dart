@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/auth/widgets/auth_aura_background.dart';
-import 'package:zap/features/auth/widgets/auth_card.dart';
+import 'package:zap/features/auth/widgets/auth_header.dart';
 import 'package:zap/features/auth/widgets/auth_legal_footer.dart';
 
-/// Clean, responsive shell for all auth screens.
+/// Clean, seamless page shell for all auth screens.
 ///
-/// Provides ambient aurora styling, keyboard-safe scrolling, and smooth,
-/// non-breaking entrance animations without layout jumps or GPU lag.
+/// Faithfully reproduces the Qareer inspiration: top-left brand wordmark,
+/// bold left-aligned headlines, soft aurora star backdrop, and fluid layout.
 class AuthShell extends StatefulWidget {
   final String title;
   final String subtitle;
@@ -68,29 +68,34 @@ class _AuthShellState extends State<AuthShell>
         children: [
           const AuthAuraBackground(),
           SafeArea(
-            child: Center(
+            child: Align(
+              alignment: Alignment.topCenter,
               child: SingleChildScrollView(
                 physics: const ClampingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppTokens.space20,
-                  vertical: AppTokens.space24,
+                  horizontal: AppTokens.space24,
+                  vertical: AppTokens.space20,
                 ),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
+                  constraints: const BoxConstraints(maxWidth: 440),
                   child: FadeTransition(
                     opacity: _fadeAnimation,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        AuthCard(
+                        const SizedBox(height: AppTokens.space12),
+                        AuthHeader(
                           title: widget.title,
                           subtitle: widget.subtitle,
-                          form: widget.form,
-                          footer: widget.footer,
                           showBrand: widget.showBrand,
-                          transitionKey: widget.transitionKey,
                         ),
+                        const SizedBox(height: AppTokens.space24),
+                        widget.form,
+                        if (widget.footer != null) ...[
+                          const SizedBox(height: AppTokens.space24),
+                          widget.footer!,
+                        ],
                         if (widget.showLegalFooter) ...[
                           const SizedBox(height: AppTokens.space16),
                           const AuthLegalFooter(),

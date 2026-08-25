@@ -2,25 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/profile/utils/support_actions.dart';
 
-/// "By continuing, you accept our Privacy Policy" line under the auth card.
-///
-/// A [Wrap] rather than a [Row] so the sentence reflows instead of overflowing
-/// at large text scales, and the link is a real 44px tap target announced as a
-/// link rather than a bare [GestureDetector] around a [Text].
+/// "By continuing, you accept our Privacy Policy" legal note.
 class AuthLegalFooter extends StatelessWidget {
   const AuthLegalFooter({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppTokens.label.copyWith(
+    const purpleColor = Color(0xFF6E56CF);
+    final muted = AppTokens.bodyMd.copyWith(
       color: AppTokens.mutedTextFor(context),
+      fontSize: 12,
     );
 
     return Wrap(
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text('By continuing, you accept our', style: muted),
+        Text('By continuing, you agree and accept our ', style: muted),
         Semantics(
           link: true,
           child: InkWell(
@@ -28,14 +26,15 @@ class AuthLegalFooter extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppTokens.r8),
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppTokens.space8,
-                vertical: AppTokens.space16,
+                horizontal: AppTokens.space4,
+                vertical: AppTokens.space4,
               ),
               child: Text(
                 'Privacy Policy',
-                style: AppTokens.label.copyWith(
-                  color: AppTokens.signalBlue,
+                style: AppTokens.bodyMd.copyWith(
+                  color: purpleColor,
                   fontWeight: FontWeight.w700,
+                  fontSize: 12,
                 ),
               ),
             ),

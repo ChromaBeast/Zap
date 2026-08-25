@@ -33,57 +33,51 @@ class _ChecklistPendingTileState extends State<ChecklistPendingTile> {
   @override
   Widget build(BuildContext context) {
     final isDark = AppTokens.isDark(context);
-    final bg = isDark
-        ? AppTokens.surfaceDark.withValues(alpha: 0.6)
-        : AppTokens.surface.withValues(alpha: 0.8);
-    final borderColor = AppTokens.borderFor(context).withValues(alpha: 0.12);
+    final bg = isDark ? AppTokens.raisedDark : Colors.white;
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.08)
+        : const Color(0xFFE5E7EB);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: _handleTap,
-        borderRadius: BorderRadius.circular(AppTokens.r16),
+        borderRadius: BorderRadius.circular(AppTokens.r18),
         child: Container(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppTokens.space16,
-            vertical: AppTokens.space12,
+            horizontal: AppTokens.space16 + 2,
+            vertical: AppTokens.space16,
           ),
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.circular(AppTokens.r16),
-            border: Border.all(color: borderColor),
+            borderRadius: BorderRadius.circular(AppTokens.r18),
+            border: Border.all(color: borderColor, width: 1.2),
           ),
           child: Row(
             children: [
               _buildIndicator(isDark),
-              const SizedBox(width: AppTokens.space12),
+              const SizedBox(width: AppTokens.space12 + 2),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      widget.item.title,
-                      style: AppTokens.titleMd.copyWith(
-                        color: AppTokens.textFor(context),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (widget.item.subtitle.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        widget.item.subtitle,
-                        style: AppTokens.bodyMd.copyWith(
-                          color: AppTokens.mutedTextFor(context),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ],
+                child: Text(
+                  widget.item.title,
+                  style: AppTokens.titleMd.copyWith(
+                    color: AppTokens.textFor(context),
+                    fontWeight: FontWeight.w500,
+                    fontSize: 15,
+                  ),
                 ),
               ),
-              const SizedBox(width: AppTokens.space12),
-              _buildTrailing(context),
+              if (widget.item.estimatedTime != null)
+                Text(
+                  widget.item.estimatedTime!,
+                  style: TextStyle(
+                    color: isDark
+                        ? AppTokens.inkSecDk
+                        : const Color(0xFF8A8D93),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
             ],
           ),
         ),
@@ -94,40 +88,23 @@ class _ChecklistPendingTileState extends State<ChecklistPendingTile> {
   Widget _buildIndicator(bool isDark) {
     if (_busy) {
       return const SizedBox(
-        width: 22,
-        height: 22,
+        width: 24,
+        height: 24,
         child: CircularProgressIndicator(strokeWidth: 2),
       );
     }
     return Container(
-      width: 22,
-      height: 22,
+      width: 24,
+      height: 24,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
           color: isDark
-              ? Colors.white.withValues(alpha: 0.3)
-              : Colors.black.withValues(alpha: 0.25),
+              ? Colors.white.withValues(alpha: 0.28)
+              : const Color(0xFFD1D5DB),
           width: 1.5,
         ),
       ),
-    );
-  }
-
-  Widget _buildTrailing(BuildContext context) {
-    if (widget.item.estimatedTime != null) {
-      return Text(
-        widget.item.estimatedTime!,
-        style: AppTokens.bodyMd.copyWith(
-          color: AppTokens.mutedTextFor(context),
-          fontSize: 12,
-        ),
-      );
-    }
-    return Icon(
-      Icons.arrow_forward_ios_rounded,
-      size: 14,
-      color: AppTokens.mutedTextFor(context),
     );
   }
 }
