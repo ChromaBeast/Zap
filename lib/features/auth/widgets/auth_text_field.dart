@@ -3,10 +3,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
-/// Clean, modern input field matching the Qareer design inspiration.
-///
-/// Features rounded corners (16px), subtle border, purple focus halo,
-/// clear label with optional required asterisk, and prefix/suffix icons.
+/// Clean, modern input field styled with Zap brand design tokens.
 class AuthTextField extends StatefulWidget {
   final String label;
   final bool isRequired;
@@ -78,14 +75,12 @@ class _AuthTextFieldState extends State<AuthTextField> {
   @override
   Widget build(BuildContext context) {
     final isDark = AppTokens.isDark(context);
-    const activeColor = Color(0xFF6E56CF); // Signature Qareer purple
-
+    final activeColor = AppTokens.signalBlue;
     final restingBorder = isDark
-        ? const Color(0xFF2E2D2A)
-        : const Color(0xFFE2E8F0);
-    final fillBg = isDark
-        ? const Color(0xFF1E1D1B)
-        : const Color(0xFFFAFAFC);
+        ? AppTokens.borderFor(context).withValues(alpha: 0.75)
+        : AppTokens.borderFor(context).withValues(alpha: 0.55);
+    final fillBg = AppTokens.elevatedFor(context);
+    final mutedText = AppTokens.mutedTextFor(context);
 
     final suffix = widget.obscure
         ? IconButton(
@@ -93,7 +88,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
             icon: Icon(
               _obscureText ? LucideIcons.eye_off : LucideIcons.eye,
               size: 19,
-              color: const Color(0xFF94A3B8),
+              color: mutedText,
             ),
             onPressed: () => setState(() => _obscureText = !_obscureText),
           )
@@ -129,15 +124,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
           decoration: BoxDecoration(
             color: fillBg,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: _focused
-                ? [
-                    BoxShadow(
-                      color: activeColor.withValues(alpha: 0.18),
-                      blurRadius: 12,
-                      spreadRadius: 1,
-                    )
-                  ]
-                : null,
+            boxShadow: _focused ? AppTokens.glow(activeColor, 12) : null,
           ),
           child: TextFormField(
             key: widget.fieldKey,
@@ -157,7 +144,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
             decoration: InputDecoration(
               hintText: widget.hint,
               hintStyle: AppTokens.body.copyWith(
-                color: const Color(0xFF94A3B8),
+                color: mutedText.withValues(alpha: 0.85),
                 fontSize: 14,
               ),
               prefixIcon: widget.prefixIcon != null

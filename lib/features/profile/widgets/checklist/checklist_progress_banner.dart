@@ -29,7 +29,8 @@ class ChecklistProgressBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final percent = (completion * 100).round();
-    const progressColor = Color(0xFFA3E635); // Vibrant lime accent from design
+    final ringColor =
+        completion >= 1.0 ? AppTokens.signalGreen : AppTokens.signalBlue;
 
     return Container(
       width: double.infinity,
@@ -38,8 +39,11 @@ class ChecklistProgressBanner extends StatelessWidget {
         vertical: AppTokens.space20,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFF141517),
+        color: AppTokens.surfaceDark,
         borderRadius: BorderRadius.circular(AppTokens.r20),
+        border: Border.all(
+          color: AppTokens.border.withValues(alpha: 0.3),
+        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -47,8 +51,8 @@ class ChecklistProgressBanner extends StatelessWidget {
           Expanded(
             child: Text(
               _progressTitle(),
-              style: const TextStyle(
-                color: Colors.white,
+              style: AppTokens.titleMd.copyWith(
+                color: AppTokens.inkPrimaryDk,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -0.2,
@@ -63,14 +67,14 @@ class ChecklistProgressBanner extends StatelessWidget {
               value: completion,
               size: 52,
               strokeWidth: 4.5,
-              color: progressColor,
-              backgroundColor: const Color(0xFF28292E),
+              color: ringColor,
+              backgroundColor: AppTokens.raisedDark,
               child: Text(
                 '$percent%',
-                style: const TextStyle(
+                style: AppTokens.label.copyWith(
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
-                  color: Colors.white,
+                  color: AppTokens.inkPrimaryDk,
                   fontFeatures: AppTokens.tabularNums,
                 ),
               ),

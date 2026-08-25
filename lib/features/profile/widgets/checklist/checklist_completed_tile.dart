@@ -15,7 +15,7 @@ class ChecklistCompletedTile extends StatelessWidget {
     final isDark = AppTokens.isDark(context);
     final bg = isDark
         ? AppTokens.surfaceDark.withValues(alpha: 0.7)
-        : const Color(0xFFF5F6F8);
+        : AppTokens.raised;
     final subtitleText = item.completedSubtitle ?? item.subtitle;
 
     return Container(
@@ -26,6 +26,9 @@ class ChecklistCompletedTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(AppTokens.r18),
+        border: Border.all(
+          color: AppTokens.borderFor(context).withValues(alpha: 0.1),
+        ),
       ),
       child: Row(
         children: [
@@ -33,14 +36,14 @@ class ChecklistCompletedTile extends StatelessWidget {
             width: 24,
             height: 24,
             decoration: BoxDecoration(
-              color: isDark ? Colors.white : const Color(0xFF16171B),
+              color: isDark ? AppTokens.inkPrimaryDk : AppTokens.inkPrimary,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
             child: Icon(
               Icons.check_rounded,
               size: 14,
-              color: isDark ? Colors.black : Colors.white,
+              color: isDark ? AppTokens.inkPrimary : AppTokens.inkPrimaryDk,
             ),
           ),
           const SizedBox(width: AppTokens.space12 + 2),
@@ -61,10 +64,8 @@ class ChecklistCompletedTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitleText,
-                    style: TextStyle(
-                      color: isDark
-                          ? AppTokens.inkSecDk
-                          : const Color(0xFF8A8D93),
+                    style: AppTokens.bodyMd.copyWith(
+                      color: AppTokens.mutedTextFor(context),
                       fontSize: 12.5,
                       fontWeight: FontWeight.w400,
                     ),
@@ -74,11 +75,11 @@ class ChecklistCompletedTile extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppTokens.space12),
-          const Text(
+          Text(
             'Done',
-            style: TextStyle(
-              color: Color(0xFF22C55E),
-              fontWeight: FontWeight.w600,
+            style: AppTokens.label.copyWith(
+              color: isDark ? AppTokens.signalGreen : AppTokens.successStrong,
+              fontWeight: FontWeight.w700,
               fontSize: 13,
             ),
           ),

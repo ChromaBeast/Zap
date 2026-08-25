@@ -8,7 +8,6 @@ class AuthLegalFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const purpleColor = Color(0xFF6E56CF);
     final muted = AppTokens.bodyMd.copyWith(
       color: AppTokens.mutedTextFor(context),
       fontSize: 12,
@@ -32,7 +31,7 @@ class AuthLegalFooter extends StatelessWidget {
               child: Text(
                 'Privacy Policy',
                 style: AppTokens.bodyMd.copyWith(
-                  color: purpleColor,
+                  color: AppTokens.signalBlue,
                   fontWeight: FontWeight.w700,
                   fontSize: 12,
                 ),

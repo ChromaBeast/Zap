@@ -97,7 +97,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const iconColor = Color(0xFF94A3B8);
+    final iconColor = AppTokens.mutedTextFor(context);
 
     return AuthShell(
       title: 'Create account',
@@ -114,7 +114,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 hint: 'John Doe',
                 controller: _nameController,
                 focusNode: _nameFocus,
-                prefixIcon: const Icon(LucideIcons.user, size: 18, color: iconColor),
+                prefixIcon: Icon(LucideIcons.user, size: 18, color: iconColor),
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.name],
                 onFieldSubmitted: (_) => _emailFocus.requestFocus(),
@@ -127,7 +127,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 hint: 'email@example.com',
                 controller: _emailController,
                 focusNode: _emailFocus,
-                prefixIcon: const Icon(LucideIcons.mail, size: 18, color: iconColor),
+                prefixIcon: Icon(LucideIcons.mail, size: 18, color: iconColor),
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.newUsername, AutofillHints.email],
@@ -141,7 +141,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 hint: '••••••••',
                 controller: _passwordController,
                 focusNode: _passwordFocus,
-                prefixIcon: const Icon(LucideIcons.lock, size: 18, color: iconColor),
+                prefixIcon: Icon(LucideIcons.lock, size: 18, color: iconColor),
                 obscure: true,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.newPassword],
@@ -160,7 +160,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 controller: _confirmPasswordController,
                 focusNode: _confirmFocus,
                 fieldKey: _confirmKey,
-                prefixIcon: const Icon(LucideIcons.shield_check, size: 18, color: iconColor),
+                prefixIcon: Icon(LucideIcons.shield_check, size: 18, color: iconColor),
                 obscure: true,
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.newPassword],

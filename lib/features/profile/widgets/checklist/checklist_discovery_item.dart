@@ -23,10 +23,9 @@ class ChecklistDiscoveryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTokens.isDark(context);
-    final bg = isDark
+    final bg = AppTokens.isDark(context)
         ? AppTokens.surfaceDark.withValues(alpha: 0.7)
-        : const Color(0xFFF5F6F8);
+        : AppTokens.raised;
 
     return Material(
       color: Colors.transparent,
@@ -41,6 +40,9 @@ class ChecklistDiscoveryTile extends StatelessWidget {
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(AppTokens.r18),
+            border: Border.all(
+              color: AppTokens.borderFor(context).withValues(alpha: 0.1),
+            ),
           ),
           child: Row(
             children: [
@@ -60,10 +62,10 @@ class ChecklistDiscoveryTile extends StatelessWidget {
                   ),
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 size: 18,
-                color: Color(0xFF8A8D93),
+                color: AppTokens.mutedTextFor(context),
               ),
             ],
           ),

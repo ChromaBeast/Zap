@@ -18,8 +18,6 @@ class AuthInlineLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const purpleColor = Color(0xFF6E56CF);
-
     return Semantics(
       button: true,
       child: InkWell(
@@ -33,7 +31,7 @@ class AuthInlineLink extends StatelessWidget {
           child: Text(
             label,
             style: AppTokens.bodyMd.copyWith(
-              color: color ?? purpleColor,
+              color: color ?? AppTokens.signalBlue,
               fontWeight: FontWeight.w700,
               fontSize: fontSize,
             ),

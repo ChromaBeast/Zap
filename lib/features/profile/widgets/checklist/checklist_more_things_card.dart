@@ -51,24 +51,16 @@ class ChecklistMoreThingsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = customItems ?? _defaultItems(context);
     final isDark = AppTokens.isDark(context);
-    final cardBg = isDark ? const Color(0xFF1C1B1A) : Colors.white;
+    final cardBg = isDark ? AppTokens.surfaceDark : AppTokens.bg;
 
     return Container(
       decoration: BoxDecoration(
         color: cardBg,
         borderRadius: BorderRadius.circular(AppTokens.r28),
         border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.black.withValues(alpha: 0.04),
+          color: AppTokens.borderFor(context).withValues(alpha: 0.12),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        boxShadow: isDark ? AppTokens.shadowMd : AppTokens.shadowSm,
       ),
       padding: const EdgeInsets.all(AppTokens.space24),
       child: Column(

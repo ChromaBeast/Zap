@@ -3,7 +3,7 @@ import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_pressable.dart';
 
-/// Primary & secondary action button matching the Qareer design inspiration.
+/// Primary & secondary action button styled with Zap brand tokens.
 class AuthButton extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
@@ -24,19 +24,18 @@ class AuthButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTokens.isDark(context);
     final enabled = onTap != null && !isLoading;
-    const purpleColor = Color(0xFF6E56CF);
+    final primaryColor = backgroundColor ?? AppTokens.signalBlue;
 
     final bg = isOutlined
-        ? (isDark ? const Color(0xFF1E1D1B) : Colors.white)
-        : (backgroundColor ?? purpleColor);
+        ? AppTokens.elevatedFor(context)
+        : primaryColor;
     final fg = isOutlined
         ? AppTokens.textFor(context)
         : Colors.white;
     final border = isOutlined
         ? Border.all(
-            color: isDark ? const Color(0xFF2E2D2A) : const Color(0xFFE2E8F0),
+            color: AppTokens.borderFor(context),
             width: 1.2,
           )
         : null;
@@ -52,15 +51,7 @@ class AuthButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             border: border,
             boxShadow: !isOutlined && enabled
-                ? [
-                    BoxShadow(
-                      color: (backgroundColor ?? purpleColor).withValues(
-                        alpha: pressed ? 0.18 : 0.28,
-                      ),
-                      blurRadius: pressed ? 12 : 20,
-                      offset: Offset(0, pressed ? 2 : 6),
-                    ),
-                  ]
+                ? AppTokens.glow(primaryColor, pressed ? 12 : 20)
                 : null,
           ),
           alignment: Alignment.center,

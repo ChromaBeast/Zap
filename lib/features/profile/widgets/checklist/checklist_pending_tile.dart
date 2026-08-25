@@ -32,11 +32,10 @@ class _ChecklistPendingTileState extends State<ChecklistPendingTile> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTokens.isDark(context);
-    final bg = isDark ? AppTokens.raisedDark : Colors.white;
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.08)
-        : const Color(0xFFE5E7EB);
+    final bg = AppTokens.isDark(context)
+        ? AppTokens.raisedDark
+        : AppTokens.surface;
+    final borderColor = AppTokens.borderFor(context).withValues(alpha: 0.15);
 
     return Material(
       color: Colors.transparent,
@@ -55,7 +54,7 @@ class _ChecklistPendingTileState extends State<ChecklistPendingTile> {
           ),
           child: Row(
             children: [
-              _buildIndicator(isDark),
+              _buildIndicator(context),
               const SizedBox(width: AppTokens.space12 + 2),
               Expanded(
                 child: Text(
@@ -70,10 +69,8 @@ class _ChecklistPendingTileState extends State<ChecklistPendingTile> {
               if (widget.item.estimatedTime != null)
                 Text(
                   widget.item.estimatedTime!,
-                  style: TextStyle(
-                    color: isDark
-                        ? AppTokens.inkSecDk
-                        : const Color(0xFF8A8D93),
+                  style: AppTokens.bodyMd.copyWith(
+                    color: AppTokens.mutedTextFor(context),
                     fontSize: 13,
                     fontWeight: FontWeight.w400,
                   ),
@@ -85,12 +82,15 @@ class _ChecklistPendingTileState extends State<ChecklistPendingTile> {
     );
   }
 
-  Widget _buildIndicator(bool isDark) {
+  Widget _buildIndicator(BuildContext context) {
     if (_busy) {
-      return const SizedBox(
+      return SizedBox(
         width: 24,
         height: 24,
-        child: CircularProgressIndicator(strokeWidth: 2),
+        child: CircularProgressIndicator(
+          strokeWidth: 2,
+          color: AppTokens.signalBlue,
+        ),
       );
     }
     return Container(
@@ -99,9 +99,7 @@ class _ChecklistPendingTileState extends State<ChecklistPendingTile> {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.28)
-              : const Color(0xFFD1D5DB),
+          color: AppTokens.mutedTextFor(context).withValues(alpha: 0.4),
           width: 1.5,
         ),
       ),
