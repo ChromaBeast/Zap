@@ -29,64 +29,45 @@ class ChecklistProgressBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final percent = (completion * 100).round();
-    final isComplete = completion >= 1.0;
-    final ringColor = isComplete ? AppTokens.signalGreen : AppTokens.signalBlue;
+    const progressColor = Color(0xFFA3E635); // Vibrant lime accent from design
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
         horizontal: AppTokens.space20,
-        vertical: AppTokens.space16,
+        vertical: AppTokens.space20,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFF181817),
+        color: const Color(0xFF141517),
         borderRadius: BorderRadius.circular(AppTokens.r20),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.08),
-          width: 1,
-        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  _progressTitle(),
-                  style: AppTokens.titleLg.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: AppTokens.space4),
-                Text(
-                  '$completeCount of $totalCount steps completed',
-                  style: AppTokens.bodyMd.copyWith(
-                    color: Colors.white.withValues(alpha: 0.6),
-                    fontSize: 12,
-                    fontFeatures: AppTokens.tabularNums,
-                  ),
-                ),
-              ],
+            child: Text(
+              _progressTitle(),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.2,
+              ),
             ),
           ),
           const SizedBox(width: AppTokens.space16),
           SizedBox(
-            width: 54,
-            height: 54,
+            width: 52,
+            height: 52,
             child: AppProgressRing(
               value: completion,
-              size: 54,
+              size: 52,
               strokeWidth: 4.5,
-              color: ringColor,
-              backgroundColor: Colors.white.withValues(alpha: 0.12),
+              color: progressColor,
+              backgroundColor: const Color(0xFF28292E),
               child: Text(
                 '$percent%',
-                style: AppTokens.titleMd.copyWith(
+                style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
                   color: Colors.white,

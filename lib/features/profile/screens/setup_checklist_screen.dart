@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/models/setup_item.dart';
 import 'package:zap/features/profile/widgets/checklist/checklist_first_setup_card.dart';
 import 'package:zap/features/profile/widgets/checklist/checklist_more_things_card.dart';
@@ -52,7 +51,7 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
 
   List<SetupItem> _buildItems() => [
         SetupItem(
-          title: 'Photos & Files',
+          title: 'Photos & Files access',
           subtitle: 'To pick files to send and save received ones.',
           completedSubtitle: 'Ready to pick & save files!',
           estimatedTime: '~ 1 min',
@@ -65,7 +64,7 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
           },
         ),
         SetupItem(
-          title: 'Local Network',
+          title: 'Local Network sharing',
           subtitle: 'To find nearby devices on Wi-Fi without internet.',
           completedSubtitle: 'Nearby Wi-Fi discovery active!',
           estimatedTime: '~ 1 min',
@@ -78,7 +77,7 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
           },
         ),
         SetupItem(
-          title: 'Camera',
+          title: 'Camera QR pairing',
           subtitle: 'To pair devices by scanning QR codes.',
           completedSubtitle: 'Looking official already!',
           estimatedTime: '~ 30 sec',
@@ -91,9 +90,9 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
           },
         ),
         SetupItem(
-          title: 'Notifications',
+          title: 'Background notifications',
           subtitle: 'To alert you when transfers finish in background.',
-          completedSubtitle: 'Background alerts enabled!',
+          completedSubtitle: 'Transfer alerts enabled!',
           estimatedTime: '~ 15 sec',
           complete: _notificationsGranted,
           icon: Icons.notifications_active_rounded,
@@ -107,75 +106,60 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTokens.isDark(context);
     final items = _buildItems();
-    final completeCount = items.where((item) => item.complete).length;
-    final completion = items.isNotEmpty ? completeCount / items.length : 0.0;
+    final canvasBg = isDark ? const Color(0xFF101010) : const Color(0xFFE5E7EB);
 
-    return AppScaffold(
-      ambient: AmbientMode.breathe,
-      ambientColor:
-          completion == 1.0 ? AppTokens.signalGreen : AppTokens.signalBlue,
-      padding: EdgeInsets.zero,
-      safeArea: false,
-      appBar: AppAppBar(
-        titleText: 'Permissions Setup',
-        leading: IconButton(
-          icon: const Icon(Icons.close_rounded),
-          onPressed: () => Navigator.maybePop(context),
-        ),
-      ),
+    return Scaffold(
+      backgroundColor: canvasBg,
       body: SafeArea(
-        top: false,
         child: AnimatedSwitcher(
           duration: AppMotion.fadeFor(context, AppMotion.normal),
           child: _loading
-              ? const ChecklistSkeleton(key: ValueKey('checklist-skeleton'))
-              : RefreshIndicator(
-                  key: const ValueKey('checklist-content'),
-                  color: AppTokens.signalBlue,
-                  backgroundColor: AppTokens.isDark(context)
-                      ? AppTokens.surfaceDark
-                      : AppTokens.surface,
-                  onRefresh: _refresh,
+              ? const Center(child: ChecklistSkeleton())
+              : Center(
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(
-                      AppTokens.space16,
-                      AppTokens.space12,
-                      AppTokens.space16,
-                      AppTokens.space32,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppTokens.space20,
+                      vertical: AppTokens.space24,
                     ),
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final isWide = constraints.maxWidth >= 768;
-                        if (isWide) {
-                          return Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: ChecklistFirstSetupCard(
-                                  items: items,
-                                  onRefresh: _refresh,
-                                  onClose: () => Navigator.maybePop(context),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 960),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final isWide = constraints.maxWidth >= 768;
+                          if (isWide) {
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: ChecklistFirstSetupCard(
+                                    items: items,
+                                    onRefresh: _refresh,
+                                    onClose: () => Navigator.maybePop(context),
+                                  ),
                                 ),
+                                const SizedBox(width: AppTokens.space24),
+                                const Expanded(
+                                  child: ChecklistMoreThingsCard(),
+                                ),
+                              ],
+                            );
+                          }
+                          return Column(
+                            children: [
+                              ChecklistFirstSetupCard(
+                                items: items,
+                                onRefresh: _refresh,
+                                onClose: () => Navigator.maybePop(context),
                               ),
-                              const SizedBox(width: AppTokens.space20),
-                              const Expanded(child: ChecklistMoreThingsCard()),
+                              const SizedBox(height: AppTokens.space20),
+                              const ChecklistMoreThingsCard(),
                             ],
                           );
-                        }
-                        return Column(
-                          children: [
-                            ChecklistFirstSetupCard(
-                              items: items,
-                              onRefresh: _refresh,
-                              onClose: () => Navigator.maybePop(context),
-                            ),
-                            const SizedBox(height: AppTokens.space20),
-                            const ChecklistMoreThingsCard(),
-                          ],
-                        );
-                      },
+                        },
+                      ),
                     ),
                   ),
                 ),

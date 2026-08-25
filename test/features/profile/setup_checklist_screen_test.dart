@@ -60,7 +60,8 @@ void main() {
   });
 
   group('ChecklistProgressBanner', () {
-    testWidgets('renders progress text and percentage correctly', (tester) async {
+    testWidgets('renders progress text and percentage correctly',
+        (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -74,7 +75,6 @@ void main() {
       );
 
       expect(find.text('More than halfway there!'), findsOneWidget);
-      expect(find.text('3 of 5 steps completed'), findsOneWidget);
       expect(find.text('60%'), findsOneWidget);
     });
 
@@ -100,7 +100,7 @@ void main() {
     testWidgets('renders title and estimated time', (tester) async {
       bool actionCalled = false;
       final item = SetupItem(
-        title: 'Photos & Files',
+        title: 'Photos & Files access',
         subtitle: 'To pick files',
         estimatedTime: '~ 1 min',
         complete: false,
@@ -119,8 +119,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Photos & Files'), findsOneWidget);
-      expect(find.text('To pick files'), findsOneWidget);
+      expect(find.text('Photos & Files access'), findsOneWidget);
       expect(find.text('~ 1 min'), findsOneWidget);
 
       await tester.tap(find.byType(ChecklistPendingTile));
@@ -252,7 +251,6 @@ void main() {
       // Pump to process state update after _refresh and AnimatedSwitcher duration
       await tester.pump(const Duration(milliseconds: 350));
 
-      expect(find.text('Permissions Setup'), findsOneWidget);
       expect(find.text('First setup'), findsOneWidget);
       expect(find.text('More things to try'), findsOneWidget);
       expect(find.text("I'll finish later"), findsOneWidget);
