@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_pressable.dart';
+import 'package:zap/core/widgets/app_progress_indicator.dart';
 
 /// Primary & secondary action button styled with Zap brand tokens.
 class AuthButton extends StatelessWidget {
@@ -59,13 +60,11 @@ class AuthButton extends StatelessWidget {
             scale: pressed ? 0.98 : 1.0,
             duration: AppMotion.quick,
             child: isLoading
-                ? SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.2,
-                      valueColor: AlwaysStoppedAnimation<Color>(fg),
-                    ),
+                ? AppProgressIndicator(
+                    size: 22,
+                    strokeWidth: 2.5,
+                    color: fg,
+                    trackColor: fg.withValues(alpha: 0.20),
                   )
                 : Row(
                     mainAxisAlignment: MainAxisAlignment.center,

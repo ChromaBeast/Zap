@@ -7,7 +7,7 @@ import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/shared/services/system/onboarding/onboarding_service.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/onboarding/models/onboarding_page_data.dart';
-import 'package:zap/features/onboarding/widgets/onboarding_top_bar.dart';
+import 'package:zap/features/onboarding/widgets/onboarding_brand_pill.dart';
 import 'package:zap/features/onboarding/widgets/onboarding_page_content.dart';
 import 'package:zap/features/onboarding/widgets/onboarding_bottom_bar.dart';
 
@@ -74,8 +74,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       return;
     }
     await _pageController.nextPage(
-      duration: AppMotion.normal,
-      curve: AppMotion.emphasizedInOut,
+      duration: const Duration(milliseconds: 380),
+      curve: Curves.easeOutCubic,
     );
   }
 
@@ -101,8 +101,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       ambientColor: currentAccent,
       body: Column(
         children: [
-          // Top Navigation Bar
-          OnboardingTopBar(
+          // Top Brand Pill
+          OnboardingBrandPill(
             isLastPage: isLastPage,
             onSkip: _finish,
           ),

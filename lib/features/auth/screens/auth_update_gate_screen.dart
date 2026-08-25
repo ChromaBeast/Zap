@@ -80,7 +80,7 @@ class AuthUpdateGateScreen extends StatelessWidget {
                     if (state.isChecking)
                       const Padding(
                         padding: EdgeInsets.only(bottom: AppTokens.space16),
-                        child: Center(child: CircularProgressIndicator()),
+                        child: Center(child: AppProgressIndicator()),
                       ),
                     AppButton(
                       label: state.primaryActionLabel,

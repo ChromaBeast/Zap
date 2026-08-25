@@ -7,18 +7,19 @@ class OnboardingBrandPill extends StatelessWidget {
   const OnboardingBrandPill({
     super.key,
     required this.isLastPage,
-    required this.textColor,
+    this.textColor,
     required this.onSkip,
   });
 
   final bool isLastPage;
-  final Color textColor;
+  final Color? textColor;
   final VoidCallback onSkip;
 
   @override
   Widget build(BuildContext context) {
     final isDark = AppTokens.isDark(context);
     final l10n = AppLocalizations.of(context);
+    final skipColor = textColor ?? AppTokens.mutedTextFor(context);
 
     final pillBg = isDark
         ? const Color(0xFF1E1F30).withValues(alpha: 0.95)
@@ -89,7 +90,7 @@ class OnboardingBrandPill extends StatelessWidget {
                     child: Text(
                       l10n?.onboardingSkip ?? 'Skip',
                       style: TextStyle(
-                        color: textColor.withValues(alpha: 0.75),
+                        color: skipColor.withValues(alpha: 0.85),
                         fontWeight: FontWeight.w700,
                         fontSize: 13,
                       ),
