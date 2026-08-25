@@ -27,6 +27,7 @@ export 'app_loading_skeleton.dart';
 export 'app_page_body.dart';
 export 'app_page_header.dart';
 export 'app_progress_bar.dart';
+export 'app_progress_indicator.dart';
 export 'app_progress_ring.dart';
 export 'app_qr_card.dart';
 export 'app_qr_display.dart';
