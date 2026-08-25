@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
-/// Renders the signature 4-point aurora star & subtle grid from the design reference.
+/// Renders the signature 4-point aurora star & subtle grid using Zap brand colors.
 class AuthAuraBackground extends StatelessWidget {
   final bool centeredStar;
 
@@ -39,11 +39,11 @@ class _AuroraStarPainter extends CustomPainter {
         : Offset(size.width * 0.72, size.height * 0.16);
     final starSize = centered ? size.width * 0.7 : size.width * 0.55;
 
-    // 1. Subtle grid background
+    // 1. Subtle grid background with Zap Signal Blue
     final gridPaint = Paint()
       ..color = isDark
           ? Colors.white.withValues(alpha: 0.02)
-          : const Color(0xFF8B5CF6).withValues(alpha: 0.04)
+          : AppTokens.signalBlue.withValues(alpha: 0.035)
       ..strokeWidth = 0.75;
 
     const spacing = 36.0;
@@ -55,36 +55,36 @@ class _AuroraStarPainter extends CustomPainter {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
     }
 
-    // 2. Multi-point Aurora Star Mesh Glow
+    // 2. Multi-point Aurora Star Mesh Glow using Zap Brand Palette
     final alphaMultiplier = isDark ? 0.35 : 0.28;
 
-    // Horizontal cyan/blue lobe
-    final cyanPaint = Paint()
+    // Horizontal Teal/Cyan lobe
+    final tealPaint = Paint()
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 42)
-      ..color = const Color(0xFF38BDF8).withValues(alpha: 0.45 * alphaMultiplier);
+      ..color = AppTokens.tealSignal.withValues(alpha: 0.45 * alphaMultiplier);
     canvas.drawOval(
       Rect.fromCenter(
         center: starCenter.translate(-starSize * 0.25, 0),
         width: starSize * 0.9,
         height: starSize * 0.38,
       ),
-      cyanPaint,
+      tealPaint,
     );
 
-    // Vertical pink/rose lobe
-    final pinkPaint = Paint()
+    // Vertical Signal Purple lobe
+    final purplePaint = Paint()
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 46)
-      ..color = const Color(0xFFEC4899).withValues(alpha: 0.50 * alphaMultiplier);
+      ..color = AppTokens.signalPurple.withValues(alpha: 0.50 * alphaMultiplier);
     canvas.drawOval(
       Rect.fromCenter(
         center: starCenter.translate(0, -starSize * 0.22),
         width: starSize * 0.38,
         height: starSize * 0.9,
       ),
-      pinkPaint,
+      purplePaint,
     );
 
-    // Central 4-point star gradient diamond
+    // Central 4-point star gradient diamond with Signal Blue
     final starPath = Path();
     final r = starSize * 0.55;
     final innerR = r * 0.22;
@@ -113,8 +113,8 @@ class _AuroraStarPainter extends CustomPainter {
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 28)
       ..shader = RadialGradient(
         colors: [
-          const Color(0xFF8B5CF6).withValues(alpha: 0.7 * alphaMultiplier),
-          const Color(0xFFEC4899).withValues(alpha: 0.4 * alphaMultiplier),
+          AppTokens.signalBlue.withValues(alpha: 0.7 * alphaMultiplier),
+          AppTokens.signalPurple.withValues(alpha: 0.4 * alphaMultiplier),
           Colors.transparent,
         ],
         stops: const [0.0, 0.65, 1.0],
@@ -122,10 +122,10 @@ class _AuroraStarPainter extends CustomPainter {
 
     canvas.drawPath(starPath, starPaint);
 
-    // 3. Central bright core glow
+    // 3. Central bright core glow with Signal Blue
     final corePaint = Paint()
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20)
-      ..color = const Color(0xFFA78BFA).withValues(alpha: 0.65 * alphaMultiplier);
+      ..color = AppTokens.signalBlue.withValues(alpha: 0.65 * alphaMultiplier);
     canvas.drawCircle(starCenter, starSize * 0.18, corePaint);
   }
 

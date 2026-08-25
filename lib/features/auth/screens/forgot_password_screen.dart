@@ -104,7 +104,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Widget _formBody() {
-    const iconColor = Color(0xFF94A3B8);
+    final iconColor = AppTokens.mutedTextFor(context);
 
     return AutofillGroup(
       child: Form(
@@ -118,7 +118,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               hint: 'email@example.com',
               controller: _emailController,
               focusNode: _emailFocus,
-              prefixIcon: const Icon(LucideIcons.mail, size: 18, color: iconColor),
+              prefixIcon: Icon(LucideIcons.mail, size: 18, color: iconColor),
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.username, AutofillHints.email],

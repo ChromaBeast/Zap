@@ -103,7 +103,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
   @override
   Widget build(BuildContext context) {
     final email = _authService.currentUser?.email ?? 'your email';
-    const purpleColor = Color(0xFF6E56CF);
+    final brandBlue = AppTokens.signalBlue;
 
     return AuthShell(
       title: 'Verify your email',
@@ -117,19 +117,14 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: purpleColor.withValues(alpha: 0.12),
+                color: brandBlue.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: purpleColor.withValues(alpha: 0.20),
-                    blurRadius: 32,
-                  ),
-                ],
+                boxShadow: AppTokens.glow(brandBlue, 32),
               ),
-              child: const Icon(
+              child: Icon(
                 LucideIcons.mail_open,
                 size: 38,
-                color: purpleColor,
+                color: brandBlue,
               ),
             ),
           ),
@@ -140,9 +135,9 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
               vertical: AppTokens.space12,
             ),
             decoration: BoxDecoration(
-              color: purpleColor.withValues(alpha: 0.08),
+              color: brandBlue.withValues(alpha: 0.08),
               border: Border.all(
-                color: purpleColor.withValues(alpha: 0.22),
+                color: brandBlue.withValues(alpha: 0.22),
                 width: 1,
               ),
               borderRadius: BorderRadius.circular(AppTokens.radiusFull),
@@ -151,17 +146,17 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   LucideIcons.mail,
                   size: 16,
-                  color: purpleColor,
+                  color: brandBlue,
                 ),
                 const SizedBox(width: AppTokens.space8),
                 Flexible(
                   child: Text(
                     email,
                     style: AppTokens.titleMd.copyWith(
-                      color: purpleColor,
+                      color: brandBlue,
                       fontSize: 14,
                     ),
                     overflow: TextOverflow.ellipsis,

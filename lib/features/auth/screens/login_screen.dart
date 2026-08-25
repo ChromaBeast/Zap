@@ -64,7 +64,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const iconColor = Color(0xFF94A3B8);
+    final iconColor = AppTokens.mutedTextFor(context);
 
     return AuthShell(
       title: "Let's Sign in",
@@ -80,7 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 hint: 'email@example.com',
                 controller: _emailController,
                 focusNode: _emailFocus,
-                prefixIcon: const Icon(LucideIcons.mail, size: 18, color: iconColor),
+                prefixIcon: Icon(LucideIcons.mail, size: 18, color: iconColor),
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.username, AutofillHints.email],
@@ -97,7 +97,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 hint: '••••••••',
                 controller: _passwordController,
                 focusNode: _passwordFocus,
-                prefixIcon: const Icon(LucideIcons.lock, size: 18, color: iconColor),
+                prefixIcon: Icon(LucideIcons.lock, size: 18, color: iconColor),
                 obscure: true,
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.password],

@@ -3,7 +3,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
-/// Reusable modern checkbox row for auth screens.
+/// Reusable modern checkbox row styled with Zap brand tokens.
 class AuthCheckbox extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
@@ -20,8 +20,7 @@ class AuthCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const activeColor = Color(0xFF6E56CF);
-    final isDark = AppTokens.isDark(context);
+    final activeColor = AppTokens.signalBlue;
 
     return Semantics(
       checked: value,
@@ -45,21 +44,16 @@ class AuthCheckbox extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: value
                       ? activeColor
-                      : (isDark ? const Color(0xFF1E1D1B) : Colors.white),
+                      : AppTokens.elevatedFor(context),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
                     color: value
                         ? activeColor
-                        : (isDark ? const Color(0xFF3E3D3A) : const Color(0xFFCBD5E1)),
+                        : AppTokens.borderFor(context).withValues(alpha: 0.55),
                     width: 1.5,
                   ),
                   boxShadow: value
-                      ? [
-                          BoxShadow(
-                            color: activeColor.withValues(alpha: 0.25),
-                            blurRadius: 8,
-                          ),
-                        ]
+                      ? AppTokens.glow(activeColor, 8)
                       : null,
                 ),
                 child: value

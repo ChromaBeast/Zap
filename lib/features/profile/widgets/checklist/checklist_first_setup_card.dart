@@ -25,31 +25,23 @@ class ChecklistFirstSetupCard extends StatelessWidget {
     final totalCount = items.length;
     final completeCount = completedItems.length;
     final completion = totalCount > 0 ? completeCount / totalCount : 0.0;
-    final cardBg = isDark ? const Color(0xFF1C1B1A) : Colors.white;
+    final cardBg = isDark ? AppTokens.surfaceDark : AppTokens.bg;
 
     return Container(
       decoration: BoxDecoration(
         color: cardBg,
         borderRadius: BorderRadius.circular(AppTokens.r28),
         border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.black.withValues(alpha: 0.04),
+          color: AppTokens.borderFor(context).withValues(alpha: 0.12),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        boxShadow: isDark ? AppTokens.shadowMd : AppTokens.shadowSm,
       ),
       padding: const EdgeInsets.all(AppTokens.space24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          _buildHeader(context, isDark),
+          _buildHeader(context),
           const SizedBox(height: AppTokens.space16 + 2),
           ChecklistProgressBanner(
             completion: completion,
@@ -59,6 +51,7 @@ class ChecklistFirstSetupCard extends StatelessWidget {
           if (pendingItems.isNotEmpty) ...[
             const SizedBox(height: AppTokens.space20),
             _buildSectionLabel(
+              context,
               '${pendingItems.length} step${pendingItems.length == 1 ? '' : 's'} to finish',
             ),
             const SizedBox(height: AppTokens.space8 + 2),
@@ -72,7 +65,7 @@ class ChecklistFirstSetupCard extends StatelessWidget {
           ],
           if (completedItems.isNotEmpty) ...[
             const SizedBox(height: AppTokens.space20),
-            _buildSectionLabel('Already done'),
+            _buildSectionLabel(context, 'Already done'),
             const SizedBox(height: AppTokens.space8 + 2),
             ...completedItems.map((item) => Padding(
                   padding: const EdgeInsets.only(bottom: AppTokens.space8 + 2),
@@ -80,14 +73,16 @@ class ChecklistFirstSetupCard extends StatelessWidget {
                 )),
           ],
           const SizedBox(height: AppTokens.space20),
-          _buildFooter(),
+          _buildFooter(context),
         ],
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context, bool isDark) {
-    final btnBg = isDark ? const Color(0xFF282725) : const Color(0xFFF4F5F7);
+  Widget _buildHeader(BuildContext context) {
+    final btnBg = AppTokens.isDark(context)
+        ? AppTokens.raisedDark
+        : AppTokens.raised;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -112,6 +107,9 @@ class ChecklistFirstSetupCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: btnBg,
                 borderRadius: BorderRadius.circular(AppTokens.r10),
+                border: Border.all(
+                  color: AppTokens.borderFor(context).withValues(alpha: 0.1),
+                ),
               ),
               alignment: Alignment.center,
               child: Icon(
@@ -126,18 +124,18 @@ class ChecklistFirstSetupCard extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionLabel(String label) {
+  Widget _buildSectionLabel(BuildContext context, String label) {
     return Text(
       label,
-      style: const TextStyle(
-        color: Color(0xFF8A8D93),
+      style: AppTokens.bodyMd.copyWith(
+        color: AppTokens.mutedTextFor(context),
         fontSize: 13,
         fontWeight: FontWeight.w500,
       ),
     );
   }
 
-  Widget _buildFooter() {
+  Widget _buildFooter(BuildContext context) {
     return Center(
       child: GestureDetector(
         onTap: onClose,
@@ -146,13 +144,17 @@ class ChecklistFirstSetupCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            children: const [
-              Icon(Icons.close_rounded, size: 14, color: Color(0xFF8A8D93)),
-              SizedBox(width: 4),
+            children: [
+              Icon(
+                Icons.close_rounded,
+                size: 14,
+                color: AppTokens.mutedTextFor(context),
+              ),
+              const SizedBox(width: 4),
               Text(
                 "I'll finish later",
-                style: TextStyle(
-                  color: Color(0xFF8A8D93),
+                style: AppTokens.bodyMd.copyWith(
+                  color: AppTokens.mutedTextFor(context),
                   fontWeight: FontWeight.w500,
                   fontSize: 13,
                 ),

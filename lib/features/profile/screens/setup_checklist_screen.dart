@@ -106,9 +106,8 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTokens.isDark(context);
     final items = _buildItems();
-    final canvasBg = isDark ? const Color(0xFF101010) : const Color(0xFFE5E7EB);
+    final canvasBg = AppTokens.backgroundFor(context);
 
     return Scaffold(
       backgroundColor: canvasBg,
