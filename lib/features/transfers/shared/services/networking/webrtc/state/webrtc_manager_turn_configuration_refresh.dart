@@ -29,6 +29,12 @@ mixin _WebRTCManagerTurnConfigurationRefresh {
     _callableTurnUrls = const [];
   }
 
+  void forceInvalidateTurnCredentials() {
+    _turnCredentialsService?.clearCache();
+    _clearResolvedTurnCredentials();
+    _lastTurnConfigFetchAt = null;
+  }
+
   Future<void> _refreshTurnConfiguration({bool force = false}) async {
     final now = DateTime.now();
     _turnCredentialsService ??= TurnCredentialsService();
