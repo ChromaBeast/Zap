@@ -16,9 +16,6 @@ class OnboardingSecurityPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = AppTokens.isDark(context);
     final cardSurface = isDark ? const Color(0xFF1E1D1A) : Colors.white;
-    final cardBorder = isDark
-        ? Colors.white.withValues(alpha: 0.08)
-        : Colors.black.withValues(alpha: 0.06);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -30,14 +27,6 @@ class OnboardingSecurityPreview extends StatelessWidget {
             decoration: BoxDecoration(
               color: cardSurface,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: cardBorder, width: 1.2),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.05),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
             ),
             child: Column(
               children: [

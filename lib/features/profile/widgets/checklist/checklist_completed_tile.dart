@@ -13,22 +13,12 @@ class ChecklistCompletedTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = AppTokens.isDark(context);
-    final bg = isDark
-        ? AppTokens.surfaceDark.withValues(alpha: 0.7)
-        : AppTokens.raised;
     final subtitleText = item.completedSubtitle ?? item.subtitle;
 
-    return Container(
+    return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppTokens.space16 + 2,
-        vertical: AppTokens.space16,
-      ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(AppTokens.r18),
-        border: Border.all(
-          color: AppTokens.borderFor(context).withValues(alpha: 0.1),
-        ),
+        horizontal: AppTokens.space12,
+        vertical: AppTokens.space12,
       ),
       child: Row(
         children: [

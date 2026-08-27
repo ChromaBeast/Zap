@@ -46,7 +46,8 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
           transferId: id,
           completedAt: DateTime.now(),
           workflowStatus: TransferWorkflowStatus.failed,
-          status: 'Evicted: maximum active remote transfers reached.',
+          status: 'failed',
+          detail: 'Evicted: maximum active remote transfers reached.',
         );
       }
       AppToast.error(

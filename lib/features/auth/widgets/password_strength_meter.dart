@@ -42,24 +42,24 @@ class PasswordStrengthMeter extends StatelessWidget {
         label: visible ? 'Password strength' : null,
         value: visible ? step.label : null,
         child: Padding(
-          padding: const EdgeInsets.only(top: AppTokens.space8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          padding: const EdgeInsets.only(top: AppTokens.space4),
+          child: Row(
             children: [
-              // animate: false — the bar's default is a looping shimmer for
-              // in-flight transfers. A password meter is not in flight.
-              AppProgressBar(
-                value: strength,
-                color: step.color,
-                height: 6,
-                animate: false,
+              Expanded(
+                child: AppProgressBar(
+                  value: strength,
+                  color: step.color,
+                  height: 4,
+                  animate: false,
+                ),
               ),
-              const SizedBox(height: AppTokens.space4),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  step.label,
-                  style: AppTokens.label.copyWith(color: step.color),
+              const SizedBox(width: AppTokens.space8),
+              Text(
+                step.label,
+                style: AppTokens.label.copyWith(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: step.color,
                 ),
               ),
             ],

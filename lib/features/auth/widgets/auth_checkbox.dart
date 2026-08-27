@@ -52,9 +52,6 @@ class AuthCheckbox extends StatelessWidget {
                         : AppTokens.borderFor(context).withValues(alpha: 0.55),
                     width: 1.5,
                   ),
-                  boxShadow: value
-                      ? AppTokens.glow(activeColor, 8)
-                      : null,
                 ),
                 child: value
                     ? const Icon(

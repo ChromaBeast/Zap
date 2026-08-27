@@ -33,7 +33,6 @@ class OnboardingBadgePill extends StatelessWidget {
             shape: BoxShape.circle,
             border: Border.all(
               color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08),
-              width: 1.5,
             ),
             boxShadow: [
               BoxShadow(
@@ -62,7 +61,6 @@ class OnboardingBadgePill extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppTokens.rFull),
           border: Border.all(
             color: isDark ? Colors.white.withValues(alpha: 0.14) : Colors.black.withValues(alpha: 0.08),
-            width: 1.5,
           ),
           boxShadow: [
             BoxShadow(

@@ -85,7 +85,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             decoration: BoxDecoration(
               color: AppTokens.signalGreen.withValues(alpha: 0.12),
               shape: BoxShape.circle,
-              boxShadow: AppTokens.glow(AppTokens.signalGreen, 28),
             ),
             child: const Icon(
               LucideIcons.mail_check,

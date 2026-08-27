@@ -32,25 +32,15 @@ class _ChecklistPendingTileState extends State<ChecklistPendingTile> {
 
   @override
   Widget build(BuildContext context) {
-    final bg = AppTokens.isDark(context)
-        ? AppTokens.raisedDark
-        : AppTokens.surface;
-    final borderColor = AppTokens.borderFor(context).withValues(alpha: 0.15);
-
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: _handleTap,
-        borderRadius: BorderRadius.circular(AppTokens.r18),
-        child: Container(
+        borderRadius: BorderRadius.circular(AppTokens.r12),
+        child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppTokens.space16 + 2,
-            vertical: AppTokens.space16,
-          ),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(AppTokens.r18),
-            border: Border.all(color: borderColor, width: 1.2),
+            horizontal: AppTokens.space12,
+            vertical: AppTokens.space12,
           ),
           child: Row(
             children: [

@@ -73,6 +73,7 @@ class TransferHistoryMetadataService extends AppResource {
     String? sourcePath,
     DateTime? completedAt,
     String? status,
+    String? detail,
   }) {
     final existing = _stagedMetadata[transferId];
     if (existing == null) return;
@@ -87,6 +88,7 @@ class TransferHistoryMetadataService extends AppResource {
       sourcePath: sourcePath,
       completedAt: completedAt,
       status: status,
+      detail: detail,
     );
     _persist(_stagedKey, _stagedMetadata);
   }
@@ -100,6 +102,7 @@ class TransferHistoryMetadataService extends AppResource {
     DateTime? completedAt,
     TransferWorkflowStatus? workflowStatus,
     String? status,
+    String? detail,
   }) {
     final staged =
         transferId == null ? null : _stagedMetadata.remove(transferId);
@@ -133,6 +136,7 @@ class TransferHistoryMetadataService extends AppResource {
                 authorizationMode:
                     staged.authorizationMode ?? fallback.authorizationMode,
                 status: staged.status ?? fallback.status,
+                detail: staged.detail ?? fallback.detail,
               );
     if (base == null) return;
     final metadata = base.copyWith(
@@ -142,6 +146,7 @@ class TransferHistoryMetadataService extends AppResource {
       completedAt: completedAt ?? base.completedAt,
       workflowStatus: workflowStatus,
       status: status ?? base.status,
+      detail: detail ?? base.detail,
     );
     _entryMetadata[historyId] = metadata;
     _persist(_entriesKey, _entryMetadata);
