@@ -227,11 +227,14 @@ extension WebRTCTransferSender on WebRTCManager {
           bytesInBuffer += toCopy;
           chunkOffset += toCopy;
 
-          if (bytesInBuffer == chunkSize) {
+            if (bytesInBuffer == chunkSize) {
             dispatchChunk(buffer, recyclableBuffer: buffer);
             bytesInBuffer = 0;
             if (inFlight.length >= maxInFlight) {
               await sendOldestChunk();
+              // Yield to the Flutter UI event loop so touch, animations, and frames
+              // never freeze during high-throughput transfers.
+              await Future<void>.delayed(Duration.zero);
             }
             buffer = takeBuffer();
           }

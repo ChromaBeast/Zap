@@ -128,14 +128,10 @@ extension NotificationServiceTransferNotifications on NotificationService {
         appearance.stage == TransferNotificationStage.cancelled ||
         appearance.stage == TransferNotificationStage.skipped;
 
-    final progressDelta = (safeProgress != null &&
-            existingState?.lastPostedProgress != null)
-        ? (safeProgress - existingState!.lastPostedProgress!).abs()
-        : 1.0;
     final stageChanged = appearance.stage != existingState?.lastPostedStage;
     final isTooSoon = lastPostTime != null && (now - lastPostTime < 1000);
     final shouldThrottle =
-        ongoing && !isTerminal && !stageChanged && progressDelta < 0.02 && isTooSoon;
+        ongoing && !isTerminal && !stageChanged && isTooSoon;
 
     final effectiveState = transferId == null
         ? null
