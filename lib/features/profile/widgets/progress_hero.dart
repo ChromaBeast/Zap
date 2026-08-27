@@ -23,7 +23,6 @@ class ProgressHero extends StatelessWidget {
       padding: const EdgeInsets.all(AppTokens.space16),
       child: AppCard(
         elevated: true,
-        glow: baseColor,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: AppTokens.space8),
           child: Row(
@@ -78,7 +77,6 @@ class ProgressHero extends StatelessWidget {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: baseColor,
-                            boxShadow: AppTokens.glow(baseColor, 4),
                           ),
                         ),
                         const SizedBox(width: AppTokens.space8),

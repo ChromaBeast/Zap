@@ -148,9 +148,10 @@ extension FriendShareSenderConnection on FriendShareWorkflow {
             WebRTCTransferFinalization(
               transferId: cancelled.transferId,
               status: 'cancelled',
-              detail: cancelled.transferId == desc.transferId
-                  ? e.finalization.detail
-                  : 'Batch cancelled by the user.',
+              detail: e.finalization.detail ??
+                  (e.finalization.actor != null
+                      ? 'Cancelled by ${e.finalization.actor}.'
+                      : 'Transfer cancelled.'),
               actor: e.finalization.actor,
               reason: e.finalization.reason,
             ),

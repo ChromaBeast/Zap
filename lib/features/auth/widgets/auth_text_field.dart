@@ -124,7 +124,6 @@ class _AuthTextFieldState extends State<AuthTextField> {
           decoration: BoxDecoration(
             color: fillBg,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: _focused ? AppTokens.glow(activeColor, 12) : null,
           ),
           child: TextFormField(
             key: widget.fieldKey,

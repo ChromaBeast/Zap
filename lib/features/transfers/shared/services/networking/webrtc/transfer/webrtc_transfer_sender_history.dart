@@ -37,6 +37,7 @@ extension WebRTCTransferSenderHistory on WebRTCManager {
           sourcePath: sourcePath,
           completedAt: DateTime.now(),
           status: finalization.status,
+          detail: finalization.detail,
           fallback: TransferHistoryMetadata(
             historyId: historyId,
             transferId: transferId,
@@ -49,6 +50,7 @@ extension WebRTCTransferSenderHistory on WebRTCManager {
             sourcePath: sourcePath,
             completedAt: DateTime.now(),
             status: finalization.status,
+            detail: finalization.detail,
           ),
         );
       }

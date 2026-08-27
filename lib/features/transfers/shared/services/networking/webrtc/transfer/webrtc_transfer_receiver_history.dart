@@ -24,12 +24,17 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
       ));
       if (Zap.isRegistered<TransferHistoryMetadataService>()) {
         final metadata = Zap.find<TransferHistoryMetadataService>();
+        final detail = session.cancelReason ??
+            (session.cancelActor != null
+                ? 'Cancelled by ${session.cancelActor}.'
+                : (status == 'cancelled' ? 'Transfer cancelled.' : null));
         metadata.attachToHistory(
           historyId,
           transferId: session.incomingTransferId,
           savedPath: savedPath,
           completedAt: DateTime.now(),
           status: status,
+          detail: detail,
           fallback: TransferHistoryMetadata(
             historyId: historyId,
             transferId: session.incomingTransferId,
@@ -44,6 +49,7 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
             savedPath: savedPath,
             completedAt: DateTime.now(),
             status: status,
+            detail: detail,
           ),
         );
       }

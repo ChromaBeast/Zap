@@ -28,9 +28,14 @@ class ChecklistProgressBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTokens.isDark(context);
     final percent = (completion * 100).round();
     final ringColor =
         completion >= 1.0 ? AppTokens.signalGreen : AppTokens.signalBlue;
+    final bgColor = isDark
+        ? AppTokens.surfaceDark
+        : AppTokens.signalBlue.withValues(alpha: 0.06);
+    final textColor = AppTokens.textFor(context);
 
     return Container(
       width: double.infinity,
@@ -39,11 +44,8 @@ class ChecklistProgressBanner extends StatelessWidget {
         vertical: AppTokens.space20,
       ),
       decoration: BoxDecoration(
-        color: AppTokens.surfaceDark,
+        color: bgColor,
         borderRadius: BorderRadius.circular(AppTokens.r20),
-        border: Border.all(
-          color: AppTokens.border.withValues(alpha: 0.3),
-        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -52,7 +54,7 @@ class ChecklistProgressBanner extends StatelessWidget {
             child: Text(
               _progressTitle(),
               style: AppTokens.titleMd.copyWith(
-                color: AppTokens.inkPrimaryDk,
+                color: textColor,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -0.2,
@@ -68,13 +70,15 @@ class ChecklistProgressBanner extends StatelessWidget {
               size: 52,
               strokeWidth: 4.5,
               color: ringColor,
-              backgroundColor: AppTokens.raisedDark,
+              backgroundColor: isDark
+                  ? AppTokens.raisedDark
+                  : AppTokens.signalBlue.withValues(alpha: 0.12),
               child: Text(
                 '$percent%',
                 style: AppTokens.label.copyWith(
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
-                  color: AppTokens.inkPrimaryDk,
+                  color: textColor,
                   fontFeatures: AppTokens.tabularNums,
                 ),
               ),

@@ -20,6 +20,7 @@ class TransferHistoryMetadata {
     this.completedAt,
     this.authorizationMode,
     this.status,
+    this.detail,
   });
 
   final String historyId;
@@ -40,6 +41,7 @@ class TransferHistoryMetadata {
   final DateTime? completedAt;
   final String? authorizationMode;
   final String? status;
+  final String? detail;
 
   String get routeLabel => routeType.label;
 
@@ -82,6 +84,7 @@ class TransferHistoryMetadata {
     String? authorizationMode,
     TransferWorkflowStatus? workflowStatus,
     String? status,
+    String? detail,
   }) {
     return TransferHistoryMetadata(
       historyId: historyId ?? this.historyId,
@@ -102,6 +105,7 @@ class TransferHistoryMetadata {
       completedAt: completedAt ?? this.completedAt,
       authorizationMode: authorizationMode ?? this.authorizationMode,
       status: workflowStatus?.wireName ?? status ?? this.status,
+      detail: detail ?? this.detail,
     );
   }
 
@@ -126,6 +130,7 @@ class TransferHistoryMetadata {
         'completedAt': completedAt!.millisecondsSinceEpoch,
       if (authorizationMode != null) 'authorizationMode': authorizationMode,
       if (status != null) 'status': status,
+      if (detail != null) 'detail': detail,
     };
   }
 
@@ -172,6 +177,7 @@ class TransferHistoryMetadata {
             ),
       authorizationMode: json['authorizationMode'] as String?,
       status: json['status'] as String?,
+      detail: json['detail'] as String?,
     );
   }
 }

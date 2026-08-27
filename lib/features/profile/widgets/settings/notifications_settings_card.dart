@@ -29,13 +29,10 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
   Widget build(BuildContext context) {
     final notificationService = NotificationService.to;
     final prefs = notificationService.notificationPreferences;
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final feedback = _feedback;
 
-    return AppGlassCard(
-      blur: 20,
-      opacity: isDark ? 0.45 : 0.65,
+    return AppCard(
+      elevated: true,
       padding: EdgeInsets.zero,
       child: Column(
         children: [

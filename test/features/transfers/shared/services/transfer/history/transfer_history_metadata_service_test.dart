@@ -63,6 +63,7 @@ void main() {
       savedPath: '/out/a.txt',
       completedAt: DateTime.fromMillisecondsSinceEpoch(5000),
       status: 'completed',
+      detail: 'Relay connection ok',
     );
     service.attachToHistory(
       'hist-1',
@@ -78,6 +79,7 @@ void main() {
     expect(patched.savedPath, '/out/a.txt');
     expect(patched.completedAt, DateTime.fromMillisecondsSinceEpoch(5000));
     expect(patched.status, 'completed');
+    expect(patched.detail, 'Relay connection ok');
   });
 
   test('attach fills unknown staged fields from fallback and ORs encryption',

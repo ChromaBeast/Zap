@@ -48,21 +48,6 @@ class OnboardingHeroCard extends StatelessWidget {
           alignment: Alignment.center,
           clipBehavior: Clip.none,
           children: [
-            // Soft ambient backglow
-            Container(
-              width: cardWidth * 0.9,
-              height: cardHeight * 0.9,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(36),
-                boxShadow: [
-                  BoxShadow(
-                    color: data.accent.withValues(alpha: isDark ? 0.22 : 0.12),
-                    blurRadius: 36,
-                    spreadRadius: 2,
-                  ),
-                ],
-              ),
-            ),
             // Solid rounded card frame
             Container(
               width: cardWidth,
@@ -70,7 +55,7 @@ class OnboardingHeroCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: cardBg,
                 borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: cardBorder, width: 1.5),
+                border: Border.all(color: cardBorder),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.06),

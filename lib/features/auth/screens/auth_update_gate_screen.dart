@@ -20,9 +20,6 @@ class AuthUpdateGateScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTokens.isDark(context);
-    final radius = BorderRadius.circular(AppTokens.radiusXl);
-
     return AppScaffold(
       ambient: AmbientMode.breathe,
       ambientColor: AppTokens.signalBlue,
@@ -33,79 +30,62 @@ class AuthUpdateGateScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: AppTokens.space24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
-            child: DecoratedBox(
-              // Same single downward, accent-tinted shadow as AuthCard.
-              decoration: BoxDecoration(
-                borderRadius: radius,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTokens.signalBlue
-                        .withValues(alpha: isDark ? 0.18 : 0.12),
-                    blurRadius: 32,
-                    spreadRadius: -4,
-                    offset: const Offset(0, 12),
+            child: AppCard(
+              elevated: true,
+              borderRadius: AppTokens.radiusXl,
+              padding: const EdgeInsets.all(AppTokens.space24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _UpdateHeader(state: state),
+                  const SizedBox(height: AppTokens.space24),
+                  Text(
+                    state.title,
+                    textAlign: TextAlign.center,
+                    style: AppTokens.displayLg.copyWith(
+                      color: AppTokens.textFor(context),
+                    ),
                   ),
-                ],
-              ),
-              child: AppGlassCard(
-                blur: 12,
-                opacity: isDark ? 0.65 : 0.85,
-                borderRadius: AppTokens.radiusXl,
-                accentBorderTop: AppTokens.signalBlue.withValues(alpha: 0.55),
-                padding: const EdgeInsets.all(AppTokens.space24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _UpdateHeader(state: state),
-                    const SizedBox(height: AppTokens.space24),
-                    Text(
-                      state.title,
-                      textAlign: TextAlign.center,
-                      style: AppTokens.displayLg.copyWith(
-                        color: AppTokens.textFor(context),
-                      ),
+                  const SizedBox(height: AppTokens.space12),
+                  Text(
+                    state.message,
+                    textAlign: TextAlign.center,
+                    style: AppTokens.body.copyWith(
+                      color: AppTokens.mutedTextFor(context),
                     ),
+                  ),
+                  const SizedBox(height: AppTokens.space16),
+                  _VersionChip(versionLabel: state.currentVersionLabel),
+                  const SizedBox(height: AppTokens.space24),
+                  if (state.isChecking)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: AppTokens.space16),
+                      child: Center(child: AppProgressIndicator()),
+                    ),
+                  AppButton(
+                    label: state.primaryActionLabel,
+                    variant: AppButtonVariant.primary,
+                    // Loading takes over only where the action is unavailable
+                    // anyway, so tap availability matches the previous
+                    // enabled/disabled FilledButton in every combination.
+                    isLoading:
+                        state.isChecking && !state.primaryActionEnabled,
+                    onTap: state.primaryActionEnabled
+                        ? state.onPrimaryAction
+                        : null,
+                    fullWidth: true,
+                  ),
+                  if (state.showSecondaryAction) ...[
                     const SizedBox(height: AppTokens.space12),
-                    Text(
-                      state.message,
-                      textAlign: TextAlign.center,
-                      style: AppTokens.body.copyWith(
-                        color: AppTokens.mutedTextFor(context),
-                      ),
-                    ),
-                    const SizedBox(height: AppTokens.space16),
-                    _VersionChip(versionLabel: state.currentVersionLabel),
-                    const SizedBox(height: AppTokens.space24),
-                    if (state.isChecking)
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: AppTokens.space16),
-                        child: Center(child: AppProgressIndicator()),
-                      ),
                     AppButton(
-                      label: state.primaryActionLabel,
-                      variant: AppButtonVariant.primary,
-                      // Loading takes over only where the action is unavailable
-                      // anyway, so tap availability matches the previous
-                      // enabled/disabled FilledButton in every combination.
-                      isLoading:
-                          state.isChecking && !state.primaryActionEnabled,
-                      onTap: state.primaryActionEnabled
-                          ? state.onPrimaryAction
-                          : null,
+                      label: state.secondaryActionLabel!,
+                      variant: AppButtonVariant.ghost,
+                      onTap: state.onSecondaryAction,
                       fullWidth: true,
                     ),
-                    if (state.showSecondaryAction) ...[
-                      const SizedBox(height: AppTokens.space12),
-                      AppButton(
-                        label: state.secondaryActionLabel!,
-                        variant: AppButtonVariant.ghost,
-                        onTap: state.onSecondaryAction,
-                        fullWidth: true,
-                      ),
-                    ],
                   ],
-                ),
+                ],
               ),
             ),
           ),
@@ -130,7 +110,6 @@ class _UpdateHeader extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppTokens.signalBlue.withValues(alpha: 0.12),
             shape: BoxShape.circle,
-            boxShadow: AppTokens.glow(AppTokens.signalBlue, 28),
           ),
           child: Icon(
             state.isBlockingUpdate

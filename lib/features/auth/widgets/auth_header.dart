@@ -61,7 +61,6 @@ class _BrandMark extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: AppTokens.signalBlue.withValues(alpha: 0.12),
-            boxShadow: AppTokens.glow(AppTokens.signalBlue, 16),
           ),
           padding: const EdgeInsets.all(AppTokens.space4),
           child: Image.asset(

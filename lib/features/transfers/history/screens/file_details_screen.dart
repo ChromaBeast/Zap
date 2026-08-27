@@ -11,6 +11,7 @@ import 'package:zap/features/transfers/shared/services/transfer/history/transfer
 import 'package:share_plus/share_plus.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/history/models/transfer_proof_export.dart';
+import 'package:zap/features/transfers/history/widgets/history_status_diagnostic_card.dart';
 
 class FileDetailsScreen extends StatelessWidget {
   const FileDetailsScreen({super.key});
@@ -48,6 +49,8 @@ class FileDetailsScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            HistoryStatusDiagnosticCard(item: item, metadata: metadata),
+            const SizedBox(height: 20),
             _buildSectionTitle(context, 'File information'),
             const SizedBox(height: 10),
             _buildCard(context, cardBg, [

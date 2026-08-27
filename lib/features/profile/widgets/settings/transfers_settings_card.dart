@@ -65,13 +65,10 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
   Widget build(BuildContext context) {
     final policy = _receivePreferences.duplicatePolicy;
     final autoAccept = _receivePreferences.silentReceiveTrusted;
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final managedSave = _isManagedSave;
 
-    return AppGlassCard(
-      blur: 20,
-      opacity: isDark ? 0.45 : 0.65,
+    return AppCard(
+      elevated: true,
       padding: EdgeInsets.zero,
       child: Column(
         children: [

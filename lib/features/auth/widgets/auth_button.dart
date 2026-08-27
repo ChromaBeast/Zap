@@ -52,7 +52,13 @@ class AuthButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             border: border,
             boxShadow: !isOutlined && enabled
-                ? AppTokens.glow(primaryColor, pressed ? 12 : 20)
+                ? [
+                    BoxShadow(
+                      color: primaryColor.withValues(alpha: pressed ? 0.20 : 0.12),
+                      blurRadius: pressed ? 8 : 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
                 : null,
           ),
           alignment: Alignment.center,

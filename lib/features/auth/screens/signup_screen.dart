@@ -152,7 +152,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 valueListenable: _strength,
                 builder: (context, value, _) => PasswordStrengthMeter(strength: value),
               ),
-              const SizedBox(height: AppTokens.space16),
+              const SizedBox(height: AppTokens.space8),
               AuthTextField(
                 label: 'Confirm password',
                 isRequired: true,

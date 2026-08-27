@@ -2,7 +2,7 @@ part of '../webrtc_manager.dart';
 
 extension WebRTCConnectionHandlerWait on WebRTCManager {
   /// How long ICE may sit in `checking` before we force a relay-only restart.
-  static const Duration _stalledIceWatchdogDelay = Duration(milliseconds: 2500);
+  static const Duration _stalledIceWatchdogDelay = Duration(milliseconds: 4000);
 
   /// Cadence for the fallback poller. Data-channel open arrives as an event via
   /// [WebRTCTransferSession.dataChannelOpenListeners], so this only has to catch
@@ -187,7 +187,7 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
         });
         if (!completer.isCompleted) {
           completer.completeError(TimeoutException(
-              'WebRTC connection failed before data channel opened.'));
+              'WebRTC connection failed (direct and relay paths failed).'));
         }
       }
     });
@@ -206,7 +206,7 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
       });
       if (!completer.isCompleted) {
         completer.completeError(
-            TimeoutException('WebRTC connection timed out after ${timeoutSeconds}s'));
+            TimeoutException('WebRTC connection timed out after ${timeoutSeconds}s (peer unreachable).'));
       }
     });
 

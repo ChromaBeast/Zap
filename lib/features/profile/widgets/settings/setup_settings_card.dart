@@ -59,12 +59,8 @@ class _SetupSettingsCardState extends State<SetupSettingsCard> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    return AppGlassCard(
-      blur: 20,
-      opacity: isDark ? 0.45 : 0.65,
+    return AppCard(
+      elevated: true,
       padding: EdgeInsets.zero,
       child: AppSettingsTile(
         icon: Icons.checklist_rounded,

@@ -23,26 +23,15 @@ class ChecklistDiscoveryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = AppTokens.isDark(context)
-        ? AppTokens.surfaceDark.withValues(alpha: 0.7)
-        : AppTokens.raised;
-
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: item.onTap,
-        borderRadius: BorderRadius.circular(AppTokens.r18),
-        child: Container(
+        borderRadius: BorderRadius.circular(AppTokens.r12),
+        child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppTokens.space16 + 2,
-            vertical: AppTokens.space16,
-          ),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(AppTokens.r18),
-            border: Border.all(
-              color: AppTokens.borderFor(context).withValues(alpha: 0.1),
-            ),
+            horizontal: AppTokens.space12,
+            vertical: AppTokens.space12,
           ),
           child: Row(
             children: [

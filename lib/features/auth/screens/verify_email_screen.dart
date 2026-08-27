@@ -119,7 +119,6 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
               decoration: BoxDecoration(
                 color: brandBlue.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
-                boxShadow: AppTokens.glow(brandBlue, 32),
               ),
               child: Icon(
                 LucideIcons.mail_open,
