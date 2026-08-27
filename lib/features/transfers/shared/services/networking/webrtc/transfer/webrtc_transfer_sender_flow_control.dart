@@ -9,50 +9,38 @@ extension WebRTCTransferSenderFlowControl on WebRTCManager {
     if (channel.state != RTCDataChannelState.RTCDataChannelOpen) return;
     if ((channel.bufferedAmount ?? 0) <= highWaterMark) return;
 
-    final previousThreshold = channel.bufferedAmountLowThreshold;
-    final previousOnBufferedAmountLow = channel.onBufferedAmountLow;
     final completer = Completer<void>();
+    late final Timer pollTimer;
 
-    void completeIfReady([int? _]) {
+    void completeIfReady() {
       if (completer.isCompleted) return;
-      if (channel.state != RTCDataChannelState.RTCDataChannelOpen) {
-        completer.complete();
-        return;
-      }
-      if ((channel.bufferedAmount ?? 0) <= lowWaterMark) {
+      if (channel.state != RTCDataChannelState.RTCDataChannelOpen ||
+          (channel.bufferedAmount ?? 0) <= lowWaterMark) {
+        pollTimer.cancel();
         completer.complete();
       }
     }
 
     try {
-      try {
+      if (channel.bufferedAmountLowThreshold != lowWaterMark) {
         channel.bufferedAmountLowThreshold = lowWaterMark;
-        channel.onBufferedAmountLow = (amount) {
-          if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
-            previousOnBufferedAmountLow?.call(amount);
-          }
-          completeIfReady(amount);
-        };
-      } catch (_) {
-        return;
       }
+      channel.onBufferedAmountLow = (_) => completeIfReady();
+    } catch (_) {}
 
-      if (channel.state == RTCDataChannelState.RTCDataChannelOpen &&
-          (channel.bufferedAmount ?? 0) > highWaterMark) {
-        await completer.future.timeout(
-          const Duration(seconds: 5),
-          onTimeout: () {},
-        );
-      }
+    pollTimer = Timer.periodic(const Duration(milliseconds: 25), (_) {
+      completeIfReady();
+    });
+
+    try {
+      await completer.future.timeout(
+        const Duration(seconds: 5),
+        onTimeout: () {
+          pollTimer.cancel();
+        },
+      );
     } finally {
-      if (channel.state == RTCDataChannelState.RTCDataChannelOpen) {
-        try {
-          channel.bufferedAmountLowThreshold = previousThreshold;
-        } catch (_) {}
-        try {
-          channel.onBufferedAmountLow = previousOnBufferedAmountLow;
-        } catch (_) {}
-      }
+      pollTimer.cancel();
     }
   }
 }
