@@ -186,6 +186,7 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
           ),
         });
         if (!completer.isCompleted) {
+          forceInvalidateTurnCredentials();
           completer.completeError(TimeoutException(
               'WebRTC connection failed (direct and relay paths failed).'));
         }
@@ -205,6 +206,7 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
         ),
       });
       if (!completer.isCompleted) {
+        forceInvalidateTurnCredentials();
         completer.completeError(
             TimeoutException('WebRTC connection timed out after ${timeoutSeconds}s (peer unreachable).'));
       }

@@ -138,11 +138,13 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
 
       if (turnUrls.isNotEmpty) {
         if (turnUsername.isNotEmpty && turnCredential.isNotEmpty) {
-          iceServers.add({
-            'urls': turnUrls,
-            'username': turnUsername,
-            'credential': turnCredential,
-          });
+          for (final turnUrl in turnUrls) {
+            iceServers.add({
+              'urls': turnUrl,
+              'username': turnUsername,
+              'credential': turnCredential,
+            });
+          }
         } else {
           Zap.log(
             'WebRTC: TURN urls configured but no credentials are available. '

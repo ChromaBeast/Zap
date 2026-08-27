@@ -63,7 +63,8 @@ class WebRTCSignalingService {
             ' transfer=${signal.transferId}'
             ' fromUser=${signal.senderId}'
             ' fromDevice=${signal.senderDeviceId}');
-        if (signal.timestamp < startTime) {
+        // Allow a 60-second window to prevent dropping signals when devices have slight clock skew.
+        if (signal.timestamp < startTime - 60000) {
           event.snapshot.ref.remove().catchError((_) {});
           return;
         }
