@@ -87,6 +87,7 @@ extension FriendShareSenderConnectionSetup on FriendShareWorkflow {
         fallbackUsed: connection.fallbackUsed,
         fallbackChain: connection.fallbackChain,
         setupLatencyMs: connection.setupLatencyMs,
+        tuningProfile: connection.connectionProfile.name,
       );
     }
     var keepWarm = false;
