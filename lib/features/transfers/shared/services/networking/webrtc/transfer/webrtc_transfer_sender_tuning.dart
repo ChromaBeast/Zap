@@ -24,13 +24,13 @@ _WebRTCSendTuning _sendTuningForProfile(
       );
     case WebRTCConnectionProfile.relayOptimized:
       return const _WebRTCSendTuning(
-        chunkSize: 128 * 1024,
+        chunkSize: 256 * 1024,
         highWaterMark: 2 * 1024 * 1024,
         lowWaterMark: 512 * 1024,
       );
     case WebRTCConnectionProfile.balanced:
       return const _WebRTCSendTuning(
-        chunkSize: 128 * 1024,
+        chunkSize: 256 * 1024,
         highWaterMark: 4 * 1024 * 1024,
         lowWaterMark: 1024 * 1024,
       );
