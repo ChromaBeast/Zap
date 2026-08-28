@@ -28,7 +28,7 @@ extension WebRTCTransferSenderFlowControl on WebRTCManager {
       channel.onBufferedAmountLow = (_) => completeIfReady();
     } catch (_) {}
 
-    pollTimer = Timer.periodic(const Duration(milliseconds: 25), (_) {
+    pollTimer = Timer.periodic(const Duration(milliseconds: 10), (_) {
       completeIfReady();
     });
 

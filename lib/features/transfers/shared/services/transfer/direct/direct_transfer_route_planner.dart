@@ -31,14 +31,15 @@ Future<bool> _resolveSameLocalNetwork({
   if (target.sameLocalNetworkHint != null) {
     return target.sameLocalNetworkHint!;
   }
-  final myUid = authService.currentUser?.uid;
-  if (myUid != null && myUid == target.recipientUid) {
+  try {
     final targetDevice = await deviceService.fetchDeviceForUser(
       target.recipientUid,
       target.recipientDeviceId,
     );
-    return deviceService.isLikelySameLocalNetwork(targetDevice);
-  }
+    if (targetDevice != null) {
+      return deviceService.isLikelySameLocalNetwork(targetDevice);
+    }
+  } catch (_) {}
   return false;
 }
 
@@ -50,7 +51,7 @@ DirectTransferRoutePlan resolveDirectTransferRoutePlanFor({
   if (overrideMode == TransferTransportOverride.forceDirect) {
     return DirectTransferRoutePlan(
       sameLocalNetwork: sameLocalNetwork,
-      allowPrivateHostCandidates: sameLocalNetwork,
+      allowPrivateHostCandidates: true,
       effectivePreference: WebRTCTransportPreference.preferDirect,
       connectionProfile: sameLocalNetwork
           ? WebRTCConnectionProfile.lanOptimized
@@ -76,7 +77,7 @@ DirectTransferRoutePlan resolveDirectTransferRoutePlanFor({
   if (preference == DirectTransferPreference.preferDirect) {
     return DirectTransferRoutePlan(
       sameLocalNetwork: sameLocalNetwork,
-      allowPrivateHostCandidates: sameLocalNetwork,
+      allowPrivateHostCandidates: true,
       effectivePreference: WebRTCTransportPreference.preferDirect,
       connectionProfile: sameLocalNetwork
           ? WebRTCConnectionProfile.lanOptimized
@@ -85,13 +86,13 @@ DirectTransferRoutePlan resolveDirectTransferRoutePlanFor({
   }
   return DirectTransferRoutePlan(
     sameLocalNetwork: sameLocalNetwork,
-    allowPrivateHostCandidates: sameLocalNetwork,
+    allowPrivateHostCandidates: true,
     effectivePreference: sameLocalNetwork
         ? WebRTCTransportPreference.preferDirect
-        : WebRTCTransportPreference.preferRelay,
+        : WebRTCTransportPreference.preferDirect,
     connectionProfile: sameLocalNetwork
         ? WebRTCConnectionProfile.lanOptimized
-        : WebRTCConnectionProfile.relayOptimized,
+        : WebRTCConnectionProfile.balanced,
   );
 }
 
@@ -104,7 +105,9 @@ List<DirectTransferAttemptPlan> buildDirectTransferAttemptsForPlan({
     routePlan: routePlan,
     overrideMode: overrideMode,
   );
-  if (overrideMode != TransferTransportOverride.auto || cachedEntry == null) {
+  if (overrideMode != TransferTransportOverride.auto ||
+      cachedEntry == null ||
+      cachedEntry.forceRelay) {
     return attempts;
   }
 
