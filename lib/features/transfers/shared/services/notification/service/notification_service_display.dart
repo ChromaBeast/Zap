@@ -148,12 +148,27 @@ extension NotificationServiceDisplay on NotificationService {
           : null,
     );
 
-    await _localNotifications.show(
-      id: notificationId,
-      title: presentation.title,
-      body: presentation.body,
-      notificationDetails: platformDetails,
-      payload: jsonEncode(message.data),
-    );
+    try {
+      await _localNotifications.show(
+        id: notificationId,
+        title: presentation.title,
+        body: presentation.body,
+        notificationDetails: platformDetails,
+        payload: jsonEncode(message.data),
+      );
+    } catch (e) {
+      Zap.log('Failed to show notification: $e');
+      try {
+        await _localNotifications.show(
+          id: notificationId,
+          title: presentation.title,
+          body: presentation.body,
+          notificationDetails: NotificationDetails(
+            android: await _buildDefaultAndroidMessageDetails(),
+          ),
+          payload: jsonEncode(message.data),
+        );
+      } catch (_) {}
+    }
   }
 }

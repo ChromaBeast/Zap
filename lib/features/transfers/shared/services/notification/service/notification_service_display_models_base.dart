@@ -11,7 +11,7 @@ Future<AndroidNotificationDetails> _buildTransferRequestAndroidDetails({
     priority: Priority.high,
     onlyAlertOnce: true,
     showWhen: true,
-    sound: const RawResourceAndroidNotificationSound('zap_request'),
+    playSound: true,
     color: const ui.Color(0xFF2563EB),
     largeIcon: await _NotificationIconFactory.requestLargeIcon(),
     actions: includeActions ? _transferRequestActions : null,
