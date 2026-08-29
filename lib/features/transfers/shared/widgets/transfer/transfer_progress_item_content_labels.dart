@@ -1,5 +1,15 @@
 part of 'transfer_progress_item.dart';
 
+class _TransferMetricsData {
+  const _TransferMetricsData({
+    required this.bytesLabel,
+    required this.speedLabel,
+  });
+
+  final String bytesLabel;
+  final String speedLabel;
+}
+
 String _formatBytes(int bytes) {
   final abs = bytes.abs();
   if (abs >= 1024 * 1024 * 1024) {
@@ -14,36 +24,73 @@ String _formatBytes(int bytes) {
   return '$bytes B';
 }
 
-/// Builds a clean, human-readable subtitle for a transfer card.
-/// Max 2 segments — direction + progress info (speed/ETA or size ratio).
-/// All internal route/protocol labels are stripped from user-visible output.
+String _formatEta(int seconds) {
+  if (seconds <= 0) return '';
+  if (seconds < 60) return '${seconds}s left';
+  final minutes = seconds ~/ 60;
+  final remainingSec = seconds % 60;
+  if (minutes < 60) {
+    return remainingSec == 0 ? '${minutes}m left' : '${minutes}m ${remainingSec}s left';
+  }
+  final hours = minutes ~/ 60;
+  final remainingMin = minutes % 60;
+  return remainingMin == 0 ? '${hours}h left' : '${hours}h ${remainingMin}m left';
+}
+
+_TransferMetricsData _buildTransferProgressMetrics(ActiveTransfer transfer) {
+  final transferred = transfer.transferredBytes;
+  final total = transfer.totalBytes;
+  final speed = transfer.currentSpeedBps ?? transfer.averageSpeedBps;
+
+  final bytesLabel = (transferred != null && total != null && total > 0)
+      ? '${_formatBytes(transferred)} / ${_formatBytes(total)}'
+      : total != null && total > 0
+          ? _formatBytes(total)
+          : transfer.isDownload
+              ? 'Receiving…'
+              : 'Sending…';
+
+  String speedLabel = '';
+  if (speed != null && speed > 0) {
+    final speedText = TransferProgressFormatting.speed(speed);
+    final etaSec = transfer.etaRemaining?.inSeconds ?? 0;
+    final etaText = _formatEta(etaSec);
+    speedLabel = etaText.isNotEmpty ? '$speedText · $etaText' : speedText;
+  }
+
+  return _TransferMetricsData(
+    bytesLabel: bytesLabel,
+    speedLabel: speedLabel,
+  );
+}
+
+/// Builds a clean subtitle for secondary context or non-transferring phases.
 String _buildTransferSubtitle(ActiveTransfer transfer) {
   final direction = transfer.isDownload ? 'Receiving' : 'Sending';
   final phase = transfer.phase;
-  final speed = transfer.currentSpeedBps ?? transfer.averageSpeedBps;
-  final transferred = transfer.transferredBytes;
   final total = transfer.totalBytes;
+  final target = transfer.targetLabel;
 
-  if (phase == TransferUiPhase.completed && total != null) {
-    return '$direction  •  ${_formatBytes(total)}';
+  if (phase == TransferUiPhase.completed) {
+    final action = transfer.isDownload ? 'Received' : 'Sent';
+    if (total != null) {
+      return '$action  •  ${_formatBytes(total)}';
+    }
+    return action;
   }
 
-  if (phase == TransferUiPhase.transferring) {
-    // Prefer ETA + speed if available.
-    if (speed != null && speed > 0 && transfer.etaRemaining != null) {
-      final eta = transfer.etaRemaining!.inSeconds;
-      return '$direction  •  ${TransferProgressFormatting.speed(speed)}'
-          ' · ${TransferProgressFormatting.eta(eta)} left';
-    }
-    // Fallback to size progress.
-    if (transferred != null && total != null) {
-      return '$direction  •  '
-          '${_formatBytes(transferred)} of ${_formatBytes(total)}';
-    }
-    if (speed != null && speed > 0) {
-      return '$direction  •  ${TransferProgressFormatting.speed(speed)}';
-    }
+  if (phase == TransferUiPhase.failed) {
+    return 'Transfer failed';
+  }
+
+  if (phase == TransferUiPhase.cancelled) {
+    return 'Cancelled';
+  }
+
+  if (target != null && target.trim().isNotEmpty) {
+    return transfer.isDownload ? 'From $target' : 'To $target';
   }
 
   return direction;
 }
+

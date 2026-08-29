@@ -60,9 +60,11 @@ class _ActiveTransferItemState extends State<ActiveTransferItem>
   Widget build(BuildContext context) {
     final transfer = widget.transfer;
     final speed = transfer.currentSpeedBps ?? transfer.averageSpeedBps;
-    final speedText = speed != null && speed > 0
-        ? '${(speed / 1024 / 1024).toStringAsFixed(1)} MB/s'
-        : '0.0 MB/s';
+    final speedText = (speed != null && speed > 0)
+        ? (speed >= 1024 * 1024
+            ? '${(speed / 1024 / 1024).toStringAsFixed(1)} MB/s'
+            : '${(speed / 1024).toStringAsFixed(0)} KB/s')
+        : '';
     final progressLabel = '${(transfer.progress * 100).toInt()}%';
 
     final child = AnimatedContainer(
@@ -82,10 +84,8 @@ class _ActiveTransferItemState extends State<ActiveTransferItem>
             Row(
               children: [
                 AppFileGlyph(
-                  mimeType: transfer.fileName.contains('.')
-                      ? 'image/${transfer.fileName.split('.').last}'
-                      : null,
-                  size: 40,
+                  fileName: transfer.fileName,
+                  size: 44,
                 ),
                 const SizedBox(width: AppTokens.space12),
                 Expanded(
@@ -138,14 +138,16 @@ class _ActiveTransferItemState extends State<ActiveTransferItem>
                     height: 6,
                   ),
                 ),
-                const SizedBox(width: AppTokens.space12),
-                Text(
-                  speedText,
-                  style: AppTokens.label.copyWith(
-                    color: AppTokens.mutedTextFor(context),
-                    fontFeatures: AppTokens.tabularNums,
+                if (speedText.isNotEmpty) ...[
+                  const SizedBox(width: AppTokens.space12),
+                  Text(
+                    speedText,
+                    style: AppTokens.label.copyWith(
+                      color: AppTokens.mutedTextFor(context),
+                      fontFeatures: AppTokens.tabularNums,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ],

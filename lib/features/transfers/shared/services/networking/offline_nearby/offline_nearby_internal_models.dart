@@ -91,12 +91,14 @@ class _OfflineNearbySecureSession {
     required this.requestId,
     required this.verificationCode,
     required this.encryptionKey,
+    required this.encryptionKeyBytes,
     required this.authKey,
   });
 
   final String requestId;
   final String verificationCode;
   final SecretKey encryptionKey;
+  final Uint8List encryptionKeyBytes;
   final List<int> authKey;
   bool receiverReady = false;
   bool verified = false;

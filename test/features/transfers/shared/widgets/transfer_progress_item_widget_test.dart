@@ -1,0 +1,122 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zap/app/theme/theme_settings_state.dart';
+import 'package:zap/core/widgets/app_progress_bar.dart';
+import 'package:zap/features/transfers/shared/widgets/transfer/transfer_progress_item.dart';
+import 'package:zap/shared/models/active_transfer.dart';
+import 'package:zap/shared/models/transfer_ui_phase.dart';
+import 'package:zap/shared/state/zap.dart';
+
+import '../../../../shared/get_storage_test_support.dart';
+
+void main() {
+  tearDown(() async {
+    await Zap.reset();
+  });
+
+  Future<void> initTheme(WidgetTester tester) async {
+    final storage = await tester.runAsync(() => initTestStorage('progress_widget_test'));
+    Zap.put<ThemeSettingsState>(ThemeSettingsState(storage: storage!));
+  }
+
+  testWidgets('TransferProgressItem displays speed, eta, and byte progress during active transfer',
+      (tester) async {
+    await initTheme(tester);
+
+    final transfer = ActiveTransfer(
+      id: 'active-speed-transfer',
+      fileName: 'dataset.zip',
+      status: 'Sending…',
+      progress: 0.45,
+      isDownload: false,
+      phase: TransferUiPhase.transferring,
+      currentSpeedBps: 12 * 1024 * 1024 + 400 * 1024, // ~12.4 MB/s
+      transferredBytes: 45 * 1024 * 1024,
+      totalBytes: 100 * 1024 * 1024,
+      etaRemaining: const Duration(seconds: 5),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: TransferProgressItem(transfer: transfer),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // Verify file name and percentage
+    expect(find.text('dataset.zip'), findsOneWidget);
+    expect(find.text('45%'), findsOneWidget);
+
+    // Verify speed and ETA are visible
+    expect(find.textContaining('MB/s'), findsOneWidget);
+    expect(find.textContaining('5s left'), findsOneWidget);
+
+    // Verify byte progress is visible
+    expect(find.textContaining('45.0 MB / 100.0 MB'), findsOneWidget);
+
+    // Verify progress bar is rendered
+    expect(find.byType(AppProgressBar), findsOneWidget);
+  });
+
+  testWidgets('TransferProgressItem displays completed state with final size',
+      (tester) async {
+    await initTheme(tester);
+
+    final transfer = ActiveTransfer(
+      id: 'completed-transfer',
+      fileName: 'photo.jpg',
+      status: 'Completed',
+      progress: 1.0,
+      isDownload: true,
+      phase: TransferUiPhase.completed,
+      totalBytes: 4 * 1024 * 1024,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TransferProgressItem(transfer: transfer),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('photo.jpg'), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
+    expect(find.textContaining('Received'), findsOneWidget);
+    expect(find.textContaining('4.0 MB'), findsOneWidget);
+  });
+
+  testWidgets('TransferProgressItem displays failure state and detail',
+      (tester) async {
+    await initTheme(tester);
+
+    final transfer = ActiveTransfer(
+      id: 'failed-transfer',
+      fileName: 'backup.tar',
+      status: 'Failed',
+      progress: 0.3,
+      isDownload: false,
+      phase: TransferUiPhase.failed,
+      detail: 'Network disconnected',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TransferProgressItem(transfer: transfer),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('backup.tar'), findsOneWidget);
+    expect(find.text('Failed'), findsOneWidget);
+    expect(find.text('Network disconnected'), findsOneWidget);
+  });
+}

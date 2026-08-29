@@ -135,9 +135,7 @@ void _showFilePreview(
             Row(
               children: [
                 AppFileGlyph(
-                  mimeType: file.name.contains('.')
-                      ? 'image/${file.name.split('.').last}'
-                      : null,
+                  fileName: file.name,
                   size: 56,
                   glow: true,
                 ),

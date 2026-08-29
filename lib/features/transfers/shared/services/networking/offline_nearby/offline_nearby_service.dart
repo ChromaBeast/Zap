@@ -25,6 +25,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:crypto/crypto.dart' as legacy_crypto;
 import 'package:cryptography/cryptography.dart';
+import 'package:cryptography/dart.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:path/path.dart' as p;
@@ -93,8 +94,8 @@ class LocalNearbyService extends AppResource
   static const _discoveryPort = 41541;
   static const _protocolVersion = 2;
   static const _maxTransfers = 25;
-  static const _chunkSize = 128 * 1024;
-  static const _maxUploadPayloadBytes = 512 * 1024;
+  static const _chunkSize = 1024 * 1024;
+  static const _maxUploadPayloadBytes = 2 * 1024 * 1024;
   static const _maxRequestPayloadBytes = 64 * 1024;
   static const _maxConfirmPayloadBytes = 16 * 1024;
   static const _maxCancelPayloadBytes = 16 * 1024;
