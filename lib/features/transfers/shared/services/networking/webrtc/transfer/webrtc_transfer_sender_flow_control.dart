@@ -22,20 +22,40 @@ extension WebRTCTransferSenderFlowControl on WebRTCManager {
     if ((channel.bufferedAmount ?? 0) <= highWaterMark) return;
 
     final completer = Completer<void>();
+    Timer? fallbackTimer;
 
-    // Threshold 0 → "below 0" never fires; clamp to 1 so draining to zero
-    // triggers the callback on all compliant implementations.
+    void check() {
+      if (completer.isCompleted) return;
+      if (channel.state != RTCDataChannelState.RTCDataChannelOpen ||
+          (channel.bufferedAmount ?? 0) <= lowWaterMark) {
+        fallbackTimer?.cancel();
+        completer.complete();
+      }
+    }
+
     final threshold = lowWaterMark < 1 ? 1 : lowWaterMark;
     try {
-      channel.bufferedAmountLowThreshold = threshold;
-      channel.onBufferedAmountLow = (_) {
-        if (!completer.isCompleted) completer.complete();
-      };
+      if (channel.bufferedAmountLowThreshold != threshold) {
+        channel.bufferedAmountLowThreshold = threshold;
+      }
+      channel.onBufferedAmountLow = (_) => check();
     } catch (_) {}
 
-    await completer.future.timeout(
-      const Duration(seconds: 30),
-      onTimeout: () {},
-    );
+    check();
+
+    if (!completer.isCompleted) {
+      fallbackTimer = Timer.periodic(
+        const Duration(milliseconds: 50),
+        (_) => check(),
+      );
+      try {
+        await completer.future.timeout(
+          const Duration(seconds: 5),
+          onTimeout: () => check(),
+        );
+      } finally {
+        fallbackTimer.cancel();
+      }
+    }
   }
 }
