@@ -35,6 +35,34 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
     }
   }
 
+  Future<({_OfflineNearbyEncryptedPayload payload, int plainSize, int start})>
+      _readAndEncryptChunk(
+    RandomAccessFile raf,
+    _OfflineNearbySecureSession session,
+    _OfflineNearbyOutgoingFile desc,
+    int chunkIndex,
+    int totalBytes,
+  ) async {
+    final start = chunkIndex * OfflineNearbyService._chunkSize;
+    final end =
+        (start + OfflineNearbyService._chunkSize).clamp(0, totalBytes);
+    final lengthToRead = end - start;
+    await raf.setPosition(start);
+    final bytes = await raf.read(lengthToRead);
+    if (bytes.length != lengthToRead) {
+      throw StateError(
+          'Failed to read chunk bytes completely from RandomAccessFile');
+    }
+    final payload = await _encryptChunk(
+      session,
+      desc.transferId,
+      chunkIndex,
+      totalBytes,
+      bytes,
+    );
+    return (payload: payload, plainSize: bytes.length, start: start);
+  }
+
   Future<void> _uploadToPeer(
     OfflineNearbyPeer peer,
     _OfflineNearbySecureSession session,
@@ -56,6 +84,23 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
     final raf = await file.open(mode: FileMode.read);
     final client = HttpClient();
     try {
+      Future<
+              ({
+                _OfflineNearbyEncryptedPayload payload,
+                int plainSize,
+                int start
+              })>?
+          pendingNext;
+      if (nextChunkIndex < totalChunks) {
+        pendingNext = _readAndEncryptChunk(
+          raf,
+          session,
+          desc,
+          nextChunkIndex,
+          totalBytes,
+        );
+      }
+
       for (var chunkIndex = nextChunkIndex;
           chunkIndex < totalChunks;
           chunkIndex += 1) {
@@ -66,22 +111,19 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
             reason: 'user_cancelled',
           );
         }
-        final start = chunkIndex * OfflineNearbyService._chunkSize;
-        final end =
-            (start + OfflineNearbyService._chunkSize).clamp(0, totalBytes);
-        final lengthToRead = end - start;
-        await raf.setPosition(start);
-        final bytes = await raf.read(lengthToRead);
-        if (bytes.length != lengthToRead) {
-          throw StateError('Failed to read chunk bytes completely from RandomAccessFile');
+
+        final current = await pendingNext!;
+        if (chunkIndex + 1 < totalChunks) {
+          pendingNext = _readAndEncryptChunk(
+            raf,
+            session,
+            desc,
+            chunkIndex + 1,
+            totalBytes,
+          );
+        } else {
+          pendingNext = null;
         }
-        final payload = await _encryptChunk(
-          session,
-          desc.transferId,
-          chunkIndex,
-          totalBytes,
-          bytes,
-        );
 
         await _uploadChunk(
           peer,
@@ -89,14 +131,15 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
           desc.transferId,
           chunkIndex,
           totalBytes,
-          bytes.length,
-          payload,
+          current.plainSize,
+          current.payload,
           client: client,
         );
-        final sentBytes = (start + bytes.length).clamp(0, totalBytes);
+        final sentBytes =
+            (current.start + current.plainSize).clamp(0, totalBytes);
         _updateTransfer(
           desc.transferId,
-          status: sentBytes > bytes.length
+          status: sentBytes > current.plainSize
               ? 'Resuming nearby transfer…'
               : 'Uploading…',
           progress: totalBytes <= 0 ? 0.0 : sentBytes / totalBytes,

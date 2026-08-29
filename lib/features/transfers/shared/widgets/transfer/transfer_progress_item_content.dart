@@ -76,11 +76,13 @@ Widget _buildTransferProgressContent({
       ? AppTokens.surfaceDark.withValues(alpha: 0.65)
       : AppTokens.surface.withValues(alpha: 0.85);
 
+  final showMetrics = !isTerminal && (progress > 0 || phase == TransferUiPhase.transferring);
+
   return Container(
     padding: const EdgeInsets.all(AppTokens.space16),
     decoration: BoxDecoration(
       color: cardBg,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(AppTokens.r16),
       border: Border.all(
         color: accentColor.withValues(alpha: 0.22),
         width: 1.2,
@@ -97,27 +99,18 @@ Widget _buildTransferProgressContent({
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(
-                color: accentColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(AppTokens.r8),
-              ),
-              alignment: Alignment.center,
-              child: AppFileGlyph(
-                mimeType: transfer.fileName.contains('.')
-                    ? 'image/${transfer.fileName.split('.').last}'
-                    : null,
-                size: 14,
-                glow: false,
-              ),
+            _TransferProgressItemIcon(
+              fileName: transfer.fileName,
+              accentColor: accentColor,
+              size: 44.0,
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppTokens.space12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Row(
                     children: [
@@ -127,13 +120,13 @@ Widget _buildTransferProgressContent({
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
                             color: cs.onSurface,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppTokens.space8),
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -141,13 +134,13 @@ Widget _buildTransferProgressContent({
                         ),
                         decoration: BoxDecoration(
                           color: badgeBg,
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(AppTokens.r20),
                         ),
                         child: Text(
                           badgeLabel,
                           style: TextStyle(
                             fontSize: 10,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w600,
                             color: badgeFg,
                             fontFeatures: AppTokens.tabularNums,
                           ),
@@ -158,32 +151,31 @@ Widget _buildTransferProgressContent({
                   const SizedBox(height: 2),
                   Text(
                     _buildTransferSubtitle(transfer),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11,
                       color: cs.onSurfaceVariant,
                       fontFeatures: AppTokens.tabularNums,
                     ),
                   ),
-                  if (!isTerminal && progress > 0) ...[
-                    const SizedBox(height: 8),
-                    AppProgressBar(
-                      value: progress,
-                      height: 4.0,
-                      color: accentColor,
-                      backgroundColor: AppTokens.elevatedFor(context),
-                      animate: true,
-                    ),
-                  ],
                 ],
               ),
             ),
           ],
         ),
+        if (showMetrics)
+          _TransferProgressItemMetrics(
+            transfer: transfer,
+            accentColor: accentColor,
+            colorScheme: cs,
+          ),
         if (footer != null) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: AppTokens.space8),
           footer,
         ],
       ],
     ),
   );
 }
+

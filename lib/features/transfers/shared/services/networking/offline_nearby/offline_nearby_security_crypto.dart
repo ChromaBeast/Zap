@@ -33,11 +33,13 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
         info: utf8.encode('offline-nearby-secure-v2'),
       );
       final keyBytes = await derived.extractBytes();
+      final rawKeyBytes = Uint8List.fromList(keyBytes.sublist(0, 32));
       final authKey = keyBytes.sublist(32, 64);
       return _OfflineNearbySecureSession(
         requestId: requestId,
         verificationCode: _verificationCode(authKey, requestId),
-        encryptionKey: SecretKey(keyBytes.sublist(0, 32)),
+        encryptionKey: SecretKey(rawKeyBytes),
+        encryptionKeyBytes: rawKeyBytes,
         authKey: authKey,
       );
     } on FormatException {
@@ -158,14 +160,14 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
       );
     }
 
-    final keyBytes = await session.encryptionKey.extractBytes();
+    final keyBytes = session.encryptionKeyBytes;
     final bytesToSend = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
     final nonceToSend = nonce is Uint8List ? nonce : Uint8List.fromList(nonce);
 
-    return Isolate.run(() async {
-      final box = await AesGcm.with256bits().encrypt(
+    return Isolate.run(() {
+      final box = DartAesGcm.with256bits().encryptSync(
         bytesToSend,
-        secretKey: SecretKey(keyBytes),
+        secretKeyData: SecretKeyData(keyBytes),
         nonce: nonceToSend,
         aad: aadBytes,
       );
@@ -195,7 +197,7 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
       );
     }
 
-    final keyBytes = await session.encryptionKey.extractBytes();
+    final keyBytes = session.encryptionKeyBytes;
     final cipherText = payload.cipherText is Uint8List
         ? payload.cipherText
         : Uint8List.fromList(payload.cipherText);
@@ -206,14 +208,14 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
         ? payload.mac
         : Uint8List.fromList(payload.mac);
 
-    return Isolate.run(() async {
-      return AesGcm.with256bits().decrypt(
+    return Isolate.run(() {
+      return DartAesGcm.with256bits().decryptSync(
         SecretBox(
           cipherText,
           nonce: nonce,
           mac: Mac(macBytes),
         ),
-        secretKey: SecretKey(keyBytes),
+        secretKeyData: SecretKeyData(keyBytes),
         aad: aadBytes,
       );
     });
