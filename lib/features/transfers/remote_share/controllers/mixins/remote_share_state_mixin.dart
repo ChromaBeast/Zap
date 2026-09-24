@@ -102,6 +102,7 @@ mixin _RemoteShareStateMixin on AppFeatureState {
     String targetUid,
     String targetDeviceId, {
     String? transferId,
+    String? friendRequestId,
   });
   Future<void> _sendDirectFileToTarget({
     required ShareableFile file,
@@ -112,6 +113,7 @@ mixin _RemoteShareStateMixin on AppFeatureState {
     required DirectTransferPreference preference,
     bool? sameLocalNetworkHint,
     String? transferId,
+    String? friendRequestId,
   });
   Future<void> sendSelectedFilesToDevice(DeviceModel device);
   Future<void> sendSelectedFilesToFriend(String uid, String name);

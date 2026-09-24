@@ -20,7 +20,6 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
   bool _loading = true;
   bool _storageGranted = false;
   bool _cameraGranted = false;
-  bool _locationGranted = false;
   bool _notificationsGranted = false;
 
   @override
@@ -34,7 +33,6 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
         await _permissions.getNotificationPermissionState();
     final storageGranted = await _permissions.isStoragePermissionGranted();
     final cameraGranted = await _permissions.isCameraPermissionGranted();
-    final locationGranted = await _permissions.isLocationPermissionGranted();
     final notificationsGranted =
         notificationState == NotificationPermissionState.granted ||
             notificationState == NotificationPermissionState.notRequired;
@@ -43,7 +41,6 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
     setState(() {
       _storageGranted = storageGranted;
       _cameraGranted = cameraGranted;
-      _locationGranted = locationGranted;
       _notificationsGranted = notificationsGranted;
       _loading = false;
     });
@@ -52,27 +49,14 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
   List<SetupItem> _buildItems() => [
         SetupItem(
           title: 'Photos & Files access',
-          subtitle: 'To pick files to send and save received ones.',
-          completedSubtitle: 'Ready to pick & save files!',
-          estimatedTime: '~ 1 min',
+          subtitle: 'Choose files to send and a folder for received files.',
+          completedSubtitle: 'File picker is ready to use.',
+          estimatedTime: 'No setup needed',
           complete: _storageGranted,
           icon: Icons.folder_open_rounded,
           color: AppTokens.signalBlue,
           action: () async {
             await _permissions.requestStoragePermissions();
-            await _refresh();
-          },
-        ),
-        SetupItem(
-          title: 'Local Network sharing',
-          subtitle: 'To find nearby devices on Wi-Fi without internet.',
-          completedSubtitle: 'Nearby Wi-Fi discovery active!',
-          estimatedTime: '~ 1 min',
-          complete: _locationGranted,
-          icon: Icons.radar_rounded,
-          color: AppTokens.signalBlue,
-          action: () async {
-            await _permissions.requestLocationPermission();
             await _refresh();
           },
         ),

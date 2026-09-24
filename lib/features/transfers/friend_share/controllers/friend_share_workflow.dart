@@ -9,6 +9,7 @@ import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_admission.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:zap/shared/utils/transfer_string_utils.dart';

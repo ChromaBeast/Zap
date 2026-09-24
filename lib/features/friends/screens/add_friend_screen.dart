@@ -1,236 +1,146 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/providers/feature_providers.dart';
-import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_discovery_models.dart';
 import 'package:zap/shared/state/zap.dart';
 
-class AddFriendScreen extends ConsumerStatefulWidget {
+class AddFriendScreen extends ConsumerWidget {
   const AddFriendScreen({super.key});
 
   @override
-  ConsumerState<AddFriendScreen> createState() => _AddFriendScreenState();
-}
-
-class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
-  String _activeTab = 'search'; // 'search', 'qr', 'invite'
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.watch(friendsStateProvider);
-
     return AppScaffold(
       ambient: AmbientMode.breathe,
       ambientColor: AppTokens.signalPurple,
       appBar: const AppAppBar(titleText: 'Find people'),
       body: Column(
         children: [
-          _buildModeChipsRow(),
-          const SizedBox(height: AppTokens.space16),
-          Expanded(
-            child: AnimatedSwitcher(
-              duration: AppMotion.normal,
-              transitionBuilder: (child, animation) {
-                return FadeTransition(
-                  opacity: animation,
-                  child: ScaleTransition(
-                    scale: Tween<double>(begin: 0.95, end: 1.0).animate(animation),
-                    child: child,
-                  ),
-                );
-              },
-              child: _buildActiveView(controller),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildModeChipsRow() {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: AppTokens.space20),
-      child: Row(
-        children: [
-          AppChip(
-            label: 'Search',
-            isSelected: _activeTab == 'search',
-            onTap: () => setState(() => _activeTab = 'search'),
-          ),
-          const SizedBox(width: AppTokens.space8),
-          AppChip(
-            label: 'QR code',
-            isSelected: _activeTab == 'qr',
-            onTap: () => setState(() => _activeTab = 'qr'),
-          ),
-          const SizedBox(width: AppTokens.space8),
-          AppChip(
-            label: 'Invite link',
-            isSelected: _activeTab == 'invite',
-            onTap: () => setState(() => _activeTab = 'invite'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildActiveView(FriendsFeatureState controller) {
-    switch (_activeTab) {
-      case 'qr':
-        return _buildQrView(controller);
-      case 'invite':
-        return _buildInviteView(controller);
-      case 'search':
-      default:
-        return _buildSearchView(controller);
-    }
-  }
-
-  Widget _buildSearchView(FriendsFeatureState controller) {
-    return AppSignalBuilder(() {
-      final results = controller.searchResults;
-      return Column(
-        key: const ValueKey('searchView'),
-        children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppTokens.space20, vertical: AppTokens.space8),
+            padding: const EdgeInsets.fromLTRB(
+              AppTokens.space20,
+              AppTokens.space12,
+              AppTokens.space20,
+              AppTokens.space8,
+            ),
             child: AppSearchBar(
               controller: controller.emailController,
-              hint: 'friend@example.com or @username',
-              onChanged: (_) {},
+              hint: 'Search by handle or email',
+              onChanged: controller.onSearchQueryChanged,
             ),
           ),
-          const SizedBox(height: AppTokens.space8),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppTokens.space20),
-            child: AppButton(
-              label: 'Search',
-              icon: LucideIcons.search,
-              isLoading: controller.isSearching.value,
-              fullWidth: true,
-              onTap: controller.searchForPerson,
-            ),
-          ),
-          const SizedBox(height: AppTokens.space16),
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: AppTokens.space20),
-              itemCount: results.length,
-              itemBuilder: (context, index) {
-                final result = results[index];
-                final name = result.primaryLabel;
-                final eligible = result.relationship == FriendRelationshipState.eligible;
-
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: AppTokens.space8),
-                  child: AppCard(
-                    child: Row(
-                      children: [
-                        AppAvatar(initials: name.substring(0, 1), size: 40),
-                        const SizedBox(width: AppTokens.space16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                name,
-                                style: AppTokens.titleMd.copyWith(color: AppTokens.textFor(context)),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                result.email,
-                                style: AppTokens.bodyMd.copyWith(color: AppTokens.tertiaryTextFor(context)),
-                              ),
-                            ],
-                          ),
-                        ),
-                        AppButton(
-                          label: eligible ? 'Add' : 'Pending',
-                          variant: eligible ? AppButtonVariant.primary : AppButtonVariant.secondary,
-                          compact: true,
-                          onTap: result.canSendRequest ? () => controller.sendSearchResultRequest(result) : null,
-                        ),
-                      ],
+            child: AppSignalBuilder(() {
+              final results = controller.searchResults;
+              if (controller.isSearching.value && results.isEmpty) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (results.isEmpty) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTokens.space24),
+                    child: Text(
+                      controller.searchMessage.value,
+                      textAlign: TextAlign.center,
+                      style: AppTokens.bodyMd.copyWith(
+                        color: AppTokens.tertiaryTextFor(context),
+                      ),
                     ),
                   ),
                 );
-              },
-            ),
+              }
+              return ListView.builder(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppTokens.space20,
+                  vertical: AppTokens.space8,
+                ),
+                itemCount: results.length,
+                itemBuilder: (context, index) => _SearchResultTile(
+                  result: results[index],
+                  onSend: () =>
+                      controller.sendSearchResultRequest(results[index]),
+                ),
+              );
+            }),
           ),
         ],
-      );
-    });
-  }
-
-  Widget _buildQrView(FriendsFeatureState controller) {
-    final payload = controller.contactQrPayload ?? 'Zap://person?uid=unknown';
-    return Center(
-      key: const ValueKey('qrView'),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppTokens.space24),
-        child: Column(
-          children: [
-            AppQRDisplay(data: payload, size: 220),
-            const SizedBox(height: AppTokens.space24),
-            AppButton(
-              label: 'Scan their QR',
-              variant: AppButtonVariant.secondary,
-              icon: LucideIcons.scan,
-              onTap: controller.scanPersonQr,
-            ),
-          ],
-        ),
       ),
     );
   }
+}
 
-  Widget _buildInviteView(FriendsFeatureState controller) {
-    final payload = controller.contactQrPayload ?? 'unknown';
-    final inviteLink = 'Zap://person?uid=$payload';
+class _SearchResultTile extends StatelessWidget {
+  const _SearchResultTile({required this.result, required this.onSend});
 
-    return Center(
-      key: const ValueKey('inviteView'),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppTokens.space24),
-        child: AppCard(
-          glow: AppTokens.signalPurple,
-          child: Column(
-            children: [
-              Text(
-                'Share invite link',
-                style: AppTokens.titleLg.copyWith(color: AppTokens.textFor(context)),
+  final FriendSearchResult result;
+  final VoidCallback onSend;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = result.primaryLabel.trim().isEmpty
+        ? 'Zap user'
+        : result.primaryLabel.trim();
+    final identifier = result.matchingIdentifier;
+    final relationshipLabel = switch (result.relationship) {
+      FriendRelationshipState.friend => 'Friends',
+      FriendRelationshipState.outgoingRequest => 'Request sent',
+      FriendRelationshipState.incomingRequest => 'Request received',
+      FriendRelationshipState.self => 'You',
+      FriendRelationshipState.eligible => 'Add',
+    };
+    final canSend = result.canSendRequest;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppTokens.space8),
+      child: AppCard(
+        child: Row(
+          children: [
+            AppAvatar(
+              initials: name.characters.first.toUpperCase(),
+              size: 40,
+            ),
+            const SizedBox(width: AppTokens.space16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    result.displayName.trim().isEmpty
+                        ? name
+                        : result.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTokens.titleMd.copyWith(
+                      color: AppTokens.textFor(context),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    identifier,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTokens.bodyMd.copyWith(
+                      color: AppTokens.tertiaryTextFor(context),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppTokens.space12),
-              AppTextField(
-                label: 'Your invite link',
-                controller: TextEditingController(text: inviteLink),
-                readOnly: true,
-                suffixIcon: IconButton(
-                  icon: const Icon(LucideIcons.copy),
-                  onPressed: () {
-                    Clipboard.setData(ClipboardData(text: inviteLink));
-                    AppToast.success('Invite link copied');
-                  },
-                ),
-              ),
-              const SizedBox(height: AppTokens.space20),
-              AppButton(
-                label: 'Share link',
-                variant: AppButtonVariant.primary,
-                fullWidth: true,
-                onTap: () {
-                  Clipboard.setData(ClipboardData(text: inviteLink));
-                  AppToast.success('Invite link copied');
-                },
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(width: AppTokens.space8),
+            AppButton(
+              label: relationshipLabel,
+              icon: canSend ? LucideIcons.user_plus : null,
+              variant: canSend
+                  ? AppButtonVariant.primary
+                  : AppButtonVariant.secondary,
+              compact: true,
+              onTap: canSend ? onSend : null,
+            ),
+          ],
         ),
       ),
     );

@@ -22,7 +22,7 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
     }
     try {
       isDiscoverable.value = true;
-      final ready = await ensureLocalNetworkReady(requestPermission: true);
+      final ready = await ensureLocalNetworkReady();
       if (!ready) {
         isDiscoverable.value = false;
         return false;
@@ -85,7 +85,7 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
     await _closeSocketIfIdle(
       force: !_shouldWatchNearby && !_shouldAdvertiseOwnDevices,
     );
-    await ensureLocalNetworkReady(requestPermission: false);
+    await ensureLocalNetworkReady();
   }
 
   void startWatchingNearby() {

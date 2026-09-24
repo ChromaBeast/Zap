@@ -11,6 +11,20 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
+    function hasNoHandleIdentity() {
+      return !request.resource.data.keys().hasAny([
+        'handle',
+        'handleNormalized'
+      ]);
+    }
+
+    function handleIdentityUnchanged() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+        'handle',
+        'handleNormalized'
+      ]);
+    }
+
     function userExists(userId) {
       return exists(/databases/$(database)/documents/users/$(userId));
     }
@@ -85,7 +99,9 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow read, create, update, delete: if isOwner(userId);
+      allow read, delete: if isOwner(userId);
+      allow create: if isOwner(userId) && hasNoHandleIdentity();
+      allow update: if isOwner(userId) && handleIdentityUnchanged();
 
       match /public/{doc} {
         allow read: if doc == 'profile' &&
@@ -102,7 +118,8 @@ service cloud.firestore {
               )
             )
           );
-        allow write: if isOwner(userId) && doc == 'profile';
+        allow create: if isOwner(userId) && doc == 'profile' && hasNoHandleIdentity();
+        allow update: if isOwner(userId) && doc == 'profile' && handleIdentityUnchanged();
       }
 
       match /friends/{friendId} {

@@ -7,6 +7,7 @@ type BatchOperation =
 let rtdbState: JsonMap = {};
 let firestoreState: JsonMap = { users: {} };
 let pushCounter = 0;
+let transactionQueue: Promise<void> = Promise.resolve();
 const secretValues = new Map<string, string>();
 
 const firestoreFriendDocs = new Set<string>();
@@ -187,7 +188,15 @@ function setUserProfile(uid: string, data: JsonMap): void {
 
 function applyBatchOperation(operation: BatchOperation): void {
   if (operation.type === "set") {
-    setAtPath(firestoreState, operation.path, operation.data);
+    if (operation.options?.merge === true) {
+      const existing = getAtPath(firestoreState, operation.path);
+      setAtPath(firestoreState, operation.path, {
+        ...(existing && typeof existing === "object" ? existing : {}),
+        ...operation.data,
+      });
+    } else {
+      setAtPath(firestoreState, operation.path, operation.data);
+    }
     return;
   }
   removeAtPath(firestoreState, operation.path);
@@ -223,7 +232,12 @@ class MockFirestoreDocument {
   }
 
   async set(data: JsonMap, _options?: JsonMap): Promise<void> {
-    setAtPath(firestoreState, this.path, data);
+    applyBatchOperation({
+      type: "set",
+      path: this.path,
+      data,
+      ...( _options ? { options: _options } : {}),
+    });
   }
 
   async delete(): Promise<void> {
@@ -273,23 +287,38 @@ class MockFirestoreDocument {
 
 class MockFirestoreQuery {
   constructor(
-    private readonly field: string,
-    private readonly value: any,
+    private readonly filters: { field: string; op: string; value: any }[],
     private readonly limitValue = 0
   ) {}
 
+  where(field: string, op: string, value: any): MockFirestoreQuery {
+    return new MockFirestoreQuery(
+      [...this.filters, { field, op, value }],
+      this.limitValue
+    );
+  }
+
   limit(limitValue: number): MockFirestoreQuery {
-    return new MockFirestoreQuery(this.field, this.value, limitValue);
+    return new MockFirestoreQuery(this.filters, limitValue);
   }
 
   async get(): Promise<any> {
     const users = getAtPath(firestoreState, "users") ?? {};
     const docs = Object.entries(users)
       .filter(([, value]) => value && typeof value === "object")
-      .filter(([, value]) => (value as JsonMap)[this.field] === this.value)
+      .filter(([, value]) =>
+        this.filters.every(({ field, op, value: expected }) => {
+          const actual = (value as JsonMap)[field];
+          if (op === "==") return actual === expected;
+          if (op === ">=") return typeof actual === "string" && actual >= expected;
+          if (op === "<=") return typeof actual === "string" && actual <= expected;
+          throw new Error(`Unexpected operator ${op}`);
+        })
+      )
       .map(([id, value]) => ({
         id,
         data: () => value as JsonMap,
+        ref: new MockFirestoreDocument(`users/${id}`),
       }));
 
     const limitedDocs = this.limitValue > 0 ? docs.slice(0, this.limitValue) : docs;
@@ -325,21 +354,43 @@ class MockFirestoreBatch {
 }
 
 function firestoreApi(): any {
-  return {
-    collection: (name: string) => {
-      if (name !== "users") {
-        throw new Error(`Unexpected collection ${name}`);
+  const collection = (name: string) => ({
+    doc: (uid: string) => new MockFirestoreDocument(`${name}/${uid}`),
+    where: (field: string, op: string, value: any) => {
+      if (!["==", ">=", "<="].includes(op)) {
+        throw new Error(`Unexpected operator ${op}`);
       }
-
-      return {
-        doc: (uid: string) => new MockFirestoreDocument(`users/${uid}`),
-        where: (field: string, op: string, value: any) => {
-          if (op !== "==") {
-            throw new Error(`Unexpected operator ${op}`);
-          }
-          return new MockFirestoreQuery(field, value);
-        },
-      };
+      return new MockFirestoreQuery([{ field, op, value }]);
+    },
+  });
+  return {
+    collection,
+    runTransaction: async (callback: (transaction: any) => Promise<any>) => {
+      const operation = transactionQueue.then(async () => {
+        const writes: BatchOperation[] = [];
+        const transaction = {
+          get: (ref: MockFirestoreDocument) => ref.get(),
+          set: (ref: MockFirestoreDocument, data: JsonMap, options?: JsonMap) => {
+            writes.push({
+              type: "set",
+              path: ref.path,
+              data,
+              ...(options ? { options } : {}),
+            });
+          },
+          delete: (ref: MockFirestoreDocument) => {
+            writes.push({ type: "delete", path: ref.path });
+          },
+        };
+        const result = await callback(transaction);
+        writes.forEach(applyBatchOperation);
+        return result;
+      });
+      transactionQueue = operation.then(
+        () => undefined,
+        () => undefined
+      );
+      return operation;
     },
     batch: () => new MockFirestoreBatch(),
   };
@@ -449,6 +500,7 @@ function resetHarness(): void {
   firestoreOutgoingRequestDocs.clear();
   batchOperations.length = 0;
   pushCounter = 0;
+  transactionQueue = Promise.resolve();
   secretValues.clear();
   mockSendEachForMulticast.mockReset();
   mockGetUser.mockReset();
@@ -518,6 +570,10 @@ function addUserProfile(
   });
 }
 
+function addHandleReservation(handle: string, uid: string): void {
+  setAtPath(firestoreState, `handles/${handle}`, { uid, handle });
+}
+
 function addDevice(
   uid: string,
   deviceId: string,
@@ -574,6 +630,7 @@ export {
   addDevice,
   addDiscoveryWindow,
   addFriendEdge,
+  addHandleReservation,
   addIncomingRequestEdge,
   addOutgoingRequestEdge,
   addUserProfile,

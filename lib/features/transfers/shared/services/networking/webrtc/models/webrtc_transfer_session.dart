@@ -30,6 +30,15 @@ class WebRTCTransferSession {
   String turnDiagnostics = '';
   WebRTCConnectionRoute activeConnectionRoute = WebRTCConnectionRoute.unknown;
 
+  /// True once this session's peer connection includes TURN servers (relay
+  /// attempt or mid-transfer escalation). Guards against repeat escalations.
+  bool usingRelayCandidates = false;
+
+  /// Set when a mid-transfer relay escalation has been tried for this
+  /// session, so a second failure falls through to teardown instead of
+  /// looping on setConfiguration + ICE restart.
+  bool relayEscalationAttempted = false;
+
   dynamic fileSink;
   int receivedBytes = 0;
   int expectedSize = 0;

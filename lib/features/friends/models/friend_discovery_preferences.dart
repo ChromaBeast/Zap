@@ -5,6 +5,7 @@ class FriendDiscoveryPreferences {
     required this.visibility,
     required this.acceptsInvites,
     this.shareOnlineStatus = true,
+    this.handleSearchEnabled = true,
   });
 
   final FriendDiscoveryVisibility visibility;
@@ -14,6 +15,9 @@ class FriendDiscoveryPreferences {
   /// offline even while the app is open.
   final bool shareOnlineStatus;
 
+  /// Controls handle prefix search independently from email visibility.
+  final bool handleSearchEnabled;
+
   factory FriendDiscoveryPreferences.fromFirestore(Map<String, dynamic>? data) {
     return FriendDiscoveryPreferences(
       visibility: friendDiscoveryVisibilityFromFirestore(
@@ -21,6 +25,7 @@ class FriendDiscoveryPreferences {
       ),
       acceptsInvites: data?['acceptsInvites'] as bool? ?? true,
       shareOnlineStatus: data?['shareOnlineStatus'] as bool? ?? true,
+      handleSearchEnabled: data?['handleSearchEnabled'] as bool? ?? true,
     );
   }
 
@@ -28,11 +33,13 @@ class FriendDiscoveryPreferences {
     FriendDiscoveryVisibility? visibility,
     bool? acceptsInvites,
     bool? shareOnlineStatus,
+    bool? handleSearchEnabled,
   }) {
     return FriendDiscoveryPreferences(
       visibility: visibility ?? this.visibility,
       acceptsInvites: acceptsInvites ?? this.acceptsInvites,
       shareOnlineStatus: shareOnlineStatus ?? this.shareOnlineStatus,
+      handleSearchEnabled: handleSearchEnabled ?? this.handleSearchEnabled,
     );
   }
 }

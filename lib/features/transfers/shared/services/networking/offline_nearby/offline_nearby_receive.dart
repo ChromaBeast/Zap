@@ -23,10 +23,12 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       currentDeviceId: Zap.isRegistered<DeviceService>()
           ? Zap.find<DeviceService>().currentDeviceId
           : null,
-      allowTrustedFriendAutoAccept: true,
+      allowFriendClaim: true,
     );
 
-    if (admission.shouldAutoAccept &&
+    if ((admission.shouldAutoAccept ||
+            (secureSession.friendPreaccepted &&
+                admission.shouldNotifyForClaim)) &&
         initialHealth.writable &&
         initialHealth.enoughSpace) {
       final liveFiles = files
@@ -91,7 +93,7 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       return acceptedRequest;
     }
 
-    if (admission.shouldReject || admission.shouldNotifyForClaim) {
+    if (admission.shouldReject) {
       return null;
     }
 
@@ -141,6 +143,7 @@ extension OfflineNearbyReceive on OfflineNearbyService {
         requestId,
         senderLabel,
         files,
+        senderUid: senderUid,
         secureSession: secureSession,
       );
     }

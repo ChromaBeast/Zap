@@ -105,6 +105,7 @@ extension FriendShareSenderSingle on FriendShareWorkflow {
         friendUid: friendUid,
         deviceId: result.deviceId!,
         transferId: effectiveId,
+        requestId: requestId,
         friendName: friendName,
       );
     } on WebRTCTransferCancelledException catch (e) {

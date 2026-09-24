@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/features/app_shell/widgets/home_body_content.dart';
 import 'package:zap/features/app_shell/widgets/home_header.dart';
@@ -29,7 +29,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   late final TransferWorkflowWarmupService _warmupService;
   late bool _warmupReady;
   String? _clipboardText;
-  String? _dismissedText;
 
   @override
   void initState() {
@@ -38,18 +37,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     _warmupService = ref.read(transferWorkflowWarmupServiceProvider);
     _warmupReady = _warmupService.hasWarmControllers;
     _logCriticalHomeDependencies();
-    unawaited(_warmupService.warmConnectivity());
-    unawaited(_checkClipboard());
-    if (!_warmupReady) {
-      unawaited(
-        _warmupService.warmControllers().whenComplete(() {
-          if (!mounted) return;
-          setState(() {
-            _warmupReady = true;
-          });
-        }),
-      );
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startHomeWarmups());
   }
 
   @override
@@ -61,31 +49,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      unawaited(_warmupService.warmConnectivity());
-      unawaited(_checkClipboard());
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_warmupService.warmConnectivity());
+      });
     }
   }
 
-  Future<void> _checkClipboard() async {
-    if (kIsWeb) return;
+  void _startHomeWarmups() {
+    if (!mounted) return;
+    unawaited(_warmupService.warmConnectivity());
+    if (_warmupReady) return;
+    unawaited(_warmupService.warmControllers().whenComplete(() {
+      if (mounted) setState(() => _warmupReady = true);
+    }));
+  }
+
+  Future<void> _pasteClipboard() async {
     try {
       final data = await Clipboard.getData(Clipboard.kTextPlain);
       final text = data?.text;
       if (text != null && text.trim().isNotEmpty) {
-        if (text != _dismissedText && mounted) {
-          setState(() {
-            _clipboardText = text;
-          });
-        }
+        if (mounted) setState(() => _clipboardText = text);
       } else {
-        if (mounted) {
-          setState(() {
-            _clipboardText = null;
-          });
-        }
+        AppToast.info('Clipboard is empty');
       }
     } catch (e) {
-      Zap.log('Silent catch: Clipboard access failed => $e');
+      Zap.log('Clipboard paste action failed: $e');
+      AppToast.error('Could not read clipboard');
     }
   }
 
@@ -128,10 +118,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                             clipboardText: _clipboardText,
                             onDismissClipboard: () {
                               setState(() {
-                                _dismissedText = _clipboardText;
                                 _clipboardText = null;
                               });
                             },
+                            onPasteClipboard: _pasteClipboard,
                           ),
                         ),
                       ),
@@ -146,4 +136,3 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     );
   }
 }
-

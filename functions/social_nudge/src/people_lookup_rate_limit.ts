@@ -6,14 +6,12 @@ const LOOKUP_RATE_MAX = 30;
 
 export async function enforcePeopleLookupRateLimit(options: {
   requesterUid: string;
-  appId: string;
-  email: string;
 }): Promise<void> {
-  const bucket = normalizeBucket(options.email);
+  // One per-requester bucket prevents bypassing the limit by changing prefixes.
   const ref = admin
     .database()
     .ref(
-      `people_lookup_rate/${options.requesterUid}/${options.appId}/${bucket}`
+      `people_lookup_rate/${normalizeBucket(options.requesterUid)}`
     );
   const now = Date.now();
   let blocked = false;
@@ -51,8 +49,8 @@ export async function enforcePeopleLookupRateLimit(options: {
   }
 }
 
-function normalizeBucket(email: string): string {
-  const trimmed = email.trim().toLowerCase();
+function normalizeBucket(value: string): string {
+  const trimmed = value.trim().toLowerCase();
   if (trimmed.length === 0) return "unknown";
   return Buffer.from(trimmed).toString("base64url");
 }

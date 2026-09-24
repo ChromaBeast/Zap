@@ -31,7 +31,8 @@ class BackgroundAcceptJob {
 
 class BackgroundTransferJobStore {
   static const _key = 'bg.transfer.pending_accepts.v1';
-  static const _ttlMs = 5 * 60 * 1000; // 5 min max age
+  static const _ttlMs =
+      24 * 60 * 60 * 1000; // Requests are revalidated before acceptance.
   final GetStorage _storage;
 
   BackgroundTransferJobStore({GetStorage? storage})
@@ -43,13 +44,24 @@ class BackgroundTransferJobStore {
     _writeRawJobs(list);
   }
 
-  List<BackgroundAcceptJob> consumePendingAccepts() {
+  List<BackgroundAcceptJob> loadPendingAccepts() {
     final now = DateTime.now().millisecondsSinceEpoch;
     final all = _readRawJobs();
     final valid = all.where((job) => (now - job.timestampMs) < _ttlMs).toList();
-    _storage.remove(_key);
+    if (valid.length != all.length) _writeRawJobs(valid);
     return valid;
   }
+
+  void complete(BackgroundAcceptJob completed) {
+    final remaining = _readRawJobs()
+        .where((job) =>
+            job.requestId != completed.requestId ||
+            job.timestampMs != completed.timestampMs)
+        .toList();
+    _writeRawJobs(remaining);
+  }
+
+  void remove(BackgroundAcceptJob job) => complete(job);
 
   bool get hasPending {
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -61,7 +73,8 @@ class BackgroundTransferJobStore {
     final raw = _storage.read<List<dynamic>>(_key);
     if (raw == null) return [];
     return raw
-        .map((e) => BackgroundAcceptJob.fromJson(Map<String, dynamic>.from(e as Map)))
+        .map((e) =>
+            BackgroundAcceptJob.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
   }
 

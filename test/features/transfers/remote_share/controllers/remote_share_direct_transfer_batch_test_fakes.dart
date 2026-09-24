@@ -111,6 +111,7 @@ class _ScriptedDirectTransferService extends DirectTransferService {
     required DirectTransferTarget target,
     required DirectTransferStatusCallback onStatus,
     DirectTransferEventCallback? onEvent,
+    bool allowLan = true,
   }) async {
     connectCount += 1;
     targets.add(target);

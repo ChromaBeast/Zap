@@ -26,6 +26,8 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
     session.remoteDisplayName = displayName;
     session.allowPrivateHostCandidates = allowPrivateHostCandidates;
     session.connectionProfile = connectionProfile;
+    session.usingRelayCandidates = forceRelay;
+    session.relayEscalationAttempted = false;
     final auth = _auth ?? Zap.find<AuthService>();
     session.remoteUserId = targetUserId ?? auth.currentUser?.uid;
     session.isInitiator = true;
@@ -71,7 +73,7 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
     if (forceRelay) {
       Zap.log('WebRTC: Forcing TURN relay for connection attempt');
     }
-    session.peerConnection = await createPeerConnection(config);
+    session.peerConnection = await _takeOrCreatePeerConnection(config);
     _logTransferState('peer_connection_created',
         transferId: transferSessionId,
         data: {
@@ -161,6 +163,11 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
   }
 
   Future<void> _sendIceRestartOffer({bool forceRelay = false}) async {
+    if (forceRelay) {
+      // Escalation path: add TURN to the live peer connection in place so
+      // the restart actually gathers relay candidates (no DTLS teardown).
+      await _applyRelayConfigurationToActiveSession();
+    }
     final offer = await _peerConnection!.createOffer({
       'iceRestart': true,
     });

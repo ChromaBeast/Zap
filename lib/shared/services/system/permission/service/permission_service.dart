@@ -13,44 +13,14 @@ enum NotificationPermissionState {
 class PermissionService extends AppResource {
   final DeviceInfoPlugin _deviceInfo = DeviceInfoPlugin();
 
-  /// Requests storage permissions based on Android version.
+  /// FilePicker uses the system picker, so broad storage access is not needed.
   Future<bool> requestStoragePermissions() async {
-    // dart:io Platform throws under dart2js; nothing to request on web.
-    if (AppPlatform.isWeb) return true;
-    if (Platform.isAndroid) {
-      final androidInfo = await _deviceInfo.androidInfo;
-      if (androidInfo.version.sdkInt >= 33) {
-        // Android 13+
-        final photos = await Permission.photos.request();
-        final videos = await Permission.videos.request();
-        final audio = await Permission.audio.request();
-
-        // We consider it "granted" if we have at least partial access,
-        // or if the user granted the specific ones we need.
-        // For simplicity, checking if photos or videos are granted.
-        return photos.isGranted || videos.isGranted || audio.isGranted;
-      } else {
-        // Android < 13
-        final status = await Permission.storage.request();
-        return status.isGranted;
-      }
-    } else if (Platform.isIOS) {
-      // iOS handling
-      final status = await Permission.photos.request();
-      return status.isGranted || await Permission.storage.isGranted;
-    }
-    return true; // Web/Desktop assume true or handle differently
+    return true;
   }
 
-  /// Checks if storage/photo permissions are granted.
+  /// System file pickers grant access to user-selected files without a broad permission.
   Future<bool> isStoragePermissionGranted() async {
-    if (AppPlatform.isWeb) return true;
-    if (!Platform.isAndroid && !Platform.isIOS) return true;
-    final photos = await Permission.photos.status;
-    final storage = await Permission.storage.status;
-    final videos = await Permission.videos.status;
-    final audio = await Permission.audio.status;
-    return photos.isGranted || storage.isGranted || videos.isGranted || audio.isGranted;
+    return true;
   }
 
   /// Checks if camera permission is granted.
@@ -66,7 +36,6 @@ class PermissionService extends AppResource {
     final status = await Permission.camera.request();
     return status.isGranted;
   }
-
 
   Future<bool> requestLocationPermission() async {
     if (AppPlatform.isWeb) return true;
@@ -133,4 +102,3 @@ class PermissionService extends AppResource {
     return true;
   }
 }
-

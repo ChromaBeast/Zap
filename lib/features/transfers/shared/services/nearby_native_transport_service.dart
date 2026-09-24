@@ -7,6 +7,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:nearby_connections/nearby_connections.dart';
 import 'package:path/path.dart' as p;
 import 'package:permission_handler/permission_handler.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:uuid/uuid.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_payload_message.dart';

@@ -99,7 +99,7 @@ List<DirectTransferAttemptPlan> buildDirectTransferAttempts({
 }) {
   DirectTransferAttemptPlan directAttempt() => DirectTransferAttemptPlan(
         forceRelay: false,
-        allowPrivateHostCandidates: true,
+        allowPrivateHostCandidates: routePlan.allowPrivateHostCandidates,
         connectionProfile: routePlan.sameLocalNetwork
             ? WebRTCConnectionProfile.lanOptimized
             : WebRTCConnectionProfile.balanced,

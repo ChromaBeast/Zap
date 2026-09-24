@@ -76,7 +76,16 @@ class TransferSessionReservationService extends AppResource {
     required String recipientUid,
     required String recipientDeviceId,
     required String senderDeviceId,
+    String? friendRequestId,
   }) async {
+    if (friendRequestId != null) {
+      return _sessionService.createSessionResult(
+        recipientUid: recipientUid,
+        recipientDeviceId: recipientDeviceId,
+        senderDeviceId: senderDeviceId,
+        friendRequestId: friendRequestId,
+      );
+    }
     final reserved = await takeReservedSession(
       recipientUid: recipientUid,
       recipientDeviceId: recipientDeviceId,

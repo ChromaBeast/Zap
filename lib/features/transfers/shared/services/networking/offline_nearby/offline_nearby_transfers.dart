@@ -2,11 +2,19 @@ part of 'offline_nearby_service.dart';
 
 final Expando<Map<String, DateTime>> _offlineNearbyTransferStartedAt =
     Expando<Map<String, DateTime>>();
+final Expando<Map<String, int>> _offlineNearbyLastProgressUiAt =
+    Expando<Map<String, int>>();
 
 Map<String, DateTime> _offlineNearbyTransferStartTimesFor(
   OfflineNearbyService service,
 ) {
   return _offlineNearbyTransferStartedAt[service] ??= <String, DateTime>{};
+}
+
+Map<String, int> _offlineNearbyProgressUiTimesFor(
+  OfflineNearbyService service,
+) {
+  return _offlineNearbyLastProgressUiAt[service] ??= <String, int>{};
 }
 
 Duration? _offlineNearbyEtaFor(
@@ -39,6 +47,7 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
   void _forgetNearbyTransferState(String transferId) {
     _cancelledNearbyTransferIds.remove(transferId);
     _loggedNearbyCancellationIds.remove(transferId);
+    _offlineNearbyProgressUiTimesFor(this).remove(transferId);
   }
 
   void _addTransfer(ActiveTransfer transfer) {
@@ -73,6 +82,23 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
           .putIfAbsent(transferId, DateTime.now);
     }
     final current = activeTransfers[index];
+    // Nearby transfers report each 1 MB chunk. Limit identical-status progress
+    // writes to the reactive list to 10/sec; terminal and status changes pass.
+    final progressOnlyUpdate = progress != null &&
+        progress < 1.0 &&
+        (status == null || status == current.status) &&
+        detail == null &&
+        targetLabel == null &&
+        batchIndex == null &&
+        batchCount == null &&
+        etaRemaining == null &&
+        phase == null;
+    if (progressOnlyUpdate) {
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      final lastUpdateMs = _offlineNearbyProgressUiTimesFor(this)[transferId];
+      if (lastUpdateMs != null && nowMs - lastUpdateMs < 100) return;
+      _offlineNearbyProgressUiTimesFor(this)[transferId] = nowMs;
+    }
     activeTransfers[index] = current.copyWith(
       status: status,
       progress: progress,
@@ -155,145 +181,6 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
       isSender: isSender,
       status: 'cancelled',
       filePath: filePath,
-    );
-  }
-
-  void _markNearbyTransferUiCancelled(
-    String transferId, {
-    String? detail,
-  }) {
-    _updateTransfer(
-      transferId,
-      status: 'Cancelled',
-      detail: detail ?? 'Transfer cancelled',
-      phase: TransferUiPhase.cancelled,
-    );
-    _clearNearbyTransferActions(transferId);
-  }
-
-  Future<void> _cancelNearbyTransferResponse({
-    required OfflineNearbyPeer peer,
-    required _OfflineNearbySecureSession session,
-    required String requestId,
-    required String transferId,
-    required String actor,
-    required String reason,
-  }) async {
-    final client = HttpClient();
-    try {
-      final request = await client.postUrl(
-        Uri.http('${peer.address}:${peer.port}', '/nearby/cancel'),
-      );
-      request.headers.set(HttpHeaders.contentTypeHeader, 'application/json');
-      request.headers.set('x-zap-auth', _sessionToken(session));
-      request.write(jsonEncode({
-        'requestId': requestId,
-        'transferId': transferId,
-        'actor': actor,
-        'reason': reason,
-      }));
-      await request.close();
-    } catch (e) {
-      Zap.log(
-        'OfflineNearby: cancel request failed for '
-        '${TransferDiagnosticsPolicy.publicId(transferId)}: $e',
-      );
-    } finally {
-      client.close(force: true);
-    }
-  }
-
-  Future<bool> _confirmNearbyCancellation(String fileName) async {
-    final result = await Zap.dialog<bool>(
-      AppConfirmDialog(
-        titleText: 'Cancel Transfer?',
-        content: Text(
-          'Stop $fileName now? Partial data will be removed and the transfer will not resume.',
-        ),
-        primaryLabel: 'Cancel transfer',
-        onPrimary: () => Zap.back(result: true),
-        secondaryLabel: 'Keep going',
-        onSecondary: () => Zap.back(result: false),
-      ),
-      barrierDismissible: false,
-    );
-    return result ?? false;
-  }
-
-  Future<void> _cancelNearbyIncomingTransfer({
-    required String requestId,
-    required _OfflineNearbyAcceptedRequest accepted,
-    required _OfflineNearbyRequestFile file,
-  }) async {
-    if (!await _confirmNearbyCancellation(file.fileName)) return;
-    if (Zap.isDialogOpen ?? false) {
-      Zap.back();
-    }
-    _markNearbyTransferCancelled(file.transferId);
-    _markNearbyTransferUiCancelled(
-      file.transferId,
-      detail: 'Cancelled by you.',
-    );
-    final resolution = await _resolveReceiveResolution(accepted, file);
-    final tempFile = File(resolution.tempPath);
-    if (await tempFile.exists()) {
-      await tempFile.delete();
-    }
-    Zap.find<ReceivePreferencesService>().completeTransfer(file.transferId);
-    accepted.completeTransfer(file.transferId);
-    if (accepted.isEmpty) {
-      _acceptedRequests.remove(requestId);
-      _secureSessions.remove(requestId);
-    }
-    await _logNearbyCancellationOnce(
-      transferId: file.transferId,
-      fileName: file.fileName,
-      fileSize: file.fileSize,
-      userOrDeviceName: accepted.senderLabel,
-      isSender: false,
-    );
-    _scheduleTransferCleanup(file.transferId);
-  }
-
-  Future<void> _cancelNearbyOutgoingTransfer({
-    required OfflineNearbyPeer peer,
-    required _OfflineNearbySecureSession session,
-    required String requestId,
-    required _OfflineNearbyOutgoingFile desc,
-  }) async {
-    if (!await _confirmNearbyCancellation(desc.file.name)) return;
-    if (Zap.isDialogOpen ?? false) {
-      Zap.back();
-    }
-    _markNearbyTransferCancelled(desc.transferId);
-    _markNearbyTransferUiCancelled(
-      desc.transferId,
-      detail: 'Cancelled by you.',
-    );
-    _clearNearbyRecovery([desc.transferId]);
-    session.markTransferCancelled(
-      desc.transferId,
-      actor: 'sender',
-      reason: 'user_cancelled',
-    );
-    await _logNearbyCancellationOnce(
-      transferId: desc.transferId,
-      fileName: desc.file.name,
-      fileSize: desc.file.size,
-      userOrDeviceName: peer.displayName,
-      isSender: true,
-      filePath: desc.file.path,
-    );
-    _scheduleTransferCleanup(desc.transferId);
-    unawaited(
-      _cancelNearbyTransferResponse(
-        peer: peer,
-        session: session,
-        requestId: requestId,
-        transferId: desc.transferId,
-        actor: 'sender',
-        reason: 'user_cancelled',
-      ),
     );
   }
 }

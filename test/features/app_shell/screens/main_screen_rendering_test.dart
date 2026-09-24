@@ -75,29 +75,41 @@ part 'main_screen_rendering_test_system_fakes.dart';
 part 'main_screen_rendering_test_setup.dart';
 
 void main() {
+  // Each test rebuilds all fakes from scratch so singletons never leak
+  // between screens. Always keep this tearDown.
+  tearDown(() async => Zap.reset());
+
+  // Fixed viewport so layout tests don't depend on the host machine.
+  Future<void> setTestWindow(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1000, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+  }
+
   testWidgets('HomeScreen Rendering Test', (WidgetTester tester) async {
+    await setTestWindow(tester);
     await tester.runAsync(() => setupFakes());
     await tester.pumpWidget(wrapWithRiverpod(const HomeScreen()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    debugPrint('HomeScreen rendered successfully!');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
-
-
   testWidgets('FriendsScreen Rendering Test', (WidgetTester tester) async {
+    await setTestWindow(tester);
     await tester.runAsync(() => setupFakes());
     await tester.pumpWidget(wrapWithRiverpod(const FriendsScreen()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    debugPrint('FriendsScreen rendered successfully!');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(FriendsScreen), findsOneWidget);
   });
 
   testWidgets('HistoryScreen Rendering Test', (WidgetTester tester) async {
+    await setTestWindow(tester);
     await tester.runAsync(() => setupFakes());
     await tester.pumpWidget(wrapWithRiverpod(const HistoryScreen()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    debugPrint('HistoryScreen rendered successfully!');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(HistoryScreen), findsOneWidget);
   });
 }

@@ -5,6 +5,7 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_route_planner.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_connection_support.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
@@ -64,6 +65,7 @@ class DirectTransferService extends AppResource {
     required DirectTransferTarget target,
     required DirectTransferStatusCallback onStatus,
     DirectTransferEventCallback? onEvent,
+    bool allowLan = true,
   }) async {
     final warmConnection = await _tryReuseWarmConnection(target, onEvent);
     if (warmConnection != null) {
@@ -96,6 +98,47 @@ class DirectTransferService extends AppResource {
     );
 
     final sessionResult = await sessionResultFuture;
+    final lanSecret = sessionResult.sessionRecord?.lanSecret;
+    if (allowLan &&
+        target.friendRequestId != null &&
+        _transportOverrideService.overrideMode != TransferTransportOverride.forceRelay &&
+        target.preference != DirectTransferPreference.preferRelay &&
+        _authService.currentUser?.uid != target.recipientUid &&
+        lanSecret != null &&
+        Zap.isRegistered<LocalNearbyService>()) {
+      final nearby = Zap.find<LocalNearbyService>();
+      final peer = nearby.findPeerForDevice(
+        uid: target.recipientUid,
+        deviceId: target.recipientDeviceId,
+      );
+      if (peer != null && !peer.isExpired) {
+        onStatus('Connecting on local network…');
+        onEvent?.call('friend_lan_selected', data: {
+          'sessionId': sessionResult.transferId,
+          'targetUid': target.recipientUid,
+          'targetDeviceId': target.recipientDeviceId,
+        });
+        return DirectTransferConnection(
+          sessionId: sessionResult.transferId,
+          sameLocalNetwork: true,
+          allowPrivateHostCandidates: false,
+          effectivePreference: WebRTCTransportPreference.preferDirect,
+          connectionProfile: WebRTCConnectionProfile.lanOptimized,
+          sessionResult: sessionResult,
+          routeKind: TransferRouteKind.lan,
+          connectionSubtype: TransferConnectionSubtype.nearbyCompat,
+          fallbackUsed: false,
+          fallbackChain: const [
+            TransferConnectionSubtype.nearbyCompat,
+            TransferConnectionSubtype.webrtcDirect,
+            TransferConnectionSubtype.webrtcRelay,
+          ],
+          setupLatencyMs: sessionStopwatch.elapsedMilliseconds,
+          lanPeer: peer,
+          lanSecret: lanSecret,
+        );
+      }
+    }
     final networkHintHash = sessionResult.sessionRecord?.networkHintHash ??
         speculativeHash;
     final cacheKey =

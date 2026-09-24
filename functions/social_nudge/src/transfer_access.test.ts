@@ -14,6 +14,7 @@ const indexModule = require("./index");
 const CreateTransferSession = indexModule.CreateTransferSession.handler;
 const KeepTransferSessionAlive = indexModule.KeepTransferSessionAlive.handler;
 const CreateTransferRequest = indexModule.CreateTransferRequest.handler;
+const RespondTransferRequest = indexModule.RespondTransferRequest.handler;
 const SocialNudge = indexModule.SocialNudge.handler;
 
 describe("transfer access contract", () => {
@@ -81,6 +82,37 @@ describe("transfer access contract", () => {
 
     expect(result.authorizationMode).toBe("friends");
     expect(result.networkHintHash).toBeNull();
+  });
+
+  test("friend LAN secret is bound to an accepted request and device", async () => {
+    addFriendEdge("alice", "bob");
+    addFriendEdge("bob", "alice");
+    addDevice("bob", "laptop");
+    const created = await CreateTransferRequest(
+      { recipientUid: "bob", senderDeviceId: "phone",
+        fileName: "hello.txt", fileSize: 5, senderTransferId: "file-1" },
+      { auth: { uid: "alice", token: {} } },
+    );
+    await expect(CreateTransferSession(
+      { recipientUid: "bob", recipientDeviceId: "laptop",
+        senderDeviceId: "phone", friendRequestId: created.requestId },
+      { auth: { uid: "alice", token: {} } },
+    )).rejects.toMatchObject({ code: "permission-denied" });
+    await RespondTransferRequest(
+      { requestId: created.requestId, action: "accepted",
+        acceptedDeviceId: "laptop" },
+      { auth: { uid: "bob", token: {} } },
+    );
+    const session = await CreateTransferSession(
+      { recipientUid: "bob", recipientDeviceId: "laptop",
+        senderDeviceId: "phone", friendRequestId: created.requestId },
+      { auth: { uid: "alice", token: {} } },
+    );
+    expect(session.lanSecret).toMatch(/^[A-Za-z0-9_-]+$/);
+    expect(Buffer.from(session.lanSecret, "base64url")).toHaveLength(32);
+    expect(getRtdbValue(`transfer_sessions/alice/${session.transferId}`))
+      .toMatchObject({ friendRequestId: created.requestId,
+        lanAcceptedTransferIds: ["file-1"], lanSecret: session.lanSecret });
   });
 
   test("CreateTransferSession rejects blocked users before transfer setup", async () => {

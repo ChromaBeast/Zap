@@ -16,7 +16,16 @@ class OutgoingRequestTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final primaryLabel = request.toEmail.trim();
+    final primaryLabel = request.toDisplayName.trim().isNotEmpty
+        ? request.toDisplayName.trim()
+        : request.toIdentifier.trim().isNotEmpty
+            ? request.toIdentifier.trim()
+            : request.toEmail.trim().isNotEmpty
+                ? request.toEmail.trim()
+                : 'Zap user';
+    final identifier = request.toIdentifier.trim().isNotEmpty
+        ? request.toIdentifier.trim()
+        : request.toEmail.trim();
 
     return FriendCardSurface(
       borderColor: theme.dividerColor.withValues(alpha: 0.85),
@@ -49,7 +58,9 @@ class OutgoingRequestTile extends StatelessWidget {
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        'Pending',
+                        identifier.isNotEmpty && identifier != primaryLabel
+                            ? '$identifier · Pending'
+                            : 'Pending',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurface
                               .withValues(alpha: 0.62),

@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:isolate';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:io'
     show
@@ -20,12 +20,12 @@ import 'dart:io'
         RandomAccessFile,
         SocketException;
 import 'package:drift/drift.dart' as d;
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:crypto/crypto.dart' as legacy_crypto;
 import 'package:cryptography/cryptography.dart';
-import 'package:cryptography/dart.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:path/path.dart' as p;
@@ -38,7 +38,6 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/network/local_network_platform_service.dart';
-import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
@@ -46,6 +45,7 @@ import 'package:zap/shared/services/system/storage/secure_storage_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_diagnostics_policy.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart';
@@ -57,6 +57,7 @@ import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_request_payload.dart';
+import 'offline_nearby_cipher_pool.dart';
 
 part 'offline_nearby_internal_models.dart';
 part 'offline_nearby_peer.dart';
@@ -64,6 +65,7 @@ part 'offline_nearby_security_identity.dart';
 part 'offline_nearby_security_crypto.dart';
 part 'offline_nearby_security_dialogs.dart';
 part 'offline_nearby_security_client.dart';
+part 'offline_nearby_friend_lan_auth.dart';
 part 'offline_nearby_availability.dart';
 part 'offline_nearby_discovery.dart';
 part 'offline_nearby_discovery_socket.dart';
@@ -81,7 +83,9 @@ part 'offline_nearby_send.dart';
 part 'offline_nearby_send_support.dart';
 part 'offline_nearby_secure_upload.dart';
 part 'offline_nearby_server.dart';
+part 'offline_nearby_server_confirm.dart';
 part 'offline_nearby_transfers.dart';
+part 'offline_nearby_transfer_cancellation.dart';
 part 'offline_nearby_recovery.dart';
 
 class LocalNearbyService extends AppResource
@@ -120,6 +124,7 @@ class LocalNearbyService extends AppResource
   final Map<String, LocalNearbyPeer> _peerCache = {};
   final Map<String, _OfflineNearbyAcceptedRequest> _acceptedRequests = {};
   final Map<String, _OfflineNearbySecureSession> _secureSessions = {};
+  OfflineNearbyCipherPool? _cipherPool;
   final Map<String, Timer> _transferCleanupTimers = {};
   final Set<String> _cancelledNearbyTransferIds = <String>{};
   final Set<String> _loggedNearbyCancellationIds = <String>{};
@@ -176,6 +181,9 @@ class LocalNearbyService extends AppResource
     List<String>? transferIds,
     Duration handshakeTimeout = const Duration(seconds: 4),
     bool silentFailure = false,
+    String? friendSessionId,
+    String? friendSecret,
+    void Function()? onTransferStarted,
   }) =>
       OfflineNearbySend(this).sendFilesToPeer(
         peer,
@@ -183,6 +191,9 @@ class LocalNearbyService extends AppResource
         transferIds: transferIds,
         handshakeTimeout: handshakeTimeout,
         silentFailure: silentFailure,
+        friendSessionId: friendSessionId,
+        friendSecret: friendSecret,
+        onTransferStarted: onTransferStarted,
       );
 
   @override
@@ -256,6 +267,8 @@ class LocalNearbyService extends AppResource
 
   @override
   void onClose() {
+    _cipherPool?.dispose();
+    _cipherPool = null;
     _offlineNearbyOnClose(this);
     super.onClose();
   }

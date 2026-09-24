@@ -64,12 +64,10 @@ extension WebRTCSessionValidation on WebRTCManager {
             return false;
           case TransferAuthorizationMode.friends:
           case TransferAuthorizationMode.unknown:
-            final senderFriendSnap =
-                await _db.ref('users/$senderUid/friends/$currentUid').get();
-            final recipientFriendSnap =
-                await _db.ref('users/$currentUid/friends/$senderUid').get();
-            final isMutualFriend = senderFriendSnap.value == true &&
-                recipientFriendSnap.value == true;
+            final isMutualFriend = await _verifyMutualFriendship(
+              senderUid: senderUid,
+              currentUid: currentUid,
+            );
             if (!isMutualFriend) {
               _logTransferState('session_validation_failed_not_friends',
                   transferId: transferId,
@@ -131,5 +129,40 @@ extension WebRTCSessionValidation on WebRTCManager {
           transferId: transferId, data: {'error': e.toString()});
       return false;
     }
+  }
+
+  static final Map<String, DateTime> _verifiedMutualFriendships = {};
+  static const Duration _friendshipCacheTtl = Duration(minutes: 15);
+
+  Future<bool> _verifyMutualFriendship({
+    required String senderUid,
+    required String currentUid,
+  }) async {
+    final cacheKey = '$senderUid:$currentUid';
+    final cachedAt = _verifiedMutualFriendships[cacheKey];
+    if (cachedAt != null &&
+        DateTime.now().difference(cachedAt) < _friendshipCacheTtl) {
+      return true;
+    }
+
+    bool recipientHasSender = false;
+    if (Zap.isRegistered<FriendsService>()) {
+      recipientHasSender =
+          Zap.find<FriendsService>().friends.any((f) => f.userId == senderUid);
+    }
+    if (!recipientHasSender) {
+      final recipientFriendSnap =
+          await _db.ref('users/$currentUid/friends/$senderUid').get();
+      recipientHasSender = recipientFriendSnap.value == true;
+    }
+    if (!recipientHasSender) return false;
+
+    final senderFriendSnap =
+        await _db.ref('users/$senderUid/friends/$currentUid').get();
+    final isMutual = senderFriendSnap.value == true;
+    if (isMutual) {
+      _verifiedMutualFriendships[cacheKey] = DateTime.now();
+    }
+    return isMutual;
   }
 }

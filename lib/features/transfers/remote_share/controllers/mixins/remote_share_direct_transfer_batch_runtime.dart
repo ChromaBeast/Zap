@@ -10,6 +10,7 @@ class _DirectTransferBatchRuntime {
     required this.telemetryType,
     required this.preference,
     required this.sameLocalNetworkHint,
+    this.friendRequestId,
   })  : entryIds = entries.map((entry) => entry.transferId).toList(growable: false),
         target = DirectTransferTarget(
           recipientUid: targetUid,
@@ -17,6 +18,7 @@ class _DirectTransferBatchRuntime {
           displayName: displayName,
           preference: preference,
           sameLocalNetworkHint: sameLocalNetworkHint,
+          friendRequestId: friendRequestId,
         );
 
   final _RemoteShareStateMixin controller;
@@ -27,6 +29,7 @@ class _DirectTransferBatchRuntime {
   final String telemetryType;
   final DirectTransferPreference preference;
   final bool? sameLocalNetworkHint;
+  final String? friendRequestId;
   final List<String> entryIds;
   final DirectTransferTarget target;
 

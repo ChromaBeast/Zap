@@ -6,13 +6,14 @@ extension FriendsServicePresence on FriendsService {
     final userId = _auth.currentUser?.uid;
     if (userId == null) return;
 
-    // Ensure the RTDB friend mirror exists before any presence reads.
+    // Ensure the RTDB friend mirror exists before starting any listeners.
     // The presence rules depend on users/{currentUserId}/friends/{friendId}.
     await _syncRealtimeFriendMirror(userId, _friends);
     _updatePresenceListeners(_friends);
     for (final friend in _friends) {
-      final online = await _checkOnlineStatus(friend.friendUserId);
-      friend.isOnline.value = online;
+      friend.isOnline.value = _isPresenceOnline(
+        _presenceSnapshots[friend.friendUserId],
+      );
     }
   }
 
@@ -24,6 +25,7 @@ extension FriendsServicePresence on FriendsService {
       if (!currentIds.contains(id)) {
         _presenceSubs[id]?.cancel();
         _presenceSubs.remove(id);
+        _presenceSnapshots.remove(id);
       }
     });
 
@@ -41,6 +43,7 @@ extension FriendsServicePresence on FriendsService {
         _presenceSubs[friendUserId] = presenceStream.listen(
           (event) {
             final data = event.snapshot.value as Map?;
+            _presenceSnapshots[friendUserId] = data;
             final isOnline = _isPresenceOnline(data);
             final idx =
                 _friends.indexWhere((f) => f.friendUserId == friendUserId);
@@ -57,11 +60,16 @@ extension FriendsServicePresence on FriendsService {
     }
   }
 
+  /// Fallback for callers that explicitly load a friend outside the live list.
+  /// Resume refreshes use the existing listeners and do not call this method.
   Future<bool> _checkOnlineStatus(String userId) async {
+    final cached = _presenceSnapshots[userId];
+    if (_presenceSubs.containsKey(userId)) return _isPresenceOnline(cached);
     try {
       final snapshot = await _rtdb.ref('presence/$userId').get();
-      if (!snapshot.exists) return false;
-      return _isPresenceOnline(snapshot.value as Map?);
+      final data = snapshot.value as Map?;
+      _presenceSnapshots[userId] = data;
+      return _isPresenceOnline(data);
     } catch (e) {
       Zap.log('Error checking online status: $e');
       return false;
@@ -88,6 +96,7 @@ extension FriendsServicePresence on FriendsService {
     Zap.log('Presence listener error for $friendUserId '
         '(marking offline): $error');
     _presenceSubs.remove(friendUserId);
+    _presenceSnapshots.remove(friendUserId);
     final idx = _friends.indexWhere((f) => f.friendUserId == friendUserId);
     if (idx != -1) {
       _friends[idx].isOnline.value = false;

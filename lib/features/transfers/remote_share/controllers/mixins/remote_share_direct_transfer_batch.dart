@@ -10,9 +10,9 @@ Future<void> _sendDirectFilesToTargetBatch(
   required DirectTransferPreference preference,
   bool? sameLocalNetworkHint,
   List<String>? transferIds,
+  String? friendRequestId,
 }) async {
   if (files.isEmpty) return;
-
   final entries = _buildDirectTransferEntries(
     controller,
     files: files,
@@ -33,10 +33,10 @@ Future<void> _sendDirectFilesToTargetBatch(
     telemetryType: telemetryType,
     preference: preference,
     sameLocalNetworkHint: sameLocalNetworkHint,
+    friendRequestId: friendRequestId,
   );
 
   runtime.syncBatchMetadata();
-
   final expectedSelfTransfer = _shouldSkipDirectTransferChecksum(
     controller,
     targetUid: targetUid,
@@ -156,6 +156,73 @@ Future<void> _sendDirectFilesToTargetBatch(
           tuningProfile: connection.connectionProfile.name,
         ),
     ]);
+
+    if (connection.lanPeer != null && connection.lanSecret != null &&
+        Zap.isRegistered<LocalNearbyService>()) {
+      var sent = false;
+      var uploadStarted = false;
+      try {
+        sent = await Zap.find<LocalNearbyService>().sendFilesToPeer(
+          connection.lanPeer!,
+          runtime.entries.map((entry) => entry.file).toList(growable: false),
+          transferIds: runtime.entryIds,
+          friendSessionId: connection.sessionId,
+          friendSecret: connection.lanSecret,
+          handshakeTimeout: const Duration(seconds: 7),
+          silentFailure: true,
+          onTransferStarted: () => uploadStarted = true,
+        );
+      } catch (error) {
+        Zap.log('Remote friend LAN attempt failed: $error');
+      }
+      if (sent) {
+        for (final entry in runtime.entries) {
+          runtime.remainingIds.remove(entry.transferId);
+          await controller._progressService.markDone(entry.transferId);
+          controller._updateTransfer(entry.transferId,
+              status: 'Completed', progress: 1.0,
+              phase: TransferUiPhase.completed);
+          controller._clearRemoteRecovery([entry.transferId]);
+          controller._scheduleTransferCleanup(entry.transferId);
+          controller._telemetry.end(entry.transferId, 'completed');
+        }
+        return;
+      }
+      if (uploadStarted) {
+        throw StateError('Local transfer started but did not complete. Retry it on the same network.');
+      }
+      await controller._directTransferService.closeConnection(
+        connection: connection, reason: 'friend_lan_failed',
+      );
+      connection = await controller._directTransferService.connectToTarget(
+        target: DirectTransferTarget(
+          recipientUid: targetUid,
+          recipientDeviceId: targetDeviceId,
+          displayName: displayName,
+          preference: preference,
+        ),
+        allowLan: false,
+        onStatus: (status, {detail}) =>
+            runtime.updateRemaining(status, detail: detail),
+        onEvent: (event, {data}) {
+          final sessionId = data?['sessionId'] as String?;
+          if (event == 'session_created' && sessionId != null) {
+            for (final transferId in runtime.entryIds) {
+              controller._transferSessionIds[transferId] = sessionId;
+            }
+            final first = runtime.entries.first;
+            controller._webRTCManager.bindOutgoingTransferToSession(
+              transferSessionId: sessionId,
+              transferId: first.transferId,
+              fileName: first.file.name,
+              fileSize: first.file.size,
+              sourcePath: first.file.path,
+              relativePath: first.file.normalizedRelativePath,
+            );
+          }
+        },
+      );
+    }
 
     final completed = await _sendDirectTransferEntries(runtime, connection);
     if (!completed) return;

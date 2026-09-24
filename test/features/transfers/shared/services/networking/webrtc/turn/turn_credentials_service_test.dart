@@ -12,6 +12,7 @@ void main() {
         functions: functions,
         clock: clock.call,
         authGuard: ({bool requireVerifiedEmail = false}) async {},
+        enablePersistentCache: false,
       );
 
       functions.enqueueResult({
@@ -38,6 +39,7 @@ void main() {
         functions: functions,
         clock: clock.call,
         authGuard: ({bool requireVerifiedEmail = false}) async {},
+        enablePersistentCache: false,
       );
 
       functions.enqueueResult({
@@ -74,6 +76,7 @@ void main() {
         clock: clock.call,
         hasAuthenticatedUser: () => false,
         authGuard: ({bool requireVerifiedEmail = false}) async {},
+        enablePersistentCache: false,
       );
 
       final credentials = await service.getCredentials();
@@ -93,6 +96,7 @@ void main() {
         clock: clock.call,
         hasAuthenticatedUser: () => isAuthenticated,
         authGuard: ({bool requireVerifiedEmail = false}) async {},
+        enablePersistentCache: false,
       );
 
       functions.enqueueResult({
@@ -119,6 +123,7 @@ void main() {
         functions: functions,
         clock: clock.call,
         authGuard: ({bool requireVerifiedEmail = false}) async {},
+        enablePersistentCache: false,
       );
 
       functions.enqueueResult({
@@ -148,6 +153,7 @@ void main() {
         functions: functions,
         clock: clock.call,
         authGuard: ({bool requireVerifiedEmail = false}) async {},
+        enablePersistentCache: false,
       );
 
       functions.enqueueResult({
@@ -181,6 +187,7 @@ void main() {
         authGuard: ({bool requireVerifiedEmail = false}) async {
           authGuardCalls++;
         },
+        enablePersistentCache: false,
       );
 
       functions.throwOnCallOnce = FirebaseFunctionsException(

@@ -20,7 +20,7 @@ cd functions/social_nudge; npm test              # Cloud Functions
 ```
 
 CI (`.github/workflows/pr_checks.yml`) runs, in order: file lengths, `flutter
-analyze lib`, `flutter test --coverage`, coverage threshold. Flutter 3.44.7.
+analyze lib`, `flutter test --coverage`, coverage threshold. Flutter 3.47.5.
 
 Always `flutter analyze lib`, never bare `flutter analyze` — the bare form also
 analyzes `scripts/`, which contains known-broken files and produces noise that

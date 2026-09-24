@@ -15,6 +15,16 @@ import * as friendRequestSendModule from "./friend_request_send_callable";
 const SendFriendRequest = (friendRequestSendModule.SendFriendRequest as any)
   .handler;
 
+function emailLookupToken(targetUid = "bob"): string {
+  setSecretValue("ZAP_LOOKUP_TOKEN_SECRET", "test-lookup-secret");
+  return createPeopleLookupToken({
+    requesterUid: "alice",
+    targetUid,
+    email: `${targetUid}@example.com`,
+    discovery: "email",
+  });
+}
+
 describe("send friend request callable", () => {
   beforeEach(() => {
     resetHarness();
@@ -66,9 +76,12 @@ describe("send friend request callable", () => {
 
     const result = await SendFriendRequest(
       {
-        targetUid: "bob",
-        email: "stale@example.com",
-        displayName: "Outdated",
+        lookupToken: createPeopleLookupToken({
+          requesterUid: "alice",
+          targetUid: "bob",
+          email: "bob@example.com",
+          discovery: "email",
+        }),
       },
       { auth: { uid: "alice" } }
     );
@@ -84,6 +97,8 @@ describe("send friend request callable", () => {
       fromDisplayName: "Alice",
       toUserId: "bob",
       toEmail: "bob@example.com",
+      toDisplayName: "Bob",
+      toIdentifier: "bob@example.com",
     });
     expect(getFirestoreValue("users/alice/outgoingRequests/bob")).toMatchObject({
       fromUserId: "alice",
@@ -91,6 +106,8 @@ describe("send friend request callable", () => {
       fromDisplayName: "Alice",
       toUserId: "bob",
       toEmail: "bob@example.com",
+      toDisplayName: "Bob",
+      toIdentifier: "bob@example.com",
     });
   });
 
@@ -120,6 +137,47 @@ describe("send friend request callable", () => {
     });
   });
 
+  test("handle requests never return or store the target email in the sender copy", async () => {
+    addUserProfile("bob", {
+      email: "hidden@example.com",
+      searchableEmail: "hidden@example.com",
+      displayName: "Bob",
+      handleNormalized: "bob_handle",
+      handleSearchEnabled: true,
+      acceptsInvites: true,
+    });
+    const lookupToken = createPeopleLookupToken({
+      requesterUid: "alice",
+      targetUid: "bob",
+      discovery: "handle",
+    });
+
+    const result = await SendFriendRequest(
+      { lookupToken },
+      { auth: { uid: "alice" } }
+    );
+
+    expect(result).toMatchObject({ targetUid: "bob", displayName: "Bob" });
+    expect(result).not.toHaveProperty("email");
+    expect(getFirestoreValue("users/bob/incomingRequests/alice")).toMatchObject({
+      toEmail: "hidden@example.com",
+    });
+    expect(getFirestoreValue("users/alice/outgoingRequests/bob")).toMatchObject({
+      toEmail: "",
+      toDisplayName: "Bob",
+      toIdentifier: "@bob_handle",
+    });
+  });
+
+  test("requires a signed lookup token instead of a client target UID", async () => {
+    await expect(
+      SendFriendRequest(
+        { targetUid: "bob", email: "bob@example.com" },
+        { auth: { uid: "alice" } }
+      )
+    ).rejects.toMatchObject({ code: "invalid-argument" });
+  });
+
   test("rejects blocked targets", async () => {
     addUserProfile("bob", {
       email: "bob@example.com",
@@ -128,7 +186,10 @@ describe("send friend request callable", () => {
     addBlockedEdge("bob", "alice");
 
     await expect(
-      SendFriendRequest({ targetUid: "bob" }, { auth: { uid: "alice" } })
+      SendFriendRequest(
+        { lookupToken: emailLookupToken() },
+        { auth: { uid: "alice" } }
+      )
     ).rejects.toMatchObject({
       code: "permission-denied",
     });
@@ -142,7 +203,10 @@ describe("send friend request callable", () => {
     });
 
     await expect(
-      SendFriendRequest({ targetUid: "bob" }, { auth: { uid: "alice" } })
+      SendFriendRequest(
+        { lookupToken: emailLookupToken() },
+        { auth: { uid: "alice" } }
+      )
     ).rejects.toMatchObject({
       code: "failed-precondition",
       message: "This person is not accepting new requests right now.",
@@ -157,7 +221,10 @@ describe("send friend request callable", () => {
     addFriendEdge("alice", "bob");
 
     await expect(
-      SendFriendRequest({ targetUid: "bob" }, { auth: { uid: "alice" } })
+      SendFriendRequest(
+        { lookupToken: emailLookupToken() },
+        { auth: { uid: "alice" } }
+      )
     ).rejects.toMatchObject({
       code: "already-exists",
       message: "Already friends with this user",
@@ -175,7 +242,10 @@ describe("send friend request callable", () => {
     addOutgoingRequestEdge("alice", "bob");
 
     await expect(
-      SendFriendRequest({ targetUid: "bob" }, { auth: { uid: "alice" } })
+      SendFriendRequest(
+        { lookupToken: emailLookupToken() },
+        { auth: { uid: "alice" } }
+      )
     ).rejects.toMatchObject({
       code: "already-exists",
       message: "Friend request already sent",
@@ -193,7 +263,10 @@ describe("send friend request callable", () => {
     addIncomingRequestEdge("alice", "bob");
 
     await expect(
-      SendFriendRequest({ targetUid: "bob" }, { auth: { uid: "alice" } })
+      SendFriendRequest(
+        { lookupToken: emailLookupToken() },
+        { auth: { uid: "alice" } }
+      )
     ).rejects.toMatchObject({
       code: "failed-precondition",
       message: "This user already sent you a friend request. Check the Requests tab.",

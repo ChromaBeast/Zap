@@ -21,6 +21,7 @@ import 'package:zap/features/friends/models/friend_request_model.dart';
 part 'requests/friends_service_requests.dart';
 part 'management/friends_service_management.dart';
 part 'lifecycle/friends_service_lifecycle.dart';
+part 'lifecycle/friends_service_firestore_sync.dart';
 part 'presence/friends_service_presence.dart';
 part 'presence/friends_service_rtdb_sync.dart';
 part 'presence/friends_service_visibility.dart';
@@ -35,6 +36,7 @@ class FriendsService extends AppResource {
   final FirebaseDatabase _rtdb;
   final FirebaseAuth _auth;
   final AppDatabase _localDb;
+
   /// Nullable so Windows can run without the cloud_functions plugin; when
   /// null, [zapInvokeFunction] routes calls over its desktop REST fallback.
   final FirebaseFunctions? _functions;
@@ -75,7 +77,12 @@ class FriendsService extends AppResource {
   StreamSubscription? _friendsSub;
   final List<StreamSubscription> _requestSubs = [];
   final Map<String, StreamSubscription> _presenceSubs = {};
+  final Map<String, Map?> _presenceSnapshots = {};
   final Map<String, StreamSubscription> _profileSubs = {};
+  final Map<String, Friend> _friendsByDocumentId = {};
+  final Map<String, Set<String>> _realtimeFriendMirrorIds = {};
+  Future<void> _friendSnapshotQueue = Future<void>.value();
+  int _friendListenerGeneration = 0;
   static const int _stalePresenceMs = DeviceModel.staleTTLSeconds * 1000;
   String? _currentUserId;
   String? _protectedCacheUserId;
@@ -96,6 +103,7 @@ class FriendsService extends AppResource {
 
   @override
   void onClose() {
+    _friendListenerGeneration++;
     _friendsSub?.cancel();
     for (final sub in _requestSubs) {
       sub.cancel();
@@ -105,88 +113,12 @@ class FriendsService extends AppResource {
       sub.cancel();
     }
     _presenceSubs.clear();
+    _presenceSnapshots.clear();
     _clearProfileListeners();
     super.onClose();
   }
 
-  void _listenToFriends() {
-    final userId = _auth.currentUser?.uid;
-    if (userId == null) return;
-
-    _friendsSub?.cancel();
-    _friendsSub = null;
-
-    final currentEmail = _auth.currentUser?.email;
-    _friendsSub = _firestore
-        .collection('users')
-        .doc(userId)
-        .collection('friends')
-        .withConverter<Map<String, dynamic>>(
-          fromFirestore: (snapshot, _) => snapshot.data() ?? const {},
-          toFirestore: (value, _) => value,
-        )
-        .snapshots()
-        .listen((snapshot) async {
-      final newFriendsByUserId = <String, Friend>{};
-      for (final doc in snapshot.docs) {
-        final data = doc.data();
-        final friendUserId = data['userId'] as String?;
-        if (friendUserId == null || friendUserId.isEmpty) continue;
-
-        final friendEmail = data['email'] as String? ?? '';
-        if (friendUserId == userId ||
-            (currentEmail != null &&
-                friendEmail.toLowerCase() == currentEmail.toLowerCase())) {
-          continue;
-        }
-
-        final existing =
-            _friends.firstWhereOrNull((f) => f.friendUserId == friendUserId);
-        final candidate = Friend(
-          id: doc.id,
-          userId: userId,
-          friendUserId: friendUserId,
-          friendEmail: friendEmail,
-          friendDisplayName: data['displayName'] as String? ?? '',
-          photoUrl: data['photoURL'] as String? ?? data['photoUrl'] as String?,
-          isFavorite: data['isFavorite'] as bool? ?? false,
-          addedAt: (data['addedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
-          isOnline: existing?.isOnline.value ?? false,
-        );
-
-        final current = newFriendsByUserId[friendUserId];
-        final shouldReplace = current == null ||
-            (candidate.id == candidate.friendUserId &&
-                current.id != current.friendUserId);
-        if (shouldReplace) {
-          newFriendsByUserId[friendUserId] = candidate;
-        }
-      }
-
-      final oldFriends = List<Friend>.from(_friends);
-      final newFriends = newFriendsByUserId.values.toList();
-
-      _friends.value = newFriends;
-      // Await mirror sync before setting up presence listeners â the RTDB
-      // security rules require users/{currentUserId}/friends/{friendId}==true,
-      // which is exactly what this write sets. Firing listeners before the
-      // write completes causes an immediate permission-denied on every friend.
-      await _syncRealtimeFriendMirror(userId, newFriends);
-      _updateProfileListeners(newFriends);
-      _updatePresenceListeners(newFriends);
-
-      for (final f in newFriends) {
-        final existing = oldFriends.firstWhereOrNull((o) => o.friendUserId == f.friendUserId);
-        if (existing == null ||
-            existing.friendEmail != f.friendEmail ||
-            existing.friendDisplayName != f.friendDisplayName ||
-            existing.isFavorite != f.isFavorite ||
-            existing.addedAt != f.addedAt) {
-          await _upsertLocalFriend(f);
-        }
-      }
-    });
-  }
+  void _listenToFriends() => _listenToFriendsChanges();
 
   void _listenToFriendRequests() {
     final userId = _auth.currentUser?.uid;

@@ -86,19 +86,25 @@ extension NearbyNativeTransportServiceConnection on NearbyNativeTransportService
 
   Future<bool> _ensurePermissions() async {
     if (!Platform.isAndroid) return false;
-    final locationGranted = await Permission.locationWhenInUse.request();
-    final bluetoothResults = await <Permission>[
-      Permission.bluetooth,
-      Permission.bluetoothAdvertise,
-      Permission.bluetoothConnect,
-      Permission.bluetoothScan,
-    ].request();
-    final nearbyWifi = await Permission.nearbyWifiDevices.request();
-    final locationEnabled = await Permission.location.serviceStatus.isEnabled;
+    final sdk = (await DeviceInfoPlugin().androidInfo).version.sdkInt;
+    final locationGranted = sdk >= 33 ||
+        (await Permission.locationWhenInUse.request()).isGranted;
+    final bluetoothPermissions = sdk >= 31
+        ? <Permission>[
+            Permission.bluetoothAdvertise,
+            Permission.bluetoothConnect,
+            Permission.bluetoothScan,
+          ]
+        : <Permission>[Permission.bluetooth];
+    final bluetoothResults = await bluetoothPermissions.request();
+    final nearbyWifiGranted = sdk < 32 ||
+        (await Permission.nearbyWifiDevices.request()).isGranted;
+    final locationEnabled = sdk >= 33 ||
+        await Permission.location.serviceStatus.isEnabled;
     final bluetoothEnabled = await Permission.bluetooth.serviceStatus.isEnabled;
-    return locationGranted.isGranted &&
+    return locationGranted &&
         bluetoothResults.values.every((status) => status.isGranted) &&
-        nearbyWifi.isGranted &&
+        nearbyWifiGranted &&
         locationEnabled &&
         bluetoothEnabled;
   }

@@ -24,6 +24,11 @@ extension OfflineNearbyServer on OfflineNearbyService {
 
   Future<void> _handleServerRequest(HttpRequest request) async {
     final path = request.uri.path;
+    if (request.method == 'GET' && path == '/nearby/capabilities') {
+      await _writeJson(
+          request.response, HttpStatus.ok, {'deferredSha256': true});
+      return;
+    }
     if (request.method == 'POST' && path == '/nearby/request') {
       await _handleIncomingRequest(request);
       return;
@@ -59,7 +64,26 @@ extension OfflineNearbyServer on OfflineNearbyService {
       );
       final requestId = data['requestId'] as String? ?? '';
       final senderPublicKey = data['senderPublicKey'] as String? ?? '';
-      final session = await _createSecureSession(requestId, senderPublicKey);
+      final friendSessionId = data['friendSessionId'] as String?;
+      final claimedSenderUid = data['senderUid'] as String? ?? '';
+      final authorization = friendSessionId == null ? null :
+          await _loadFriendLanAuthorization(
+            senderUid: claimedSenderUid,
+            senderDeviceId: data['senderDeviceId'] as String? ?? '',
+            targetDeviceId: data['targetDeviceId'] as String? ?? '',
+            sessionId: friendSessionId,
+          );
+      if (friendSessionId != null && authorization == null) {
+        await _writeJson(request.response, HttpStatus.forbidden,
+            {'accepted': false, 'error': 'friend-session-invalid'});
+        return;
+      }
+      final session = await _createSecureSession(
+        requestId, senderPublicKey,
+        friendSecret: authorization?.secret,
+        friendPreaccepted: authorization?.preaccepted ?? false,
+        friendAcceptedTransferIds: authorization?.acceptedTransferIds,
+      );
       final payload = _OfflineNearbyEncryptedPayload.fromJson(
         Map<String, dynamic>.from((data['payload'] as Map?) ?? const {}),
       );
@@ -70,12 +94,30 @@ extension OfflineNearbyServer on OfflineNearbyService {
       );
       final senderName = decrypted['senderName'] as String? ?? 'Nearby device';
       final senderUid = decrypted['senderUid'] as String?;
+      if (authorization != null && senderUid != claimedSenderUid) {
+        await _writeJson(request.response, HttpStatus.forbidden,
+            {'accepted': false, 'error': 'sender-mismatch'});
+        return;
+      }
       final files = ((decrypted['files'] as List?) ?? const [])
           .whereType<Map>()
           .map((item) => _OfflineNearbyRequestFile.fromJson(
                 Map<String, dynamic>.from(item),
               ))
           .toList(growable: false);
+      if (session.friendPreaccepted &&
+          (session.friendAcceptedTransferIds == null ||
+              files.isEmpty || files.any((file) =>
+                  !session.friendAcceptedTransferIds!.contains(file.transferId)))) {
+        await _writeJson(request.response, HttpStatus.forbidden,
+            {'accepted': false, 'error': 'file-not-accepted'});
+        return;
+      }
+      if (files.any((file) => file.deferredSha256 && file.sha256 != null)) {
+        await _writeJson(request.response, HttpStatus.badRequest,
+            {'accepted': false, 'error': 'invalid-integrity-mode'});
+        return;
+      }
       final accepted = await _promptIncomingRequest(
         requestId,
         senderName,
@@ -102,10 +144,16 @@ extension OfflineNearbyServer on OfflineNearbyService {
         HttpStatus.ok,
         {
           'accepted': true,
+          'deferredSha256': true,
+          'deferredSha256Proof': _confirmProof(session),
           'acceptedFileIds': accepted.files.keys.toList(growable: false),
         },
       );
-      unawaited(_showReceiverVerification(senderName, session));
+      if (session.friendAuthenticated) {
+        session.receiverReady = true;
+      } else {
+        unawaited(_showReceiverVerification(senderName, session));
+      }
     } on OfflineNearbyJsonRequestException catch (error) {
       await _writeJson(
         request.response,
@@ -124,46 +172,6 @@ extension OfflineNearbyServer on OfflineNearbyService {
         HttpStatus.badRequest,
         {'accepted': false, 'error': 'invalid-request'},
       );
-    }
-  }
-
-  Future<void> _handleConfirmRequest(HttpRequest request) async {
-    try {
-      final data = await _readJsonRequest(
-        request,
-        maxContentLength: OfflineNearbyService._maxConfirmPayloadBytes,
-      );
-      final requestId = data['requestId'] as String? ?? '';
-      final proof = data['proof'] as String? ?? '';
-      final session = _secureSessions[requestId];
-      if (session == null) {
-        request.response.statusCode = HttpStatus.notFound;
-        await request.response.close();
-        return;
-      }
-      if (!session.receiverReady) {
-        request.response.statusCode = HttpStatus.conflict;
-        request.response.write('receiver-not-ready');
-        await request.response.close();
-        return;
-      }
-      if (proof != _confirmProof(session)) {
-        request.response.statusCode = HttpStatus.forbidden;
-        request.response.write('verification-failed');
-        await request.response.close();
-        return;
-      }
-      session.verified = true;
-      request.response.statusCode = HttpStatus.ok;
-      await request.response.close();
-    } on OfflineNearbyJsonRequestException catch (error) {
-      request.response.statusCode = error.statusCode;
-      request.response.write(error.errorCode);
-      await request.response.close();
-    } on Object {
-      request.response.statusCode = HttpStatus.badRequest;
-      request.response.write('invalid-request');
-      await request.response.close();
     }
   }
 

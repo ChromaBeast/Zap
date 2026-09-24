@@ -12,6 +12,7 @@ mixin _RemoteShareDirectTransferMixin
     required DirectTransferPreference preference,
     bool? sameLocalNetworkHint,
     String? transferId,
+    String? friendRequestId,
   }) async {
     await _sendDirectFilesToTargetBatch(
       this,
@@ -23,6 +24,7 @@ mixin _RemoteShareDirectTransferMixin
       preference: preference,
       sameLocalNetworkHint: sameLocalNetworkHint,
       transferIds: transferId == null ? null : [transferId],
+      friendRequestId: friendRequestId,
     );
   }
 }

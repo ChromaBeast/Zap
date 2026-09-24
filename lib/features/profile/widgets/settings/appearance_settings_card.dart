@@ -12,10 +12,7 @@ class AppearanceSettingsCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ctrl = ref.watch(themeSettingsProvider);
-    final localeService = ref.watch(localeServiceProvider);
-
-    final currentLang = localeService.locale.value.languageCode;
-    final activeLangName = currentLang == 'hi' ? 'Hindi' : 'English';
+    const activeLangName = 'English';
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -26,7 +23,9 @@ class AppearanceSettingsCard extends ConsumerWidget {
       child: Column(
         children: [
           AppSettingsTile(
-            icon: ctrl.isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+            icon: ctrl.isDark
+                ? Icons.dark_mode_rounded
+                : Icons.light_mode_rounded,
             title: 'Dark mode',
             subtitle: ctrl.selection.label,
             trailing: Switch(

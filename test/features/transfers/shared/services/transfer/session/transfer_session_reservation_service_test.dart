@@ -76,6 +76,7 @@ class _FakeTransferSessionService extends TransferSessionService {
     required String recipientUid,
     required String recipientDeviceId,
     required String senderDeviceId,
+    String? friendRequestId,
     String? transferId,
   }) async {
     createCalls += 1;

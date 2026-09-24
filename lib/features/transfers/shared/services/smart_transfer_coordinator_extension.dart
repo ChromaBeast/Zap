@@ -74,6 +74,13 @@ extension SmartTransferCoordinatorExtension on SmartTransferCoordinator {
     final lanTransport = _lanDirectTransportService;
     final nativeTransport = _nearbyNativeTransportService;
     return [
+      if (_localNearbyService is LocalNearbyService &&
+          Zap.isRegistered<TransferSessionService>())
+        FriendLanTransferTransport(
+          nearby: _localNearbyService as LocalNearbyService,
+          sessions: Zap.find<TransferSessionService>(),
+          devices: _deviceService,
+        ),
       if (lanTransport != null)
         LanSocketTransferTransport(
           lanTransport: lanTransport,

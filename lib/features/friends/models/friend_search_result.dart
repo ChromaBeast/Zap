@@ -17,6 +17,8 @@ class FriendSearchResult {
     required this.email,
     this.userId,
     this.displayName = '',
+    this.identifier = '',
+    this.matchedBy = '',
     this.canRequest = false,
     this.canInvite = true,
     this.acceptsInvites = true,
@@ -28,6 +30,11 @@ class FriendSearchResult {
   final String email;
   final String? userId;
   final String displayName;
+
+  /// The identifier safe to show for this match, chosen by the server based
+  /// on the matched field's visibility.
+  final String identifier;
+  final String matchedBy;
   final bool canRequest;
   final bool canInvite;
   final bool acceptsInvites;
@@ -37,8 +44,11 @@ class FriendSearchResult {
   String get primaryLabel {
     final trimmedDisplay = displayName.trim();
     if (trimmedDisplay.isNotEmpty) return trimmedDisplay;
-    return email.trim();
+    return identifier.trim().isNotEmpty ? identifier.trim() : email.trim();
   }
+
+  String get matchingIdentifier =>
+      identifier.trim().isNotEmpty ? identifier.trim() : email.trim();
 
   bool get isSelf => relationship == FriendRelationshipState.self;
   bool get isFriend => relationship == FriendRelationshipState.friend;
@@ -60,6 +70,8 @@ class FriendSearchResult {
     String? email,
     String? userId,
     String? displayName,
+    String? identifier,
+    String? matchedBy,
     bool? canRequest,
     bool? canInvite,
     bool? acceptsInvites,
@@ -71,6 +83,8 @@ class FriendSearchResult {
       email: email ?? this.email,
       userId: userId ?? this.userId,
       displayName: displayName ?? this.displayName,
+      identifier: identifier ?? this.identifier,
+      matchedBy: matchedBy ?? this.matchedBy,
       canRequest: canRequest ?? this.canRequest,
       canInvite: canInvite ?? this.canInvite,
       acceptsInvites: acceptsInvites ?? this.acceptsInvites,
@@ -114,6 +128,8 @@ class FriendSearchResult {
       email: (data['email'] ?? '').toString(),
       userId: (data['userId'] ?? data['uid'])?.toString(),
       displayName: (data['displayName'] ?? '').toString(),
+      identifier: (data['identifier'] ?? data['email'] ?? '').toString(),
+      matchedBy: (data['matchedBy'] ?? '').toString(),
       canRequest: data['canRequest'] as bool? ?? true,
       canInvite: data['canInvite'] as bool? ?? true,
       acceptsInvites: data['acceptsInvites'] as bool? ?? true,

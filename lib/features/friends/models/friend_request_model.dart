@@ -15,6 +15,8 @@ class FriendRequest {
   final String fromDisplayName;
   final String toUserId;
   final String toEmail;
+  final String toDisplayName;
+  final String toIdentifier;
   final DateTime createdAt;
 
   const FriendRequest({
@@ -24,6 +26,8 @@ class FriendRequest {
     required this.fromDisplayName,
     required this.toUserId,
     this.toEmail = '',
+    this.toDisplayName = '',
+    this.toIdentifier = '',
     required this.createdAt,
   });
 
@@ -36,6 +40,8 @@ class FriendRequest {
       fromDisplayName: data['fromDisplayName'] as String? ?? '',
       toUserId: data['toUserId'] as String? ?? '',
       toEmail: data['toEmail'] as String? ?? '',
+      toDisplayName: data['toDisplayName'] as String? ?? '',
+      toIdentifier: data['toIdentifier'] as String? ?? '',
       createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
   }
@@ -48,6 +54,8 @@ class FriendRequest {
       'fromDisplayName': fromDisplayName,
       'toUserId': toUserId,
       'toEmail': toEmail,
+      'toDisplayName': toDisplayName,
+      'toIdentifier': toIdentifier,
       'createdAt': FieldValue.serverTimestamp(),
     };
   }
@@ -59,6 +67,8 @@ class FriendRequest {
     String? fromDisplayName,
     String? toUserId,
     String? toEmail,
+    String? toDisplayName,
+    String? toIdentifier,
     DateTime? createdAt,
   }) {
     return FriendRequest(
@@ -68,6 +78,8 @@ class FriendRequest {
       fromDisplayName: fromDisplayName ?? this.fromDisplayName,
       toUserId: toUserId ?? this.toUserId,
       toEmail: toEmail ?? this.toEmail,
+      toDisplayName: toDisplayName ?? this.toDisplayName,
+      toIdentifier: toIdentifier ?? this.toIdentifier,
       createdAt: createdAt ?? this.createdAt,
     );
   }

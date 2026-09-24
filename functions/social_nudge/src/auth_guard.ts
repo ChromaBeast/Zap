@@ -36,6 +36,22 @@ export function requireVerifiedUser<T>(request: CallableRequest<T>): string {
   return request.auth.uid;
 }
 
+export function requireAuthenticatedUser<T>(request: CallableRequest<T>): string {
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "User must be authenticated");
+  }
+
+  const token = (request.auth.token ?? {}) as AuthTokenClaims;
+  if (token.firebase?.sign_in_provider === "anonymous") {
+    throw new HttpsError(
+      "failed-precondition",
+      "Please create an account to claim a handle."
+    );
+  }
+
+  return request.auth.uid;
+}
+
 export function requireAppCheckWhenEnforced<T>(
   request: CallableRequest<T> & AppCheckContext
 ): void {

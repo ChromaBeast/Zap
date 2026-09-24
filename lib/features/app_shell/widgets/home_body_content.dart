@@ -13,12 +13,14 @@ class HomeBodyContent extends StatelessWidget {
   final bool warmupReady;
   final String? clipboardText;
   final VoidCallback onDismissClipboard;
+  final VoidCallback onPasteClipboard;
 
   const HomeBodyContent({
     super.key,
     required this.warmupReady,
     required this.clipboardText,
     required this.onDismissClipboard,
+    required this.onPasteClipboard,
   });
 
   @override
@@ -37,6 +39,15 @@ class HomeBodyContent extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppTokens.space16),
+        ] else ...[
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: onPasteClipboard,
+              icon: const Icon(Icons.content_paste_go_rounded),
+              label: const Text('Paste from clipboard'),
+            ),
+          ),
         ],
         const AppEntranceStagger(
           delay: Duration(milliseconds: 100),

@@ -16,6 +16,8 @@ extension DeviceServiceRegistration on DeviceService {
       // collision after sanitisation between similar browsers.
       final prefs = await SharedPreferences.getInstance();
       const prefKey = 'zap_web_device_id';
+      // Non-secret random identifier (not an auth token). It only names
+      // this browser in the device list, so plaintext prefs are fine.
       String? storedId = prefs.getString(prefKey);
       if (storedId == null) {
         storedId = const Uuid().v4();

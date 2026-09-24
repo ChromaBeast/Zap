@@ -96,17 +96,41 @@ class HistoryFeatureState extends AppFeatureState {
         }
       }
       if (filters.category != HistoryCategory.all) {
-        final ext = entry.fileName.contains('.') ? entry.fileName.split('.').last.toLowerCase() : '';
+        final ext = entry.fileName.contains('.')
+            ? entry.fileName.split('.').last.toLowerCase()
+            : '';
         if (filters.category == HistoryCategory.images) {
-          if (!const {'jpg', 'jpeg', 'png', 'webp', 'bmp', 'heic', 'gif'}.contains(ext)) return false;
+          if (!const {'jpg', 'jpeg', 'png', 'webp', 'bmp', 'heic', 'gif'}
+              .contains(ext)) {
+            return false;
+          }
         } else if (filters.category == HistoryCategory.videos) {
-          if (!const {'mp4', 'mkv', 'mov', 'avi', 'webm'}.contains(ext)) return false;
+          if (!const {'mp4', 'mkv', 'mov', 'avi', 'webm'}.contains(ext)) {
+            return false;
+          }
         } else if (filters.category == HistoryCategory.audio) {
-          if (!const {'mp3', 'wav', 'm4a', 'aac', 'flac'}.contains(ext)) return false;
+          if (!const {'mp3', 'wav', 'm4a', 'aac', 'flac'}.contains(ext)) {
+            return false;
+          }
         } else if (filters.category == HistoryCategory.documents) {
-          if (!const {'pdf', 'doc', 'docx', 'txt', 'csv', 'xls', 'xlsx', 'ppt', 'pptx', 'md'}.contains(ext)) return false;
+          if (!const {
+            'pdf',
+            'doc',
+            'docx',
+            'txt',
+            'csv',
+            'xls',
+            'xlsx',
+            'ppt',
+            'pptx',
+            'md'
+          }.contains(ext)) {
+            return false;
+          }
         } else if (filters.category == HistoryCategory.archives) {
-          if (!const {'zip', 'rar', '7z', 'tar', 'gz'}.contains(ext)) return false;
+          if (!const {'zip', 'rar', '7z', 'tar', 'gz'}.contains(ext)) {
+            return false;
+          }
         }
       }
       return true;
@@ -157,8 +181,6 @@ class HistoryFeatureState extends AppFeatureState {
     filterState.value = const HistoryFilterState();
   }
 
-
-
   void refreshHistory() {
     unawaited(loadHistory());
   }
@@ -173,7 +195,6 @@ class HistoryFeatureState extends AppFeatureState {
       }
       await _historyService.deleteEntry(item.id);
       _metadataService.removeHistory(item.id);
-      await loadHistory();
       AppToast.success(
         deleteFile ? 'Deleted file and history' : 'Removed from history',
       );

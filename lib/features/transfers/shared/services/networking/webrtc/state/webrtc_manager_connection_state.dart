@@ -29,6 +29,9 @@ mixin _WebRTCManagerConnectionState {
   Future<bool>? _peerConnectionSupportProbe;
   Future<void>? _preparedArtifactsWarmup;
   DateTime? _lastPreparedArtifactsWarmAt;
+  RTCPeerConnection? _preparedPeerConnection;
+  String? _preparedPeerConfiguration;
+  Timer? _preparedPeerExpiry;
   bool _iceRestartInProgress = false;
 
   String? _myDeviceId;

@@ -1,6 +1,7 @@
 part of 'transfer_runtime_models.dart';
 
 class TransferSessionRecord {
+  final String? senderUid;
   final String recipientUid;
   final String recipientDeviceId;
   final String senderDeviceId;
@@ -9,8 +10,12 @@ class TransferSessionRecord {
   final String status;
   final String authorizationMode;
   final String? networkHintHash;
+  final String? lanSecret;
+  final String? friendRequestId;
+  final List<String>? lanAcceptedTransferIds;
 
   const TransferSessionRecord({
+    this.senderUid,
     required this.recipientUid,
     required this.recipientDeviceId,
     required this.senderDeviceId,
@@ -19,11 +24,15 @@ class TransferSessionRecord {
     required this.status,
     this.authorizationMode = TransferAuthorizationMode.unknown,
     this.networkHintHash,
+    this.lanSecret,
+    this.friendRequestId,
+    this.lanAcceptedTransferIds,
   });
 
   factory TransferSessionRecord.fromMap(Map<dynamic, dynamic> raw) {
     final data = Map<String, dynamic>.from(raw);
     return TransferSessionRecord(
+      senderUid: data['senderUid'] as String?,
       recipientUid: data['recipientUid'] as String? ?? '',
       recipientDeviceId: data['recipientDeviceId'] as String? ?? '',
       senderDeviceId: data['senderDeviceId'] as String? ?? '',
@@ -33,11 +42,16 @@ class TransferSessionRecord {
       authorizationMode: data['authorizationMode'] as String? ??
           TransferAuthorizationMode.unknown,
       networkHintHash: data['networkHintHash'] as String?,
+      lanSecret: data['lanSecret'] as String?,
+      friendRequestId: data['friendRequestId'] as String?,
+      lanAcceptedTransferIds: (data['lanAcceptedTransferIds'] as List?)
+          ?.whereType<String>().toList(growable: false),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
+      if (senderUid != null) 'senderUid': senderUid,
       'recipientUid': recipientUid,
       'recipientDeviceId': recipientDeviceId,
       'senderDeviceId': senderDeviceId,
@@ -46,6 +60,10 @@ class TransferSessionRecord {
       'status': status,
       'authorizationMode': authorizationMode,
       if (networkHintHash != null) 'networkHintHash': networkHintHash,
+      if (lanSecret != null) 'lanSecret': lanSecret,
+      if (friendRequestId != null) 'friendRequestId': friendRequestId,
+      if (lanAcceptedTransferIds != null)
+        'lanAcceptedTransferIds': lanAcceptedTransferIds,
     };
   }
 

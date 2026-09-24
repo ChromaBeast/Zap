@@ -1,4 +1,5 @@
 import * as admin from "firebase-admin";
+import { randomBytes } from "node:crypto";
 import {
   onCall,
   HttpsError,
@@ -16,6 +17,7 @@ interface TransferSessionRequest {
   recipientDeviceId?: string;
   senderDeviceId?: string;
   transferId?: string;
+  friendRequestId?: string;
 }
 
 interface KeepTransferSessionAliveRequest {
@@ -31,7 +33,7 @@ export const CreateTransferSession = onCall(
   async (request: CallableRequest<TransferSessionRequest>) => {
     const data = request.data;
     const senderId = requireVerifiedUser(request);
-    const { recipientUid, recipientDeviceId, senderDeviceId, transferId } =
+    const { recipientUid, recipientDeviceId, senderDeviceId, transferId, friendRequestId } =
       data;
     if (!recipientUid || !recipientDeviceId || !senderDeviceId) {
       throw new HttpsError(
@@ -48,6 +50,29 @@ export const CreateTransferSession = onCall(
       senderDeviceId,
       requireRecipientDevice: true,
     });
+    let acceptedTransferIds: string[] | null = null;
+    if (friendRequestId) {
+      if (authorization.authorizationMode !== "friends") {
+        throw new HttpsError("permission-denied", "Friend request required");
+      }
+      const accepted = await db.ref(
+        `users/${recipientUid}/transfer_requests/${friendRequestId}`,
+      ).get();
+      if (!accepted.exists() ||
+          accepted.child("status").val() !== "accepted" ||
+          accepted.child("senderId").val() !== senderId ||
+          accepted.child("acceptedDeviceId").val() !== recipientDeviceId) {
+        throw new HttpsError("permission-denied", "Friend request not accepted");
+      }
+      const selected = accepted.child("acceptedSenderTransferIds").val();
+      const single = accepted.child("senderTransferId").val();
+      acceptedTransferIds = Array.isArray(selected)
+        ? selected.filter((id): id is string => typeof id === "string")
+        : typeof single === "string" ? [single] : null;
+      if (!acceptedTransferIds?.length) {
+        throw new HttpsError("failed-precondition", "No accepted files");
+      }
+    }
     if (authorization.authorizationMode === "nearby") {
       await enforceNearbyDeviceRateLimit({
         db,
@@ -72,7 +97,11 @@ export const CreateTransferSession = onCall(
     }
 
     const expiresAt = Date.now() + SESSION_TTL_MS;
+    const lanSecret = authorization.authorizationMode === "friends"
+      ? randomBytes(32).toString("base64url")
+      : null;
     await transferRef.set({
+      senderUid: senderId,
       recipientUid,
       recipientDeviceId: recipientDeviceId ?? null,
       senderDeviceId: senderDeviceId ?? null,
@@ -82,6 +111,9 @@ export const CreateTransferSession = onCall(
       status: "pending",
       authorizationMode: authorization.authorizationMode,
       networkHintHash: authorization.networkHintHash ?? null,
+      lanSecret,
+      friendRequestId: friendRequestId ?? null,
+      lanAcceptedTransferIds: acceptedTransferIds,
     });
 
     if (authorization.authorizationMode === "nearby") {
@@ -103,6 +135,7 @@ export const CreateTransferSession = onCall(
       expiresAt,
       authorizationMode: authorization.authorizationMode,
       networkHintHash: authorization.networkHintHash ?? null,
+      lanSecret,
     };
   },
 );

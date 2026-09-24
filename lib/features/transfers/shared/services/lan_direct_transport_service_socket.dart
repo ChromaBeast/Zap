@@ -58,12 +58,14 @@ class _SocketReader {
           final available = first.length - _frontOffset;
           final needed = read.length - bytesCopied;
           if (available <= needed) {
-            result.setRange(bytesCopied, bytesCopied + available, first, _frontOffset);
+            result.setRange(
+                bytesCopied, bytesCopied + available, first, _frontOffset);
             bytesCopied += available;
             _chunks.removeFirst();
             _frontOffset = 0;
           } else {
-            result.setRange(bytesCopied, bytesCopied + needed, first, _frontOffset);
+            result.setRange(
+                bytesCopied, bytesCopied + needed, first, _frontOffset);
             bytesCopied += needed;
             _frontOffset += needed;
           }
@@ -90,6 +92,9 @@ class _SocketReader {
   }) async {
     final header = await readBytes(4, timeout: timeout);
     final length = ByteData.sublistView(header).getUint32(0);
+    if (length == 0 || length > 64 * 1024) {
+      throw const FormatException('Invalid LAN frame length.');
+    }
     final payload = await readBytes(length, timeout: timeout);
     final decoded = jsonDecode(utf8.decode(payload));
     final map = decoded is Map<String, dynamic>
@@ -127,7 +132,9 @@ class _SocketReader {
 }
 
 Future<void> _writeFrame(Socket socket, dynamic value) async {
-  final map = value is LanSocketFrame ? value.toMap() : Map<String, dynamic>.from(value as Map);
+  final map = value is LanSocketFrame
+      ? value.toMap()
+      : Map<String, dynamic>.from(value as Map);
   final payload = utf8.encode(jsonEncode(map));
   final header = ByteData(4)..setUint32(0, payload.length);
   socket.add(header.buffer.asUint8List());

@@ -126,6 +126,7 @@ mixin _RemoteShareFriendSendMixin
               targetUid,
               event.acceptedDeviceId!,
               transferId: effectiveTransferId,
+              friendRequestId: requestId,
             );
             return;
           }

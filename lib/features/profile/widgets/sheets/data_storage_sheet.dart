@@ -152,6 +152,9 @@ class _ClearHistoryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return OutlinedButton.icon(
+      // Stable key for widget tests: prefer find.byKey over find.text,
+      // which breaks on every copy change or translation.
+      key: const ValueKey('clearTransferHistoryButton'),
       onPressed: () => _confirm(context, controller),
       icon: const Icon(Icons.delete_sweep_outlined),
       label: const Text('Clear transfer history'),

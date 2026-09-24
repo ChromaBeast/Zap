@@ -43,6 +43,51 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
     return session != null && identical(session.peerConnection, peerConnection);
   }
 
+  /// Applies a TURN-including configuration to the active peer connection
+  /// in place. Best-effort: if setConfiguration throws on a platform, the
+  /// caller proceeds with the existing (non-relay) configuration.
+  Future<void> _applyRelayConfigurationToActiveSession() async {
+    final peerConnection = _peerConnection;
+    if (peerConnection == null) return;
+    try {
+      await _refreshTurnConfiguration();
+      final config = _buildRtcConfiguration(
+        connectionProfile: _session.connectionProfile,
+        forceRelay: true,
+        includeTurnServers: true,
+      );
+      await peerConnection.setConfiguration(config);
+      _session.usingRelayCandidates = true;
+      _logTransferState('relay_configuration_applied',
+          transferId: _activeTransferSessionId);
+    } catch (e) {
+      Zap.log('WebRTC: relay setConfiguration failed, continuing: $e');
+    }
+  }
+
+  /// True only for a mid-transfer failure on a STUN-only session: the data
+  /// channel was open (bytes were flowing), so the setup-phase plan fallback
+  /// does not apply and an in-place escalation is the only rescue.
+  bool _shouldEscalateToRelay(String? sessionId) {
+    if (sessionId == null) return false;
+    final session = _sessionStore.sessionFor(sessionId);
+    if (session == null || session.peerConnection == null) return false;
+    if (session.usingRelayCandidates || session.relayEscalationAttempted) {
+      return false;
+    }
+    return session.dataChannel?.state ==
+        RTCDataChannelState.RTCDataChannelOpen;
+  }
+
+  Future<void> _escalateSessionToRelay(String sessionId) async {
+    final session = _sessionStore.sessionFor(sessionId);
+    if (session == null) return;
+    session.relayEscalationAttempted = true;
+    _resolveSessionForTransfer(sessionId, activate: true);
+    _logTransferState('ice_escalating_to_relay', transferId: sessionId);
+    await _restartIce(forceRelay: true);
+  }
+
   void _handlePeerConnectionStateChanged(
     RTCPeerConnection peerConnection,
     RTCPeerConnectionState state, {
@@ -81,6 +126,11 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
 
     if (state == RTCPeerConnectionState.RTCPeerConnectionStateFailed ||
         state == RTCPeerConnectionState.RTCPeerConnectionStateClosed) {
+      if (state == RTCPeerConnectionState.RTCPeerConnectionStateFailed &&
+          _shouldEscalateToRelay(sessionId)) {
+        unawaited(_escalateSessionToRelay(sessionId!));
+        return;
+      }
       _resetConnectionArtifacts(
         reason: 'peer_connection_${state.toString()}',
         preserveTransferSlot: true,
@@ -130,6 +180,11 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
 
     if (state == RTCIceConnectionState.RTCIceConnectionStateFailed ||
         state == RTCIceConnectionState.RTCIceConnectionStateClosed) {
+      if (state == RTCIceConnectionState.RTCIceConnectionStateFailed &&
+          _shouldEscalateToRelay(sessionId)) {
+        unawaited(_escalateSessionToRelay(sessionId!));
+        return;
+      }
       _resetConnectionArtifacts(
         reason: 'ice_connection_${state.toString()}',
         preserveTransferSlot: true,

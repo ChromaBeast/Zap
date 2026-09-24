@@ -39,6 +39,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
+import 'package:zap/features/transfers/shared/services/lan_discovery_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/models/transfer_notification_stage.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
@@ -137,6 +138,7 @@ class WebRTCManager extends AppResource
           Zap.log('WebRTC: Proactive TURN refresh failed on login: $e');
         }));
       } else if (user == null) {
+        _closePreparedPeerConnection();
         _turnCredentialsService?.clearCache();
         _clearResolvedTurnCredentials();
         _signaling?.dispose();
@@ -165,6 +167,7 @@ class WebRTCManager extends AppResource
 
   @override
   void dispose() {
+    _closePreparedPeerConnection();
     _authSub?.cancel();
     _networkSubscription?.cancel();
     _resetConnectionArtifacts(

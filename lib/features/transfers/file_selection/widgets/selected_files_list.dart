@@ -84,7 +84,7 @@ class SelectedFilesList extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppTokens.r16),
                   ),
                   child: const Icon(
-                    LucideIcons.trash_2,
+                    LucideIcons.trash,
                     color: AppTokens.signalRose,
                   ),
                 ),

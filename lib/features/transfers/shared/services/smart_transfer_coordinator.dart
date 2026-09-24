@@ -11,6 +11,8 @@ import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.d
 import 'package:zap/features/transfers/shared/services/transfer/transport/auto_transfer_orchestrator.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_route_quality_cache.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/smart_transfer_transport_adapters.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transport/friend_lan_transfer_transport.dart';
+import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport_models.dart';
 import 'package:zap/shared/models/device_model.dart';

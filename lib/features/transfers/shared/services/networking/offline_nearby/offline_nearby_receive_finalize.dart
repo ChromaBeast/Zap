@@ -39,7 +39,7 @@ extension OfflineNearbyReceiveFinalize on OfflineNearbyService {
       isSender: false,
       status: 'completed',
       filePath: savedPath,
-      verificationState: file.sha256 == null
+      verificationState: resolution.expectedSha256 == null
           ? TransferVerificationState.none
           : TransferVerificationState.verified,
     );

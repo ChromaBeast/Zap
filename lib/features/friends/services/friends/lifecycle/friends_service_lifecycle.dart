@@ -6,6 +6,7 @@ extension FriendsServiceLifecycle on FriendsService {
     if (userId == null) return;
 
     if (_currentUserId != userId) {
+      _friendListenerGeneration++;
       _friendsSub?.cancel();
       _friendsSub = null;
       for (final sub in _requestSubs) {
@@ -16,6 +17,8 @@ extension FriendsServiceLifecycle on FriendsService {
         sub.cancel();
       }
       _presenceSubs.clear();
+      _presenceSnapshots.clear();
+      _friendsByDocumentId.clear();
       _clearProfileListeners();
       _friends.clear();
       _incomingRequests.clear();
@@ -59,6 +62,7 @@ extension FriendsServiceLifecycle on FriendsService {
   }
 
   void stopListening() {
+    _friendListenerGeneration++;
     _friendsSub?.cancel();
     _friendsSub = null;
     for (final sub in _requestSubs) {
@@ -69,6 +73,8 @@ extension FriendsServiceLifecycle on FriendsService {
       sub.cancel();
     }
     _presenceSubs.clear();
+    _presenceSnapshots.clear();
+    _friendsByDocumentId.clear();
     _clearProfileListeners();
   }
 }

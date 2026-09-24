@@ -78,6 +78,18 @@ class _ScanScreenState extends State<ScanScreen> {
       return;
     }
 
+    // Never auto-send: the QR could be a swapped sticker. Let the user
+    // confirm the device name before any files move.
+    final confirmed = await _qrManager.confirmQrSend(target);
+    if (!confirmed) {
+      if (!mounted) return;
+      setState(() {
+        _isProcessing = false;
+        _success = false;
+      });
+      return;
+    }
+
     final sent = await _remoteShare.sendSelectedFilesToQrTarget(target);
     if (sent && mounted) {
       await Future.delayed(const Duration(milliseconds: 1500));

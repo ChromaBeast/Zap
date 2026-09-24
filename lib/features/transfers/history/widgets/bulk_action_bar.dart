@@ -46,7 +46,7 @@ class BulkActionBar extends StatelessWidget {
               ),
               const SizedBox(width: AppTokens.space8),
               AppIconButton(
-                icon: LucideIcons.trash_2,
+                icon: LucideIcons.trash,
                 onTap: onRemove,
               ),
               const SizedBox(width: AppTokens.space8),

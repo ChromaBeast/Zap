@@ -7,6 +7,16 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       final hello = await reader.readFrame(
         timeout: LanDirectTransportService._frameTimeout,
       );
+      if (hello.type != 'hello' ||
+          hello['version'] != LanDirectTransportService._protocolVersion ||
+          hello['targetDeviceId'] != _deviceService.currentDeviceId) {
+        await _writeFrame(socket, {
+          'accepted': false,
+          'senderDeviceId': _deviceService.currentDeviceId,
+          'reason': 'invalid_lan_handshake',
+        });
+        return;
+      }
       final admission = TransferAdmissionService.resolve().evaluateIncoming(
         senderUid: hello['senderUid'] as String?,
         recipientUid: _authService.currentUser?.uid,
@@ -207,4 +217,3 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
     }
   }
 }
-

@@ -24,7 +24,7 @@ class HistoryHeader extends ConsumerWidget {
         subtitle: '$totalFiles transfers  •  ${analytics.sentCount} sent  •  $totalVolume volume',
         actions: [
           IconButton(
-            icon: const Icon(LucideIcons.trash_2, size: 20),
+            icon: const Icon(LucideIcons.trash, size: 20),
             color: AppTokens.signalRose,
             onPressed: () => controller.clearHistory(),
             tooltip: 'Clear history',

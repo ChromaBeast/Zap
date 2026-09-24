@@ -59,7 +59,7 @@ class ShareableFile {
     final size = await file.length();
     return ShareableFile(
       name: file.name,
-      size: size,
+      size: size ?? file.lengthSync() ?? 0,
       path: file.path,
       platformFile: file,
       relativePath: relativePath,

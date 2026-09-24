@@ -10,17 +10,14 @@ import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
 
 void main() {
-  tearDown(() {
-    Zap.reset();
-  });
+  tearDown(() async => Zap.reset());
 
   testWidgets(
     'DataStorageSheet renders in a constrained viewport without GetX or overflow exceptions',
     (tester) async {
-      await tester.binding.setSurfaceSize(const Size(360, 480));
-      addTearDown(() async {
-        await tester.binding.setSurfaceSize(null);
-      });
+      tester.view.physicalSize = const Size(360, 480);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
       final history = _FakeHistoryService(
         entries: [
@@ -50,6 +47,11 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Data & Storage'), findsOneWidget);
       expect(find.text('Clear transfer history'), findsOneWidget);
+      // Stable locator: survives copy changes and translations.
+      expect(
+        find.byKey(const ValueKey('clearTransferHistoryButton')),
+        findsOneWidget,
+      );
       expect(find.byType(SingleChildScrollView), findsOneWidget);
     },
   );
