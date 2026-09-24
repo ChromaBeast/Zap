@@ -1,0 +1,5 @@
+• Faster local & remote transfers with connection pre-warming.
+• Direct LAN routing for friends on the same Wi-Fi, skipping cloud relays.
+• Instant start for large file transfers with smart checksum caching.
+• Enhanced transfer speed and battery efficiency with background cipher pools.
+• Stability fixes and transfer performance enhancements.
