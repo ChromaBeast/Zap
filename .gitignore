@@ -80,15 +80,18 @@ flutter_*.log
 
 # AI Assistant & IDE config
 .agents/
+.antigravity/
 .augment/
 .claude/
 .codebuddy/
+.codex/
 .codewhale/
 .continue/
 .cursor/
 .factory/
 .gemini/
 .github/prompts/
+.kilo/
 .kilocode/
 .opencode/
 .qoder/
