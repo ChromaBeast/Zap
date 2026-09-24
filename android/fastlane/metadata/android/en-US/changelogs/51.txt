@@ -1,5 +1,5 @@
-• Faster local & remote transfers with connection pre-warming.
-• Direct LAN routing for friends on the same Wi-Fi, skipping cloud relays.
-• Instant start for large file transfers with smart checksum caching.
-• Enhanced transfer speed and battery efficiency with background cipher pools.
-• Stability fixes and transfer performance enhancements.
+• Lightning-fast transfers: Files now start sending instantly without initial delays.
+• Smarter Wi-Fi sharing: Transfers with friends on the same Wi-Fi are now direct and much faster.
+• Seamless large files: Sending videos and large files starts immediately with smoother progress.
+• Improved battery & performance: Transfers run more efficiently in the background.
+• General reliability improvements and bug fixes.
