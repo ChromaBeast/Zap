@@ -8,6 +8,8 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
   ) async {
     final client = HttpClient();
     try {
+      // requestId/transferId in the URL are routing hints only — the real
+      // auth is the x-zap-auth header checked by _verifiedSecureSession.
       final request = await client.getUrl(
         Uri.http('${peer.address}:${peer.port}', '/nearby/resume', {
           'requestId': session.requestId,
@@ -35,8 +37,13 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
     }
   }
 
-  Future<({_OfflineNearbyEncryptedPayload payload, int plainSize, int start})>
-      _readAndEncryptChunk(
+  Future<
+      ({
+        _OfflineNearbyEncryptedPayload payload,
+        int plainSize,
+        int start,
+        List<int> plainBytes
+      })> _readAndEncryptChunk(
     RandomAccessFile raf,
     _OfflineNearbySecureSession session,
     _OfflineNearbyOutgoingFile desc,
@@ -44,8 +51,7 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
     int totalBytes,
   ) async {
     final start = chunkIndex * OfflineNearbyService._chunkSize;
-    final end =
-        (start + OfflineNearbyService._chunkSize).clamp(0, totalBytes);
+    final end = (start + OfflineNearbyService._chunkSize).clamp(0, totalBytes);
     final lengthToRead = end - start;
     await raf.setPosition(start);
     final bytes = await raf.read(lengthToRead);
@@ -60,22 +66,28 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
       totalBytes,
       bytes,
     );
-    return (payload: payload, plainSize: bytes.length, start: start);
+    return (
+      payload: payload,
+      plainSize: bytes.length,
+      start: start,
+      plainBytes: bytes
+    );
   }
 
   Future<void> _uploadToPeer(
-    OfflineNearbyPeer peer,
-    _OfflineNearbySecureSession session,
-    _OfflineNearbyOutgoingFile desc,
-    int nextChunkIndex,
-  ) async {
+      OfflineNearbyPeer peer,
+      _OfflineNearbySecureSession session,
+      _OfflineNearbyOutgoingFile desc,
+      int nextChunkIndex,
+      {required bool deferredSha256}) async {
     final filePath = desc.file.path;
     if (filePath == null || filePath.isEmpty) {
       throw StateError('Nearby transfer requires a local file path');
     }
     final file = File(filePath);
     final totalBytes = desc.file.size;
-    final totalChunks = (totalBytes / OfflineNearbyService._chunkSize).ceil();
+    final totalChunks =
+        math.max(1, (totalBytes / OfflineNearbyService._chunkSize).ceil());
     if (nextChunkIndex < 0 || nextChunkIndex > totalChunks) {
       throw StateError(
         'Invalid resume chunk index $nextChunkIndex for $totalChunks chunks',
@@ -83,14 +95,24 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
     }
     final raf = await file.open(mode: FileMode.read);
     final client = HttpClient();
+    final digestSink = _NearbyDigestSink();
+    final hashInput = legacy_crypto.sha256.startChunkedConversion(digestSink);
     try {
+      if (deferredSha256 && nextChunkIndex > 0) {
+        await for (final prefix in file.openRead(
+          0,
+          nextChunkIndex * OfflineNearbyService._chunkSize,
+        )) {
+          hashInput.add(prefix);
+        }
+      }
       Future<
-              ({
-                _OfflineNearbyEncryptedPayload payload,
-                int plainSize,
-                int start
-              })>?
-          pendingNext;
+          ({
+            _OfflineNearbyEncryptedPayload payload,
+            int plainSize,
+            int start,
+            List<int> plainBytes
+          })>? pendingNext;
       if (nextChunkIndex < totalChunks) {
         pendingNext = _readAndEncryptChunk(
           raf,
@@ -113,6 +135,14 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
         }
 
         final current = await pendingNext!;
+        if (deferredSha256) hashInput.add(current.plainBytes);
+        final isFinal = chunkIndex + 1 == totalChunks;
+        String? finalDigest;
+        if (deferredSha256 && isFinal) {
+          hashInput.close();
+          finalDigest = digestSink.value?.toString();
+          desc.sha256 = finalDigest;
+        }
         if (chunkIndex + 1 < totalChunks) {
           pendingNext = _readAndEncryptChunk(
             raf,
@@ -133,6 +163,7 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
           totalBytes,
           current.plainSize,
           current.payload,
+          finalSha256: finalDigest,
           client: client,
         );
         final sentBytes =
@@ -169,6 +200,7 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
       _updateTransfer(desc.transferId, status: 'Completed', progress: 1.0);
       _scheduleTransferCleanup(desc.transferId);
     } finally {
+      if (digestSink.value == null) hashInput.close();
       await raf.close();
       client.close(force: true);
     }
@@ -183,8 +215,10 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
     int plainSize,
     _OfflineNearbyEncryptedPayload payload, {
     required HttpClient client,
+    String? finalSha256,
   }) async {
     try {
+      // Same as above: IDs route the request, x-zap-auth authorizes it.
       final request = await client.putUrl(
         Uri.http('${peer.address}:${peer.port}', '/nearby/upload', {
           'requestId': session.requestId,
@@ -196,6 +230,15 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
       request.headers.set('x-zap-chunk-index', chunkIndex.toString());
       request.headers.set('x-zap-file-size', fileSize.toString());
       request.headers.set('x-zap-plain-size', plainSize.toString());
+      if (finalSha256 != null) {
+        request.headers.set('x-zap-sha256', finalSha256);
+        request.headers.set(
+            'x-zap-sha256-proof',
+            base64UrlEncode(
+                legacy_crypto.Hmac(legacy_crypto.sha256, session.authKey)
+                    .convert(utf8.encode('sha256:$transferId:$finalSha256'))
+                    .bytes));
+      }
       request.write(jsonEncode(payload.toJson()));
       final response = await request.close();
       final body = await utf8.decoder.bind(response).join();
@@ -214,5 +257,12 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
       // client is managed and closed by the caller
     }
   }
+}
 
+class _NearbyDigestSink implements Sink<legacy_crypto.Digest> {
+  legacy_crypto.Digest? value;
+  @override
+  void add(legacy_crypto.Digest digest) => value = digest;
+  @override
+  void close() {}
 }

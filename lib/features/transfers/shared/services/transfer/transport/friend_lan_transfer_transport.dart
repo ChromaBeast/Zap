@@ -1,0 +1,90 @@
+import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
+import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
+import 'package:zap/features/transfers/shared/services/smart_transfer_route_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport_models.dart';
+
+/// Friend LAN traffic uses the nearby HTTP/TCP transport with session-bound
+/// encryption. It is available on Android and Windows before ICE is started.
+class FriendLanTransferTransport extends TransferTransport {
+  const FriendLanTransferTransport({
+    required LocalNearbyService nearby,
+    required TransferSessionService sessions,
+    required SmartTransferDeviceGateway devices,
+  }) : _nearby = nearby, _sessions = sessions, _devices = devices;
+
+  final LocalNearbyService _nearby;
+  final TransferSessionService _sessions;
+  final SmartTransferDeviceGateway _devices;
+
+  @override
+  String get id => 'friend_lan_secure';
+
+  @override
+  Duration get probeTimeout => const Duration(milliseconds: 1800);
+
+  @override
+  Future<TransportProbeResult> probe(AutoTransferTarget target) async {
+    final uid = target.recipientUid;
+    if (target.friend == null || uid == null) return _unavailable();
+    final peer = await _nearby.waitForUserPeer(
+      uid, timeout: const Duration(milliseconds: 1200),
+    );
+    if (peer == null || peer.isExpired) return _unavailable();
+    return TransportProbeResult.available(
+      transportId: id,
+      routeKind: SmartTransferRouteKind.lan,
+      connectionSubtype: SmartTransferConnectionSubtype.nearbyCompat,
+      score: 96,
+      metadata: peer,
+    );
+  }
+
+  @override
+  Future<TransferExecutionResult> send(AutoTransferJob job, {
+    TransportProbeResult? probeResult,
+  }) async {
+    final peer = probeResult?.metadata as LocalNearbyPeer?;
+    final uid = job.target.recipientUid;
+    final senderDeviceId = _devices.currentDeviceId;
+    if (peer == null || uid == null || senderDeviceId == null ||
+        peer.isExpired) {
+      return _result(false);
+    }
+    final session = await _sessions.createSessionResult(
+      recipientUid: uid,
+      recipientDeviceId: peer.deviceId,
+      senderDeviceId: senderDeviceId,
+    );
+    final secret = session.sessionRecord?.lanSecret;
+    if (secret == null) return _result(false);
+    var uploadStarted = false;
+    final sent = await _nearby.sendFilesToPeer(
+      peer, job.files,
+      friendSessionId: session.transferId,
+      friendSecret: secret,
+      silentFailure: true,
+      handshakeTimeout: const Duration(seconds: 7),
+      onTransferStarted: () => uploadStarted = true,
+    );
+    return _result(sent || uploadStarted);
+  }
+
+  TransportProbeResult _unavailable() => TransportProbeResult.unavailable(
+        transportId: id,
+        routeKind: SmartTransferRouteKind.lan,
+        connectionSubtype: SmartTransferConnectionSubtype.nearbyCompat,
+      );
+
+  TransferExecutionResult _result(bool started) => TransferExecutionResult(
+        transportId: id,
+        started: started,
+        routeKind: SmartTransferRouteKind.lan,
+        connectionSubtype: SmartTransferConnectionSubtype.nearbyCompat,
+        localLane: true,
+      );
+
+  @override
+  Future<void> cancel(String transferId) => _nearby.cancelTransfer(transferId);
+}

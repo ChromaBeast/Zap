@@ -10,7 +10,8 @@ import { RespondTransferRequest } from "./transfer_request_respond";
 import { RemoveFriend } from "./friend_remove_callable";
 import { AcceptFriendRequest } from "./friend_request_accept_callable";
 import { SendFriendRequest } from "./friend_request_send_callable";
-import { FindPeopleByEmail } from "./people_lookup_callable";
+import { FindPeopleByEmail, SearchPeople } from "./people_lookup_callable";
+import { CheckHandleAvailability, ClaimHandle } from "./handle_callables";
 import { BlockUser } from "./block_user_callable";
 import { account_delete_v1 } from "./account_delete_callable";
 import { user_data_export_v1 } from "./user_data_export_callable";
@@ -29,6 +30,9 @@ export {
   AcceptFriendRequest,
   SendFriendRequest,
   FindPeopleByEmail,
+  SearchPeople,
+  CheckHandleAvailability,
+  ClaimHandle,
   BlockUser,
   account_delete_v1,
   user_data_export_v1,

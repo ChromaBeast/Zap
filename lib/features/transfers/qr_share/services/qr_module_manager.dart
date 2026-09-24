@@ -97,39 +97,6 @@ class QRModuleManager extends AppResource {
     );
   }
 
-  String buildPersonTargetUri({
-    required String uid,
-    required String email,
-    required String displayName,
-  }) {
-    return 'Zap://person?uid=$uid&email=${Uri.encodeComponent(email)}'
-        '&name=${Uri.encodeComponent(displayName)}';
-  }
-
-  QRPersonTarget? parsePersonTarget(String uriString) {
-    if (!uriString.startsWith('Zap://person')) {
-      return null;
-    }
-
-    final uri = Uri.parse(uriString);
-    final uid = uri.queryParameters['uid']?.trim();
-    final email = uri.queryParameters['email']?.trim();
-    final displayName = uri.queryParameters['name']?.trim();
-
-    if (uid == null || uid.isEmpty || email == null || email.isEmpty) {
-      AppToast.error('The contact code is missing required information');
-      return null;
-    }
-
-    return QRPersonTarget(
-      uid: uid,
-      email: email,
-      displayName: displayName?.isNotEmpty == true
-          ? displayName!
-          : email.split('@').first,
-    );
-  }
-
   /// Returns true if the connection was initiated successfully, false otherwise.
   Future<bool> processConnectionUri(String uriString) async {
     try {

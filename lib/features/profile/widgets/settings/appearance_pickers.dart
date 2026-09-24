@@ -20,10 +20,7 @@ class LanguagePickerSheet extends ConsumerWidget {
     final localeService = ref.watch(localeServiceProvider);
     final currentLang = localeService.locale.value.languageCode;
 
-    final languages = [
-      (code: 'en', label: 'English'),
-      (code: 'hi', label: 'Hindi (हिन्दी)'),
-    ];
+    final languages = [(code: 'en', label: 'English')];
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -37,7 +34,9 @@ class LanguagePickerSheet extends ConsumerWidget {
           },
           leading: Icon(
             Icons.language_rounded,
-            color: isSelected ? AppTokens.signalBlue : AppTokens.mutedTextFor(context),
+            color: isSelected
+                ? AppTokens.signalBlue
+                : AppTokens.mutedTextFor(context),
           ),
           title: Text(
             lang.label,
@@ -47,7 +46,8 @@ class LanguagePickerSheet extends ConsumerWidget {
             ),
           ),
           trailing: isSelected
-              ? const Icon(Icons.check_circle_rounded, color: AppTokens.signalBlue)
+              ? const Icon(Icons.check_circle_rounded,
+                  color: AppTokens.signalBlue)
               : null,
         );
       }).toList(),

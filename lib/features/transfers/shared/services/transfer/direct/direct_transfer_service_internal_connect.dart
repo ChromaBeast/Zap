@@ -114,6 +114,7 @@ extension DirectTransferServiceInternalConnect on DirectTransferService {
       recipientUid: target.recipientUid,
       recipientDeviceId: target.recipientDeviceId,
       senderDeviceId: senderDeviceId,
+      friendRequestId: target.friendRequestId,
     );
     stopwatch.stop();
     onEvent?.call('session_created', data: {
@@ -155,8 +156,15 @@ extension DirectTransferServiceInternalConnect on DirectTransferService {
       connectionProfile: attempt.connectionProfile,
     );
     final connectStopwatch = Stopwatch()..start();
+    // STUN-first: fail fast on direct so relay starts quickly; relay keeps
+    // the full timeout since it is the last resort.
+    final hasRelayFallback = fallbackChain.contains(
+      TransferConnectionSubtype.webrtcRelay,
+    );
+    final connectTimeoutSeconds =
+        (!attempt.forceRelay && hasRelayFallback) ? 6 : 30;
     await _webRTCClient.waitUntilConnected(
-      timeoutSeconds: 30,
+      timeoutSeconds: connectTimeoutSeconds,
       transferSessionId: sessionResult.transferId,
     );
     connectStopwatch.stop();

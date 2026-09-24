@@ -7,10 +7,12 @@ platform :android do
     project_root = File.expand_path('../..', __dir__)
     
     # Build the AAB (skip clean in CI to preserve Gradle/Flutter build cache)
+    # --obfuscate makes reverse engineering harder; --split-debug-info
+    # saves the symbols so Crashlytics can still de-obfuscate crashes.
     if ENV['CI']
-      sh "cd #{project_root} && flutter build appbundle --release --flavor prod"
+      sh "cd #{project_root} && flutter build appbundle --release --flavor prod --obfuscate --split-debug-info=build/debug-info/prod"
     else
-      sh "cd #{project_root} && flutter clean && flutter build appbundle --release --flavor prod"
+      sh "cd #{project_root} && flutter clean && flutter build appbundle --release --flavor prod --obfuscate --split-debug-info=build/debug-info/prod"
     end
 
     # Use absolute path for the AAB file

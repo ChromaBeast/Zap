@@ -3,15 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'friends_search_helper.dart';
+import 'debounced_search_runner.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:share_plus/share_plus.dart';
-import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/models/friend_discovery_models.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/models/friend_request_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/friend_share/services/friend_share_runtime_service.dart';
-import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/core/widgets/app_toast.dart';
@@ -22,7 +20,6 @@ part 'friends_feature_state_sharing.dart';
 
 class FriendsFeatureState extends AppFeatureState {
   final FriendsService _friendsService = Zap.find<FriendsService>();
-  final AuthService _authService = Zap.find<AuthService>();
 
   AppSignalList<Friend> get friends => _friendsService.friends;
   AppSignalList<FriendRequest> get incomingRequests =>
@@ -34,11 +31,31 @@ class FriendsFeatureState extends AppFeatureState {
   final emailController = TextEditingController();
   final isProcessing = false.signal;
   final isSearching = false.signal;
-  final isInviting = false.signal;
   final searchResult = NullableAppSignal<FriendSearchResult>();
   final searchResults = <FriendSearchResult>[].signal;
-  final discoveryMode = 'email'.signal;
+  final searchMessage = 'Search by handle or email'.signal;
   final listQuery = ''.signal;
+  late final DebouncedSearchRunner<FriendSearchResult> _searchRunner =
+      DebouncedSearchRunner<FriendSearchResult>(
+    search: _friendsService.searchPeople,
+    onClear: () {
+      searchResults.clear();
+      searchResult.value = null;
+    },
+    onLoadingChanged: (value) => isSearching.value = value,
+    onMessage: (value) => searchMessage.value = value,
+    onResults: (results) {
+      final ranked = FriendsSearchHelper.rankSearchResults(results)
+          .take(10)
+          .toList(growable: false);
+      searchResults.assignAll(ranked);
+      searchResult.value = ranked.firstOrNull;
+    },
+    onError: (error) => AppToast.error(
+      'Could not search right now',
+      detail: FriendsSearchHelper.friendErrorMessage(error),
+    ),
+  );
 
   @override
   void onInit() {
@@ -55,97 +72,16 @@ class FriendsFeatureState extends AppFeatureState {
     _friendsService.stopListening();
   }
 
-  Future<void> searchForPerson() async {
-    final raw = emailController.text.trim();
-    if (raw.isEmpty) {
-      AppToast.error('Enter an email, username, or invite link');
-      return;
-    }
-
-    try {
-      isSearching.value = true;
-      final results = await _resolveDiscoveryResults(raw);
-      if (results.isEmpty) {
-        AppToast.info('No results found for this query');
-      }
-      final ranked = FriendsSearchHelper.rankSearchResults(results);
-      searchResults.assignAll(ranked);
-      searchResult.value = ranked.firstOrNull;
-    } catch (e) {
-      AppToast.error(
-        'Could not search right now',
-        detail: FriendsSearchHelper.friendErrorMessage(e),
-      );
-    } finally {
-      isSearching.value = false;
-    }
+  void onSearchQueryChanged(String query) {
+    _searchRunner.queryChanged(query);
   }
 
-  Future<List<FriendSearchResult>> _resolveDiscoveryResults(String raw) async {
-    final mode = discoveryMode.value;
-    if (mode == 'link') {
-      final parsed = QRModuleManager.to.parsePersonTarget(raw);
-      if (parsed == null) {
-        throw Exception('Enter a valid Zap invite link');
-      }
-      return [
-        FriendSearchResult(
-          kind: FriendSearchKind.found,
-          email: parsed.email,
-          userId: parsed.uid,
-          displayName: parsed.displayName,
-          canRequest: true,
-          canInvite: true,
-          acceptsInvites: true,
-          relationship: FriendRelationshipState.eligible,
-        ),
-      ];
-    }
-
-    final parsedEmail = FriendsSearchHelper.resolveSearchEmail(raw, mode: mode);
-    if (parsedEmail == null || !AppUtils.isEmail(parsedEmail)) {
-      throw Exception('Enter a valid email address or invite link');
-    }
-    final found = await _friendsService.findPersonByEmail(parsedEmail);
-    return [
-      found,
-      if (found.kind == FriendSearchKind.invite)
-        FriendSearchResult(
-          kind: FriendSearchKind.invite,
-          email: parsedEmail,
-        ),
-    ];
-  }
-
-  String? get contactQrPayload {
-    final user = _authService.currentUser;
-    final email = user?.email?.trim();
-    if (user == null || email == null || email.isEmpty) {
-      return null;
-    }
-
-    final userDisplayName = user.displayName?.trim();
-    final displayName = userDisplayName != null && userDisplayName.isNotEmpty
-        ? userDisplayName
-        : email.split('@').first;
-    return QRModuleManager.to.buildPersonTargetUri(
-      uid: user.uid,
-      email: email,
-      displayName: displayName,
-    );
-  }
-
-  String get contactQrLabel {
-    final user = _authService.currentUser;
-    final userDisplayName = user?.displayName?.trim();
-    if (userDisplayName != null && userDisplayName.isNotEmpty) {
-      return userDisplayName;
-    }
-    return user?.email?.trim() ?? 'My Zap contact';
-  }
+  Future<void> searchForPerson({String? query}) =>
+      _searchRunner.searchNow(query ?? emailController.text);
 
   @override
   void onClose() {
+    _searchRunner.dispose();
     emailController.dispose();
     super.onClose();
   }

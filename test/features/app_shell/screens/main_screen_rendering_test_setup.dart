@@ -1,7 +1,7 @@
 part of 'main_screen_rendering_test.dart';
 
 Future<void> setupFakes() async {
-  Zap.reset();
+  await Zap.reset();
   Zap.testMode = true;
 
   final storage = await initTestStorage('screen_render_test');

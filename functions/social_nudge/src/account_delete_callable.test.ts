@@ -1,4 +1,5 @@
 import {
+  addHandleReservation,
   addBlockedEdge,
   addDevice,
   addFriendEdge,
@@ -33,7 +34,10 @@ describe("account delete callable", () => {
     addUserProfile("alice", {
       email: "alice@example.com",
       displayName: "Alice",
+      handle: "alice_one",
+      handleNormalized: "alice_one",
     });
+    addHandleReservation("alice_one", "alice");
 
     // Add friends and request edges
     addFriendEdge("alice", "bob");
@@ -80,6 +84,7 @@ describe("account delete callable", () => {
 
     // Verify user doc is deleted
     expect(getFirestoreValue("users/alice")).toBeUndefined();
+    expect(getFirestoreValue("handles/alice_one")).toBeUndefined();
 
     // Verify RTDB user presence and transfer requests are removed
     expect(getRtdbValue("users/alice")).toBeUndefined();

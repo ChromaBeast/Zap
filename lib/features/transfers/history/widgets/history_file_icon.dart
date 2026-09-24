@@ -51,7 +51,7 @@ IconData _getFileTypeIcon(String fileName) {
   }
 }
 
-class HistoryFileIcon extends StatelessWidget {
+class HistoryFileIcon extends StatefulWidget {
   const HistoryFileIcon({
     super.key,
     required this.item,
@@ -60,10 +60,43 @@ class HistoryFileIcon extends StatelessWidget {
   final TransferHistoryTableData item;
 
   @override
+  State<HistoryFileIcon> createState() => _HistoryFileIconState();
+}
+
+class _HistoryFileIconState extends State<HistoryFileIcon> {
+  bool _fileExists = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkFileAvailability();
+  }
+
+  @override
+  void didUpdateWidget(covariant HistoryFileIcon oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.item.filePath != widget.item.filePath) {
+      _checkFileAvailability();
+    }
+  }
+
+  void _checkFileAvailability() {
+    _fileExists = false;
+    final path = widget.item.filePath;
+    if (path == null || path.isEmpty) return;
+    File(path).exists().then((exists) {
+      if (mounted && widget.item.filePath == path) {
+        setState(() => _fileExists = exists);
+      }
+    }).catchError((Object _) {});
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final item = widget.item;
     final path = item.filePath;
-    final fileExists = path != null && path.isNotEmpty && File(path).existsSync();
+    final fileExists = _fileExists;
     final ext = item.fileName.split('.').last.toLowerCase();
 
     final isImage = ['jpg', 'jpeg', 'png', 'webp', 'gif'].contains(ext);
@@ -74,7 +107,7 @@ class HistoryFileIcon extends StatelessWidget {
 
     if (isImage && fileExists) {
       iconWidget = Image.file(
-        File(path),
+        File(path!),
         fit: BoxFit.cover,
         width: 44,
         height: 44,
@@ -115,7 +148,18 @@ class HistoryFileIcon extends StatelessWidget {
       } else if (['mp3', 'wav', 'm4a', 'aac', 'flac'].contains(ext)) {
         bgTint = AppTokens.signalAmber.withValues(alpha: 0.08);
         iconColor = AppTokens.signalAmber;
-      } else if (['pdf', 'doc', 'docx', 'txt', 'csv', 'xls', 'xlsx', 'ppt', 'pptx', 'md'].contains(ext)) {
+      } else if ([
+        'pdf',
+        'doc',
+        'docx',
+        'txt',
+        'csv',
+        'xls',
+        'xlsx',
+        'ppt',
+        'pptx',
+        'md'
+      ].contains(ext)) {
         bgTint = AppTokens.signalBlue.withValues(alpha: 0.08);
         iconColor = AppTokens.signalBlue;
       } else if (['zip', 'rar', '7z', 'tar', 'gz'].contains(ext)) {
@@ -159,7 +203,8 @@ class HistoryFileIcon extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(2.5),
             decoration: BoxDecoration(
-              color: item.isSender ? AppTokens.signalBlue : AppTokens.signalGreen,
+              color:
+                  item.isSender ? AppTokens.signalBlue : AppTokens.signalGreen,
               shape: BoxShape.circle,
               border: Border.all(
                 color: theme.cardColor,
@@ -167,7 +212,9 @@ class HistoryFileIcon extends StatelessWidget {
               ),
             ),
             child: Icon(
-              item.isSender ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+              item.isSender
+                  ? Icons.arrow_upward_rounded
+                  : Icons.arrow_downward_rounded,
               color: Colors.white,
               size: 9,
             ),

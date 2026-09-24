@@ -1,5 +1,6 @@
 import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
+import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 
 enum DirectTransferPreference {
   auto,
@@ -13,6 +14,7 @@ class DirectTransferTarget {
   final String displayName;
   final DirectTransferPreference preference;
   final bool? sameLocalNetworkHint;
+  final String? friendRequestId;
 
   const DirectTransferTarget({
     required this.recipientUid,
@@ -20,6 +22,7 @@ class DirectTransferTarget {
     required this.displayName,
     this.preference = DirectTransferPreference.auto,
     this.sameLocalNetworkHint,
+    this.friendRequestId,
   });
 }
 
@@ -35,6 +38,8 @@ class DirectTransferConnection {
   final bool fallbackUsed;
   final List<String> fallbackChain;
   final int setupLatencyMs;
+  final LocalNearbyPeer? lanPeer;
+  final String? lanSecret;
 
   const DirectTransferConnection({
     required this.sessionId,
@@ -48,6 +53,8 @@ class DirectTransferConnection {
     required this.fallbackUsed,
     required this.fallbackChain,
     required this.setupLatencyMs,
+    this.lanPeer,
+    this.lanSecret,
   });
 }
 

@@ -74,6 +74,15 @@ extension OfflineNearbyReceivePaths on OfflineNearbyService {
     final tempFile = File(resolution.tempPath);
     final finalPath = await _resolveFinalPath(resolution);
     final finalFile = File(finalPath);
+    if (resolution.expectedSha256 != null) {
+      final actualSha256 = await TransferChecksum.sha256ForFilePath(
+        tempFile.path,
+      );
+      if (actualSha256 != resolution.expectedSha256) {
+        if (await tempFile.exists()) await tempFile.delete();
+        throw StateError('Integrity verification failed for ${file.fileName}.');
+      }
+    }
     if (resolution.duplicatePolicy == DuplicateNamePolicy.skip &&
         await finalFile.exists()) {
       if (await tempFile.exists()) await tempFile.delete();
@@ -89,14 +98,6 @@ extension OfflineNearbyReceivePaths on OfflineNearbyService {
     } catch (_) {
       await tempFile.copy(finalFile.path);
       if (await tempFile.exists()) await tempFile.delete();
-    }
-    final actualSha256 = resolution.expectedSha256 == null
-        ? null
-        : await TransferChecksum.sha256ForFilePath(finalFile.path);
-    if (resolution.expectedSha256 != null &&
-        actualSha256 != resolution.expectedSha256) {
-      if (await finalFile.exists()) await finalFile.delete();
-      throw StateError('Integrity verification failed for ${file.fileName}.');
     }
     return finalFile.path;
   }

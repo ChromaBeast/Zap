@@ -8,6 +8,7 @@ import 'package:zap/features/auth/screens/login_screen.dart';
 import 'package:zap/features/auth/screens/signup_screen.dart';
 import 'package:zap/features/auth/screens/forgot_password_screen.dart';
 import 'package:zap/features/auth/screens/verify_email_screen.dart';
+import 'package:zap/features/auth/services/account_handle_service.dart';
 
 void main() {
   setUp(() {
@@ -42,8 +43,8 @@ void main() {
 
     testWidgets('SignupScreen renders without overflow', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: SignupScreen(),
+        MaterialApp(
+          home: SignupScreen(handleService: _FakeAccountHandleService()),
         ),
       );
       await tester.pumpAndSettle();
@@ -54,10 +55,12 @@ void main() {
       expect(find.text('Email'), findsOneWidget);
       expect(find.text('Password'), findsOneWidget);
       expect(find.text('Confirm password'), findsOneWidget);
-      expect(find.text('I agree with the terms and conditions'), findsOneWidget);
+      expect(
+          find.text('I agree with the terms and conditions'), findsOneWidget);
     });
 
-    testWidgets('ForgotPasswordScreen renders without overflow', (tester) async {
+    testWidgets('ForgotPasswordScreen renders without overflow',
+        (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: ForgotPasswordScreen(),
@@ -100,3 +103,19 @@ class _FakeFirebaseAuth extends Fake implements FirebaseAuth {
 }
 
 class _FakeFirebaseFirestore extends Fake implements FirebaseFirestore {}
+
+class _FakeAccountHandleService implements AccountHandleOperations {
+  @override
+  Future<bool> isAvailable(String handle) async => true;
+
+  @override
+  Future<String> claim({
+    required String handle,
+    String? displayName,
+    bool? handleSearchEnabled,
+  }) async =>
+      handle;
+
+  @override
+  Future<String?> currentHandle() async => null;
+}

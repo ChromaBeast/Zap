@@ -6,16 +6,30 @@ extension FriendsServiceRealtimeSync on FriendsService {
     List<Friend> friends,
   ) async {
     final ref = _rtdb.ref('users/$userId/friends');
+    final nextIds = friends.map((friend) => friend.friendUserId).toSet();
+    final previousIds = _realtimeFriendMirrorIds[userId];
+    if (previousIds != null &&
+        previousIds.length == nextIds.length &&
+        previousIds.containsAll(nextIds)) {
+      return;
+    }
     try {
-      if (friends.isEmpty) {
+      if (previousIds == null) {
+        if (nextIds.isEmpty) {
+          await ref.remove();
+        } else {
+          await ref.set({for (final id in nextIds) id: true});
+        }
+      } else if (nextIds.isEmpty) {
         await ref.remove();
-        return;
+      } else {
+        final changes = <String, Object?>{
+          for (final id in nextIds.difference(previousIds)) id: true,
+          for (final id in previousIds.difference(nextIds)) id: null,
+        };
+        await ref.update(changes);
       }
-
-      final next = <String, bool>{
-        for (final friend in friends) friend.friendUserId: true,
-      };
-      await ref.set(next);
+      _realtimeFriendMirrorIds[userId] = nextIds;
     } catch (e) {
       Zap.log('FriendsService: RTDB friend mirror sync failed: $e');
     }

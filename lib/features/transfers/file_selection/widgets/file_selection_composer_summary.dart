@@ -172,7 +172,7 @@ class FileSelectionComposerSummary extends StatelessWidget {
                     const SizedBox(height: AppTokens.space8),
                     AppButton(
                       label: 'Remove invalid files',
-                      icon: LucideIcons.trash_2,
+                      icon: LucideIcons.trash,
                       variant: AppButtonVariant.ghost,
                       size: AppButtonSize.sm,
                       onTap: () {

@@ -10,9 +10,7 @@ extension WebRTCSignalingHandler on WebRTCManager {
     if (sdp.isEmpty || sdpType.isEmpty) {
       Zap.log('WebRTC: Rejecting $context with empty or missing SDP');
       _logTransferState('remote_description_rejected_invalid_sdp', data: {
-        'context': context,
-        'sdpType': sdpType,
-        'hasSdp': sdp.isNotEmpty,
+        'context': context, 'sdpType': sdpType, 'hasSdp': sdp.isNotEmpty,
       });
       return false;
     }
@@ -23,13 +21,12 @@ extension WebRTCSignalingHandler on WebRTCManager {
   Future<void> _handleOffer(
     RTCSessionDescription offer, {
     String? transferSessionId,
+    Future<bool>? validationFuture,
   }) async {
     final sessionId = transferSessionId ?? _activeTransferSessionId;
     final session =
         sessionId == null ? _session : _resolveSessionForTransfer(sessionId);
-    if (sessionId != null) {
-      _throwIfTransferCancelled(sessionId);
-    }
+    if (sessionId != null) _throwIfTransferCancelled(sessionId);
     final queuedCandidatesBeforeReset =
         WebRTCIncomingCandidateRouter.snapshotQueuedCandidates(
       session.queuedCandidates,
@@ -43,14 +40,18 @@ extension WebRTCSignalingHandler on WebRTCManager {
       preserveSignalingContext: true,
       targetTransferSessionId: sessionId,
     );
-    await _refreshTurnConfiguration();
+    if (session.connectionProfile != WebRTCConnectionProfile.lanOptimized) {
+      unawaited(_refreshTurnConfiguration().catchError((Object error) {
+        Zap.log('WebRTC: Receiver TURN refresh failed: $error');
+      }));
+    }
     if (sessionId != null) {
       _throwIfTransferCancelled(sessionId);
     }
     final config = _buildRtcConfiguration(
       connectionProfile: session.connectionProfile,
     );
-    final peerConnection = await createPeerConnection(config);
+    final peerConnection = await _takeOrCreatePeerConnection(config);
     session.peerConnection = peerConnection;
     _clearSessionConnectionSnapshot(session);
     _logTransferState('peer_connection_created_for_offer', transferId: sessionId, data: {
@@ -65,10 +66,8 @@ extension WebRTCSignalingHandler on WebRTCManager {
         ..negotiated = true
         ..id = 0
         ..ordered = true;
-      final dataChannel = await peerConnection.createDataChannel(
-        'fileTransfer',
-        dcInit,
-      );
+      final dataChannel =
+          await peerConnection.createDataChannel('fileTransfer', dcInit);
       session.dataChannel = dataChannel;
       _setupDataChannel(dataChannel, transferSessionId: sessionId);
     }
@@ -80,9 +79,7 @@ extension WebRTCSignalingHandler on WebRTCManager {
       );
       _logTransferState('candidate_queue_restored_after_offer_reset',
           transferId: sessionId,
-          data: {
-            'restoredCount': queuedCandidatesBeforeReset.length,
-          });
+          data: {'restoredCount': queuedCandidatesBeforeReset.length});
     }
 
     if (!identical(session.peerConnection, peerConnection)) {
@@ -131,6 +128,21 @@ extension WebRTCSignalingHandler on WebRTCManager {
       'sdpType': answer.type,
     });
 
+    if (validationFuture != null) {
+      final isValid = await validationFuture;
+      if (!isValid) {
+        Zap.log('WebRTC: Session validation failed; aborting answer');
+        _resetConnectionArtifacts(
+          reason: 'invalid_session_rejected',
+          preserveTransferSlot: true,
+          preserveSignalingContext: true,
+          targetTransferSessionId: sessionId,
+        );
+        unawaited(peerConnection.close());
+        return;
+      }
+    }
+
     if (_myDeviceId != null &&
         session.remoteDeviceId != null &&
         session.remoteUserId != null &&
@@ -160,20 +172,12 @@ extension WebRTCSignalingHandler on WebRTCManager {
     String? transferSessionId,
   }) async {
     final sessionId = transferSessionId ?? _activeTransferSessionId;
-    if (sessionId != null) {
-      _throwIfTransferCancelled(sessionId);
-    }
+    if (sessionId != null) _throwIfTransferCancelled(sessionId);
     final session =
         sessionId == null ? _session : _sessionStore.sessionFor(sessionId);
-    if (session == null) {
-      _logTransferState('answer_ignored_missing_session',
-          transferId: sessionId);
-      return;
-    }
-    final peerConnection = session.peerConnection;
-    if (peerConnection == null) {
-      _logTransferState('answer_ignored_no_peer_connection',
-          transferId: sessionId);
+    final peerConnection = session?.peerConnection;
+    if (session == null || peerConnection == null) {
+      _logTransferState('answer_ignored_missing_session', transferId: sessionId);
       return;
     }
 
@@ -181,10 +185,7 @@ extension WebRTCSignalingHandler on WebRTCManager {
     if (existing != null) {
       Zap.log('WebRTC: Ignoring duplicate answer (already in stable state)');
       _logTransferState('answer_ignored_duplicate',
-          transferId: sessionId,
-          data: {
-            'existingType': existing.type,
-          });
+          transferId: sessionId, data: {'existingType': existing.type});
       return;
     }
 

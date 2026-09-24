@@ -9,30 +9,27 @@ import {
 } from "./people_lookup_token";
 
 interface SendFriendRequestRequest {
-  targetUid?: string;
   lookupToken?: string;
-  email?: string;
-  displayName?: string;
 }
 
 export const SendFriendRequest = onCall(
   { secrets: [PEOPLE_LOOKUP_TOKEN_SECRET] },
   async (request: CallableRequest<SendFriendRequestRequest>) => {
-    const data = request.data;
     requireAppCheckWhenEnforced(request);
     const requesterUid = requireVerifiedUser(request);
-    const lookupToken = data.lookupToken?.trim();
-    const tokenPayload =
-      lookupToken != null && lookupToken.length > 0
-        ? verifyPeopleLookupToken({ token: lookupToken, requesterUid })
-        : null;
-    const targetUid = tokenPayload?.targetUid ?? data.targetUid?.trim();
-    if (!targetUid) {
+    const lookupToken = request.data.lookupToken?.trim();
+    if (!lookupToken) {
       throw new HttpsError(
         "invalid-argument",
-        "Missing required field: lookupToken or targetUid"
+        "Search for this person again before sending a friend request."
       );
     }
+    const tokenPayload = verifyPeopleLookupToken({
+      token: lookupToken,
+      requesterUid,
+    });
+    const discovery = tokenPayload.discovery ?? "email";
+    const targetUid = tokenPayload.targetUid;
     if (targetUid === requesterUid) {
       throw new HttpsError(
         "invalid-argument",
@@ -97,6 +94,25 @@ export const SendFriendRequest = onCall(
     }
 
     const targetData = targetDoc.data() ?? {};
+    if (
+      discovery === "handle" &&
+      targetData.handleSearchEnabled === false
+    ) {
+      throw new HttpsError(
+        "permission-denied",
+        "This person is no longer discoverable by handle."
+      );
+    }
+    if (
+      discovery === "email" &&
+      (targetData.visibility === "hidden" ||
+        (targetData.visibility === "friends_only" && !existingFriend.exists))
+    ) {
+      throw new HttpsError(
+        "permission-denied",
+        "This person is no longer discoverable by email."
+      );
+    }
     if (targetData.acceptsInvites === false) {
       throw new HttpsError(
         "failed-precondition",
@@ -114,8 +130,9 @@ export const SendFriendRequest = onCall(
 
     const targetEmail =
       (typeof targetData.email === "string" && targetData.email.trim()) ||
+      (typeof targetData.searchableEmail === "string" &&
+        targetData.searchableEmail.trim()) ||
       tokenPayload?.email?.trim() ||
-      data.email?.trim() ||
       "";
     if (!targetEmail) {
       throw new HttpsError(
@@ -124,12 +141,21 @@ export const SendFriendRequest = onCall(
       );
     }
 
+    const targetDisplayName =
+      (typeof targetData.displayName === "string" &&
+        targetData.displayName.trim()) || "";
+    const targetIdentifier =
+      discovery === "handle"
+        ? `@${String(targetData.handleNormalized ?? targetData.handle ?? "")}`
+        : targetEmail;
     const requestData = {
       fromUserId: requesterUid,
       fromEmail: requesterEmail,
       fromDisplayName: requesterRecord.displayName?.trim() ?? "",
       toUserId: targetUid,
       toEmail: targetEmail,
+      toDisplayName: targetDisplayName,
+      toIdentifier: targetIdentifier,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     };
 
@@ -148,18 +174,19 @@ export const SendFriendRequest = onCall(
         .doc(requesterUid)
         .collection("outgoingRequests")
         .doc(targetUid),
-      requestData
+      {
+        ...requestData,
+        // A handle-search result must not reveal an email that the target
+        // chose to keep undiscoverable.
+        toEmail: discovery === "email" ? targetEmail : "",
+      }
     );
     await batch.commit();
 
     return {
       targetUid,
-      email: targetEmail,
-      displayName:
-        (typeof targetData.displayName === "string" &&
-          targetData.displayName.trim()) ||
-        data.displayName?.trim() ||
-        "",
+      ...(discovery === "email" ? { email: targetEmail } : {}),
+      displayName: targetDisplayName,
     };
   }
 );

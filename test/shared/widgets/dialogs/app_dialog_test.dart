@@ -10,10 +10,9 @@ void main() {
     WidgetTester tester,
     Widget child,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(360, 640));
-    addTearDown(() async {
-      await tester.binding.setSurfaceSize(null);
-    });
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
       AppTestMaterialApp(

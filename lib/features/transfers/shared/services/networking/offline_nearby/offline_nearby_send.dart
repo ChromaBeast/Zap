@@ -7,9 +7,14 @@ extension OfflineNearbySend on OfflineNearbyService {
     List<String>? transferIds,
     Duration handshakeTimeout = const Duration(seconds: 4),
     bool silentFailure = false,
+    String? friendSessionId,
+    String? friendSecret,
+    void Function()? onTransferStarted,
   }) async {
     if (files.isEmpty) return false;
-    final requiresNearbyWindow = peer.isNearbyVisible;
+    final friendMode = friendSessionId != null && friendSecret != null;
+    if ((friendSessionId == null) != (friendSecret == null)) return false;
+    final requiresNearbyWindow = peer.isNearbyVisible && !friendMode;
     const expiredMessage =
         'Nearby session expired, re-open the app to reconnect.';
     if (requiresNearbyWindow && (_isNearbySessionExpired || peer.isExpired)) {
@@ -40,7 +45,10 @@ extension OfflineNearbySend on OfflineNearbyService {
       transferIds,
       peer.displayName,
     );
-    final session = await _createSecureSession(requestId, peer.publicKey);
+    final session = await _createSecureSession(
+      requestId, peer.publicKey,
+      friendSecret: friendMode ? base64Url.decode(friendSecret) : null,
+    );
     final senderUid = _auth.currentUser?.uid;
     final senderName = _auth.currentUser?.displayName ??
         _auth.currentUser?.email?.split('@').first ??
@@ -48,10 +56,14 @@ extension OfflineNearbySend on OfflineNearbyService {
 
     try {
       _rememberNearbyRecovery(peer, descriptors);
+      final deferredSha256 = await _supportsDeferredSha256(peer);
       final requestFiles = <Map<String, dynamic>>[];
       for (final desc in descriptors) {
-        _updateTransfer(desc.transferId, status: 'Calculating integrity…');
-        desc.sha256 = await TransferChecksum.sha256ForShareableFile(desc.file);
+        if (!deferredSha256) {
+          _updateTransfer(desc.transferId, status: 'Calculating integrity…');
+          desc.sha256 =
+              await TransferChecksum.sha256ForShareableFile(desc.file);
+        }
         requestFiles.add(
           _OfflineNearbyRequestFile(
             transferId: desc.transferId,
@@ -59,6 +71,7 @@ extension OfflineNearbySend on OfflineNearbyService {
             fileSize: desc.file.size,
             relativePath: desc.file.normalizedRelativePath,
             sha256: desc.sha256,
+            deferredSha256: deferredSha256,
           ).toJson(),
         );
       }
@@ -69,8 +82,17 @@ extension OfflineNearbySend on OfflineNearbyService {
         session: session,
         senderName: senderName,
         senderUid: senderUid ?? '',
+        senderDeviceId: _deviceService.currentDeviceId ?? '',
+        targetDeviceId: peer.deviceId,
+        friendSessionId: friendSessionId,
         files: requestFiles,
       ).timeout(handshakeTimeout);
+      if (deferredSha256 &&
+          (!response.deferredSha256 ||
+              response.deferredSha256Proof != _confirmProof(session))) {
+        throw StateError(
+            'Receiver does not support deferred integrity verification');
+      }
       final acceptedIds = response.acceptedIds;
       if (acceptedIds.isEmpty) {
         for (final desc in descriptors) {
@@ -98,7 +120,9 @@ extension OfflineNearbySend on OfflineNearbyService {
         );
       }
 
-      final verified = await _confirmSenderVerification(peer, session)
+      final verified = await (friendMode
+              ? Future<bool>.value(true)
+              : _confirmSenderVerification(peer, session))
           .timeout(handshakeTimeout);
       if (!verified) {
         for (final desc in descriptors) {
@@ -124,9 +148,11 @@ extension OfflineNearbySend on OfflineNearbyService {
           continue;
         }
         try {
+          onTransferStarted?.call();
           final nextChunkIndex =
               await _queryResumeChunkIndex(peer, session, desc.transferId);
-          await _uploadToPeer(peer, session, desc, nextChunkIndex);
+          await _uploadToPeer(peer, session, desc, nextChunkIndex,
+              deferredSha256: deferredSha256);
         } on _OfflineNearbyTransferCancelledException catch (e) {
           final cancelDetail = e.actor == 'receiver'
               ? 'Cancelled by receiver.'

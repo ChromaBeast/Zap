@@ -101,6 +101,7 @@ extension FriendShareSenderBatch on FriendShareWorkflow {
         acceptedDescriptors,
         friendUid,
         result.deviceId!,
+        requestId: requestId,
         friendName: friendName,
       );
     } on WebRTCTransferCancelledException {

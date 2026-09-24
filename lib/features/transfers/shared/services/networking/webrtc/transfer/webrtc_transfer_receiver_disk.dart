@@ -1,15 +1,75 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCTransferReceiverDisk on WebRTCManager {
-  Future<void> _moveOrCopyTempFile(File tempFile, File finalFile) async {
-    if (tempFile.path == finalFile.path) return;
-
+  Future<bool> _saveVerifiedIncomingFile({
+    required File tempFile,
+    required File finalFile,
+    required bool compressed,
+    required DuplicateNamePolicy duplicatePolicy,
+    required String? expectedSha256,
+    required String? precomputedSha256,
+  }) async {
+    final stagedFile = File(
+      '${finalFile.path}.zap-${DateTime.now().microsecondsSinceEpoch}.part',
+    );
+    final backupFile = File('${stagedFile.path}.backup');
+    var destinationBackedUp = false;
     try {
-      await tempFile.rename(finalFile.path);
-    } on FileSystemException {
-      await tempFile.copy(finalFile.path);
+      if (compressed) {
+        await CompressionUtils.decompressStream(tempFile.openRead())
+            .pipe(stagedFile.openWrite());
+      }
+
+      final preparedFile = compressed ? stagedFile : tempFile;
+      final verified = await _verifyIncomingChecksum(
+        preparedFile.path,
+        expectedSha256: expectedSha256,
+        precomputedSha256: precomputedSha256,
+      );
+      if (!verified) return false;
+
+      if (await finalFile.exists()) {
+        if (duplicatePolicy != DuplicateNamePolicy.replace) {
+          throw FileSystemException(
+            'Destination appeared while receiving the file',
+            finalFile.path,
+          );
+        }
+        await finalFile.rename(backupFile.path);
+        destinationBackedUp = true;
+      }
+
+      try {
+        await preparedFile.rename(finalFile.path);
+      } catch (_) {
+        if (destinationBackedUp && await backupFile.exists()) {
+          await backupFile.rename(finalFile.path);
+          destinationBackedUp = false;
+        }
+        rethrow;
+      }
+
+      if (destinationBackedUp && await backupFile.exists()) {
+        try {
+          await backupFile.delete();
+        } catch (error) {
+          Zap.log('Could not remove replaced-file backup: $error');
+        }
+      }
       if (await tempFile.exists()) {
-        await tempFile.delete();
+        try {
+          await tempFile.delete();
+        } catch (error) {
+          Zap.log('Could not remove received temporary file: $error');
+        }
+      }
+      return true;
+    } finally {
+      if (await stagedFile.exists()) await stagedFile.delete();
+      if (destinationBackedUp &&
+          await backupFile.exists() &&
+          !await finalFile.exists()) {
+        await backupFile.rename(finalFile.path);
       }
     }
   }
@@ -88,34 +148,18 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
         } else {
           final finalFile = File(decision.finalPath);
           await finalFile.parent.create(recursive: true);
-          if (resolution.duplicatePolicy == DuplicateNamePolicy.replace &&
-              await finalFile.exists()) {
-            await finalFile.delete();
-          }
-
-          if (session.isCompressed) {
-            final sink = finalFile.openWrite();
-            await CompressionUtils.decompressStream(tempFile.openRead())
-                .pipe(sink);
-            if (await tempFile.exists()) {
-              await tempFile.delete();
-            }
-          } else {
-            await _moveOrCopyTempFile(tempFile, finalFile);
-          }
-
-          final verified = await _verifyIncomingChecksum(
-            finalFile.path,
+          final saved = await _saveVerifiedIncomingFile(
+            tempFile: tempFile,
+            finalFile: finalFile,
+            compressed: session.isCompressed,
+            duplicatePolicy: resolution.duplicatePolicy,
             expectedSha256: resolution.expectedSha256,
             precomputedSha256: await _finishIncomingDigest(session),
           );
-          if (!verified) {
+          if (!saved) {
             status = 'failed';
-            detail = 'Checksum verification failed after saving.';
+            detail = 'The file failed integrity verification.';
             checksumState = TransferVerificationState.failed;
-            if (await finalFile.exists()) {
-              await finalFile.delete();
-            }
             _logTransferState('receive_finalize_checksum_failed',
                 transferId: session.incomingTransferId,
                 data: {

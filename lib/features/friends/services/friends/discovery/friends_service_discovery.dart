@@ -1,6 +1,26 @@
 part of '../friends_service.dart';
 
 extension FriendsServiceDiscovery on FriendsService {
+  Future<List<FriendSearchResult>> searchPeople(String query) async {
+    final currentUser = _auth.currentUser;
+    if (currentUser == null) throw Exception('Not authenticated');
+    await ensureCallableAuthReady(requireVerifiedEmail: true);
+
+    final result = await zapInvokeFunction(
+      _functions,
+      'SearchPeople',
+      {'query': query.trim()},
+    );
+    final payload = (result as Map?) ?? const <String, dynamic>{};
+    final rows = payload['results'];
+    if (rows is! List) return const [];
+    return rows
+        .whereType<Map>()
+        .map(FriendSearchResult.fromCallable)
+        .take(10)
+        .toList(growable: false);
+  }
+
   Future<FriendSearchResult> findPersonByEmail(String email) async {
     final currentUser = _auth.currentUser;
     if (currentUser == null) throw Exception('Not authenticated');
@@ -20,7 +40,7 @@ extension FriendsServiceDiscovery on FriendsService {
 
   Future<void> sendFriendRequestToIdentity({
     String? targetUserId,
-    required String email,
+    String email = '',
     required String displayName,
     String? lookupToken,
   }) async {
@@ -34,7 +54,7 @@ extension FriendsServiceDiscovery on FriendsService {
           'lookupToken': lookupToken,
         if (targetUserId != null && targetUserId.isNotEmpty)
           'targetUid': targetUserId,
-        'email': email,
+        if (email.isNotEmpty) 'email': email,
         'displayName': displayName,
       };
       await zapInvokeFunction(_functions, 'SendFriendRequest', payload);
@@ -65,6 +85,7 @@ extension FriendsServiceDiscovery on FriendsService {
       'visibility': preferences.visibility.firestoreValue,
       'acceptsInvites': preferences.acceptsInvites,
       'shareOnlineStatus': preferences.shareOnlineStatus,
+      'handleSearchEnabled': preferences.handleSearchEnabled,
     });
   }
 

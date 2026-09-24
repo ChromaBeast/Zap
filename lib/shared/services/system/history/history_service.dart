@@ -9,6 +9,7 @@ class HistoryService extends AppResource {
   AppDatabase? _db;
   final SensitiveDataCipherService _cipher;
   bool _historyProtectionMigrationCompleted = false;
+  final Map<String, _HistoryRowCacheEntry> _decryptedRowCache = {};
 
   HistoryService({
     AppDatabase? db,
@@ -80,7 +81,8 @@ class HistoryService extends AppResource {
       {int limit = 50}) async* {
     final db = await _ensureDatabase();
     yield* (db.select(db.transferHistoryTable)
-          ..where((tbl) => tbl.status.isIn(const ['completed', 'failed', 'cancelled']))
+          ..where((tbl) =>
+              tbl.status.isIn(const ['completed', 'failed', 'cancelled']))
           ..orderBy([
             (t) =>
                 OrderingTerm(expression: t.timestamp, mode: OrderingMode.desc)

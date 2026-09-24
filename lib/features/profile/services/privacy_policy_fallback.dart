@@ -7,17 +7,18 @@ class PrivacyPolicyFallback {
 **Effective Date:** August 25, 2026  
 **Version:** 2.1.0  
 
-Zap is a direct, privacy-first peer-to-peer (P2P) file-sharing application designed for Android and Windows. This Privacy Policy describes how Zap handles your information, our zero-knowledge transfer architecture, and the rights you retain over your data.
+Zap is a peer-to-peer file-sharing application for Android and Windows. This Privacy Policy describes the information Zap processes and the controls available to you.
 
 ---
 
-## 1. Core Principles & Zero-Knowledge Architecture
+## 1. File Transfers and Security
 
 Zap is designed around a fundamental security principle: **Your files are your own.**
 
-* **Direct Peer-to-Peer Transfers:** When you send files using Zap, the payloads travel directly between your device and the recipient device over local Wi-Fi, personal hotspot, or direct WebRTC peer connections.
-* **No Server-Side File Storage:** Transferred file contents never pass through, get stored on, or get inspected by our servers or third-party cloud storage.
-* **Zero Content Inspection:** We do not index, analyze, or fingerprint the contents of your files.
+* **Peer-to-Peer Transfers:** Files transfer between sender and recipient over local Wi-Fi, hotspot, or WebRTC. When a direct WebRTC path is unavailable, encrypted traffic may pass through a TURN relay.
+* **File Storage:** Zap does not intentionally upload file contents to Firebase or store them on Zap servers. Files and transfer history may remain on the devices involved.
+* **Encryption Limits:** Transfer paths use encryption. WebRTC adds an application-layer encryption step, but its keys are exchanged through account-backed signaling without cryptographic identity authentication. This layer should not be understood as protection against a compromised account server.
+* **Content Handling:** Zap does not index or intentionally inspect the contents of files you transfer.
 
 ---
 
@@ -46,15 +47,15 @@ Zap implements defense-in-depth cryptographic security across all transfer paths
 
 1. **Nearby / Offline Transfers (LAN & Hotspot):**
    * **Key Exchange:** Ephemeral **X25519** Elliptic-Curve Diffie-Hellman (ECDH) key exchange generates unique per-session keys.
-   * **Payload Encryption:** All transfer chunks are encrypted in transit using **AES-256-GCM** with authenticated data and unique cryptographic nonces to prevent replay attacks.
+   * **Payload Encryption:** Transfer chunks use **AES-256-GCM** authenticated encryption with unique per-session nonces.
    * **Out-of-band Verification:** Safety numbers and QR verification allow visual verification of peer identity keys before transferring.
 
 2. **Remote Transfers (Internet):**
-   * Transferred over **WebRTC** data channels protected by **DTLS 1.2 / 1.3** and **SRTP** end-to-end encryption.
+   * Transferred over WebRTC data channels protected by DTLS. An additional application-layer key exchange is used, but it is not authenticated against a compromised account server.
    * Optional **Privacy Relay (TURN Only)** mode hides your local IP address behind encrypted TURN relay nodes when preferred.
 
 3. **Integrity Validation:**
-   * Every file is validated with end-to-end **SHA-256** checksum verification upon receipt to guarantee zero file tampering or corruption.
+   * When a checksum is provided, Zap compares the saved file with it to detect a mismatch or accidental corruption. A checksum alone does not authenticate the sender.
 
 ---
 
@@ -63,7 +64,7 @@ Zap implements defense-in-depth cryptographic security across all transfer paths
 Zap requests only the permissions necessary to provide its core functionality. You can grant or revoke these permissions at any time through your operating system settings:
 
 * **Camera (Android):** Exclusively used to scan recipient pairing QR codes. Images or video streams are never recorded, saved, or uploaded.
-* **Media & Storage (Android & Windows):** Required to read files you choose to send and write incoming files to your designated download directory.
+* **Files (Android & Windows):** The system file picker lets you choose files to send and select a destination for received files. Android does not require broad photo, video, audio, or storage access for this flow.
 * **Local Network & Wi-Fi (Android & Windows):** Enables Network Service Discovery (NSD) and UDP multicast to discover nearby Zap devices on the same local network.
 * **Notifications (Android & Windows):** Displays active transfer progress in the foreground, background transfer completion status, and incoming transfer requests.
 * **Nearby Devices / Location (Android):** Required by Android OS for Wi-Fi Direct and local network discovery; Zap never tracks your GPS location.
@@ -79,7 +80,7 @@ To provide authentication, real-time signaling, and crash reliability, Zap uses 
 * **Cloud Functions:** Serverless operations including secure account deletion automation.
 * **Firebase Cloud Messaging (FCM):** Push notifications for incoming transfer requests and friend alerts.
 * **Firebase Crashlytics:** Anonymized crash logs and diagnostics to identify and fix application bugs.
-* **STUN / TURN Relays:** Standard NAT-traversal relays. TURN relays pass encrypted ciphertext between peers without access to decryption keys.
+* **STUN / TURN Relays:** Standard NAT-traversal services. TURN relays carry encrypted WebRTC traffic. Zap does not provide relay services with transfer keys, but the app-layer key exchange depends on account-backed signaling.
 
 Each sub-processor operates under strict privacy and security terms compliant with GDPR and international data protection regulations.
 

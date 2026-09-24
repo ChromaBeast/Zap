@@ -11,7 +11,6 @@ class LocaleService extends AppResource {
 
   final supportedLocales = const <Locale>[
     Locale('en'),
-    Locale('hi'),
   ];
 
   final locale = const Locale('en').signal;
@@ -22,12 +21,15 @@ class LocaleService extends AppResource {
     final saved = _storage.read<String>(_localeKey);
     if (saved != null && saved.trim().isNotEmpty) {
       final parts = saved.split('_');
-      locale.value =
+      final restored =
           parts.length == 2 ? Locale(parts[0], parts[1]) : Locale(parts[0]);
+      locale.value =
+          restored.languageCode == 'en' ? restored : const Locale('en');
     }
   }
 
   Future<void> setLocale(Locale next) async {
+    if (next.languageCode != 'en') next = const Locale('en');
     locale.value = next;
     final code = next.countryCode == null
         ? next.languageCode

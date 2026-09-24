@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:zap/app/providers/core_providers.dart';
-import 'package:zap/features/friends/services/friends/friends_service.dart';
-import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -13,6 +11,9 @@ import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/features/auth/screens/forgot_password_screen.dart';
 import 'package:zap/features/auth/screens/login_screen.dart';
 import 'package:zap/features/auth/screens/signup_screen.dart';
+import 'package:zap/features/auth/screens/handle_setup_screen.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/auth/utils/handle_claim_gate.dart';
 import 'package:zap/features/auth/widgets/auth_wrapper.dart';
 import 'package:zap/features/friends/screens/add_friend_screen.dart';
 import 'package:zap/features/onboarding/screens/onboarding_screen.dart';
@@ -37,7 +38,7 @@ GoRouter appRouter(Ref ref) {
     navigatorKey: appRootNavigatorKey,
     initialLocation: AppRoutes.root,
     refreshListenable: authService,
-    redirect: (context, state) {
+    redirect: (context, state) async {
       final matchedLocation = state.uri.path;
 
       if (!authService.isReady) {
@@ -59,13 +60,23 @@ GoRouter appRouter(Ref ref) {
           matchedLocation == AppRoutes.setupChecklist ||
           matchedLocation == AppRoutes.addFriend ||
           matchedLocation == AppRoutes.accountData ||
+          matchedLocation == AppRoutes.handleSetup ||
           matchedLocation == AppRoutes.notifications ||
           matchedLocation == AppRoutes.filePreview ||
-          matchedLocation == AppRoutes.fileDetails ||
-          matchedLocation == '/person';
+          matchedLocation == AppRoutes.fileDetails;
 
       if (!hasSession && isProtectedRoute) {
         return AppRoutes.login;
+      }
+
+      if (hasSession && matchedLocation != AppRoutes.handleSetup) {
+        final handle = await authService.currentAccountHandle();
+        if (accountNeedsHandleClaim(
+          hasVerifiedSession: hasSession,
+          handle: handle,
+        )) {
+          return AppRoutes.handleSetup;
+        }
       }
 
       if (hasSession && (isAuthRoute || matchedLocation == AppRoutes.root)) {
@@ -87,6 +98,11 @@ GoRouter appRouter(Ref ref) {
       _zapRoute(
         AppRoutes.signup,
         const SignupScreen(),
+      ),
+      _zapRoute(
+        AppRoutes.handleSetup,
+        const HandleSetupScreen(),
+        transition: _ZapRouteTransition.fade,
       ),
       _zapRoute(
         AppRoutes.forgotPassword,
@@ -166,29 +182,6 @@ GoRouter appRouter(Ref ref) {
         AppRoutes.notifications,
         const NotificationsScreen(),
         () => ref.read(appShellServicesProvider),
-      ),
-      GoRoute(
-        path: '/person',
-        redirect: (context, state) async {
-          final uid = state.uri.queryParameters['uid'];
-          final email = state.uri.queryParameters['email'];
-          final name = state.uri.queryParameters['name'];
-
-          if (uid != null && uid.isNotEmpty && email != null && email.isNotEmpty) {
-            try {
-              final friendsService = Zap.find<FriendsService>();
-              await friendsService.sendFriendRequestToIdentity(
-                targetUserId: uid,
-                email: Uri.decodeComponent(email),
-                displayName: name != null ? Uri.decodeComponent(name) : 'Zap Friend',
-              );
-              AppToast.success('Friend request sent to ${Uri.decodeComponent(email)}');
-            } catch (e) {
-              AppToast.error('Could not add friend from link', detail: e.toString());
-            }
-          }
-          return AppRoutes.navigation;
-        },
       ),
     ],
   );

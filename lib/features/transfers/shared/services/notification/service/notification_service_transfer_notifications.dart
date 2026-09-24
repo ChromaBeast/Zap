@@ -102,12 +102,11 @@ extension NotificationServiceTransferNotifications on NotificationService {
     }
 
     if (ongoing && indeterminate) {
-      final permissionState = await ensureNotificationPermission();
+      // A transfer can start while notification permission is denied. Never
+      // prompt here: callers await this method before sending file data.
+      final permissionState = await ensureNotificationPermission(prompt: false);
       if (permissionState != NotificationPermissionState.notRequired &&
           permissionState != NotificationPermissionState.granted) {
-        AppToast.info(
-          'Enable notifications in Settings to receive transfer alerts.',
-        );
         return;
       }
     }

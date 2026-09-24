@@ -28,12 +28,14 @@ class TransferSessionService extends AppResource {
     required String recipientDeviceId,
     required String senderDeviceId,
     String? transferId,
+    String? friendRequestId,
   }) async {
     final result = await createSessionResult(
       recipientUid: recipientUid,
       recipientDeviceId: recipientDeviceId,
       senderDeviceId: senderDeviceId,
       transferId: transferId,
+      friendRequestId: friendRequestId,
     );
     return result.transferId;
   }
@@ -43,6 +45,7 @@ class TransferSessionService extends AppResource {
     required String recipientDeviceId,
     required String senderDeviceId,
     String? transferId,
+    String? friendRequestId,
   }) async {
     await _authGuard(requireVerifiedEmail: true);
     final result = await _callWithAuthRetry(() {
@@ -51,6 +54,7 @@ class TransferSessionService extends AppResource {
         'recipientDeviceId': recipientDeviceId,
         'senderDeviceId': senderDeviceId,
         if (transferId != null) 'transferId': transferId,
+        if (friendRequestId != null) 'friendRequestId': friendRequestId,
       });
     });
 
@@ -64,12 +68,14 @@ class TransferSessionService extends AppResource {
             TransferAuthorizationMode.unknown;
     final networkHintHash = data?['networkHintHash'] as String?;
     final expiresAt = (data?['expiresAt'] as num?)?.toInt();
+    final lanSecret = data?['lanSecret'] as String?;
 
     final senderUid = _authService.currentUser?.uid;
     TransferSessionRecord? sessionRecord;
     if (senderUid != null) {
       final now = DateTime.now().millisecondsSinceEpoch;
       sessionRecord = TransferSessionRecord(
+        senderUid: senderUid,
         recipientUid: recipientUid,
         recipientDeviceId: recipientDeviceId,
         senderDeviceId: senderDeviceId,
@@ -78,6 +84,8 @@ class TransferSessionService extends AppResource {
         status: TransferProgressStatus.pending,
         authorizationMode: authorizationMode,
         networkHintHash: networkHintHash,
+        lanSecret: lanSecret,
+        friendRequestId: friendRequestId,
       );
     }
 
@@ -108,9 +116,9 @@ class TransferSessionService extends AppResource {
       });
     } catch (error) {
       _lastKeepAliveAt.remove(transferId);
-      Zap.log(
-        'TransferSessionService keepalive failed for $transferId: $error',
-      );
+      // Log the error only: the transferId is PII-adjacent and would
+      // end up in Crashlytics breadcrumbs on every user's device.
+      Zap.log('TransferSessionService keepalive failed: $error');
     }
   }
 

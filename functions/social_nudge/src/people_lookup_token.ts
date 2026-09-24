@@ -1,4 +1,11 @@
-import { createHmac, timingSafeEqual } from "crypto";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  createHmac,
+  randomBytes,
+  timingSafeEqual,
+} from "crypto";
 import { defineSecret } from "firebase-functions/params";
 import { HttpsError } from "firebase-functions/v2/https";
 
@@ -13,7 +20,8 @@ interface LookupTokenPayload {
   v: string;
   requesterUid: string;
   targetUid: string;
-  email: string;
+  email?: string;
+  discovery?: "handle" | "email";
   iat: number;
   exp: number;
 }
@@ -21,7 +29,8 @@ interface LookupTokenPayload {
 export function createPeopleLookupToken(options: {
   requesterUid: string;
   targetUid: string;
-  email: string;
+  email?: string;
+  discovery?: "handle" | "email";
   now?: number;
 }): string {
   const secret = PEOPLE_LOOKUP_TOKEN_SECRET.value();
@@ -34,25 +43,36 @@ export function createPeopleLookupToken(options: {
 
   const now = options.now ?? Date.now();
   const payload: LookupTokenPayload = {
-    v: LOOKUP_TOKEN_VERSION,
+    v: "v2",
     requesterUid: options.requesterUid,
     targetUid: options.targetUid,
-    email: options.email,
+    ...(options.discovery ? { discovery: options.discovery } : {}),
     iat: now,
     exp: now + LOOKUP_TOKEN_TTL_MS,
   };
-  const encodedPayload = Buffer.from(JSON.stringify(payload), "utf8").toString(
-    "base64url"
-  );
-  const signature = signPayload(encodedPayload, secret);
-  return `${encodedPayload}.${signature}`;
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", deriveKey(secret), iv);
+  const encrypted = Buffer.concat([
+    cipher.update(JSON.stringify(payload), "utf8"),
+    cipher.final(),
+  ]);
+  return [
+    "v2",
+    iv.toString("base64url"),
+    encrypted.toString("base64url"),
+    cipher.getAuthTag().toString("base64url"),
+  ].join(".");
 }
 
 export function verifyPeopleLookupToken(options: {
   token: string;
   requesterUid: string;
   now?: number;
-}): { targetUid: string; email: string } {
+}): {
+  targetUid: string;
+  email?: string;
+  discovery?: "handle" | "email";
+} {
   const token = options.token?.trim() ?? "";
   const secret = PEOPLE_LOOKUP_TOKEN_SECRET.value();
   if (!secret) {
@@ -61,50 +81,80 @@ export function verifyPeopleLookupToken(options: {
       "People lookup token secret is not configured"
     );
   }
-  if (!token.includes(".")) {
-    throw new HttpsError("invalid-argument", "Invalid lookup token");
-  }
-
-  const [encodedPayload, signature] = token.split(".", 2);
-  const expectedSignature = signPayload(encodedPayload, secret);
-  const expectedBytes = Buffer.from(expectedSignature, "utf8");
-  const actualBytes = Buffer.from(signature, "utf8");
-  if (
-    expectedBytes.length !== actualBytes.length ||
-    !timingSafeEqual(expectedBytes, actualBytes)
-  ) {
-    throw new HttpsError("permission-denied", "Invalid lookup token");
-  }
-
   let payload: LookupTokenPayload;
   try {
-    payload = JSON.parse(
-      Buffer.from(encodedPayload, "base64url").toString("utf8")
-    ) as LookupTokenPayload;
-  } catch {
+    if (token.startsWith("v2.")) {
+      const [version, encodedIv, encodedBody, encodedTag, extra] =
+        token.split(".");
+      if (
+        version !== "v2" ||
+        !encodedIv ||
+        !encodedBody ||
+        !encodedTag ||
+        extra != null
+      ) {
+        throw new Error("Malformed token");
+      }
+      const decipher = createDecipheriv(
+        "aes-256-gcm",
+        deriveKey(secret),
+        Buffer.from(encodedIv, "base64url")
+      );
+      decipher.setAuthTag(Buffer.from(encodedTag, "base64url"));
+      const decoded = Buffer.concat([
+        decipher.update(Buffer.from(encodedBody, "base64url")),
+        decipher.final(),
+      ]).toString("utf8");
+      payload = JSON.parse(decoded) as LookupTokenPayload;
+    } else {
+      // Accept existing v1 signed tokens until their ten-minute expiry.
+      const [encodedPayload, signature, extra] = token.split(".");
+      if (!encodedPayload || !signature || extra != null) {
+        throw new Error("Malformed token");
+      }
+      const expectedSignature = signPayload(encodedPayload, secret);
+      const expectedBytes = Buffer.from(expectedSignature, "utf8");
+      const actualBytes = Buffer.from(signature, "utf8");
+      if (
+        expectedBytes.length !== actualBytes.length ||
+        !timingSafeEqual(expectedBytes, actualBytes)
+      ) {
+        throw new HttpsError("permission-denied", "Invalid lookup token");
+      }
+      payload = JSON.parse(
+        Buffer.from(encodedPayload, "base64url").toString("utf8")
+      ) as LookupTokenPayload;
+    }
+  } catch (error) {
+    if (error instanceof HttpsError) throw error;
     throw new HttpsError("invalid-argument", "Invalid lookup token");
   }
 
   const now = options.now ?? Date.now();
-  if (payload.v !== LOOKUP_TOKEN_VERSION) {
+  if (payload.v !== LOOKUP_TOKEN_VERSION && payload.v !== "v2") {
     throw new HttpsError("permission-denied", "Invalid lookup token");
   }
   if (payload.requesterUid !== options.requesterUid) {
     throw new HttpsError("permission-denied", "Invalid lookup token");
   }
-  if (typeof payload.exp !== "number" || now > payload.exp) {
+  if (typeof payload.exp !== "number" || now >= payload.exp) {
     throw new HttpsError("deadline-exceeded", "Lookup token expired");
   }
-  if (!payload.targetUid || !payload.email) {
+  if (!payload.targetUid) {
     throw new HttpsError("permission-denied", "Invalid lookup token");
   }
 
   return {
     targetUid: payload.targetUid,
-    email: payload.email,
+    ...(typeof payload.email === "string" ? { email: payload.email } : {}),
+    ...(payload.discovery ? { discovery: payload.discovery } : {}),
   };
 }
 
 function signPayload(payload: string, secret: string): string {
   return createHmac("sha256", secret).update(payload).digest("base64url");
+}
+
+function deriveKey(secret: string): Buffer {
+  return createHash("sha256").update(secret).digest();
 }

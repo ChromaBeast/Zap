@@ -79,7 +79,13 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
       );
       return;
     }
-    if (chunkIndex != nextChunkIndex || plainSize < 0) {
+    final expectedPlainSize =
+        (file.fileSize - chunkIndex * OfflineNearbyService._chunkSize)
+            .clamp(0, OfflineNearbyService._chunkSize);
+    if (chunkIndex != nextChunkIndex ||
+        plainSize != expectedPlainSize ||
+        (file.fileSize > 0 &&
+            chunkIndex * OfflineNearbyService._chunkSize >= file.fileSize)) {
       await _writeJson(
         request.response,
         HttpStatus.conflict,
@@ -113,6 +119,26 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
         {'ok': false, 'error': 'chunk-size-mismatch'},
       );
       return;
+    }
+    String? deferredDigest;
+    if (file.deferredSha256 &&
+        (chunkIndex + 1) * OfflineNearbyService._chunkSize >= file.fileSize) {
+      final digest = request.headers.value('x-zap-sha256');
+      final proof = request.headers.value('x-zap-sha256-proof');
+      final validDigest =
+          digest != null && RegExp(r'^[0-9a-f]{64}$').hasMatch(digest);
+      final expectedProof = validDigest
+          ? base64UrlEncode(
+              legacy_crypto.Hmac(legacy_crypto.sha256, session.authKey)
+                  .convert(utf8.encode('sha256:$transferId:$digest'))
+                  .bytes)
+          : null;
+      if (!validDigest || proof != expectedProof) {
+        await _writeJson(request.response, HttpStatus.forbidden,
+            {'ok': false, 'error': 'missing-integrity-proof'});
+        return;
+      }
+      deferredDigest = digest;
     }
 
     // Reuse or open a RandomAccessFile for writing chunks
@@ -175,7 +201,15 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
         transferId,
         accepted,
         file,
-        resolution,
+        deferredDigest == null
+            ? resolution
+            : _OfflineNearbyReceiveResolution(
+                destinationDirectory: resolution.destinationDirectory,
+                duplicatePolicy: resolution.duplicatePolicy,
+                relativePath: resolution.relativePath,
+                tempPath: resolution.tempPath,
+                expectedSha256: deferredDigest,
+              ),
       );
       if (savedPath == null) {
         await _writeJson(
@@ -206,4 +240,3 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
     }
   }
 }
-

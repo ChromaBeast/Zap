@@ -8,6 +8,38 @@ extension WebRTCConnectionHandlerUtils on WebRTCManager {
     await _warmPreparedConnectionArtifacts(force: force);
   }
 
+  Future<RTCPeerConnection> _takeOrCreatePeerConnection(
+    Map<String, dynamic> config,
+  ) async {
+    final prepared = _preparedPeerConnection;
+    _preparedPeerExpiry?.cancel();
+    _preparedPeerExpiry = null;
+    _preparedPeerConnection = null;
+    final matches = prepared != null &&
+        prepared.connectionState !=
+            RTCPeerConnectionState.RTCPeerConnectionStateClosed &&
+        prepared.connectionState !=
+            RTCPeerConnectionState.RTCPeerConnectionStateFailed &&
+        _preparedPeerConfiguration == jsonEncode(config) &&
+        _lastPreparedArtifactsWarmAt != null &&
+        DateTime.now().difference(_lastPreparedArtifactsWarmAt!) <
+            _preparedArtifactsWarmTtl;
+    _preparedPeerConfiguration = null;
+    if (prepared != null && !matches) unawaited(prepared.close());
+    if (matches) return prepared;
+    return createPeerConnection(config);
+  }
+
+  void _closePreparedPeerConnection() {
+    _preparedPeerExpiry?.cancel();
+    _preparedPeerExpiry = null;
+    final prepared = _preparedPeerConnection;
+    _preparedPeerConnection = null;
+    _preparedPeerConfiguration = null;
+    _lastPreparedArtifactsWarmAt = null;
+    if (prepared != null) unawaited(prepared.close());
+  }
+
   /// Verifies if PeerConnection is supported on this platform by attempting
   /// to create and close a test connection.
   Future<bool> verifyPeerConnectionSupport() async {
@@ -53,7 +85,7 @@ extension WebRTCConnectionHandlerUtils on WebRTCManager {
       final inFlight = _preparedArtifactsWarmup;
       if (inFlight != null) return inFlight;
       final warmedAt = _lastPreparedArtifactsWarmAt;
-      if (warmedAt != null &&
+      if (_preparedPeerConnection != null && warmedAt != null &&
           DateTime.now().difference(warmedAt) < _preparedArtifactsWarmTtl) {
         return Future.value();
       }
@@ -67,13 +99,18 @@ extension WebRTCConnectionHandlerUtils on WebRTCManager {
       try {
         final config = _buildRtcConfiguration();
         final peerConnection = await createPeerConnection(config);
-        final dataChannel = await peerConnection.createDataChannel(
-          'warmup',
-          RTCDataChannelInit(),
-        );
-        await dataChannel.close();
-        await peerConnection.close();
+        if (_peerConnection != null || hasActiveTransferAdmission) {
+          await peerConnection.close();
+          return;
+        }
+        _closePreparedPeerConnection();
+        _preparedPeerConnection = peerConnection;
+        _preparedPeerConfiguration = jsonEncode(config);
         _lastPreparedArtifactsWarmAt = DateTime.now();
+        _preparedPeerExpiry = Timer(
+          _preparedArtifactsWarmTtl,
+          _closePreparedPeerConnection,
+        );
         _logTransferState('connection_artifacts_warmed', data: {
           'iceTransportPolicy': config['iceTransportPolicy'],
           'iceCandidatePoolSize': config['iceCandidatePoolSize'],

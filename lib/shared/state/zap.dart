@@ -110,8 +110,13 @@ class Zap {
     if (existing is AppLifecycle) existing.onClose();
   }
 
+  /// Central log gate. debugPrint only runs in debug builds; Crashlytics
+  /// breadcrumbs stay on in release. Callers: never pass raw uids, emails,
+  /// or tokens here — pass a short hash or a static message instead.
   static void log(String message, {Object? error, StackTrace? stackTrace}) {
-    debugPrint('[AppLog] $message');
+    if (kDebugMode) {
+      debugPrint('[AppLog] $message');
+    }
     try {
       if (CapabilityDetector.hasFirebaseCrashlyticsSupport() && Firebase.apps.isNotEmpty) {
         FirebaseCrashlytics.instance.log(message);

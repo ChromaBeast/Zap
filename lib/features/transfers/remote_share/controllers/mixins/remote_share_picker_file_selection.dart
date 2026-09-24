@@ -224,14 +224,25 @@ mixin _RemoteSharePickerFileSelectionMixin
     }
   }
 
-  Future<bool> sendSelectedFilesToQrTarget(QRConnectionTarget target) {
+  Future<bool> sendSelectedFilesToQrTarget(QRConnectionTarget target) async {
+    if (Zap.isRegistered<OfflineNearbyService>()) {
+      final nearby = Zap.find<OfflineNearbyService>();
+      final peer = await nearby.waitForDevicePeer(
+        uid: target.uid,
+        deviceId: target.deviceId,
+        timeout: const Duration(milliseconds: 350),
+      );
+      if (peer != null && !peer.isExpired) {
+        return sendSelectedFilesToNearbyPeer(peer);
+      }
+    }
     return _sendSelectedFilesToDirectTarget(
       targetUid: target.uid,
       targetDeviceId: target.deviceId,
       displayName: target.displayName,
       telemetryType: 'qr_direct_send',
       preference: DirectTransferPreference.preferDirect,
-      sameLocalNetworkHint: false,
+      sameLocalNetworkHint: null,
       pickIfEmpty: true,
     );
   }

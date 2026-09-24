@@ -110,6 +110,7 @@ extension FriendShareSenderSingleSupport on FriendShareWorkflow {
     required String friendUid,
     required String deviceId,
     required String transferId,
+    required String requestId,
     String? friendName,
   }) async {
     _update(
@@ -144,6 +145,7 @@ extension FriendShareSenderSingleSupport on FriendShareWorkflow {
       friendUid,
       deviceId,
       [descriptor],
+      requestId: requestId,
       friendName: friendName,
     );
   }

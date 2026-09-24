@@ -7,6 +7,7 @@ class _OfflineNearbyRequestFile {
     required this.fileSize,
     this.relativePath,
     this.sha256,
+    this.deferredSha256 = false,
   });
 
   final String transferId;
@@ -14,6 +15,7 @@ class _OfflineNearbyRequestFile {
   final int fileSize;
   final String? relativePath;
   final String? sha256;
+  final bool deferredSha256;
 
   Map<String, dynamic> toJson() {
     return {
@@ -22,6 +24,7 @@ class _OfflineNearbyRequestFile {
       'fileSize': fileSize,
       if (relativePath != null) 'relativePath': relativePath,
       if (sha256 != null) 'sha256': sha256,
+      if (deferredSha256) 'deferredSha256': true,
     };
   }
 
@@ -32,6 +35,7 @@ class _OfflineNearbyRequestFile {
       fileSize: (json['fileSize'] as num?)?.toInt() ?? 0,
       relativePath: json['relativePath'] as String?,
       sha256: json['sha256'] as String?,
+      deferredSha256: json['deferredSha256'] == true,
     );
   }
 }
@@ -93,6 +97,9 @@ class _OfflineNearbySecureSession {
     required this.encryptionKey,
     required this.encryptionKeyBytes,
     required this.authKey,
+    this.friendAuthenticated = false,
+    this.friendPreaccepted = false,
+    this.friendAcceptedTransferIds,
   });
 
   final String requestId;
@@ -100,10 +107,12 @@ class _OfflineNearbySecureSession {
   final SecretKey encryptionKey;
   final Uint8List encryptionKeyBytes;
   final List<int> authKey;
+  final bool friendAuthenticated;
+  final bool friendPreaccepted;
+  final Set<String>? friendAcceptedTransferIds;
   bool receiverReady = false;
   bool verified = false;
-  final Map<String, _OfflineNearbyTransferCancellation> cancelledTransfers =
-      {};
+  final Map<String, _OfflineNearbyTransferCancellation> cancelledTransfers = {};
 
   bool markTransferCancelled(
     String transferId, {
@@ -158,9 +167,13 @@ class _OfflineNearbyTransferCancelledException implements Exception {
 class _OfflineNearbyRequestResponse {
   const _OfflineNearbyRequestResponse({
     required this.acceptedIds,
+    this.deferredSha256 = false,
+    this.deferredSha256Proof,
   });
 
   final Set<String> acceptedIds;
+  final bool deferredSha256;
+  final String? deferredSha256Proof;
 }
 
 class _OfflineNearbyEncryptedPayload {

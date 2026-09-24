@@ -79,6 +79,7 @@ extension FriendShareSenderBatchSupport on FriendShareWorkflow {
     List<_BatchFileDescriptor> acceptedDescriptors,
     String friendUid,
     String deviceId, {
+    required String requestId,
     String? friendName,
   }) async {
     _updateBatchStatus(acceptedDescriptors, 'Connecting…');
@@ -109,6 +110,7 @@ extension FriendShareSenderBatchSupport on FriendShareWorkflow {
         friendUid,
         deviceId,
         acceptedDescriptors,
+        requestId: requestId,
         friendName: friendName,
       );
     } catch (e) {

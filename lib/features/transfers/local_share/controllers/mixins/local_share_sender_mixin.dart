@@ -45,7 +45,7 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
       );
       final sessionId = await sessionFuture;
       _transferSessionIds[transferId] = sessionId;
-      final fileSize = await file.length();
+      final fileSize = await file.length() ?? file.lengthSync() ?? 0;
       _webRTCManager.bindOutgoingTransferToSession(
         transferSessionId: sessionId,
         transferId: transferId,

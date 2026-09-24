@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -26,9 +25,10 @@ class _SetupSettingsCardState extends State<SetupSettingsCard> {
   }
 
   Future<void> _checkProgress() async {
-    final notificationState = await _permissions.getNotificationPermissionState();
-    final storageGranted = await _isStorageGranted();
-    final cameraGranted = (await Permission.camera.status).isGranted;
+    final notificationState =
+        await _permissions.getNotificationPermissionState();
+    final storageGranted = await _permissions.isStoragePermissionGranted();
+    final cameraGranted = await _permissions.isCameraPermissionGranted();
     final locationGranted = await _permissions.isLocationPermissionGranted();
     final notificationsGranted =
         notificationState == NotificationPermissionState.granted ||
@@ -49,14 +49,6 @@ class _SetupSettingsCardState extends State<SetupSettingsCard> {
     }
   }
 
-  Future<bool> _isStorageGranted() async {
-    final photos = await Permission.photos.status;
-    final storage = await Permission.storage.status;
-    final videos = await Permission.videos.status;
-    final audio = await Permission.audio.status;
-    return photos.isGranted || storage.isGranted || videos.isGranted || audio.isGranted;
-  }
-
   @override
   Widget build(BuildContext context) {
     return AppCard(
@@ -69,7 +61,8 @@ class _SetupSettingsCardState extends State<SetupSettingsCard> {
         trailing: AppProgressRing(
           value: _completion,
           size: 20,
-          color: _completion == 1.0 ? AppTokens.signalGreen : AppTokens.signalBlue,
+          color:
+              _completion == 1.0 ? AppTokens.signalGreen : AppTokens.signalBlue,
         ),
         onTap: () async {
           await context.push(AppRoutes.setupChecklist);

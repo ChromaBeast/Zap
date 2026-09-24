@@ -46,6 +46,16 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     session.remoteUserId = data.senderId;
     session.remoteSupportsCandidateBatching = data.supportsCandidateBatching;
     session.remoteSupportsNegotiatedDataChannel = data.supportsNegotiatedDc;
+    if (GetStorage().read<String>('connection_routing_mode') !=
+            'privacy_relay' &&
+        Zap.isRegistered<LanDiscoveryService>() &&
+        Zap.find<LanDiscoveryService>().resolvedEndpointForDevice(
+              data.senderId,
+              data.senderDeviceId,
+            ) !=
+            null) {
+      session.connectionProfile = WebRTCConnectionProfile.lanOptimized;
+    }
 
     if (session.lastReceivedOfferSdp == data.sdp) {
       Zap.log('WebRTC: Duplicate offer for session, ignoring');
@@ -66,42 +76,39 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     // Run TURN pre-warm immediately — it has no dependency on validation.
     unawaited(_refreshTurnConfiguration().catchError((_) {}));
 
-    // Validate the session with a short retry loop to handle the RTDB
-    // propagation race: CreateTransferSession writes the session node and
-    // the offer signal is sent almost simultaneously.  On a cold RTDB path
-    // the receiver can arrive at the offer before the node is readable
-    // (~50–300 ms propagation delay).  Three attempts × 300 ms give the
-    // node up to ~900 ms to become visible before we reject the offer.
-    final maxAttempts = 3;
-    final retryDelay = const Duration(milliseconds: 300);
-    var isValid = false;
-    for (var attempt = 0; attempt < maxAttempts; attempt++) {
-      isValid = await _validateSession(
-        senderUid: session.remoteUserId!,
-        transferId: transferId,
-        recipientDeviceId: _myDeviceId,
-        senderDeviceIdFromSignal: session.remoteDeviceId,
-      );
-      if (isValid) break;
-      if (attempt < maxAttempts - 1) {
-        _logTransferState('session_validation_retrying', transferId: transferId,
-            data: {'attempt': attempt + 1});
-        await Future<void>.delayed(retryDelay);
+    final validationFuture = () async {
+      const maxAttempts = 3;
+      const retryDelay = Duration(milliseconds: 300);
+      for (var attempt = 0; attempt < maxAttempts; attempt++) {
+        final isValid = await _validateSession(
+          senderUid: session.remoteUserId!,
+          transferId: transferId,
+          recipientDeviceId: _myDeviceId,
+          senderDeviceIdFromSignal: session.remoteDeviceId,
+        );
+        if (isValid) return true;
+        if (attempt < maxAttempts - 1) {
+          _logTransferState('session_validation_retrying',
+              transferId: transferId, data: {'attempt': attempt + 1});
+          await Future<void>.delayed(retryDelay);
+        }
       }
-    }
-    if (!isValid) {
       Zap.log('WebRTC: Invalid session for offer after retries, ignoring');
       _clearPendingOfferTransfer(transferId,
           reason: 'invalid_session_rejected');
       _logTransferState('offer_rejected_invalid_session',
           transferId: transferId);
-      return;
-    }
+      return false;
+    }();
 
     _activateTransferSession(transferId);
     session.lastReceivedOfferSdp = data.sdp;
     final offer = RTCSessionDescription(data.sdp, data.sdpType);
-    await _handleOffer(offer, transferSessionId: transferId);
+    await _handleOffer(
+      offer,
+      transferSessionId: transferId,
+      validationFuture: validationFuture,
+    );
   }
 
   Future<void> _handleIncomingAnswerSignal(WebRTCAnswerSignal data) async {

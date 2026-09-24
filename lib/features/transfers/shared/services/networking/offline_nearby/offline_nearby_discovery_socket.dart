@@ -21,7 +21,7 @@ Future<void> _offlineNearbyStartWatchingNearbySafely(
   LocalNearbyService service,
 ) async {
   try {
-    if (!await service.ensureLocalNetworkReady(requestPermission: false)) {
+    if (!await service.ensureLocalNetworkReady()) {
       service._clearNearbyPeersSafely();
       return;
     }
@@ -135,6 +135,19 @@ LocalNearbyPeer? _offlineNearbyPeerFromPayload(
     return null;
   }
   if (visibility == 'own_device' && uid != service._auth.currentUser?.uid) {
+    return null;
+  }
+  if (visibility == 'friend' && uid != service._auth.currentUser?.uid) {
+    final admission = TransferAdmissionService.resolve().evaluateIncoming(
+      senderUid: uid,
+      recipientUid: service._auth.currentUser?.uid,
+      allowFriendClaim: true,
+    );
+    if (!admission.shouldNotifyForClaim) return null;
+  }
+  if (visibility != 'nearby' &&
+      visibility != 'friend' &&
+      visibility != 'own_device') {
     return null;
   }
   return LocalNearbyPeer(

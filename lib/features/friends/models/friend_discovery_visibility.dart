@@ -28,7 +28,7 @@ extension FriendDiscoveryVisibilityX on FriendDiscoveryVisibility {
   String get label {
     switch (this) {
       case FriendDiscoveryVisibility.discoverableByExactEmail:
-        return 'Exact email';
+        return 'Email search';
       case FriendDiscoveryVisibility.hidden:
         return 'Hidden';
     }
@@ -37,7 +37,7 @@ extension FriendDiscoveryVisibilityX on FriendDiscoveryVisibility {
   String get description {
     switch (this) {
       case FriendDiscoveryVisibility.discoverableByExactEmail:
-        return 'People can only find you when they search for your exact email.';
+        return 'People can find you using the beginning of your email address.';
       case FriendDiscoveryVisibility.hidden:
         return 'Your profile will not appear in Find People email search.';
     }

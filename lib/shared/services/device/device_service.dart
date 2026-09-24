@@ -53,6 +53,7 @@ class DeviceService extends AppResource
 
   final _myDevices = <DeviceModel>[].signal;
   final _isLoading = false.signal;
+  final Map<String, DeviceModel> _devicesById = {};
 
   /// Whether this account's presence is published to friends. See
   /// `device_service_visibility.dart` — the flag gates every write to
@@ -91,7 +92,7 @@ class DeviceService extends AppResource
     }
   }
 
-  StreamSubscription? _devicesSub;
+  final List<StreamSubscription<DatabaseEvent>> _deviceSubs = [];
 
   @override
   Future<void> refreshNetworkContext({bool syncToDatabase = true}) {
@@ -139,7 +140,11 @@ class DeviceService extends AppResource
         _pendingRegistrationUid = null;
         _currentIpAddress = null;
         _currentLocalNetworkPrefix = null;
-        _devicesSub?.cancel();
+        for (final sub in _deviceSubs) {
+          sub.cancel();
+        }
+        _deviceSubs.clear();
+        _devicesById.clear();
         _myDevices.clear();
       }
     });
@@ -149,7 +154,10 @@ class DeviceService extends AppResource
   void onClose() {
     WidgetsBinding.instance.removeObserver(this);
     _authSub?.cancel();
-    _devicesSub?.cancel();
+    for (final sub in _deviceSubs) {
+      sub.cancel();
+    }
+    _deviceSubs.clear();
     super.onClose();
   }
 

@@ -6,7 +6,7 @@ extension OfflineNearbyDiscoveryPresence on OfflineNearbyService {
     final socket = _socket;
     final server = _server;
     final deviceId = _deviceService.currentDeviceId;
-    if (!isDiscoverable.value ||
+    if (!_shouldBroadcastPresence ||
         user == null ||
         socket == null ||
         server == null ||
@@ -17,12 +17,13 @@ extension OfflineNearbyDiscoveryPresence on OfflineNearbyService {
     final displayName =
         user.displayName ?? user.email?.split('@').first ?? 'Someone';
     final expiresAt = DateTime.now()
-        .add(
-          OfflineNearbyService._windowDuration +
-              OfflineNearbyService._peerGracePeriod,
-        )
+        .add(isDiscoverable.value
+            ? OfflineNearbyService._windowDuration +
+                OfflineNearbyService._peerGracePeriod
+            : OfflineNearbyService._broadcastInterval * 2 +
+                OfflineNearbyService._peerGracePeriod)
         .millisecondsSinceEpoch;
-    final visibility = isDiscoverable.value ? 'nearby' : 'own_device';
+    final visibility = isDiscoverable.value ? 'nearby' : 'friend';
     unawaited(Future<void>(() async {
       final payload = utf8.encode(jsonEncode({
         'type': 'presence',

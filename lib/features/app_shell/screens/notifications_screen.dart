@@ -9,11 +9,25 @@ import 'package:zap/core/widgets/app_scaffold.dart';
 import 'package:zap/shared/database/database.dart';
 import '../widgets/notification_tile.dart';
 
-class NotificationsScreen extends ConsumerWidget {
+class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NotificationsScreen> createState() =>
+      _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
+  late final Stream<List<SystemNoticesTableData>> _noticesStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _noticesStream = ref.read(systemNoticeServiceProvider).watchNotices();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final notificationService = ref.watch(systemNoticeServiceProvider);
 
     return AppScaffold(
@@ -32,7 +46,7 @@ class NotificationsScreen extends ConsumerWidget {
             },
           ),
           IconButton(
-            icon: const Icon(LucideIcons.trash_2),
+            icon: const Icon(LucideIcons.trash),
             tooltip: 'Clear all',
             onPressed: () async {
               await notificationService.clearAll();
@@ -41,7 +55,7 @@ class NotificationsScreen extends ConsumerWidget {
         ],
       ),
       body: StreamBuilder<List<SystemNoticesTableData>>(
-        stream: notificationService.watchNotices(),
+        stream: _noticesStream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());

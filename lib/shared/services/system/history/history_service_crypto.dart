@@ -1,5 +1,12 @@
 part of 'history_service.dart';
 
+class _HistoryRowCacheEntry {
+  const _HistoryRowCacheEntry(this.source, this.value);
+
+  final TransferHistoryTableData source;
+  final Future<TransferHistoryTableData> value;
+}
+
 extension HistoryServiceCrypto on HistoryService {
   Future<void> _migrateSensitiveHistoryRows(AppDatabase db) async {
     if (_historyProtectionMigrationCompleted) return;
@@ -25,7 +32,29 @@ extension HistoryServiceCrypto on HistoryService {
   Future<List<TransferHistoryTableData>> _decryptRows(
     List<TransferHistoryTableData> rows,
   ) {
-    return Future.wait(rows.map(_decryptRow));
+    return Future.wait(rows.map(_decryptCachedRow));
+  }
+
+  Future<TransferHistoryTableData> _decryptCachedRow(
+    TransferHistoryTableData row,
+  ) async {
+    final cached = _decryptedRowCache[row.id];
+    if (cached != null && cached.source == row) return cached.value;
+
+    final value = _decryptRow(row);
+    final entry = _HistoryRowCacheEntry(row, value);
+    _decryptedRowCache[row.id] = entry;
+    if (_decryptedRowCache.length > 200) {
+      _decryptedRowCache.remove(_decryptedRowCache.keys.first);
+    }
+    try {
+      return await value;
+    } catch (_) {
+      if (identical(_decryptedRowCache[row.id], entry)) {
+        _decryptedRowCache.remove(row.id);
+      }
+      rethrow;
+    }
   }
 
   Future<TransferHistoryTableData> _decryptRow(

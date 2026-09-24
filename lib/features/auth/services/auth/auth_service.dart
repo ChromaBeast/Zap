@@ -3,22 +3,28 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/bindings/authenticated_session_binding.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/shared/services/system/storage/secure_storage_service.dart';
 import 'package:zap/features/app_shell/bindings/app_shell_binding.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 
 part 'auth_service_session_invalidation.dart';
+part 'auth_service_handle.dart';
 
 class AuthService extends AppResource implements SmartTransferAuthGateway {
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
   StreamSubscription<User?>? _authSyncSub;
   String? _lastSyncedDirectoryKey;
+  String? _cachedHandleUserId;
+  String? _cachedHandle;
+  bool _handleCacheReady = false;
 
   AuthService({FirebaseAuth? auth, FirebaseFirestore? firestore})
       : _auth = auth ?? FirebaseAuth.instance,
@@ -93,9 +99,7 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
       // Sync user to Firestore on explicit sign in
       if (credential.user != null) {
         _user.value = credential.user;
-        Zap.log(
-          'Auth lifecycle: sign-in succeeded for uid=${credential.user!.uid}',
-        );
+        Zap.log('Auth lifecycle: sign-in succeeded');
         unawaited(_createOrUpdateUserDocument(credential.user!).catchError((e) {
           Zap.log('Error syncing user directory after sign in: $e');
         }));
@@ -232,7 +236,8 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     }
   }
 
-  Future<void> updateProfile({required String displayName, required String photoURL}) async {
+  Future<void> updateProfile(
+      {required String displayName, required String photoURL}) async {
     final user = _auth.currentUser;
     if (user != null) {
       await user.updateDisplayName(displayName);
@@ -271,7 +276,22 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     }
 
     await _auth.signOut();
+    clearCurrentAccountHandleCache();
     _user.value = null;
+    // Clear local state so the next user on a shared device inherits
+    // nothing: prefs/caches, secrets, then in-memory singletons.
+    try {
+      await GetStorage().erase();
+    } catch (e) {
+      Zap.log('Error clearing local prefs on logout: $e');
+    }
+    try {
+      if (Zap.isRegistered<SecureStorageService>()) {
+        await Zap.find<SecureStorageService>().deleteAll();
+      }
+    } catch (e) {
+      Zap.log('Error clearing secrets on logout: $e');
+    }
     await AppShellBinding.disposeDependencies();
     await AuthenticatedSessionBinding.disposeDependencies();
     _invalidateSessionProviders();

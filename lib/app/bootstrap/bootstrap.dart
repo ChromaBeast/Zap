@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,14 +23,16 @@ Future<void> bootstrapZapApp() async {
   // Set framework error handler
   FlutterError.onError = (FlutterErrorDetails details) {
     FlutterError.presentError(details);
-    if (CapabilityDetector.hasFirebaseCrashlyticsSupport() && Firebase.apps.isNotEmpty) {
+    if (CapabilityDetector.hasFirebaseCrashlyticsSupport() &&
+        Firebase.apps.isNotEmpty) {
       FirebaseCrashlytics.instance.recordFlutterError(details);
     }
   };
 
   // Set platform error handler
   PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
-    if (CapabilityDetector.hasFirebaseCrashlyticsSupport() && Firebase.apps.isNotEmpty) {
+    if (CapabilityDetector.hasFirebaseCrashlyticsSupport() &&
+        Firebase.apps.isNotEmpty) {
       FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
     }
     return true;
@@ -41,7 +45,8 @@ Future<void> bootstrapZapApp() async {
 
   // Override ErrorWidget.builder with a graceful UI
   ErrorWidget.builder = (FlutterErrorDetails details) {
-    if (CapabilityDetector.hasFirebaseCrashlyticsSupport() && Firebase.apps.isNotEmpty) {
+    if (CapabilityDetector.hasFirebaseCrashlyticsSupport() &&
+        Firebase.apps.isNotEmpty) {
       FirebaseCrashlytics.instance.recordFlutterError(details);
     }
     return Scaffold(
@@ -52,7 +57,8 @@ Future<void> bootstrapZapApp() async {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 64),
+                const Icon(Icons.error_outline_rounded,
+                    color: Colors.redAccent, size: 64),
                 const SizedBox(height: 16),
                 const Text(
                   'Something went wrong',
@@ -76,7 +82,6 @@ Future<void> bootstrapZapApp() async {
 
   await GetStorage.init();
   await ForegroundServiceManager.initialize();
-  await initBackgroundTransferService();
 
   final firebaseManager = FirebaseServiceManager();
   final firebaseInitialized = await firebaseManager.initialize();
@@ -95,4 +100,7 @@ Future<void> bootstrapZapApp() async {
       child: ZapApp(),
     ),
   );
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(initBackgroundTransferService());
+  });
 }

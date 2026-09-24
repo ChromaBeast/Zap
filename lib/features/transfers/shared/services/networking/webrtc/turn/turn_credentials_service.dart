@@ -1,76 +1,16 @@
 import 'dart:async';
 
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
 import 'package:zap/shared/services/system/notification/notification_service.dart'
     as sys;
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
+import 'turn_credentials_model.dart';
 
-class TurnCredentials {
-  TurnCredentials({
-    required this.username,
-    required this.credential,
-    required this.expiresAt,
-    required this.urls,
-  });
-
-  factory TurnCredentials.fromCallableData(
-    dynamic data, {
-    required DateTime now,
-  }) {
-    if (data is! Map) {
-      throw const FormatException('TURN credentials response must be a map');
-    }
-
-    final username = data['username']?.toString().trim() ?? '';
-    final credential = data['credential']?.toString().trim() ?? '';
-    final expiresAtRaw = data['expiresAt'];
-    final expiresAtMillis = expiresAtRaw is num ? expiresAtRaw.toInt() : null;
-
-    if (username.isEmpty || credential.isEmpty || expiresAtMillis == null) {
-      throw const FormatException('TURN credentials response is incomplete');
-    }
-
-    final expiresAt = DateTime.fromMillisecondsSinceEpoch(expiresAtMillis);
-    if (!expiresAt.isAfter(now)) {
-      throw const FormatException('TURN credentials are already expired');
-    }
-
-    final urlsRaw = data['urls'];
-    final urls = <String>[];
-    if (urlsRaw is List) {
-      for (final url in urlsRaw) {
-        if (url is String && url.trim().isNotEmpty) {
-          urls.add(url.trim());
-        }
-      }
-    }
-
-    return TurnCredentials(
-      username: username,
-      credential: credential,
-      expiresAt: expiresAt,
-      urls: urls,
-    );
-  }
-
-  static const Duration expirySkew = Duration(seconds: 60);
-
-  final String username;
-  final String credential;
-  final DateTime expiresAt;
-  final List<String> urls;
-
-  bool needsRefreshAt(
-    DateTime now, {
-    Duration refreshWindow = expirySkew,
-  }) =>
-      now.add(refreshWindow).isAfter(expiresAt);
-
-  bool isExpiredAt(DateTime now) => !expiresAt.isAfter(now);
-}
+export 'turn_credentials_model.dart';
 
 class TurnCredentialsService {
   TurnCredentialsService({
@@ -78,6 +18,7 @@ class TurnCredentialsService {
     DateTime Function()? clock,
     bool Function()? hasAuthenticatedUser,
     Future<void> Function({bool requireVerifiedEmail})? authGuard,
+    this.enablePersistentCache = true,
   })  : _functions = functions ?? FirebaseFunctions.instance,
         _clock = clock ?? DateTime.now,
         _hasAuthenticatedUser =
@@ -87,17 +28,17 @@ class TurnCredentialsService {
   static const Duration defaultTtl = Duration(hours: 1);
   static const Duration minTtl = Duration(minutes: 1);
   static const Duration maxTtl = Duration(hours: 6);
+  static const String _persistentTurnCacheKey = 'persistent_turn_credentials_v1';
 
   final FirebaseFunctions _functions;
   final DateTime Function() _clock;
   final bool Function() _hasAuthenticatedUser;
   final Future<void> Function({bool requireVerifiedEmail}) _authGuard;
+  final bool enablePersistentCache;
 
   TurnCredentials? _cachedCredentials;
   Future<TurnCredentials?>? _refresh;
 
-  /// One-shot guard: the relay-unavailable notice is surfaced at most once
-  /// per app session no matter how often refreshes fail.
   static bool _relayUnavailableNotified = false;
 
   void _notifyRelayUnavailableOnce() {
@@ -107,13 +48,39 @@ class TurnCredentialsService {
     unawaited(
       Zap.find<sys.SystemNoticeService>().addNotice(
         title: 'Direct connections only',
-        message:
-            'Relay servers are unreachable right now. Transfers will use '
+        message: 'Relay servers are unreachable right now. Transfers will use '
             'direct connections and may fail on strict networks.',
         type: 'turn_unavailable',
         metadata: 'turn_unavailable_session',
       ),
     );
+  }
+
+  TurnCredentials? _loadPersistentCache() {
+    if (!enablePersistentCache) return null;
+    try {
+      final box = GetStorage();
+      final data = box.read<Map>(_persistentTurnCacheKey);
+      if (data != null) {
+        final creds = TurnCredentials.fromMap(data);
+        if (!creds.isExpiredAt(_clock())) return creds;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  void _savePersistentCache(TurnCredentials credentials) {
+    if (!enablePersistentCache) return;
+    try {
+      GetStorage().write(_persistentTurnCacheKey, credentials.toMap());
+    } catch (_) {}
+  }
+
+  void _clearPersistentCache() {
+    if (!enablePersistentCache) return;
+    try {
+      GetStorage().remove(_persistentTurnCacheKey);
+    } catch (_) {}
   }
 
   Future<TurnCredentials?> getCredentials({
@@ -122,40 +89,31 @@ class TurnCredentialsService {
     Duration refreshWindow = TurnCredentials.expirySkew,
   }) async {
     if (!force) {
-      final cachedCredentials = _cachedCredentials;
-      if (cachedCredentials != null &&
-          !cachedCredentials.needsRefreshAt(
-            _clock(),
-            refreshWindow: refreshWindow,
-          )) {
-        return cachedCredentials;
+      final cached = _cachedCredentials ?? _loadPersistentCache();
+      if (cached != null) {
+        _cachedCredentials = cached;
+        if (!cached.needsRefreshAt(_clock(), refreshWindow: refreshWindow)) {
+          return cached;
+        }
       }
 
       final inFlightRefresh = _refresh;
-      if (inFlightRefresh != null) {
-        return inFlightRefresh;
-      }
+      if (inFlightRefresh != null) return inFlightRefresh;
     }
 
-    if (!_hasAuthenticatedUser()) {
-      return _fallbackCachedCredentials();
-    }
+    if (!_hasAuthenticatedUser()) return _fallbackCachedCredentials();
 
     final refresh = () async {
       try {
         await _authGuard(requireVerifiedEmail: true);
         final result = await _invokeWithAuthRetry(
           'GetTurnCredentials',
-          <String, Object>{
-            'ttlSeconds': _normalizeTtl(ttl).inSeconds,
-          },
+          <String, Object>{'ttlSeconds': _normalizeTtl(ttl).inSeconds},
         );
 
-        final credentials = TurnCredentials.fromCallableData(
-          result,
-          now: _clock(),
-        );
+        final credentials = TurnCredentials.fromCallableData(result, now: _clock());
         _cachedCredentials = credentials;
+        _savePersistentCache(credentials);
         return credentials;
       } on ZapCallableException catch (error) {
         Zap.log('WebRTC: Failed to fetch TURN credentials: $error');
@@ -176,18 +134,21 @@ class TurnCredentialsService {
   void clearCache() {
     _cachedCredentials = null;
     _refresh = null;
+    _clearPersistentCache();
   }
 
   bool cachedCredentialsExpireWithin(Duration window) {
-    final cachedCredentials = _cachedCredentials;
-    if (cachedCredentials == null) return true;
-    return cachedCredentials.expiresAt.isBefore(_clock().add(window));
+    final cached = _cachedCredentials ?? _loadPersistentCache();
+    if (cached == null) return true;
+    _cachedCredentials = cached;
+    return cached.expiresAt.isBefore(_clock().add(window));
   }
 
   TurnCredentials? _fallbackCachedCredentials() {
-    final cachedCredentials = _cachedCredentials;
-    if (cachedCredentials != null && !cachedCredentials.isExpiredAt(_clock())) {
-      return cachedCredentials;
+    final cached = _cachedCredentials ?? _loadPersistentCache();
+    if (cached != null && !cached.isExpiredAt(_clock())) {
+      _cachedCredentials = cached;
+      return cached;
     }
     return null;
   }
@@ -199,24 +160,16 @@ class TurnCredentialsService {
   }
 
   static bool _defaultHasAuthenticatedUser() {
-    if (!Zap.isRegistered<AuthService>()) {
-      return true;
-    }
+    if (!Zap.isRegistered<AuthService>()) return true;
     return Zap.find<AuthService>().hasVerifiedSession;
   }
 
-  Future<dynamic> _invokeWithAuthRetry(
-    String name,
-    Map<String, Object> args,
-  ) async {
+  Future<dynamic> _invokeWithAuthRetry(String name, Map<String, Object> args) async {
     try {
       return await zapInvokeFunction(_functions, name, args);
     } on ZapCallableException catch (error) {
       if (error.code != 'unauthenticated') rethrow;
-      Zap.log(
-        'TurnCredentialsService: callable returned unauthenticated; '
-        'refreshing auth token and retrying once.',
-      );
+      Zap.log('TurnCredentialsService: callable unauthenticated; retrying once.');
       await _authGuard(requireVerifiedEmail: true);
       return await zapInvokeFunction(_functions, name, args);
     }

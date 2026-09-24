@@ -65,7 +65,7 @@ Regular paragraph text with **bold** and *italic*.
       );
       final md = repo.getLocalMarkdown();
       expect(md, contains('Zap Privacy Policy'));
-      expect(md, contains('Zero-Knowledge Architecture'));
+      expect(md, contains('account-backed signaling'));
       expect(md, equals(PrivacyPolicyFallback.markdown));
     });
 
@@ -82,7 +82,8 @@ Regular paragraph text with **bold** and *italic*.
 
   group('PrivacyPolicyScreen', () {
     testWidgets('renders markdown view and contact info', (tester) async {
-      await storage.write(PrivacyPolicyRepository.cacheKey, '# Short Policy\n\nBrief content.');
+      await storage.write(
+          PrivacyPolicyRepository.cacheKey, '# Short Policy\n\nBrief content.');
       final repo = PrivacyPolicyRepository(
         storage: storage,
         clientFactory: _MockHttpClient.new,

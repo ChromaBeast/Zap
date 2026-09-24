@@ -12,21 +12,31 @@ import 'package:zap/features/transfers/shared/services/transfer/background/backg
 class BackgroundTransferRunner {
   final ServiceInstance service;
   static const _liveChannel = MethodChannel('zap/live_updates');
+  static bool _isDraining = false;
 
   BackgroundTransferRunner({required this.service});
 
   Future<void> drainPendingAccepts() async {
+    if (_isDraining) return;
     final store = BackgroundTransferJobStore();
-    final jobs = store.consumePendingAccepts();
-    Zap.log('BackgroundTransferRunner: Processing ${jobs.length} pending accept jobs');
+    _isDraining = true;
+    try {
+      final jobs = store.loadPendingAccepts();
+      Zap.log(
+          'BackgroundTransferRunner: Processing ${jobs.length} pending accept jobs');
 
-    for (final job in jobs) {
-      try {
-        await _processJob(job);
-      } catch (e) {
-        Zap.log('BackgroundTransferRunner: Error processing job ${job.requestId}: $e');
-        await _postLiveFailed(job, reason: e.toString());
+      for (final job in jobs) {
+        try {
+          await _processJob(job);
+          store.complete(job);
+        } catch (e) {
+          Zap.log(
+              'BackgroundTransferRunner: Error processing job ${job.requestId}: $e');
+          await _postLiveFailed(job, reason: e.toString());
+        }
       }
+    } finally {
+      _isDraining = false;
     }
   }
 
@@ -39,7 +49,8 @@ class BackgroundTransferRunner {
     }
     final isTrusted = receivePrefs.trustedFriendIds.contains(job.senderId);
     if (!isTrusted) {
-      Zap.log('BackgroundTransferRunner: Sender ${job.senderId} not in trusted friend list.');
+      Zap.log(
+          'BackgroundTransferRunner: Sender ${job.senderId} not in trusted friend list.');
       return;
     }
 
@@ -63,7 +74,8 @@ class BackgroundTransferRunner {
 
     final request = _matchRequest(job, requestService.incomingRequests);
     if (request == null) {
-      Zap.log('BackgroundTransferRunner: Match request not found for requestId: ${job.requestId}');
+      Zap.log(
+          'BackgroundTransferRunner: Match request not found for requestId: ${job.requestId}');
       await _postLiveFailed(job, reason: 'Request expired or not found');
       return;
     }
@@ -71,70 +83,99 @@ class BackgroundTransferRunner {
     // 4. Get device ID
     final deviceInfo = DeviceInfoPlugin();
     final androidInfo = await deviceInfo.androidInfo;
-    final myDeviceId = androidInfo.id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    final myDeviceId =
+        androidInfo.id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
 
     // 5. Setup WebRTC auto-accept
     final webrtc = Zap.find<WebRTCManager>();
     await webrtc.init(myDeviceId);
     webrtc.setAutoAcceptNext();
 
-    // 6. Accept request via Cloud Function
-    // The sender will start WebRTC connection negotiation when we accept
-    await requestService.acceptRequest(
-      request.id,
-      myDeviceId,
-      acceptedSenderTransferIds: [request.senderTransferId ?? ''],
-    );
-
-    // 7. Wait for transfer completion
+    // Listen before accepting: the sender may complete a small transfer quickly.
     final completer = Completer<bool>();
-    
+    Timer? inactivityTimer;
+    var latestProgressPercent = -1;
+    var postedProgressPercent = -1;
+    var lastNotificationUpdate = DateTime.fromMillisecondsSinceEpoch(0);
+
+    void resetInactivityTimer() {
+      inactivityTimer?.cancel();
+      inactivityTimer = Timer(const Duration(minutes: 2), () {
+        if (!completer.isCompleted) completer.complete(false);
+      });
+    }
+
     // We register progress listener to push updates to Android status bar/Live Activity
     void onProgress(String transferId, double progress) {
       if (transferId == request.senderTransferId) {
         final progressPercent = (progress.clamp(0.0, 1.0) * 100).round();
-        _postLiveUpdate(
-          liveTransferId: liveTransferId,
-          filename: job.filename,
-          body: 'Receiving… $progressPercent%',
-          progressPercent: progressPercent,
-          indeterminate: false,
-          shortCriticalText: '$progressPercent%',
-        );
+        resetInactivityTimer();
+        latestProgressPercent = progressPercent;
       }
     }
 
     void onFinalized(WebRTCTransferFinalization finalization) {
-      if (finalization.transferId == request.senderTransferId) {
+      if (finalization.transferId == request.senderTransferId &&
+          !completer.isCompleted) {
         completer.complete(finalization.isCompleted);
       }
     }
 
     webrtc.addProgressListener(onProgress);
     webrtc.addTransferFinalizedListener(onFinalized);
+    resetInactivityTimer();
+    final notificationTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (latestProgressPercent == postedProgressPercent) return;
+      final now = DateTime.now();
+      if (now.difference(lastNotificationUpdate) < const Duration(seconds: 1)) {
+        return;
+      }
+      postedProgressPercent = latestProgressPercent;
+      lastNotificationUpdate = now;
+      unawaited(_postLiveUpdate(
+        liveTransferId: liveTransferId,
+        filename: job.filename,
+        body: 'Receiving… $latestProgressPercent%',
+        progressPercent: latestProgressPercent,
+        indeterminate: false,
+        shortCriticalText: '$latestProgressPercent%',
+      ));
+    });
 
     try {
-      // 5-minute timeout for the whole WebRTC transfer process
-      final success = await completer.future.timeout(
-        const Duration(minutes: 5),
-        onTimeout: () {
-          Zap.log('BackgroundTransferRunner: Transfer timed out.');
-          return false;
-        },
+      await requestService.acceptRequest(
+        request.id,
+        myDeviceId,
+        acceptedSenderTransferIds: [request.senderTransferId ?? ''],
       );
+      final success = await completer.future;
 
       if (success) {
         await _postLiveCompleted(job, liveTransferId);
       } else {
-        await _postLiveFailed(job, reason: 'Transfer failed or cancelled');
+        Zap.log('BackgroundTransferRunner: Transfer stalled; cancelling it.');
+        try {
+          await webrtc.cancelActiveTransfer(
+            transferId: request.senderTransferId,
+            actor: 'system',
+            reason: 'background_receive_stalled',
+          );
+        } catch (error) {
+          Zap.log(
+              'BackgroundTransferRunner: Could not cancel stalled transfer: $error');
+        }
+        await _postLiveFailed(job, reason: 'Transfer stalled or was cancelled');
       }
     } finally {
+      inactivityTimer?.cancel();
+      notificationTimer.cancel();
       webrtc.removeProgressListener(onProgress);
       webrtc.removeTransferFinalizedListener(onFinalized);
     }
   }
 
-  TransferRequest? _matchRequest(BackgroundAcceptJob job, List<TransferRequest> requests) {
+  TransferRequest? _matchRequest(
+      BackgroundAcceptJob job, List<TransferRequest> requests) {
     for (final req in requests) {
       if (req.id == job.requestId) return req;
     }
@@ -155,7 +196,8 @@ class BackgroundTransferRunner {
     required String shortCriticalText,
   }) async {
     try {
-      await _liveChannel.invokeMethod<void>('upsertLiveTransfer', <String, dynamic>{
+      await _liveChannel
+          .invokeMethod<void>('upsertLiveTransfer', <String, dynamic>{
         'transferId': liveTransferId,
         'title': filename,
         'body': body,
@@ -166,13 +208,16 @@ class BackgroundTransferRunner {
         'whenEpochMs': DateTime.now().millisecondsSinceEpoch,
       });
     } catch (e) {
-      Zap.log('BackgroundTransferRunner: Failed to update live notification: $e');
+      Zap.log(
+          'BackgroundTransferRunner: Failed to update live notification: $e');
     }
   }
 
-  Future<void> _postLiveCompleted(BackgroundAcceptJob job, String liveTransferId) async {
+  Future<void> _postLiveCompleted(
+      BackgroundAcceptJob job, String liveTransferId) async {
     try {
-      await _liveChannel.invokeMethod<void>('completeLiveTransfer', <String, dynamic>{
+      await _liveChannel
+          .invokeMethod<void>('completeLiveTransfer', <String, dynamic>{
         'transferId': liveTransferId,
         'title': job.filename,
         'body': 'Saved successfully',
@@ -181,18 +226,21 @@ class BackgroundTransferRunner {
         'whenEpochMs': DateTime.now().millisecondsSinceEpoch,
       });
     } catch (e) {
-      Zap.log('BackgroundTransferRunner: Failed to complete live notification: $e');
+      Zap.log(
+          'BackgroundTransferRunner: Failed to complete live notification: $e');
     }
   }
 
-  Future<void> _postLiveFailed(BackgroundAcceptJob job, {required String reason}) async {
+  Future<void> _postLiveFailed(BackgroundAcceptJob job,
+      {required String reason}) async {
     final transferIdSeed = job.requestId.trim().isNotEmpty
         ? job.requestId.trim()
         : '${job.senderId ?? 'sender'}:${job.filename}';
     final liveTransferId = 'req:$transferIdSeed';
 
     try {
-      await _liveChannel.invokeMethod<void>('failLiveTransfer', <String, dynamic>{
+      await _liveChannel
+          .invokeMethod<void>('failLiveTransfer', <String, dynamic>{
         'transferId': liveTransferId,
         'title': job.filename,
         'body': 'Failed: $reason',

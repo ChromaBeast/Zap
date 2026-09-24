@@ -46,9 +46,14 @@ extension FriendsFeatureStateRequests on FriendsFeatureState {
         displayName: result.displayName,
         lookupToken: lookupToken,
       );
-      searchResult.value = result.copyWith(
+      final updated = result.copyWith(
         relationship: FriendRelationshipState.outgoingRequest,
       );
+      searchResult.value = updated;
+      searchResults.assignAll([
+        for (final item in searchResults)
+          identical(item, result) ? updated : item,
+      ]);
     } catch (e) {
       AppToast.error(FriendsSearchHelper.friendErrorMessage(e));
     } finally {

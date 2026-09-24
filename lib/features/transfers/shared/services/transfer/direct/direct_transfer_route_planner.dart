@@ -1,5 +1,8 @@
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/features/transfers/shared/services/lan_discovery_service.dart';
+import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_connection_support.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
@@ -28,6 +31,22 @@ Future<bool> _resolveSameLocalNetwork({
   required AuthService authService,
   required DeviceService deviceService,
 }) async {
+  if (Zap.isRegistered<LanDiscoveryService>()) {
+    final endpoint = Zap.find<LanDiscoveryService>().resolvedEndpointForDevice(
+      target.recipientUid,
+      target.recipientDeviceId,
+    );
+    if (endpoint != null) return true;
+  }
+  if (Zap.isRegistered<OfflineNearbyService>()) {
+    final nearby = Zap.find<OfflineNearbyService>();
+    final peer = nearby.findPeerForDevice(
+          uid: target.recipientUid,
+          deviceId: target.recipientDeviceId,
+        );
+    if (peer != null && !peer.isExpired) return true;
+  }
+  if (authService.currentUser?.uid != target.recipientUid) return false;
   if (target.sameLocalNetworkHint != null) {
     return target.sameLocalNetworkHint!;
   }
@@ -86,13 +105,13 @@ DirectTransferRoutePlan resolveDirectTransferRoutePlanFor({
   }
   return DirectTransferRoutePlan(
     sameLocalNetwork: sameLocalNetwork,
-    allowPrivateHostCandidates: true,
+    allowPrivateHostCandidates: sameLocalNetwork,
     effectivePreference: sameLocalNetwork
         ? WebRTCTransportPreference.preferDirect
-        : WebRTCTransportPreference.preferDirect,
+        : WebRTCTransportPreference.preferRelay,
     connectionProfile: sameLocalNetwork
         ? WebRTCConnectionProfile.lanOptimized
-        : WebRTCConnectionProfile.balanced,
+        : WebRTCConnectionProfile.relayOptimized,
   );
 }
 

@@ -5,6 +5,7 @@ extension FriendShareSenderConnectionSetup on FriendShareWorkflow {
     String friendUid,
     String acceptedDeviceId,
     List<_BatchFileDescriptor> files, {
+    required String requestId,
     String? friendName,
   }) async {
     final target = DirectTransferTarget(
@@ -12,6 +13,7 @@ extension FriendShareSenderConnectionSetup on FriendShareWorkflow {
       recipientDeviceId: acceptedDeviceId,
       displayName: friendUid,
       preference: DirectTransferPreference.auto,
+      friendRequestId: requestId,
     );
     for (final desc in files) {
       _telemetry.event(desc.transferId, 'sender_connect_started', data: {
@@ -19,7 +21,7 @@ extension FriendShareSenderConnectionSetup on FriendShareWorkflow {
         'targetUid': friendUid,
       });
     }
-    final connection = await _directTransferService.connectToTarget(
+    var connection = await _directTransferService.connectToTarget(
       target: target,
       onStatus: (status, {detail}) {
         for (final desc in files) {
@@ -79,6 +81,88 @@ extension FriendShareSenderConnectionSetup on FriendShareWorkflow {
         }
       },
     );
+    if (connection.lanPeer != null && connection.lanSecret != null &&
+        Zap.isRegistered<LocalNearbyService>()) {
+      final nearby = Zap.find<LocalNearbyService>();
+      _lanTransferIds.addAll(files.map((file) => file.transferId));
+      var sent = false;
+      var uploadStarted = false;
+      try {
+        sent = await nearby.sendFilesToPeer(
+          connection.lanPeer!,
+          files.map((file) => file.file).toList(growable: false),
+          transferIds: files.map((file) => file.transferId).toList(growable: false),
+          friendSessionId: connection.sessionId,
+          friendSecret: connection.lanSecret,
+          handshakeTimeout: const Duration(seconds: 7),
+          silentFailure: true,
+          onTransferStarted: () => uploadStarted = true,
+        );
+      } catch (error) {
+        Zap.log('Friend LAN attempt failed: $error');
+      } finally {
+        _lanTransferIds.removeAll(files.map((file) => file.transferId));
+      }
+      if (sent) {
+        for (final desc in files) {
+          await _progressService.markDone(desc.transferId);
+          _update(desc.transferId,
+              status: 'Completed', progress: 1.0,
+              targetLabel: desc.targetLabel,
+              batchIndex: desc.batchIndex,
+              batchCount: desc.batchCount,
+              phase: TransferUiPhase.completed);
+          _clearFriendRecovery([desc.transferId]);
+          _scheduleCleanup(desc.transferId);
+          _releaseTransferAdmissionFor(desc.transferId,
+              reason: 'friend_lan_completed');
+          _telemetry.end(desc.transferId, 'completed', data: {
+            'targetDeviceId': acceptedDeviceId,
+            'route': 'friend_lan',
+          });
+        }
+        return;
+      }
+      if (uploadStarted) {
+        throw StateError('Local transfer started but did not complete. Retry it on the same network.');
+      }
+      await _directTransferService.closeConnection(
+        connection: connection, reason: 'friend_lan_failed',
+      );
+      final fallbackTarget = DirectTransferTarget(
+        recipientUid: friendUid,
+        recipientDeviceId: acceptedDeviceId,
+        displayName: friendUid,
+      );
+      connection = await _directTransferService.connectToTarget(
+        target: fallbackTarget,
+        allowLan: false,
+        onStatus: (status, {detail}) {
+          for (final desc in files) {
+            _update(desc.transferId, status: status, detail: detail,
+                phase: TransferUiPhase.preparing);
+          }
+        },
+        onEvent: (event, {data}) {
+          final sessionId = data?['sessionId'] as String?;
+          if (event == 'session_created' && sessionId != null) {
+            for (final desc in files) {
+              _transferSessionIds[desc.transferId] = sessionId;
+            }
+            final first = files.first;
+            _webRTCManager.bindOutgoingTransferToSession(
+              transferSessionId: sessionId,
+              transferId: first.transferId,
+              fileName: first.file.name,
+              fileSize: first.file.size,
+              sourcePath: first.file.path,
+              relativePath: first.file.normalizedRelativePath,
+              sha256: first.checksumSha256,
+            );
+          }
+        },
+      );
+    }
     for (final desc in files) {
       await _progressService.markConnecting(
         desc.transferId,

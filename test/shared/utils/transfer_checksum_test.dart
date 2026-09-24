@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +30,30 @@ void main() {
         result,
         'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
       );
+    });
+
+    test('shares hashes and invalidates when file metadata changes', () async {
+      final directory = await Directory.systemTemp.createTemp('zap-hash-test-');
+      try {
+        final file = File('${directory.path}/payload.txt');
+        await file.writeAsString('hello');
+        final results = await Future.wait([
+          TransferChecksum.sha256ForFilePath(file.path),
+          TransferChecksum.sha256ForFilePath(file.path),
+        ]);
+        expect(results[0], results[1]);
+        expect(results[0], await TransferChecksum.sha256ForBytes(
+          Uint8List.fromList('hello'.codeUnits),
+        ));
+
+        await file.writeAsString('changed contents');
+        final changed = await TransferChecksum.sha256ForFilePath(file.path);
+        expect(changed, isNot(results[0]));
+        await file.delete();
+        expect(await TransferChecksum.sha256ForFilePath(file.path), isNull);
+      } finally {
+        await directory.delete(recursive: true);
+      }
     });
   });
 }

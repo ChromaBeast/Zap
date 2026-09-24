@@ -45,7 +45,8 @@ Future<void> _handleNotificationBackgroundAction(
   if (result.requiresFallback) {
     if (accept && payload is TransferRequestNotificationPayload) {
       final receivePrefs = ReceivePreferencesService();
-      final isTrusted = receivePrefs.trustedFriendIds.contains(payload.senderId);
+      final isTrusted =
+          receivePrefs.trustedFriendIds.contains(payload.senderId);
       final bgReceiveEnabled = receivePrefs.backgroundReceiveEnabled;
       if (bgReceiveEnabled && isTrusted) {
         await _scheduleBackgroundAccept(payload);
@@ -76,7 +77,12 @@ Future<void> _scheduleBackgroundAccept(
     final service = FlutterBackgroundService();
     await service.startService();
   } catch (e) {
-    Zap.log('NotificationService: Failed to start background transfer service: $e');
+    Zap.log(
+        'NotificationService: Failed to start background transfer service: $e');
+    await _showTransferActionFallbackNotification(
+      payload: payload,
+      accept: true,
+    );
   }
 }
 

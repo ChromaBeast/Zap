@@ -2,12 +2,9 @@ part of '../webrtc_manager.dart';
 
 extension WebRTCConnectionHandlerWait on WebRTCManager {
   /// How long ICE may sit in `checking` before we force a relay-only restart.
-  static const Duration _stalledIceWatchdogDelay = Duration(milliseconds: 4000);
+  static const Duration _stalledIceWatchdogDelay = Duration(milliseconds: 1200);
 
-  /// Cadence for the fallback poller. Data-channel open arrives as an event via
-  /// [WebRTCTransferSession.dataChannelOpenListeners], so this only has to catch
-  /// terminal peer/ICE states and session teardown — it no longer gates how fast
-  /// a successful connection is observed.
+  /// Cadence for the fallback poller.
   static const Duration _statePollInterval = Duration(milliseconds: 250);
 
   Future<void> waitUntilConnected({
@@ -16,27 +13,22 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
   }) async {
     final waitStopwatch = Stopwatch()..start();
     WebRTCTransferSession? sessionForWait() {
-      if (transferSessionId == null) {
-        return _session;
-      }
+      if (transferSessionId == null) return _session;
       return _sessionStore.sessionFor(transferSessionId);
     }
 
-    String sessionConnectionState(WebRTCTransferSession? session) =>
-        session?.connectionState ?? connectionState.value;
-
-    String sessionIceConnectionState(WebRTCTransferSession? session) =>
-        session?.iceConnectionState ?? iceConnectionState.value;
-
-    String sessionDataChannelState(WebRTCTransferSession? session) =>
-        session?.dataChannelState ?? dataChannelState.value;
+    String sessionConnectionState(WebRTCTransferSession? s) =>
+        s?.connectionState ?? connectionState.value;
+    String sessionIceConnectionState(WebRTCTransferSession? s) =>
+        s?.iceConnectionState ?? iceConnectionState.value;
+    String sessionDataChannelState(WebRTCTransferSession? s) =>
+        s?.dataChannelState ?? dataChannelState.value;
 
     final initialSession = sessionForWait();
     if (transferSessionId != null) {
       _throwIfTransferCancelled(transferSessionId);
     }
-    if (initialSession?.dataChannel?.state ==
-        RTCDataChannelState.RTCDataChannelOpen) {
+    if (initialSession?.dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
       _logTransferState('wait_open_skipped_already_open', data: {
         ...buildWebRTCPhaseTelemetry(
           phase: 'wait_open_skipped_already_open',
@@ -71,10 +63,7 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
     }
 
     void tryCompleteOnOpen(WebRTCTransferSession? session) {
-      if (session?.dataChannel?.state !=
-          RTCDataChannelState.RTCDataChannelOpen) {
-        return;
-      }
+      if (session?.dataChannel?.state != RTCDataChannelState.RTCDataChannelOpen) return;
       detachWait();
       _logTransferState('wait_open_completed', data: {
         ...buildWebRTCPhaseTelemetry(
@@ -103,23 +92,20 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
     stalledIceWatchdog = Timer(_stalledIceWatchdogDelay, () {
       if (completer.isCompleted || stalledIceRestartFired) return;
       final session = sessionForWait();
-      final peerConnection = session?.peerConnection;
-      final iceState = peerConnection?.iceConnectionState;
+      final iceState = session?.peerConnection?.iceConnectionState;
       final isStillChecking =
           iceState == RTCIceConnectionState.RTCIceConnectionStateChecking;
-      final hasTurnCredentials = !(_turnCredentialsService
+      final hasTurn = !(_turnCredentialsService
               ?.cachedCredentialsExpireWithin(const Duration(hours: 1)) ??
           true);
-      if (isStillChecking && hasTurnCredentials && !stalledIceRestartFired) {
+      if (isStillChecking && hasTurn && !stalledIceRestartFired) {
         stalledIceRestartFired = true;
         _logTransferState('ice_stalled_watchdog_triggered', data: {
           'iceState': iceState.toString(),
-          'hasTurnCredentials': hasTurnCredentials,
+          'hasTurnCredentials': hasTurn,
           'watchdogMs': _stalledIceWatchdogDelay.inMilliseconds,
         });
-        Zap.log(
-            'WebRTC: ICE stalled after ${_stalledIceWatchdogDelay.inMilliseconds}ms '
-            '— triggering relay-only restart');
+        Zap.log('WebRTC: ICE stalled after ${_stalledIceWatchdogDelay.inMilliseconds}ms — triggering relay-only restart');
         unawaited(_restartIce(forceRelay: true).catchError((e) {
           Zap.log('WebRTC: Stalled-ICE relay restart failed: $e');
         }));
@@ -139,24 +125,19 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
           _sessionCancelMatches(session)) {
         detachWait();
         if (!completer.isCompleted) {
-          completer.completeError(
-            WebRTCTransferCancelledException(_cancelFinalizationFor(session)),
-          );
+          completer.completeError(WebRTCTransferCancelledException(_cancelFinalizationFor(session)));
         }
         return;
       }
       if (transferSessionId != null && session == null) {
         detachWait();
         if (!completer.isCompleted) {
-          completer.completeError(
-            StateError('Transfer session $transferSessionId was closed.'),
-          );
+          completer.completeError(StateError('Transfer session $transferSessionId was closed.'));
         }
         return;
       }
 
-      if (session?.dataChannel?.state ==
-          RTCDataChannelState.RTCDataChannelOpen) {
+      if (session?.dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
         tryCompleteOnOpen(session);
         return;
       }
@@ -166,14 +147,14 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
       final iceState = peerConnection?.iceConnectionState;
       final peerStateText = sessionConnectionState(session);
       final iceStateText = sessionIceConnectionState(session);
-      if (peerState == RTCPeerConnectionState.RTCPeerConnectionStateFailed ||
+      final isTerminalFailure =
+          peerState == RTCPeerConnectionState.RTCPeerConnectionStateFailed ||
           peerState == RTCPeerConnectionState.RTCPeerConnectionStateClosed ||
           iceState == RTCIceConnectionState.RTCIceConnectionStateFailed ||
           iceState == RTCIceConnectionState.RTCIceConnectionStateClosed ||
-          peerStateText.contains('Failed') ||
-          peerStateText.contains('Closed') ||
-          iceStateText.contains('Failed') ||
-          iceStateText.contains('Closed')) {
+          peerStateText.contains('Failed') || peerStateText.contains('Closed') ||
+          iceStateText.contains('Failed') || iceStateText.contains('Closed');
+      if (isTerminalFailure) {
         detachWait();
         _logTransferState('wait_open_failed_state', data: {
           ...buildWebRTCPhaseTelemetry(

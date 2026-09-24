@@ -10,6 +10,17 @@ export const account_delete_v1 = onCall(async (request) => {
   const firestore = admin.firestore();
   const userRef = firestore.collection("users").doc(uid);
 
+  await firestore.runTransaction(async (transaction) => {
+    const userSnapshot = await transaction.get(userRef);
+    const normalizedHandle = userSnapshot.data()?.handleNormalized;
+    if (typeof normalizedHandle !== "string" || !normalizedHandle) return;
+    const handleRef = firestore.collection("handles").doc(normalizedHandle);
+    const handleSnapshot = await transaction.get(handleRef);
+    if (handleSnapshot.exists && handleSnapshot.data()?.uid === uid) {
+      transaction.delete(handleRef);
+    }
+  });
+
   // Best-effort cleanup for known user-owned collections.
   const subcollections = [
     "friends",
@@ -39,4 +50,3 @@ export const account_delete_v1 = onCall(async (request) => {
 
   return { ok: true };
 });
-

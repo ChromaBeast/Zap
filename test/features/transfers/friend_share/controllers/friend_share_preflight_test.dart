@@ -84,8 +84,8 @@ void main() {
   ShareableFile file(String name, int size) =>
       ShareableFile(name: name, size: size);
 
-  setUp(() {
-    Zap.reset();
+  setUp(() async {
+    await Zap.reset();
     Zap.testMode = true;
     _registerTransientMocks();
     db = _RecordingDatabase();
@@ -123,7 +123,7 @@ void main() {
     controller.onClose();
     webRTCManager.dispose();
     db.dispose();
-    Zap.reset();
+    await Zap.reset();
   });
 
   test('rejects an invalid file before checking peer support', () async {

@@ -81,13 +81,18 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
       ),
     );
     final turnRefreshStopwatch = Stopwatch()..start();
-    await _refreshTurnConfiguration();
+    // STUN-first: skip TURN fetch/allocation on direct attempts so TURN
+    // bandwidth is only consumed when relay is actually needed.
+    if (forceRelay) {
+      await _refreshTurnConfiguration();
+    }
     _throwIfTransferCancelled(transferSessionId);
     turnRefreshStopwatch.stop();
     final configBuildStopwatch = Stopwatch()..start();
     final config = _buildRtcConfiguration(
       connectionProfile: connectionProfile,
       forceRelay: forceRelay,
+      includeTurnServers: forceRelay,
     );
     configBuildStopwatch.stop();
     final turnUrls = _extractTurnUrls(configOverride: config);

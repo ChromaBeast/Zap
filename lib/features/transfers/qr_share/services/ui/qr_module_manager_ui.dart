@@ -6,6 +6,39 @@ enum _CameraRecoveryAction {
 }
 
 extension QRModuleManagerUI on QRModuleManager {
+  /// Asks the user to confirm before sending files to a scanned QR target.
+  ///
+  /// Returns true when the user taps Send, false on Cancel/dismiss.
+  /// Keep this gate: QR stickers can be swapped by an attacker.
+  Future<bool> confirmQrSend(QRConnectionTarget target) async {
+    var confirmed = false;
+    await Zap.dialog(
+      AppConfirmDialog(
+        titleText: 'Send to ${target.displayName}?',
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Check the name on the other device before sending.',
+            ),
+            const SizedBox(height: 12),
+            Text('Device: ${target.displayName}'),
+            Text('User: ${target.shortUid}'),
+          ],
+        ),
+        secondaryLabel: 'Cancel',
+        onSecondary: () => Zap.back(),
+        primaryLabel: 'Send',
+        onPrimary: () {
+          confirmed = true;
+          Zap.back();
+        },
+      ),
+    );
+    return confirmed;
+  }
+
   /// Generates a QR code widget for the given data.
   ///
   /// This method is available on all platforms.

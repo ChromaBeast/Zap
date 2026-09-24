@@ -81,6 +81,11 @@ extension FriendShareWebRtc on FriendShareWorkflow {
       phase: TransferUiPhase.cancelled,
     );
     try {
+      if (_lanTransferIds.contains(transferId) &&
+          Zap.isRegistered<LocalNearbyService>()) {
+        await Zap.find<LocalNearbyService>().cancelTransfer(transferId);
+        return;
+      }
       await _webRTCManager.cancelActiveTransfer(
         transferId: transferId,
         transferSessionId: _transferSessionIds[transferId],

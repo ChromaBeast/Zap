@@ -10,6 +10,9 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
   Future<_OfflineNearbySecureSession> _createSecureSession(
     String requestId,
     String remotePublicKeyB64,
+    {List<int>? friendSecret,
+    bool friendPreaccepted = false,
+    Set<String>? friendAcceptedTransferIds,}
   ) async {
     if (requestId.isEmpty || remotePublicKeyB64.isEmpty) {
       throw const _OfflineNearbySecurityException('invalid-handshake-input');
@@ -24,11 +27,17 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
         keyPair: _identityKeyPair!,
         remotePublicKey: remotePublicKey,
       );
+      final keyMaterial = friendSecret == null
+          ? sharedSecret
+          : SecretKey([
+              ...await sharedSecret.extractBytes(),
+              ...friendSecret,
+            ]);
       final derived = await Hkdf(
         hmac: Hmac.sha256(),
         outputLength: 64,
       ).deriveKey(
-        secretKey: sharedSecret,
+        secretKey: keyMaterial,
         nonce: utf8.encode(requestId),
         info: utf8.encode('offline-nearby-secure-v2'),
       );
@@ -41,6 +50,9 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
         encryptionKey: SecretKey(rawKeyBytes),
         encryptionKeyBytes: rawKeyBytes,
         authKey: authKey,
+        friendAuthenticated: friendSecret != null,
+        friendPreaccepted: friendPreaccepted,
+        friendAcceptedTransferIds: friendAcceptedTransferIds,
       );
     } on FormatException {
       throw const _OfflineNearbySecurityException('invalid-public-key');
@@ -81,7 +93,10 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
     Map<String, dynamic> data, {
     required String context,
   }) async {
-    final nonce = _digest(session.authKey, 'json:$context').sublist(0, 12);
+    // Use a fresh random nonce for every message. Never derive the nonce
+    // from the content (e.g. HMAC of context): retries would reuse the
+    // same (key, nonce) pair and break AES-GCM security.
+    final nonce = _randomNonce();
     return _encryptBytes(session, utf8.encode(jsonEncode(data)),
         nonce: nonce, aad: context);
   }
@@ -117,7 +132,9 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
     List<int> bytes,
   ) async {
     final aad = '$transferId|$chunkIndex|${bytes.length}|$fileSize';
-    final nonce = _digest(session.authKey, 'chunk:$aad').sublist(0, 12);
+    // Random nonce per chunk (see _encryptJson): chunk retries must not
+    // reuse the keystream. The nonce travels with the payload.
+    final nonce = _randomNonce();
     return _encryptBytes(session, bytes, nonce: nonce, aad: aad);
   }
 
@@ -164,19 +181,15 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
     final bytesToSend = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
     final nonceToSend = nonce is Uint8List ? nonce : Uint8List.fromList(nonce);
 
-    return Isolate.run(() {
-      final box = DartAesGcm.with256bits().encryptSync(
-        bytesToSend,
-        secretKeyData: SecretKeyData(keyBytes),
-        nonce: nonceToSend,
-        aad: aadBytes,
-      );
-      return _OfflineNearbyEncryptedPayload(
-        nonce: box.nonce,
-        cipherText: box.cipherText,
-        mac: box.mac.bytes,
-      );
-    });
+    final encrypted = await (_cipherPool ??= OfflineNearbyCipherPool()).encrypt(
+      key: Uint8List.fromList(keyBytes),
+      bytes: bytesToSend,
+      nonce: nonceToSend,
+      aad: Uint8List.fromList(aadBytes),
+    );
+    return _OfflineNearbyEncryptedPayload(
+      nonce: encrypted[0], cipherText: encrypted[1], mac: encrypted[2],
+    );
   }
 
   Future<List<int>> _decryptBytes(
@@ -208,22 +221,26 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
         ? payload.mac
         : Uint8List.fromList(payload.mac);
 
-    return Isolate.run(() {
-      return DartAesGcm.with256bits().decryptSync(
-        SecretBox(
-          cipherText,
-          nonce: nonce,
-          mac: Mac(macBytes),
-        ),
-        secretKeyData: SecretKeyData(keyBytes),
-        aad: aadBytes,
-      );
-    });
+    final decrypted = await (_cipherPool ??= OfflineNearbyCipherPool()).decrypt(
+      key: Uint8List.fromList(keyBytes),
+      bytes: Uint8List.fromList(cipherText),
+      nonce: Uint8List.fromList(nonce),
+      aad: Uint8List.fromList(aadBytes),
+      mac: Uint8List.fromList(macBytes),
+    );
+    return decrypted.single;
   }
 
   List<int> _digest(List<int> key, String value) {
     return legacy_crypto.Hmac(legacy_crypto.sha256, key)
         .convert(utf8.encode(value))
         .bytes;
+  }
+
+  /// Fresh 12-byte nonce for AES-GCM. Kept tiny on purpose so every
+  /// call site reads the same: random bytes, no inputs, no reuse.
+  List<int> _randomNonce() {
+    final random = math.Random.secure();
+    return List<int>.generate(12, (_) => random.nextInt(256));
   }
 }

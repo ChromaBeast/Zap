@@ -6,7 +6,9 @@ import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/friends/models/friend_discovery_models.dart';
+import 'package:zap/features/auth/services/account_handle_service.dart';
 import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
+import 'package:zap/features/profile/widgets/sheets/handle_change_dialog.dart';
 
 part 'privacy_discovery_sheet_tiles.dart';
 
@@ -31,6 +33,8 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
   FriendDiscoveryPreferences? _preferences;
   List<BlockedUser> _blockedUsers = const [];
   bool _isSaving = false;
+  String? _currentHandle;
+  final _handleService = AccountHandleService();
 
   @override
   void initState() {
@@ -43,14 +47,35 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
     final prefs = _preferences;
     return ProfileSheetScaffold(
       title: 'Privacy & Discovery',
-      subtitle: 'Control email search, requests, and blocked people',
+      subtitle: 'Control username and email discovery, requests, and blocks',
       child: prefs == null
           ? const Center(child: CircularProgressIndicator())
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Username'),
+                  subtitle: Text(_currentHandle == null
+                      ? 'No username set'
+                      : '@$_currentHandle'),
+                  trailing: TextButton(
+                    onPressed: _isSaving ? null : _changeHandle,
+                    child: const Text('Change'),
+                  ),
+                ),
+                SwitchListTile(
+                  value: prefs.handleSearchEnabled,
+                  onChanged: _isSaving ? null : _updateHandleSearch,
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Find me by username'),
+                  subtitle: const Text(
+                    'People can find your account by username prefix. This does not change email search visibility.',
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Text(
-                  'Visibility',
+                  'Email search visibility',
                   style: Theme.of(context)
                       .textTheme
                       .titleMedium
@@ -143,11 +168,34 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
   Future<void> _load() async {
     final prefs = await _friendsService.loadDiscoveryPreferences();
     final blockedUsers = await _friendsService.getBlockedUsers();
+    final currentHandle = await _handleService.currentHandle();
     if (!mounted) return;
     setState(() {
       _preferences = prefs;
       _blockedUsers = blockedUsers;
+      _currentHandle = currentHandle;
     });
+  }
+
+  Future<void> _changeHandle() async {
+    final handle = await HandleChangeDialog.show(
+      context,
+      service: _handleService,
+    );
+    if (handle != null && mounted) {
+      setState(() => _currentHandle = handle);
+    }
+  }
+
+  Future<void> _updateHandleSearch(bool value) async {
+    final prefs = _preferences;
+    if (prefs == null) return;
+    await _savePreferences(
+      prefs.copyWith(handleSearchEnabled: value),
+      successMessage: value
+          ? 'People can now find you by username'
+          : 'Username discovery turned off',
+    );
   }
 
   Future<void> _updateVisibility(FriendDiscoveryVisibility value) async {

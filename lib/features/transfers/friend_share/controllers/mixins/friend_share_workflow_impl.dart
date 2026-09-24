@@ -54,6 +54,7 @@ class FriendShareWorkflow extends AppFeatureState {
   final Map<String, DateTime> _lastNudgeTimes = {};
   final Map<String, Timer> _cleanupTimers = {};
   final Map<String, String> _transferSessionIds = {};
+  final Set<String> _lanTransferIds = {};
   final Map<String, DateTime> _transferStartedAt = {};
   final Map<String, String> _transferRuntimeOwners = {};
   String? runtimeOwnerForTransfer(String transferId) =>

@@ -8,12 +8,14 @@ import 'package:file_picker/file_picker.dart';
 
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'transfer_checksum_cache.dart';
 
 /// Progress callback for checksum calculation
 typedef ChecksumProgressCallback = void Function(double progress);
 
 class TransferChecksum {
   const TransferChecksum._();
+  static final _cache = TransferChecksumCache();
 
   /// Calculates SHA256 for a ShareableFile, optionally in a background isolate.
   /// 
@@ -52,7 +54,7 @@ class TransferChecksum {
     int isolateThresholdBytes = 10 * 1024 * 1024,
     ChecksumProgressCallback? onProgress,
   }) async {
-    final size = await file.length();
+    final size = await file.length() ?? file.lengthSync() ?? 0;
     if (file.path != null && file.path!.isNotEmpty) {
       return sha256ForFilePath(
         file.path!,
@@ -100,8 +102,38 @@ class TransferChecksum {
   }) async {
     final file = File(path);
     if (!await file.exists()) return null;
+    final stat = await file.stat();
+    final size = stat.size;
+    final key = '${await file.resolveSymbolicLinks()}|$size|${stat.modified.microsecondsSinceEpoch}';
+    Future<String?> calculate() async {
+      final value = await _calculateFileHash(
+        path,
+        size,
+        useIsolate: useIsolate,
+        isolateThresholdBytes: isolateThresholdBytes,
+        onProgress: onProgress,
+      );
+      final after = await file.stat();
+      if (after.size != size || after.modified != stat.modified) {
+        throw StateError('File changed during checksum calculation.');
+      }
+      return value;
+    }
+    final digest = await (onProgress == null
+        ? _cache.getOrCompute(key, calculate)
+        : calculate());
+    onProgress?.call(1.0);
+    return digest;
+  }
 
-    final size = fileSize ?? await file.length();
+  static Future<String?> _calculateFileHash(
+    String path,
+    int size, {
+    required bool useIsolate,
+    required int isolateThresholdBytes,
+    ChecksumProgressCallback? onProgress,
+  }) async {
+    final file = File(path);
     
     // Use isolate for large files to prevent UI jank
     if (useIsolate && size >= isolateThresholdBytes) {

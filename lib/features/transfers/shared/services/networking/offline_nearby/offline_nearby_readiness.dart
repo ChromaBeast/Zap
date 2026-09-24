@@ -1,21 +1,7 @@
 part of 'offline_nearby_service.dart';
 
 extension OfflineNearbyReadiness on LocalNearbyService {
-  Future<bool> ensureLocalNetworkReady({bool requestPermission = false}) async {
-    final permissions = Zap.find<PermissionService>();
-    final locationGranted = requestPermission
-        ? await permissions.requestLocationPermission()
-        : await permissions.isLocationPermissionGranted();
-    if (!locationGranted) {
-      _setAvailability(
-        LocalNearbyAvailability.missingPermission(
-          message:
-              'Location permission is required for local discovery on Android.',
-        ),
-      );
-      return false;
-    }
-
+  Future<bool> ensureLocalNetworkReady() async {
     await _deviceService.refreshNetworkContext();
     if ((_deviceService.currentLocalNetworkPrefix ?? '').isEmpty) {
       _setAvailability(
@@ -67,7 +53,7 @@ extension OfflineNearbyReadiness on LocalNearbyService {
 
   Future<void> _startOwnDevicePresenceSafely() async {
     try {
-      if (!await ensureLocalNetworkReady(requestPermission: false)) {
+      if (!await ensureLocalNetworkReady()) {
         return;
       }
       if (!_isLifecycleActive) {

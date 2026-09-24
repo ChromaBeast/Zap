@@ -45,9 +45,12 @@ List<String> prioritizeTurnUrlsForTransport(
     case 'tls':
     case 'turns':
       return [...tls, ...tcp, ...udp, ...other];
+    // Default prefers encrypted relays (turns) first. Plaintext turn: is
+    // only a fallback for networks that block TLS.
     case 'udp':
-    default:
       return [...udp, ...tcp, ...tls, ...other];
+    default:
+      return [...tls, ...tcp, ...udp, ...other];
   }
 }
 
@@ -94,6 +97,7 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
     WebRTCConnectionProfile connectionProfile =
         WebRTCConnectionProfile.balanced,
     bool forceRelay = false,
+    bool includeTurnServers = true,
   }) {
     final box = GetStorage();
     final routingMode = box.read<String>('connection_routing_mode') ?? 'automatic';
@@ -111,6 +115,14 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
     if (customUrls.isNotEmpty) {
       final customStuns = customUrls.where((u) => u.startsWith('stun:')).toList();
       final customTurns = customUrls.where((u) => u.startsWith('turn:') || u.startsWith('turns:')).toList();
+      // Warn on plaintext relays so users know to prefer turns:.
+      // Credentials over turn: (UDP/TCP) travel unencrypted.
+      if (customTurns.any((u) => u.startsWith('turn:'))) {
+        Zap.log(
+          'WebRTC: custom ICE uses plaintext turn:. Prefer turns: when '
+          'your server supports it.',
+        );
+      }
 
       for (final stun in customStuns) {
         iceServers.add({'urls': stun});
@@ -128,7 +140,7 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
       iceServers.addAll(_defaultStunUrls.map((url) => <String, dynamic>{'urls': url}));
     }
 
-    if (routingMode != 'local_lan') {
+    if (routingMode != 'local_lan' && includeTurnServers) {
       final turnUrls = _prioritizeTurnUrls(
         _resolveRegionalTurnUrls(),
         connectionProfile: connectionProfile,

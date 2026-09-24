@@ -22,6 +22,8 @@ void main() {
 
       final service = AuthService(auth: auth, firestore: firestore);
       service.onInit();
+      // Two zero-duration flushes to let onInit's async stream events land.
+      // No real waiting here — for timed behavior use fake_async instead.
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
 
