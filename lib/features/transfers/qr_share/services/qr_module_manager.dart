@@ -9,6 +9,7 @@ import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_
 import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/core/widgets/app_page_header.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/core/widgets/app_toast.dart';
@@ -71,22 +72,53 @@ class QRModuleManager extends AppResource {
   /// [uriString] The connection URI to process
   ///
   QRConnectionTarget? parseConnectionTarget(String uriString) {
-    if (!uriString.startsWith('Zap://connect')) {
+    if (!uriString.toLowerCase().startsWith('zap://connect')) {
       AppToast.error('The connection code must start with "Zap://connect"');
       return null;
     }
 
-    final uri = Uri.parse(uriString);
+    final uri = Uri.tryParse(uriString);
+    if (uri == null) {
+      AppToast.error('Invalid connection code format');
+      return null;
+    }
+
     final id = uri.queryParameters['id'];
-    final name = uri.queryParameters['name'];
-    final uid = uri.queryParameters['uid'];
+    var name = uri.queryParameters['name'];
+    var uid = uri.queryParameters['uid'];
 
     if (id == null || id.isEmpty) {
       AppToast.error('The connection code is missing required information');
       return null;
     }
+
     if (uid == null || uid.isEmpty) {
-      AppToast.error('The connection code is missing user information');
+      if (Zap.isRegistered<DeviceService>()) {
+        final device = Zap.find<DeviceService>()
+            .myDevices
+            .where((d) => d.id == id)
+            .firstOrNull;
+        if (device != null) {
+          uid = Zap.isRegistered<AuthService>()
+              ? Zap.find<AuthService>().currentUser?.uid
+              : null;
+          name ??= device.name;
+        }
+      }
+      if ((uid == null || uid.isEmpty) && Zap.isRegistered<FriendsService>()) {
+        final friend = Zap.find<FriendsService>()
+            .friends
+            .where((f) => f.friendUserId == id)
+            .firstOrNull;
+        if (friend != null) {
+          uid = friend.friendUserId;
+          name ??= friend.friendDisplayName;
+        }
+      }
+    }
+
+    if (uid == null || uid.isEmpty) {
+      AppToast.error('The connection code is missing user information. Please paste the full link.');
       return null;
     }
 
@@ -100,26 +132,10 @@ class QRModuleManager extends AppResource {
   /// Returns true if the connection was initiated successfully, false otherwise.
   Future<bool> processConnectionUri(String uriString) async {
     try {
-      if (!uriString.startsWith('Zap://connect')) {
-        AppToast.error('The connection code must start with "Zap://connect"');
-        return false;
-      }
+      final target = parseConnectionTarget(uriString);
+      if (target == null) return false;
 
-      final uri = Uri.parse(uriString);
-      final id = uri.queryParameters['id'];
-      final name = uri.queryParameters['name'];
-      final uid = uri.queryParameters['uid'];
-
-      if (id == null || id.isEmpty) {
-        AppToast.error('The connection code is missing required information');
-        return false;
-      }
-      if (uid == null || uid.isEmpty) {
-        AppToast.error('The connection code is missing user information');
-        return false;
-      }
-
-      AppToast.info('Connecting to ${name ?? "Unknown Device"}Ã¢â¬Â¦');
+      AppToast.info('Connecting to ${target.displayName}…');
 
       final deviceService = Zap.find<DeviceService>();
       final authService = Zap.find<AuthService>();
@@ -136,14 +152,17 @@ class QRModuleManager extends AppResource {
       }
 
       final sessionId = await sessionService.createSession(
-        recipientUid: uid,
-        recipientDeviceId: id,
+        recipientUid: target.uid,
+        recipientDeviceId: target.deviceId,
         senderDeviceId: myDeviceId,
       );
 
       // Initiate WebRTC connection
-      WebRTCManager.to
-          .startConnection(id, targetUserId: uid, transferSessionId: sessionId);
+      WebRTCManager.to.startConnection(
+        target.deviceId,
+        targetUserId: target.uid,
+        transferSessionId: sessionId,
+      );
 
       return true;
     } catch (e) {

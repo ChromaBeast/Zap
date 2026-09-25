@@ -39,3 +39,54 @@ Future<String?> _resolveDirectTransferChecksum(
   entry.checksumSha256 = checksum;
   return checksum;
 }
+
+Stream<List<int>> _createDirectTransferStream(
+  _DirectTransferBatchEntry entry,
+  int offset,
+) {
+  if (kIsWeb) {
+    return entry.file.file?.xFile.openRead(offset) ?? const Stream.empty();
+  }
+  return File(entry.file.path!).openRead(offset);
+}
+
+Future<void> _handleBatchSingleEntryFileError({
+  required _RemoteShareStateMixin controller,
+  required _DirectTransferBatchRuntime runtime,
+  required _DirectTransferBatchEntry entry,
+  required Object error,
+}) async {
+  final message =
+      error is FileSystemException ? error.message : error.toString();
+  runtime.remainingIds.remove(entry.transferId);
+  await controller._progressService.markFailed(
+    entry.transferId,
+    'File unreadable: $message',
+  );
+  controller._updateTransfer(
+    entry.transferId,
+    status: 'Unreadable file',
+    progress: 0.0,
+    detail: message,
+    phase: TransferUiPhase.failed,
+  );
+  controller._telemetry.end(
+    entry.transferId,
+    'failed',
+    data: {'detail': message, 'reason': 'file_io_error'},
+  );
+  if (Zap.isRegistered<NotificationService>()) {
+    await Zap.find<NotificationService>().failTransferNotification(
+      transferId: entry.transferId,
+      fileName: entry.file.name,
+      isDownload: false,
+      status: 'Could not read file',
+      detail: message,
+    );
+  }
+  controller._scheduleTransferCleanup(entry.transferId);
+  if (controller._currentTransferId == entry.transferId) {
+    controller._currentTransferId = null;
+  }
+  AppToast.error('Skipped unreadable file: ${entry.file.name}');
+}

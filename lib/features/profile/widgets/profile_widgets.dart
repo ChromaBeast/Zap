@@ -27,18 +27,13 @@ class ProfileHero extends StatelessWidget {
         Positioned(
           right: 0,
           top: 0,
-          child: Container(
-            decoration: BoxDecoration(
-              color: theme.cardColor.withValues(alpha: 0.5),
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.settings_outlined),
-              color: AppTokens.textFor(context),
-              iconSize: 22,
-              onPressed: onSettings,
-              tooltip: 'Settings',
-            ),
+          child: AppIconButton(
+            icon: Icons.settings_outlined,
+            color: AppTokens.textFor(context),
+            iconSize: 22,
+            backgroundColor: theme.cardColor.withValues(alpha: 0.5),
+            onTap: onSettings,
+            tooltip: 'Settings',
           ),
         ),
         Column(
@@ -72,18 +67,11 @@ class ProfileHero extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            TextButton(
-              onPressed: onEdit,
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-              ),
-              child: Text(
-                'Edit profile',
-                style: AppTokens.bodyMd.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+            AppButton(
+              label: 'Edit profile',
+              variant: AppButtonVariant.ghost,
+              size: AppButtonSize.sm,
+              onTap: onEdit,
             ),
           ],
         ),

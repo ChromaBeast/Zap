@@ -7,7 +7,7 @@ mixin _RemoteShareFriendSendLookupMixin
         _RemoteShareNudgeMixin {
   Future<void> initiateTransferByEmail(ShareableFile file, String email) async {
     try {
-      Zap.dialog(const Center(child: CircularProgressIndicator()),
+      Zap.dialog(const Center(child: AppProgressIndicator()),
           barrierDismissible: false);
       final user = await _requestService.searchUserByEmail(email);
       Zap.back();

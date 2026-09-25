@@ -168,6 +168,14 @@ Future<bool> _sendDirectTransferEntries(
         );
       }
       return false;
+    } on FileSystemException catch (e) {
+      await _handleBatchSingleEntryFileError(
+        controller: controller,
+        runtime: runtime,
+        entry: entry,
+        error: e,
+      );
+      continue;
     } catch (e) {
       final failedEntries = runtime.entries.skip(i).toList(growable: false);
       for (final failed in failedEntries) {
@@ -188,14 +196,4 @@ Future<bool> _sendDirectTransferEntries(
   }
 
   return true;
-}
-
-Stream<List<int>> _createDirectTransferStream(
-  _DirectTransferBatchEntry entry,
-  int offset,
-) {
-  if (kIsWeb) {
-    return entry.file.file?.xFile.openRead(offset) ?? const Stream.empty();
-  }
-  return File(entry.file.path!).openRead(offset);
 }

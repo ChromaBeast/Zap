@@ -37,7 +37,7 @@ class AddFriendScreen extends ConsumerWidget {
             child: AppSignalBuilder(() {
               final results = controller.searchResults;
               if (controller.isSearching.value && results.isEmpty) {
-                return const Center(child: CircularProgressIndicator());
+                return const Center(child: AppProgressIndicator());
               }
               if (results.isEmpty) {
                 return Center(

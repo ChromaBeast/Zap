@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/models/setup_item.dart';
 
 class ChecklistPendingTile extends StatefulWidget {
@@ -74,10 +75,11 @@ class _ChecklistPendingTileState extends State<ChecklistPendingTile> {
 
   Widget _buildIndicator(BuildContext context) {
     if (_busy) {
-      return SizedBox(
+      return const SizedBox(
         width: 24,
         height: 24,
-        child: CircularProgressIndicator(
+        child: AppProgressIndicator(
+          size: 24,
           strokeWidth: 2,
           color: AppTokens.signalBlue,
         ),

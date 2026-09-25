@@ -30,13 +30,17 @@ class _PreparedTransport extends TransferTransport {
 }
 
 class _PreparedRoute extends PreparedTransferRoute {
-  _PreparedRoute(this.transportId);
+  _PreparedRoute(this.transportId, {this.failCommit = false});
   @override
   final String transportId;
+  final bool failCommit;
   int commits = 0;
   @override
   Future<TransferExecutionResult> commit() async {
     commits++;
+    if (failCommit) {
+      throw StateError('Simulated commit failure');
+    }
     return TransferExecutionResult(
       transportId: transportId, started: true,
       routeKind: SmartTransferRouteKind.lan,

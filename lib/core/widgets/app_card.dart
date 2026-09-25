@@ -14,6 +14,7 @@ class AppCard extends StatefulWidget {
   final Color? glow;
   final bool elevated;
   final String? semanticLabel;
+  final Clip clipBehavior;
 
   const AppCard({
     super.key,
@@ -27,6 +28,7 @@ class AppCard extends StatefulWidget {
     this.glow,
     this.elevated = false,
     this.semanticLabel,
+    this.clipBehavior = Clip.none,
   });
 
   @override
@@ -52,6 +54,7 @@ class _ZapCardState extends State<AppCard> {
         child: AnimatedContainer(
           duration: AppMotion.normal,
           curve: AppMotion.ease,
+          clipBehavior: widget.clipBehavior,
           padding: widget.padding ?? const EdgeInsets.all(AppTokens.space16),
           decoration: BoxDecoration(
             color: fill,

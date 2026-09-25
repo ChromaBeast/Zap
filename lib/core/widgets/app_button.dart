@@ -5,7 +5,7 @@ import 'package:zap/core/widgets/app_haptics.dart';
 import 'package:zap/core/widgets/app_pressable.dart';
 
 part 'app_button_helpers.dart';
-
+part 'app_button_shimmer.dart';
 
 class AppButton extends StatefulWidget {
   final String label;
@@ -142,15 +142,11 @@ class _ZapButtonState extends State<AppButton> {
                     border: colors.border,
                     boxShadow: [
                       if (enabled)
-                        BoxShadow(
-                          color: (success
-                                  ? AppTokens.signalGreen
-                                  : error
-                                      ? AppTokens.signalRose
-                                      : AppTokens.signalBlue)
-                              .withValues(alpha: success ? 0.36 : 0.24),
-                          blurRadius: success ? 30 : 24,
-                          offset: Offset(0, pressed ? 2 : 8),
+                        ..._buildButtonShadows(
+                          variant: widget.variant,
+                          success: success,
+                          error: error,
+                          pressed: pressed,
                         ),
                       if (ring != null) ring,
                     ],
@@ -193,4 +189,3 @@ class _ZapButtonState extends State<AppButton> {
     return button;
   }
 }
-

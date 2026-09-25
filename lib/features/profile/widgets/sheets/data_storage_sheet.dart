@@ -3,7 +3,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
-import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/controllers/profile_feature_state.dart';
 import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
 
@@ -151,19 +151,13 @@ class _ClearHistoryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton.icon(
-      // Stable key for widget tests: prefer find.byKey over find.text,
-      // which breaks on every copy change or translation.
+    return AppButton(
       key: const ValueKey('clearTransferHistoryButton'),
-      onPressed: () => _confirm(context, controller),
-      icon: const Icon(Icons.delete_sweep_outlined),
-      label: const Text('Clear transfer history'),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: AppTheme.errorColor,
-        side: const BorderSide(color: AppTheme.errorColor),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        minimumSize: const Size(double.infinity, 50),
-      ),
+      onTap: () => _confirm(context, controller),
+      icon: Icons.delete_sweep_outlined,
+      label: 'Clear transfer history',
+      variant: AppButtonVariant.destructive,
+      fullWidth: true,
     );
   }
 

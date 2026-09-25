@@ -33,10 +33,11 @@ import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/dialogs/app_dialog.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
-import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/shared/utils/transfer_checksum.dart';
 import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
+import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
 
 part 'mixins/friend_share_workflow_impl.dart';
 part 'mixins/friend_share_sender_single.dart';
@@ -55,10 +56,10 @@ part 'mixins/friend_share_receiver_prompt.dart';
 part 'mixins/friend_share_receiver_progress.dart';
 part 'mixins/friend_share_receiver_progress_terminal.dart';
 part 'mixins/friend_share_receiver_logic.dart';
+part 'mixins/friend_share_receiver_plan.dart';
 part 'mixins/friend_share_webrtc.dart';
 part 'mixins/friend_share_webrtc_terminal.dart';
 part 'mixins/friend_share_sender_batch_setup.dart';
 part 'mixins/friend_share_sender_single_failure_support.dart';
 part '../utils/friend_share_helpers.dart';
 part '../models/friend_share_models.dart';
-

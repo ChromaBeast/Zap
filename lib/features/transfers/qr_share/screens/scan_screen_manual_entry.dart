@@ -18,7 +18,7 @@ extension _ScanScreenManualEntry on _ScanScreenState {
               mainAxisSize: MainAxisSize.min,
               children: [
                 AppTextField(
-                  label: 'Connection code',
+                  label: 'Connection code or link',
                   controller: textController,
                   prefixIcon: const Icon(LucideIcons.keyboard),
                 ),
@@ -30,7 +30,10 @@ extension _ScanScreenManualEntry on _ScanScreenState {
                     Navigator.of(context).pop();
                     final code = textController.text.trim();
                     if (code.isNotEmpty) {
-                      _handleConnectionCode('Zap://connect?id=$code');
+                      final rawCode = code.toLowerCase().startsWith('zap://')
+                          ? code
+                          : 'Zap://connect?id=$code';
+                      _handleConnectionCode(rawCode);
                     }
                   },
                 ),

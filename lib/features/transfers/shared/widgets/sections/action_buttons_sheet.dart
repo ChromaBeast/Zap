@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
-import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/action_option_tile.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 

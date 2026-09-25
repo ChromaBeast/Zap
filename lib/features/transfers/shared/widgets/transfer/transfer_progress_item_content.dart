@@ -27,7 +27,10 @@ Widget _buildTransferProgressContent({
   final progressLabel = progress >= 1.0
       ? 'Done'
       : showIndeterminate
-          ? 'Live'
+          ? (phase == TransferUiPhase.waiting ||
+                  status.toLowerCase().contains('waiting')
+              ? 'Waiting'
+              : 'Live')
           : '$progressPercent%';
   final recovery = _deriveFallbackRecoveryAction(transfer);
   final footer = _buildTransferProgressFooter(

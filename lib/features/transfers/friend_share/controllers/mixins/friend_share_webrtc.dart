@@ -1,34 +1,5 @@
 part of '../friend_share_workflow.dart';
 
-Future<void> _showFriendShareSavedDialog(String path) async {
-  final friendlyPath = TransferStringUtils.friendlyPath(path);
-  for (var attempt = 0; attempt < 12; attempt += 1) {
-    if (!(Zap.isDialogOpen ?? false)) {
-      Zap.dialog(AppConfirmDialog(
-        titleText: 'File received',
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('File saved to:'),
-            const SizedBox(height: 8),
-            SelectableText(
-              friendlyPath,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-        primaryLabel: 'OK',
-        primaryFilled: false,
-        onPrimary: Zap.back,
-      ));
-      return;
-    }
-    await Future<void>.delayed(const Duration(milliseconds: 250));
-  }
-  AppToast.success('File received', detail: friendlyPath);
-}
-
 extension FriendShareWebRtc on FriendShareWorkflow {
   void _setLiveCancelAction(String transferId) {
     final transfer = _transfers[transferId];
@@ -111,6 +82,20 @@ extension FriendShareWebRtc on FriendShareWorkflow {
     _progressListener = (transferId, progress) {
       final t = _transfers[transferId];
       if (t == null) return;
+      if (!t.phase.isTerminal) {
+        _update(
+          transferId,
+          progress: progress,
+          status: progress >= 1.0 ? 'Finalizing…' : 'Transferring…',
+          etaRemaining: progress >= 1.0
+              ? Duration.zero
+              : _etaRemainingForProgress(transferId, progress),
+          phase: progress >= 1.0
+              ? TransferUiPhase.verifying
+              : TransferUiPhase.transferring,
+        );
+        _setLiveCancelAction(transferId);
+      }
       final runtimeOwner = _transferRuntimeOwners[transferId];
       if (runtimeOwner != null && t.isDownload) {
         unawaited(_progressService.markReceiverReceiving(

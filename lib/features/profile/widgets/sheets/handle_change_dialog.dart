@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/account_handle_service.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/auth/widgets/handle_availability_field.dart';
@@ -79,19 +79,17 @@ class _HandleChangeDialogState extends State<HandleChangeDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+        AppButton(
+          onTap: _saving ? null : () => Navigator.of(context).pop(),
+          label: 'Cancel',
+          variant: AppButtonVariant.ghost,
+          size: AppButtonSize.sm,
         ),
-        FilledButton(
-          onPressed: _available && !_saving ? _save : null,
-          child: _saving
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Text('Save'),
+        AppButton(
+          onTap: _available && !_saving ? _save : null,
+          label: 'Save',
+          isLoading: _saving,
+          size: AppButtonSize.sm,
         ),
       ],
     );

@@ -119,4 +119,58 @@ void main() {
     expect(find.text('Failed'), findsOneWidget);
     expect(find.text('Network disconnected'), findsOneWidget);
   });
+
+  testWidgets('TransferProgressItem displays route label in subtitle when transferring',
+      (tester) async {
+    await initTheme(tester);
+
+    final transfer = ActiveTransfer(
+      id: 'route-test',
+      fileName: 'doc.pdf',
+      status: 'Sending…',
+      progress: 0.1,
+      isDownload: false,
+      phase: TransferUiPhase.transferring,
+      targetLabel: 'Laptop',
+      routeLabel: 'LAN Direct',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TransferProgressItem(transfer: transfer),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.textContaining('To Laptop · LAN Direct'), findsOneWidget);
+  });
+
+  testWidgets('TransferProgressItem displays Waiting badge and Waiting for sender subtitle when receiver is waiting',
+      (tester) async {
+    await initTheme(tester);
+
+    final transfer = ActiveTransfer(
+      id: 'waiting-test',
+      fileName: 'large_archive.zip',
+      status: 'Waiting for sender…',
+      progress: 0.0,
+      isDownload: true,
+      phase: TransferUiPhase.waiting,
+      targetLabel: 'Alice',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TransferProgressItem(transfer: transfer),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Waiting'), findsOneWidget);
+    expect(find.textContaining('Waiting for Alice to send'), findsOneWidget);
+  });
 }

@@ -71,32 +71,36 @@ class AppToggle extends StatelessWidget {
       return control;
     }
 
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (label != null)
-                Text(
-                  label!,
-                  style: AppTokens.titleMd.copyWith(
-                    color: AppTokens.textFor(context),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _toggle,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (label != null)
+                  Text(
+                    label!,
+                    style: AppTokens.titleMd.copyWith(
+                      color: AppTokens.textFor(context),
+                    ),
                   ),
-                ),
-              if (subtitle != null)
-                Text(
-                  subtitle!,
-                  style: AppTokens.bodyMd.copyWith(
-                    color: AppTokens.mutedTextFor(context),
+                if (subtitle != null)
+                  Text(
+                    subtitle!,
+                    style: AppTokens.bodyMd.copyWith(
+                      color: AppTokens.mutedTextFor(context),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-        ),
-        const SizedBox(width: AppTokens.space12),
-        control,
-      ],
+          const SizedBox(width: AppTokens.space12),
+          control,
+        ],
+      ),
     );
   }
 }

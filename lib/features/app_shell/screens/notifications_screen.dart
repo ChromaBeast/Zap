@@ -3,9 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/widgets/app_app_bar.dart';
-import 'package:zap/core/widgets/app_empty_state.dart';
-import 'package:zap/core/widgets/app_scaffold.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/database/database.dart';
 import '../widgets/notification_tile.dart';
 
@@ -38,17 +36,17 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         showDivider: true,
         blur: true,
         actions: [
-          IconButton(
-            icon: const Icon(LucideIcons.square_check),
+          AppIconButton(
+            icon: LucideIcons.square_check,
             tooltip: 'Mark all as read',
-            onPressed: () async {
+            onTap: () async {
               await notificationService.markAllAsRead();
             },
           ),
-          IconButton(
-            icon: const Icon(LucideIcons.trash),
+          AppIconButton(
+            icon: LucideIcons.trash,
             tooltip: 'Clear all',
-            onPressed: () async {
+            onTap: () async {
               await notificationService.clearAll();
             },
           ),
@@ -58,7 +56,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         stream: _noticesStream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: AppProgressIndicator());
           }
 
           final notices = snapshot.data ?? [];

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/widgets/app_entrance_stagger.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/app_shell/screens/home_screen_warmup_placeholders.dart';
 import 'package:zap/features/app_shell/widgets/clipboard_send_card.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/action_buttons_section.dart';
@@ -42,10 +42,12 @@ class HomeBodyContent extends StatelessWidget {
         ] else ...[
           Align(
             alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: onPasteClipboard,
-              icon: const Icon(Icons.content_paste_go_rounded),
-              label: const Text('Paste from clipboard'),
+            child: AppButton(
+              onTap: onPasteClipboard,
+              icon: Icons.content_paste_go_rounded,
+              label: 'Paste from clipboard',
+              variant: AppButtonVariant.ghost,
+              size: AppButtonSize.sm,
             ),
           ),
         ],

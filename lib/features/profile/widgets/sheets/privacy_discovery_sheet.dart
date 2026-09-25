@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
-import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/friends/models/friend_discovery_models.dart';
 import 'package:zap/features/auth/services/account_handle_service.dart';
 import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
@@ -49,28 +49,30 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
       title: 'Privacy & Discovery',
       subtitle: 'Control username and email discovery, requests, and blocks',
       child: prefs == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppProgressIndicator())
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Username'),
-                  subtitle: Text(_currentHandle == null
+                AppListTile(
+                  title: 'Username',
+                  subtitle: _currentHandle == null
                       ? 'No username set'
-                      : '@$_currentHandle'),
-                  trailing: TextButton(
-                    onPressed: _isSaving ? null : _changeHandle,
-                    child: const Text('Change'),
+                      : '@$_currentHandle',
+                  trailing: AppButton(
+                    onTap: _isSaving ? null : _changeHandle,
+                    label: 'Change',
+                    variant: AppButtonVariant.ghost,
+                    size: AppButtonSize.sm,
                   ),
                 ),
-                SwitchListTile(
-                  value: prefs.handleSearchEnabled,
-                  onChanged: _isSaving ? null : _updateHandleSearch,
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Find me by username'),
-                  subtitle: const Text(
-                    'People can find your account by username prefix. This does not change email search visibility.',
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: AppToggle(
+                    value: prefs.handleSearchEnabled,
+                    onChanged: _isSaving ? null : _updateHandleSearch,
+                    label: 'Find me by username',
+                    subtitle:
+                        'People can find your account by username prefix. This does not change email search visibility.',
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -94,41 +96,26 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
                   onChanged: _isSaving ? null : _updateVisibility,
                 ),
                 const SizedBox(height: 20),
-                SwitchListTile(
-                  value: prefs.acceptsInvites,
-                  onChanged: _isSaving ? null : _updateAcceptsInvites,
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Accept new friend requests'),
-                  subtitle: const Text(
-                    'Turn this off to stop new Find People and QR requests.',
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: AppToggle(
+                    value: prefs.acceptsInvites,
+                    onChanged: _isSaving ? null : _updateAcceptsInvites,
+                    label: 'Accept new friend requests',
+                    subtitle:
+                        'Turn this off to stop new Find People and QR requests.',
                   ),
-                  thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
-                    WidgetState.selected: Icon(
-                      Icons.person_add_rounded,
-                    ),
-                    WidgetState.any: Icon(
-                      Icons.person_add_disabled_rounded,
-                    ),
-                  }),
                 ),
                 const SizedBox(height: 4),
-                SwitchListTile(
-                  value: prefs.shareOnlineStatus,
-                  onChanged: _isSaving ? null : _updateShareOnlineStatus,
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Show my online status'),
-                  subtitle: const Text(
-                    'Turn this off to appear offline to friends while you use '
-                    'Zap.',
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: AppToggle(
+                    value: prefs.shareOnlineStatus,
+                    onChanged: _isSaving ? null : _updateShareOnlineStatus,
+                    label: 'Show my online status',
+                    subtitle:
+                        'Turn this off to appear offline to friends while you use Zap.',
                   ),
-                  thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
-                    WidgetState.selected: Icon(
-                      Icons.visibility_rounded,
-                    ),
-                    WidgetState.any: Icon(
-                      Icons.visibility_off_rounded,
-                    ),
-                  }),
                 ),
                 const SizedBox(height: 20),
                 Text(

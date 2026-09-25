@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
+import 'package:zap/core/widgets/widgets.dart';
 
 import 'package:zap/features/transfers/history/screens/file_preview_video_controls.dart';
 
@@ -81,7 +82,7 @@ class _FilePreviewVideoWidgetState extends State<FilePreviewVideoWidget> {
     }
 
     if (!_initialized) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: AppProgressIndicator());
     }
 
     return Stack(

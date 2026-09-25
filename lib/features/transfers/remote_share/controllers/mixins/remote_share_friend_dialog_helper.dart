@@ -45,7 +45,7 @@ Future<void> _showRemoteShareFriendSelectionDialog(
                             '${controller._formatRateLimitWait(rateWait)})'
                         : null;
                     final isOnline = friend.isOnline.value;
-                    return ListTile(
+                    return AppListTile(
                       leading: CircleAvatar(
                         backgroundColor:
                             (isRateLimited ? Colors.redAccent : Colors.blue)
@@ -76,13 +76,8 @@ Future<void> _showRemoteShareFriendSelectionDialog(
                           ],
                         ),
                       ),
-                      title: Text(name),
-                      subtitle: statusLabel == null
-                          ? null
-                          : Text(
-                              statusLabel,
-                              style: const TextStyle(color: Colors.redAccent),
-                            ),
+                      title: name,
+                      subtitle: statusLabel,
                       onTap: isRateLimited
                           ? null
                           : () {

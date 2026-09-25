@@ -4,7 +4,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
-import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -96,68 +96,19 @@ class OpenInSheet extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '${FileSizeFormatter.format(item.fileSize)} â¢ $ext File',
+              '${FileSizeFormatter.format(item.fileSize)} Ã¢Â€Â¢ $ext File',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
               ),
             ),
             const SizedBox(height: 28),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    onPressed: () {
-                      Zap.back();
-                      _handleOpen();
-                    },
-                    icon: const Icon(Icons.open_in_new_rounded, size: 20),
-                    label: const Text('Open withâ¦', style: TextStyle(fontWeight: FontWeight.w700)),
-                  ),
-                ),
-              ],
-            ),
+            AppButton(onTap: () { Zap.back(); _handleOpen(); }, icon: Icons.open_in_new_rounded, label: 'Open with…', variant: AppButtonVariant.primary, fullWidth: true),
             const SizedBox(height: 12),
             Row(
               children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    onPressed: () {
-                      Zap.back();
-                      _handleShare();
-                    },
-                    icon: const Icon(Icons.share_rounded, size: 20),
-                    label: const Text('Share file', style: TextStyle(fontWeight: FontWeight.w700)),
-                  ),
-                ),
+                Expanded(child: AppButton(onTap: () { Zap.back(); _handleShare(); }, icon: Icons.share_rounded, label: 'Share file', variant: AppButtonVariant.secondary)),
                 const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    onPressed: () {
-                      Zap.back();
-                      Zap.toNamed(AppRoutes.fileDetails, arguments: item);
-                    },
-                    icon: const Icon(Icons.info_outline_rounded, size: 20),
-                    label: const Text('View details', style: TextStyle(fontWeight: FontWeight.w700)),
-                  ),
-                ),
+                Expanded(child: AppButton(onTap: () { Zap.back(); Zap.toNamed(AppRoutes.fileDetails, arguments: item); }, icon: Icons.info_outline_rounded, label: 'View details', variant: AppButtonVariant.secondary)),
               ],
             ),
           ],

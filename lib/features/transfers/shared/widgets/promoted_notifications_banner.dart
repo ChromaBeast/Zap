@@ -88,16 +88,11 @@ class _PromotedNotificationsBannerState extends State<PromotedNotificationsBanne
                     ),
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(LucideIcons.x, size: 16),
-                  tooltip: 'Dismiss',
-                  onPressed: _dismiss,
-                  visualDensity: VisualDensity.compact,
-                  style: IconButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
+                AppIconButton(
+                  icon: LucideIcons.x,
+                  iconSize: 16,
+                  size: 28,
+                  onTap: _dismiss,
                 ),
               ],
             ),

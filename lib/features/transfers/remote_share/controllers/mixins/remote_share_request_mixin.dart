@@ -1,8 +1,6 @@
 part of '../remote_share_workflow.dart';
 
 mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
-  String _requestTransferId(String requestId) => 'remote_request:$requestId';
-
   void _clearPendingRequestCards() {
     _activeRemoteTransfers
         .removeWhere((t) => t.id.startsWith('remote_request:'));
@@ -81,12 +79,12 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
         primaryAction: () {
           _updateTransfer(
             transferId,
-            status: 'Accepting…',
+            status: 'Connecting to sender…',
             detail: _requestDetail(req),
             targetLabel: senderLabel,
             batchIndex: 1,
             batchCount: batchCount,
-            phase: TransferUiPhase.waiting,
+            phase: TransferUiPhase.preparing,
           );
           _setTransferActions(transferId);
           _acceptRequest(req);
@@ -114,8 +112,12 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
         },
       );
     }
-    _activeRemoteTransfers.removeWhere((t) =>
-        t.id.startsWith('remote_request:') && !pendingIds.contains(t.id));
+    _activeRemoteTransfers.removeWhere((t) {
+      if (!t.id.startsWith('remote_request:')) return false;
+      final reqId = t.id.substring('remote_request:'.length);
+      if (_requestActionsInFlight.contains(reqId)) return false;
+      return !pendingIds.contains(t.id);
+    });
   }
 
   /// Attempts to open the incoming request dialog if any pending requests exist.
@@ -138,5 +140,4 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
       _syncPendingRequestCards(requests);
     });
   }
-
 }

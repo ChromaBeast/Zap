@@ -3,7 +3,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/widgets/app_button.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
 
@@ -71,19 +71,11 @@ class TransferActionButtons extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: AppTokens.space8),
-                  IconButton(
+                  AppIconButton(
                     tooltip: 'Scan a QR code instead',
-                    icon: const Icon(LucideIcons.qr_code),
-                    onPressed:
+                    icon: LucideIcons.qr_code,
+                    onTap:
                         canSend ? () => Zap.toNamed(AppRoutes.scanQr) : null,
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppTokens.elevatedFor(context),
-                      foregroundColor: AppTokens.textFor(context),
-                      shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(AppTokens.radiusFull),
-                      ),
-                    ),
                   ),
                 ],
               ),

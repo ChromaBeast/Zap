@@ -110,15 +110,12 @@ class ClipboardSendCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppTokens.space8),
-              IconButton(
-                icon: Icon(
-                  LucideIcons.x,
-                  color: AppTokens.mutedTextFor(context),
-                  size: 18,
-                ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-                onPressed: onDismiss,
+              AppIconButton(
+                icon: LucideIcons.x,
+                color: AppTokens.mutedTextFor(context),
+                iconSize: 18,
+                size: 28,
+                onTap: onDismiss,
                 tooltip: 'Dismiss',
               ),
             ],
