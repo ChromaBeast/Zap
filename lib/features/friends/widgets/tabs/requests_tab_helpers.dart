@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 
 Future<void> confirmBulkAction(
   BuildContext context, {
@@ -8,19 +9,13 @@ Future<void> confirmBulkAction(
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (_) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Confirm'),
-        ),
-      ],
+    builder: (_) => AppConfirmDialog(
+      titleText: title,
+      contentText: message,
+      primaryLabel: 'Confirm',
+      onPrimary: () => Navigator.of(context).pop(true),
+      secondaryLabel: 'Cancel',
+      onSecondary: () => Navigator.of(context).pop(false),
     ),
   );
   if (confirmed == true) {

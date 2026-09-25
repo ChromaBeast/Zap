@@ -7,6 +7,7 @@ import 'package:zap/features/transfers/history/screens/file_preview_audio_widget
 import 'package:zap/features/transfers/history/screens/file_preview_image_widget.dart';
 import 'package:zap/features/transfers/history/screens/file_preview_action_bar.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/core/widgets/widgets.dart';
 
 class FilePreviewScreen extends StatefulWidget {
   const FilePreviewScreen({super.key});
@@ -61,9 +62,11 @@ class _FilePreviewScreenState extends State<FilePreviewScreen> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
-          onPressed: () => Zap.back(),
+        leading: AppIconButton(
+          icon: Icons.arrow_back_ios_new_rounded,
+          color: Colors.white,
+          backgroundColor: Colors.transparent,
+          onTap: () => Zap.back(),
         ),
         title: Text(
           currentItem.fileName,

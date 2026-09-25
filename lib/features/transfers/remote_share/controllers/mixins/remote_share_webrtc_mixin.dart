@@ -1,112 +1,6 @@
 part of '../remote_share_workflow.dart';
 
-Future<void> _showRemoteShareSavedDialog(String path) async {
-  final friendlyPath = TransferStringUtils.friendlyPath(path);
-  for (var attempt = 0; attempt < 12; attempt += 1) {
-    if (!(Zap.isDialogOpen ?? false)) {
-      Zap.dialog(
-        AppConfirmDialog(
-          titleText: 'File received',
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('File saved successfully to:'),
-              const SizedBox(height: 8),
-              SelectableText(
-                friendlyPath,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-          primaryLabel: 'OK',
-          primaryFilled: false,
-          onPrimary: () => Zap.back(),
-        ),
-      );
-      return;
-    }
-    await Future<void>.delayed(const Duration(milliseconds: 250));
-  }
-  AppToast.success('File received', detail: friendlyPath);
-}
-
 mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
-  @override
-  void _setLiveCancelAction(String transferId) {
-    final index =
-        _activeRemoteTransfers.indexWhere((item) => item.id == transferId);
-    if (index == -1) return;
-    final transfer = _activeRemoteTransfers[index];
-    if (transfer.phase.isTerminal ||
-        TransferStringUtils.isTerminalStatus(transfer.status) ||
-        transfer.id.startsWith('remote_request:')) {
-      _setTransferActions(transferId);
-      return;
-    }
-    _setTransferActions(
-      transferId,
-      secondaryLabel: 'Cancel',
-      secondaryAction: () {
-        unawaited(_showCancelTransferDialog(transferId));
-      },
-    );
-  }
-
-  Future<void> _showCancelTransferDialog(String transferId) async {
-    final transfer = _activeRemoteTransfers
-        .firstWhereOrNull((item) => item.id == transferId);
-    if (transfer == null ||
-        transfer.phase.isTerminal ||
-        TransferStringUtils.isTerminalStatus(transfer.status)) {
-      return;
-    }
-    Zap.dialog(
-      AppConfirmDialog(
-        titleText: 'Cancel transfer?',
-        contentText:
-            'This will stop ${transfer.fileName} and remove the current connection.',
-        secondaryLabel: 'Keep transfer',
-        onSecondary: Zap.back,
-        primaryLabel: 'Cancel transfer',
-        primaryDestructive: true,
-        onPrimary: () {
-          Zap.back();
-          unawaited(_cancelTransferFromUi(transferId));
-        },
-      ),
-    );
-  }
-
-  Future<void> _cancelTransferFromUi(String transferId) async {
-    final transfer = _activeRemoteTransfers
-        .firstWhereOrNull((item) => item.id == transferId);
-    if (transfer == null) return;
-    _setTransferActions(transferId);
-    _updateTransfer(
-      transferId,
-      status: 'Cancelling…',
-      detail: 'Stopping transfer…',
-      phase: TransferUiPhase.cancelled,
-    );
-    try {
-      await _webRTCManager.cancelActiveTransfer(
-        transferId: transferId,
-        transferSessionId: _transferSessionIds[transferId],
-        actor: transfer.isDownload ? 'receiver' : 'sender',
-      );
-    } catch (e) {
-      _updateTransfer(
-        transferId,
-        status: 'Cancel failed',
-        detail: e.toString(),
-        phase: transfer.phase,
-      );
-      _setLiveCancelAction(transferId);
-      AppToast.error('Failed to cancel transfer', detail: e.toString());
-    }
-  }
-
   void _initWebRTC() {
     _progressListener = (transferId, progress) {
       final id = _activeRemoteTransfers.any((t) => t.id == transferId)
@@ -116,6 +10,17 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
       final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
       if (idx == -1) return;
       final transfer = _activeRemoteTransfers[idx];
+      if (!transfer.phase.isTerminal) {
+        _updateTransfer(
+          id,
+          progress: progress,
+          status: progress >= 1.0 ? 'Finalizing…' : 'Transferring…',
+          phase: progress >= 1.0
+              ? TransferUiPhase.verifying
+              : TransferUiPhase.transferring,
+        );
+        _setLiveCancelAction(id);
+      }
       final runtimeOwner = _transferRuntimeOwners[id];
       if (!transfer.isDownload) {
         unawaited(_progressService.updateProgress(id, progress));
@@ -132,8 +37,6 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
           ));
         }
       }
-      // Gate notification updates at UI cadence (≥100 ms) to avoid
-      // per-chunk notification API calls.
       final nowMs = DateTime.now().millisecondsSinceEpoch;
       final shouldNotify = progress >= 1.0 ||
           _progressService.throttleGate
@@ -198,6 +101,29 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
       return true;
     };
     _webRTCManager.addIncomingFileRequestHandler(_incomingRequestHandler!);
+  }
+
+  void _disposeWebRTC() {
+    if (_progressListener != null) {
+      _webRTCManager.removeProgressListener(_progressListener!);
+    }
+    if (_resumeListener != null) {
+      _webRTCManager.removeResumeListener(_resumeListener!);
+    }
+    if (_senderResumeListener != null) {
+      _webRTCManager.removeSenderResumeListener(_senderResumeListener!);
+    }
+    if (_fileReceivedListener != null) {
+      _webRTCManager.removeFileReceivedListener(_fileReceivedListener!);
+    }
+    if (_transferFinalizedListener != null) {
+      _webRTCManager
+          .removeTransferFinalizedListener(_transferFinalizedListener!);
+    }
+    if (_incomingRequestHandler != null) {
+      _webRTCManager
+          .removeIncomingFileRequestHandler(_incomingRequestHandler!);
+    }
   }
 
   void _handleResumeStatus(

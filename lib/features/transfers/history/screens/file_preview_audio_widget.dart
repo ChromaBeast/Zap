@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 
 class FilePreviewAudioWidget extends StatefulWidget {
   final String filePath;
@@ -153,15 +154,15 @@ class _FilePreviewAudioWidgetState extends State<FilePreviewAudioWidget>
               },
             ),
             const SizedBox(height: 16),
-            IconButton(
+            AppIconButton(
+              size: 72,
               iconSize: 64,
               color: Colors.white,
-              onPressed: _playPause,
-              icon: Icon(
-                _playerState == PlayerState.playing
-                    ? Icons.pause_circle_filled_rounded
-                    : Icons.play_circle_filled_rounded,
-              ),
+              backgroundColor: Colors.transparent,
+              onTap: _playPause,
+              icon: _playerState == PlayerState.playing
+                  ? Icons.pause_circle_filled_rounded
+                  : Icons.play_circle_filled_rounded,
             ),
           ],
         ),

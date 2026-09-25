@@ -87,10 +87,24 @@ String _buildTransferSubtitle(ActiveTransfer transfer) {
     return 'Cancelled';
   }
 
-  if (target != null && target.trim().isNotEmpty) {
-    return transfer.isDownload ? 'From $target' : 'To $target';
+  if (phase == TransferUiPhase.waiting && transfer.isDownload) {
+    if (target != null && target.trim().isNotEmpty) {
+      return 'Waiting for $target to send';
+    }
+    return 'Waiting for sender';
   }
 
-  return direction;
+  String base;
+  if (target != null && target.trim().isNotEmpty) {
+    base = transfer.isDownload ? 'From $target' : 'To $target';
+  } else {
+    base = direction;
+  }
+
+  if (transfer.routeLabel != null && transfer.routeLabel!.trim().isNotEmpty) {
+    return '$base · ${transfer.routeLabel!.trim()}';
+  }
+
+  return base;
 }
 

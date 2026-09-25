@@ -63,9 +63,9 @@ class FileSelectionScreen extends ConsumerWidget {
           bottomNavigationBar: StickyBottomBar(controller: controller),
           appBar: AppAppBar(
             titleText: 'Select files',
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () => _closeSelectionScreen(context, controller),
+            leading: AppIconButton(
+              icon: Icons.arrow_back,
+              onTap: () => _closeSelectionScreen(context, controller),
             ),
           ),
           body: _FileSelectionDropSurface(

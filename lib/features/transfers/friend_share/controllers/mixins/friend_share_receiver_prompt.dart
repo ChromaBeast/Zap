@@ -51,9 +51,9 @@ Future<void> _promptFriendShareRequestAcceptance(
     controller._handledRequestIds.add(request.id);
     controller._update(
       requestTransferId,
-      status: 'Accepting…',
+      status: 'Connecting to sender…',
       detail: controller._requestDetail(request),
-      phase: TransferUiPhase.waiting,
+      phase: TransferUiPhase.preparing,
     );
     controller._setActions(requestTransferId);
     AppToast.success(
@@ -171,9 +171,9 @@ Future<void> _promptFriendShareRequestAcceptance(
   controller._handledRequestIds.add(request.id);
   controller._update(
     requestTransferId,
-    status: 'Accepting…',
+    status: 'Connecting to sender…',
     detail: controller._requestDetail(request),
-    phase: TransferUiPhase.waiting,
+    phase: TransferUiPhase.preparing,
   );
   controller._setActions(requestTransferId);
   await controller._acceptRequest(request, acceptedFiles: selectedFiles);

@@ -21,6 +21,7 @@ extension HistoryFeatureStateResend on HistoryFeatureState {
       if (Zap.currentRoute != AppRoutes.fileSelection) {
         Zap.toNamed(AppRoutes.fileSelection);
       }
+      AppToast.info('File ready. Choose a target to send.');
     } catch (e) {
       ErrorFeedbackMapper.showToast(
         e,
@@ -65,6 +66,7 @@ extension HistoryFeatureStateResend on HistoryFeatureState {
             (candidate) => candidate.id == firstMetadata?.targetDeviceId,
           );
       if (device != null) {
+        AppToast.info('Sending to ${device.name} again…');
         await remoteShare.sendFilesToDeviceBatch(shareableFiles, device);
         return;
       }
@@ -75,6 +77,12 @@ extension HistoryFeatureStateResend on HistoryFeatureState {
             (candidate) => candidate.friendUserId == firstMetadata?.targetUid,
           );
       if (friend != null) {
+        final fName = friend.friendDisplayName.isNotEmpty
+            ? friend.friendDisplayName
+            : (friend.friendEmail.contains('@')
+                ? friend.friendEmail.split('@').first
+                : 'Friend');
+        AppToast.info('Sending to $fName again…');
         await remoteShare.sendFilesToFriendBatch(shareableFiles, friend);
         return;
       }

@@ -8,6 +8,8 @@ import 'package:zap/features/transfers/shared/services/transfer/transport/prepar
 import 'package:zap/features/transfers/shared/services/smart_transfer_route_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/auto_transfer_probe.dart';
 
+part 'auto_transfer_orchestrator_diagnostics.dart';
+
 class AutoTransferOrchestrator {
   AutoTransferOrchestrator({
     required List<TransferTransport> transports,
@@ -183,25 +185,43 @@ class AutoTransferOrchestrator {
         lan: lan!, lanProbe: lanProbe,
         remote: remote!, remoteProbe: remoteProbe,
       );
-      attemptedIds.addAll([lan.id, remote.id]);
       if (prepared != null) {
         attempts.add(AutoTransferAttempt(
           transportId: prepared.transportId, available: true,
           detail: 'Authenticated connection ready.',
         ));
-        final execution = await prepared.commit();
-        if (!execution.started) throw StateError('Prepared route could not send.');
-        _routeQualityCache.recordSuccess(
-          targetKey: targetKey, transportId: execution.transportId,
-        );
-        _recordDecision(
-          target: job.target, targetKey: targetKey, networkHint: networkHint,
-          selectedTransportId: execution.transportId, probes: probes,
-          scoreAdjustments: scoreAdjustments,
-        );
-        return AutoTransferResult(
-          execution: execution, attempts: attempts, diagnostics: _lastDecision,
-        );
+        try {
+          final execution = await prepared.commit();
+          if (execution.started) {
+            attemptedIds.addAll([lan.id, remote.id]);
+            _routeQualityCache.recordSuccess(
+              targetKey: targetKey, transportId: execution.transportId,
+            );
+            _recordDecision(
+              target: job.target, targetKey: targetKey, networkHint: networkHint,
+              selectedTransportId: execution.transportId, probes: probes,
+              scoreAdjustments: scoreAdjustments,
+            );
+            return AutoTransferResult(
+              execution: execution, attempts: attempts, diagnostics: _lastDecision,
+            );
+          }
+          attemptedIds.add(prepared.transportId);
+          _routeQualityCache.recordFailure(
+            targetKey: targetKey, transportId: prepared.transportId,
+          );
+        } catch (error) {
+          attemptedIds.add(prepared.transportId);
+          _routeQualityCache.recordFailure(
+            targetKey: targetKey, transportId: prepared.transportId,
+          );
+          attempts.add(AutoTransferAttempt(
+            transportId: prepared.transportId,
+            available: true,
+            failureReason: TransportFailureReason.failed,
+            detail: error.toString(),
+          ));
+        }
       }
     }
 
@@ -250,45 +270,7 @@ class AutoTransferOrchestrator {
     return probe.score + qualityAdjustment;
   }
 
-  void _recordDecision({
-    required AutoTransferTarget target,
-    required String targetKey,
-    required String? networkHint,
-    required String? selectedTransportId,
-    required List<TransportProbeResult> probes,
-    required Map<String, double> scoreAdjustments,
-  }) {
-    final diagnostics = AutoTransferDecisionDiagnostics(
-      recordedAt: DateTime.now(),
-      targetKind: target.kind,
-      targetToken: _targetToken(targetKey),
-      networkHint: networkHint,
-      selectedTransportId: selectedTransportId,
-      candidates: probes.map((probe) {
-        final qualityAdjustment = scoreAdjustments[probe.transportId] ?? 0;
-        return AutoTransferCandidateDiagnostics(
-          transportId: probe.transportId,
-          routeKind: probe.routeKind,
-          connectionSubtype: probe.connectionSubtype,
-          available: probe.available,
-          baseScore: probe.score,
-          qualityAdjustment: qualityAdjustment,
-          finalScore: _score(probe, qualityAdjustment),
-          failureReason: probe.failureReason,
-          detail: probe.detail,
-        );
-      }).toList(growable: false)
-        ..sort((a, b) => b.finalScore.compareTo(a.finalScore)),
-    );
-    _lastDecision = diagnostics;
-    _onDecisionRecorded?.call(diagnostics);
-  }
 
-  String _targetToken(String targetKey) {
-    final hash = targetKey.hashCode.abs().toRadixString(16).padLeft(8, '0');
-    final token = hash.length > 8 ? hash.substring(0, 8) : hash;
-    return 'target-$token';
-  }
 
   TransferTransport? _transportById(String id) {
     return _transports.firstWhereOrNull((transport) => transport.id == id);

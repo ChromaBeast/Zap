@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/widgets/app_bottom_sheet.dart';
+import 'package:zap/core/widgets/widgets.dart';
 
 class LanguagePickerSheet extends ConsumerWidget {
   const LanguagePickerSheet({super.key});
@@ -27,7 +27,7 @@ class LanguagePickerSheet extends ConsumerWidget {
       children: languages.map((lang) {
         final isSelected = currentLang == lang.code;
 
-        return ListTile(
+        return AppListTile(
           onTap: () {
             localeService.setLocale(Locale(lang.code));
             Navigator.pop(context);
@@ -38,13 +38,7 @@ class LanguagePickerSheet extends ConsumerWidget {
                 ? AppTokens.signalBlue
                 : AppTokens.mutedTextFor(context),
           ),
-          title: Text(
-            lang.label,
-            style: AppTokens.titleMd.copyWith(
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              color: AppTokens.textFor(context),
-            ),
-          ),
+          title: lang.label,
           trailing: isSelected
               ? const Icon(Icons.check_circle_rounded,
                   color: AppTokens.signalBlue)

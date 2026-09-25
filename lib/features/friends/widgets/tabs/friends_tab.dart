@@ -4,7 +4,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
-import 'package:zap/core/widgets/app_empty_state.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_list_tile.dart';
 import 'package:zap/features/friends/widgets/sheets/friend_detail_sheet.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart'
@@ -29,7 +29,7 @@ class FriendsTab extends StatelessWidget {
     return AppSignalBuilder(() {
       final list = controller.friends;
       if (controller.isLoading) {
-        return const Center(child: CircularProgressIndicator());
+        return const Center(child: AppProgressIndicator());
       }
 
       if (list.isEmpty) {
@@ -61,15 +61,9 @@ class FriendsTab extends StatelessWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 6),
-                    child: TextField(
+                    child: AppSearchBar(
+                      hint: 'Search friends',
                       onChanged: (value) => controller.listQuery.value = value,
-                      decoration: InputDecoration(
-                        hintText: 'Search friends',
-                        prefixIcon: const Icon(Icons.search_rounded),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
                     ),
                   ),
                   Expanded(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zap/core/widgets/widgets.dart';
 
 class AccessibleIconButton extends StatelessWidget {
   const AccessibleIconButton({
@@ -14,17 +15,10 @@ class AccessibleIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      enabled: onPressed != null,
-      label: label,
-      child: Tooltip(
-        message: label,
-        child: IconButton(
-          onPressed: onPressed,
-          icon: Icon(icon),
-        ),
-      ),
+    return AppIconButton(
+      icon: icon,
+      semanticLabel: label,
+      onTap: onPressed,
     );
   }
 }

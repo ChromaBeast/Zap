@@ -10,6 +10,8 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
         'Device not ready',
         detail: 'Please try again in a moment.',
       );
+      _activeRemoteTransfers
+          .removeWhere((t) => t.id == _requestTransferId(request.id));
       _requestActionsInFlight.remove(request.id);
       return;
     }
@@ -28,6 +30,8 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
     try {
       await _requestService.acceptRequest(request.id, deviceId);
     } on ZapCallableException catch (e) {
+      _activeRemoteTransfers
+          .removeWhere((t) => t.id == _requestTransferId(request.id));
       if (e.code == 'failed-precondition' ||
           e.code == 'not-found' ||
           e.code == 'permission-denied') {
@@ -43,6 +47,8 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
       _requestActionsInFlight.remove(request.id);
       return;
     } catch (e) {
+      _activeRemoteTransfers
+          .removeWhere((t) => t.id == _requestTransferId(request.id));
       AppToast.error('Accept failed', detail: e.toString());
       Zap.log('acceptRequest failed: $e');
       _requestActionsInFlight.remove(request.id);
@@ -50,6 +56,9 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
     }
 
     final senderLabel = request.senderName ?? request.senderId;
+    _activeRemoteTransfers
+        .removeWhere((t) => t.id == _requestTransferId(request.id));
+
     if (files.isNotEmpty) {
       for (var i = 0; i < files.length; i += 1) {
         final file = files[i];

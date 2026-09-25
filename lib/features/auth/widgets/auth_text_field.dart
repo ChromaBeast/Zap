@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 
 /// Clean, modern input field styled with Zap brand design tokens.
 class AuthTextField extends StatefulWidget {
@@ -83,14 +84,13 @@ class _AuthTextFieldState extends State<AuthTextField> {
     final mutedText = AppTokens.mutedTextFor(context);
 
     final suffix = widget.obscure
-        ? IconButton(
-            tooltip: _obscureText ? 'Show password' : 'Hide password',
-            icon: Icon(
-              _obscureText ? LucideIcons.eye_off : LucideIcons.eye,
-              size: 19,
-              color: mutedText,
-            ),
-            onPressed: () => setState(() => _obscureText = !_obscureText),
+        ? AppIconButton(
+            semanticLabel: _obscureText ? 'Show password' : 'Hide password',
+            icon: _obscureText ? LucideIcons.eye_off : LucideIcons.eye,
+            iconSize: 19,
+            size: 32,
+            color: mutedText,
+            onTap: () => setState(() => _obscureText = !_obscureText),
           )
         : widget.suffixIcon;
 

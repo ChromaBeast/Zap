@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io' show File, Platform;
+import 'dart:io' show File, Platform, FileSystemException;
 
 import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
 import 'package:file_picker/file_picker.dart';
@@ -45,11 +45,12 @@ import 'package:zap/shared/utils/transfer_checksum.dart';
 import 'package:zap/shared/utils/transfer_string_utils.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
-import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/friend_share/services/friend_share_runtime_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/transfers/remote_share/widgets/send_target_picker_sheet.dart';
 import 'package:zap/features/transfers/file_selection/models/selection_models.dart';
+import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
 
 part 'mixins/remote_share_transfer_mixin.dart';
 part 'mixins/remote_share_state_mixin.dart';
@@ -66,6 +67,7 @@ part 'mixins/remote_share_direct_transfer_batch_runtime.dart';
 part 'mixins/remote_share_direct_transfer_batch_entries.dart';
 part 'mixins/remote_share_nudge_mixin.dart';
 part 'mixins/remote_share_webrtc_mixin.dart';
+part 'mixins/remote_share_webrtc_cancel.dart';
 part 'mixins/remote_share_webrtc_terminal.dart';
 part 'mixins/remote_share_webrtc_accept.dart';
 part 'mixins/remote_share_request_mixin.dart';
@@ -77,9 +79,9 @@ part 'mixins/remote_share_friend_send_actions.dart';
 part 'mixins/remote_share_friend_send_failure.dart';
 part 'mixins/remote_share_friend_send_transfer_mixin.dart';
 part 'mixins/remote_share_device_send_mixin.dart';
-part 'mixins/remote_share_picker_mixin.dart';
 part 'mixins/remote_share_picker_target_flow.dart';
 part 'mixins/remote_share_picker_file_selection.dart';
+part 'mixins/remote_share_picker_mixin.dart';
 part 'mixins/remote_share_dialogs_mixin.dart';
 part 'mixins/remote_share_dialog_helpers.dart';
 part 'mixins/remote_share_friend_dialog_helper.dart';
@@ -97,6 +99,7 @@ class RemoteShareWorkflow extends AppFeatureState
         _RemoteShareNudgeMixin,
         _RemoteShareDirectTransferMixin,
         _RemoteShareWebRTCMixin,
+        _RemoteShareWebRTCCancel,
         _RemoteShareRequestMixin,
         _RemoteSharePreflightMixin,
         _RemoteShareFriendSendLookupMixin,
@@ -136,15 +139,12 @@ class RemoteShareWorkflow extends AppFeatureState
     TransferOrchestrationService? orchestration,
   })  : _authServiceImpl = authService ?? Zap.find<AuthService>(),
         _deviceServiceImpl = deviceService ?? Zap.find<DeviceService>(),
-        _requestServiceImpl =
-            requestService ?? Zap.find<TransferRequestService>(),
-        _progressServiceImpl =
-            progressService ?? Zap.find<TransferProgressService>(),
+        _requestServiceImpl = requestService ?? Zap.find<TransferRequestService>(),
+        _progressServiceImpl = progressService ?? Zap.find<TransferProgressService>(),
         _webRTCManagerImpl = webRTCManager ?? WebRTCManager.to,
         _friendsServiceImpl = friendsService ?? Zap.find<FriendsService>(),
         _telemetryImpl = telemetry ?? Zap.find<TransferTelemetryService>(),
-        _directTransferServiceImpl =
-            directTransferService ?? Zap.find<DirectTransferService>(),
+        _directTransferServiceImpl = directTransferService ?? Zap.find<DirectTransferService>(),
         _orchestrationImpl = TransferOrchestrationService.resolve(
           orchestration: orchestration,
           authService: authService,
@@ -153,25 +153,15 @@ class RemoteShareWorkflow extends AppFeatureState
           deviceService: deviceService,
         );
 
-  @override
-  AuthService get _authService => _authServiceImpl;
-  @override
-  DeviceService get _deviceService => _deviceServiceImpl;
-  @override
-  TransferRequestService get _requestService => _requestServiceImpl;
-  @override
-  TransferProgressService get _progressService => _progressServiceImpl;
-  @override
-  WebRTCManager get _webRTCManager => _webRTCManagerImpl;
-  @override
-  FriendsService get _friendsService => _friendsServiceImpl;
-  @override
-  TransferTelemetryService get _telemetry => _telemetryImpl;
-  @override
-  DirectTransferService get _directTransferService =>
-      _directTransferServiceImpl;
-  @override
-  TransferOrchestrationService get _orchestration => _orchestrationImpl;
+  @override AuthService get _authService => _authServiceImpl;
+  @override DeviceService get _deviceService => _deviceServiceImpl;
+  @override TransferRequestService get _requestService => _requestServiceImpl;
+  @override TransferProgressService get _progressService => _progressServiceImpl;
+  @override WebRTCManager get _webRTCManager => _webRTCManagerImpl;
+  @override FriendsService get _friendsService => _friendsServiceImpl;
+  @override TransferTelemetryService get _telemetry => _telemetryImpl;
+  @override DirectTransferService get _directTransferService => _directTransferServiceImpl;
+  @override TransferOrchestrationService get _orchestration => _orchestrationImpl;
 
   DeviceService get deviceService => _deviceService;
 
@@ -190,25 +180,7 @@ class RemoteShareWorkflow extends AppFeatureState
       t.cancel();
     }
     _transferCleanupTimers.clear();
-    if (_progressListener != null) {
-      _webRTCManager.removeProgressListener(_progressListener!);
-    }
-    if (_resumeListener != null) {
-      _webRTCManager.removeResumeListener(_resumeListener!);
-    }
-    if (_senderResumeListener != null) {
-      _webRTCManager.removeSenderResumeListener(_senderResumeListener!);
-    }
-    if (_fileReceivedListener != null) {
-      _webRTCManager.removeFileReceivedListener(_fileReceivedListener!);
-    }
-    if (_transferFinalizedListener != null) {
-      _webRTCManager
-          .removeTransferFinalizedListener(_transferFinalizedListener!);
-    }
-    if (_incomingRequestHandler != null) {
-      _webRTCManager.removeIncomingFileRequestHandler(_incomingRequestHandler!);
-    }
+    _disposeWebRTC();
     for (final handle in _runtimeWatchHandles.values) {
       unawaited(handle.cancel());
     }
@@ -221,4 +193,3 @@ class RemoteShareWorkflow extends AppFeatureState
     await _cancelTransferFromUi(transferId);
   }
 }
-

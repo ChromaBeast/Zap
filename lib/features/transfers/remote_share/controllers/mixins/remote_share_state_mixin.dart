@@ -38,6 +38,7 @@ mixin _RemoteShareStateMixin on AppFeatureState {
   void Function(String, String)? _fileReceivedListener;
   void Function(WebRTCTransferFinalization)? _transferFinalizedListener;
   bool Function(IncomingTransferRequest request)? _incomingRequestHandler;
+  String _requestTransferId(String requestId) => 'remote_request:$requestId';
 
   void _addTransfer(ActiveTransfer t);
   void _updateTransfer(String id,

@@ -100,7 +100,7 @@ mixin _RemoteShareFriendSendMixin
         ),
       );
       final requestId = dispatch.requestId;
-      Zap.dialog(const Center(child: CircularProgressIndicator()),
+      Zap.dialog(const Center(child: AppProgressIndicator()),
           barrierDismissible: false);
       StreamSubscription<TransferRequest?>? streamSub;
       Timer? fallbackTimer;

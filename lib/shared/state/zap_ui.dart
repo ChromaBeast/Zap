@@ -103,30 +103,16 @@ Future<T?> _zapDefaultDialog<T>({
   VoidCallback? onConfirm,
 }) {
   return _showZapDialog<T>(
-    AlertDialog(
-      title: title == null ? null : Text(title),
-      content: content ?? (middleText == null ? null : Text(middleText)),
-      actions: [
-        if (cancel != null)
-          cancel
-        else if (textCancel != null)
-          TextButton(onPressed: Zap.back, child: Text(textCancel)),
-        if (confirm != null)
-          confirm
-        else if (textConfirm != null)
-          FilledButton(
-            style: buttonColor == null
-                ? null
-                : FilledButton.styleFrom(backgroundColor: buttonColor),
-            onPressed: onConfirm,
-            child: Text(
-              textConfirm,
-              style: confirmTextColor == null
-                  ? null
-                  : TextStyle(color: confirmTextColor),
-            ),
-          ),
-      ],
+    AppConfirmDialog(
+      titleText: title,
+      content: content,
+      contentText: content == null ? middleText : null,
+      primaryAction: confirm,
+      secondaryAction: cancel,
+      primaryLabel: textConfirm,
+      onPrimary: onConfirm,
+      secondaryLabel: textCancel,
+      onSecondary: Zap.back,
     ),
   );
 }

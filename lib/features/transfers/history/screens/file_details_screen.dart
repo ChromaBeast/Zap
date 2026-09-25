@@ -9,7 +9,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/history/models/transfer_proof_export.dart';
 import 'package:zap/features/transfers/history/widgets/history_status_diagnostic_card.dart';
 
@@ -93,21 +93,13 @@ class FileDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildAutoResumeRow(BuildContext context, HistoryFeatureState controller, String id) {
-    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: AppSignalBuilder(() {
         final isEnabled = controller.isAutoResumeEnabled(id);
-        return SwitchListTile.adaptive(
-          contentPadding: EdgeInsets.zero,
-          title: Text(
-            'Auto-resume on reconnect',
-            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-          ),
-          subtitle: const Text(
-            'Starts transfer automatically when peer is online',
-            style: TextStyle(fontSize: 12),
-          ),
+        return AppToggle(
+          label: 'Auto-resume on reconnect',
+          subtitle: 'Starts transfer automatically when peer is online',
           value: isEnabled,
           onChanged: (_) => controller.toggleAutoResume(id),
         );
@@ -200,28 +192,22 @@ class FileDetailsScreen extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            ),
-            onPressed: () => _shareProof(item, metadata),
-            icon: const Icon(Icons.ios_share_rounded, size: 20),
-            label: const Text('Share receipt', style: TextStyle(fontWeight: FontWeight.w700)),
+          child: AppButton(
+            onTap: () => _shareProof(item, metadata),
+            icon: Icons.ios_share_rounded,
+            label: 'Share receipt',
+            variant: AppButtonVariant.secondary,
           ),
         ),
         const SizedBox(width: 14),
         Expanded(
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            ),
-            onPressed: () async {
+          child: AppButton(
+            onTap: () async {
               await controller.resendEntry(item);
             },
-            icon: const Icon(Icons.refresh_rounded, size: 20),
-            label: const Text('Resend file', style: TextStyle(fontWeight: FontWeight.w700)),
+            icon: Icons.refresh_rounded,
+            label: 'Resend file',
+            variant: AppButtonVariant.primary,
           ),
         ),
       ],

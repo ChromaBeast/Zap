@@ -10,7 +10,10 @@ extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
       if (finalization.isCompleted &&
           finalization.path != null &&
           !finalization.transferId.startsWith('fs_')) {
-        unawaited(_showRemoteShareSavedDialog(finalization.path!));
+        AppToast.success(
+          'File received',
+          detail: TransferStringUtils.friendlyPath(finalization.path!),
+        );
       }
       return;
     }
@@ -63,7 +66,22 @@ extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
           transferId: id,
         ));
       }
-      _setTransferActions(id);
+      final savedPath = finalization.path;
+      if (isDownload && savedPath != null) {
+        _setTransferActions(
+          id,
+          primaryLabel: 'Open',
+          primaryAction: () {
+            unawaited(HistoryFileActionsService().openPath(savedPath));
+          },
+          secondaryLabel: 'Show in folder',
+          secondaryAction: () {
+            unawaited(HistoryFileActionsService().revealPath(savedPath));
+          },
+        );
+      } else {
+        _setTransferActions(id);
+      }
       _updateTransfer(
         id,
         status: 'Completed',
@@ -86,8 +104,11 @@ extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
       _scheduleTransferCleanup(id);
       _telemetry.end(id, 'completed');
       if (_currentTransferId == id) _currentTransferId = null;
-      if (finalization.path != null) {
-        unawaited(_showRemoteShareSavedDialog(finalization.path!));
+      if (isDownload && savedPath != null) {
+        AppToast.success(
+          'File received',
+          detail: TransferStringUtils.friendlyPath(savedPath),
+        );
       }
       return;
     }

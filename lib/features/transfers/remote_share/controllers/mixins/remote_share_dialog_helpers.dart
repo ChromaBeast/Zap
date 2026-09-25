@@ -41,7 +41,7 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                   ),
                 ),
                 for (final device in devices)
-                  ListTile(
+                  AppListTile(
                     leading: Stack(
                       children: [
                         CircleAvatar(
@@ -70,8 +70,8 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                         ),
                       ],
                     ),
-                    title: Text(device.name),
-                    subtitle: const Text('Signed in with your account'),
+                    title: device.name,
+                    subtitle: 'Signed in with your account',
                     onTap: () {
                       Zap.back();
                       controller.sendSelectedFilesToDevice(device);
@@ -90,7 +90,7 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                   ),
                 ),
                 for (final peer in peers)
-                  ListTile(
+                  AppListTile(
                     leading: const CircleAvatar(
                       backgroundColor: Color(0x1A00B8A9),
                       child: Icon(
@@ -98,8 +98,8 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                         color: Color(0xFF00B8A9),
                       ),
                     ),
-                    title: Text(peer.displayName),
-                    subtitle: Text('Device ${peer.deviceId}'),
+                    title: peer.displayName,
+                    subtitle: 'Device ${peer.deviceId}',
                     onTap: () {
                       Zap.back();
                       controller.sendSelectedFilesToNearbyPeer(peer);

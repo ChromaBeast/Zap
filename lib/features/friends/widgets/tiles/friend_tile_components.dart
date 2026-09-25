@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 
 class FriendInitialAvatar extends StatelessWidget {
   final String label;
@@ -121,38 +121,16 @@ class FriendActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final baseColor = destructive ? Colors.red.shade600 : AppTheme.primaryColor;
-
-    return SizedBox(
-      height: 48,
-      child: TextButton.icon(
-        onPressed: onPressed,
-        icon: Icon(icon, size: 18),
-        label: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        style: TextButton.styleFrom(
-          foregroundColor: prominent ? Colors.white : baseColor,
-          backgroundColor:
-              prominent ? baseColor : baseColor.withValues(alpha: 0.08),
-          disabledForegroundColor: baseColor.withValues(alpha: 0.4),
-          disabledBackgroundColor: baseColor.withValues(alpha: 0.05),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          minimumSize: const Size.fromHeight(48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppTokens.r16),
-            side: prominent
-                ? BorderSide.none
-                : BorderSide(color: baseColor.withValues(alpha: 0.12)),
-          ),
-          textStyle: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
+    return AppButton(
+      label: label,
+      icon: icon,
+      onTap: onPressed,
+      variant: destructive
+          ? AppButtonVariant.destructive
+          : prominent
+              ? AppButtonVariant.primary
+              : AppButtonVariant.secondary,
+      fullWidth: true,
     );
   }
 }

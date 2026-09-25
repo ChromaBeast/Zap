@@ -8,6 +8,7 @@ import 'package:zap/features/transfers/shared/services/transfer/history/transfer
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/core/widgets/widgets.dart';
 
 import '../../../../shared/fake_encrypted_local_storage.dart';
 import '../../../../shared/get_storage_test_support.dart';
@@ -63,7 +64,7 @@ void main() {
     expect(find.text('View details'), findsOneWidget);
     expect(find.text('Resend'), findsOneWidget);
     expect(find.text('Batch summary'), findsNothing);
-    expect(find.byType(SwitchListTile), findsNothing);
+    expect(find.byType(AppToggle), findsNothing);
   });
 
   testWidgets('failed received entry offers a working auto-resume toggle',
@@ -84,15 +85,15 @@ void main() {
       findsOneWidget,
     );
     expect(
-      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+      tester.widget<AppToggle>(find.byType(AppToggle)).value,
       isFalse,
     );
 
-    await tester.tap(find.byType(SwitchListTile));
+    await tester.tap(find.byType(AppToggle));
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(
-      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+      tester.widget<AppToggle>(find.byType(AppToggle)).value,
       isTrue,
     );
   });
@@ -113,7 +114,7 @@ void main() {
     expect(find.text('1 KB'), findsOneWidget);
     expect(find.text('2 KB'), findsOneWidget);
     expect(find.text('Resend batch'), findsOneWidget);
-    expect(find.byType(SwitchListTile), findsNothing);
+    expect(find.byType(AppToggle), findsNothing);
   });
 
   testWidgets('resend degrades gracefully when the file is gone',
@@ -163,7 +164,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Transfer failed'), findsOneWidget);
-    expect(find.byType(SwitchListTile), findsOneWidget);
+    expect(find.byType(AppToggle), findsOneWidget);
   });
 }
 

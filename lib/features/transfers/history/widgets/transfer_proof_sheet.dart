@@ -7,6 +7,7 @@ import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
 import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/core/widgets/widgets.dart';
 
 class TransferProofSheet extends StatelessWidget {
   const TransferProofSheet({
@@ -103,18 +104,13 @@ class TransferProofSheet extends StatelessWidget {
                         const SizedBox(height: 12),
                         AppSignalBuilder(() {
                           final isEnabled = controller.isAutoResumeEnabled(primaryEntry.id);
-                          return SwitchListTile.adaptive(
-                            contentPadding: EdgeInsets.zero,
-                            title: const Text(
-                              'Auto-resume on reconnect',
-                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                            ),
-                            subtitle: const Text(
-                              'Starts transfer automatically when peer is online',
-                              style: TextStyle(fontSize: 12),
-                            ),
+                          return AppToggle(
+                            label: 'Auto-resume on reconnect',
+                            subtitle:
+                                'Starts transfer automatically when peer is online',
                             value: isEnabled,
-                            onChanged: (_) => controller.toggleAutoResume(primaryEntry.id),
+                            onChanged: (_) =>
+                                controller.toggleAutoResume(primaryEntry.id),
                           );
                         }),
                       ],
@@ -230,26 +226,19 @@ class TransferProofSheet extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            ),
-            onPressed: () {
+          child: AppButton(
+            onTap: () {
               Zap.back();
               Zap.toNamed(AppRoutes.fileDetails, arguments: entries.first);
             },
-            child: const Text('View details', style: TextStyle(fontWeight: FontWeight.w700)),
+            label: 'View details',
+            variant: AppButtonVariant.secondary,
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: FilledButton(
-            style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            ),
-            onPressed: () async {
+          child: AppButton(
+            onTap: () async {
               Zap.back();
               if (batchMode) {
                 await controller.resendBatch(metadata?.batchId);
@@ -257,10 +246,8 @@ class TransferProofSheet extends StatelessWidget {
                 await controller.resendEntry(entries.first);
               }
             },
-            child: Text(
-              batchMode ? 'Resend batch' : 'Resend',
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
+            label: batchMode ? 'Resend batch' : 'Resend',
+            variant: AppButtonVariant.primary,
           ),
         ),
       ],

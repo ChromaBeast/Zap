@@ -80,9 +80,11 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
                 : (_directory ?? 'Loading…'),
             trailing: managedSave
                 ? null
-                : TextButton(
-                    onPressed: _supportsDirectoryPicker ? _pickDirectory : null,
-                    child: Text(_isPicking ? 'Choosing…' : 'Change'),
+                : AppButton(
+                    onTap: _supportsDirectoryPicker ? _pickDirectory : null,
+                    label: _isPicking ? 'Choosing…' : 'Change',
+                    variant: AppButtonVariant.ghost,
+                    size: AppButtonSize.sm,
                   ),
           ),
           const _HairlineDivider(),

@@ -2,66 +2,17 @@ part of 'app_button.dart';
 
 enum AppButtonVariant { primary, secondary, ghost, destructive }
 
-enum AppButtonSize { sm, md, lg }
+enum AppButtonSize {
+  sm,
+  md,
+  lg;
+
+  static const small = sm;
+  static const medium = md;
+  static const large = lg;
+}
 
 enum ButtonState { idle, success, error }
-
-class _ButtonShimmer extends StatefulWidget {
-  const _ButtonShimmer({required this.color});
-
-  final Color color;
-
-  @override
-  State<_ButtonShimmer> createState() => _ButtonShimmerState();
-}
-
-class _ButtonShimmerState extends State<_ButtonShimmer>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: AppMotion.glacial,
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      key: const ValueKey('loading'),
-      width: 88,
-      height: 6,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) {
-          return DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppTokens.rFull),
-              gradient: LinearGradient(
-                begin: Alignment(-1 + (_controller.value * 2), 0),
-                end: Alignment(1 + (_controller.value * 2), 0),
-                colors: [
-                  widget.color.withValues(alpha: 0.18),
-                  widget.color.withValues(alpha: 0.92),
-                  widget.color.withValues(alpha: 0.18),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
 
 class _ZapButtonColors {
   const _ZapButtonColors({
@@ -105,7 +56,11 @@ class _ZapButtonColors {
       AppButtonVariant.secondary => _ZapButtonColors(
           background: raised.withValues(alpha: opacity),
           foreground: enabled ? text : muted,
-          border: null,
+          border: Border.all(
+            color: AppTokens.borderFor(context)
+                .withValues(alpha: enabled ? 0.9 : 0.4),
+            width: 1.0,
+          ),
         ),
       AppButtonVariant.ghost => _ZapButtonColors(
           background: Colors.transparent,
@@ -119,6 +74,56 @@ class _ZapButtonColors {
         ),
     };
   }
+}
+
+List<BoxShadow> _buildButtonShadows({
+  required AppButtonVariant variant,
+  required bool success,
+  required bool error,
+  required bool pressed,
+}) {
+  if (success) {
+    return [
+      BoxShadow(
+        color: AppTokens.signalGreen.withValues(alpha: 0.36),
+        blurRadius: 30,
+        offset: Offset(0, pressed ? 2 : 8),
+      ),
+    ];
+  }
+  if (error) {
+    return [
+      BoxShadow(
+        color: AppTokens.signalRose.withValues(alpha: 0.24),
+        blurRadius: 24,
+        offset: Offset(0, pressed ? 2 : 8),
+      ),
+    ];
+  }
+  return switch (variant) {
+    AppButtonVariant.primary => [
+        BoxShadow(
+          color: AppTokens.signalBlue.withValues(alpha: 0.24),
+          blurRadius: 24,
+          offset: Offset(0, pressed ? 2 : 8),
+        ),
+      ],
+    AppButtonVariant.secondary => [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.12),
+          blurRadius: 8,
+          offset: Offset(0, pressed ? 1 : 2),
+        ),
+      ],
+    AppButtonVariant.destructive => [
+        BoxShadow(
+          color: AppTokens.signalRose.withValues(alpha: 0.24),
+          blurRadius: 24,
+          offset: Offset(0, pressed ? 2 : 8),
+        ),
+      ],
+    AppButtonVariant.ghost => const [],
+  };
 }
 
 class _SuccessPulse extends StatelessWidget {

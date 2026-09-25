@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 
 class FilePreviewVideoControls extends StatefulWidget {
   final VideoPlayerController controller;
@@ -110,15 +111,15 @@ class _FilePreviewVideoControlsState extends State<FilePreviewVideoControls> {
             children: [
               Align(
                 alignment: Alignment.center,
-                child: IconButton(
+                child: AppIconButton(
+                  size: 72,
                   iconSize: 64,
-                  icon: Icon(
-                    value.isPlaying
-                        ? Icons.pause_circle_filled_rounded
-                        : Icons.play_circle_filled_rounded,
-                    color: Colors.white,
-                  ),
-                  onPressed: _togglePlay,
+                  color: Colors.white,
+                  backgroundColor: Colors.transparent,
+                  icon: value.isPlaying
+                      ? Icons.pause_circle_filled_rounded
+                      : Icons.play_circle_filled_rounded,
+                  onTap: _togglePlay,
                 ),
               ),
               Positioned(
@@ -155,13 +156,15 @@ class _FilePreviewVideoControlsState extends State<FilePreviewVideoControls> {
                       style: const TextStyle(color: Colors.white, fontSize: 12),
                     ),
                     const SizedBox(width: 8),
-                    IconButton(
-                      icon: Icon(
-                        _volume > 0 ? Icons.volume_up_rounded : Icons.volume_off_rounded,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                      onPressed: _toggleMute,
+                    AppIconButton(
+                      icon: _volume > 0
+                          ? Icons.volume_up_rounded
+                          : Icons.volume_off_rounded,
+                      color: Colors.white,
+                      backgroundColor: Colors.transparent,
+                      iconSize: 20,
+                      size: 36,
+                      onTap: _toggleMute,
                     ),
                   ],
                 ),

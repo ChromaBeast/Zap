@@ -78,46 +78,40 @@ class _NearbyReceiveRecoveryCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 14),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () async {
-                    if (isVisible) {
-                      Zap.back();
-                      await discovery.disable();
-                      AppToast.info(
-                        'Nearby receive stopped',
-                        detail:
-                            'This device is no longer visible on the local network.',
-                      );
-                      return;
-                    }
-
-                    final enabled = await discovery.enable();
-                    if (enabled && discovery.isDiscoverable.value) {
-                      AppToast.success(
-                        'Nearby receive enabled',
-                        detail:
-                            'This device is visible on the same local network for 15 minutes.',
-                      );
-                      return;
-                    }
-
-                    final nextAvailability = discovery.availability.value;
+              AppButton(
+                label: actionLabel,
+                fullWidth: true,
+                onTap: () async {
+                  if (isVisible) {
+                    Zap.back();
+                    await discovery.disable();
                     AppToast.info(
-                      nearbyAvailabilityTitle(
-                        nextAvailability,
-                        isDiscoverable: false,
-                      ),
-                      detail: nextAvailability.message,
+                      'Nearby receive stopped',
+                      detail:
+                          'This device is no longer visible on the local network.',
                     );
-                  },
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 52),
-                    backgroundColor: AppTheme.primaryColor,
-                  ),
-                  child: Text(actionLabel),
-                ),
+                    return;
+                  }
+
+                  final enabled = await discovery.enable();
+                  if (enabled && discovery.isDiscoverable.value) {
+                    AppToast.success(
+                      'Nearby receive enabled',
+                      detail:
+                          'This device is visible on the same local network for 15 minutes.',
+                    );
+                    return;
+                  }
+
+                  final nextAvailability = discovery.availability.value;
+                  AppToast.info(
+                    nearbyAvailabilityTitle(
+                      nextAvailability,
+                      isDiscoverable: false,
+                    ),
+                    detail: nextAvailability.message,
+                  );
+                },
               ),
             ],
           ),

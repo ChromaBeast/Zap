@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/account_handle_service.dart';
 import 'package:zap/features/auth/widgets/auth_text_field.dart';
 
@@ -166,10 +167,9 @@ class _HandleAvailabilityFieldState extends State<HandleAvailabilityField> {
           child: Row(
             children: [
               if (_status == HandleAvailabilityStatus.checking)
-                const SizedBox(
-                  width: 14,
-                  height: 14,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                const AppProgressIndicator(
+                  size: 14,
+                  strokeWidth: 2,
                 )
               else
                 Icon(

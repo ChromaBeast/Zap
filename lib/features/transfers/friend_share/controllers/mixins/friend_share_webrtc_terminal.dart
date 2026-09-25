@@ -21,7 +21,10 @@ extension FriendShareWebRtcTerminal on FriendShareWorkflow {
       if (finalization.isCompleted &&
           finalization.path != null &&
           finalization.transferId.startsWith('fs_')) {
-        unawaited(_showFriendShareSavedDialog(finalization.path!));
+        AppToast.success(
+          'File received',
+          detail: TransferStringUtils.friendlyPath(finalization.path!),
+        );
       }
       return;
     }
@@ -70,7 +73,22 @@ extension FriendShareWebRtcTerminal on FriendShareWorkflow {
           transferId: activeId,
         ));
       }
-      _setActions(activeId);
+      final savedPath = finalization.path;
+      if (savedPath != null) {
+        _setActions(
+          activeId,
+          primaryLabel: 'Open',
+          primaryAction: () {
+            unawaited(HistoryFileActionsService().openPath(savedPath));
+          },
+          secondaryLabel: 'Show in folder',
+          secondaryAction: () {
+            unawaited(HistoryFileActionsService().revealPath(savedPath));
+          },
+        );
+      } else {
+        _setActions(activeId);
+      }
       _update(
         activeId,
         status: 'Completed',
@@ -91,8 +109,11 @@ extension FriendShareWebRtcTerminal on FriendShareWorkflow {
       _scheduleCleanup(activeId);
       _telemetry.end(activeId, 'completed');
       _releaseTransferSlotIfIdle(reason: 'friend_receive_file_saved');
-      if (finalization.path != null) {
-        unawaited(_showFriendShareSavedDialog(finalization.path!));
+      if (savedPath != null) {
+        AppToast.success(
+          'File received',
+          detail: TransferStringUtils.friendlyPath(savedPath),
+        );
       }
       return;
     }

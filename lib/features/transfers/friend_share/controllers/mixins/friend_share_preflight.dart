@@ -8,9 +8,8 @@ extension FriendSharePreflight on FriendShareWorkflow {
       return false;
     }
     if (file.size > FriendShareWorkflow._maxFileSizeBytes) {
-      AppToast.error('File too large',
-          detail:
-              'Max size is ${(FriendShareWorkflow._maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0)} GB.');
+      final maxGb = (FriendShareWorkflow._maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0);
+      AppToast.error('File too large', detail: 'Max size is $maxGb GB.');
       return false;
     }
 
@@ -58,17 +57,14 @@ extension FriendSharePreflight on FriendShareWorkflow {
         AppToast.error('Invalid file', detail: 'File size is not valid.');
         return false;
       }
+      final maxGb = (FriendShareWorkflow._maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0);
       if (file.size > FriendShareWorkflow._maxFileSizeBytes) {
-        AppToast.error('File too large',
-            detail:
-                'Max size is ${(FriendShareWorkflow._maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0)} GB.');
+        AppToast.error('File too large', detail: 'Max size is $maxGb GB.');
         return false;
       }
       totalSize += file.size;
       if (totalSize > FriendShareWorkflow._maxFileSizeBytes) {
-        AppToast.error('Batch too large',
-            detail:
-                'Total size exceeds ${(FriendShareWorkflow._maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0)} GB.');
+        AppToast.error('Batch too large', detail: 'Total size exceeds $maxGb GB.');
         return false;
       }
     }
@@ -114,13 +110,16 @@ extension FriendSharePreflight on FriendShareWorkflow {
         titleText: 'Friend appears offline',
         contentText: '$friendLabel appears offline. Send the request anyway?',
         actions: [
-          TextButton(
-            onPressed: () => Zap.back(result: false),
-            child: const Text('Cancel'),
+          AppButton(
+            label: 'Cancel',
+            variant: AppButtonVariant.ghost,
+            size: AppButtonSize.sm,
+            onTap: () => Zap.back(result: false),
           ),
-          ElevatedButton(
-            onPressed: () => Zap.back(result: true),
-            child: const Text('Send anyway'),
+          AppButton(
+            label: 'Send anyway',
+            size: AppButtonSize.sm,
+            onTap: () => Zap.back(result: true),
           ),
         ],
       ),

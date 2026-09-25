@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 
@@ -45,24 +46,18 @@ class TransferAcceptDestinationCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
+          AppListTile(
             leading: const Icon(Icons.folder_outlined),
-            title: Text(
-              destinationDirectory,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
+            title: destinationDirectory,
             subtitle: availableBytes == null
                 ? null
-                : Text(
-                    'Free space: ${FileSizeFormatter.format(availableBytes!)}',
-                  ),
+                : 'Free space: ${FileSizeFormatter.format(availableBytes!)}',
             trailing: canChooseDirectory
-                ? TextButton(
-                    onPressed: onPickDirectory,
-                    child: Text(isPickingDirectory ? 'Choosing…' : 'Change'),
+                ? AppButton(
+                    onTap: onPickDirectory,
+                    label: isPickingDirectory ? 'Choosing…' : 'Change',
+                    size: AppButtonSize.small,
+                    variant: AppButtonVariant.secondary,
                   )
                 : const Text('Downloads'),
           ),

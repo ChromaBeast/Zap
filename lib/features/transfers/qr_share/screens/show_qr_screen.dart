@@ -10,6 +10,8 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
 
+part 'show_qr_not_ready_view.dart';
+
 class ShowQrScreen extends StatefulWidget {
   const ShowQrScreen({super.key});
 
@@ -73,7 +75,7 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
                           const SizedBox(height: AppTokens.space32),
                           AppEntranceStagger(
                             delay: const Duration(milliseconds: 100),
-                            child: _buildConnectionCodeRow(qrData.deviceId),
+                            child: _buildConnectionCodeRow(qrData.deviceId, qrData.data),
                           ),
                           const SizedBox(height: AppTokens.space24),
                           AppEntranceStagger(
@@ -90,7 +92,7 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
     );
   }
 
-  Widget _buildConnectionCodeRow(String deviceId) {
+  Widget _buildConnectionCodeRow(String deviceId, String? fullData) {
     final code = deviceId.length > 8 ? deviceId.substring(0, 8).toUpperCase() : deviceId.toUpperCase();
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -114,7 +116,8 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
           child: AppIconButton(
             key: ValueKey(_copied),
             icon: _copied ? LucideIcons.check : LucideIcons.copy,
-            onTap: () => _copy(deviceId),
+            tooltip: 'Copy connection link',
+            onTap: () => _copy(fullData ?? deviceId),
             glow: false,
           ),
         ),
@@ -157,40 +160,10 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
   }
 
   Widget _buildNotReadyState(_ConnectionQrData qrData) {
-    final canRetry = qrData.signedIn && !_isRetrying;
-    return AppCard(
-      glow: AppTokens.signalAmber,
-      child: Padding(
-        padding: const EdgeInsets.all(AppTokens.space16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(LucideIcons.triangle_alert, size: 48, color: AppTokens.signalAmber),
-            const SizedBox(height: AppTokens.space16),
-            Text(
-              "Can't show your code yet",
-              style: AppTokens.titleLg.copyWith(color: AppTokens.textFor(context)),
-            ),
-            const SizedBox(height: AppTokens.space8),
-            Text(
-              qrData.signedIn
-                  ? 'Finishing setup for this device. Try again in a moment.'
-                  : "Sign in to Zap so nearby devices can verify it's really you.",
-              textAlign: TextAlign.center,
-              style: AppTokens.bodyMd.copyWith(color: AppTokens.mutedTextFor(context)),
-            ),
-            const SizedBox(height: AppTokens.space20),
-            Opacity(
-              opacity: canRetry ? 1 : 0.5,
-              child: AppButton(
-                label: _isRetrying ? 'Checkingâ¦' : 'Retry',
-                variant: AppButtonVariant.secondary,
-                onTap: canRetry ? _retryConnectionData : null,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return _ShowQrNotReadyView(
+      qrData: qrData,
+      isRetrying: _isRetrying,
+      onRetry: _retryConnectionData,
     );
   }
 

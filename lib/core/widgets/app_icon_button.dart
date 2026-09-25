@@ -11,16 +11,24 @@ class AppIconButton extends StatefulWidget {
   final bool showBadgeDot;
   final double size;
   final bool glow;
+  final Color? color;
+  final Color? backgroundColor;
+  final double? iconSize;
+  final String? semanticLabel;
 
   const AppIconButton({
     super.key,
     required this.icon,
     this.onTap,
     this.tooltip,
+    this.semanticLabel,
     this.badgeCount = 0,
     this.showBadgeDot = false,
     this.size = 44,
     this.glow = false,
+    this.color,
+    this.backgroundColor,
+    this.iconSize,
   });
 
   @override
@@ -54,7 +62,8 @@ class _ZapIconButtonState extends State<AppIconButton> {
             width: widget.size,
             height: widget.size,
             decoration: BoxDecoration(
-              color: AppTokens.elevatedFor(context).withValues(alpha: 0.92),
+              color: widget.backgroundColor ??
+                  AppTokens.elevatedFor(context).withValues(alpha: 0.92),
               shape: BoxShape.circle,
               boxShadow: widget.glow
                   ? AppTokens.glow(Theme.of(context).colorScheme.primary, 18)
@@ -62,8 +71,8 @@ class _ZapIconButtonState extends State<AppIconButton> {
             ),
             child: Icon(
               widget.icon,
-              size: 20,
-              color: AppTokens.textFor(context),
+              size: widget.iconSize ?? 20,
+              color: widget.color ?? AppTokens.textFor(context),
             ),
           ),
         ),
@@ -109,6 +118,16 @@ class _ZapIconButtonState extends State<AppIconButton> {
             ],
           )
         : button;
+
+    final effectiveLabel = widget.semanticLabel ?? widget.tooltip;
+    if (effectiveLabel != null) {
+      result = Semantics(
+        label: effectiveLabel,
+        button: true,
+        enabled: widget.onTap != null,
+        child: result,
+      );
+    }
 
     if (widget.tooltip != null) {
       result = Tooltip(message: widget.tooltip!, child: result);

@@ -69,6 +69,16 @@ extension FriendShareReceiverHandler on FriendShareWorkflow {
         transferId,
         primaryLabel: 'Accept',
         primaryAction: () {
+          _update(
+            transferId,
+            status: 'Connecting to sender…',
+            detail: _requestDetail(req),
+            targetLabel: senderLabel,
+            batchIndex: 1,
+            batchCount: batchCount,
+            phase: TransferUiPhase.preparing,
+          );
+          _setActions(transferId);
           unawaited(_promptRequestAcceptance(req));
         },
         secondaryLabel: 'Decline',
@@ -94,8 +104,15 @@ extension FriendShareReceiverHandler on FriendShareWorkflow {
     }
 
     final staleIds = _transfers.keys
-        .where((id) =>
-            id.startsWith('friend_request:') && !pendingIds.contains(id))
+        .where((id) {
+          if (!id.startsWith('friend_request:')) return false;
+          final reqId = id.substring('friend_request:'.length);
+          if (_handledRequestIds.contains(reqId) ||
+              _requestActionsInFlight.contains(reqId)) {
+            return false;
+          }
+          return !pendingIds.contains(id);
+        })
         .toList(growable: false);
     for (final staleId in staleIds) {
       _transfers.remove(staleId);
@@ -104,7 +121,6 @@ extension FriendShareReceiverHandler on FriendShareWorkflow {
 
   void _watchIncomingRequests() {
     _incomingRequestsSub?.cancel();
-    // Use listen() so we do not miss the first emission.
     _incomingRequestsSub = _requestService.incomingRequests.listen(
       _handleRequests,
     );

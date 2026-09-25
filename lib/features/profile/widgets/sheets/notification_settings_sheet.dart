@@ -9,7 +9,7 @@ import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
 
 part 'notification_settings_sheet_status.dart';
@@ -72,7 +72,7 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
       title: 'Notifications',
       subtitle: 'System permission and in-app alert preferences',
       child: permissionState == null || preferences == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppProgressIndicator())
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -162,18 +162,20 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                     Row(
                       children: [
                         Expanded(
-                          child: OutlinedButton(
-                            onPressed: _isBusy
+                          child: AppButton(
+                            onTap: _isBusy
                                 ? null
                                 : () =>
                                     _updatePreferences(clearQuietHours: true),
-                            child: const Text('Clear quiet hours'),
+                            label: 'Clear quiet hours',
+                            variant: AppButtonVariant.secondary,
+                            size: AppButtonSize.sm,
                           ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: FilledButton(
-                            onPressed: _isBusy
+                          child: AppButton(
+                            onTap: _isBusy
                                 ? null
                                 : () => _updatePreferences(
                                       quietHoursStart:
@@ -181,7 +183,9 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                                       quietHoursEnd:
                                           _quietEndController.text.trim(),
                                     ),
-                            child: const Text('Save window'),
+                            label: 'Save window',
+                            variant: AppButtonVariant.primary,
+                            size: AppButtonSize.sm,
                           ),
                         ),
                       ],
@@ -211,13 +215,11 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                     ),
                     if (preferences.friendOverridesEnabled) ...[
                       const Divider(height: 1),
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
+                      AppListTile(
                         leading: const Icon(Icons.people_outline_rounded),
-                        title: const Text('Manage friend rules'),
-                        subtitle: Text(
-                          '${preferences.friendOverrides.length} configured',
-                        ),
+                        title: 'Manage friend rules',
+                        subtitle:
+                            '${preferences.friendOverrides.length} configured',
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: _isBusy
                             ? null
@@ -242,13 +244,11 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                     ),
                     if (preferences.deviceOverridesEnabled) ...[
                       const Divider(height: 1),
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
+                      AppListTile(
                         leading: const Icon(Icons.devices_outlined),
-                        title: const Text('Manage device rules'),
-                        subtitle: Text(
-                          '${preferences.deviceOverrides.length} configured',
-                        ),
+                        title: 'Manage device rules',
+                        subtitle:
+                            '${preferences.deviceOverrides.length} configured',
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: _isBusy
                             ? null
@@ -270,16 +270,7 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                 ],
                 if (_actionLabel(permissionState) != null) ...[
                   const SizedBox(height: 20),
-                  FilledButton(
-                    onPressed: _isBusy ? null : _handlePrimaryAction,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 52),
-                      backgroundColor: AppTheme.primaryColor,
-                    ),
-                    child: Text(_isBusy
-                        ? 'Updatingâ¦'
-                        : _actionLabel(permissionState)!),
-                  ),
+                  AppButton(onTap: _isBusy ? null : _handlePrimaryAction, label: _actionLabel(permissionState)!, isLoading: _isBusy, fullWidth: true),
                 ],
               ],
             ),

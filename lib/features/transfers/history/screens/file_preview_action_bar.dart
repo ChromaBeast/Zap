@@ -3,7 +3,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
 import 'package:zap/shared/database/database.dart';
-import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/shared/state/zap.dart';
 
@@ -73,54 +73,29 @@ class FilePreviewActionBar extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppTokens.signalBlue,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                onPressed: _handleOpen,
-                icon: const Icon(Icons.open_in_new_rounded, size: 20),
-                label: const Text(
-                  'Open inâ¦',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
+              child: AppButton(
+                onTap: _handleOpen,
+                icon: Icons.open_in_new_rounded,
+                label: 'Open in…',
+                variant: AppButtonVariant.primary,
               ),
             ),
             const SizedBox(width: 12),
-            IconButton.filledTonal(
-              style: IconButton.styleFrom(
-                padding: const EdgeInsets.all(14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              onPressed: _handleShare,
-              icon: const Icon(Icons.share_rounded, size: 20),
+            AppIconButton(
+              icon: Icons.share_rounded,
+              iconSize: 20,
+              onTap: _handleShare,
+              tooltip: 'Share',
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  side: BorderSide(
-                    color: theme.colorScheme.outline.withValues(alpha: 0.2),
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                onPressed: () {
+              child: AppButton(
+                onTap: () {
                   Zap.toNamed(AppRoutes.fileDetails, arguments: item);
                 },
-                icon: const Text(
-                  'Details',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-                label: const Icon(Icons.arrow_forward_rounded, size: 20),
+                icon: Icons.arrow_forward_rounded,
+                label: 'Details',
+                variant: AppButtonVariant.secondary,
               ),
             ),
           ],

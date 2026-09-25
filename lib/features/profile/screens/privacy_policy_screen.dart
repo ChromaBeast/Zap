@@ -55,15 +55,15 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                 child: SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: AppProgressIndicator(size: 18, strokeWidth: 2),
                 ),
               ),
             )
           else
-            IconButton(
-              icon: const Icon(Icons.refresh_rounded),
+            AppIconButton(
+              icon: Icons.refresh_rounded,
               tooltip: 'Check for updates',
-              onPressed: _refreshPolicy,
+              onTap: _refreshPolicy,
             ),
         ],
       ),

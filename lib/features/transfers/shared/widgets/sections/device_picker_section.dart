@@ -14,6 +14,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart'
     show AppWidthSize, appWidthSizeFor;
 import 'device_picker_card.dart';
+import 'device_picker_empty_card.dart';
 
 class DevicePickerSection extends StatelessWidget {
   const DevicePickerSection({super.key});
@@ -101,6 +102,7 @@ class DevicePickerSection extends StatelessWidget {
           PickerTarget(
             name: peer.displayName,
             type: deviceType,
+            kind: PickerTargetKind.nearby,
             initials: peer.displayName.isNotEmpty
                 ? peer.displayName.characters.first.toUpperCase()
                 : null,
@@ -119,6 +121,7 @@ class DevicePickerSection extends StatelessWidget {
                     dev.os.toLowerCase().contains('mac')
                 ? 'laptop'
                 : 'phone',
+            kind: PickerTargetKind.ownDevice,
             imageUrl: currentUser?.photoURL,
             initials: currentUser?.displayName?.isNotEmpty == true
                 ? currentUser!.displayName!.characters.first.toUpperCase()
@@ -141,6 +144,7 @@ class DevicePickerSection extends StatelessWidget {
           PickerTarget(
             name: fName,
             type: 'phone',
+            kind: PickerTargetKind.friend,
             imageUrl: friend.photoUrl,
             initials: fName.characters.first.toUpperCase(),
             isOnline: friend.isOnline.value,
@@ -158,30 +162,7 @@ class DevicePickerSection extends StatelessWidget {
       }
 
       if (allTargets.isEmpty) {
-        return AppGlassCard(
-          blur: 20,
-          opacity: isDark ? 0.45 : 0.65,
-          padding: const EdgeInsets.all(AppTokens.space16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Nearby & Friends',
-                style: AppTokens.titleMd.copyWith(
-                  color: AppTokens.textFor(context),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: AppTokens.space4),
-              Text(
-                'Open Zap on another device to send files instantly.',
-                style: AppTokens.bodyMd.copyWith(
-                  color: AppTokens.mutedTextFor(context),
-                ),
-              ),
-            ],
-          ),
-        );
+        return const DevicePickerEmptyCard();
       }
 
       return AppGlassCard(

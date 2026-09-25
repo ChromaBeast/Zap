@@ -136,9 +136,11 @@ class _BlockedUserTile extends StatelessWidget {
               ],
             ),
           ),
-          TextButton(
-            onPressed: onUnblock,
-            child: const Text('Unblock'),
+          AppButton(
+            onTap: onUnblock,
+            label: 'Unblock',
+            variant: AppButtonVariant.ghost,
+            size: AppButtonSize.sm,
           ),
         ],
       ),
