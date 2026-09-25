@@ -46,6 +46,37 @@ class FriendRequest {
     );
   }
 
+  /// Create from a local JSON map.
+  factory FriendRequest.fromJson(Map<String, dynamic> json) {
+    return FriendRequest(
+      id: json['id'] as String? ?? '',
+      fromUserId: json['fromUserId'] as String? ?? '',
+      fromEmail: json['fromEmail'] as String? ?? '',
+      fromDisplayName: json['fromDisplayName'] as String? ?? '',
+      toUserId: json['toUserId'] as String? ?? '',
+      toEmail: json['toEmail'] as String? ?? '',
+      toDisplayName: json['toDisplayName'] as String? ?? '',
+      toIdentifier: json['toIdentifier'] as String? ?? '',
+      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+          DateTime.now(),
+    );
+  }
+
+  /// Serialize to a local JSON map.
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'fromUserId': fromUserId,
+      'fromEmail': fromEmail,
+      'fromDisplayName': fromDisplayName,
+      'toUserId': toUserId,
+      'toEmail': toEmail,
+      'toDisplayName': toDisplayName,
+      'toIdentifier': toIdentifier,
+      'createdAt': createdAt.toIso8601String(),
+    };
+  }
+
   /// Data written to BOTH subcollection documents so each side has full context.
   Map<String, dynamic> toFirestore() {
     return {

@@ -1,0 +1,5 @@
+• Performance & Caching: Drastically reduced Firestore and database read costs with local hydration, intelligent profile batching, and handle availability memoization.
+• Consolidated Settings: Redesigned all app preferences into a clean, continuous scrollable Settings hub with instant toggles.
+• Focused Profile: Streamlined profile view with key stats, storage summary, and a single settings entry point.
+• Refined Auth & Username Setup: Improved handle creation with instant visual validation, screen-reader accessibility, and full focus traversal.
+• General performance improvements and stability enhancements.

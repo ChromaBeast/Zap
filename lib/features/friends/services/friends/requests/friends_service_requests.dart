@@ -97,4 +97,44 @@ extension FriendsServiceRequests on FriendsService {
       _isLoading.value = false;
     }
   }
+
+  void _hydrateFriendRequestsFromCache() {
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) return;
+    try {
+      final box = GetStorage();
+      final inRaw = box.read<List>('zap_friend_reqs_in_$userId');
+      if (inRaw != null && _incomingRequests.isEmpty) {
+        _incomingRequests.value = inRaw
+            .whereType<Map>()
+            .map((m) => FriendRequest.fromJson(Map<String, dynamic>.from(m)))
+            .toList();
+      }
+      final outRaw = box.read<List>('zap_friend_reqs_out_$userId');
+      if (outRaw != null && _outgoingRequests.isEmpty) {
+        _outgoingRequests.value = outRaw
+            .whereType<Map>()
+            .map((m) => FriendRequest.fromJson(Map<String, dynamic>.from(m)))
+            .toList();
+      }
+    } catch (e) {
+      Zap.log('FriendsService: could not hydrate friend requests: $e');
+    }
+  }
+
+  void _persistFriendRequests(String userId) {
+    try {
+      final box = GetStorage();
+      box.write(
+        'zap_friend_reqs_in_$userId',
+        _incomingRequests.map((r) => r.toJson()).toList(),
+      );
+      box.write(
+        'zap_friend_reqs_out_$userId',
+        _outgoingRequests.map((r) => r.toJson()).toList(),
+      );
+    } catch (e) {
+      Zap.log('FriendsService: could not persist friend requests: $e');
+    }
+  }
 }

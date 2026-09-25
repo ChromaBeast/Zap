@@ -1,15 +1,51 @@
 part of '../friends_service.dart';
 
 extension FriendsServiceDiscovery on FriendsService {
+  static final Map<String, ({List<FriendSearchResult> results, DateTime expiresAt})>
+      _searchCache = {};
+  static final Map<String, Future<List<FriendSearchResult>>>
+      _searchInFlight = {};
+
+  static final Map<String, ({FriendSearchResult result, DateTime expiresAt})>
+      _emailSearchCache = {};
+  static final Map<String, Future<FriendSearchResult>>
+      _emailSearchInFlight = {};
+
+  static const Duration _searchTtl = Duration(minutes: 5);
+
   Future<List<FriendSearchResult>> searchPeople(String query) async {
     final currentUser = _auth.currentUser;
     if (currentUser == null) throw Exception('Not authenticated');
-    await ensureCallableAuthReady(requireVerifiedEmail: true);
+    final normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) return const [];
 
+    final now = DateTime.now();
+    final cached = _searchCache[normalized];
+    if (cached != null && cached.expiresAt.isAfter(now)) {
+      return cached.results;
+    }
+
+    final inFlight = _searchInFlight[normalized];
+    if (inFlight != null) return inFlight;
+
+    final future = _executeSearchPeople(query.trim());
+    _searchInFlight[normalized] = future;
+    try {
+      final results = await future;
+      _searchCache[normalized] =
+          (results: results, expiresAt: DateTime.now().add(_searchTtl));
+      return results;
+    } finally {
+      _searchInFlight.remove(normalized);
+    }
+  }
+
+  Future<List<FriendSearchResult>> _executeSearchPeople(String trimmedQuery) async {
+    await ensureCallableAuthReady(requireVerifiedEmail: true);
     final result = await zapInvokeFunction(
       _functions,
       'SearchPeople',
-      {'query': query.trim()},
+      {'query': trimmedQuery},
     );
     final payload = (result as Map?) ?? const <String, dynamic>{};
     final rows = payload['results'];
@@ -24,13 +60,35 @@ extension FriendsServiceDiscovery on FriendsService {
   Future<FriendSearchResult> findPersonByEmail(String email) async {
     final currentUser = _auth.currentUser;
     if (currentUser == null) throw Exception('Not authenticated');
-    await ensureCallableAuthReady(requireVerifiedEmail: true);
 
     final normalizedEmail = _normalizeDiscoveryEmail(email);
     if (!AppUtils.isEmail(normalizedEmail)) {
       throw Exception('Please enter a valid email address');
     }
 
+    final now = DateTime.now();
+    final cached = _emailSearchCache[normalizedEmail];
+    if (cached != null && cached.expiresAt.isAfter(now)) {
+      return cached.result;
+    }
+
+    final inFlight = _emailSearchInFlight[normalizedEmail];
+    if (inFlight != null) return inFlight;
+
+    final future = _executeFindPersonByEmail(normalizedEmail);
+    _emailSearchInFlight[normalizedEmail] = future;
+    try {
+      final result = await future;
+      _emailSearchCache[normalizedEmail] =
+          (result: result, expiresAt: DateTime.now().add(_searchTtl));
+      return result;
+    } finally {
+      _emailSearchInFlight.remove(normalizedEmail);
+    }
+  }
+
+  Future<FriendSearchResult> _executeFindPersonByEmail(String normalizedEmail) async {
+    await ensureCallableAuthReady(requireVerifiedEmail: true);
     final result = await zapInvokeFunction(
         _functions, 'FindPeopleByEmail', {'email': normalizedEmail});
     return FriendSearchResult.fromCallable(
@@ -62,58 +120,6 @@ extension FriendsServiceDiscovery on FriendsService {
     } finally {
       _isLoading.value = false;
     }
-  }
-
-  Future<FriendDiscoveryPreferences> loadDiscoveryPreferences() async {
-    final currentUser = _auth.currentUser;
-    if (currentUser == null) {
-      return const FriendDiscoveryPreferences(
-        visibility: FriendDiscoveryVisibility.discoverableByExactEmail,
-        acceptsInvites: true,
-      );
-    }
-
-    final snapshot =
-        await _firestore.collection('users').doc(currentUser.uid).get();
-    return FriendDiscoveryPreferences.fromFirestore(snapshot.data());
-  }
-
-  Future<void> updateDiscoveryPreferences(
-    FriendDiscoveryPreferences preferences,
-  ) async {
-    await _mergeDiscoveryPrefs({
-      'visibility': preferences.visibility.firestoreValue,
-      'acceptsInvites': preferences.acceptsInvites,
-      'shareOnlineStatus': preferences.shareOnlineStatus,
-      'handleSearchEnabled': preferences.handleSearchEnabled,
-    });
-  }
-
-  /// Persists only the online-status preference, so callers that do not hold a
-  /// full [FriendDiscoveryPreferences] cannot clobber visibility or invites.
-  ///
-  /// Prefer [FriendsServiceVisibility.setOnlineStatusSharing], which also
-  /// applies the change to the RTDB presence node.
-  Future<void> updateOnlineStatusSharing(bool shareOnlineStatus) async {
-    await _mergeDiscoveryPrefs({'shareOnlineStatus': shareOnlineStatus});
-  }
-
-  /// Merge-writes [values] to `users/{uid}` and its mirrored public profile.
-  Future<void> _mergeDiscoveryPrefs(Map<String, dynamic> values) async {
-    final currentUser = _auth.currentUser;
-    if (currentUser == null) throw Exception('Not authenticated');
-
-    final updates = <String, dynamic>{
-      ...values,
-      'updatedAt': FieldValue.serverTimestamp(),
-    };
-
-    final rootRef = _firestore.collection('users').doc(currentUser.uid);
-    final publicRef = rootRef.collection('public').doc('profile');
-    final batch = _firestore.batch();
-    batch.set(rootRef, updates, SetOptions(merge: true));
-    batch.set(publicRef, updates, SetOptions(merge: true));
-    await batch.commit();
   }
 
   Future<void> recordInvite(String email) async {

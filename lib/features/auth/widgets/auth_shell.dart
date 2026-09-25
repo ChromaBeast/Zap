@@ -53,6 +53,14 @@ class _AuthShellState extends State<AuthShell>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (AppMotion.isReduced(context)) {
+      _entranceController.value = 1.0;
+    }
+  }
+
+  @override
   void dispose() {
     _entranceController.dispose();
     super.dispose();
@@ -85,10 +93,13 @@ class _AuthShellState extends State<AuthShell>
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const SizedBox(height: AppTokens.space12),
-                        AuthHeader(
-                          title: widget.title,
-                          subtitle: widget.subtitle,
-                          showBrand: widget.showBrand,
+                        Semantics(
+                          header: true,
+                          child: AuthHeader(
+                            title: widget.title,
+                            subtitle: widget.subtitle,
+                            showBrand: widget.showBrand,
+                          ),
                         ),
                         const SizedBox(height: AppTokens.space24),
                         widget.form,

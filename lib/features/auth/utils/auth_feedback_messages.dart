@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:zap/shared/services/system/cloud_functions/zap_callable_exception.dart';
 
 class AuthFeedbackMessage {
   final String title;
@@ -38,6 +39,26 @@ AuthFeedbackMessage authFeedbackMessage(
       'invalid-action-code' =>
         'This link is no longer valid. Request a new one.',
       _ => null,
+    };
+
+    if (message != null) {
+      return AuthFeedbackMessage(
+        title: fallbackTitle,
+        detail: message,
+      );
+    }
+  }
+
+  if (error is ZapCallableException) {
+    final message = switch (error.code) {
+      'already-exists' => 'Username is already taken. Please choose another.',
+      'failed-precondition' => 'Username requirements not met.',
+      'invalid-argument' => 'Username format is invalid.',
+      'permission-denied' =>
+        'You do not have permission to perform this action.',
+      'unauthenticated' => 'Please sign in to continue.',
+      'unavailable' => 'Service temporarily unavailable. Try again later.',
+      _ => error.message.isNotEmpty ? error.message : null,
     };
 
     if (message != null) {

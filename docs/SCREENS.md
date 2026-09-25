@@ -24,13 +24,13 @@ This document describes the purpose and main UI elements of each screen in the a
   - **File:** [lib/features/profile/screens/setup_checklist_screen.dart](lib/features/profile/screens/setup_checklist_screen.dart)
   - **Main UI:** `SetupChecklistTile` entries, progress card, system settings shortcut.
 
-- **Settings (Purpose):** App settings hub: receive defaults, transfer setup, duplicate handling, theme, language, transport overrides.
+- **Settings (Purpose):** App settings hub in a single continuous scrollable view organized by category: Transfers (default directories, duplicate policy, silent receive), Connection (transport overrides, bandwidth limits), Appearance (theme mode, dynamic accent color), Notifications (alerts, quiet hours), Privacy & Discovery (searchability, presence), Account & Security (data export, account deletion), Setup, and Support & About.
   - **File:** [lib/features/profile/screens/settings_screen.dart](lib/features/profile/screens/settings_screen.dart)
-  - **Main UI:** `SettingsTile` list, transport override card, theme/color controls, language selection.
+  - **Main UI:** `CustomScrollView` with modular cards (`TransfersSettingsCard`, `ConnectionSettingsCard`, `AppearanceSettingsCard`, `NotificationsSettingsCard`, `PrivacySettingsCard`, `AccountSettingsCard`, `SetupSettingsCard`, `SupportSettingsCard`) and version label.
 
-- **Profile (Purpose):** User profile overview with stats, storage summary, device list, settings access, and logout.
+- **Profile (Purpose):** Streamlined, focused user profile view showing avatar, account handle, storage summary, transfer statistics, a direct entry to Settings, and logout.
   - **File:** [lib/features/profile/screens/profile_screen.dart](lib/features/profile/screens/profile_screen.dart)
-  - **Main UI:** `ProfileHeader`, `ProfileStatsRow`, `StorageCard`, many `SettingsTile` entries and action buttons.
+  - **Main UI:** `AppAvatar`, display name and handle, `ProfileStatsRow`, `StorageCard`, single settings navigation tile, and sign-out button.
 
 - **Privacy Policy (Purpose):** Displays the app privacy policy and contact actions.
   - **File:** [lib/features/profile/screens/privacy_policy_screen.dart](lib/features/profile/screens/privacy_policy_screen.dart)
@@ -72,9 +72,13 @@ This document describes the purpose and main UI elements of each screen in the a
   - **File:** [lib/features/auth/screens/verify_email_screen.dart](lib/features/auth/screens/verify_email_screen.dart)
   - **Main UI:** `VerifyEmailNoticeCard`, resend action, "Check Again" button, sign out link.
 
-- **Sign Up (Purpose):** Create a new account (username, email, password), sign-up validation, and send verification email.
+- **Sign Up (Purpose):** Create a new account with full name, unique @username (with live debounced check), email, password with strength meter, confirmation, and terms agreement.
   - **File:** [lib/features/auth/screens/signup_screen.dart](lib/features/auth/screens/signup_screen.dart)
-  - **Main UI:** `AuthShell` form with `CustomTextField`s, `CustomButton` for sign-up, footer link to login.
+  - **Main UI:** `AuthShell`, `SignupForm`, `SignupIdentityFields` (Name, `HandleSetupFields`, Email with focus traversal), `SignupPasswordFields`, and `SignupActions`.
+
+- **Handle Setup (Purpose):** Dedicated screen to choose/claim a unique @username for the account, with live availability feedback, searchability toggle, and focus chaining.
+  - **File:** [lib/features/auth/screens/handle_setup_screen.dart](lib/features/auth/screens/handle_setup_screen.dart)
+  - **Main UI:** `AuthShell`, `HandleSetupFields` (with `HandleAvailabilityField` and discovery `AppToggle`), and submit button.
 
 - **Login (Purpose):** Sign in with email/password, link to forgot password and signup.
   - **File:** [lib/features/auth/screens/login_screen.dart](lib/features/auth/screens/login_screen.dart)

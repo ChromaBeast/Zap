@@ -29,6 +29,13 @@ class FriendDiscoveryPreferences {
     );
   }
 
+  Map<String, dynamic> toMap() => {
+        'visibility': visibility.firestoreValue,
+        'acceptsInvites': acceptsInvites,
+        'shareOnlineStatus': shareOnlineStatus,
+        'handleSearchEnabled': handleSearchEnabled,
+      };
+
   FriendDiscoveryPreferences copyWith({
     FriendDiscoveryVisibility? visibility,
     bool? acceptsInvites,

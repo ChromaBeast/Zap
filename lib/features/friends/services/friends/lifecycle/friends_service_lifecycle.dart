@@ -58,6 +58,7 @@ extension FriendsServiceLifecycle on FriendsService {
     }).toList();
 
     _friends.value = newFriends;
+    _hydrateFriendRequestsFromCache();
     _cacheLoaded = true;
   }
 
