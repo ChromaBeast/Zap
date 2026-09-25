@@ -47,3 +47,4 @@ export 'app_waveform.dart';
 export 'app_text_scale_limiter.dart';
 export 'app_markdown_view.dart';
 export 'app_version_label.dart';
+export 'package:material_3_expressive/material_3_expressive.dart';
