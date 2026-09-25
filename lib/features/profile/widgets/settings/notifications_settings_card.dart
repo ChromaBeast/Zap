@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/features/profile/widgets/sheets/notification_settings_sheet.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/shared/services/system/feedback/feedback_sound_service.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -105,9 +106,18 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
               ),
             ),
           ],
+          const _HairlineDivider(),
+          AppSettingsTile(
+            icon: Icons.tune_rounded,
+            title: 'Quiet hours & overrides',
+            subtitle: 'Schedule quiet time and configure per-friend alerts',
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: NotificationSettingsSheet.show,
+          ),
         ],
       ),
     );
+
   }
 }
 

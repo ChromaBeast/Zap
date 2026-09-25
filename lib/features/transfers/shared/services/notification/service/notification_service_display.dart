@@ -5,10 +5,19 @@ const Duration _transferIconAnimationInterval = Duration(milliseconds: 1500);
 const Duration _transferRequestResolveRetryDelay = Duration(milliseconds: 300);
 const int _transferRequestResolveRetryAttempts = 8;
 
+int _deterministicNotificationId(String key) {
+  var hash = 0x811c9dc5;
+  for (var i = 0; i < key.length; i++) {
+    hash ^= key.codeUnitAt(i);
+    hash = (hash * 0x01000193) & 0xffffffff;
+  }
+  return hash & 0x7fffffff;
+}
+
 int _notificationIdForKey(NotificationService service, String key) {
   return service._notificationIdsByKey.putIfAbsent(
     key,
-    () => key.hashCode & 0x7fffffff,
+    () => _deterministicNotificationId(key),
   );
 }
 
@@ -72,10 +81,22 @@ Future<void> _cancelNotificationKey(
   NotificationService service,
   String key,
 ) async {
-  final id = service._notificationIdsByKey.remove(key);
-  if (id == null) return;
+  service._notificationIdsByKey.remove(key);
   service._pendingTransferRequestKeys.remove(key);
+  final id = _deterministicNotificationId(key);
   await service._localNotifications.cancel(id: id);
+  if (!kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.windows ||
+          defaultTargetPlatform == TargetPlatform.linux ||
+          defaultTargetPlatform == TargetPlatform.macOS)) {
+    final desktop = service._desktopNotificationsById.remove(key);
+    if (desktop != null) {
+      try {
+        await desktop.close();
+        desktop.destroy();
+      } catch (_) {}
+    }
+  }
 }
 
 Future<void> _cancelPendingRequestNotificationsForFile(
@@ -137,7 +158,10 @@ extension NotificationServiceDisplay on NotificationService {
     }
 
     final androidDetails = payload is TransferRequestNotificationPayload
-        ? await _buildTransferRequestAndroidDetails(includeActions: true)
+        ? await _buildTransferRequestAndroidDetails(
+            includeActions: true,
+            playSound: false,
+          )
         : await _buildDefaultAndroidMessageDetails();
     final platformDetails = NotificationDetails(
       android: androidDetails,

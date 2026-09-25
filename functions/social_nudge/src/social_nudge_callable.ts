@@ -109,12 +109,20 @@ export const SocialNudge = onCall(
         senderName,
         filename,
       },
-      notification: {
-        title: "Incoming File Request",
-        body: `${senderName} wants to send you "${filename}"`,
-      },
       android: { priority: "high" },
-      apns: { headers: { "apns-priority": "10" } },
+      apns: {
+        headers: { "apns-priority": "10" },
+        payload: {
+          aps: {
+            alert: {
+              title: "Incoming File Request",
+              body: `${senderName} wants to send you "${filename}"`,
+            },
+            category: "transfer_request_actions",
+            sound: "default",
+          },
+        },
+      },
     });
 
     logger.info(

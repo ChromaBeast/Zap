@@ -40,17 +40,21 @@ extension NotificationServiceTransferNotifications on NotificationService {
     );
 
     if (effectivePayload == null && transferId != null) {
-      // fileName was empty — payload could not be built. Log so this is
-      // visible during debugging instead of silently posting with no payload.
       Zap.log(
         'showTransferNotification: no payload built for transferId=$transferId '
         '(fileName is empty). Notification will have no click-through action.',
       );
     }
 
+    if (appearance.stage == TransferNotificationStage.cancelled ||
+        appearance.stage == TransferNotificationStage.skipped) {
+      if (transferId != null) {
+        await cancelTransferNotification(transferId);
+      }
+      return;
+    }
+
     if (effectivePayload is TransferRequestNotificationPayload) {
-      // Request alerts: check master toggle only (request alerts have their
-      // own quiet-hours gate via the FCM path).
       if (!preferences.requestAlertsEnabled) {
         await _cancelNotificationKey(
           this,
@@ -59,54 +63,15 @@ extension NotificationServiceTransferNotifications on NotificationService {
         return;
       }
     } else if (effectivePayload is TransferActivityNotificationPayload) {
-      // Activity alerts: honour the master toggle, quiet hours, and
-      // per-friend / per-device overrides — matching the FCM path behaviour.
       if (!_shouldDisplayNotificationPayload(effectivePayload, preferences)) {
         await cancelTransferNotification(effectivePayload.transferId);
         return;
       }
-      // Additionally enforce progress/completion-specific toggles.
       final alertsEnabled = effectivePayload.isComplete
           ? preferences.completionAlertsEnabled
           : preferences.progressAlertsEnabled;
       if (!alertsEnabled) {
         await cancelTransferNotification(effectivePayload.transferId);
-        return;
-      }
-    }
-
-    if (defaultTargetPlatform == TargetPlatform.windows ||
-        defaultTargetPlatform == TargetPlatform.linux ||
-        defaultTargetPlatform == TargetPlatform.macOS) {
-      try {
-        final notification = LocalNotification(
-          title: title,
-          body: detail == null || detail.trim().isEmpty
-              ? appearance.progressText
-              : '${appearance.progressText}\n${detail.trim()}',
-        );
-        notification.onClick = () {
-          if (effectivePayload != null) {
-            _handleNotificationMessageData(
-              this,
-              effectivePayload,
-              restoreContext: true,
-            );
-          }
-        };
-        await notification.show();
-      } catch (e) {
-        Zap.log('Error showing desktop notification: $e');
-      }
-      return;
-    }
-
-    if (ongoing && indeterminate) {
-      // A transfer can start while notification permission is denied. Never
-      // prompt here: callers await this method before sending file data.
-      final permissionState = await ensureNotificationPermission(prompt: false);
-      if (permissionState != NotificationPermissionState.notRequired &&
-          permissionState != NotificationPermissionState.granted) {
         return;
       }
     }
@@ -161,11 +126,40 @@ extension NotificationServiceTransferNotifications on NotificationService {
     if (shouldThrottle) {
       if (transferId != null && effectiveState != null) {
         _transferNotificationsById[transferId] = effectiveState;
-        if (defaultTargetPlatform == TargetPlatform.android && !kIsWeb) {
+        if (defaultTargetPlatform == TargetPlatform.android &&
+            !kIsWeb &&
+            !_activeLiveTransferIds.contains(transferId)) {
           _ensureTransferNotificationAnimation(this, transferId);
         }
       }
       return;
+    }
+
+    if (_isDesktop) {
+      if (transferId != null) {
+        if (ongoing) {
+          _lastTransferNotificationPostTimeMs[transferId] = now;
+        } else {
+          _lastTransferNotificationPostTimeMs.remove(transferId);
+        }
+      }
+      await _showDesktopTransferNotification(
+        title: title,
+        detail: detail,
+        appearance: appearance,
+        effectivePayload: effectivePayload,
+        transferId: transferId,
+        isTerminal: isTerminal,
+      );
+      return;
+    }
+
+    if (ongoing && indeterminate) {
+      final permissionState = await ensureNotificationPermission(prompt: false);
+      if (permissionState != NotificationPermissionState.notRequired &&
+          permissionState != NotificationPermissionState.granted) {
+        return;
+      }
     }
 
     if (transferId != null) {
@@ -198,7 +192,8 @@ extension NotificationServiceTransferNotifications on NotificationService {
     if (effectiveState != null &&
         ongoing &&
         defaultTargetPlatform == TargetPlatform.android &&
-        !kIsWeb) {
+        !kIsWeb &&
+        !_activeLiveTransferIds.contains(transferId)) {
       _ensureTransferNotificationAnimation(this, transferId!);
     }
 
@@ -211,12 +206,41 @@ extension NotificationServiceTransferNotifications on NotificationService {
       appearance: appearance,
     );
 
+    final DarwinNotificationDetails? darwinDetails;
+    if (appearance.stage == TransferNotificationStage.request) {
+      darwinDetails = const DarwinNotificationDetails(
+        categoryIdentifier: NotificationService.transferRequestCategoryId,
+      );
+    } else if (ongoing) {
+      darwinDetails = const DarwinNotificationDetails(
+        categoryIdentifier: NotificationService.transferActivityCategoryId,
+      );
+    } else if (appearance.stage == TransferNotificationStage.completed) {
+      darwinDetails = const DarwinNotificationDetails(
+        categoryIdentifier: NotificationService.transferCompletedCategoryId,
+      );
+    } else {
+      darwinDetails = null;
+    }
+
     await _localNotifications.show(
       id: notificationId,
       title: title,
       body: appearance.progressText,
-      notificationDetails: NotificationDetails(android: androidDetails),
+      notificationDetails: NotificationDetails(
+        android: androidDetails,
+        iOS: darwinDetails,
+      ),
       payload: effectivePayload?.toJsonString(),
     );
+
+    if (appearance.stage == TransferNotificationStage.completed &&
+        transferId != null &&
+        defaultTargetPlatform == TargetPlatform.iOS) {
+      _autoDismissTimers[transferId]?.cancel();
+      _autoDismissTimers[transferId] = Timer(const Duration(seconds: 5), () {
+        cancelTransferNotification(transferId);
+      });
+    }
   }
 }

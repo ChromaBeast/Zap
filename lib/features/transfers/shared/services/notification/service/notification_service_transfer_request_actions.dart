@@ -20,6 +20,26 @@ extension NotificationServiceTransferRequestActions on NotificationService {
         return;
       }
 
+      if (actionId == NotificationService.cancelTransferActionId) {
+        if (payload is TransferActivityNotificationPayload) {
+          final transferId = payload.transferId;
+          await cancelTransferNotification(transferId);
+          if (Zap.isRegistered<TransferStateManager>()) {
+            await Zap.find<TransferStateManager>().cancelTransfer(transferId);
+          }
+        }
+        return;
+      }
+
+      if (actionId == NotificationService.openFileActionId) {
+        _handleNotificationMessageData(
+          this,
+          payload,
+          restoreContext: true,
+        );
+        return;
+      }
+
       _handleNotificationMessageData(
         this,
         payload,

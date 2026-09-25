@@ -31,9 +31,15 @@ void _handleNotificationMessageData(
         payload.preferredTabIndex ?? (payload.isComplete ? 2 : 0);
     Future.microtask(() async {
       await focusMainShellTab(targetIndex);
+      if (payload.isComplete &&
+          payload.fileName.isNotEmpty &&
+          Zap.isRegistered<HistoryFeatureState>()) {
+        Zap.find<HistoryFeatureState>().searchQuery.value = payload.fileName;
+      }
     });
     return;
   }
+
 
   if (payload is! TransferRequestNotificationPayload) {
     return;
