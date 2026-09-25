@@ -6,7 +6,7 @@ import 'package:zap/features/auth/services/account_handle_service.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/auth/widgets/auth_button.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
-import 'package:zap/features/auth/widgets/handle_availability_field.dart';
+import 'package:zap/features/auth/widgets/handle_setup_fields.dart';
 import 'package:zap/shared/services/system/cloud_functions/zap_callable_exception.dart';
 import 'package:zap/shared/state/zap.dart';
 
@@ -75,41 +75,22 @@ class _HandleSetupScreenState extends State<HandleSetupScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            HandleAvailabilityField(
+            HandleSetupFields(
               controller: _handleController,
               service: _service,
+              handleSearchEnabled: _handleSearchEnabled,
+              onSearchEnabledChanged: (value) =>
+                  setState(() => _handleSearchEnabled = value),
               onAvailabilityChanged: (available) {
                 if (mounted && _handleAvailable != available) {
                   setState(() => _handleAvailable = available);
                 }
               },
-            ),
-            const SizedBox(height: AppTokens.space16),
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Let people find me by username',
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: AppTokens.space4),
-                      Text(
-                        'This setting is separate from email search and can be changed later.',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-                Switch(
-                  value: _handleSearchEnabled,
-                  onChanged: _isSaving
-                      ? null
-                      : (value) => setState(() => _handleSearchEnabled = value),
-                ),
-              ],
+              enabled: !_isSaving,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) {
+                if (_handleAvailable && !_isSaving) _claimHandle();
+              },
             ),
             const SizedBox(height: AppTokens.space24),
             AuthButton(

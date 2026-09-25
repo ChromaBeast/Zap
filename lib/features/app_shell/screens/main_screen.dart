@@ -46,7 +46,19 @@ class _MainScreenState extends ConsumerState<MainScreen>
   void _scheduleLifecycleUpdate(AppLifecycleState state) {
     _pendingState = state;
     _lifecycleDebounce?.cancel();
-    _lifecycleDebounce = Timer(const Duration(milliseconds: 500), () {
+
+    // Use a longer grace period for paused/inactive so brief app switching
+    // (e.g., file picker, permission prompt, authenticator app) does not
+    // tear down network listeners and trigger expensive reconnects.
+    final duration = switch (state) {
+      AppLifecycleState.resumed => const Duration(milliseconds: 250),
+      AppLifecycleState.paused => const Duration(seconds: 15),
+      AppLifecycleState.inactive => const Duration(seconds: 5),
+      AppLifecycleState.detached || AppLifecycleState.hidden =>
+        const Duration(milliseconds: 500),
+    };
+
+    _lifecycleDebounce = Timer(duration, () {
       final latest = _pendingState;
       if (latest == null) return;
 
@@ -57,7 +69,8 @@ class _MainScreenState extends ConsumerState<MainScreen>
         friends.refreshPresence();
       } else if (latest == AppLifecycleState.paused ||
           latest == AppLifecycleState.inactive ||
-          latest == AppLifecycleState.detached) {
+          latest == AppLifecycleState.detached ||
+          latest == AppLifecycleState.hidden) {
         final webrtc = Zap.isRegistered<WebRTCManager>()
             ? Zap.find<WebRTCManager>()
             : null;

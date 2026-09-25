@@ -4,6 +4,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/notification/notification_service.dart';
@@ -27,6 +28,7 @@ part 'presence/friends_service_rtdb_sync.dart';
 part 'presence/friends_service_visibility.dart';
 part 'profiles/friends_service_profiles.dart';
 part 'discovery/friends_service_discovery.dart';
+part 'discovery/friends_service_discovery_preferences.dart';
 part 'safety/friends_service_safety.dart';
 part 'storage/friends_service_storage.dart';
 
@@ -79,6 +81,8 @@ class FriendsService extends AppResource {
   final Map<String, StreamSubscription> _presenceSubs = {};
   final Map<String, Map?> _presenceSnapshots = {};
   final Map<String, StreamSubscription> _profileSubs = {};
+  final Map<String, DateTime> _profileRefreshedAt = {};
+  final Set<String> _profileRefreshInFlight = {};
   final Map<String, Friend> _friendsByDocumentId = {};
   final Map<String, Set<String>> _realtimeFriendMirrorIds = {};
   Future<void> _friendSnapshotQueue = Future<void>.value();
@@ -114,6 +118,8 @@ class FriendsService extends AppResource {
     }
     _presenceSubs.clear();
     _presenceSnapshots.clear();
+    _profileRefreshedAt.clear();
+    _profileRefreshInFlight.clear();
     _clearProfileListeners();
     super.onClose();
   }
@@ -123,6 +129,8 @@ class FriendsService extends AppResource {
   void _listenToFriendRequests() {
     final userId = _auth.currentUser?.uid;
     if (userId == null) return;
+
+    _hydrateFriendRequestsFromCache();
 
     for (final sub in _requestSubs) {
       sub.cancel();
@@ -136,6 +144,7 @@ class FriendsService extends AppResource {
             .toList();
         _incomingRequests.value = reqs
           ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+        _persistFriendRequests(userId);
 
         if (Zap.isRegistered<SystemNoticeService>()) {
           final noticeService = Zap.find<SystemNoticeService>();
@@ -164,6 +173,7 @@ class FriendsService extends AppResource {
             .map((doc) => FriendRequest.fromFirestore(doc.data(), doc.id))
             .toList()
           ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+        _persistFriendRequests(userId);
       }),
     );
   }

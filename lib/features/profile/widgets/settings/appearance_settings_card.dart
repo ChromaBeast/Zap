@@ -28,12 +28,8 @@ class AppearanceSettingsCard extends ConsumerWidget {
                 : Icons.light_mode_rounded,
             title: 'Dark mode',
             subtitle: ctrl.selection.label,
-            trailing: Switch(
+            trailing: AppToggle(
               value: ctrl.isDark,
-              thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
-                WidgetState.selected: Icon(Icons.dark_mode_rounded),
-                WidgetState.any: Icon(Icons.light_mode_rounded),
-              }),
               onChanged: (val) => ctrl.setSelection(
                 val ? AppThemeSelection.dark : AppThemeSelection.light,
               ),

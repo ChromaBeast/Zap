@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
@@ -134,12 +135,13 @@ class AppAvatar extends StatelessWidget {
       }
 
       return ClipOval(
-        child: Image.network(
-          imageUrl!,
+        child: CachedNetworkImage(
+          imageUrl: imageUrl!,
           width: size,
           height: size,
           fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => _buildFallback(context),
+          placeholder: (context, url) => _buildFallback(context),
+          errorWidget: (context, url, error) => _buildFallback(context),
         ),
       );
     }

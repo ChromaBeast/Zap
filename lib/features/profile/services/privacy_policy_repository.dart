@@ -10,6 +10,8 @@ class PrivacyPolicyRepository {
   static const String cacheKey = 'privacy_policy_cached_md';
   static const String cacheTimeKey = 'privacy_policy_cached_at';
 
+  static const Duration cacheTtl = Duration(hours: 12);
+
   final GetStorage _storage;
   final HttpClient Function() _clientFactory;
 
@@ -18,6 +20,14 @@ class PrivacyPolicyRepository {
     HttpClient Function()? clientFactory,
   })  : _storage = storage ?? GetStorage(),
         _clientFactory = clientFactory ?? HttpClient.new;
+
+  /// Returns whether the locally cached markdown is still fresh.
+  bool isCacheFresh() {
+    final cachedAtMs = _storage.read<int>(cacheTimeKey);
+    if (cachedAtMs == null) return false;
+    final cachedAt = DateTime.fromMillisecondsSinceEpoch(cachedAtMs);
+    return DateTime.now().difference(cachedAt) < cacheTtl;
+  }
 
   /// Returns locally cached markdown immediately, falling back to bundled fallback.
   String getLocalMarkdown() {
@@ -33,7 +43,11 @@ class PrivacyPolicyRepository {
   /// If it fails (offline, timeout, etc.), returns the cached or fallback content.
   Future<String> fetchLatestMarkdown({
     Duration timeout = const Duration(seconds: 5),
+    bool force = false,
   }) async {
+    if (!force && isCacheFresh()) {
+      return getLocalMarkdown();
+    }
     try {
       final client = _clientFactory()..connectionTimeout = timeout;
       final request = await client.getUrl(Uri.parse(remoteUrl)).timeout(timeout);

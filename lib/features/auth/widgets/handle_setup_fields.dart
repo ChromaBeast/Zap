@@ -1,0 +1,55 @@
+import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/features/auth/services/account_handle_service.dart';
+import 'package:zap/features/auth/widgets/handle_availability_field.dart';
+
+class HandleSetupFields extends StatelessWidget {
+  const HandleSetupFields({
+    super.key,
+    required this.controller,
+    required this.onAvailabilityChanged,
+    required this.handleSearchEnabled,
+    required this.onSearchEnabledChanged,
+    this.service,
+    this.focusNode,
+    this.textInputAction = TextInputAction.next,
+    this.onFieldSubmitted,
+    this.enabled = true,
+  });
+
+  final TextEditingController controller;
+  final ValueChanged<bool> onAvailabilityChanged;
+  final bool handleSearchEnabled;
+  final ValueChanged<bool> onSearchEnabledChanged;
+  final AccountHandleOperations? service;
+  final FocusNode? focusNode;
+  final TextInputAction textInputAction;
+  final ValueChanged<String>? onFieldSubmitted;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        HandleAvailabilityField(
+          controller: controller,
+          onAvailabilityChanged: onAvailabilityChanged,
+          service: service,
+          focusNode: focusNode,
+          textInputAction: textInputAction,
+          onFieldSubmitted: onFieldSubmitted,
+        ),
+        const SizedBox(height: AppTokens.space12),
+        AppToggle(
+          value: handleSearchEnabled,
+          onChanged: enabled ? onSearchEnabledChanged : null,
+          label: 'Let people find me by username',
+          subtitle:
+              'This setting is separate from email search and can be changed later.',
+        ),
+      ],
+    );
+  }
+}

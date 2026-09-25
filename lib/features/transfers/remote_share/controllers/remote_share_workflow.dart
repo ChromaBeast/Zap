@@ -4,6 +4,7 @@ import 'dart:io' show File, Platform;
 import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:get_storage/get_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/core/theme/app_tokens.dart';

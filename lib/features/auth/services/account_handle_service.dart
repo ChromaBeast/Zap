@@ -32,6 +32,9 @@ class AccountHandleService implements AccountHandleOperations {
   final FirebaseFunctions? _functions;
 
   static final RegExp _validHandle = RegExp(r'^[A-Za-z0-9_]{3,20}$');
+  static final Map<String, ({bool available, DateTime expiresAt})>
+      _availabilityCache = {};
+  static final Map<String, Future<bool>> _availabilityInFlight = {};
 
   static bool isValid(String value) => _validHandle.hasMatch(value.trim());
 
@@ -39,6 +42,33 @@ class AccountHandleService implements AccountHandleOperations {
   Future<bool> isAvailable(String handle) async {
     final normalized = handle.trim().toLowerCase();
     if (!isValid(normalized)) return false;
+
+    final now = DateTime.now();
+    final cached = _availabilityCache[normalized];
+    if (cached != null && cached.expiresAt.isAfter(now)) {
+      return cached.available;
+    }
+
+    final inFlight = _availabilityInFlight[normalized];
+    if (inFlight != null) {
+      return inFlight;
+    }
+
+    final future = _checkAvailability(normalized);
+    _availabilityInFlight[normalized] = future;
+    try {
+      final available = await future;
+      _availabilityCache[normalized] = (
+        available: available,
+        expiresAt: DateTime.now().add(const Duration(seconds: 60)),
+      );
+      return available;
+    } finally {
+      _availabilityInFlight.remove(normalized);
+    }
+  }
+
+  Future<bool> _checkAvailability(String normalized) async {
     final result = await zapInvokeFunction(
       _functions,
       'CheckHandleAvailability',
@@ -65,6 +95,10 @@ class AccountHandleService implements AccountHandleOperations {
     if (claimed == null || claimed.isEmpty) {
       throw StateError('The handle could not be claimed. Please try again.');
     }
+    _availabilityCache[claimed.toLowerCase()] = (
+      available: false,
+      expiresAt: DateTime.now().add(const Duration(minutes: 5)),
+    );
     if (Zap.isRegistered<AuthService>()) {
       Zap.find<AuthService>().rememberCurrentAccountHandle(claimed);
     }
@@ -73,6 +107,9 @@ class AccountHandleService implements AccountHandleOperations {
 
   @override
   Future<String?> currentHandle() async {
+    if (Zap.isRegistered<AuthService>()) {
+      return Zap.find<AuthService>().currentAccountHandle();
+    }
     final user = _auth.currentUser;
     if (user == null) return null;
     final doc = await _firestore.collection('users').doc(user.uid).get();

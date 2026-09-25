@@ -186,15 +186,24 @@ class NotificationService extends AppResource {
                 : FirebaseMessaging.instance),
         _localNotifications =
             localNotifications ?? FlutterLocalNotificationsPlugin(),
-        _foregroundMessages = foregroundMessages ?? FirebaseMessaging.onMessage,
-        _openedAppMessages =
-            openedAppMessages ?? FirebaseMessaging.onMessageOpenedApp,
+        _foregroundMessages = foregroundMessages ??
+            (skipPlatformInitializationForTesting
+                ? const Stream<RemoteMessage>.empty()
+                : FirebaseMessaging.onMessage),
+        _openedAppMessages = openedAppMessages ??
+            (skipPlatformInitializationForTesting
+                ? const Stream<RemoteMessage>.empty()
+                : FirebaseMessaging.onMessageOpenedApp),
         _tokenRefreshes = tokenRefreshes ??
-            (messaging ?? FirebaseMessaging.instance).onTokenRefresh,
+            (skipPlatformInitializationForTesting
+                ? const Stream<String>.empty()
+                : (messaging ?? FirebaseMessaging.instance).onTokenRefresh),
         _initialMessageProvider = initialMessageProvider,
         _tokenProvider = tokenProvider,
-        _backgroundMessageRegistrar =
-            backgroundMessageRegistrar ?? FirebaseMessaging.onBackgroundMessage,
+        _backgroundMessageRegistrar = backgroundMessageRegistrar ??
+            (skipPlatformInitializationForTesting
+                ? (_) async {}
+                : FirebaseMessaging.onBackgroundMessage),
         _tokenSyncOverride = tokenSyncOverride,
         _skipPlatformInitializationForTesting =
             skipPlatformInitializationForTesting;
