@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/widgets/app_haptics.dart';
 import 'package:zap/core/widgets/app_pressable.dart';
 
 part 'app_button_helpers.dart';
@@ -21,6 +21,7 @@ class AppButton extends StatefulWidget {
   final String? semanticLabel;
   final Color? foregroundColor;
   final Color? backgroundColor;
+  final M3EButtonShape? shape;
 
   /// Primary buttons pair with a medium impact haptic before invoking `onTap`.
   const AppButton({
@@ -38,6 +39,7 @@ class AppButton extends StatefulWidget {
     this.semanticLabel,
     this.foregroundColor,
     this.backgroundColor,
+    this.shape,
   });
 
   @override
@@ -50,7 +52,7 @@ class _ZapButtonState extends State<AppButton> {
   void _handleTap() {
     if (widget.onTap == null || _loading) return;
     if (widget.variant == AppButtonVariant.primary) {
-      AppHaptics.fire(AppHapticTier.medium);
+      M3EHaptics.trigger(M3EHapticFeedback.medium);
     }
     widget.onTap!();
   }
@@ -79,9 +81,13 @@ class _ZapButtonState extends State<AppButton> {
       AppButtonSize.md => AppTokens.space24,
       AppButtonSize.lg => AppTokens.space32,
     };
-    final radius = widget.compact || resolvedSize == AppButtonSize.sm
-        ? AppTokens.r12
-        : AppTokens.r16;
+    final radius = switch (widget.shape) {
+      M3EButtonShape.round => minimumHeight / 2,
+      M3EButtonShape.square || null =>
+        widget.compact || resolvedSize == AppButtonSize.sm
+            ? M3EShapes.medium
+            : M3EShapes.large,
+    };
     final success = widget.state == ButtonState.success;
     final error = widget.state == ButtonState.error;
     final stateBackground = success
@@ -121,15 +127,15 @@ class _ZapButtonState extends State<AppButton> {
             return AnimatedSlide(
               offset: Offset(
                   0, (pressed ? 2 : hovered ? -4 : 0) / minimumHeight),
-              duration: AppMotion.hoverDuration,
-              curve: AppMotion.ease,
+              duration: M3EMotion.short3,
+              curve: M3EMotion.standard,
               child: AnimatedScale(
                 scale: pressed ? 0.98 : 1.0,
-                duration: AppMotion.hoverDuration,
+                duration: M3EMotion.short3,
                 curve: AppMotion.spring,
                 child: AnimatedContainer(
-                  duration: AppMotion.hoverDuration,
-                  curve: AppMotion.ease,
+                  duration: M3EMotion.short3,
+                  curve: M3EMotion.standard,
                   constraints: BoxConstraints(
                     minWidth: resolvedSize == AppButtonSize.sm ? 64 : 88,
                     minHeight: minimumHeight,

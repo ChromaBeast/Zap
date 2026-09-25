@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_pressable.dart';
@@ -38,7 +39,10 @@ class AppCard extends StatefulWidget {
 class _ZapCardState extends State<AppCard> {
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(widget.borderRadius ?? AppTokens.r16);
+    final radius = BorderRadius.circular(
+      widget.borderRadius ??
+          (widget.elevated ? M3EShapes.largeIncreased : M3EShapes.large),
+    );
     final fill = widget.color ??
         (widget.elevated
             ? AppTokens.elevatedFor(context)
@@ -50,10 +54,10 @@ class _ZapCardState extends State<AppCard> {
       return AnimatedScale(
         scale: pressed ? 0.97 : 1,
         curve: AppMotion.spring,
-        duration: AppMotion.quick,
+        duration: M3EMotion.short3,
         child: AnimatedContainer(
-          duration: AppMotion.normal,
-          curve: AppMotion.ease,
+          duration: M3EMotion.short4,
+          curve: M3EMotion.standard,
           clipBehavior: widget.clipBehavior,
           padding: widget.padding ?? const EdgeInsets.all(AppTokens.space16),
           decoration: BoxDecoration(

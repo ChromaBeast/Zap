@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
-/// Circular icon button with optional badge.
+/// Circular icon button with optional badge powered by expressive motion and haptics.
 class AppIconButton extends StatefulWidget {
   final IconData icon;
   final VoidCallback? onTap;
@@ -40,6 +41,9 @@ class _ZapIconButtonState extends State<AppIconButton> {
 
   void _setPressed(bool value) {
     if (widget.onTap == null || _pressed == value) return;
+    if (value) {
+      M3EHaptics.trigger(M3EHapticFeedback.light);
+    }
     setState(() => _pressed = value);
   }
 
@@ -55,8 +59,8 @@ class _ZapIconButtonState extends State<AppIconButton> {
         onTapCancel: () => _setPressed(false),
         onTap: widget.onTap,
         child: AnimatedScale(
-          scale: _pressed ? 0.94 : 1,
-          duration: AppMotion.quick,
+          scale: _pressed ? 0.92 : 1,
+          duration: M3EMotion.short3,
           curve: AppMotion.spring,
           child: Container(
             width: widget.size,
