@@ -141,6 +141,8 @@ class LocalNearbyService extends AppResource
   HttpServer? _server;
   bool _socketInitialized = false;
   bool _serverInitialized = false;
+  Future<void>? _socketInitFuture;
+  Future<void>? _serverInitFuture;
   bool _shouldWatchNearby = false;
   bool _shouldAdvertiseOwnDevices = false;
   AppLifecycleState _lifecycleState = AppLifecycleState.resumed;

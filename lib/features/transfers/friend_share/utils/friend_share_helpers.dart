@@ -54,9 +54,16 @@ extension FriendShareHelpers on FriendShareWorkflow {
   }) {
     final t = _transfers[id];
     if (t == null) return;
+    if (t.phase.isTerminal && (phase == null || !phase.isTerminal)) {
+      return;
+    }
+    final effectiveProgress =
+        (t.progress >= 1.0 && progress != null && progress < 1.0)
+            ? t.progress
+            : progress;
     _transfers[id] = t.copyWith(
       status: status,
-      progress: progress,
+      progress: effectiveProgress,
       detail: detail,
       targetLabel: targetLabel,
       batchIndex: batchIndex,

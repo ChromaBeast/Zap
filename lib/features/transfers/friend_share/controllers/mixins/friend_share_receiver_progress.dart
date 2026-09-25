@@ -116,6 +116,10 @@ void _watchFriendShareProgress(
     senderUid: senderUid,
     transferId: remoteTransferId,
     onSnapshot: (snapshot) {
+      final current = controller._transfers[localTransferId];
+      if (current != null && current.phase.isTerminal) {
+        return;
+      }
       controller._update(
         localTransferId,
         progress: snapshot.progress,

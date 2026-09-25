@@ -87,6 +87,7 @@ class _FakeTransferSessionService extends TransferSessionService {
     required String recipientDeviceId,
     required String senderDeviceId,
     String? transferId,
+    String? friendRequestId,
   }) async {
     createCalls += 1;
     final networkHintHash =

@@ -62,10 +62,10 @@ extension TransferProgressServiceRuntimeWatch on TransferProgressService {
     );
 
     return TransferProgressWatchHandle._(
-      cancelImpl: () async {
+      cancelImpl: () {
         closed = true;
         session.dispose();
-        await subscription.cancel();
+        return subscription.cancel();
       },
     );
   }
