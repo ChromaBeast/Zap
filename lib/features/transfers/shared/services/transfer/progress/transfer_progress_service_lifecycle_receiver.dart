@@ -38,7 +38,7 @@ extension TransferProgressServiceLifecycleReceiver on TransferProgressService {
     required String transferId,
   }) {
     return _updateRuntimeForSender(senderUid, transferId, {
-      'progress': 0.99,
+      'progress': 1.0,
       'status': TransferProgressStatus.done,
       'stage': TransferRuntimeStage.finalizing,
       'receiverState': TransferRuntimeEndpointState.finalizing,

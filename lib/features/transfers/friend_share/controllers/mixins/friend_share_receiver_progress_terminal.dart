@@ -8,19 +8,41 @@ void _handleFriendShareProgressStatus(
   required String status,
   required String stage,
 }) {
-  if (stage == TransferRuntimeStage.completed ||
-      stage == TransferRuntimeStage.failed) {
+  if (stage == TransferRuntimeStage.completed) {
+    controller._update(
+      localTransferId,
+      status: 'Completed',
+      progress: 1.0,
+      etaRemaining: Duration.zero,
+      phase: TransferUiPhase.completed,
+    );
+    controller._scheduleCleanup(localTransferId);
+    controller._telemetry.end(localTransferId, 'completed');
+    controller._releaseTransferSlotIfIdle(reason: 'friend_receive_completed');
     return;
   }
 
-  if (status == TransferProgressStatus.done) {
+  if (stage == TransferRuntimeStage.failed) {
+    controller._update(
+      localTransferId,
+      status: 'Failed',
+      phase: TransferUiPhase.failed,
+    );
+    controller._scheduleCleanup(localTransferId);
+    controller._telemetry.end(localTransferId, 'failed');
+    controller._releaseTransferSlotIfIdle(reason: 'friend_receive_failed');
+    return;
+  }
+
+  if (status == TransferProgressStatus.done ||
+      stage == TransferRuntimeStage.finalizing) {
     unawaited(
         controller._runtimeWatchHandles.remove(localTransferId)?.cancel() ??
             Future<void>.value());
     controller._update(
       localTransferId,
       status: 'Finalizing…',
-      progress: 0.99,
+      progress: 1.0,
       etaRemaining: null,
       phase: TransferUiPhase.verifying,
     );

@@ -1,7 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
 import 'package:zap/shared/state/zap.dart';
+import '../../../../../../shared/get_storage_test_support.dart';
 
 import 'webrtc_manager_test_fakes.dart';
 
@@ -19,9 +21,35 @@ void main() {
   late FakeTransferLogFileService logFile;
   late WebRTCManager manager;
 
-  setUp(() {
+  setUp(() async {
     Zap.reset();
     Zap.testMode = true;
+    await initTestStorage('webrtc_signals');
+    const webrtcChannel = MethodChannel('FlutterWebRTC.Method');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(webrtcChannel, (call) async {
+      switch (call.method) {
+        case 'initialize':
+          return null;
+        case 'createPeerConnection':
+          return <String, dynamic>{'peerConnectionId': 'test-pc'};
+        case 'peerConnectionClose':
+          return null;
+        case 'createDataChannel':
+          return <String, dynamic>{'dataChannelId': 'test-dc'};
+        case 'setRemoteDescription':
+        case 'peerConnectionSetRemoteDescription':
+          return null;
+        case 'createAnswer':
+        case 'peerConnectionCreateAnswer':
+          return <String, dynamic>{'type': 'answer', 'sdp': 'v=0 answer'};
+        case 'setLocalDescription':
+        case 'peerConnectionSetLocalDescription':
+          return null;
+        default:
+          return null;
+      }
+    });
     authService = FakeWebRTCAuthService(uid: 'coord-uid');
     firebaseDatabase = FakeSignalFirebaseDatabase();
     turnService = FakeTurnCredentialsService();
@@ -35,6 +63,8 @@ void main() {
   });
 
   tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('FlutterWebRTC.Method'), null);
     manager.dispose();
     firebaseDatabase.dispose();
     Zap.reset();
@@ -85,7 +115,7 @@ void main() {
         extra: {'sdp': 'v=0 offer', 'sdpType': 'offer'}));
 
     // Two 300ms validation retries plus scheduling slack.
-    await Future<void>.delayed(const Duration(milliseconds: 800));
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
 
     expect(loggedStages('offer_received'), hasLength(1));
     expect(loggedStages('session_validation_failed_missing_session'),

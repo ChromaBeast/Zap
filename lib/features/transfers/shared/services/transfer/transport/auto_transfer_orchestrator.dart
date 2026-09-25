@@ -45,43 +45,40 @@ class AutoTransferOrchestrator {
 
     final networkHint = _networkHintProvider?.call();
     final targetKey = job.target.cacheKey(networkHint: networkHint);
-    final completedProbes = <TransportProbeResult>[];
+    final allProbesCompleter = Completer<List<TransportProbeResult>>();
+    final allProbes = <TransportProbeResult>[];
+    final fastCompleter = Completer<List<TransportProbeResult>>();
     final activeProbesCount = _transports.length;
-    final completer = Completer<List<TransportProbeResult>>();
 
     if (_transports.isEmpty) {
-      completer.complete([]);
+      fastCompleter.complete([]);
+      allProbesCompleter.complete([]);
     } else {
       var completedCount = 0;
       for (final transport in _transports) {
         _safeProbe(transport, job.target).then((result) {
-          if (completer.isCompleted) return;
-          completedProbes.add(result);
+          allProbes.add(result);
           completedCount++;
-
-          // Early exit: a high-quality local transport (LAN ≥ 100, Nearby
-          // Native ≥ 82) has responded — no need to wait for slower probes to
-          // time out. Remaining in-flight probes are left to complete and are
-          // simply ignored once the completer is resolved.
-          if (result.available && result.score >= earlyExitScoreThreshold) {
-            completer.complete(completedProbes);
-            return;
+          if (!fastCompleter.isCompleted &&
+              result.available &&
+              result.score >= earlyExitScoreThreshold) {
+            fastCompleter.complete(List.of(allProbes));
           }
-
           if (completedCount == activeProbesCount) {
-            completer.complete(completedProbes);
+            if (!fastCompleter.isCompleted) fastCompleter.complete(allProbes);
+            if (!allProbesCompleter.isCompleted) allProbesCompleter.complete(allProbes);
           }
         }).catchError((_) {
-          if (completer.isCompleted) return;
           completedCount++;
           if (completedCount == activeProbesCount) {
-            completer.complete(completedProbes);
+            if (!fastCompleter.isCompleted) fastCompleter.complete(allProbes);
+            if (!allProbesCompleter.isCompleted) allProbesCompleter.complete(allProbes);
           }
         });
       }
     }
 
-    final probes = await completer.future;
+    var probes = await fastCompleter.future;
 
     final scoreAdjustments = <String, double>{
       for (final probe in probes)
@@ -92,63 +89,91 @@ class AutoTransferOrchestrator {
     };
 
     final attempts = <AutoTransferAttempt>[];
-    final ranked = probes.where((probe) => probe.available).toList()
+    final attemptedIds = <String>{};
+    String? selectedTransportId;
+
+    Future<AutoTransferResult?> tryRanked(List<TransportProbeResult> candidates) async {
+      for (final probe in candidates) {
+        if (attemptedIds.contains(probe.transportId)) continue;
+        attemptedIds.add(probe.transportId);
+        final transport = _transportById(probe.transportId);
+        if (transport == null) continue;
+        attempts.add(AutoTransferAttempt(
+          transportId: probe.transportId,
+          available: true,
+          detail: probe.detail,
+        ));
+        try {
+          final result = await transport.send(job, probeResult: probe);
+          if (result.started) {
+            _routeQualityCache.recordSuccess(
+              targetKey: targetKey,
+              transportId: result.transportId,
+            );
+            selectedTransportId = result.transportId;
+            _recordDecision(
+              target: job.target,
+              targetKey: targetKey,
+              networkHint: networkHint,
+              selectedTransportId: selectedTransportId,
+              probes: probes,
+              scoreAdjustments: scoreAdjustments,
+            );
+            return AutoTransferResult(
+              execution: result,
+              attempts: attempts,
+              diagnostics: _lastDecision,
+            );
+          }
+          _routeQualityCache.recordFailure(
+            targetKey: targetKey,
+            transportId: probe.transportId,
+          );
+        } catch (error) {
+          _routeQualityCache.recordFailure(
+            targetKey: targetKey,
+            transportId: probe.transportId,
+          );
+          attempts.add(AutoTransferAttempt(
+            transportId: probe.transportId,
+            available: true,
+            failureReason: TransportFailureReason.failed,
+            detail: error.toString(),
+          ));
+          Zap.log('AutoTransfer: ${probe.transportId} failed: $error');
+        }
+      }
+      return null;
+    }
+
+    final initialRanked = probes.where((probe) => probe.available).toList()
       ..sort((a, b) {
         final aScore = _score(a, scoreAdjustments[a.transportId] ?? 0);
         final bScore = _score(b, scoreAdjustments[b.transportId] ?? 0);
         return bScore.compareTo(aScore);
       });
 
-    String? selectedTransportId;
+    final fastResult = await tryRanked(initialRanked);
+    if (fastResult != null) return fastResult;
 
-    for (final probe in ranked) {
-      final transport = _transportById(probe.transportId);
-      if (transport == null) continue;
-      attempts.add(AutoTransferAttempt(
-        transportId: probe.transportId,
-        available: true,
-        detail: probe.detail,
-      ));
-      try {
-        final result = await transport.send(job, probeResult: probe);
-        if (result.started) {
-          _routeQualityCache.recordSuccess(
-            targetKey: targetKey,
-            transportId: result.transportId,
-          );
-          selectedTransportId = result.transportId;
-          _recordDecision(
-            target: job.target,
-            targetKey: targetKey,
-            networkHint: networkHint,
-            selectedTransportId: selectedTransportId,
-            probes: probes,
-            scoreAdjustments: scoreAdjustments,
-          );
-          return AutoTransferResult(
-            execution: result,
-            attempts: attempts,
-            diagnostics: _lastDecision,
-          );
-        }
-        _routeQualityCache.recordFailure(
+    probes = await allProbesCompleter.future;
+    for (final probe in probes) {
+      scoreAdjustments.putIfAbsent(
+        probe.transportId,
+        () => _routeQualityCache.scoreAdjustment(
           targetKey: targetKey,
           transportId: probe.transportId,
-        );
-      } catch (error) {
-        _routeQualityCache.recordFailure(
-          targetKey: targetKey,
-          transportId: probe.transportId,
-        );
-        attempts.add(AutoTransferAttempt(
-          transportId: probe.transportId,
-          available: true,
-          failureReason: TransportFailureReason.failed,
-          detail: error.toString(),
-        ));
-        Zap.log('AutoTransfer: ${probe.transportId} failed: $error');
-      }
+        ),
+      );
     }
+    final fallbackRanked = probes.where((p) => p.available).toList()
+      ..sort((a, b) {
+        final aScore = _score(a, scoreAdjustments[a.transportId] ?? 0);
+        final bScore = _score(b, scoreAdjustments[b.transportId] ?? 0);
+        return bScore.compareTo(aScore);
+      });
+    final fallbackResult = await tryRanked(fallbackRanked);
+    if (fallbackResult != null) return fallbackResult;
 
     for (final probe in probes.where((probe) => !probe.available)) {
       attempts.add(AutoTransferAttempt(

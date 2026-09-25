@@ -1,0 +1,5 @@
+• Smoother app startup: Fixed an issue that could cause unexpected crashes when launching the app.
+• Reliable file completion: Fixed an issue where transfers could get stuck right before completing on the receiver's end.
+• Resilient transfer routes: Improved automatic route selection and fallback when direct local connection cannot start.
+• Faster nearby discovery: Find nearby devices and friends more reliably.
+• Performance optimizations and bug fixes for seamless sharing.

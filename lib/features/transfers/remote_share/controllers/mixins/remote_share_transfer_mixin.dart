@@ -87,6 +87,12 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
       _remoteTransferStartTimesFor(this).putIfAbsent(transferId, DateTime.now);
     }
     final current = _activeRemoteTransfers[idx];
+    if (current.phase.isTerminal && (phase == null || !phase.isTerminal)) {
+      return;
+    }
+    if (current.progress >= 1.0 && (progress != null && progress < 1.0)) {
+      return;
+    }
     final previousStatus = current.status;
     final previousDetail = current.detail;
     _activeRemoteTransfers[idx] = current.copyWith(
@@ -222,6 +228,11 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
       senderUid: senderUid,
       transferId: transferId,
       onSnapshot: (snapshot) {
+        final index =
+            _activeRemoteTransfers.indexWhere((item) => item.id == transferId);
+        if (index != -1 && _activeRemoteTransfers[index].phase.isTerminal) {
+          return;
+        }
         _updateTransfer(
           transferId,
           progress: snapshot.progress,

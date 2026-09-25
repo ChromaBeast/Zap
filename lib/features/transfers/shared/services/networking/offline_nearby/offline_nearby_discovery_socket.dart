@@ -2,18 +2,41 @@ part of 'offline_nearby_service.dart';
 
 Future<void> _offlineNearbyEnsureSocket(LocalNearbyService service) async {
   if (service._socket != null) return;
-  if (AppPlatform.isAndroid) {
-    await LocalNetworkPlatformService.acquireMulticastLock();
+  if (service._socketInitFuture != null) {
+    return service._socketInitFuture;
   }
-  final socket = await _offlineNearbyBindDiscoverySocket(service);
+  final completer = Completer<void>();
+  service._socketInitFuture = completer.future;
   try {
-    socket.broadcastEnabled = true;
-    socket.listen((event) => _offlineNearbyHandleSocketEvent(service, event));
-    service._socket = socket;
-    service._socketInitialized = true;
-  } catch (_) {
-    socket.close();
+    if (service._socket != null) {
+      completer.complete();
+      return;
+    }
+    if (AppPlatform.isAndroid) {
+      await LocalNetworkPlatformService.acquireMulticastLock();
+    }
+    if (service._socket != null) {
+      completer.complete();
+      return;
+    }
+    final socket = await _offlineNearbyBindDiscoverySocket(service);
+    try {
+      socket.broadcastEnabled = true;
+      socket.listen(
+        (event) => _offlineNearbyHandleSocketEvent(service, socket, event),
+      );
+      service._socket = socket;
+      service._socketInitialized = true;
+    } catch (_) {
+      socket.close();
+      rethrow;
+    }
+    completer.complete();
+  } catch (e, st) {
+    completer.completeError(e, st);
     rethrow;
+  } finally {
+    service._socketInitFuture = null;
   }
 }
 
@@ -79,11 +102,16 @@ bool _offlineNearbyIsReusePortUnsupported(Object error) {
 
 void _offlineNearbyHandleSocketEvent(
   LocalNearbyService service,
+  RawDatagramSocket socket,
   RawSocketEvent event,
 ) {
-  if (event != RawSocketEvent.read || service._socket == null) return;
+  if (service._socket != socket) {
+    socket.close();
+    return;
+  }
+  if (event != RawSocketEvent.read) return;
   while (true) {
-    final datagram = service._socket!.receive();
+    final datagram = socket.receive();
     if (datagram == null) break;
     final payload = _offlineNearbyParsePresencePayload(datagram.data);
     if (payload == null) continue;

@@ -14,6 +14,12 @@ extension OfflineNearbyDiscoveryPresence on OfflineNearbyService {
         deviceId.isEmpty) {
       return;
     }
+    final int port;
+    try {
+      port = server.port;
+    } catch (_) {
+      return;
+    }
     final displayName =
         user.displayName ?? user.email?.split('@').first ?? 'Someone';
     final expiresAt = DateTime.now()
@@ -25,30 +31,38 @@ extension OfflineNearbyDiscoveryPresence on OfflineNearbyService {
         .millisecondsSinceEpoch;
     final visibility = isDiscoverable.value ? 'nearby' : 'friend';
     unawaited(Future<void>(() async {
-      final payload = utf8.encode(jsonEncode({
-        'type': 'presence',
-        'v': OfflineNearbyService._protocolVersion,
-        'uid': user.uid,
-        'displayName': displayName,
-        'deviceId': deviceId,
-        'publicKey': await _identityPublicKeyB64(),
-        'port': server.port,
-        'expiresAt': expiresAt,
-        'visibility': visibility,
-      }));
-      final addresses = <InternetAddress>{
-        InternetAddress('255.255.255.255'),
-      };
-      final localPrefix = _deviceService.currentLocalNetworkPrefix;
-      if (localPrefix != null && localPrefix.isNotEmpty) {
-        addresses.add(InternetAddress('$localPrefix.255'));
-      }
-      for (final address in addresses) {
-        socket.send(
-          payload,
-          address,
-          OfflineNearbyService._discoveryPort,
-        );
+      try {
+        final publicKey = await _identityPublicKeyB64();
+        if (!_shouldBroadcastPresence || _server == null || _socket == null) {
+          return;
+        }
+        final payload = utf8.encode(jsonEncode({
+          'type': 'presence',
+          'v': OfflineNearbyService._protocolVersion,
+          'uid': user.uid,
+          'displayName': displayName,
+          'deviceId': deviceId,
+          'publicKey': publicKey,
+          'port': port,
+          'expiresAt': expiresAt,
+          'visibility': visibility,
+        }));
+        final addresses = <InternetAddress>{
+          InternetAddress('255.255.255.255'),
+        };
+        final localPrefix = _deviceService.currentLocalNetworkPrefix;
+        if (localPrefix != null && localPrefix.isNotEmpty) {
+          addresses.add(InternetAddress('$localPrefix.255'));
+        }
+        for (final address in addresses) {
+          socket.send(
+            payload,
+            address,
+            OfflineNearbyService._discoveryPort,
+          );
+        }
+      } catch (error) {
+        Zap.log('OfflineNearby: presence broadcast error: $error');
       }
     }));
   }
@@ -82,8 +96,10 @@ extension OfflineNearbyDiscoveryPresence on OfflineNearbyService {
     if (!force && (_shouldWatchNearby || isDiscoverable.value)) return;
     if (!_socketInitialized && _socket == null) return;
     _socketInitialized = false;
-    _socket?.close();
+    _socketInitFuture = null;
+    final s = _socket;
     _socket = null;
+    s?.close();
     if (AppPlatform.isAndroid) {
       await LocalNetworkPlatformService.releaseMulticastLock();
     }

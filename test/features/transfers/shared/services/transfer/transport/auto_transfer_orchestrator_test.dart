@@ -40,6 +40,24 @@ void main() {
       expect(fallback.sendCalls, 1);
     });
 
+    test('falls back to slower probe when high-priority early-exit route cannot start', () async {
+      final highPriority = _FakeTransport(
+        id: 'lan',
+        score: 100,
+        sendStarted: false,
+      );
+      final remoteFallback = _FakeTransport(id: 'remote', score: 25);
+      final orchestrator = AutoTransferOrchestrator(
+        transports: [highPriority, remoteFallback],
+      );
+
+      final result = await orchestrator.send(_sampleJob());
+
+      expect(result.execution.transportId, 'remote');
+      expect(highPriority.sendCalls, 1);
+      expect(remoteFallback.sendCalls, 1);
+    });
+
     test('ignores unavailable transports', () async {
       final unavailable = _FakeTransport(
         id: 'unavailable',

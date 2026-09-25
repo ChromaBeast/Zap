@@ -85,7 +85,15 @@ class TransferRuntimeSnapshot {
       recipientUid: data['recipientUid'] as String? ?? '',
       progress: (data['progress'] as num?)?.toDouble() ?? 0.0,
       status: data['status'] as String? ?? TransferProgressStatus.pending,
-      stage: data['stage'] as String? ?? TransferRuntimeStage.pending,
+      stage: data['stage'] as String? ??
+          switch (data['status'] as String?) {
+            TransferProgressStatus.done => TransferRuntimeStage.finalizing,
+            TransferProgressStatus.transferring =>
+              TransferRuntimeStage.transferring,
+            TransferProgressStatus.cancelled => TransferRuntimeStage.cancelled,
+            TransferProgressStatus.failed => TransferRuntimeStage.failed,
+            _ => TransferRuntimeStage.pending,
+          },
       startedAt: (data['startedAt'] as num?)?.toInt(),
       updatedAt: (data['updatedAt'] as num?)?.toInt(),
       bytesTransferred: (data['bytesTransferred'] as num?)?.toInt() ?? 0,

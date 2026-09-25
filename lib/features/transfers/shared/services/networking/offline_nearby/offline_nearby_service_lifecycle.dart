@@ -28,16 +28,18 @@ void _offlineNearbyOnClose(LocalNearbyService service) {
     timer.cancel();
   }
   service._transferCleanupTimers.clear();
-  if (service._socketInitialized) {
+  if (service._socketInitialized || service._socket != null) {
     service._socketInitialized = false;
     service._socket?.close();
   }
-  if (service._serverInitialized) {
+  if (service._serverInitialized || service._server != null) {
     service._serverInitialized = false;
     unawaited(service._server?.close(force: true));
   }
   service._socket = null;
   service._server = null;
+  service._socketInitFuture = null;
+  service._serverInitFuture = null;
   service._discoveryStartTime = null;
 }
 

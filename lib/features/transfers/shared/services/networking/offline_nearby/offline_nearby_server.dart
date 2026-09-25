@@ -3,14 +3,31 @@ part of 'offline_nearby_service.dart';
 extension OfflineNearbyServer on OfflineNearbyService {
   Future<void> _ensureServer() async {
     if (_server != null) return;
-    final server = await HttpServer.bind(InternetAddress.anyIPv4, 0);
+    if (_serverInitFuture != null) {
+      return _serverInitFuture;
+    }
+    final completer = Completer<void>();
+    _serverInitFuture = completer.future;
     try {
-      server.listen(_handleServerRequest);
-      _server = server;
-      _serverInitialized = true;
-    } catch (_) {
-      await server.close(force: true);
+      if (_server != null) {
+        completer.complete();
+        return;
+      }
+      final server = await HttpServer.bind(InternetAddress.anyIPv4, 0);
+      try {
+        server.listen(_handleServerRequest);
+        _server = server;
+        _serverInitialized = true;
+      } catch (_) {
+        await server.close(force: true);
+        rethrow;
+      }
+      completer.complete();
+    } catch (e, st) {
+      completer.completeError(e, st);
       rethrow;
+    } finally {
+      _serverInitFuture = null;
     }
   }
 
@@ -18,42 +35,29 @@ extension OfflineNearbyServer on OfflineNearbyService {
     if (!force && (isDiscoverable.value || _shouldAdvertiseOwnDevices)) return;
     if (!_serverInitialized && _server == null) return;
     _serverInitialized = false;
-    await _server?.close(force: true);
+    _serverInitFuture = null;
+    final s = _server;
     _server = null;
+    await s?.close(force: true);
   }
 
   Future<void> _handleServerRequest(HttpRequest request) async {
     final path = request.uri.path;
     if (request.method == 'GET' && path == '/nearby/capabilities') {
-      await _writeJson(
-          request.response, HttpStatus.ok, {'deferredSha256': true});
-      return;
-    }
-    if (request.method == 'POST' && path == '/nearby/request') {
+      await _writeJson(request.response, HttpStatus.ok, {'deferredSha256': true});
+    } else if (request.method == 'POST' && path == '/nearby/request') {
       await _handleIncomingRequest(request);
-      return;
-    }
-    if (request.method == 'POST' && path == '/nearby/confirm') {
+    } else if (request.method == 'POST' && path == '/nearby/confirm') {
       await _handleConfirmRequest(request);
-      return;
-    }
-    if (request.method == 'POST' && path == '/nearby/cancel') {
+    } else if (request.method == 'POST' && path == '/nearby/cancel') {
       await _handleCancelRequest(request);
-      return;
-    }
-    if (request.method == 'GET' && path == '/nearby/resume') {
+    } else if (request.method == 'GET' && path == '/nearby/resume') {
       await _handleResumeRequest(request);
-      return;
-    }
-    if (request.method == 'PUT' && path == '/nearby/upload') {
+    } else if (request.method == 'PUT' && path == '/nearby/upload') {
       await _handleIncomingUpload(request);
-      return;
+    } else {
+      await _writeJson(request.response, HttpStatus.notFound, {'ok': false, 'error': 'not-found'});
     }
-    await _writeJson(
-      request.response,
-      HttpStatus.notFound,
-      {'ok': false, 'error': 'not-found'},
-    );
   }
 
   Future<void> _handleIncomingRequest(HttpRequest request) async {
@@ -273,11 +277,7 @@ extension OfflineNearbyServer on OfflineNearbyService {
     }
   }
 
-  Future<void> _writeJson(
-    HttpResponse response,
-    int statusCode,
-    Map<String, dynamic> data,
-  ) async {
+  Future<void> _writeJson(HttpResponse response, int statusCode, Map<String, dynamic> data) async {
     response.statusCode = statusCode;
     response.headers.contentType = ContentType.json;
     response.write(jsonEncode(data));
