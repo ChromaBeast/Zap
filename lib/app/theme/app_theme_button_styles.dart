@@ -45,12 +45,13 @@ FilledButtonThemeData _buildFilledButtonTheme(Color primaryColor) {
 
 OutlinedButtonThemeData _buildOutlinedButtonTheme(
   Color primaryColor,
-  Color divider,
-) {
+  Color divider, {
+  Color? backgroundColor,
+}) {
   return OutlinedButtonThemeData(
     style: OutlinedButton.styleFrom(
       foregroundColor: primaryColor,
-      backgroundColor: primaryColor.withValues(alpha: 0.05),
+      backgroundColor: backgroundColor ?? divider.withValues(alpha: 0.08),
       minimumSize: const Size.fromHeight(54),
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
       side: BorderSide(color: divider.withValues(alpha: 0.92)),

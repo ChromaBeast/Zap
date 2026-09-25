@@ -121,6 +121,18 @@ void main() {
       expect(entries.first.transportId, 'first');
       expect(entries.first.successCount, 1);
     });
+    test('recovers from synchronous probe exception without stalling', () async {
+      final crashing = _CrashingProbeTransport(id: 'crashing', score: 90);
+      final fallback = _FakeTransport(id: 'fallback', score: 50);
+      final orchestrator = AutoTransferOrchestrator(
+        transports: [crashing, fallback],
+      );
+
+      final result = await orchestrator.send(_sampleJob());
+
+      expect(result.execution.transportId, 'fallback');
+      expect(fallback.sendCalls, 1);
+    });
   });
 }
 
@@ -195,4 +207,31 @@ AutoTransferJob _sampleJob() {
       ),
     ],
   );
+}
+
+class _CrashingProbeTransport extends TransferTransport {
+  _CrashingProbeTransport({required this.id, required this.score});
+
+  @override
+  final String id;
+  final double score;
+
+  @override
+  Future<TransportProbeResult> probe(AutoTransferTarget target) {
+    throw StateError('Synchronous crash in probe');
+  }
+
+  @override
+  Future<TransferExecutionResult> send(
+    AutoTransferJob job, {
+    TransportProbeResult? probeResult,
+  }) async {
+    return TransferExecutionResult(
+      transportId: id,
+      started: false,
+      routeKind: SmartTransferRouteKind.nearby,
+      connectionSubtype: id,
+      localLane: true,
+    );
+  }
 }

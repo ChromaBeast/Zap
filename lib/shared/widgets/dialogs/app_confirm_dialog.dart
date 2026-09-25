@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/widgets/dialogs/app_dialog.dart';
 
 class AppConfirmDialog extends StatelessWidget {
@@ -45,9 +46,18 @@ class AppConfirmDialog extends StatelessWidget {
         OutlinedButton(
           onPressed: onSecondary,
           style: OutlinedButton.styleFrom(
-            foregroundColor:
-                theme.colorScheme.onSurface.withValues(alpha: 0.78),
-            side: BorderSide(color: theme.dividerColor.withValues(alpha: 0.92)),
+            backgroundColor: theme.brightness == Brightness.dark
+                ? AppTokens.raisedDark
+                : AppTokens.raised,
+            foregroundColor: theme.colorScheme.onSurface,
+            side: BorderSide(
+              color: theme.brightness == Brightness.dark
+                  ? AppTokens.border
+                  : AppTokens.lightBorder,
+              width: 1.0,
+            ),
+            elevation: 0.5,
+            shadowColor: Colors.black.withValues(alpha: 0.12),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),

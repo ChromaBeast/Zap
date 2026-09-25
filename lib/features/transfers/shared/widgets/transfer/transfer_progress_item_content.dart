@@ -31,6 +31,7 @@ Widget _buildTransferProgressContent({
           : '$progressPercent%';
   final recovery = _deriveFallbackRecoveryAction(transfer);
   final footer = _buildTransferProgressFooter(
+    context: context,
     theme: Theme.of(context),
     detail: transfer.detail,
     tertiaryText: AppTokens.tertiaryTextFor(context),
