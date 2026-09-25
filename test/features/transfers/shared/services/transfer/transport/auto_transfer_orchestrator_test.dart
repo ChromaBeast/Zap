@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_route_models.dart';
@@ -5,9 +7,30 @@ import 'package:zap/features/transfers/shared/services/transfer/transport/auto_t
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport_models.dart';
 import 'package:zap/shared/models/shareable_file.dart';
+import 'package:zap/shared/models/device_model.dart';
+
+part 'auto_transfer_orchestrator_prepared_fakes.dart';
 
 void main() {
   group('AutoTransferOrchestrator', () {
+    test('device race commits one prepared route and never sends twice', () async {
+      final lan = _PreparedTransport(SmartTransferConnectionSubtype.lanSocket, 100);
+      final remote = _PreparedTransport(SmartTransferConnectionSubtype.webrtcDirect, 25);
+      lan.ready.complete(_PreparedRoute(lan.id));
+      final result = await AutoTransferOrchestrator(
+        transports: [lan, remote],
+      ).send(AutoTransferJob(
+        target: AutoTransferTarget.device(DeviceModel(
+          id: 'device', name: 'Laptop', os: 'windows',
+          lastSeen: DateTime.now(), isOnline: true,
+        ), ownerUid: 'owner'),
+        files: [ShareableFile(name: 'x', size: 1, path: '/tmp/x')],
+      ));
+      expect(result.execution.transportId, lan.id);
+      expect(lan.sendCalls + remote.sendCalls, 0);
+      expect(lan.route!.commits, 1);
+      expect(remote.route?.commits ?? 0, 0);
+    });
     test('uses the highest scoring available transport', () async {
       final slow = _FakeTransport(id: 'slow', score: 30);
       final fast = _FakeTransport(id: 'fast', score: 80);

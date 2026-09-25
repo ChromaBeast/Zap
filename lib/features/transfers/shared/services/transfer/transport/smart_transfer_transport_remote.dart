@@ -3,6 +3,8 @@ import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.d
 import 'package:zap/features/transfers/shared/services/smart_transfer_route_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
+import 'package:zap/shared/models/device_model.dart';
 
 class NearbyCompatTransferTransport extends TransferTransport {
   const NearbyCompatTransferTransport({
@@ -100,6 +102,28 @@ class RemoteSendTransferTransport extends TransferTransport {
   String get id => SmartTransferConnectionSubtype.webrtcDirect;
 
   @override
+  bool get supportsPreparation =>
+      _remoteGateway is SmartTransferPreparedRemoteGateway &&
+      (_remoteGateway as SmartTransferPreparedRemoteGateway)
+          .supportsPreparedDeviceConnection;
+
+  @override
+  Future<PreparedTransferRoute?> prepare(AutoTransferJob job, {
+    TransportProbeResult? probeResult,
+  }) async {
+    final device = job.target.device;
+    final gateway = _remoteGateway;
+    if (device == null || gateway is! SmartTransferPreparedRemoteGateway) {
+      return null;
+    }
+    final preparedGateway = gateway as SmartTransferPreparedRemoteGateway;
+    if (!preparedGateway.supportsPreparedDeviceConnection) return null;
+    final connection = await preparedGateway.prepareDeviceConnection(device);
+    if (connection == null) return null;
+    return _PreparedRemoteDeviceRoute(preparedGateway, connection, device, job);
+  }
+
+  @override
   Future<TransportProbeResult> probe(AutoTransferTarget target) async {
     if (target.device == null && target.friend == null) {
       return TransportProbeResult.unavailable(
@@ -144,4 +168,31 @@ class RemoteSendTransferTransport extends TransferTransport {
   Future<void> cancel(String transferId) async {
     await _remoteGateway.cancelTransfer(transferId);
   }
+}
+
+class _PreparedRemoteDeviceRoute extends PreparedTransferRoute {
+  _PreparedRemoteDeviceRoute(this.gateway, this.connection, this.device, this.job);
+
+  final SmartTransferPreparedRemoteGateway gateway;
+  final DirectTransferConnection connection;
+  final DeviceModel device;
+  final AutoTransferJob job;
+
+  @override
+  String get transportId => SmartTransferConnectionSubtype.webrtcDirect;
+
+  @override
+  Future<TransferExecutionResult> commit() async {
+    await gateway.sendPreparedFilesToDeviceBatch(job.files, device, connection);
+    return const TransferExecutionResult(
+      transportId: SmartTransferConnectionSubtype.webrtcDirect,
+      started: true,
+      routeKind: SmartTransferRouteKind.remote,
+      connectionSubtype: SmartTransferConnectionSubtype.webrtcDirect,
+      localLane: false,
+    );
+  }
+
+  @override
+  Future<void> dispose() => gateway.disposePreparedConnection(connection);
 }

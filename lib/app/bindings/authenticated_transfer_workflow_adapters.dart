@@ -6,6 +6,7 @@ import 'package:zap/features/transfers/friend_share/controllers/friend_share_wor
 import 'package:zap/features/transfers/remote_share/bindings/remote_share_binding.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/workflow/incoming_transfer_workflow_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/workflow/remote_send_workflow_service.dart';
 import 'package:zap/shared/models/device_model.dart';
@@ -48,6 +49,14 @@ RemoteSendWorkflowService buildAuthenticatedRemoteSendWorkflowService() {
           device,
         );
       },
+      prepareDeviceConnection: (device) =>
+          Zap.find<RemoteShareWorkflow>().prepareDeviceConnection(device),
+      sendPreparedFilesToDeviceBatch: (files, device, connection) =>
+          Zap.find<RemoteShareWorkflow>().sendPreparedFilesToDeviceBatch(
+            files, device, connection,
+          ),
+      disposePreparedConnection: (connection) =>
+          Zap.find<RemoteShareWorkflow>().disposePreparedConnection(connection),
       sendFilesToFriendBatch: (files, friend) {
         return Zap.find<RemoteShareWorkflow>().sendFilesToFriendBatch(
           files,
@@ -122,7 +131,8 @@ class AuthenticatedIncomingTransferRuntimeAdapter
   }
 }
 
-class AuthenticatedRemoteSendRuntimeAdapter implements RemoteSendRuntime {
+class AuthenticatedRemoteSendRuntimeAdapter
+    implements RemoteSendRuntime, PreparedRemoteSendRuntime {
   const AuthenticatedRemoteSendRuntimeAdapter({
     required void Function() ensureReady,
     required Future<void> Function(List<ShareableFile>, DeviceModel)
@@ -130,10 +140,19 @@ class AuthenticatedRemoteSendRuntimeAdapter implements RemoteSendRuntime {
     required Future<void> Function(List<ShareableFile>, Friend)
         sendFilesToFriendBatch,
     required Future<void> Function(String) cancelTransfer,
+    required Future<DirectTransferConnection?> Function(DeviceModel)
+        prepareDeviceConnection,
+    required Future<void> Function(List<ShareableFile>, DeviceModel,
+            DirectTransferConnection) sendPreparedFilesToDeviceBatch,
+    required Future<void> Function(DirectTransferConnection)
+        disposePreparedConnection,
   })  : _ensureReady = ensureReady,
         _sendFilesToDeviceBatch = sendFilesToDeviceBatch,
         _sendFilesToFriendBatch = sendFilesToFriendBatch,
-        _cancelTransfer = cancelTransfer;
+        _cancelTransfer = cancelTransfer,
+        _prepareDeviceConnection = prepareDeviceConnection,
+        _sendPreparedFilesToDeviceBatch = sendPreparedFilesToDeviceBatch,
+        _disposePreparedConnection = disposePreparedConnection;
 
   final void Function() _ensureReady;
   final Future<void> Function(List<ShareableFile>, DeviceModel)
@@ -141,6 +160,25 @@ class AuthenticatedRemoteSendRuntimeAdapter implements RemoteSendRuntime {
   final Future<void> Function(List<ShareableFile>, Friend)
       _sendFilesToFriendBatch;
   final Future<void> Function(String) _cancelTransfer;
+  final Future<DirectTransferConnection?> Function(DeviceModel)
+      _prepareDeviceConnection;
+  final Future<void> Function(List<ShareableFile>, DeviceModel,
+      DirectTransferConnection) _sendPreparedFilesToDeviceBatch;
+  final Future<void> Function(DirectTransferConnection)
+      _disposePreparedConnection;
+
+  @override
+  Future<DirectTransferConnection?> prepareDeviceConnection(DeviceModel device) =>
+      _prepareDeviceConnection(device);
+
+  @override
+  Future<void> sendPreparedFilesToDeviceBatch(List<ShareableFile> files,
+          DeviceModel device, DirectTransferConnection connection) =>
+      _sendPreparedFilesToDeviceBatch(files, device, connection);
+
+  @override
+  Future<void> disposePreparedConnection(DirectTransferConnection connection) =>
+      _disposePreparedConnection(connection);
 
   @override
   void ensureReady() => _ensureReady();

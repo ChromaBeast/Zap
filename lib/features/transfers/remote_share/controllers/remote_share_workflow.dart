@@ -61,6 +61,7 @@ part 'mixins/remote_share_direct_transfer_retry.dart';
 part 'mixins/remote_share_direct_transfer_setup.dart';
 part 'mixins/remote_share_direct_transfer_failure.dart';
 part 'mixins/remote_share_direct_transfer_batch.dart';
+part 'mixins/remote_share_direct_transfer_prepared.dart';
 part 'mixins/remote_share_direct_transfer_batch_runtime.dart';
 part 'mixins/remote_share_direct_transfer_batch_entries.dart';
 part 'mixins/remote_share_nudge_mixin.dart';
@@ -109,7 +110,10 @@ class RemoteShareWorkflow extends AppFeatureState
         _RemoteSharePickerMixin,
         _RemoteShareDialogsMixin,
         _RemoteShareExternalShareMixin
-    implements SmartTransferRemoteGateway {
+    implements SmartTransferRemoteGateway, SmartTransferPreparedRemoteGateway {
+  @override
+  bool get supportsPreparedDeviceConnection => true;
+
   final AuthService _authServiceImpl;
   final DeviceService _deviceServiceImpl;
   final TransferRequestService _requestServiceImpl;

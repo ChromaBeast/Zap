@@ -48,6 +48,50 @@ mixin _RemoteSharePickerTargetFlowMixin
     );
   }
 
+  Future<DirectTransferConnection?> prepareDeviceConnection(
+    DeviceModel device,
+  ) async {
+    final uid = _authService.currentUser?.uid;
+    if (uid == null) return null;
+    return _directTransferService.connectToTarget(
+      target: DirectTransferTarget(
+        recipientUid: uid,
+        recipientDeviceId: device.id,
+        displayName: device.name,
+        sameLocalNetworkHint: _deviceService.isLikelySameLocalNetwork(device),
+      ),
+      allowLan: false,
+      onStatus: (status, {detail}) {},
+    );
+  }
+
+  Future<void> sendPreparedFilesToDeviceBatch(
+    List<ShareableFile> files,
+    DeviceModel device,
+    DirectTransferConnection connection,
+  ) async {
+    final uid = _authService.currentUser?.uid;
+    if (uid == null) throw StateError('You must be signed in to send files.');
+    await _sendDirectFilesToTargetBatch(
+      this,
+      files: files,
+      targetUid: uid,
+      targetDeviceId: device.id,
+      displayName: device.name,
+      telemetryType: 'remote_device_send',
+      preference: DirectTransferPreference.auto,
+      sameLocalNetworkHint: _deviceService.isLikelySameLocalNetwork(device),
+      preparedConnection: connection,
+    );
+  }
+
+  Future<void> disposePreparedConnection(
+    DirectTransferConnection connection,
+  ) => _directTransferService.closeConnection(
+        connection: connection,
+        reason: 'route_race_lost',
+      );
+
   Future<void> sendFilesToDeviceAndRemember(DeviceModel device) async {
     final myUid = _authService.currentUser?.uid;
     if (myUid == null) {

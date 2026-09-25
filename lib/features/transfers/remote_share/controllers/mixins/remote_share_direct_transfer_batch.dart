@@ -11,6 +11,7 @@ Future<void> _sendDirectFilesToTargetBatch(
   bool? sameLocalNetworkHint,
   List<String>? transferIds,
   String? friendRequestId,
+  DirectTransferConnection? preparedConnection,
 }) async {
   if (files.isEmpty) return;
   final entries = _buildDirectTransferEntries(
@@ -37,35 +38,11 @@ Future<void> _sendDirectFilesToTargetBatch(
   );
 
   runtime.syncBatchMetadata();
-  final expectedSelfTransfer = _shouldSkipDirectTransferChecksum(
-    controller,
-    targetUid: targetUid,
-    sameLocalNetwork: sameLocalNetworkHint == true,
+  _primePreparedBatchChecksum(
+    controller, targetUid, sameLocalNetworkHint == true, entries,
   );
-  if (!expectedSelfTransfer && entries.isNotEmpty) {
-    _primeDirectTransferChecksum(entries.first);
-  }
 
-  final senderDeviceId = controller._deviceService.currentDeviceId;
-  final reservationService =
-      Zap.isRegistered<TransferSessionReservationService>()
-          ? Zap.find<TransferSessionReservationService>()
-          : null;
-  if (reservationService != null &&
-      senderDeviceId != null &&
-      senderDeviceId.isNotEmpty) {
-    unawaited(() async {
-      try {
-        await reservationService.reserveSession(
-          recipientUid: targetUid,
-          recipientDeviceId: targetDeviceId,
-          senderDeviceId: senderDeviceId,
-        );
-      } catch (error) {
-        Zap.log('RemoteShare: session reservation failed: $error');
-      }
-    }());
-  }
+  _reservePreparedBatchSession(controller, targetUid, targetDeviceId);
 
   unawaited(
     controller._orchestration
@@ -91,10 +68,10 @@ Future<void> _sendDirectFilesToTargetBatch(
     }),
   );
 
-  DirectTransferConnection? connection;
+  DirectTransferConnection? connection = preparedConnection;
   var keepWarm = false;
   try {
-    connection = await controller._directTransferService.connectToTarget(
+    connection ??= await controller._directTransferService.connectToTarget(
       target: runtime.target,
       onStatus: (status, {detail}) =>
           runtime.updateRemaining(status, detail: detail),
@@ -126,6 +103,10 @@ Future<void> _sendDirectFilesToTargetBatch(
         }
       },
     );
+
+    if (preparedConnection != null) {
+      _bindPreparedBatchConnection(controller, runtime, connection);
+    }
 
     await Future.wait([
       for (final entry in runtime.entries)
@@ -247,6 +228,7 @@ Future<void> _sendDirectFilesToTargetBatch(
         ),
       );
     }
+    if (preparedConnection != null) rethrow;
   } on TimeoutException {
     final failedEntries = runtime.remainingEntries();
     for (final entry in failedEntries) {
@@ -263,6 +245,7 @@ Future<void> _sendDirectFilesToTargetBatch(
       toastTitle: 'Connection timed out',
       toastDetail: 'Check your network and try again.',
     );
+    if (preparedConnection != null) rethrow;
   } on StateError catch (e) {
     final failedEntries = runtime.remainingEntries();
     for (final entry in failedEntries) {
@@ -274,6 +257,7 @@ Future<void> _sendDirectFilesToTargetBatch(
       detail: e.message,
       telemetryEnd: 'failed',
     );
+    if (preparedConnection != null) rethrow;
   } catch (e) {
     final failedEntries = runtime.remainingEntries();
     for (final entry in failedEntries) {
@@ -289,6 +273,7 @@ Future<void> _sendDirectFilesToTargetBatch(
       telemetryEnd: 'failed',
       toastTitle: 'Transfer failed',
     );
+    if (preparedConnection != null) rethrow;
   } finally {
     if (connection != null && !keepWarm) {
       await controller._directTransferService.closeConnection(
