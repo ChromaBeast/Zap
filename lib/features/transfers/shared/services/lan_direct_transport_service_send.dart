@@ -22,6 +22,15 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
       for (final f in files)
         if (f.path != null && f.path!.isNotEmpty) f,
     ];
+    final checksumErrors = <int, Object>{};
+    Future<String?> startChecksum(int index) async {
+      try {
+        return await TransferChecksum.sha256ForShareableFile(validFiles[index]);
+      } catch (error) {
+        checksumErrors[index] = error;
+        return null;
+      }
+    }
 
     // checksumFutures[i] is the SHA-256 future for validFiles[i].
     // We kick off index 0 now; subsequent ones are started inside the loop.
@@ -31,8 +40,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
       growable: false,
     );
     if (validFiles.isNotEmpty) {
-      checksumFutures[0] =
-          TransferChecksum.sha256ForShareableFile(validFiles[0]);
+      checksumFutures[0] = startChecksum(0);
     }
 
     final prepared = preparedConnection ??
@@ -55,8 +63,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
         // Pipeline: start hashing the NEXT file now while we work on the
         // current one. By the time we need it, hashing will likely be done.
         if (index + 1 < validFiles.length) {
-          checksumFutures[index + 1] =
-              TransferChecksum.sha256ForShareableFile(validFiles[index + 1]);
+          checksumFutures[index + 1] = startChecksum(index + 1);
         }
 
         _activeSockets[transferId] = socket;
@@ -80,6 +87,9 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
 
           // Await the checksum that was started earlier (usually already done).
           final checksum = await checksumFutures[index];
+          if (checksumErrors.containsKey(index)) {
+            throw checksumErrors[index]!;
+          }
 
           await _writeFrame(socket, {
             'type': 'file_offer',
