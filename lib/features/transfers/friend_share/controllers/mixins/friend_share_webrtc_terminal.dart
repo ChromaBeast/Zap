@@ -14,7 +14,6 @@ extension FriendShareWebRtcTerminal on FriendShareWorkflow {
   }
 
   void _handleTransferFinalized(WebRTCTransferFinalization finalization) {
-    final runtimeOwner = _transferRuntimeOwners[finalization.transferId];
     final activeId = _transfers.containsKey(finalization.transferId)
         ? finalization.transferId
         : _firstDownloadInProgress();
@@ -26,6 +25,8 @@ extension FriendShareWebRtcTerminal on FriendShareWorkflow {
       }
       return;
     }
+    final runtimeOwner = _transferRuntimeOwners[activeId] ??
+        _transferRuntimeOwners[finalization.transferId];
     _transferSessionIds.remove(activeId);
     final transfer = _transfers[activeId];
     if (finalization.isCancelled) {

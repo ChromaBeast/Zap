@@ -1,0 +1,4 @@
+• Fixed transfer completion: Resolved an issue where transfers could reach 100% on the receiver but remain stuck in finalizing.
+• Seamless friend share: Ensured all file transfers transition smoothly to Completed on both sender and receiver devices.
+• Enhanced transfer reliability: Improved cleanup and notification delivery across local and remote transfer routes.
+• General performance improvements and stability enhancements.

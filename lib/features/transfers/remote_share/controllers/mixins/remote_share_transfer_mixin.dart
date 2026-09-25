@@ -233,14 +233,24 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
         if (index != -1 && _activeRemoteTransfers[index].phase.isTerminal) {
           return;
         }
+        final phase = transferRuntimeUiPhase(snapshot);
         _updateTransfer(
           transferId,
           progress: snapshot.progress,
           status: transferRuntimeStatusLabel(snapshot),
           detail: snapshot.failureReason,
-          phase: transferRuntimeUiPhase(snapshot),
+          phase: phase,
         );
-        _setLiveCancelAction(transferId);
+        if (phase.isTerminal) {
+          _setTransferActions(transferId);
+          _scheduleTransferCleanup(transferId);
+          _telemetry.end(
+            transferId,
+            phase == TransferUiPhase.completed ? 'completed' : 'failed',
+          );
+        } else {
+          _setLiveCancelAction(transferId);
+        }
       },
       onError: (Object error) {
         final index =
