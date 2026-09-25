@@ -1,4 +1,5 @@
 part of '../webrtc_manager.dart';
+
 extension WebRTCConnectionHandlerConnect on WebRTCManager {
   /// Starts a WebRTC connection to a target device.
   Future<void> startConnection(String targetDeviceId,
@@ -81,18 +82,17 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
       ),
     );
     final turnRefreshStopwatch = Stopwatch()..start();
-    // STUN-first: skip TURN fetch/allocation on direct attempts so TURN
-    // bandwidth is only consumed when relay is actually needed.
-    if (forceRelay) {
-      await _refreshTurnConfiguration();
-    }
+    final routingMode =
+        GetStorage().read<String>('connection_routing_mode') ?? 'automatic';
+    await _refreshTurnForConnection(
+        forceRelay: forceRelay, routingMode: routingMode);
     _throwIfTransferCancelled(transferSessionId);
     turnRefreshStopwatch.stop();
     final configBuildStopwatch = Stopwatch()..start();
     final config = _buildRtcConfiguration(
       connectionProfile: connectionProfile,
       forceRelay: forceRelay,
-      includeTurnServers: forceRelay,
+      includeTurnServers: routingMode != 'local_lan',
     );
     configBuildStopwatch.stop();
     final turnUrls = _extractTurnUrls(configOverride: config);
@@ -280,6 +280,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     }
     return urls;
   }
+
   String _describeTurnServerGroup(List<String> turnUrls) {
     if (turnUrls.isEmpty) return 'none';
     final normalizedUrls = turnUrls.map((url) => url.toLowerCase()).toList();

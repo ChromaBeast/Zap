@@ -12,7 +12,9 @@ class FriendLanTransferTransport extends TransferTransport {
     required LocalNearbyService nearby,
     required TransferSessionService sessions,
     required SmartTransferDeviceGateway devices,
-  }) : _nearby = nearby, _sessions = sessions, _devices = devices;
+  })  : _nearby = nearby,
+        _sessions = sessions,
+        _devices = devices;
 
   final LocalNearbyService _nearby;
   final TransferSessionService _sessions;
@@ -29,7 +31,8 @@ class FriendLanTransferTransport extends TransferTransport {
     final uid = target.recipientUid;
     if (target.friend == null || uid == null) return _unavailable();
     final peer = await _nearby.waitForUserPeer(
-      uid, timeout: const Duration(milliseconds: 1200),
+      uid,
+      timeout: const Duration(milliseconds: 1200),
     );
     if (peer == null || peer.isExpired) return _unavailable();
     return TransportProbeResult.available(
@@ -42,13 +45,16 @@ class FriendLanTransferTransport extends TransferTransport {
   }
 
   @override
-  Future<TransferExecutionResult> send(AutoTransferJob job, {
+  Future<TransferExecutionResult> send(
+    AutoTransferJob job, {
     TransportProbeResult? probeResult,
   }) async {
     final peer = probeResult?.metadata as LocalNearbyPeer?;
     final uid = job.target.recipientUid;
     final senderDeviceId = _devices.currentDeviceId;
-    if (peer == null || uid == null || senderDeviceId == null ||
+    if (peer == null ||
+        uid == null ||
+        senderDeviceId == null ||
         peer.isExpired) {
       return _result(false);
     }
@@ -61,14 +67,26 @@ class FriendLanTransferTransport extends TransferTransport {
     if (secret == null) return _result(false);
     var uploadStarted = false;
     final sent = await _nearby.sendFilesToPeer(
-      peer, job.files,
+      peer,
+      job.files,
       friendSessionId: session.transferId,
       friendSecret: secret,
       silentFailure: true,
       handshakeTimeout: const Duration(seconds: 7),
       onTransferStarted: () => uploadStarted = true,
     );
-    return _result(sent || uploadStarted);
+    if (!sent && uploadStarted) {
+      return TransferExecutionResult(
+        transportId: id,
+        started: false,
+        routeKind: SmartTransferRouteKind.lan,
+        connectionSubtype: SmartTransferConnectionSubtype.nearbyCompat,
+        localLane: true,
+        terminalFailure: true,
+        detail: 'LAN upload failed after transfer started',
+      );
+    }
+    return _result(sent);
   }
 
   TransportProbeResult _unavailable() => TransportProbeResult.unavailable(

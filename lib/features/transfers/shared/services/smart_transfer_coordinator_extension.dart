@@ -43,6 +43,11 @@ extension SmartTransferCoordinatorExtension on SmartTransferCoordinator {
     List<ShareableFile> files,
   ) async {
     _ensureAuthenticated();
+    if (_storage?.read<String>('connection_routing_mode') ==
+        'privacy_relay') {
+      await _remoteSendWorkflow.sendFilesToFriendBatch(files, friend);
+      return SmartTransferLane.remote;
+    }
     startDiscoveryIfNeeded();
     _maybeRefreshNetworkContext();
     final result = await _autoRoute().send(
@@ -51,6 +56,9 @@ extension SmartTransferCoordinatorExtension on SmartTransferCoordinator {
         files: files,
       ),
     );
+    if (result.execution.terminalFailure) {
+      throw StateError(result.execution.detail ?? 'Transfer failed after starting.');
+    }
     return result.localLane
         ? SmartTransferLane.local
         : SmartTransferLane.remote;
@@ -61,12 +69,15 @@ extension SmartTransferCoordinatorExtension on SmartTransferCoordinator {
     List<ShareableFile> files,
   ) async {
     _ensureAuthenticated();
-    await _autoRoute().send(
+    final result = await _autoRoute().send(
       AutoTransferJob(
         target: AutoTransferTarget.nearbyPeer(peer),
         files: files,
       ),
     );
+    if (result.execution.terminalFailure) {
+      throw StateError(result.execution.detail ?? 'Transfer failed after starting.');
+    }
     return SmartTransferLane.local;
   }
 

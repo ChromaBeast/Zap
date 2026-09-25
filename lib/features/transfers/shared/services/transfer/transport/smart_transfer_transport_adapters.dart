@@ -5,6 +5,7 @@ import 'package:zap/features/transfers/shared/services/networking/offline_nearby
 import 'package:zap/features/transfers/shared/services/smart_transfer_route_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport_models.dart';
+import 'package:zap/shared/models/device_model.dart';
 
 export 'smart_transfer_transport_remote.dart';
 
@@ -22,6 +23,9 @@ class LanSocketTransferTransport extends TransferTransport {
   String get id => SmartTransferConnectionSubtype.lanSocket;
 
   @override
+  bool get supportsPreparation => true;
+
+  @override
   Future<TransportProbeResult> probe(AutoTransferTarget target) async {
     final device = target.device;
     final ownerUid = target.recipientUid;
@@ -29,7 +33,7 @@ class LanSocketTransferTransport extends TransferTransport {
     if (device == null || ownerUid == null || discovery == null) {
       return _unavailable(TransportFailureReason.unsupported);
     }
-    final endpoint = discovery.resolvedEndpointForDevice(ownerUid, device.id);
+    final endpoint = discovery.cachedEndpointForDevice(ownerUid, device.id);
     final canAttempt = _lanTransport.canAttemptDevice(
       device,
       sameAccount: true,
@@ -64,6 +68,26 @@ class LanSocketTransferTransport extends TransferTransport {
     return _result(started: sent);
   }
 
+  @override
+  Future<PreparedTransferRoute?> prepare(AutoTransferJob job, {
+    TransportProbeResult? probeResult,
+  }) async {
+    final device = job.target.device;
+    if (device == null) return null;
+    final connection = await _lanTransport.prepareDeviceConnection(
+      device,
+      endpoint: probeResult?.metadata as LanDiscoveredEndpoint?,
+      connectTimeout: const Duration(milliseconds: 900),
+    );
+    if (connection == null) return null;
+    return _PreparedLanSocketRoute(
+      transport: _lanTransport,
+      connection: connection,
+      device: device,
+      job: job,
+    );
+  }
+
   TransportProbeResult _unavailable([
     TransportFailureReason reason = TransportFailureReason.unavailable,
   ]) {
@@ -89,6 +113,43 @@ class LanSocketTransferTransport extends TransferTransport {
   Future<void> cancel(String transferId) async {
     await _lanTransport.cancelTransfer(transferId);
   }
+}
+
+class _PreparedLanSocketRoute extends PreparedTransferRoute {
+  _PreparedLanSocketRoute({
+    required this.transport,
+    required this.connection,
+    required this.device,
+    required this.job,
+  });
+
+  final LanDirectTransportService transport;
+  final PreparedLanConnection connection;
+  final DeviceModel device;
+  final AutoTransferJob job;
+
+  @override
+  String get transportId => SmartTransferConnectionSubtype.lanSocket;
+
+  @override
+  Future<TransferExecutionResult> commit() async {
+    final sent = await transport.sendFilesToDevice(
+      device,
+      job.files,
+      preparedConnection: connection,
+      silentFailure: true,
+    );
+    return TransferExecutionResult(
+      transportId: transportId,
+      started: sent,
+      routeKind: SmartTransferRouteKind.lan,
+      connectionSubtype: SmartTransferConnectionSubtype.lanSocket,
+      localLane: true,
+    );
+  }
+
+  @override
+  Future<void> dispose() => connection.dispose();
 }
 
 class NearbyNativeTransferTransport extends TransferTransport {
