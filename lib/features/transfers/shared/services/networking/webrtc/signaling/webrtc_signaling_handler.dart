@@ -10,7 +10,9 @@ extension WebRTCSignalingHandler on WebRTCManager {
     if (sdp.isEmpty || sdpType.isEmpty) {
       Zap.log('WebRTC: Rejecting $context with empty or missing SDP');
       _logTransferState('remote_description_rejected_invalid_sdp', data: {
-        'context': context, 'sdpType': sdpType, 'hasSdp': sdp.isNotEmpty,
+        'context': context,
+        'sdpType': sdpType,
+        'hasSdp': sdp.isNotEmpty,
       });
       return false;
     }
@@ -40,11 +42,10 @@ extension WebRTCSignalingHandler on WebRTCManager {
       preserveSignalingContext: true,
       targetTransferSessionId: sessionId,
     );
-    if (session.connectionProfile != WebRTCConnectionProfile.lanOptimized) {
-      unawaited(_refreshTurnConfiguration().catchError((Object error) {
-        Zap.log('WebRTC: Receiver TURN refresh failed: $error');
-      }));
-    }
+    final routingMode =
+        GetStorage().read<String>('connection_routing_mode') ?? 'automatic';
+    await _refreshTurnForConnection(
+        forceRelay: false, routingMode: routingMode);
     if (sessionId != null) {
       _throwIfTransferCancelled(sessionId);
     }
@@ -54,11 +55,13 @@ extension WebRTCSignalingHandler on WebRTCManager {
     final peerConnection = await _takeOrCreatePeerConnection(config);
     session.peerConnection = peerConnection;
     _clearSessionConnectionSnapshot(session);
-    _logTransferState('peer_connection_created_for_offer', transferId: sessionId, data: {
-      'profile': session.connectionProfile.name,
-      'policy': config['iceTransportPolicy'],
-      'pool': config['iceCandidatePoolSize'],
-    });
+    _logTransferState('peer_connection_created_for_offer',
+        transferId: sessionId,
+        data: {
+          'profile': session.connectionProfile.name,
+          'policy': config['iceTransportPolicy'],
+          'pool': config['iceCandidatePoolSize'],
+        });
     _bindPeerConnectionHandlers(transferSessionId: sessionId);
 
     if (session.remoteSupportsNegotiatedDataChannel) {
@@ -84,7 +87,8 @@ extension WebRTCSignalingHandler on WebRTCManager {
 
     if (!identical(session.peerConnection, peerConnection)) {
       Zap.log('WebRTC: Offer handling aborted because peer connection changed');
-      _logTransferState('offer_handling_aborted_stale_peer', transferId: sessionId);
+      _logTransferState('offer_handling_aborted_stale_peer',
+          transferId: sessionId);
       unawaited(peerConnection.close());
       return;
     }
@@ -177,7 +181,8 @@ extension WebRTCSignalingHandler on WebRTCManager {
         sessionId == null ? _session : _sessionStore.sessionFor(sessionId);
     final peerConnection = session?.peerConnection;
     if (session == null || peerConnection == null) {
-      _logTransferState('answer_ignored_missing_session', transferId: sessionId);
+      _logTransferState('answer_ignored_missing_session',
+          transferId: sessionId);
       return;
     }
 

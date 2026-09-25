@@ -50,31 +50,45 @@ class AutoTransferOrchestrator {
     final fastCompleter = Completer<List<TransportProbeResult>>();
     final activeProbesCount = _transports.length;
 
+    void recordCompletion(TransportProbeResult result) {
+      allProbes.add(result);
+      if (!fastCompleter.isCompleted &&
+          result.available &&
+          result.score >= earlyExitScoreThreshold) {
+        fastCompleter.complete(List.of(allProbes));
+      }
+      if (allProbes.length == activeProbesCount) {
+        if (!fastCompleter.isCompleted) fastCompleter.complete(List.of(allProbes));
+        if (!allProbesCompleter.isCompleted) allProbesCompleter.complete(List.of(allProbes));
+      }
+    }
+
     if (_transports.isEmpty) {
       fastCompleter.complete([]);
       allProbesCompleter.complete([]);
     } else {
-      var completedCount = 0;
       for (final transport in _transports) {
-        _safeProbe(transport, job.target).then((result) {
-          allProbes.add(result);
-          completedCount++;
-          if (!fastCompleter.isCompleted &&
-              result.available &&
-              result.score >= earlyExitScoreThreshold) {
-            fastCompleter.complete(List.of(allProbes));
-          }
-          if (completedCount == activeProbesCount) {
-            if (!fastCompleter.isCompleted) fastCompleter.complete(allProbes);
-            if (!allProbesCompleter.isCompleted) allProbesCompleter.complete(allProbes);
-          }
-        }).catchError((_) {
-          completedCount++;
-          if (completedCount == activeProbesCount) {
-            if (!fastCompleter.isCompleted) fastCompleter.complete(allProbes);
-            if (!allProbesCompleter.isCompleted) allProbesCompleter.complete(allProbes);
-          }
-        });
+        try {
+          _safeProbe(transport, job.target).then((result) {
+            recordCompletion(result);
+          }).catchError((error) {
+            recordCompletion(TransportProbeResult.unavailable(
+              transportId: transport.id,
+              routeKind: 'unknown',
+              connectionSubtype: 'unknown',
+              failureReason: TransportFailureReason.failed,
+              detail: error.toString(),
+            ));
+          });
+        } catch (error) {
+          recordCompletion(TransportProbeResult.unavailable(
+            transportId: transport.id,
+            routeKind: 'unknown',
+            connectionSubtype: 'unknown',
+            failureReason: TransportFailureReason.failed,
+            detail: error.toString(),
+          ));
+        }
       }
     }
 

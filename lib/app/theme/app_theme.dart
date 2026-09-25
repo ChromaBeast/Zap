@@ -152,7 +152,11 @@ class AppTheme {
       ),
       elevatedButtonTheme: _buildElevatedButtonTheme(primaryColor),
       filledButtonTheme: _buildFilledButtonTheme(primaryColor),
-      outlinedButtonTheme: _buildOutlinedButtonTheme(primaryColor, divider),
+      outlinedButtonTheme: _buildOutlinedButtonTheme(
+        primaryColor,
+        divider,
+        backgroundColor: elevatedSurface,
+      ),
       textButtonTheme: _buildTextButtonTheme(primaryColor),
       cardTheme: CardThemeData(
         elevation: 0,

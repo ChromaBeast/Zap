@@ -1,6 +1,7 @@
 part of 'transfer_progress_item.dart';
 
 Widget? _buildTransferProgressFooter({
+  required BuildContext context,
   required ThemeData theme,
   required String? detail,
   required Color tertiaryText,
@@ -52,18 +53,21 @@ Widget? _buildTransferProgressFooter({
           children: [
             if (hasSecondaryAction)
               _transferProgressActionButton(
+                context: context,
                 onPressed: secondaryAction,
                 label: secondaryActionLabel,
                 isPrimary: false,
               ),
             if (!hasSecondaryAction && hasFallbackSecondaryAction)
               _transferProgressActionButton(
+                context: context,
                 onPressed: fallbackSecondaryAction,
                 label: fallbackSecondaryActionLabel,
                 isPrimary: false,
               ),
             if (hasAction)
               _transferProgressActionButton(
+                context: context,
                 onPressed: action,
                 label: actionLabel,
                 isPrimary: true,
@@ -71,6 +75,7 @@ Widget? _buildTransferProgressFooter({
               ),
             if (!hasAction && hasFallbackAction)
               _transferProgressActionButton(
+                context: context,
                 onPressed: fallbackAction,
                 label: fallbackActionLabel,
                 isPrimary: true,
@@ -84,25 +89,37 @@ Widget? _buildTransferProgressFooter({
 }
 
 Widget _transferProgressActionButton({
+  required BuildContext context,
   required VoidCallback? onPressed,
   required String? label,
   required bool isPrimary,
   Color? accent,
 }) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  final primaryBg = accent ?? AppTokens.signalBlue;
+  final secondaryBg = isDark ? AppTokens.raisedDark : AppTokens.raised;
+  final secondaryBorder = isDark ? AppTokens.border : AppTokens.lightBorder;
+  final secondaryFg = isDark ? AppTokens.inkPrimaryDk : AppTokens.inkPrimary;
+
   return TextButton(
     onPressed: onPressed,
     style: TextButton.styleFrom(
-      foregroundColor: isPrimary ? Colors.white : null,
-      backgroundColor: isPrimary ? accent : null,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      minimumSize: const Size(0, 44),
+      foregroundColor: isPrimary ? Colors.white : secondaryFg,
+      backgroundColor: isPrimary ? primaryBg : secondaryBg,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      minimumSize: const Size(0, 42),
+      elevation: isPrimary ? 0 : 0.5,
+      shadowColor: Colors.black.withValues(alpha: 0.12),
       shape: RoundedRectangleBorder(
-        side: isPrimary || accent == null
+        side: isPrimary
             ? BorderSide.none
-            : BorderSide(color: accent.withValues(alpha: 0.18)),
+            : BorderSide(color: secondaryBorder, width: 1.0),
         borderRadius: BorderRadius.circular(10),
       ),
     ),
-    child: Text(label ?? ''),
+    child: Text(
+      label ?? '',
+      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+    ),
   );
 }
