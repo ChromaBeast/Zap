@@ -3,6 +3,7 @@ import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/models/shareable_file.dart';
+import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
 
 abstract class RemoteSendRuntime {
   void ensureReady();
@@ -11,14 +12,58 @@ abstract class RemoteSendRuntime {
   Future<void> cancelTransfer(String transferId);
 }
 
+abstract interface class PreparedRemoteSendRuntime {
+  Future<DirectTransferConnection?> prepareDeviceConnection(DeviceModel device);
+  Future<void> sendPreparedFilesToDeviceBatch(
+    List<ShareableFile> files,
+    DeviceModel device,
+    DirectTransferConnection connection,
+  );
+  Future<void> disposePreparedConnection(DirectTransferConnection connection);
+}
+
 class RemoteSendWorkflowService extends AppResource
-    implements SmartTransferRemoteGateway {
+    implements SmartTransferRemoteGateway, SmartTransferPreparedRemoteGateway {
   final RemoteSendRuntime _runtime;
 
   RemoteSendWorkflowService({required RemoteSendRuntime runtime})
       : _runtime = runtime;
 
   void ensureRuntimeReady() => _runtime.ensureReady();
+
+  @override
+  bool get supportsPreparedDeviceConnection =>
+      _runtime is PreparedRemoteSendRuntime;
+
+  @override
+  Future<DirectTransferConnection?> prepareDeviceConnection(DeviceModel device) {
+    ensureRuntimeReady();
+    final runtime = _runtime;
+    if (runtime is! PreparedRemoteSendRuntime) return Future.value();
+    return (runtime as PreparedRemoteSendRuntime).prepareDeviceConnection(device);
+  }
+
+  @override
+  Future<void> sendPreparedFilesToDeviceBatch(
+    List<ShareableFile> files,
+    DeviceModel device,
+    DirectTransferConnection connection,
+  ) {
+    final runtime = _runtime;
+    if (runtime is! PreparedRemoteSendRuntime) {
+      throw StateError('Prepared remote send is unavailable.');
+    }
+    return (runtime as PreparedRemoteSendRuntime)
+        .sendPreparedFilesToDeviceBatch(files, device, connection);
+  }
+
+  @override
+  Future<void> disposePreparedConnection(DirectTransferConnection connection) {
+    final runtime = _runtime;
+    if (runtime is! PreparedRemoteSendRuntime) return Future.value();
+    return (runtime as PreparedRemoteSendRuntime)
+        .disposePreparedConnection(connection);
+  }
 
   @override
   Future<void> sendFilesToDeviceBatch(

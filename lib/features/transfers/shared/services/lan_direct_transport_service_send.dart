@@ -6,12 +6,11 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
     List<ShareableFile> files, {
     LanDiscoveredEndpoint? endpoint,
     bool silentFailure = false,
+    Duration connectTimeout = const Duration(seconds: 4),
+    PreparedLanConnection? preparedConnection,
   }) async {
-    if (!canAttemptDevice(device, sameAccount: true)) return false;
-    final host = endpoint?.host ?? device.ipAddress;
-    final port = endpoint?.port ?? device.lanDirectPort;
-    if (host == null || host.isEmpty || port == null || port <= 0) {
-      return false;
+    if (preparedConnection != null && preparedConnection.deviceId != device.id) {
+      throw StateError('Prepared LAN connection targets another device.');
     }
 
     // Collect transfer IDs for this batch so failure scoping stays tight.
@@ -36,28 +35,17 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
           TransferChecksum.sha256ForShareableFile(validFiles[0]);
     }
 
-    final socket = await Socket.connect(
-      host,
-      port,
-      timeout: const Duration(seconds: 4),
-    );
-    final reader = _SocketReader(socket);
+    final prepared = preparedConnection ??
+        await prepareDeviceConnection(
+          device,
+          endpoint: endpoint,
+          connectTimeout: connectTimeout,
+        );
+    if (prepared == null) return false;
+    final socket = prepared.socket;
+    final reader = prepared._reader;
     var started = false;
     try {
-      await _writeFrame(socket, {
-        'type': 'hello',
-        'version': LanDirectTransportService._protocolVersion,
-        'senderUid': _authService.currentUser?.uid,
-        'senderDeviceId': _deviceService.currentDeviceId,
-        'targetDeviceId': device.id,
-      });
-      final hello = await reader.readFrame(
-          timeout: LanDirectTransportService._frameTimeout);
-      if (hello['accepted'] != true) return false;
-      if (hello['senderDeviceId'] != device.id) {
-        throw StateError('Device ID mismatch. Connected to wrong device.');
-      }
-
       for (var index = 0; index < validFiles.length; index += 1) {
         final file = validFiles[index];
         final transferId =
@@ -187,9 +175,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
       }
       rethrow;
     } finally {
-      reader.close();
-      await socket.flush();
-      await socket.close();
+      await prepared.dispose();
     }
   }
 

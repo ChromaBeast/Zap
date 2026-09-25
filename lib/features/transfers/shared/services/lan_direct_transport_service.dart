@@ -33,6 +33,7 @@ part 'lan_direct_transport_service_transfer_support.dart';
 part 'lan_direct_transport_service_receive_io.dart';
 part 'lan_direct_transport_service_socket.dart';
 part 'lan_direct_transport_service_send.dart';
+part 'lan_direct_transport_service_prepare.dart';
 
 class LanDirectTransportService extends AppResource {
   LanDirectTransportService({

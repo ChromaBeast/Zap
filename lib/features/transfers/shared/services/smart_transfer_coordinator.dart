@@ -120,42 +120,12 @@ class SmartTransferCoordinator extends AppResource {
     List<ShareableFile> files,
   ) async {
     _ensureAuthenticated();
+    if (_storage?.read<String>('connection_routing_mode') == 'privacy_relay') {
+      await _remoteSendWorkflow.sendFilesToDeviceBatch(files, device);
+      return SmartTransferLane.remote;
+    }
     startDiscoveryIfNeeded();
     _maybeRefreshNetworkContext();
-    // Prefer cached LAN endpoint when available to avoid discovery delay.
-    try {
-      final ownerUid = _authService.currentUserId;
-      if (ownerUid != null &&
-          _lanDiscoveryService != null &&
-          _lanDirectTransportService != null) {
-        final cached =
-            _lanDiscoveryService!.cachedEndpointForDevice(ownerUid, device.id);
-        if (cached != null) {
-          try {
-            // Pass the cached endpoint directly â skip the ping TCP probe.
-            // A stale endpoint surfaces naturally as a connection failure inside
-            // sendFilesToDevice, which we catch below and use to purge the cache
-            // before falling through to _autoRoute().
-            final sent = await _lanDirectTransportService!
-                .sendFilesToDevice(device, files, endpoint: cached, silentFailure: true);
-            if (sent) return SmartTransferLane.local;
-          } catch (e) {
-            // Purge the stale cache entry but do NOT rethrow â fall through
-            // to _autoRoute() so Nearby/WebRTC can be tried as a fallback.
-            Zap.log(
-              'SmartTransferCoordinator: cached LAN fast-path transfer '
-              'failed ($e) â falling through to auto-route.',
-            );
-            unawaited(
-              _lanDiscoveryService!.purgeCachedEndpoint(ownerUid, device.id),
-            );
-          }
-        }
-      }
-    } catch (e) {
-      Zap.log('SmartTransferCoordinator: cached LAN fast-path failed: $e');
-    }
-
     final result = await _autoRoute().send(
       AutoTransferJob(
         target: AutoTransferTarget.device(
@@ -165,6 +135,9 @@ class SmartTransferCoordinator extends AppResource {
         files: files,
       ),
     );
+    if (result.execution.terminalFailure) {
+      throw StateError(result.execution.detail ?? 'Transfer failed after starting.');
+    }
     return result.localLane
         ? SmartTransferLane.local
         : SmartTransferLane.remote;

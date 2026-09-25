@@ -157,6 +157,7 @@ class TransferExecutionResult {
     required this.connectionSubtype,
     required this.localLane,
     this.detail,
+    this.terminalFailure = false,
   });
 
   final String transportId;
@@ -165,6 +166,9 @@ class TransferExecutionResult {
   final String connectionSubtype;
   final bool localLane;
   final String? detail;
+
+  /// The route failed after it began handling the file; do not resend it.
+  final bool terminalFailure;
 }
 
 class AutoTransferAttempt {

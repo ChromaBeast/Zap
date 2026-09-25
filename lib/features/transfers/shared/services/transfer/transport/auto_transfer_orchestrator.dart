@@ -4,6 +4,9 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_route_quality_cache.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transport/prepared_transfer_race.dart';
+import 'package:zap/features/transfers/shared/services/smart_transfer_route_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transport/auto_transfer_probe.dart';
 
 class AutoTransferOrchestrator {
   AutoTransferOrchestrator({
@@ -56,7 +59,7 @@ class AutoTransferOrchestrator {
     } else {
       var completedCount = 0;
       for (final transport in _transports) {
-        _safeProbe(transport, job.target).then((result) {
+        safeTransferProbe(transport, job.target, probeTimeout).then((result) {
           allProbes.add(result);
           completedCount++;
           if (!fastCompleter.isCompleted &&
@@ -79,6 +82,14 @@ class AutoTransferOrchestrator {
     }
 
     var probes = await fastCompleter.future;
+    if (job.target.kind == AutoTransferTargetKind.device &&
+        probes.any((p) => p.transportId == SmartTransferConnectionSubtype.lanSocket && p.available) &&
+        !probes.any((p) => p.transportId == SmartTransferConnectionSubtype.webrtcDirect)) {
+      probes = await allProbesCompleter.future.timeout(
+        const Duration(milliseconds: 20),
+        onTimeout: () => List.of(allProbes),
+      );
+    }
 
     final scoreAdjustments = <String, double>{
       for (final probe in probes)
@@ -153,6 +164,42 @@ class AutoTransferOrchestrator {
         return bScore.compareTo(aScore);
       });
 
+    final lanProbe = initialRanked.where((p) =>
+        p.transportId == SmartTransferConnectionSubtype.lanSocket).firstOrNull;
+    final remoteProbe = initialRanked.where((p) =>
+        p.transportId == SmartTransferConnectionSubtype.webrtcDirect).firstOrNull;
+    final lan = lanProbe == null ? null : _transportById(lanProbe.transportId);
+    final remote = remoteProbe == null ? null : _transportById(remoteProbe.transportId);
+    if (job.target.kind == AutoTransferTargetKind.device && lanProbe != null &&
+        remoteProbe != null && lan?.supportsPreparation == true &&
+        remote?.supportsPreparation == true) {
+      final prepared = await racePreparedDeviceRoutes(
+        job: job,
+        lan: lan!, lanProbe: lanProbe,
+        remote: remote!, remoteProbe: remoteProbe,
+      );
+      attemptedIds.addAll([lan.id, remote.id]);
+      if (prepared != null) {
+        attempts.add(AutoTransferAttempt(
+          transportId: prepared.transportId, available: true,
+          detail: 'Authenticated connection ready.',
+        ));
+        final execution = await prepared.commit();
+        if (!execution.started) throw StateError('Prepared route could not send.');
+        _routeQualityCache.recordSuccess(
+          targetKey: targetKey, transportId: execution.transportId,
+        );
+        _recordDecision(
+          target: job.target, targetKey: targetKey, networkHint: networkHint,
+          selectedTransportId: execution.transportId, probes: probes,
+          scoreAdjustments: scoreAdjustments,
+        );
+        return AutoTransferResult(
+          execution: execution, attempts: attempts, diagnostics: _lastDecision,
+        );
+      }
+    }
+
     final fastResult = await tryRanked(initialRanked);
     if (fastResult != null) return fastResult;
 
@@ -192,34 +239,6 @@ class AutoTransferOrchestrator {
       scoreAdjustments: scoreAdjustments,
     );
     throw StateError('No available transfer route could start.');
-  }
-
-  Future<TransportProbeResult> _safeProbe(
-    TransferTransport transport,
-    AutoTransferTarget target,
-  ) async {
-    try {
-      final timeoutDuration = transport.probeTimeout != const Duration(milliseconds: 1800)
-          ? transport.probeTimeout
-          : probeTimeout;
-      return await transport.probe(target).timeout(timeoutDuration);
-    } on TimeoutException {
-      return TransportProbeResult.unavailable(
-        transportId: transport.id,
-        routeKind: 'unknown',
-        connectionSubtype: 'unknown',
-        failureReason: TransportFailureReason.timeout,
-        detail: 'Probe timed out.',
-      );
-    } catch (error) {
-      return TransportProbeResult.unavailable(
-        transportId: transport.id,
-        routeKind: 'unknown',
-        connectionSubtype: 'unknown',
-        failureReason: TransportFailureReason.failed,
-        detail: error.toString(),
-      );
-    }
   }
 
   double _score(TransportProbeResult probe, double qualityAdjustment) {

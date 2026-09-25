@@ -80,9 +80,6 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
     List<String> urls, {
     required WebRTCConnectionProfile connectionProfile,
   }) {
-    if (connectionProfile == WebRTCConnectionProfile.lanOptimized) {
-      return const [];
-    }
     return prioritizeTurnUrlsForTransport(
       urls,
       preferredTransport: _preferredTurnTransportForCurrentNetwork(),
@@ -100,7 +97,8 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
     bool includeTurnServers = true,
   }) {
     final box = GetStorage();
-    final routingMode = box.read<String>('connection_routing_mode') ?? 'automatic';
+    final routingMode =
+        box.read<String>('connection_routing_mode') ?? 'automatic';
     final customIceText = box.read<String>('custom_ice_servers') ?? '';
 
     final actualForceRelay = forceRelay || (routingMode == 'privacy_relay');
@@ -113,8 +111,11 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
         .toList();
 
     if (customUrls.isNotEmpty) {
-      final customStuns = customUrls.where((u) => u.startsWith('stun:')).toList();
-      final customTurns = customUrls.where((u) => u.startsWith('turn:') || u.startsWith('turns:')).toList();
+      final customStuns =
+          customUrls.where((u) => u.startsWith('stun:')).toList();
+      final customTurns = customUrls
+          .where((u) => u.startsWith('turn:') || u.startsWith('turns:'))
+          .toList();
       // Warn on plaintext relays so users know to prefer turns:.
       // Credentials over turn: (UDP/TCP) travel unencrypted.
       if (customTurns.any((u) => u.startsWith('turn:'))) {
@@ -137,10 +138,12 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
         });
       }
     } else {
-      iceServers.addAll(_defaultStunUrls.map((url) => <String, dynamic>{'urls': url}));
+      iceServers.addAll(
+          _defaultStunUrls.map((url) => <String, dynamic>{'urls': url}));
     }
 
-    if (routingMode != 'local_lan' && includeTurnServers) {
+    if (routingMode != 'local_lan' &&
+        (includeTurnServers || actualForceRelay)) {
       final turnUrls = _prioritizeTurnUrls(
         _resolveRegionalTurnUrls(),
         connectionProfile: connectionProfile,
@@ -166,10 +169,24 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
       }
     }
 
+    if (actualForceRelay &&
+        !iceServers.any((server) => _hasTurnServer(server))) {
+      throw StateError(
+          'Relay-only routing requires an available TURN server.');
+    }
+
     return {
       'iceServers': iceServers,
       'iceTransportPolicy': actualForceRelay ? 'relay' : 'all',
       'iceCandidatePoolSize': _iceCandidatePoolSizeFor(connectionProfile),
     };
+  }
+
+  bool _hasTurnServer(Map<String, dynamic> server) {
+    final urls = server['urls'];
+    final turnUrls = urls is List ? urls : [urls];
+    return turnUrls.any((url) =>
+        url is String &&
+        (url.startsWith('turn:') || url.startsWith('turns:')));
   }
 }

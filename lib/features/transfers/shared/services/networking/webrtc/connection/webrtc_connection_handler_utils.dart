@@ -3,6 +3,26 @@ part of '../webrtc_manager.dart';
 extension WebRTCConnectionHandlerUtils on WebRTCManager {
   static const Duration _preparedArtifactsWarmTtl = Duration(minutes: 5);
 
+  Future<void> _refreshTurnForConnection({
+    required bool forceRelay,
+    required String routingMode,
+  }) async {
+    if (routingMode == 'local_lan') return;
+    try {
+      final refresh = _refreshTurnConfiguration();
+      if (forceRelay || routingMode == 'privacy_relay') {
+        await refresh;
+      } else {
+        // Do not hold a direct offer behind a cold Firebase credential fetch.
+        // The refresh continues for a relay fallback if this deadline expires.
+        await refresh.timeout(const Duration(milliseconds: 750));
+      }
+    } catch (error) {
+      if (forceRelay || routingMode == 'privacy_relay') rethrow;
+      Zap.log('WebRTC: TURN not ready; continuing ICE setup: $error');
+    }
+  }
+
   Future<void> prewarmConnectionResources({bool force = false}) async {
     await _refreshTurnConfiguration(force: force);
     await _warmPreparedConnectionArtifacts(force: force);
@@ -85,7 +105,8 @@ extension WebRTCConnectionHandlerUtils on WebRTCManager {
       final inFlight = _preparedArtifactsWarmup;
       if (inFlight != null) return inFlight;
       final warmedAt = _lastPreparedArtifactsWarmAt;
-      if (_preparedPeerConnection != null && warmedAt != null &&
+      if (_preparedPeerConnection != null &&
+          warmedAt != null &&
           DateTime.now().difference(warmedAt) < _preparedArtifactsWarmTtl) {
         return Future.value();
       }
