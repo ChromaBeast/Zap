@@ -77,18 +77,22 @@ extension NotificationServiceLiveUpdates on NotificationService {
 
     try {
       if (state.stage == TransferNotificationStage.completed) {
+        _activeLiveTransferIds.remove(state.transferId);
         await _liveUpdatesChannel.invokeMethod<void>(
             'completeLiveTransfer', payload);
       } else if (state.stage == TransferNotificationStage.failed ||
           state.stage == TransferNotificationStage.cancelled) {
+        _activeLiveTransferIds.remove(state.transferId);
         await _liveUpdatesChannel.invokeMethod<void>(
             'failLiveTransfer', payload);
       } else {
+        _activeLiveTransferIds.add(state.transferId);
         await _liveUpdatesChannel.invokeMethod<void>(
             'upsertLiveTransfer', payload);
       }
       return true;
     } catch (error) {
+      _activeLiveTransferIds.remove(state.transferId);
       Zap.log(
           'NotificationService: Failed to post Android live update: $error');
       _liveUpdateCapability = _LiveUpdateCapability.unsupported;
@@ -97,6 +101,7 @@ extension NotificationServiceLiveUpdates on NotificationService {
   }
 
   Future<void> _cancelAndroidLiveTransferNotification(String transferId) async {
+    _activeLiveTransferIds.remove(transferId);
     if (!await _canUseAndroidLiveUpdates()) {
       return;
     }

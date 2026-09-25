@@ -13,26 +13,20 @@ import 'package:zap/shared/utils/transfer_string_utils.dart';
 class TransportTransferSupport {
   const TransportTransferSupport._();
 
-  static NotificationService? _notificationService() {
-    if (!Zap.isRegistered<NotificationService>()) {
-      return null;
-    }
-    return Zap.find<NotificationService>();
-  }
+  static NotificationService? _notificationService() =>
+      Zap.isRegistered<NotificationService>()
+          ? Zap.find<NotificationService>()
+          : null;
 
-  static HistoryService? _historyService() {
-    if (!Zap.isRegistered<HistoryService>()) {
-      return null;
-    }
-    return Zap.find<HistoryService>();
-  }
+  static HistoryService? _historyService() =>
+      Zap.isRegistered<HistoryService>() ? Zap.find<HistoryService>() : null;
 
   static ActiveTransfer? findTransfer(
     List<ActiveTransfer> transfers,
     String transferId,
-  ) {
-    return transfers.firstWhereOrNull((item) => item.id == transferId);
-  }
+  ) =>
+      transfers.firstWhereOrNull((item) => item.id == transferId);
+
 
   static void upsertTransfer(
     AppSignalList<ActiveTransfer> transfers,
@@ -70,21 +64,21 @@ class TransportTransferSupport {
       ),
     );
 
-    if (Zap.isRegistered<sys.SystemNoticeService>()) {
+    final isSuccess =
+        status.toLowerCase() == 'completed' || status.toLowerCase() == 'accepted';
+    if (!isSuccess && Zap.isRegistered<sys.SystemNoticeService>()) {
       final noticeService = Zap.find<sys.SystemNoticeService>();
-      final isSuccess = status.toLowerCase() == 'completed' || status.toLowerCase() == 'accepted';
-      final type = isSuccess ? 'transfer_completed' : 'transfer_failed';
-      final title = isSuccess ? 'Transfer completed' : 'Transfer failed';
       final message = isSender
-          ? (isSuccess ? 'Sent "$fileName" to $userOrDeviceName' : 'Failed to send "$fileName" to $userOrDeviceName')
-          : (isSuccess ? 'Received "$fileName" from $userOrDeviceName' : 'Failed to receive "$fileName" from $userOrDeviceName');
+          ? 'Failed to send "$fileName" to $userOrDeviceName'
+          : 'Failed to receive "$fileName" from $userOrDeviceName';
       await noticeService.addNotice(
-        title: title,
+        title: 'Transfer failed',
         message: message,
-        type: type,
+        type: 'transfer_failed',
         metadata: transferId,
       );
     }
+
   }
 
   static Future<void> notifyStarted({

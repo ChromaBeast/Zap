@@ -25,13 +25,17 @@ import 'package:zap/firebase_options.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/background/background_transfer_job_store.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/state/transfer_state_manager.dart';
+import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 
 part 'service/notification_service_init.dart';
+part 'service/notification_service_init_darwin.dart';
 part 'service/notification_service_token.dart';
 part 'service/notification_service_display.dart';
 part 'service/notification_service_display_models_base.dart';
 part 'service/notification_service_stage_inferrer.dart';
 part 'service/notification_service_display_models.dart';
+part 'service/notification_service_desktop.dart';
 part 'service/notification_service_transfer_notifications.dart';
 part 'service/notification_service_transfer_wrappers.dart';
 part 'service/notification_service_transfer_animation.dart';
@@ -44,90 +48,18 @@ part 'service/notification_service_permissions.dart';
 part 'models/notification_preferences.dart';
 part 'models/live_transfer_notification_payload.dart';
 part 'service/notification_service_preferences.dart';
-
-@pragma('vm:entry-point')
-Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  if (kIsWeb) return;
-
-  WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-
-  final localNotifications = FlutterLocalNotificationsPlugin();
-  const initializationSettings = InitializationSettings(
-    android: AndroidInitializationSettings('ic_zap_notification'),
-    iOS: DarwinInitializationSettings(),
-  );
-  await localNotifications.initialize(settings: initializationSettings);
-
-  final payload = NotificationPayload.tryParse(message.data);
-  final preferences = _readNotificationPreferencesSafely();
-  if (!_shouldDisplayNotificationPayload(payload, preferences)) {
-    return;
-  }
-  final isTransferRequest = payload is TransferRequestNotificationPayload;
-  final resolvedNotification = _resolveNotificationPresentation(
-    message: message,
-    payload: payload,
-  );
-
-  final androidDetails = isTransferRequest
-      ? await _buildTransferRequestAndroidDetails(includeActions: true)
-      : await _buildDefaultAndroidMessageDetails();
-
-  final platformDetails = NotificationDetails(
-    android: androidDetails,
-    iOS: isTransferRequest
-        ? const DarwinNotificationDetails(
-            categoryIdentifier: NotificationService.transferRequestCategoryId,
-          )
-        : null,
-  );
-
-  // Derive the notification ID using the same key format used by the foreground
-  // service (_transferRequestKey / _notificationIdForKey) so that
-  // _cancelNotificationKey in the foreground can dismiss this notification.
-  final String notificationKey;
-  if (payload is TransferRequestNotificationPayload &&
-      payload.requestId != null &&
-      payload.requestId!.trim().isNotEmpty) {
-    notificationKey = 'transfer_request:${payload.requestId!.trim()}';
-  } else if (payload is TransferRequestNotificationPayload) {
-    final senderId = (payload.senderId ?? 'unknown').trim().toLowerCase();
-    final fileName = payload.filename.trim().toLowerCase();
-    notificationKey = 'transfer_request:$senderId:$fileName';
-  } else {
-    notificationKey =
-        'fcm:${message.messageId ?? DateTime.now().millisecondsSinceEpoch}';
-  }
-  final notificationId = notificationKey.hashCode & 0x7fffffff;
-
-  await localNotifications.show(
-    id: notificationId,
-    title: resolvedNotification.title,
-    body: resolvedNotification.body,
-    notificationDetails: platformDetails,
-    payload: jsonEncode(message.data),
-  );
-}
-
-@pragma('vm:entry-point')
-Future<void> _notificationBackgroundTapHandler(
-  NotificationResponse details,
-) async {
-  if (kIsWeb) return;
-  WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  await _handleNotificationBackgroundAction(details);
-}
+part 'service/notification_service_background_handler.dart';
+part 'service/notification_service_cleanup.dart';
 
 class NotificationService extends AppResource {
   static const String acceptTransferActionId = 'accept_transfer_request';
   static const String declineTransferActionId = 'decline_transfer_request';
+  static const String cancelTransferActionId = 'cancel_transfer_action';
+  static const String openFileActionId = 'open_file_action';
   static const String transferRequestCategoryId = 'transfer_request_actions';
+  static const String transferActivityCategoryId = 'transfer_activity_actions';
+  static const String transferCompletedCategoryId =
+      'transfer_completed_actions';
 
   static bool _backgroundHandlerRegistered = false;
 
@@ -160,6 +92,10 @@ class NotificationService extends AppResource {
       <String, _TransferNotificationState>{};
   final Map<String, Timer> _transferNotificationAnimationTimers =
       <String, Timer>{};
+  final Map<String, Timer> _autoDismissTimers = <String, Timer>{};
+  final Map<String, LocalNotification> _desktopNotificationsById =
+      <String, LocalNotification>{};
+  final Set<String> _activeLiveTransferIds = <String>{};
   final Map<String, int> _lastTransferNotificationPostTimeMs =
       <String, int>{};
   _LiveUpdateCapability _liveUpdateCapability = _LiveUpdateCapability.unknown;
@@ -210,22 +146,6 @@ class NotificationService extends AppResource {
 
   final GetStorage _storage;
 
-  void _disposeTransferNotificationAnimations() {
-    for (final timer in _transferNotificationAnimationTimers.values) {
-      timer.cancel();
-    }
-    _transferNotificationAnimationTimers.clear();
-  }
-
-  void _cancelMessageSubscriptions() {
-    unawaited(_foregroundMessageSubscription?.cancel());
-    unawaited(_openedAppMessageSubscription?.cancel());
-    unawaited(_tokenRefreshSubscription?.cancel());
-    _foregroundMessageSubscription = null;
-    _openedAppMessageSubscription = null;
-    _tokenRefreshSubscription = null;
-  }
-
   void _syncToken(String token) {
     final tokenSyncOverride = _tokenSyncOverride;
     if (tokenSyncOverride != null) {
@@ -240,37 +160,15 @@ class NotificationService extends AppResource {
     _backgroundHandlerRegistered = false;
   }
 
-  /// Cleanup method to be called on logout
-  void cleanup() {
-    _cancelMessageSubscriptions();
-    _isInitialized = false;
-    _initializing = null;
-    _cachedToken = null;
-    _notificationIdsByKey.clear();
-    _pendingTransferRequestKeys.clear();
-    _suppressedTransferRequestUi.clear();
-    _recentTransferRequestPayloads.clear();
-    _disposeTransferNotificationAnimations();
-    _transferNotificationsById.clear();
-    _lastTransferNotificationPostTimeMs.clear();
-    _liveUpdateCapability = _LiveUpdateCapability.unknown;
-    Zap.log('NotificationService: Cleaned up');
-  }
+  @visibleForTesting
+  static int deterministicNotificationId(String key) =>
+      _deterministicNotificationId(key);
+
 
   @override
   void onClose() {
-    _cancelMessageSubscriptions();
-    _isInitialized = false;
-    _initializing = null;
-    _disposeTransferNotificationAnimations();
-    _transferNotificationsById.clear();
-    _lastTransferNotificationPostTimeMs.clear();
-    // Keep in sync with cleanup() â clear all session-scoped tracking maps so
-    // a re-created service instance doesn't inherit stale state.
-    _notificationIdsByKey.clear();
-    _pendingTransferRequestKeys.clear();
-    _suppressedTransferRequestUi.clear();
-    _recentTransferRequestPayloads.clear();
+    cleanup();
     super.onClose();
   }
 }
+

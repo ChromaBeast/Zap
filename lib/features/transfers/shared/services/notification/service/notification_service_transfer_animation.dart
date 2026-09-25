@@ -115,15 +115,42 @@ Future<AndroidNotificationDetails> _buildAndroidTransferNotificationDetails(
       ? (progress.clamp(0.0, 1.0) * 100).round()
       : 0;
 
+  final List<AndroidNotificationAction>? actions;
+  if (appearance.stage == TransferNotificationStage.request) {
+    actions = _transferRequestActions;
+  } else if (ongoing) {
+    actions = const <AndroidNotificationAction>[
+      AndroidNotificationAction(
+        NotificationService.cancelTransferActionId,
+        'Cancel',
+        showsUserInterface: false,
+        cancelNotification: true,
+      ),
+    ];
+  } else if (appearance.stage == TransferNotificationStage.completed) {
+    actions = const <AndroidNotificationAction>[
+      AndroidNotificationAction(
+        NotificationService.openFileActionId,
+        'Open',
+        showsUserInterface: true,
+        cancelNotification: true,
+      ),
+    ];
+  } else {
+    actions = null;
+  }
+
   return AndroidNotificationDetails(
-    'zap_transfers_manual',
-    'Manual transfers',
-    channelDescription: 'Notifications for manual file transfers',
+    'zap_transfers',
+    'File transfers',
+    channelDescription: 'Notifications for file transfers',
     importance: Importance.max,
     priority: Priority.high,
     ongoing: ongoing,
     onlyAlertOnce: true,
     autoCancel: !ongoing,
+    timeoutAfter:
+        appearance.stage == TransferNotificationStage.completed ? 5000 : null,
     showWhen: true,
     when: state?.timestampMs,
     usesChronometer: ongoing && indeterminate,
@@ -140,5 +167,6 @@ Future<AndroidNotificationDetails> _buildAndroidTransferNotificationDetails(
     largeIcon: largeIcon,
     subText: appearance.subText,
     colorized: true,
+    actions: actions,
   );
 }

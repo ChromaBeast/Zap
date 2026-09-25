@@ -47,30 +47,7 @@ extension NotificationServiceInit on NotificationService {
       const AndroidInitializationSettings initializationSettingsAndroid =
           AndroidInitializationSettings('ic_zap_notification');
 
-      final initializationSettingsIOS = DarwinInitializationSettings(
-        notificationCategories: <DarwinNotificationCategory>[
-          DarwinNotificationCategory(
-            NotificationService.transferRequestCategoryId,
-            actions: <DarwinNotificationAction>[
-              DarwinNotificationAction.plain(
-                NotificationService.acceptTransferActionId,
-                'Accept',
-                options: <DarwinNotificationActionOption>{
-                  DarwinNotificationActionOption.foreground,
-                },
-              ),
-              DarwinNotificationAction.plain(
-                NotificationService.declineTransferActionId,
-                'Decline',
-                options: <DarwinNotificationActionOption>{
-                  DarwinNotificationActionOption.foreground,
-                  DarwinNotificationActionOption.destructive,
-                },
-              ),
-            ],
-          ),
-        ],
-      );
+      final initializationSettingsIOS = _buildDarwinInitializationSettings();
 
       final initializationSettings = InitializationSettings(
         android: initializationSettingsAndroid,
@@ -85,6 +62,13 @@ extension NotificationServiceInit on NotificationService {
         onDidReceiveBackgroundNotificationResponse:
             _notificationBackgroundTapHandler,
       );
+
+      // Startup sweep: clean up any stale ongoing notifications from previous crashes
+      try {
+        await _localNotifications.cancelAll();
+      } catch (e) {
+        Zap.log('NotificationService: Startup sweep error: $e');
+      }
 
       final launchDetails =
           await _localNotifications.getNotificationAppLaunchDetails();

@@ -2,6 +2,7 @@ part of '../notification_service.dart';
 
 Future<AndroidNotificationDetails> _buildTransferRequestAndroidDetails({
   required bool includeActions,
+  bool playSound = true,
 }) async {
   return AndroidNotificationDetails(
     'zap_transfers',
@@ -11,7 +12,7 @@ Future<AndroidNotificationDetails> _buildTransferRequestAndroidDetails({
     priority: Priority.high,
     onlyAlertOnce: true,
     showWhen: true,
-    playSound: true,
+    playSound: playSound,
     color: const ui.Color(0xFF2563EB),
     largeIcon: await _NotificationIconFactory.requestLargeIcon(),
     actions: includeActions ? _transferRequestActions : null,
