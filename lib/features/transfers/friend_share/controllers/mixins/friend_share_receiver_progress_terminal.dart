@@ -16,6 +16,14 @@ void _handleFriendShareProgressStatus(
       etaRemaining: Duration.zero,
       phase: TransferUiPhase.completed,
     );
+    if (Zap.isRegistered<NotificationService>()) {
+      Zap.find<NotificationService>().completeTransferNotification(
+        transferId: remoteTransferId,
+        fileName: fileName,
+        isDownload: true,
+        detail: 'Transfer complete.',
+      );
+    }
     controller._scheduleCleanup(localTransferId);
     controller._telemetry.end(localTransferId, 'completed');
     controller._releaseTransferSlotIfIdle(reason: 'friend_receive_completed');
@@ -36,9 +44,6 @@ void _handleFriendShareProgressStatus(
 
   if (status == TransferProgressStatus.done ||
       stage == TransferRuntimeStage.finalizing) {
-    unawaited(
-        controller._runtimeWatchHandles.remove(localTransferId)?.cancel() ??
-            Future<void>.value());
     controller._update(
       localTransferId,
       status: 'Finalizing…',

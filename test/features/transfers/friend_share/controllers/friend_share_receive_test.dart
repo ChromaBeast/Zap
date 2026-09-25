@@ -18,6 +18,7 @@ import 'package:zap/features/transfers/shared/services/transfer/recovery/transfe
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart';
+import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 part 'friend_share_receive_test_helpers.dart';
 part 'friend_share_receive_firebase_fakes.dart';
@@ -60,14 +61,10 @@ void main() {
     Zap.put<TransferRecoveryService>(recoveryService);
   });
   FriendShareWorkflow buildController() => _buildController(
-        webRTCManager: webRTCManager,
-        requestService: requestService,
-        progressService: progressService,
-        deviceService: deviceService,
-        authService: authService,
-        friendsService: friendsService,
-        telemetryService: telemetryService,
-        directTransferService: directTransferService,
+        webRTCManager: webRTCManager, requestService: requestService,
+        progressService: progressService, deviceService: deviceService,
+        authService: authService, friendsService: friendsService,
+        telemetryService: telemetryService, directTransferService: directTransferService,
       );
 
   tearDown(() {
@@ -90,17 +87,9 @@ void main() {
       await controller.handleIncomingRequestAction(request, accept: true);
       Zap.closeAllSnackbars();
       expect(requestFunctions.respondCalls, hasLength(1));
-      expect(requestFunctions.respondCalls.single.payload['requestId'],
-          request.id);
-      expect(
-        requestFunctions.respondCalls.single.payload['acceptedDeviceId'],
-        'device-1',
-      );
-      expect(
-        requestFunctions
-            .respondCalls.single.payload['acceptedSenderTransferIds'],
-        isEmpty,
-      );
+      expect(requestFunctions.respondCalls.single.payload['requestId'], request.id);
+      expect(requestFunctions.respondCalls.single.payload['acceptedDeviceId'], 'device-1');
+      expect(requestFunctions.respondCalls.single.payload['acceptedSenderTransferIds'], isEmpty);
       final acquired = _eventsFor(webRTCManager, 'transfer_admission_acquired');
       expect(acquired, hasLength(1));
       expect(acquired.single.data['context'], 'friend_receive:${request.id}');
@@ -116,10 +105,7 @@ void main() {
       expect(controller.transfers.single.status, 'Transfer unavailable');
       final releases = _eventsFor(webRTCManager, 'transfer_admission_released');
       expect(releases, hasLength(1));
-      expect(
-        releases.single.data['previousContext'],
-        'friend_receive:${request.id}',
-      );
+      expect(releases.single.data['previousContext'], 'friend_receive:${request.id}');
       await tester.pump(TransferProgressService.defaultTerminalRetention);
     },
   );
@@ -129,7 +115,6 @@ void main() {
       await _pumpShell(tester);
       final controller = buildController();
       controller.onInit();
-      addTearDown(controller.onClose);
       final request = _batchRequest();
       await controller.handleIncomingRequestAction(request, accept: true);
       Zap.closeAllSnackbars();
@@ -178,6 +163,7 @@ void main() {
       );
       expect(_eventsFor(webRTCManager, 'transfer_admission_released'), isEmpty);
       await tester.pump(TransferProgressService.defaultTerminalRetention);
+      controller.onClose();
     },
   );
   testWidgets(
@@ -196,18 +182,8 @@ void main() {
         '/storage/emulated/0/a.txt',
       );
       await tester.pump();
-      expect(
-        controller.transfers
-            .firstWhere((transfer) => transfer.id == 'remote-a')
-            .status,
-        'Completed',
-      );
-      expect(
-        controller.transfers
-            .firstWhere((transfer) => transfer.id == 'remote-b')
-            .status,
-        'Waiting for sender…',
-      );
+      expect(controller.transfers.firstWhere((t) => t.id == 'remote-a').status, 'Completed');
+      expect(controller.transfers.firstWhere((t) => t.id == 'remote-b').status, 'Waiting for sender…');
       expect(_eventsFor(webRTCManager, 'transfer_admission_released'), isEmpty);
       if (Zap.isDialogOpen ?? false) {
         Zap.back();
@@ -220,10 +196,7 @@ void main() {
       await tester.pump();
       final releases = _eventsFor(webRTCManager, 'transfer_admission_released');
       expect(releases, hasLength(1));
-      expect(
-        releases.single.data['previousContext'],
-        'friend_receive:${request.id}',
-      );
+      expect(releases.single.data['previousContext'], 'friend_receive:${request.id}');
       if (Zap.isDialogOpen ?? false) {
         Zap.back();
         await tester.pump();
@@ -245,10 +218,7 @@ void main() {
       expect(requestFunctions.respondCalls, isEmpty);
       final releases = _eventsFor(webRTCManager, 'transfer_admission_released');
       expect(releases, hasLength(1));
-      expect(
-        releases.single.data['previousContext'],
-        'friend_receive:${request.id}',
-      );
+      expect(releases.single.data['previousContext'], 'friend_receive:${request.id}');
     },
   );
   testWidgets(
@@ -261,14 +231,10 @@ void main() {
       );
       addTearDown(unreadyWebRTCManager.dispose);
       final controller = _buildController(
-        webRTCManager: unreadyWebRTCManager,
-        requestService: requestService,
-        progressService: progressService,
-        deviceService: deviceService,
-        authService: authService,
-        friendsService: friendsService,
-        telemetryService: telemetryService,
-        directTransferService: directTransferService,
+        webRTCManager: unreadyWebRTCManager, requestService: requestService,
+        progressService: progressService, deviceService: deviceService,
+        authService: authService, friendsService: friendsService,
+        telemetryService: telemetryService, directTransferService: directTransferService,
       );
       controller.onInit();
       addTearDown(controller.onClose);
@@ -279,19 +245,49 @@ void main() {
         accept: true,
         allowUiFeedback: false,
       );
-      for (var i = 0; i < 20; i += 1) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-
+      await tester.pump(const Duration(seconds: 1));
       expect(await accepted, isFalse);
       expect(requestFunctions.respondCalls, isEmpty);
-      final releases =
-          _eventsFor(unreadyWebRTCManager, 'transfer_admission_released');
+      final releases = _eventsFor(unreadyWebRTCManager, 'transfer_admission_released');
       expect(releases, hasLength(1));
-      expect(
-        releases.single.data['previousContext'],
-        'friend_receive:${request.id}',
+      expect(releases.single.data['previousContext'], 'friend_receive:${request.id}');
+    },
+  );
+  testWidgets(
+    'transitions receiver from Finalizing to Completed on completed stage',
+    (tester) async {
+      await _pumpShell(tester);
+      final controller = buildController();
+      controller.onInit();
+      final request = _singleRequest(id: 'req-finish');
+      await controller.handleIncomingRequestAction(request, accept: true);
+      Zap.closeAllSnackbars();
+      final id = controller.transfers.single.id;
+      firebaseDatabase.emitProgressNode(
+        senderUid: request.senderId!,
+        transferId: id,
+        node: _progressNode(progress: 1.0, status: TransferProgressStatus.done),
       );
+      await tester.pump();
+      expect(controller.transfers.single.status, 'Finalizing…');
+      expect(controller.transfers.single.phase, TransferUiPhase.verifying);
+      firebaseDatabase.emitProgressMap(
+        senderUid: request.senderId!,
+        transferId: id,
+        data: {
+          'fileName': 'single.txt',
+          'fileSize': 12,
+          'recipientUid': 'recipient-1',
+          'progress': 1.0,
+          'status': TransferProgressStatus.done,
+          'stage': TransferRuntimeStage.completed,
+        },
+      );
+      await tester.pump();
+      expect(controller.transfers.single.status, 'Completed');
+      expect(controller.transfers.single.phase, TransferUiPhase.completed);
+      await tester.pump(TransferProgressService.defaultTerminalRetention);
+      controller.onClose();
     },
   );
 }

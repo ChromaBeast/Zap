@@ -21,6 +21,16 @@ class _FakeFirebaseDatabase extends Fake implements FirebaseDatabase {
     ref.emit(node?.toJson());
   }
 
+  void emitProgressMap({
+    required String senderUid,
+    required String transferId,
+    required Map<String, dynamic> data,
+  }) {
+    final path = 'transfers/$senderUid/$transferId';
+    final ref = _refs.putIfAbsent(path, _FakeDatabaseReference.new);
+    ref.emit(data);
+  }
+
   void dispose() {
     for (final ref in _refs.values) {
       ref.dispose();
