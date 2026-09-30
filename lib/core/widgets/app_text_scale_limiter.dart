@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 class AppTextScaleLimiter extends StatelessWidget {
   const AppTextScaleLimiter({
     super.key,
-    this.maxScaleFactor = 1.2,
+    this.maxScaleFactor = 2.0,
     required this.child,
   });
 

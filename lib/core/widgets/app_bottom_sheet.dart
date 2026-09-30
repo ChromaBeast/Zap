@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_dialog_surface.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class AppBottomSheet extends StatelessWidget {
@@ -26,6 +27,31 @@ class AppBottomSheet extends StatelessWidget {
     bool isScrollControlled = false,
     bool handle = true,
   }) {
+    final width = MediaQuery.sizeOf(context).width;
+    final isDesktopPlatform = Theme.of(context).platform == TargetPlatform.windows ||
+        Theme.of(context).platform == TargetPlatform.linux ||
+        Theme.of(context).platform == TargetPlatform.macOS;
+    final useDialog = isDesktopPlatform || appUsesTwoPaneLayout(width);
+
+    if (useDialog) {
+      return showDialog<T>(
+        context: context,
+        builder: (context) => Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: appSheetMaxWidth(context)),
+            child: AppDialogSurface(
+              title: title,
+              actions: actions,
+              child: child,
+            ),
+          ),
+        ),
+      );
+    }
+
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: isScrollControlled,

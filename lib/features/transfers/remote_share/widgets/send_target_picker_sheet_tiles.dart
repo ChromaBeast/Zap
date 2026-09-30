@@ -159,10 +159,10 @@ class _RemoteDeviceRow extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        onTap: () async {
-          Zap.back();
-          await controller.sendFilesToDeviceAndRemember(device);
-        },
+        onTap: () => _sendToPickedTarget(
+          controller,
+          () => controller.sendFilesToDeviceAndRemember(device),
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(

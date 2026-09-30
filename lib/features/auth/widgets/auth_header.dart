@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/shared/utils/asset_directory.dart';
 
 /// Clean brand header for auth screens.
 ///
@@ -64,7 +65,7 @@ class _BrandMark extends StatelessWidget {
           ),
           padding: const EdgeInsets.all(AppTokens.space4),
           child: Image.asset(
-            'assets/icons/zap_logo_mark_transparent.png',
+            AssetDirectory.logoTransparent,
             width: 30,
             height: 30,
           ),

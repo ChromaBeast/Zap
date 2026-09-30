@@ -46,7 +46,10 @@ class ClipboardSendCard extends StatelessWidget {
         ..clear()
         ..add(shareableFile);
 
-      await workflow.beginUnifiedSendFlow();
+      await workflow.showSendTargetPicker(
+        pickIfEmpty: false,
+        allowChangeFiles: false,
+      );
       onDismiss();
     } catch (e) {
       AppToast.error('Failed to prepare clipboard content', detail: e.toString());

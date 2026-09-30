@@ -42,63 +42,65 @@ class HistoryItemWidget extends StatelessWidget {
     final bulk = controller.bulkState.value;
     final selected = bulk.ids.contains(item.id);
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: () => _handleTap(context, controller, bulk),
-        onLongPress: () {
-          HapticFeedback.mediumImpact();
-          if (bulk.enabled) {
-            controller.toggleBulkEntry(item.id);
-          } else {
-            FilePreviewContextMenu.show(context, item, controller);
-          }
-        },
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: borderColor),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 18,
-                offset: const Offset(0, 12),
-              ),
-            ],
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: borderColor),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 18,
+            offset: const Offset(0, 12),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              HistoryFileIcon(item: item),
-              const SizedBox(width: 14),
-              Expanded(
-                child: HistoryItemText(item: item),
-              ),
-              const SizedBox(width: 12),
-              HistoryItemMeta(
-                item: item,
-                statusColor: statusColor,
-                statusText: statusText,
-              ),
-              const SizedBox(width: 4),
-              if (bulk.enabled)
-                Checkbox(
-                  value: selected,
-                  onChanged: (_) => controller.toggleBulkEntry(item.id),
-                )
-              else
-                PopupMenuButton<_HistoryItemAction>(
-                  tooltip: 'More actions',
-                  icon: Icon(Icons.more_horiz_rounded, color: subtitleColor),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                  onSelected: (action) => _handleAction(context, controller, action),
-                  itemBuilder: (context) => _buildMenuItems(hasFile),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => _handleTap(context, controller, bulk),
+          onLongPress: () {
+            HapticFeedback.mediumImpact();
+            if (bulk.enabled) {
+              controller.toggleBulkEntry(item.id);
+            } else {
+              FilePreviewContextMenu.show(context, item, controller);
+            }
+          },
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                HistoryFileIcon(item: item),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: HistoryItemText(item: item),
                 ),
-            ],
+                const SizedBox(width: 12),
+                HistoryItemMeta(
+                  item: item,
+                  statusColor: statusColor,
+                  statusText: statusText,
+                ),
+                const SizedBox(width: 4),
+                if (bulk.enabled)
+                  Checkbox(
+                    value: selected,
+                    onChanged: (_) => controller.toggleBulkEntry(item.id),
+                  )
+                else
+                  PopupMenuButton<_HistoryItemAction>(
+                    tooltip: 'More actions',
+                    icon: Icon(Icons.more_horiz_rounded, color: subtitleColor),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                    onSelected: (action) => _handleAction(context, controller, action),
+                    itemBuilder: (context) => _buildMenuItems(hasFile),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

@@ -1,3 +1,4 @@
+# Historical lavender concept only. Active platform exports: export_zap_brand_assets.ps1.
 from pathlib import Path
 from PIL import Image, ImageDraw
 root=Path(__file__).resolve().parents[1]
@@ -28,16 +29,6 @@ path='M132 80 H189 L219 110 V137 H439 L204 354 H377 V302 L460 367 L377 432 V391 
 shape=f'<path d="{path}" fill="{color}"/><rect x="77" y="111" width="45" height="16" rx="8" fill="{color}"/><rect x="52" y="137" width="70" height="16" rx="8" fill="{color}"/>'
 (assets/'zap_logo_mark.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">{shape}</svg>\n')
 (assets/'zap_logo.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="{bg}"/><g transform="translate(61.44 61.44) scale(.76)">{shape}</g></svg>\n')
-for density,legacy,adaptive in [('mdpi',48,108),('hdpi',72,162),('xhdpi',96,216),('xxhdpi',144,324),('xxxhdpi',192,432)]:
-    folder=root/f'android/app/src/main/res/mipmap-{density}'
-    icon(legacy).save(folder/'ic_launcher.png')
-    Image.new('RGBA',(adaptive,adaptive),bg).save(folder/'ic_launcher_background.png')
-    mark(adaptive,inset=adaptive*.25).save(folder/'ic_launcher_foreground.png')
-    mark(adaptive,inset=adaptive*.25,monochrome=True).save(folder/'ic_launcher_monochrome.png')
-# Windows uses a transparent rounded silhouette and multi-resolution ICO.
-win=icon(256)
-mask=Image.new('L',(1024,1024)); ImageDraw.Draw(mask).rounded_rectangle((0,0,1023,1023),radius=224,fill=255)
-win.putalpha(mask.resize((256,256),Image.Resampling.LANCZOS))
-win.save(root/'windows/runner/resources/app_icon.ico',sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])
-print('Generated app PNGs, editable SVGs, Android adaptive/themed/legacy icons, and Windows ICO.')
+
+print('Generated historical lavender study assets only.')
 

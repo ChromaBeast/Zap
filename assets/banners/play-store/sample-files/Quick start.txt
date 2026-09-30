@@ -1,0 +1,5 @@
+Zap quick start
+
+1. Choose the files you want to share.
+2. Pick a device or connect with a QR code.
+3. Use Local for nearby devices or Remote over the internet.
