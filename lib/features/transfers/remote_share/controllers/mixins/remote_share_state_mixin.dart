@@ -17,6 +17,7 @@ mixin _RemoteShareStateMixin on AppFeatureState {
 
   final _activeRemoteTransfers = <ActiveTransfer>[].signal;
   List<ActiveTransfer> get activeRemoteTransfers => _activeRemoteTransfers;
+  final sendMode = TransferSendMode.auto.signal;
   final selectedFiles = <ShareableFile>[].signal;
   final selectionSortMode = SelectionSortMode.name.signal;
   final selectionGroupMode = SelectionGroupMode.none.signal;
@@ -48,6 +49,8 @@ mixin _RemoteShareStateMixin on AppFeatureState {
       String? targetLabel,
       int? batchIndex,
       int? batchCount,
+      int? transferredBytes,
+      int? totalBytes,
       TransferUiPhase? phase});
   void _setTransferActions(
     String transferId, {

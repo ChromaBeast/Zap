@@ -4,6 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_card.dart';
 import 'package:zap/core/widgets/app_icon_button.dart';
+import 'package:zap/shared/utils/asset_directory.dart';
 
 /// Branded QR code card with corner brackets and optional copy action.
 class AppQRCard extends StatelessWidget {
@@ -60,10 +61,9 @@ class AppQRCard extends StatelessWidget {
               boxShadow: AppTokens.glow(primaryColor, 18),
             ),
             child: center ??
-                Icon(
-                  LucideIcons.zap,
-                  color: primaryColor,
-                  size: 24,
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Image.asset(AssetDirectory.logoTransparent),
                 ),
           ),
           if (onCopy != null)

@@ -49,6 +49,9 @@ extension FriendShareHelpers on FriendShareWorkflow {
     String? targetLabel,
     int? batchIndex,
     int? batchCount,
+    int? queuePosition,
+    int? transferredBytes,
+    int? totalBytes,
     Duration? etaRemaining,
     TransferUiPhase? phase,
   }) {
@@ -68,6 +71,9 @@ extension FriendShareHelpers on FriendShareWorkflow {
       targetLabel: targetLabel,
       batchIndex: batchIndex,
       batchCount: batchCount,
+      queuePosition: queuePosition,
+      transferredBytes: transferredBytes,
+      totalBytes: totalBytes,
       etaRemaining: etaRemaining,
       phase: phase,
     );
@@ -212,6 +218,8 @@ extension FriendShareHelpers on FriendShareWorkflow {
           progress: snapshot.progress,
           status: transferRuntimeStatusLabel(snapshot),
           detail: snapshot.failureReason,
+          transferredBytes: snapshot.bytesTransferred,
+          totalBytes: snapshot.totalBytes,
           etaRemaining: snapshot.progress >= 1.0
               ? Duration.zero
               : _etaRemainingForProgress(transferId, snapshot.progress),

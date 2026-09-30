@@ -4,6 +4,7 @@ mixin _RemoteShareDeviceSendMixin
     on _RemoteShareStateMixin, _RemoteShareDirectTransferMixin {
   Future<void> sendFileToDevice(DeviceModel device) async {
     if (!_ensureAuthenticatedForSend()) return;
+    final mode = sendMode.value;
     try {
       final result = await FilePicker.pickFiles();
       if (result.isEmpty) return;
@@ -11,6 +12,7 @@ mixin _RemoteShareDeviceSendMixin
       await Zap.find<SmartTransferCoordinator>().sendToDevice(
         device,
         files,
+        mode: mode,
       );
     } catch (e) {
       ErrorFeedbackMapper.showToast(

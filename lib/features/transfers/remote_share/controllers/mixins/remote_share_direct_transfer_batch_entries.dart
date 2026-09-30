@@ -178,13 +178,7 @@ Future<bool> _sendDirectTransferEntries(
       continue;
     } catch (e) {
       final failedEntries = runtime.entries.skip(i).toList(growable: false);
-      for (final failed in failedEntries) {
-        await controller._progressService.markFailed(
-          failed.transferId,
-          e.toString(),
-        );
-      }
-      runtime.failRemaining(
+      await runtime.failRemaining(
         failedEntries: failedEntries,
         status: 'Failed (send)',
         detail: e.toString(),

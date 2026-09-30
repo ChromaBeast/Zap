@@ -1,0 +1,4 @@
+• Smart Routing: Automatically selects the fastest transfer path (Wi-Fi, WebRTC, or offline) with instant fallback.
+• Material 3 Expressive UI: Modernized toggles, badges, and progress indicators.
+• Desktop Split View: Optimized side-by-side transfer monitor for larger displays.
+• Reliability: Resolved transfer stall edge cases and refined connection stability.

@@ -11,8 +11,8 @@ import 'package:zap/features/transfers/shared/services/targets/send_target_prefe
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/shared/widgets/surfaces/responsive_content.dart'
-    show AppWidthSize, appWidthSizeFor;
+import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
+import 'transfer_mode_selector.dart';
 import 'device_picker_card.dart';
 import 'device_picker_empty_card.dart';
 
@@ -56,12 +56,14 @@ class DevicePickerSection extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final isDark = AppTokens.isDark(context);
     final currentUser = authService.currentUser;
 
     return AppSignalBuilder(() {
+      final mode = remoteWorkflow.sendMode.value;
       final devices = _orderedDevices(
-        deviceService.myDevices.where((d) => d.isOnline).toList(),
+        deviceService.myDevices
+            .where((d) => d.id != deviceService.currentDeviceId)
+            .toList(),
         ownerUid: currentUser?.uid,
         targetPrefs: targetPrefs,
       );
@@ -72,7 +74,9 @@ class DevicePickerSection extends StatelessWidget {
       for (final peer in discovery?.nearbyPeers ?? const <LocalNearbyPeer>[]) {
         mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
       }
-      for (final peer in nativeDiscovery?.nearbyPeers ?? const <LocalNearbyPeer>[]) {
+      for (final peer in mode == TransferSendMode.auto
+          ? nativeDiscovery?.nearbyPeers ?? const <LocalNearbyPeer>[]
+          : const <LocalNearbyPeer>[]) {
         mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
       }
 
@@ -82,15 +86,20 @@ class DevicePickerSection extends StatelessWidget {
               !deviceIds.contains(peer.deviceId))
           .toList(growable: false);
 
-      final nearbyFriendIds = peers.map((p) => p.uid).whereType<String>().toSet();
+      final nearbyFriendIds =
+          peers.map((p) => p.uid).whereType<String>().toSet();
       final friends = sortedFriends
-          .where((f) => !nearbyFriendIds.contains(f.friendUserId))
+          .where((f) =>
+              mode == TransferSendMode.remote ||
+              !nearbyFriendIds.contains(f.friendUserId))
           .toList();
 
       final allTargets = <PickerTarget>[];
 
       // 1. Nearby Subnet / Local Hotspot Peers
-      for (final peer in peers) {
+      for (final peer in mode == TransferSendMode.remote
+          ? const <LocalNearbyPeer>[]
+          : peers) {
         final lowerName = peer.displayName.toLowerCase();
         final deviceType = lowerName.contains('windows') ||
                 lowerName.contains('mac') ||
@@ -107,6 +116,9 @@ class DevicePickerSection extends StatelessWidget {
                 ? peer.displayName.characters.first.toUpperCase()
                 : null,
             isOnline: true,
+            connectionLabel: peer.address.isNotEmpty
+                ? 'Local connection available'
+                : 'Nearby connection',
             onTap: () => remoteWorkflow.sendSelectedFilesToNearbyPeer(peer),
           ),
         );
@@ -128,6 +140,14 @@ class DevicePickerSection extends StatelessWidget {
                 : 'Me',
             isOwnDevice: true,
             isOnline: dev.isOnline,
+            connectionLabel: !dev.isOnline
+                ? 'Offline · Open Zap on this device'
+                : mode != TransferSendMode.remote &&
+                        deviceService.isLikelySameLocalNetwork(dev)
+                    ? 'Same Wi-Fi · Check connection'
+                    : mode == TransferSendMode.local
+                        ? 'Local connection needs discovery'
+                        : 'Internet · Available',
             onTap: () => remoteWorkflow.pickAndSendToDevice(dev),
           ),
         );
@@ -148,6 +168,11 @@ class DevicePickerSection extends StatelessWidget {
             imageUrl: friend.photoUrl,
             initials: fName.characters.first.toUpperCase(),
             isOnline: friend.isOnline.value,
+            connectionLabel: mode == TransferSendMode.local
+                ? 'Local connection needs discovery'
+                : friend.isOnline.value
+                    ? 'Internet · Available'
+                    : 'Offline · Invite to connect',
             onTap: () async {
               final picked = await remoteWorkflow.pickFilesForSend(
                 replaceSelection: true,
@@ -161,55 +186,36 @@ class DevicePickerSection extends StatelessWidget {
         );
       }
 
-      if (allTargets.isEmpty) {
-        return const DevicePickerEmptyCard();
-      }
-
-      return AppGlassCard(
-        blur: 20,
-        opacity: isDark ? 0.45 : 0.65,
+      return AppCard(
         padding: const EdgeInsets.all(AppTokens.space16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
-              child: Text(
-                'Send to',
-                style: AppTokens.titleMd.copyWith(
-                  color: AppTokens.textFor(context),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final wide =
-                    appWidthSizeFor(constraints.maxWidth) != AppWidthSize.compact;
-                if (wide) {
-                  return Wrap(
-                    spacing: 16,
-                    runSpacing: 12,
-                    children: allTargets
-                        .map((target) => CircularTargetCard(target: target))
-                        .toList(),
-                  );
-                }
-                return SizedBox(
-                  height: 104,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: EdgeInsets.zero,
-                    itemCount: allTargets.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(width: 16),
-                    itemBuilder: (context, index) {
-                      return CircularTargetCard(target: allTargets[index]);
-                    },
-                  ),
-                );
-              },
-            ),
+            TransferModeSelector(
+                mode: mode,
+                onRetryDiscovery: discovery?.startWatchingNearby,
+                onChanged: (value) => remoteWorkflow.sendMode.value = value),
+            const SizedBox(height: 20),
+            if (allTargets.isEmpty)
+              DevicePickerEmptyCard(mode: mode)
+            else ...[
+              Text('Send to',
+                  style: AppTokens.titleMd.copyWith(
+                      color: AppTokens.textFor(context),
+                      fontWeight: FontWeight.w600)),
+              const SizedBox(height: 12),
+              LayoutBuilder(builder: (context, constraints) {
+                final columns = constraints.maxWidth >= 640 ? 2 : 1;
+                final rowWidth =
+                    (constraints.maxWidth - (columns - 1) * 12) / columns;
+                return Wrap(spacing: 12, runSpacing: 12, children: [
+                  for (final target in allTargets)
+                    SizedBox(
+                        width: rowWidth,
+                        child: CircularTargetCard(target: target)),
+                ]);
+              }),
+            ],
           ],
         ),
       );

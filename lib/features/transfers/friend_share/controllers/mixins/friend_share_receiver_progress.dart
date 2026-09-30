@@ -130,6 +130,8 @@ void _watchFriendShareProgress(
         progress: snapshot.progress,
         status: transferRuntimeStatusLabel(snapshot),
         detail: snapshot.failureReason,
+        transferredBytes: snapshot.bytesTransferred,
+        totalBytes: snapshot.totalBytes,
         etaRemaining: snapshot.progress >= 1.0
             ? Duration.zero
             : controller._etaRemainingForProgress(

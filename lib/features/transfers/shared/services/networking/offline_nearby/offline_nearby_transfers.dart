@@ -72,6 +72,8 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
     String? targetLabel,
     int? batchIndex,
     int? batchCount,
+    int? transferredBytes,
+    int? totalBytes,
     Duration? etaRemaining,
     TransferUiPhase? phase,
   }) {
@@ -106,6 +108,8 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
       targetLabel: targetLabel,
       batchIndex: batchIndex,
       batchCount: batchCount,
+      transferredBytes: transferredBytes,
+      totalBytes: totalBytes,
       etaRemaining: etaRemaining ??
           (progress == null
               ? null

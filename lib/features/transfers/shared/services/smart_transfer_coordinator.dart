@@ -1,3 +1,4 @@
+import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 import 'dart:async';
 
 import 'package:zap/shared/state/zap.dart';
@@ -50,7 +51,8 @@ class SmartTransferCoordinator extends AppResource {
     final selected = diagnostics.selectedTransportId;
     if (selected == null || !selected.contains('webrtc')) return;
     final directWasAvailable = diagnostics.candidates.any(
-      (candidate) => candidate.available && !candidate.transportId.contains('webrtc'),
+      (candidate) =>
+          candidate.available && !candidate.transportId.contains('webrtc'),
     );
     if (!directWasAvailable) return;
     final now = DateTime.now();
@@ -117,15 +119,19 @@ class SmartTransferCoordinator extends AppResource {
 
   Future<SmartTransferLane> sendToDevice(
     DeviceModel device,
-    List<ShareableFile> files,
-  ) async {
+    List<ShareableFile> files, {
+    TransferSendMode mode = TransferSendMode.auto,
+  }) async {
     _ensureAuthenticated();
-    if (_storage?.read<String>('connection_routing_mode') == 'privacy_relay') {
+    if (mode != TransferSendMode.local &&
+        _storage?.read<String>('connection_routing_mode') == 'privacy_relay') {
       await _remoteSendWorkflow.sendFilesToDeviceBatch(files, device);
       return SmartTransferLane.remote;
     }
-    startDiscoveryIfNeeded();
-    _maybeRefreshNetworkContext();
+    if (mode != TransferSendMode.remote) {
+      startDiscoveryIfNeeded();
+      _maybeRefreshNetworkContext();
+    }
     final result = await _autoRoute().send(
       AutoTransferJob(
         target: AutoTransferTarget.device(
@@ -133,10 +139,12 @@ class SmartTransferCoordinator extends AppResource {
           ownerUid: _authService.currentUserId!,
         ),
         files: files,
+        mode: mode,
       ),
     );
     if (result.execution.terminalFailure) {
-      throw StateError(result.execution.detail ?? 'Transfer failed after starting.');
+      throw StateError(
+          result.execution.detail ?? 'Transfer failed after starting.');
     }
     return result.localLane
         ? SmartTransferLane.local
@@ -185,7 +193,8 @@ class SmartTransferCoordinator extends AppResource {
     if (!CapabilityDetector.hasNearbyDiscoverySupport()) return;
     final now = DateTime.now();
     final lastStart = _lastDiscoveryStart;
-    if (lastStart == null || now.difference(lastStart) > const Duration(seconds: 5)) {
+    if (lastStart == null ||
+        now.difference(lastStart) > const Duration(seconds: 5)) {
       _lastDiscoveryStart = now;
       unawaited(_lanDiscoveryService?.probeNow() ?? Future<void>.value());
       unawaited(_nearbyNativeTransportService?.start() ?? Future<void>.value());

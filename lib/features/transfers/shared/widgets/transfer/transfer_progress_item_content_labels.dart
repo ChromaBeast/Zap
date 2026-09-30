@@ -4,10 +4,12 @@ class _TransferMetricsData {
   const _TransferMetricsData({
     required this.bytesLabel,
     required this.speedLabel,
+    required this.etaLabel,
   });
 
   final String bytesLabel;
   final String speedLabel;
+  final String etaLabel;
 }
 
 String _formatBytes(int bytes) {
@@ -30,37 +32,47 @@ String _formatEta(int seconds) {
   final minutes = seconds ~/ 60;
   final remainingSec = seconds % 60;
   if (minutes < 60) {
-    return remainingSec == 0 ? '${minutes}m left' : '${minutes}m ${remainingSec}s left';
+    return remainingSec == 0
+        ? '${minutes}m left'
+        : '${minutes}m ${remainingSec}s left';
   }
   final hours = minutes ~/ 60;
   final remainingMin = minutes % 60;
-  return remainingMin == 0 ? '${hours}h left' : '${hours}h ${remainingMin}m left';
+  return remainingMin == 0
+      ? '${hours}h left'
+      : '${hours}h ${remainingMin}m left';
 }
 
 _TransferMetricsData _buildTransferProgressMetrics(ActiveTransfer transfer) {
   final transferred = transfer.transferredBytes;
   final total = transfer.totalBytes;
-  final speed = transfer.currentSpeedBps ?? transfer.averageSpeedBps;
+  final speed = (transfer.averageSpeedBps ?? 0) > 0
+      ? transfer.averageSpeedBps
+      : transfer.currentSpeedBps;
 
   final bytesLabel = (transferred != null && total != null && total > 0)
       ? '${_formatBytes(transferred)} / ${_formatBytes(total)}'
       : total != null && total > 0
           ? _formatBytes(total)
-          : transfer.isDownload
-              ? 'Receiving…'
-              : 'Sending…';
+          : transfer.phase == TransferUiPhase.transferring
+              ? (transfer.isDownload ? 'Receiving…' : 'Sending…')
+              : '';
 
-  String speedLabel = '';
-  if (speed != null && speed > 0) {
-    final speedText = TransferProgressFormatting.speed(speed);
-    final etaSec = transfer.etaRemaining?.inSeconds ?? 0;
-    final etaText = _formatEta(etaSec);
-    speedLabel = etaText.isNotEmpty ? '$speedText · $etaText' : speedText;
-  }
+  final speedLabel = transfer.phase == TransferUiPhase.transferring &&
+          speed != null &&
+          speed > 0
+      ? TransferProgressFormatting.speed(speed)
+      : '';
+  final canEstimate = transfer.phase == TransferUiPhase.transferring &&
+      transfer.progress >= 0.03 &&
+      transfer.progress < 1.0;
+  final etaText =
+      canEstimate ? _formatEta(transfer.etaRemaining?.inSeconds ?? 0) : '';
 
   return _TransferMetricsData(
     bytesLabel: bytesLabel,
     speedLabel: speedLabel,
+    etaLabel: etaText.isEmpty ? '' : 'About $etaText',
   );
 }
 
@@ -107,4 +119,3 @@ String _buildTransferSubtitle(ActiveTransfer transfer) {
 
   return base;
 }
-

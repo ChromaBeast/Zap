@@ -14,6 +14,11 @@ class _FriendTargetGridItem extends StatelessWidget {
     return _TargetAvatarButton(
       avatar: _FriendAvatar(friend: friend),
       label: _friendLabel(friend),
+      subtitle: controller.sendMode.value == TransferSendMode.local
+          ? 'Local connection needs discovery'
+          : friend.isOnline.value
+              ? 'Internet · Available'
+              : 'Offline · Invite to connect',
       onTap: () async {
         Zap.back();
         await controller.sendFilesToFriendAndRemember(friend);
@@ -36,6 +41,7 @@ class _NearbyTargetGridItem extends StatelessWidget {
     return _TargetAvatarButton(
       avatar: const _NearbyAvatar(),
       label: peer.displayName,
+      subtitle: 'Local connection available',
       onTap: () async {
         Zap.back();
         await controller.sendSelectedFilesToNearbyPeer(peer);

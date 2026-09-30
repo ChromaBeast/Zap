@@ -5,12 +5,14 @@ import 'package:zap/features/profile/widgets/sheets/notification_settings_sheet.
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/shared/services/system/feedback/feedback_sound_service.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/features/profile/widgets/settings/settings_hairline_divider.dart';
 
 class NotificationsSettingsCard extends StatefulWidget {
   const NotificationsSettingsCard({super.key});
 
   @override
-  State<NotificationsSettingsCard> createState() => _NotificationsSettingsCardState();
+  State<NotificationsSettingsCard> createState() =>
+      _NotificationsSettingsCardState();
 }
 
 class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
@@ -54,7 +56,7 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
               subtitle: 'Notify on completed files',
             ),
           ),
-          const _HairlineDivider(),
+          const SettingsHairlineDivider(),
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppTokens.space16,
@@ -73,7 +75,7 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
             ),
           ),
           if (feedback != null) ...[
-            const _HairlineDivider(),
+            const SettingsHairlineDivider(),
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppTokens.space16,
@@ -89,7 +91,7 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
                 subtitle: 'Play a cue when transfers finish or fail',
               ),
             ),
-            const _HairlineDivider(),
+            const SettingsHairlineDivider(),
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppTokens.space16,
@@ -106,7 +108,7 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
               ),
             ),
           ],
-          const _HairlineDivider(),
+              const SettingsHairlineDivider(),
           AppSettingsTile(
             icon: Icons.tune_rounded,
             title: 'Quiet hours & overrides',
@@ -116,20 +118,6 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
           ),
         ],
       ),
-    );
-
-  }
-}
-
-class _HairlineDivider extends StatelessWidget {
-  const _HairlineDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 1,
-      margin: const EdgeInsets.symmetric(horizontal: AppTokens.space16),
-      color: AppTokens.inkTertiary.withValues(alpha: 0.2),
     );
   }
 }

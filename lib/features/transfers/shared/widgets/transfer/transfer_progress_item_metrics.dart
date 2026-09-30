@@ -16,51 +16,91 @@ class _TransferProgressItemMetrics extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = transfer.progress.clamp(0.0, 1.0);
     final metrics = _buildTransferProgressMetrics(transfer);
+    final batchCount = transfer.batchCount ?? 0;
+    final batchIndex = transfer.batchIndex ?? 0;
+    final showBatch = batchCount > 1 && batchIndex > 0;
+    final indeterminate = progress == 0 &&
+        (transfer.phase == TransferUiPhase.preparing ||
+            transfer.phase == TransferUiPhase.waiting ||
+            transfer.phase == TransferUiPhase.transferring);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox(height: AppTokens.space8),
-        AppProgressBar(
-          value: progress,
-          height: 5.0,
-          color: accentColor,
-          backgroundColor: AppTokens.elevatedFor(context),
-          animate: true,
-        ),
-        const SizedBox(height: AppTokens.space4),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                metrics.bytesLabel,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: colorScheme.onSurfaceVariant,
-                  fontFeatures: AppTokens.tabularNums,
+        const SizedBox(height: AppTokens.space12),
+        if (!indeterminate || showBatch) ...[
+          Row(
+            children: [
+              if (showBatch)
+                Text(
+                  'File $batchIndex of $batchCount',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
-            ),
-            if (metrics.speedLabel.isNotEmpty) ...[
-              const SizedBox(width: AppTokens.space8),
-              Text(
-                metrics.speedLabel,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: accentColor,
-                  fontFeatures: AppTokens.tabularNums,
+              const Spacer(),
+              if (!indeterminate)
+                Text(
+                  '${(progress * 100).clamp(0, 100).toInt()}%',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: accentColor,
+                    fontFeatures: AppTokens.tabularNums,
+                  ),
                 ),
-              ),
             ],
+          ),
+          const SizedBox(height: AppTokens.space4),
+        ],
+        if (indeterminate)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppTokens.r20),
+            child: LinearProgressIndicator(
+              minHeight: 5,
+              color: accentColor,
+              backgroundColor: AppTokens.elevatedFor(context),
+            ),
+          )
+        else
+          AppProgressBar(
+            value: progress,
+            height: 5.0,
+            color: accentColor,
+            backgroundColor: AppTokens.elevatedFor(context),
+            animate: true,
+          ),
+        const SizedBox(height: AppTokens.space8),
+        Wrap(
+          spacing: AppTokens.space12,
+          runSpacing: AppTokens.space4,
+          children: [
+            if (metrics.bytesLabel.isNotEmpty)
+              _metricText(metrics.bytesLabel, colorScheme.onSurfaceVariant),
+            if (metrics.speedLabel.isNotEmpty)
+              _metricText(metrics.speedLabel, accentColor, strong: true),
+            if (metrics.etaLabel.isNotEmpty)
+              _metricText(metrics.etaLabel, accentColor, strong: true),
+            if (transfer.phase == TransferUiPhase.waiting &&
+                transfer.queuePosition != null &&
+                transfer.queuePosition! > 0)
+              _metricText('Queue #${transfer.queuePosition}',
+                  colorScheme.onSurfaceVariant),
           ],
         ),
       ],
     );
   }
+
+  Widget _metricText(String label, Color color, {bool strong = false}) => Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: strong ? FontWeight.w600 : FontWeight.w400,
+          color: color,
+          fontFeatures: AppTokens.tabularNums,
+        ),
+      );
 }

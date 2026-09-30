@@ -23,6 +23,8 @@ extension FriendShareSenderConnectionSetup on FriendShareWorkflow {
     }
     var connection = await _directTransferService.connectToTarget(
       target: target,
+      // LAN selection is owned by SmartTransferCoordinator before this remote queue.
+      allowLan: false,
       onStatus: (status, {detail}) {
         for (final desc in files) {
           _update(

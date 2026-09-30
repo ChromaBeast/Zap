@@ -39,8 +39,11 @@ class LanDirectTransportService extends AppResource {
   LanDirectTransportService({
     DeviceService? deviceService,
     AuthService? authService,
+    Future<ServerSocket> Function()? bindServer,
   })  : _deviceService = deviceService ?? Zap.find<DeviceService>(),
-        _authService = authService ?? Zap.find<AuthService>();
+        _authService = authService ?? Zap.find<AuthService>(),
+        _bindServer =
+            bindServer ?? (() => ServerSocket.bind(InternetAddress.anyIPv4, 0));
 
   static const _protocolVersion = 1;
   static const _defaultChunkSize = 256 * 1024;
@@ -60,6 +63,10 @@ class LanDirectTransportService extends AppResource {
 
   StreamSubscription<User?>? _authSub;
   ServerSocket? _server;
+  final Future<ServerSocket> Function() _bindServer;
+  Future<void>? _hostingStart;
+  int? _hostingStartGeneration;
+  int _hostingGeneration = 0;
 
   int? get hostingPort => _server?.port;
   int get protocolVersion => _protocolVersion;
@@ -68,7 +75,8 @@ class LanDirectTransportService extends AppResource {
     final socket = _activeSockets.remove(transferId);
     _lastNotificationMs.remove(transferId);
     if (socket != null) {
-      Zap.log('LanDirectTransport: cancelling socket for transferId=$transferId');
+      Zap.log(
+          'LanDirectTransport: cancelling socket for transferId=$transferId');
       try {
         socket.destroy();
       } catch (e) {
@@ -109,7 +117,22 @@ class LanDirectTransportService extends AppResource {
         (device.ipAddress?.isNotEmpty ?? false);
   }
 
-  Future<void> startHosting() async {
+  Future<void> startHosting() {
+    final pending = _hostingStart;
+    if (pending != null) {
+      if (_hostingStartGeneration != _hostingGeneration) {
+        return pending.then((_) => startHosting());
+      }
+      return pending;
+    }
+    _hostingStartGeneration = _hostingGeneration;
+    return _hostingStart = _startHosting(_hostingGeneration).whenComplete(() {
+      _hostingStart = null;
+      _hostingStartGeneration = null;
+    });
+  }
+
+  Future<void> _startHosting(int generation) async {
     if (AppPlatform.isWeb ||
         _server != null ||
         _authService.currentUser == null) {
@@ -119,7 +142,12 @@ class LanDirectTransportService extends AppResource {
       // Bind first — the socket is what local peers actually need.
       // Network refresh and Firestore update are both independent;
       // fire them unawaited so they don't delay NSD advertising.
-      final server = await ServerSocket.bind(InternetAddress.anyIPv4, 0);
+      final server = await _bindServer();
+      if (generation != _hostingGeneration ||
+          _authService.currentUser == null) {
+        await server.close();
+        return;
+      }
       _server = server;
       server.listen(_handleIncomingSocket, onError: (Object error) {
         Zap.log('LanDirectTransport: server error: $error');
@@ -137,6 +165,7 @@ class LanDirectTransportService extends AppResource {
         );
       }
     } catch (error) {
+      if (generation != _hostingGeneration) return;
       Zap.log('LanDirectTransport: startHosting failed: $error');
       await _deviceService.clearLanDirectStatus();
       _notifyHostingUnavailableOnce();
@@ -165,10 +194,12 @@ class LanDirectTransportService extends AppResource {
   }
 
   Future<void> stopHosting() async {
-    try {
-      await _server?.close();
-    } catch (_) {}
+    _hostingGeneration++;
+    final server = _server;
     _server = null;
+    try {
+      await server?.close();
+    } catch (_) {}
     if (Zap.isRegistered<LanDiscoveryService>()) {
       await Zap.find<LanDiscoveryService>().stopAdvertising();
     }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/app_motion.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_haptics.dart';
 
@@ -28,43 +28,15 @@ class AppToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final control = Semantics(
-      label: semanticLabel ?? label,
-      toggled: value,
-      button: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: _toggle,
-        child: AnimatedContainer(
-          duration: AppMotion.normal,
-          curve: AppMotion.spring,
-          width: 52,
-          height: 32,
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(
-            color: value
-                ? AppTokens.signalBlue.withValues(alpha: 0.34)
-                : AppTokens.elevatedFor(context),
-            borderRadius: BorderRadius.circular(AppTokens.rFull),
-            boxShadow: value ? AppTokens.glow(AppTokens.signalBlue, 18) : null,
-          ),
-          child: AnimatedAlign(
-            duration: AppMotion.normal,
-            curve: AppMotion.spring,
-            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-            child: Container(
-              width: 26,
-              height: 26,
-              decoration: BoxDecoration(
-                color: value
-                    ? AppTokens.signalBlue
-                    : AppTokens.mutedTextFor(context),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-        ),
-      ),
+    final control = M3ESwitch(
+      value: value,
+      onChanged: onChanged == null
+          ? null
+          : (next) {
+              AppHaptics.fire(AppHapticTier.selection);
+              onChanged!(next);
+            },
+      semanticLabel: semanticLabel ?? label,
     );
 
     if (label == null && subtitle == null) {
@@ -98,7 +70,7 @@ class AppToggle extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppTokens.space12),
-          control,
+          IgnorePointer(child: control),
         ],
       ),
     );

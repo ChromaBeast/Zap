@@ -8,7 +8,7 @@ extension SmartTransferCoordinatorExtension on SmartTransferCoordinator {
       final ownerUid = _authService.currentUserId;
       if (ownerUid == null || _lanDiscoveryService == null) return;
       final devices = _deviceService.myDevices;
-      
+
       final endpointsToPing = <LanDiscoveredEndpoint>[];
       for (final d in devices) {
         try {
@@ -40,24 +40,29 @@ extension SmartTransferCoordinatorExtension on SmartTransferCoordinator {
 
   Future<SmartTransferLane> sendToFriend(
     Friend friend,
-    List<ShareableFile> files,
-  ) async {
+    List<ShareableFile> files, {
+    TransferSendMode mode = TransferSendMode.auto,
+  }) async {
     _ensureAuthenticated();
-    if (_storage?.read<String>('connection_routing_mode') ==
-        'privacy_relay') {
+    if (mode != TransferSendMode.local &&
+        _storage?.read<String>('connection_routing_mode') == 'privacy_relay') {
       await _remoteSendWorkflow.sendFilesToFriendBatch(files, friend);
       return SmartTransferLane.remote;
     }
-    startDiscoveryIfNeeded();
-    _maybeRefreshNetworkContext();
+    if (mode != TransferSendMode.remote) {
+      startDiscoveryIfNeeded();
+      _maybeRefreshNetworkContext();
+    }
     final result = await _autoRoute().send(
       AutoTransferJob(
         target: AutoTransferTarget.friend(friend),
         files: files,
+        mode: mode,
       ),
     );
     if (result.execution.terminalFailure) {
-      throw StateError(result.execution.detail ?? 'Transfer failed after starting.');
+      throw StateError(
+          result.execution.detail ?? 'Transfer failed after starting.');
     }
     return result.localLane
         ? SmartTransferLane.local
@@ -66,17 +71,23 @@ extension SmartTransferCoordinatorExtension on SmartTransferCoordinator {
 
   Future<SmartTransferLane> sendToNearbyPeer(
     LocalNearbyPeer peer,
-    List<ShareableFile> files,
-  ) async {
+    List<ShareableFile> files, {
+    TransferSendMode mode = TransferSendMode.auto,
+  }) async {
     _ensureAuthenticated();
+    if (mode == TransferSendMode.remote) {
+      throw StateError('Choose a device or friend to send over the internet.');
+    }
     final result = await _autoRoute().send(
       AutoTransferJob(
         target: AutoTransferTarget.nearbyPeer(peer),
         files: files,
+        mode: mode,
       ),
     );
     if (result.execution.terminalFailure) {
-      throw StateError(result.execution.detail ?? 'Transfer failed after starting.');
+      throw StateError(
+          result.execution.detail ?? 'Transfer failed after starting.');
     }
     return SmartTransferLane.local;
   }

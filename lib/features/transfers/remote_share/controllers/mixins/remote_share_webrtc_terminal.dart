@@ -1,7 +1,8 @@
 part of '../remote_share_workflow.dart';
 
 extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
-  void _handleTransferFinalizedInternal(WebRTCTransferFinalization finalization) {
+  void _handleTransferFinalizedInternal(
+      WebRTCTransferFinalization finalization) {
     final id =
         _activeRemoteTransfers.any((t) => t.id == finalization.transferId)
             ? finalization.transferId
@@ -21,166 +22,89 @@ extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
     final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
     final transfer = idx == -1 ? null : _activeRemoteTransfers[idx];
     final isDownload = transfer?.isDownload ?? true;
-    if (finalization.isCancelled) {
-      final runtimeOwner = _transferRuntimeOwners[id];
-      if (runtimeOwner != null) {
-        unawaited(_progressService.markReceiverCancelled(
-          senderUid: runtimeOwner,
-          transferId: id,
-          actor: finalization.actor ?? (isDownload ? 'receiver' : 'sender'),
-        ));
-      }
+    WebRtcTerminalEffects.recordProgress(
+      service: _progressService,
+      runtimeOwner: _transferRuntimeOwners[id],
+      transferId: id,
+      finalization: finalization,
+      defaultCancelActor: isDownload ? 'receiver' : 'sender',
+    );
+    final cancelled = finalization.isCancelled;
+    final completed = finalization.isCompleted;
+    final skipped = finalization.isSkipped;
+    final savedPath = finalization.path;
+    final status = cancelled
+        ? 'Cancelled'
+        : completed
+            ? 'Completed'
+            : skipped
+                ? 'Skipped existing file'
+                : 'Failed to save file';
+    if (completed && isDownload && savedPath != null) {
+      _setTransferActions(
+        id,
+        primaryLabel: 'Open',
+        primaryAction: () {
+          unawaited(HistoryFileActionsService().openPath(savedPath));
+        },
+        secondaryLabel: 'Show in folder',
+        secondaryAction: () {
+          unawaited(HistoryFileActionsService().revealPath(savedPath));
+        },
+      );
+    } else if (cancelled || completed) {
       _setTransferActions(id);
-      _updateTransfer(
-        id,
-        status: 'Cancelled',
-        progress: 0.0,
-        detail: finalization.detail,
-        phase: TransferUiPhase.cancelled,
-      );
-      if (!isDownload) {
-        _clearRemoteRecovery([id]);
-      }
-      if (Zap.isRegistered<NotificationService>()) {
-        Zap.find<NotificationService>().cancelledTransferNotification(
-          transferId: id,
-          fileName: transfer?.fileName ?? 'Transfer',
-          isDownload: isDownload,
-          detail: finalization.detail,
-        );
-      }
-      _scheduleTransferCleanup(id);
-      _telemetry.end(id, 'cancelled', data: {
-        if (finalization.actor != null) 'actor': finalization.actor,
-        if (finalization.reason != null) 'reason': finalization.reason,
-      });
-      if (_currentTransferId == id) _currentTransferId = null;
-      AppToast.info('Transfer cancelled', detail: finalization.detail);
-      return;
-    }
-    if (finalization.isCompleted) {
-      final runtimeOwner = _transferRuntimeOwners[id];
-      if (runtimeOwner != null) {
-        unawaited(_progressService.markReceiverCompleted(
-          senderUid: runtimeOwner,
-          transferId: id,
-        ));
-      }
-      final savedPath = finalization.path;
-      if (isDownload && savedPath != null) {
-        _setTransferActions(
-          id,
-          primaryLabel: 'Open',
-          primaryAction: () {
-            unawaited(HistoryFileActionsService().openPath(savedPath));
-          },
-          secondaryLabel: 'Show in folder',
-          secondaryAction: () {
-            unawaited(HistoryFileActionsService().revealPath(savedPath));
-          },
-        );
-      } else {
-        _setTransferActions(id);
-      }
-      _updateTransfer(
-        id,
-        status: 'Completed',
-        progress: 1.0,
-        phase: TransferUiPhase.completed,
-      );
-      if (transfer != null && Zap.isRegistered<NotificationService>()) {
-        Zap.find<NotificationService>().completeTransferNotification(
-          transferId: id,
-          fileName: transfer.fileName,
-          isDownload: isDownload,
-          detail: isDownload && finalization.path != null
-              ? TransferStringUtils.friendlyPath(finalization.path!)
-              : null,
-        );
-      }
-      if (!isDownload) {
-        _clearRemoteRecovery([id]);
-      }
-      _scheduleTransferCleanup(id);
-      _telemetry.end(id, 'completed');
-      if (_currentTransferId == id) _currentTransferId = null;
-      if (isDownload && savedPath != null) {
-        AppToast.success(
-          'File received',
-          detail: TransferStringUtils.friendlyPath(savedPath),
-        );
-      }
-      return;
-    }
-
-    final status = finalization.isSkipped
-        ? 'Skipped existing file'
-        : 'Failed to save file';
-    final runtimeOwner = _transferRuntimeOwners[id];
-    if (runtimeOwner != null) {
-      if (finalization.isSkipped) {
-        unawaited(_progressService.markReceiverSkipped(
-          senderUid: runtimeOwner,
-          transferId: id,
-          detail: finalization.detail,
-        ));
-      } else {
-        unawaited(_progressService.markReceiverFailed(
-          senderUid: runtimeOwner,
-          transferId: id,
-          reason: finalization.detail ?? status,
-        ));
-      }
     }
     _updateTransfer(
       id,
       status: status,
-      progress: 1.0,
-      detail: finalization.detail,
-      phase: finalization.isSkipped
-          ? TransferUiPhase.completed
-          : TransferUiPhase.failed,
+      progress: cancelled ? 0.0 : 1.0,
+      detail: completed ? null : finalization.detail,
+      phase: cancelled
+          ? TransferUiPhase.cancelled
+          : (completed || skipped)
+              ? TransferUiPhase.completed
+              : TransferUiPhase.failed,
     );
-    _setTransferActions(id);
-    if (Zap.isRegistered<NotificationService>()) {
-      if (finalization.isSkipped) {
-        Zap.find<NotificationService>().skipTransferNotification(
-          transferId: id,
-          fileName: transfer?.fileName ?? 'Transfer',
-          isDownload: isDownload,
-          detail: finalization.detail ??
-              (finalization.path == null
-                  ? null
-                  : TransferStringUtils.friendlyPath(finalization.path!)),
-        );
-      } else {
-        Zap.find<NotificationService>().failTransferNotification(
-          transferId: id,
-          fileName: transfer?.fileName ?? 'Transfer',
-          isDownload: isDownload,
-          status: isDownload
-              ? 'Could not save on this device'
-              : 'Recipient could not save the file',
-          detail: finalization.detail,
-        );
-      }
+    if (!cancelled && !completed) _setTransferActions(id);
+    if (cancelled && !isDownload) _clearRemoteRecovery([id]);
+    if ((!completed || transfer != null) &&
+        Zap.isRegistered<NotificationService>()) {
+      WebRtcTerminalEffects.notify(
+        service: Zap.find<NotificationService>(),
+        transferId: id,
+        fileName: transfer?.fileName ?? 'Transfer',
+        isDownload: isDownload,
+        finalization: finalization,
+      );
     }
+    if (completed && !isDownload) _clearRemoteRecovery([id]);
     _scheduleTransferCleanup(id);
-    _telemetry.end(
-      id,
-      finalization.isSkipped ? 'skipped' : 'failed',
-      data: {
+    if (cancelled) {
+      _telemetry.end(id, 'cancelled', data: {
+        if (finalization.actor != null) 'actor': finalization.actor,
+        if (finalization.reason != null) 'reason': finalization.reason,
+      });
+    } else if (completed) {
+      _telemetry.end(id, 'completed');
+    } else {
+      _telemetry.end(id, skipped ? 'skipped' : 'failed', data: {
         if (finalization.detail != null) 'detail': finalization.detail,
-      },
-    );
+      });
+    }
     if (_currentTransferId == id) _currentTransferId = null;
-    if (finalization.isSkipped) {
+    if (cancelled) {
+      AppToast.info('Transfer cancelled', detail: finalization.detail);
+    } else if (completed && isDownload && savedPath != null) {
+      AppToast.success('File received',
+          detail: TransferStringUtils.friendlyPath(savedPath));
+    } else if (skipped) {
       AppToast.info(status,
           detail: finalization.detail ??
-              (finalization.path == null
+              (savedPath == null
                   ? null
-                  : TransferStringUtils.friendlyPath(finalization.path!)));
-    } else {
+                  : TransferStringUtils.friendlyPath(savedPath)));
+    } else if (!completed) {
       AppToast.error(status, detail: finalization.detail);
     }
   }

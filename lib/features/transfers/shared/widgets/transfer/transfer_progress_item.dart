@@ -39,12 +39,18 @@ class _TransferProgressItemState extends State<TransferProgressItem> {
 
   late TransferUiPhase _lastPhase;
   late double _lastProgress;
+  final TransferProgressWindowSampler _metricsSampler =
+      TransferProgressWindowSampler();
+  TransferProgressSnapshot? _sampledMetrics;
+  DateTime? _firstMetricAt;
+  int? _lastTransferredBytes;
 
   @override
   void initState() {
     super.initState();
     _lastPhase = widget.transfer.phase;
     _lastProgress = widget.transfer.progress;
+    _recordMetrics(widget.transfer);
     _notifyStartedIfNeeded(widget.transfer);
   }
 
@@ -55,10 +61,16 @@ class _TransferProgressItemState extends State<TransferProgressItem> {
     if (transfer.id != oldWidget.transfer.id) {
       _lastPhase = transfer.phase;
       _lastProgress = transfer.progress;
+      _metricsSampler.reset();
+      _sampledMetrics = null;
+      _firstMetricAt = null;
+      _lastTransferredBytes = null;
+      _recordMetrics(transfer);
       _notifyStartedIfNeeded(transfer);
       return;
     }
 
+    _recordMetrics(transfer);
     _notifyStartedIfNeeded(transfer);
     if (!_isTerminal(oldWidget.transfer) && _isTerminal(transfer)) {
       _notifyTerminal(transfer);
@@ -116,9 +128,41 @@ class _TransferProgressItemState extends State<TransferProgressItem> {
       transfer.phase.isTerminal ||
       TransferStringUtils.isTerminalStatus(transfer.status);
 
+  void _recordMetrics(ActiveTransfer transfer) {
+    final bytes = transfer.transferredBytes;
+    final total = transfer.totalBytes;
+    if (bytes == null || total == null || total <= 0) return;
+    if (_lastTransferredBytes != null && bytes < _lastTransferredBytes!) {
+      _metricsSampler.reset();
+      _firstMetricAt = null;
+    }
+    _firstMetricAt ??= DateTime.now();
+    _lastTransferredBytes = bytes;
+    _sampledMetrics = _metricsSampler.record(
+      transferredBytes: bytes,
+      totalBytes: total,
+    );
+  }
+
+  ActiveTransfer _transferForDisplay(ActiveTransfer transfer) {
+    final sample = _sampledMetrics;
+    final first = _firstMetricAt;
+    if (sample == null ||
+        first == null ||
+        DateTime.now().difference(first) < const Duration(seconds: 2) ||
+        sample.averageSpeedBps <= 0) {
+      return transfer;
+    }
+    return transfer.copyWith(
+      phase: transfer.phase,
+      averageSpeedBps: transfer.averageSpeedBps ?? sample.averageSpeedBps,
+      etaRemaining: Duration(seconds: sample.estimatedSecondsRemaining),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => _buildTransferProgressContent(
         context: context,
-        transfer: widget.transfer,
+        transfer: _transferForDisplay(widget.transfer),
       );
 }

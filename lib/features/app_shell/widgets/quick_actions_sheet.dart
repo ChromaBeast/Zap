@@ -47,7 +47,7 @@ class QuickActionsSheet extends ConsumerWidget {
               icon: Icons.qr_code_rounded,
               title: 'Receive files',
               subtitle: 'Show QR code to connect',
-              accentColor: AppTokens.signalBlue,
+              accentColor: AppTokens.mutedTextFor(context),
               onTap: () {
                 Navigator.pop(context);
                 Zap.toNamed(AppRoutes.showQr);
@@ -58,7 +58,7 @@ class QuickActionsSheet extends ConsumerWidget {
                 icon: Icons.qr_code_scanner_rounded,
                 title: 'Scan QR',
                 subtitle: 'Scan a device QR code',
-                accentColor: AppTokens.signalBlue,
+                accentColor: AppTokens.mutedTextFor(context),
                 onTap: () {
                   Navigator.pop(context);
                   Zap.toNamed(AppRoutes.scanQr);
@@ -68,7 +68,7 @@ class QuickActionsSheet extends ConsumerWidget {
               icon: Icons.settings_outlined,
               title: 'Settings',
               subtitle: 'Manage preferences',
-              accentColor: AppTokens.signalAmber,
+              accentColor: AppTokens.mutedTextFor(context),
               onTap: () {
                 Navigator.pop(context);
                 Zap.toNamed(AppRoutes.settings);
@@ -104,14 +104,14 @@ class _QuickActionCard extends StatelessWidget {
         : AppTokens.surface.withValues(alpha: 0.8);
 
     return Material(
-      color: Colors.transparent,
+      color: cardBg,
       child: InkWell(
         onTap: onTap,
+        focusColor: AppTokens.signalBlue.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(20),
         child: Container(
           padding: const EdgeInsets.all(AppTokens.space16),
           decoration: BoxDecoration(
-            color: cardBg,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: accentColor.withValues(alpha: 0.15),
@@ -154,6 +154,7 @@ class _QuickActionCard extends StatelessWidget {
                         style: AppTokens.label.copyWith(
                           color: AppTokens.mutedTextFor(context),
                           fontWeight: FontWeight.normal,
+                          fontSize: 12,
                         ),
                       ),
                     ),

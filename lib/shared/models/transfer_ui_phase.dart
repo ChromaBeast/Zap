@@ -79,7 +79,9 @@ TransferUiPhase inferTransferUiPhase(String status) {
       normalized.contains('rate limited')) {
     return TransferUiPhase.failed;
   }
-  if (normalized.contains('verify')) {
+  if (normalized.contains('verify') ||
+      normalized.contains('verification') ||
+      normalized.contains('finaliz')) {
     return TransferUiPhase.verifying;
   }
   if (normalized.contains('waiting') ||
@@ -92,6 +94,8 @@ TransferUiPhase inferTransferUiPhase(String status) {
   if (normalized.contains('sending') ||
       normalized.contains('receiving') ||
       normalized.contains('transferring') ||
+      normalized.contains('uploading') ||
+      normalized.contains('downloading') ||
       normalized.contains('connecting') ||
       normalized.contains('resuming') ||
       normalized.contains('recovery')) {

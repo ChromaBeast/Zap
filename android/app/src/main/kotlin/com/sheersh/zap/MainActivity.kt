@@ -18,6 +18,13 @@ class MainActivity : FlutterActivity() {
 
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
+            "zap/file_actions"
+        ).setMethodCallHandler { call, result ->
+            FileActionsHandler(this).handle(call, result)
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
             "zap/restart"
         ).setMethodCallHandler { call, result ->
             if (call.method == "restartApp") {

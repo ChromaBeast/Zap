@@ -133,7 +133,8 @@ mixin _RemoteSharePickerFileSelectionMixin
     if (files.isEmpty) return;
 
     try {
-      await Zap.find<SmartTransferCoordinator>().sendToDevice(device, files);
+      await Zap.find<SmartTransferCoordinator>()
+          .sendToDevice(device, files, mode: sendMode.value);
       selectedFiles.clear();
       if (Zap.currentRoute == AppRoutes.fileSelection) {
         Zap.back();
@@ -165,8 +166,13 @@ mixin _RemoteSharePickerFileSelectionMixin
         (item) => item.friendUserId == targetUid,
       );
       if (friend != null) {
-        await Zap.find<SmartTransferCoordinator>().sendToFriend(friend, files);
+        await Zap.find<SmartTransferCoordinator>()
+            .sendToFriend(friend, files, mode: sendMode.value);
       } else {
+        if (sendMode.value == TransferSendMode.local) {
+          throw StateError(
+              'Local connection unavailable. Choose a nearby device on the same Wi-Fi or use Remote.');
+        }
         await Zap.find<FriendShareRuntimeService>().queueSendBatch(
           files,
           targetUid,
@@ -192,8 +198,10 @@ mixin _RemoteSharePickerFileSelectionMixin
     }
   }
 
-  Future<bool> sendSelectedFilesToNearbyPeer(OfflineNearbyPeer peer) async {
+  Future<bool> sendSelectedFilesToNearbyPeer(OfflineNearbyPeer peer,
+      {TransferSendMode? selectedMode}) async {
     if (!_ensureAuthenticatedForSend()) return false;
+    final mode = selectedMode ?? sendMode.value;
     if (selectedFiles.isEmpty) {
       await pickFilesForSend(
         replaceSelection: true,
@@ -204,7 +212,8 @@ mixin _RemoteSharePickerFileSelectionMixin
     if (files.isEmpty) return false;
 
     try {
-      await Zap.find<SmartTransferCoordinator>().sendToNearbyPeer(peer, files);
+      await Zap.find<SmartTransferCoordinator>()
+          .sendToNearbyPeer(peer, files, mode: mode);
       selectedFiles.clear();
       if (Zap.currentRoute == AppRoutes.fileSelection) {
         Zap.back();
@@ -225,7 +234,9 @@ mixin _RemoteSharePickerFileSelectionMixin
   }
 
   Future<bool> sendSelectedFilesToQrTarget(QRConnectionTarget target) async {
-    if (Zap.isRegistered<OfflineNearbyService>()) {
+    final mode = sendMode.value;
+    if (mode != TransferSendMode.remote &&
+        Zap.isRegistered<OfflineNearbyService>()) {
       final nearby = Zap.find<OfflineNearbyService>();
       final peer = await nearby.waitForDevicePeer(
         uid: target.uid,
@@ -233,8 +244,14 @@ mixin _RemoteSharePickerFileSelectionMixin
         timeout: const Duration(milliseconds: 350),
       );
       if (peer != null && !peer.isExpired) {
-        return sendSelectedFilesToNearbyPeer(peer);
+        return sendSelectedFilesToNearbyPeer(peer, selectedMode: mode);
       }
+    }
+    if (mode == TransferSendMode.local) {
+      AppToast.info('Local connection unavailable',
+          detail:
+              'Connect both devices to the same Wi-Fi or hotspot, or choose Remote.');
+      return false;
     }
     return _sendSelectedFilesToDirectTarget(
       targetUid: target.uid,

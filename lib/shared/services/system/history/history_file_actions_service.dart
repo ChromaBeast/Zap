@@ -1,10 +1,14 @@
 import 'dart:io' show Directory, File, Platform, Process;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 
 class HistoryFileActionsService {
+  static const _fileActionsChannel = MethodChannel('zap/file_actions');
+
   Future<bool> exists(String? path) async {
     if (kIsWeb || path == null || path.isEmpty) {
       return false;
@@ -15,6 +19,19 @@ class HistoryFileActionsService {
   Future<bool> openPath(String path) async {
     if (!await exists(path)) return false;
     if (kIsWeb) return false;
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        return await _fileActionsChannel.invokeMethod<bool>(
+              'openFile',
+              {'path': path},
+            ) ??
+            false;
+      } on PlatformException {
+        return false;
+      } on MissingPluginException {
+        return false;
+      }
+    }
     if (Platform.isWindows) {
       return _run('explorer.exe', [path]);
     }
@@ -23,9 +40,6 @@ class HistoryFileActionsService {
     }
     if (Platform.isLinux) {
       return _run('xdg-open', [path]);
-    }
-    if (Platform.isAndroid || Platform.isIOS) {
-      return sharePath(path);
     }
     return false;
   }
@@ -41,9 +55,6 @@ class HistoryFileActionsService {
     }
     if (Platform.isLinux) {
       return _run('xdg-open', [p.dirname(path)]);
-    }
-    if (Platform.isAndroid || Platform.isIOS) {
-      return sharePath(path);
     }
     return false;
   }

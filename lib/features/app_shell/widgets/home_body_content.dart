@@ -30,6 +30,11 @@ class HomeBodyContent extends StatelessWidget {
     final leftPane = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const AppEntranceStagger(
+          delay: Duration(milliseconds: 50),
+          child: ActionButtonsSection(),
+        ),
+        const SizedBox(height: AppTokens.space16),
         if (clipboardText != null) ...[
           AppEntranceStagger(
             delay: const Duration(milliseconds: 50),
@@ -51,11 +56,11 @@ class HomeBodyContent extends StatelessWidget {
             ),
           ),
         ],
-        const AppEntranceStagger(
-          delay: Duration(milliseconds: 100),
-          child: ActionButtonsSection(),
-        ),
         const SizedBox(height: AppTokens.space20),
+        if (!appUsesTwoPaneLayout(width))
+          warmupReady
+              ? const ActiveTransfersSection()
+              : const ActiveTransfersSection(isLoading: true),
         if (warmupReady) ...[
           const AppEntranceStagger(
             delay: Duration(milliseconds: 150),
@@ -74,12 +79,13 @@ class HomeBodyContent extends StatelessWidget {
     final rightPane = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppEntranceStagger(
-          delay: const Duration(milliseconds: 200),
-          child: warmupReady
-              ? const ActiveTransfersSection()
-              : const ActiveTransfersSection(isLoading: true),
-        ),
+        if (appUsesTwoPaneLayout(width))
+          AppEntranceStagger(
+            delay: const Duration(milliseconds: 200),
+            child: warmupReady
+                ? const ActiveTransfersSection()
+                : const ActiveTransfersSection(isLoading: true),
+          ),
         const AppEntranceStagger(
           delay: Duration(milliseconds: 250),
           child: PastActivitySection(),

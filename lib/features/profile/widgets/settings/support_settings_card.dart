@@ -3,10 +3,10 @@ import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/utils/support_actions.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/features/profile/widgets/settings/settings_hairline_divider.dart';
 
 class SupportSettingsCard extends StatelessWidget {
   const SupportSettingsCard({super.key});
@@ -62,7 +62,7 @@ class SupportSettingsCard extends StatelessWidget {
             trailing: const Icon(Icons.copy_rounded, size: 18),
             onTap: SupportActions.copySupportEmail,
           ),
-          const _HairlineDivider(),
+          const SettingsHairlineDivider(),
           AppSettingsTile(
             icon: Icons.privacy_tip_outlined,
             title: 'Privacy policy',
@@ -70,7 +70,7 @@ class SupportSettingsCard extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: SupportActions.openPrivacyPolicy,
           ),
-          const _HairlineDivider(),
+          const SettingsHairlineDivider(),
           AppSettingsTile(
             icon: Icons.bug_report_outlined,
             title: 'Report an issue',
@@ -78,7 +78,7 @@ class SupportSettingsCard extends StatelessWidget {
             trailing: const Icon(Icons.open_in_new_rounded, size: 18),
             onTap: () => _reportIssue(context),
           ),
-          const _HairlineDivider(),
+          const SettingsHairlineDivider(),
           AppSettingsTile(
             icon: Icons.info_outline_rounded,
             title: 'About Zap',
@@ -94,19 +94,6 @@ class SupportSettingsCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _HairlineDivider extends StatelessWidget {
-  const _HairlineDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 1,
-      margin: const EdgeInsets.symmetric(horizontal: AppTokens.space16),
-      color: AppTokens.inkTertiary.withValues(alpha: 0.2),
     );
   }
 }

@@ -87,7 +87,8 @@ mixin _RemoteSharePickerTargetFlowMixin
 
   Future<void> disposePreparedConnection(
     DirectTransferConnection connection,
-  ) => _directTransferService.closeConnection(
+  ) =>
+      _directTransferService.closeConnection(
         connection: connection,
         reason: 'route_race_lost',
       );
@@ -136,7 +137,8 @@ mixin _RemoteSharePickerTargetFlowMixin
       ownerUid: myUid,
       device: device,
     );
-    await sendFilesToDeviceBatch(
+    await Zap.find<SmartTransferCoordinator>().sendToDevice(
+      device,
       [
         ShareableFile(
           name: fileName,
@@ -144,7 +146,7 @@ mixin _RemoteSharePickerTargetFlowMixin
           size: effectiveSize,
         ),
       ],
-      device,
+      mode: sendMode.value,
     );
     return true;
   }
@@ -195,6 +197,12 @@ mixin _RemoteSharePickerTargetFlowMixin
     bool pickIfEmpty = false,
   }) async {
     if (!_ensureAuthenticatedForSend()) return false;
+    if (sendMode.value == TransferSendMode.local) {
+      AppToast.info('Local connection unavailable',
+          detail:
+              'Choose a device on the same Wi-Fi or hotspot, or use Remote.');
+      return false;
+    }
     if (pickIfEmpty && selectedFiles.isEmpty) {
       await pickFilesForSend(
         replaceSelection: true,

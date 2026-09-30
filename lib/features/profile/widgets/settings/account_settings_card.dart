@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/features/profile/widgets/settings/settings_hairline_divider.dart';
 
 class AccountSettingsCard extends StatelessWidget {
   const AccountSettingsCard({super.key});
@@ -27,9 +27,8 @@ class AccountSettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = Zap.isRegistered<AuthService>()
-        ? Zap.find<AuthService>().user
-        : null;
+    final user =
+        Zap.isRegistered<AuthService>() ? Zap.find<AuthService>().user : null;
     final email = user?.email ?? '';
 
     return AppCard(
@@ -45,7 +44,7 @@ class AccountSettingsCard extends StatelessWidget {
             onTap: () => Zap.toNamed(AppRoutes.accountData),
           ),
           if (email.isNotEmpty) ...[
-            const _HairlineDivider(),
+            const SettingsHairlineDivider(),
             AppSettingsTile(
               icon: Icons.lock_reset_rounded,
               title: 'Reset password',
@@ -55,19 +54,6 @@ class AccountSettingsCard extends StatelessWidget {
           ],
         ],
       ),
-    );
-  }
-}
-
-class _HairlineDivider extends StatelessWidget {
-  const _HairlineDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 1,
-      margin: const EdgeInsets.symmetric(horizontal: AppTokens.space16),
-      color: AppTokens.inkTertiary.withValues(alpha: 0.2),
     );
   }
 }
