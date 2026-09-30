@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/shared/utils/asset_directory.dart';
 
 class AppLoading extends StatefulWidget {
@@ -36,7 +35,6 @@ class _AppLoadingState extends State<AppLoading>
 
   @override
   Widget build(BuildContext context) {
-    final primary = AppTheme.primaryColor;
     final loader = Column(
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
@@ -47,7 +45,6 @@ class _AppLoadingState extends State<AppLoading>
             AssetDirectory.logoTransparent,
             width: 42,
             height: 42,
-            color: primary,
           ),
         ),
         if (widget.message != null) ...[

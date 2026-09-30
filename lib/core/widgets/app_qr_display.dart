@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_card.dart';
+import 'package:zap/shared/utils/asset_directory.dart';
 
 /// Animated QR Code display with corner L-brackets that draw in on mount.
 class AppQRDisplay extends StatefulWidget {
@@ -122,10 +122,9 @@ class _ZapQRDisplayState extends State<AppQRDisplay> with TickerProviderStateMix
                     borderRadius: BorderRadius.circular(AppTokens.r12),
                     boxShadow: AppTokens.glow(primaryColor, 18),
                   ),
-                  child: Icon(
-                    LucideIcons.zap,
-                    color: primaryColor,
-                    size: 24,
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Image.asset(AssetDirectory.logoTransparent),
                   ),
                 ),
             ],

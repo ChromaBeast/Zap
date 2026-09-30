@@ -50,6 +50,7 @@ import 'package:zap/features/transfers/shared/services/transfer/telemetry/transf
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transport/transport_transfer_support.dart';
 import 'package:zap/shared/utils/download_directory.dart';
 import 'package:zap/shared/utils/transfer_checksum.dart';
 import 'package:zap/shared/utils/transfer_string_utils.dart';
@@ -147,7 +148,9 @@ class LocalNearbyService extends AppResource
   bool _shouldAdvertiseOwnDevices = false;
   AppLifecycleState _lifecycleState = AppLifecycleState.resumed;
 
-  bool get _isLifecycleActive => _lifecycleState == AppLifecycleState.resumed;
+  bool get _isLifecycleActive =>
+      _lifecycleState == AppLifecycleState.resumed ||
+      _lifecycleState == AppLifecycleState.inactive;
 
   @override
   void startWatchingNearby() {

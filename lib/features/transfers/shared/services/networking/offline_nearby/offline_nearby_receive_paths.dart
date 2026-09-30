@@ -9,9 +9,9 @@ extension OfflineNearbyReceivePaths on OfflineNearbyService {
     final destinationDirectory = accepted.destinationDirectory.isNotEmpty
         ? accepted.destinationDirectory
         : defaultDir.path;
-    final relativePath = _sanitizeRelativePath(
-      file.relativePath,
-      fallbackFileName: file.fileName,
+    final relativePath = TransportTransferSupport.buildSafeRelativePath(
+      relativePath: file.relativePath,
+      fileName: file.fileName,
     );
     final tempDir = Directory(p.join(destinationDirectory, '.zap-temp'));
     final tempName =
@@ -25,45 +25,16 @@ extension OfflineNearbyReceivePaths on OfflineNearbyService {
     );
   }
 
-  String _sanitizeRelativePath(
-    String? relativePath, {
-    required String fallbackFileName,
-  }) {
-    final segments = p.posix
-        .split(relativePath ?? '')
-        .map(TransferStringUtils.sanitizeFilename)
-        .where((part) => part.isNotEmpty && part != '.' && part != '..')
-        .toList(growable: false);
-    if (segments.isEmpty) {
-      return TransferStringUtils.sanitizeFilename(fallbackFileName);
-    }
-    return p.joinAll(segments);
-  }
-
   Future<String> _resolveFinalPath(
       _OfflineNearbyReceiveResolution resolution) async {
     final basePath = p.join(
       resolution.destinationDirectory,
       p.joinAll(p.posix.split(resolution.relativePath)),
     );
-    final target = File(basePath);
-    if (!await target.exists() ||
-        resolution.duplicatePolicy == DuplicateNamePolicy.replace) {
+    if (resolution.duplicatePolicy != DuplicateNamePolicy.rename) {
       return basePath;
     }
-    if (resolution.duplicatePolicy == DuplicateNamePolicy.skip) {
-      return basePath;
-    }
-    final directory = p.dirname(basePath);
-    final extension = p.extension(basePath);
-    final baseName = p.basenameWithoutExtension(basePath);
-    var suffix = 1;
-    var candidate = basePath;
-    while (await File(candidate).exists()) {
-      candidate = p.join(directory, '$baseName ($suffix)$extension');
-      suffix += 1;
-    }
-    return candidate;
+    return TransportTransferSupport.resolveAvailablePath(basePath);
   }
 
   Future<String> _finalizeIncomingUpload(

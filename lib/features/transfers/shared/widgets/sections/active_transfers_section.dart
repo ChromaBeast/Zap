@@ -9,9 +9,12 @@ import 'package:zap/features/transfers/shared/services/nearby_native_transport_s
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/widgets/promoted_notifications_banner.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_loading_section.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_desktop_split.dart';
 import 'package:zap/features/transfers/shared/widgets/transfer/transfer_progress_item.dart';
 import 'package:zap/shared/models/active_transfer.dart';
+import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class ActiveTransfersSection extends StatefulWidget {
   const ActiveTransfersSection({
@@ -78,13 +81,13 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
 
       if (combined.isEmpty) return const SizedBox.shrink();
 
-      // Sort: items needing action first, then active, then terminal.
-      final sorted = [...combined]
+      final ordered = combined.asMap().entries.toList()
         ..sort((a, b) {
-          final aNeeds = (a.actionLabel != null) ? 0 : 1;
-          final bNeeds = (b.actionLabel != null) ? 0 : 1;
-          return aNeeds.compareTo(bNeeds);
+          final priority =
+              _transferPriority(a.value).compareTo(_transferPriority(b.value));
+          return priority == 0 ? a.key.compareTo(b.key) : priority;
         });
+      final sorted = ordered.map((entry) => entry.value).toList();
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,7 +103,11 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
               ),
             ),
           ),
-          _TransferGroupList(transfers: sorted),
+          _TransferGroupList(
+            transfers: sorted,
+            compactQueue:
+                !appUsesTwoPaneLayout(MediaQuery.sizeOf(context).width),
+          ),
           const SizedBox(height: AppTokens.space16),
         ],
       );
@@ -108,32 +115,106 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
   }
 }
 
+int _transferPriority(ActiveTransfer transfer) {
+  if (transfer.action != null &&
+      transfer.actionLabel?.toLowerCase().startsWith('cancel') != true &&
+      (transfer.phase == TransferUiPhase.waiting ||
+          transfer.phase == TransferUiPhase.failed)) {
+    return 0;
+  }
+  switch (transfer.phase) {
+    case TransferUiPhase.transferring:
+      return 1;
+    case TransferUiPhase.verifying:
+      return 2;
+    case TransferUiPhase.preparing:
+      return 3;
+    case TransferUiPhase.waiting:
+      return 4;
+    case TransferUiPhase.failed:
+      return 5;
+    case TransferUiPhase.completed:
+    case TransferUiPhase.cancelled:
+      return 6;
+  }
+}
+
 class _TransferGroupList extends StatelessWidget {
-  const _TransferGroupList({required this.transfers});
+  const _TransferGroupList({
+    required this.transfers,
+    required this.compactQueue,
+  });
   final List<ActiveTransfer> transfers;
+  final bool compactQueue;
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.zero,
-      itemCount: transfers.length,
-      separatorBuilder: (_, __) => const SizedBox(height: AppTokens.space8),
-      itemBuilder: (context, index) {
-        final transfer = transfers[index];
-        return AppEntranceStagger(
-          key: ValueKey('stagger_${transfer.id}'),
-          delay: AppMotion.staggerFor(
-            context,
-            Duration(milliseconds: 60 * index),
-          ),
-          child: TransferProgressItem(
-            key: ValueKey('item_${transfer.id}'),
-            transfer: transfer,
-          ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (!compactQueue &&
+            constraints.maxWidth >= 650 &&
+            transfers.length > 1) {
+          return ActiveTransfersDesktopSplit(transfers: transfers);
+        }
+        return ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          itemCount: transfers.length,
+          separatorBuilder: (_, __) => const SizedBox(height: AppTokens.space8),
+          itemBuilder: (context, index) {
+            final transfer = transfers[index];
+            return AppEntranceStagger(
+              key: ValueKey('stagger_${transfer.id}'),
+              delay: AppMotion.staggerFor(
+                context,
+                Duration(milliseconds: 60 * index),
+              ),
+              child: compactQueue && index > 0
+                  ? _CompactTransferRow(transfer: transfer)
+                  : TransferProgressItem(
+                      key: ValueKey('item_${transfer.id}'),
+                      transfer: transfer,
+                    ),
+            );
+          },
         );
       },
+    );
+  }
+}
+
+class _CompactTransferRow extends StatelessWidget {
+  const _CompactTransferRow({required this.transfer});
+
+  final ActiveTransfer transfer;
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = (transfer.progress * 100).clamp(0, 100).round();
+    final action = transfer.actionLabel;
+    final details = [
+      transfer.phase.label,
+      if (transfer.phase == TransferUiPhase.waiting &&
+          (transfer.queuePosition ?? 0) > 0)
+        'Queue #${transfer.queuePosition}',
+      if (transfer.progress > 0) '$percent%',
+      if (action != null && !action.toLowerCase().startsWith('cancel')) action,
+    ].join(' · ');
+    return ExpansionTile(
+      key: ValueKey('queue_${transfer.id}'),
+      tilePadding: const EdgeInsets.symmetric(horizontal: AppTokens.space12),
+      title: Text(
+        transfer.fileName,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: Text(
+        details,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      children: [TransferProgressItem(transfer: transfer)],
     );
   }
 }

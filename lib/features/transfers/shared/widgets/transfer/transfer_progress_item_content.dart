@@ -13,25 +13,8 @@ Widget _buildTransferProgressContent({
       transfer.secondaryActionLabel != null && transfer.secondaryAction != null;
   final isTerminal =
       phase.isTerminal || TransferStringUtils.isTerminalStatus(status);
-  final showIndeterminate = progress <= 0.0 &&
-      !isTerminal &&
-      (phase == TransferUiPhase.preparing ||
-          phase == TransferUiPhase.waiting ||
-          phase == TransferUiPhase.transferring ||
-          status.toLowerCase().contains('notifying') ||
-          status.toLowerCase().contains('queued'));
-
   final barColor =
       transfer.isDownload ? AppTheme.accentTeal : AppTheme.primaryColor;
-  final progressPercent = (progress * 100).clamp(0, 100).toInt();
-  final progressLabel = progress >= 1.0
-      ? 'Done'
-      : showIndeterminate
-          ? (phase == TransferUiPhase.waiting ||
-                  status.toLowerCase().contains('waiting')
-              ? 'Waiting'
-              : 'Live')
-          : '$progressPercent%';
   final recovery = _deriveFallbackRecoveryAction(transfer);
   final footer = _buildTransferProgressFooter(
     context: context,
@@ -73,14 +56,18 @@ Widget _buildTransferProgressContent({
           ? 'Failed'
           : phase == TransferUiPhase.cancelled
               ? 'Cancelled'
-              : progressLabel;
+              : status.toLowerCase().contains('queued')
+                  ? 'Queued'
+                  : progress >= 1.0 && phase == TransferUiPhase.transferring
+                      ? 'Finishing'
+                      : phase.label;
 
   final isDark = Theme.of(context).brightness == Brightness.dark;
   final cardBg = isDark
       ? AppTokens.surfaceDark.withValues(alpha: 0.65)
       : AppTokens.surface.withValues(alpha: 0.85);
 
-  final showMetrics = !isTerminal && (progress > 0 || phase == TransferUiPhase.transferring);
+  final showMetrics = !isTerminal;
 
   return Container(
     padding: const EdgeInsets.all(AppTokens.space16),
@@ -124,7 +111,7 @@ Widget _buildTransferProgressContent({
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 16,
                             fontWeight: FontWeight.w600,
                             color: cs.onSurface,
                           ),
@@ -143,7 +130,7 @@ Widget _buildTransferProgressContent({
                         child: Text(
                           badgeLabel,
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: badgeFg,
                             fontFeatures: AppTokens.tabularNums,
@@ -158,7 +145,7 @@ Widget _buildTransferProgressContent({
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 14,
                       color: cs.onSurfaceVariant,
                       fontFeatures: AppTokens.tabularNums,
                     ),
@@ -182,4 +169,3 @@ Widget _buildTransferProgressContent({
     ),
   );
 }
-

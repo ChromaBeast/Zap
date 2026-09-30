@@ -11,7 +11,6 @@ void _offlineNearbyHandleLifecycleState(
   }
 
   if (state == AppLifecycleState.paused ||
-      state == AppLifecycleState.inactive ||
       state == AppLifecycleState.detached) {
     unawaited(_offlineNearbyPauseTransport(service));
   }

@@ -1,6 +1,7 @@
 part of 'nearby_native_transport_service.dart';
 
-extension NearbyNativeTransportServiceTransferUpdates on NearbyNativeTransportService {
+extension NearbyNativeTransportServiceTransferUpdates
+    on NearbyNativeTransportService {
   Future<void> _updateTransferProgress({
     required String transferId,
     required String fileName,
@@ -29,6 +30,8 @@ extension NearbyNativeTransportServiceTransferUpdates on NearbyNativeTransportSe
             ? 'Receiving nearby transfer…'
             : 'Sending nearby transfer…',
         progress: progressClamped,
+        transferredBytes: bytesDone,
+        totalBytes: totalBytes,
         phase: TransferUiPhase.transferring,
         detail: 'Route: Nearby native',
       ),
@@ -123,4 +126,3 @@ extension NearbyNativeTransportServiceTransferUpdates on NearbyNativeTransportSe
     );
   }
 }
-

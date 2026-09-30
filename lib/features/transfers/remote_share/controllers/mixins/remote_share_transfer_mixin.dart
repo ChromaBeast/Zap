@@ -52,7 +52,8 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
       }
       AppToast.error(
         'Transfer evicted',
-        detail: 'Maximum limit of $_maxTransfers active remote transfers reached. The oldest transfer was cancelled.',
+        detail:
+            'Maximum limit of $_maxTransfers active remote transfers reached. The oldest transfer was cancelled.',
       );
 
       _activeRemoteTransfers.removeAt(0);
@@ -80,6 +81,8 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
       String? targetLabel,
       int? batchIndex,
       int? batchCount,
+      int? transferredBytes,
+      int? totalBytes,
       TransferUiPhase? phase}) {
     final idx = _activeRemoteTransfers.indexWhere((t) => t.id == transferId);
     if (idx == -1) return;
@@ -102,6 +105,8 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
       targetLabel: targetLabel,
       batchIndex: batchIndex,
       batchCount: batchCount,
+      transferredBytes: transferredBytes,
+      totalBytes: totalBytes,
       etaRemaining: progress == null
           ? null
           : _remoteTransferEtaFor(this, transferId, progress),
@@ -239,6 +244,8 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
           progress: snapshot.progress,
           status: transferRuntimeStatusLabel(snapshot),
           detail: snapshot.failureReason,
+          transferredBytes: snapshot.bytesTransferred,
+          totalBytes: snapshot.totalBytes,
           phase: phase,
         );
         if (phase.isTerminal) {

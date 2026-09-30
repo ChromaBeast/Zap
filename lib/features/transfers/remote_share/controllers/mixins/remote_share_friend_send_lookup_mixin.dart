@@ -6,6 +6,10 @@ mixin _RemoteShareFriendSendLookupMixin
         _RemoteSharePreflightMixin,
         _RemoteShareNudgeMixin {
   Future<void> initiateTransferByEmail(ShareableFile file, String email) async {
+    if (sendMode.value == TransferSendMode.local) {
+      AppToast.info('Local connection unavailable', detail: 'Select a nearby device on the same Wi-Fi or hotspot, or choose Remote.');
+      return;
+    }
     try {
       Zap.dialog(const Center(child: AppProgressIndicator()),
           barrierDismissible: false);

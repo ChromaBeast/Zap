@@ -7,12 +7,14 @@ import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/features/profile/widgets/settings/settings_hairline_divider.dart';
 
 class TransfersSettingsCard extends ConsumerStatefulWidget {
   const TransfersSettingsCard({super.key});
 
   @override
-  ConsumerState<TransfersSettingsCard> createState() => _TransfersSettingsCardState();
+  ConsumerState<TransfersSettingsCard> createState() =>
+      _TransfersSettingsCardState();
 }
 
 class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
@@ -37,8 +39,7 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
 
   /// Android and iOS both manage the destination for the app; the row shows
   /// an explanatory subtitle instead of a dead Change button.
-  bool get _isManagedSave =>
-      !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+  bool get _isManagedSave => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
   String get _managedSubtitle => Platform.isIOS
       ? 'Saving to the app documents folder (managed by iOS)'
@@ -73,11 +74,11 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
       child: Column(
         children: [
           AppListTile(
-            leading: const Icon(Icons.folder_open_rounded, color: AppTokens.signalBlue),
+            leading: const Icon(Icons.folder_open_rounded,
+                color: AppTokens.signalBlue),
             title: 'Default save location',
-            subtitle: managedSave
-                ? _managedSubtitle
-                : (_directory ?? 'Loading…'),
+            subtitle:
+                managedSave ? _managedSubtitle : (_directory ?? 'Loading…'),
             trailing: managedSave
                 ? null
                 : AppButton(
@@ -87,29 +88,32 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
                     size: AppButtonSize.sm,
                   ),
           ),
-          const _HairlineDivider(),
+          const SettingsHairlineDivider(),
           AppListTile(
-            leading: const Icon(Icons.file_copy_rounded, color: AppTokens.signalBlue),
+            leading: const Icon(Icons.file_copy_rounded,
+                color: AppTokens.signalBlue),
             title: 'Duplicate handling',
             subtitle: 'Action on existing files',
             trailing: DropdownButtonHideUnderline(
               child: DropdownButton<DuplicateNamePolicy>(
                 value: policy,
                 dropdownColor: AppTokens.cardFor(context),
-                style: AppTokens.bodyMd.copyWith(color: AppTokens.textFor(context)),
+                style: AppTokens.bodyMd
+                    .copyWith(color: AppTokens.textFor(context)),
                 items: DuplicateNamePolicy.values.map((p) {
                   return DropdownMenuItem(value: p, child: Text(p.label));
                 }).toList(),
                 onChanged: (newPolicy) {
                   if (newPolicy != null) {
-                    _receivePreferences.updateDefaults(duplicatePolicy: newPolicy);
+                    _receivePreferences.updateDefaults(
+                        duplicatePolicy: newPolicy);
                     setState(() {});
                   }
                 },
               ),
             ),
           ),
-          const _HairlineDivider(),
+          const SettingsHairlineDivider(),
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppTokens.space16,
@@ -127,19 +131,6 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _HairlineDivider extends StatelessWidget {
-  const _HairlineDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 1,
-      margin: const EdgeInsets.symmetric(horizontal: AppTokens.space16),
-      color: AppTokens.inkTertiary.withValues(alpha: 0.2),
     );
   }
 }

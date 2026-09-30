@@ -174,6 +174,8 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
               ? 'Resuming nearby transfer…'
               : 'Uploading…',
           progress: totalBytes <= 0 ? 0.0 : sentBytes / totalBytes,
+          transferredBytes: sentBytes,
+          totalBytes: totalBytes,
         );
       }
       if (_isNearbyTransferCancelled(desc.transferId)) {

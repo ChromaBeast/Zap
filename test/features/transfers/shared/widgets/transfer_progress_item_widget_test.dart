@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/app/theme/theme_settings_state.dart';
 import 'package:zap/core/widgets/app_progress_bar.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_desktop_split.dart';
 import 'package:zap/features/transfers/shared/widgets/transfer/transfer_progress_item.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
@@ -15,11 +16,13 @@ void main() {
   });
 
   Future<void> initTheme(WidgetTester tester) async {
-    final storage = await tester.runAsync(() => initTestStorage('progress_widget_test'));
+    final storage =
+        await tester.runAsync(() => initTestStorage('progress_widget_test'));
     Zap.put<ThemeSettingsState>(ThemeSettingsState(storage: storage!));
   }
 
-  testWidgets('TransferProgressItem displays speed, eta, and byte progress during active transfer',
+  testWidgets(
+      'TransferProgressItem displays speed, eta, and byte progress during active transfer',
       (tester) async {
     await initTheme(tester);
 
@@ -120,7 +123,8 @@ void main() {
     expect(find.text('Network disconnected'), findsOneWidget);
   });
 
-  testWidgets('TransferProgressItem displays route label in subtitle when transferring',
+  testWidgets(
+      'TransferProgressItem displays route label in subtitle when transferring',
       (tester) async {
     await initTheme(tester);
 
@@ -147,7 +151,8 @@ void main() {
     expect(find.textContaining('To Laptop · LAN Direct'), findsOneWidget);
   });
 
-  testWidgets('TransferProgressItem displays Waiting badge and Waiting for sender subtitle when receiver is waiting',
+  testWidgets(
+      'TransferProgressItem displays Waiting badge and Waiting for sender subtitle when receiver is waiting',
       (tester) async {
     await initTheme(tester);
 
@@ -172,5 +177,99 @@ void main() {
 
     expect(find.text('Waiting'), findsOneWidget);
     expect(find.textContaining('Waiting for Alice to send'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+  });
+
+  testWidgets('100 percent stays Verifying until the transfer completes',
+      (tester) async {
+    await initTheme(tester);
+    final transfer = ActiveTransfer(
+      id: 'verifying-test',
+      fileName: 'archive.zip',
+      status: 'Verifying integrity…',
+      progress: 1,
+      isDownload: true,
+      phase: TransferUiPhase.verifying,
+    );
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: TransferProgressItem(transfer: transfer)),
+    ));
+
+    expect(find.text('Verifying'), findsOneWidget);
+    expect(find.text('Done'), findsNothing);
+    expect(find.text('100%'), findsOneWidget);
+  });
+
+  testWidgets('ETA, batch position and metrics fit a narrow card',
+      (tester) async {
+    await initTheme(tester);
+    final transfer = ActiveTransfer(
+      id: 'narrow-test',
+      fileName: 'very-long-backup-file-name.zip',
+      status: 'Sending…',
+      progress: 0.45,
+      isDownload: false,
+      phase: TransferUiPhase.transferring,
+      targetLabel: 'Living room laptop',
+      batchIndex: 3,
+      batchCount: 8,
+      transferredBytes: 450 * 1024 * 1024,
+      totalBytes: 1000 * 1024 * 1024,
+      etaRemaining: const Duration(minutes: 3),
+    );
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 300,
+            child: TransferProgressItem(transfer: transfer),
+          ),
+        ),
+      ),
+    ));
+
+    expect(find.text('File 3 of 8'), findsOneWidget);
+    expect(find.textContaining('3m left'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('desktop transfer list opens the selected transfer details',
+      (tester) async {
+    await initTheme(tester);
+    final first = ActiveTransfer(
+      id: 'desktop-first',
+      fileName: 'first.zip',
+      status: 'Sending…',
+      progress: 0.4,
+      isDownload: false,
+      phase: TransferUiPhase.transferring,
+      targetLabel: 'Alice',
+    );
+    final second = ActiveTransfer(
+      id: 'desktop-second',
+      fileName: 'second.zip',
+      status: 'Sending…',
+      progress: 0.6,
+      isDownload: false,
+      phase: TransferUiPhase.transferring,
+      targetLabel: 'Bob',
+    );
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SizedBox(
+          width: 700,
+          child: ActiveTransfersDesktopSplit(transfers: [first, second]),
+        ),
+      ),
+    ));
+
+    expect(find.textContaining('To Alice'), findsOneWidget);
+    await tester.tap(find.text('second.zip'));
+    await tester.pump();
+    expect(find.textContaining('To Bob'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

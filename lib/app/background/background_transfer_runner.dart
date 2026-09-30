@@ -45,12 +45,14 @@ class BackgroundTransferRunner {
     final receivePrefs = Zap.find<ReceivePreferencesService>();
     if (!receivePrefs.backgroundReceiveEnabled) {
       Zap.log('BackgroundTransferRunner: Background receive disabled.');
+      await _postLiveFailed(job, reason: 'Background receive disabled');
       return;
     }
     final isTrusted = receivePrefs.trustedFriendIds.contains(job.senderId);
     if (!isTrusted) {
       Zap.log(
           'BackgroundTransferRunner: Sender ${job.senderId} not in trusted friend list.');
+      await _postLiveFailed(job, reason: 'Sender is no longer trusted');
       return;
     }
 

@@ -1,3 +1,4 @@
+import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/shared/models/device_model.dart';
@@ -84,10 +85,12 @@ class AutoTransferJob {
   const AutoTransferJob({
     required this.target,
     required this.files,
+    this.mode = TransferSendMode.auto,
   });
 
   final AutoTransferTarget target;
   final List<ShareableFile> files;
+  final TransferSendMode mode;
 }
 
 class TransportProbeResult {

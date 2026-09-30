@@ -11,7 +11,8 @@ class _DirectTransferBatchRuntime {
     required this.preference,
     required this.sameLocalNetworkHint,
     this.friendRequestId,
-  })  : entryIds = entries.map((entry) => entry.transferId).toList(growable: false),
+  })  : entryIds =
+            entries.map((entry) => entry.transferId).toList(growable: false),
         target = DirectTransferTarget(
           recipientUid: targetUid,
           recipientDeviceId: targetDeviceId,
@@ -51,10 +52,10 @@ class _DirectTransferBatchRuntime {
       if (index == -1) continue;
       controller._activeRemoteTransfers[index] =
           controller._activeRemoteTransfers[index].copyWith(
-                targetLabel: displayName,
-                batchIndex: i + 1,
-                batchCount: entries.length,
-              );
+        targetLabel: displayName,
+        batchIndex: i + 1,
+        batchCount: entries.length,
+      );
     }
   }
 
@@ -64,7 +65,8 @@ class _DirectTransferBatchRuntime {
   void updateRemaining(String status, {String? detail}) {
     for (final transferId in entryIds) {
       if (!remainingIds.contains(transferId)) continue;
-      if (_lastStatus[transferId] == status && _lastDetail[transferId] == detail) {
+      if (_lastStatus[transferId] == status &&
+          _lastDetail[transferId] == detail) {
         continue;
       }
       _lastStatus[transferId] = status;
@@ -74,8 +76,8 @@ class _DirectTransferBatchRuntime {
       if (controller._transferSessionIds.containsKey(transferId)) {
         controller._setLiveCancelAction(transferId);
       }
-      final index =
-          controller._activeRemoteTransfers.indexWhere((t) => t.id == transferId);
+      final index = controller._activeRemoteTransfers
+          .indexWhere((t) => t.id == transferId);
       if (index != -1 &&
           !controller._activeRemoteTransfers[index].phase.isTerminal) {
         unawaited(controller._progressService.markConnecting(transferId));
@@ -90,14 +92,17 @@ class _DirectTransferBatchRuntime {
     }
   }
 
-  void failRemaining({
+  Future<void> failRemaining({
     required Iterable<_DirectTransferBatchEntry> failedEntries,
     required String status,
     required String detail,
     required String telemetryEnd,
     String? toastTitle,
     String? toastDetail,
-  }) {
+  }) async {
+    for (final entry in failedEntries) {
+      await controller._progressService.markFailed(entry.transferId, detail);
+    }
     _failDirectTransferEntries(
       controller,
       failedEntries,

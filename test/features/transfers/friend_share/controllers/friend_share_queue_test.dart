@@ -79,8 +79,7 @@ void main() {
     expect(row.actionLabel, isNull);
   });
 
-  test('single-file job is queued, offered a cancel action, then drained',
-      () async {
+  test('a drained job that cannot start fails with a retry action', () async {
     final done = controller.queueSendToFriend(file('a.txt'), 'friend-1');
 
     expect(controller.transfers, hasLength(1));
@@ -91,10 +90,12 @@ void main() {
 
     await done;
 
-    expect(row.status, 'Queued');
-    expect(row.phase, TransferUiPhase.waiting);
-    expect(row.detail, isEmpty);
-    expect(row.actionLabel, isNull);
+    final failed = controller.transfers.single;
+    expect(failed.status, 'Failed (prepare)');
+    expect(failed.phase, TransferUiPhase.failed);
+    expect(failed.detail, contains('could not start'));
+    expect(failed.queuePosition, 0);
+    expect(failed.actionLabel, 'Retry');
   });
 
   test('every queued job eventually completes its returned future', () async {
@@ -108,8 +109,10 @@ void main() {
     final names = controller.transfers.map((row) => row.fileName).toSet();
     expect(names, {'a.txt', 'b.txt', 'c.txt'});
     for (final row in controller.transfers) {
-      expect(row.status, 'Queued');
-      expect(row.actionLabel, isNull);
+      expect(row.status, 'Failed (prepare)');
+      expect(row.phase, TransferUiPhase.failed);
+      expect(row.queuePosition, 0);
+      expect(row.actionLabel, 'Retry');
     }
   });
 
@@ -129,6 +132,20 @@ void main() {
     expect(rows[0].targetLabel, 'Ann');
   });
 
+  test('a later send to the same friend drains after the first job finishes',
+      () async {
+    await controller.queueSendToFriend(file('first.txt'), 'friend-1');
+    await controller.queueSendToFriend(file('second.txt'), 'friend-1');
+
+    expect(controller.transfers, hasLength(2));
+    for (final row in controller.transfers) {
+      expect(row.status, 'Failed (prepare)');
+      expect(row.phase.isTerminal, isTrue);
+      expect(row.queuePosition, 0);
+      expect(row.actionLabel, 'Retry');
+    }
+  });
+
   test('queued transfer can be cancelled before its turn', () async {
     final first = controller.queueSendToFriend(file('a.txt'), 'friend-1');
     final second = controller.queueSendToFriend(file('b.txt'), 'friend-1');
@@ -138,6 +155,7 @@ void main() {
     final victim = queuedRows.firstWhere((row) => row.fileName == 'b.txt');
     expect(victim.status, 'Queued');
     expect(victim.actionLabel, 'Cancel');
+    expect(victim.queuePosition, greaterThan(0));
 
     victim.action!();
 
@@ -153,8 +171,8 @@ void main() {
 
     final survivor =
         controller.transfers.firstWhere((row) => row.fileName == 'a.txt');
-    expect(survivor.status, 'Queued');
-    expect(survivor.phase, TransferUiPhase.waiting);
+    expect(survivor.status, 'Failed (prepare)');
+    expect(survivor.phase, TransferUiPhase.failed);
   });
 }
 
@@ -176,8 +194,7 @@ class _FakeDatabaseReference implements DatabaseReference {
   Stream<DatabaseEvent> get onValue => const Stream<DatabaseEvent>.empty();
 
   @override
-  Stream<DatabaseEvent> get onChildAdded =>
-      const Stream<DatabaseEvent>.empty();
+  Stream<DatabaseEvent> get onChildAdded => const Stream<DatabaseEvent>.empty();
 
   @override
   Future<void> update(Map<String, Object?> value) async {}
@@ -211,7 +228,8 @@ class _FakeDeviceService extends Fake implements DeviceService {}
 
 class _FakeFriendsService extends Fake implements FriendsService {}
 
-class _FakeDirectTransferService extends Fake implements DirectTransferService {}
+class _FakeDirectTransferService extends Fake
+    implements DirectTransferService {}
 
 class _FakeOrchestrationService extends Fake
     implements TransferOrchestrationService {

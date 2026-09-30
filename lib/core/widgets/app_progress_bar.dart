@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/app_motion.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
-class AppProgressBar extends StatefulWidget {
+class AppProgressBar extends StatelessWidget {
   final double value;
   final Color? color;
   final Color? backgroundColor;
   final double height;
   final String? label;
   final bool animate;
+  final bool wavy;
 
   const AppProgressBar({
     super.key,
@@ -18,102 +19,33 @@ class AppProgressBar extends StatefulWidget {
     this.height = 8,
     this.label,
     this.animate = true,
+    this.wavy = false,
   });
 
   @override
-  State<AppProgressBar> createState() => _ZapProgressBarState();
-}
-
-class _ZapProgressBarState extends State<AppProgressBar>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: AppMotion.glacial,
-    );
-    _sync();
-  }
-
-  @override
-  void didUpdateWidget(covariant AppProgressBar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _sync();
-  }
-
-  void _sync() {
-    final shouldAnimate = widget.animate && widget.value < 1;
-    if (shouldAnimate && !_controller.isAnimating) {
-      _controller.repeat();
-    } else if (!shouldAnimate && _controller.isAnimating) {
-      _controller.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final activeColor = widget.color ?? Theme.of(context).colorScheme.primary;
-    final inactiveColor =
-        widget.backgroundColor ?? AppTokens.elevatedFor(context);
-    final clamped = widget.value.clamp(0.0, 1.0);
+    final activeColor = color ?? Theme.of(context).colorScheme.primary;
+    final inactiveColor = backgroundColor ?? AppTokens.elevatedFor(context);
+    final clamped = value.clamp(0.0, 1.0);
 
-    return Semantics(
-      label: widget.label ?? 'Progress',
-      value: '${(clamped * 100).round()}%',
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(widget.height / 2),
-        child: Container(
-          height: widget.height,
-          width: double.infinity,
-          color: inactiveColor,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final targetWidth = constraints.maxWidth * clamped;
-              return Align(
-                alignment: Alignment.centerLeft,
-                child: AnimatedContainer(
-                  duration: AppMotion.quick,
-                  curve: AppMotion.ease,
-                  width: targetWidth,
-                  height: widget.height,
-                  decoration: BoxDecoration(
-                    color: activeColor,
-                    borderRadius: BorderRadius.circular(widget.height / 2),
-                    boxShadow: AppTokens.glow(activeColor, 10),
-                  ),
-                  child: widget.animate && clamped < 1
-                      ? AnimatedBuilder(
-                          animation: _controller,
-                          builder: (context, _) => DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment(-1 + _controller.value * 2, 0),
-                                end: Alignment(0 + _controller.value * 2, 0),
-                                colors: [
-                                  Colors.white.withValues(alpha: 0),
-                                  Colors.white.withValues(alpha: 0.46),
-                                  Colors.white.withValues(alpha: 0),
-                                ],
-                              ),
-                            ),
-                          ),
-                        )
-                      : null,
-                ),
-              );
-            },
-          ),
-        ),
-      ),
+    if (wavy) {
+      return M3EProgressIndicator.linearWavy(
+        value: clamped,
+        color: activeColor,
+        trackColor: inactiveColor,
+        strokeWidth: height,
+        trackStrokeWidth: height,
+        semanticsLabel: label ?? 'Progress',
+      );
+    }
+
+    return M3EProgressIndicator.linear(
+      value: clamped,
+      color: activeColor,
+      trackColor: inactiveColor,
+      strokeWidth: height,
+      trackStrokeWidth: height,
+      semanticsLabel: label ?? 'Progress',
     );
   }
 }

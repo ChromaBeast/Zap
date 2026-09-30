@@ -1,38 +1,5 @@
 part of 'send_target_picker_sheet.dart';
 
-SliverGridDelegateWithFixedCrossAxisCount _targetGridDelegateForWidth(
-  double width,
-) {
-  if (width < 360) {
-    return const SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: 2,
-      mainAxisSpacing: 14,
-      crossAxisSpacing: 12,
-      mainAxisExtent: 132,
-    );
-  }
-
-  if (width < 520) {
-    return const SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: 3,
-      mainAxisSpacing: 16,
-      crossAxisSpacing: 12,
-      mainAxisExtent: 124,
-    );
-  }
-
-  // The sheet spans full window width on desktop, so keep raising density
-  // past the old hard cap of 4 (~180px max tile extent, bounded at 8).
-  final columns = (width ~/ 192).clamp(4, 8).toInt();
-  return SliverGridDelegateWithFixedCrossAxisCount(
-    crossAxisCount: columns,
-    mainAxisSpacing: 18,
-    crossAxisSpacing: 12,
-    mainAxisExtent: 112,
-  );
-}
-
-
 class _SheetTitleBlock extends StatelessWidget {
   const _SheetTitleBlock({
     required this.title,
@@ -130,13 +97,10 @@ class _TargetGridSection extends StatelessWidget {
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
             SliverPadding(
               padding: const EdgeInsets.only(bottom: 22),
-              sliver: SliverGrid(
-                gridDelegate:
-                    _targetGridDelegateForWidth(constraints.crossAxisExtent),
-                delegate: SliverChildBuilderDelegate(
-                  itemBuilder,
-                  childCount: childCount,
-                ),
+              sliver: SliverList.separated(
+                itemCount: childCount,
+                itemBuilder: itemBuilder,
+                separatorBuilder: (_, __) => const SizedBox(height: 10),
               ),
             ),
           ],
@@ -159,7 +123,7 @@ class _RemoteDeviceListSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return SliverMainAxisGroup(
       slivers: [
-        const SliverToBoxAdapter(child: _SectionHeader(title: 'Remote')),
+        const SliverToBoxAdapter(child: _SectionHeader(title: 'My devices')),
         const SliverToBoxAdapter(child: SizedBox(height: 12)),
         SliverList.separated(
           itemCount: devices.length,
@@ -219,7 +183,7 @@ class _RemoteDeviceRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${device.os} - ${device.isRecentlyActive ? 'Ready' : 'Last seen'}',
+                      '${device.os} · ${!device.isRecentlyActive ? 'Offline · Open Zap' : controller.sendMode.value != TransferSendMode.remote && controller.deviceService.isLikelySameLocalNetwork(device) ? 'Same Wi-Fi · Check connection' : controller.sendMode.value == TransferSendMode.local ? 'Local connection needs discovery' : 'Internet · Available'}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Zap.textTheme.bodySmall?.copyWith(

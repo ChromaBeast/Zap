@@ -62,12 +62,17 @@ extension FriendShareSenderConnection on FriendShareWorkflow {
             phase: TransferUiPhase.completed,
           );
           if (Zap.isRegistered<NotificationService>()) {
-            await Zap.find<NotificationService>().completeTransferNotification(
-              transferId: desc.transferId,
-              fileName: desc.file.name,
-              isDownload: false,
-              detail: 'Recipient confirmed the file was saved.',
-            );
+            // An OS notification must not hold the next queued transfer after
+            // the recipient has already confirmed that this file was saved.
+            unawaited(Future<void>.sync(() =>
+                Zap.find<NotificationService>().completeTransferNotification(
+                  transferId: desc.transferId,
+                  fileName: desc.file.name,
+                  isDownload: false,
+                  detail: 'Recipient confirmed the file was saved.',
+                )).catchError((Object error) {
+              Zap.log('FriendShare: completion notification failed: $error');
+            }));
           }
           _clearFriendRecovery([desc.transferId]);
           _scheduleCleanup(desc.transferId);

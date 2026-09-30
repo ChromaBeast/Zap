@@ -83,8 +83,9 @@ extension NotificationServiceTransferNotifications on NotificationService {
         : DateTime.now().millisecondsSinceEpoch ~/ 1000;
 
     final now = DateTime.now().millisecondsSinceEpoch;
-    final lastPostTime =
-        transferId != null ? _lastTransferNotificationPostTimeMs[transferId] : null;
+    final lastPostTime = transferId != null
+        ? _lastTransferNotificationPostTimeMs[transferId]
+        : null;
 
     final isTerminal = !ongoing ||
         appearance.stage == TransferNotificationStage.completed ||
@@ -94,8 +95,7 @@ extension NotificationServiceTransferNotifications on NotificationService {
 
     final stageChanged = appearance.stage != existingState?.lastPostedStage;
     final isTooSoon = lastPostTime != null && (now - lastPostTime < 1000);
-    final shouldThrottle =
-        ongoing && !isTerminal && !stageChanged && isTooSoon;
+    final shouldThrottle = ongoing && !isTerminal && !stageChanged && isTooSoon;
 
     final effectiveState = transferId == null
         ? null
@@ -111,9 +111,8 @@ extension NotificationServiceTransferNotifications on NotificationService {
             ongoing: ongoing,
             indeterminate: indeterminate,
             visualState: appearance.visualState,
-            timestampMs: showCompleteIcon
-                ? now
-                : existingState?.timestampMs ?? now,
+            timestampMs:
+                showCompleteIcon ? now : existingState?.timestampMs ?? now,
             animationFrame: existingState?.animationFrame ?? 0,
             lastPostedProgress: shouldThrottle
                 ? existingState?.lastPostedProgress
@@ -136,6 +135,13 @@ extension NotificationServiceTransferNotifications on NotificationService {
     }
 
     if (_isDesktop) {
+      if (effectiveState != null) {
+        if (isTerminal) {
+          _transferNotificationsById.remove(transferId);
+        } else {
+          _transferNotificationsById[transferId!] = effectiveState;
+        }
+      }
       if (transferId != null) {
         if (ongoing) {
           _lastTransferNotificationPostTimeMs[transferId] = now;
@@ -172,7 +178,8 @@ extension NotificationServiceTransferNotifications on NotificationService {
 
     if (effectiveState != null) {
       if (!ongoing) {
-        _stopTransferNotificationAnimation(this, transferId!, clearState: false);
+        _stopTransferNotificationAnimation(this, transferId!,
+            clearState: false);
         _transferNotificationsById.remove(transferId);
       } else {
         _transferNotificationsById[transferId!] = effectiveState;

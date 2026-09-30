@@ -73,7 +73,7 @@ extension FriendShareQueue on FriendShareWorkflow {
 
         for (final desc in descriptors) {
           _setAction(desc.transferId);
-          _update(desc.transferId, detail: '');
+          _update(desc.transferId, detail: '', queuePosition: 0);
         }
 
         if (descriptors.length == 1) {
@@ -90,6 +90,20 @@ extension FriendShareQueue on FriendShareWorkflow {
         }
       } catch (e) {
         Zap.log('FriendShare: queue item failed: $e');
+      }
+      // Preflight and admission can return before the sender updates its row.
+      // A drained job must not remain displayed as pending queue work.
+      for (final desc in job.descriptors) {
+        if (_transfers[desc.transferId]?.status != 'Queued') continue;
+        _update(
+          desc.transferId,
+          status: 'Failed (prepare)',
+          detail: 'Transfer could not start. Please retry.',
+          queuePosition: 0,
+          phase: TransferUiPhase.failed,
+        );
+        _retrySingleSend(desc.file, job.friendUid, desc.transferId,
+            friendName: job.friendName);
       }
       job.completer.complete();
       _refreshQueuePositions();
@@ -160,7 +174,7 @@ extension FriendShareQueue on FriendShareWorkflow {
       for (final desc in job.descriptors) {
         _update(
           desc.transferId,
-          detail: 'Queue position $position',
+          queuePosition: position,
           targetLabel: desc.targetLabel,
           batchIndex: desc.batchIndex,
           batchCount: desc.batchCount,

@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/state/zap.dart';
 
@@ -37,7 +35,7 @@ class ActionButtonsSection extends StatelessWidget {
                 icon: LucideIcons.arrow_down_left,
                 label: 'Receive',
                 subtitle: 'Show QR code',
-                accentColor: AppTokens.signalGreen,
+                accentColor: AppTokens.mutedTextFor(context),
                 onTap: () => Zap.toNamed(AppRoutes.showQr),
                 isDark: isDark,
               ),
@@ -48,7 +46,7 @@ class ActionButtonsSection extends StatelessWidget {
                 icon: LucideIcons.qr_code,
                 label: 'Scan QR',
                 subtitle: 'Scan to connect',
-                accentColor: AppTokens.signalPurple,
+                accentColor: AppTokens.mutedTextFor(context),
                 onTap: () => Zap.toNamed(AppRoutes.scanQr),
                 isDark: isDark,
               ),
@@ -60,34 +58,24 @@ class ActionButtonsSection extends StatelessWidget {
   }
 }
 
-class _HeroSendCard extends StatefulWidget {
+class _HeroSendCard extends StatelessWidget {
   final VoidCallback onTap;
   final bool isDark;
 
   const _HeroSendCard({required this.onTap, required this.isDark});
 
   @override
-  State<_HeroSendCard> createState() => _HeroSendCardState();
-}
-
-class _HeroSendCardState extends State<_HeroSendCard> {
-  bool _pressed = false;
-
-  @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) => setState(() => _pressed = false),
-      onTapCancel: () => setState(() => _pressed = false),
-      onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _pressed ? 0.98 : 1.0,
-        duration: AppMotion.quick,
-        curve: AppMotion.spring,
+    return Material(
+      color: AppTokens.signalBlue.withValues(alpha: isDark ? 0.18 : 0.12),
+      borderRadius: BorderRadius.circular(AppTokens.r20),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        focusColor: AppTokens.signalBlue.withValues(alpha: 0.25),
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppTokens.r20),
-            color: AppTokens.signalBlue.withValues(alpha: widget.isDark ? 0.12 : 0.08),
             border: Border.all(
               color: AppTokens.signalBlue.withValues(alpha: 0.3),
               width: 1.2,
@@ -129,10 +117,10 @@ class _HeroSendCardState extends State<_HeroSendCard> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Photos, videos, or full directories',
+                      'Choose files, then a device',
                       style: AppTokens.bodyMd.copyWith(
                         color: AppTokens.mutedTextFor(context),
-                        fontSize: 13,
+                        fontSize: 14,
                       ),
                     ),
                   ],
@@ -152,7 +140,7 @@ class _HeroSendCardState extends State<_HeroSendCard> {
   }
 }
 
-class _SecondaryActionCard extends StatefulWidget {
+class _SecondaryActionCard extends StatelessWidget {
   final IconData icon;
   final String label;
   final String subtitle;
@@ -170,26 +158,15 @@ class _SecondaryActionCard extends StatefulWidget {
   });
 
   @override
-  State<_SecondaryActionCard> createState() => _SecondaryActionCardState();
-}
-
-class _SecondaryActionCardState extends State<_SecondaryActionCard> {
-  bool _pressed = false;
-
-  @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) => setState(() => _pressed = false),
-      onTapCancel: () => setState(() => _pressed = false),
-      onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _pressed ? 0.96 : 1.0,
-        duration: AppMotion.quick,
-        curve: AppMotion.spring,
-        child: AppGlassCard(
-          blur: 20,
-          opacity: widget.isDark ? 0.45 : 0.65,
+    return Material(
+      color: AppTokens.cardFor(context),
+      borderRadius: BorderRadius.circular(AppTokens.r14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        focusColor: AppTokens.signalBlue.withValues(alpha: 0.2),
+        child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppTokens.space12,
             vertical: AppTokens.space12,
@@ -200,11 +177,11 @@ class _SecondaryActionCardState extends State<_SecondaryActionCard> {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: widget.accentColor.withValues(alpha: 0.12),
+                  color: accentColor.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(AppTokens.r10),
                 ),
                 alignment: Alignment.center,
-                child: Icon(widget.icon, color: widget.accentColor, size: 18),
+                child: Icon(icon, color: accentColor, size: 18),
               ),
               const SizedBox(width: AppTokens.space8),
               Expanded(
@@ -213,7 +190,7 @@ class _SecondaryActionCardState extends State<_SecondaryActionCard> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      widget.label,
+                      label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTokens.bodyMd.copyWith(
@@ -222,12 +199,12 @@ class _SecondaryActionCardState extends State<_SecondaryActionCard> {
                       ),
                     ),
                     Text(
-                      widget.subtitle,
+                      subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTokens.label.copyWith(
                         color: AppTokens.mutedTextFor(context),
-                        fontSize: 11,
+                        fontSize: 12,
                       ),
                     ),
                   ],

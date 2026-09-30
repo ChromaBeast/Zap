@@ -1,3 +1,4 @@
+import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 import 'dart:async';
 import 'dart:io' show File, Platform, FileSystemException;
 
@@ -32,6 +33,7 @@ import 'package:zap/features/transfers/shared/services/transfer/recovery/transfe
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/terminal/web_rtc_terminal_effects.dart';
 import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_reservation_service.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_coordinator.dart';
@@ -139,12 +141,15 @@ class RemoteShareWorkflow extends AppFeatureState
     TransferOrchestrationService? orchestration,
   })  : _authServiceImpl = authService ?? Zap.find<AuthService>(),
         _deviceServiceImpl = deviceService ?? Zap.find<DeviceService>(),
-        _requestServiceImpl = requestService ?? Zap.find<TransferRequestService>(),
-        _progressServiceImpl = progressService ?? Zap.find<TransferProgressService>(),
+        _requestServiceImpl =
+            requestService ?? Zap.find<TransferRequestService>(),
+        _progressServiceImpl =
+            progressService ?? Zap.find<TransferProgressService>(),
         _webRTCManagerImpl = webRTCManager ?? WebRTCManager.to,
         _friendsServiceImpl = friendsService ?? Zap.find<FriendsService>(),
         _telemetryImpl = telemetry ?? Zap.find<TransferTelemetryService>(),
-        _directTransferServiceImpl = directTransferService ?? Zap.find<DirectTransferService>(),
+        _directTransferServiceImpl =
+            directTransferService ?? Zap.find<DirectTransferService>(),
         _orchestrationImpl = TransferOrchestrationService.resolve(
           orchestration: orchestration,
           authService: authService,
@@ -153,15 +158,25 @@ class RemoteShareWorkflow extends AppFeatureState
           deviceService: deviceService,
         );
 
-  @override AuthService get _authService => _authServiceImpl;
-  @override DeviceService get _deviceService => _deviceServiceImpl;
-  @override TransferRequestService get _requestService => _requestServiceImpl;
-  @override TransferProgressService get _progressService => _progressServiceImpl;
-  @override WebRTCManager get _webRTCManager => _webRTCManagerImpl;
-  @override FriendsService get _friendsService => _friendsServiceImpl;
-  @override TransferTelemetryService get _telemetry => _telemetryImpl;
-  @override DirectTransferService get _directTransferService => _directTransferServiceImpl;
-  @override TransferOrchestrationService get _orchestration => _orchestrationImpl;
+  @override
+  AuthService get _authService => _authServiceImpl;
+  @override
+  DeviceService get _deviceService => _deviceServiceImpl;
+  @override
+  TransferRequestService get _requestService => _requestServiceImpl;
+  @override
+  TransferProgressService get _progressService => _progressServiceImpl;
+  @override
+  WebRTCManager get _webRTCManager => _webRTCManagerImpl;
+  @override
+  FriendsService get _friendsService => _friendsServiceImpl;
+  @override
+  TransferTelemetryService get _telemetry => _telemetryImpl;
+  @override
+  DirectTransferService get _directTransferService =>
+      _directTransferServiceImpl;
+  @override
+  TransferOrchestrationService get _orchestration => _orchestrationImpl;
 
   DeviceService get deviceService => _deviceService;
 

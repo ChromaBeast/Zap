@@ -123,7 +123,8 @@ Future<AndroidNotificationDetails> _buildAndroidTransferNotificationDetails(
       AndroidNotificationAction(
         NotificationService.cancelTransferActionId,
         'Cancel',
-        showsUserInterface: false,
+        // Cancellation must run in the isolate that owns the active transports.
+        showsUserInterface: true,
         cancelNotification: true,
       ),
     ];

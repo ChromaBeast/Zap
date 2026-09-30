@@ -39,7 +39,10 @@ Future<void> _sendDirectFilesToTargetBatch(
 
   runtime.syncBatchMetadata();
   _primePreparedBatchChecksum(
-    controller, targetUid, sameLocalNetworkHint == true, entries,
+    controller,
+    targetUid,
+    sameLocalNetworkHint == true,
+    entries,
   );
 
   _reservePreparedBatchSession(controller, targetUid, targetDeviceId);
@@ -73,6 +76,7 @@ Future<void> _sendDirectFilesToTargetBatch(
   try {
     connection ??= await controller._directTransferService.connectToTarget(
       target: runtime.target,
+      allowLan: false,
       onStatus: (status, {detail}) =>
           runtime.updateRemaining(status, detail: detail),
       onEvent: (event, {data}) {
@@ -138,7 +142,8 @@ Future<void> _sendDirectFilesToTargetBatch(
         ),
     ]);
 
-    if (connection.lanPeer != null && connection.lanSecret != null &&
+    if (connection.lanPeer != null &&
+        connection.lanSecret != null &&
         Zap.isRegistered<LocalNearbyService>()) {
       var sent = false;
       var uploadStarted = false;
@@ -161,7 +166,8 @@ Future<void> _sendDirectFilesToTargetBatch(
           runtime.remainingIds.remove(entry.transferId);
           await controller._progressService.markDone(entry.transferId);
           controller._updateTransfer(entry.transferId,
-              status: 'Completed', progress: 1.0,
+              status: 'Completed',
+              progress: 1.0,
               phase: TransferUiPhase.completed);
           controller._clearRemoteRecovery([entry.transferId]);
           controller._scheduleTransferCleanup(entry.transferId);
@@ -170,10 +176,12 @@ Future<void> _sendDirectFilesToTargetBatch(
         return;
       }
       if (uploadStarted) {
-        throw StateError('Local transfer started but did not complete. Retry it on the same network.');
+        throw StateError(
+            'Local transfer started but did not complete. Retry it on the same network.');
       }
       await controller._directTransferService.closeConnection(
-        connection: connection, reason: 'friend_lan_failed',
+        connection: connection,
+        reason: 'friend_lan_failed',
       );
       connection = await controller._directTransferService.connectToTarget(
         target: DirectTransferTarget(
@@ -230,15 +238,8 @@ Future<void> _sendDirectFilesToTargetBatch(
     }
     if (preparedConnection != null) rethrow;
   } on TimeoutException {
-    final failedEntries = runtime.remainingEntries();
-    for (final entry in failedEntries) {
-      await controller._progressService.markFailed(
-        entry.transferId,
-        'Connection timed out. Please retry.',
-      );
-    }
-    runtime.failRemaining(
-      failedEntries: failedEntries,
+    await runtime.failRemaining(
+      failedEntries: runtime.remainingEntries(),
       status: 'Failed (connect)',
       detail: 'Connection timed out. Please retry.',
       telemetryEnd: 'timeout',
@@ -247,27 +248,16 @@ Future<void> _sendDirectFilesToTargetBatch(
     );
     if (preparedConnection != null) rethrow;
   } on StateError catch (e) {
-    final failedEntries = runtime.remainingEntries();
-    for (final entry in failedEntries) {
-      await controller._progressService.markFailed(entry.transferId, e.message);
-    }
-    runtime.failRemaining(
-      failedEntries: failedEntries,
+    await runtime.failRemaining(
+      failedEntries: runtime.remainingEntries(),
       status: 'Failed (prepare)',
       detail: e.message,
       telemetryEnd: 'failed',
     );
     if (preparedConnection != null) rethrow;
   } catch (e) {
-    final failedEntries = runtime.remainingEntries();
-    for (final entry in failedEntries) {
-      await controller._progressService.markFailed(
-        entry.transferId,
-        e.toString(),
-      );
-    }
-    runtime.failRemaining(
-      failedEntries: failedEntries,
+    await runtime.failRemaining(
+      failedEntries: runtime.remainingEntries(),
       status: 'Failed (send)',
       detail: e.toString(),
       telemetryEnd: 'failed',

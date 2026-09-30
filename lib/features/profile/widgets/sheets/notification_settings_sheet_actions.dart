@@ -101,50 +101,20 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
     final friends =
         service?.friends.toList(growable: false) ?? const <Friend>[];
 
-    Zap.bottomSheet(
-      SafeArea(
-        top: false,
-        child: Container(
-          constraints: BoxConstraints(maxHeight: Zap.height * 0.75),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-          ),
-          child: Column(
-            children: [
-              const Text(
-                'Friend notification rules',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: friends.isEmpty
-                    ? const Center(child: Text('No friends found'))
-                    : ListView.separated(
-                        itemCount: friends.length,
-                        separatorBuilder: (_, __) => const Divider(height: 1),
-                        itemBuilder: (context, index) {
-                          final friend = friends[index];
-                          return _OverrideEditorTile(
-                            title: friend.friendDisplayName.isNotEmpty
-                                ? friend.friendDisplayName
-                                : friend.friendEmail,
-                            subtitle: friend.friendEmail,
-                            initial: _notifications
-                                .friendOverride(friend.friendUserId),
-                            onChanged: (next) =>
-                                _notifications.upsertFriendOverride(
-                                    friend.friendUserId, next),
-                          );
-                        },
-                      ),
-              ),
-            ],
-          ),
-        ),
+    _showOverridesSheet(
+      context,
+      title: 'Friend notification rules',
+      emptyMessage: 'No friends found',
+      items: friends,
+      tileBuilder: (friend) => _OverrideEditorTile(
+        title: friend.friendDisplayName.isNotEmpty
+            ? friend.friendDisplayName
+            : friend.friendEmail,
+        subtitle: friend.friendEmail,
+        initial: _notifications.friendOverride(friend.friendUserId),
+        onChanged: (next) =>
+            _notifications.upsertFriendOverride(friend.friendUserId, next),
       ),
-      isScrollControlled: true,
     );
   }
 
@@ -154,6 +124,28 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
     final devices =
         service?.myDevices.toList(growable: false) ?? const <DeviceModel>[];
 
+    _showOverridesSheet(
+      context,
+      title: 'Device notification rules',
+      emptyMessage: 'No devices found',
+      items: devices,
+      tileBuilder: (device) => _OverrideEditorTile(
+        title: device.name,
+        subtitle: device.os,
+        initial: _notifications.deviceOverride(device.id),
+        onChanged: (next) =>
+            _notifications.upsertDeviceOverride(device.id, next),
+      ),
+    );
+  }
+
+  void _showOverridesSheet<T>(
+    BuildContext context, {
+    required String title,
+    required String emptyMessage,
+    required List<T> items,
+    required Widget Function(T) tileBuilder,
+  }) {
     Zap.bottomSheet(
       SafeArea(
         top: false,
@@ -166,27 +158,18 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
           ),
           child: Column(
             children: [
-              const Text(
-                'Device notification rules',
+              Text(
+                title,
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
               ),
               const SizedBox(height: 12),
               Expanded(
-                child: devices.isEmpty
-                    ? const Center(child: Text('No devices found'))
+                child: items.isEmpty
+                    ? Center(child: Text(emptyMessage))
                     : ListView.separated(
-                        itemCount: devices.length,
+                        itemCount: items.length,
                         separatorBuilder: (_, __) => const Divider(height: 1),
-                        itemBuilder: (context, index) {
-                          final device = devices[index];
-                          return _OverrideEditorTile(
-                            title: device.name,
-                            subtitle: device.os,
-                            initial: _notifications.deviceOverride(device.id),
-                            onChanged: (next) => _notifications
-                                .upsertDeviceOverride(device.id, next),
-                          );
-                        },
+                        itemBuilder: (_, index) => tileBuilder(items[index]),
                       ),
               ),
             ],

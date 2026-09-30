@@ -16,24 +16,12 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
       return;
     }
     if (session.isTransferCancelled(transferId)) {
-      final raf = _activeReceiveFiles.remove(transferId);
-      if (raf != null) {
-        try {
-          await raf.close();
-        } catch (_) {}
-      }
-      final resolution = await _resolveReceiveResolution(accepted, file);
-      await _handleNearbyCancelledReceive(
+      await _respondToCancelledUpload(
+        request: request,
         requestId: requestId,
         transferId: transferId,
         accepted: accepted,
         file: file,
-        resolution: resolution,
-      );
-      await _writeJson(
-        request.response,
-        HttpStatus.conflict,
-        {'ok': false, 'error': 'cancelled'},
       );
       return;
     }
@@ -59,23 +47,13 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
       return;
     }
     if (session.isTransferCancelled(transferId)) {
-      final raf = _activeReceiveFiles.remove(transferId);
-      if (raf != null) {
-        try {
-          await raf.close();
-        } catch (_) {}
-      }
-      await _handleNearbyCancelledReceive(
+      await _respondToCancelledUpload(
+        request: request,
         requestId: requestId,
         transferId: transferId,
         accepted: accepted,
         file: file,
         resolution: resolution,
-      );
-      await _writeJson(
-        request.response,
-        HttpStatus.conflict,
-        {'ok': false, 'error': 'cancelled'},
       );
       return;
     }
@@ -156,27 +134,19 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
       transferId,
       status: chunkIndex > 0 ? 'Resuming…' : 'Receiving…',
       progress: file.fileSize <= 0 ? 0.0 : writtenBytes / file.fileSize,
+      transferredBytes: writtenBytes,
+      totalBytes: file.fileSize,
     );
 
     try {
       if (session.isTransferCancelled(transferId)) {
-        final activeRaf = _activeReceiveFiles.remove(transferId);
-        if (activeRaf != null) {
-          try {
-            await activeRaf.close();
-          } catch (_) {}
-        }
-        await _handleNearbyCancelledReceive(
+        await _respondToCancelledUpload(
+          request: request,
           requestId: requestId,
           transferId: transferId,
           accepted: accepted,
           file: file,
           resolution: resolution,
-        );
-        await _writeJson(
-          request.response,
-          HttpStatus.conflict,
-          {'ok': false, 'error': 'cancelled'},
         );
         return;
       }
@@ -238,5 +208,33 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
         {'ok': false, 'error': 'upload-failed'},
       );
     }
+  }
+
+  Future<void> _respondToCancelledUpload({
+    required HttpRequest request,
+    required String requestId,
+    required String transferId,
+    required _OfflineNearbyAcceptedRequest accepted,
+    required _OfflineNearbyRequestFile file,
+    _OfflineNearbyReceiveResolution? resolution,
+  }) async {
+    final raf = _activeReceiveFiles.remove(transferId);
+    if (raf != null) {
+      try {
+        await raf.close();
+      } catch (_) {}
+    }
+    await _handleNearbyCancelledReceive(
+      requestId: requestId,
+      transferId: transferId,
+      accepted: accepted,
+      file: file,
+      resolution: resolution ?? await _resolveReceiveResolution(accepted, file),
+    );
+    await _writeJson(
+      request.response,
+      HttpStatus.conflict,
+      {'ok': false, 'error': 'cancelled'},
+    );
   }
 }

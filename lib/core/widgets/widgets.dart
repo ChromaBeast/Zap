@@ -7,6 +7,7 @@ export 'app_entrance_stagger.dart';
 export 'app_bottom_sheet.dart';
 export 'app_button.dart';
 export 'app_card.dart';
+export 'app_checkbox.dart';
 export 'app_chip.dart';
 export 'app_color_swatch.dart';
 export 'app_confirm_sheet.dart';
