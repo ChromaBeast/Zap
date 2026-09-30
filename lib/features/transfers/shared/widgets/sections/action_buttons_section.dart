@@ -117,7 +117,7 @@ class _HeroSendCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Choose files, then a device',
+                      'Choose a recipient, then files',
                       style: AppTokens.bodyMd.copyWith(
                         color: AppTokens.mutedTextFor(context),
                         fontSize: 14,

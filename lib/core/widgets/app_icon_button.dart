@@ -49,11 +49,8 @@ class _ZapIconButtonState extends State<AppIconButton> {
 
   @override
   Widget build(BuildContext context) {
-    final button = Semantics(
-      button: true,
-      label: widget.tooltip,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+    final button = GestureDetector(
+      behavior: HitTestBehavior.opaque,
         onTapDown: (_) => _setPressed(true),
         onTapUp: (_) => _setPressed(false),
         onTapCancel: () => _setPressed(false),
@@ -80,8 +77,7 @@ class _ZapIconButtonState extends State<AppIconButton> {
             ),
           ),
         ),
-      ),
-    );
+      );
 
     final showBadge = widget.showBadgeDot || widget.badgeCount > 0;
     Widget result = showBadge
@@ -124,14 +120,12 @@ class _ZapIconButtonState extends State<AppIconButton> {
         : button;
 
     final effectiveLabel = widget.semanticLabel ?? widget.tooltip;
-    if (effectiveLabel != null) {
-      result = Semantics(
-        label: effectiveLabel,
-        button: true,
-        enabled: widget.onTap != null,
-        child: result,
-      );
-    }
+    result = Semantics(
+      label: effectiveLabel,
+      button: true,
+      enabled: widget.onTap != null,
+      child: result,
+    );
 
     if (widget.tooltip != null) {
       result = Tooltip(message: widget.tooltip!, child: result);

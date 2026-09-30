@@ -23,17 +23,15 @@ class AppearanceSettingsCard extends ConsumerWidget {
       child: Column(
         children: [
           AppSettingsTile(
-            icon: ctrl.isDark
-                ? Icons.dark_mode_rounded
-                : Icons.light_mode_rounded,
-            title: 'Dark mode',
+            icon: ctrl.isSuperDark
+                ? Icons.brightness_2_rounded
+                : (ctrl.isDark
+                    ? Icons.dark_mode_rounded
+                    : Icons.light_mode_rounded),
+            title: 'Theme',
             subtitle: ctrl.selection.label,
-            trailing: AppToggle(
-              value: ctrl.isDark,
-              onChanged: (val) => ctrl.setSelection(
-                val ? AppThemeSelection.dark : AppThemeSelection.light,
-              ),
-            ),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => ThemePickerSheet.show(context),
           ),
           const SettingsHairlineDivider(),
           AppSettingsTile(

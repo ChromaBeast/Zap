@@ -96,19 +96,8 @@ class _ZapButtonState extends State<AppButton> {
             ? AppTokens.signalRose
             : colors.background;
 
-    Widget button = TweenAnimationBuilder<double>(
-      key: ValueKey<ButtonState>(widget.state),
-      tween: Tween(begin: 0, end: error ? 1 : 0),
-      duration: AppMotion.verificationDuration,
-      curve: Curves.easeOutCubic,
-      builder: (context, shake, child) {
-        final shakeOffset =
-            error ? (1 - shake) * 5 * (shake < 0.5 ? 1 : -1) : 0.0;
-        return Transform.translate(
-          offset: Offset(shakeOffset, 0),
-          child: child,
-        );
-      },
+    Widget button = _ButtonErrorShaker(
+      state: widget.state,
       child: Semantics(
         button: true,
         enabled: enabled,
@@ -124,22 +113,26 @@ class _ZapButtonState extends State<AppButton> {
                     spreadRadius: 2.5,
                   )
                 : null;
-            return AnimatedSlide(
-              offset: Offset(
-                  0, (pressed ? 2 : hovered ? -4 : 0) / minimumHeight),
-              duration: M3EMotion.short3,
-              curve: M3EMotion.standard,
-              child: AnimatedScale(
-                scale: pressed ? 0.98 : 1.0,
-                duration: M3EMotion.short3,
-                curve: AppMotion.spring,
-                child: AnimatedContainer(
+            return ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48.0),
+              child: Center(
+                heightFactor: 1.0,
+                child: AnimatedSlide(
+                  offset: Offset(
+                      0, (pressed ? 2 : hovered ? -4 : 0) / minimumHeight),
                   duration: M3EMotion.short3,
                   curve: M3EMotion.standard,
-                  constraints: BoxConstraints(
-                    minWidth: resolvedSize == AppButtonSize.sm ? 64 : 88,
-                    minHeight: minimumHeight,
-                  ),
+                  child: AnimatedScale(
+                    scale: pressed ? 0.98 : 1.0,
+                    duration: M3EMotion.short3,
+                    curve: AppMotion.spring,
+                    child: AnimatedContainer(
+                      duration: M3EMotion.short3,
+                      curve: M3EMotion.standard,
+                      constraints: BoxConstraints(
+                        minWidth: resolvedSize == AppButtonSize.sm ? 64 : 88,
+                        minHeight: minimumHeight,
+                      ),
                   padding:
                       EdgeInsets.symmetric(horizontal: horizontalPadding),
                   decoration: BoxDecoration(
@@ -182,8 +175,10 @@ class _ZapButtonState extends State<AppButton> {
                   ),
                 ),
               ),
-            );
-          },
+            ),
+          ),
+        );
+      },
         ),
       ),
     );

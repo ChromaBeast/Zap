@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/shared/utils/asset_directory.dart';
 
 /// Clean brand logo + tagline shown above the auth card.
 class ZapWordmark extends StatelessWidget {
@@ -28,7 +29,7 @@ class ZapWordmark extends StatelessWidget {
           ),
           alignment: Alignment.center,
           child: Image.asset(
-            'assets/icons/zap_logo_mark_transparent.png',
+            AssetDirectory.logoTransparent,
             width: 52,
             height: 52,
           ),

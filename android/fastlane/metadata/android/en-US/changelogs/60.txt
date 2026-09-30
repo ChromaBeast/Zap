@@ -1,0 +1,4 @@
+• New App Icon: Refreshed launcher icon and brand styling across Android and iOS.
+• Smart Routing: Automatically selects the fastest transfer path (Wi-Fi, WebRTC, or offline).
+• Material 3 Expressive UI: Modernized toggles, badges, and progress indicators.
+• Reliability: Resolved transfer stall edge cases and refined connection stability.

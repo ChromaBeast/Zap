@@ -1,0 +1,5 @@
+• Accessibility: Enhanced font scaling support up to 200% for low-vision accessibility.
+• Touch Ergonomics: Guaranteed 48dp minimum touch targets across all buttons and controls.
+• Themes: Added Daylight, Eclipse, and pure OLED Midnight modes in Appearance settings.
+• Screen Reader: Polished TalkBack announcements with unified semantic labeling.
+• Visual Polish: Fixed card ripple clipping and refined transfer history status layout.

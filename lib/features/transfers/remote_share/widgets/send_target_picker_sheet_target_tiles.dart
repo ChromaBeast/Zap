@@ -19,10 +19,10 @@ class _FriendTargetGridItem extends StatelessWidget {
           : friend.isOnline.value
               ? 'Internet · Available'
               : 'Offline · Invite to connect',
-      onTap: () async {
-        Zap.back();
-        await controller.sendFilesToFriendAndRemember(friend);
-      },
+      onTap: () => _sendToPickedTarget(
+        controller,
+        () => controller.sendFilesToFriendAndRemember(friend),
+      ),
     );
   }
 }
@@ -42,10 +42,9 @@ class _NearbyTargetGridItem extends StatelessWidget {
       avatar: const _NearbyAvatar(),
       label: peer.displayName,
       subtitle: 'Local connection available',
-      onTap: () async {
-        Zap.back();
+      onTap: () => _sendToPickedTarget(controller, () async {
         await controller.sendSelectedFilesToNearbyPeer(peer);
-      },
+      }),
     );
   }
 }

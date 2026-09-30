@@ -61,7 +61,7 @@ Future<void> showSendTargetPickerSheet(
                           return _SheetTitleBlock(
                             title: 'Send to',
                             subtitle: count == 0
-                                ? 'Pick a device, friend, or nearby receiver.'
+                                ? 'Choose a recipient, then select files.'
                                 : 'Choose a recipient for $primaryName.',
                           );
                         }),
@@ -197,4 +197,19 @@ List<T> _filterByQuery<T>(
   return source
       .where((item) => titleFor(item).toLowerCase().contains(q))
       .toList(growable: false);
+}
+
+Future<void> _sendToPickedTarget(
+  RemoteShareWorkflow controller,
+  Future<void> Function() send,
+) async {
+  Zap.back();
+  if (controller.selectedFiles.isEmpty) {
+    final picked = await controller.pickFilesForSend(
+      replaceSelection: true,
+      allowRecentSuggestions: false,
+    );
+    if (!picked || controller.selectedFiles.isEmpty) return;
+  }
+  await send();
 }

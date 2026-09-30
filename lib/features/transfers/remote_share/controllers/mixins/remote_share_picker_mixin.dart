@@ -12,10 +12,7 @@ mixin _RemoteSharePickerMixin
     bool pickIfEmpty = false,
     bool allowChangeFiles = true,
   }) async {
-    if (pickIfEmpty && selectedFiles.isEmpty) {
-      await pickFilesForSend(replaceSelection: true);
-    }
-    if (selectedFiles.isEmpty) {
+    if (!pickIfEmpty && selectedFiles.isEmpty) {
       AppToast.info(
         'Pick files first',
         detail: 'Choose one or more files before selecting a target.',
@@ -32,9 +29,10 @@ mixin _RemoteSharePickerMixin
   }
 
   Future<void> beginUnifiedSendFlow() {
+    clearSelectedFiles();
     return showSendTargetPicker(
       pickIfEmpty: true,
-      allowChangeFiles: true,
+      allowChangeFiles: false,
     );
   }
 

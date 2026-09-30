@@ -14,6 +14,7 @@ export 'app_confirm_sheet.dart';
 export 'app_device_card.dart';
 export 'app_device_tile.dart';
 export 'app_dialog_sheet.dart';
+export 'app_dialog_surface.dart';
 export 'app_dropdown.dart';
 export 'app_empty_state.dart';
 export 'app_file_card.dart';

@@ -21,13 +21,7 @@ class HistoryItemText extends StatelessWidget {
         ? (item.isSender ? 'Sent to $peerName' : 'Received from $peerName')
         : direction;
     final sizeLabel = FileSizeFormatter.format(item.fileSize);
-    
-    final rawStatus = item.status.toLowerCase();
-    final statusText = (rawStatus == 'completed' || rawStatus == 'success')
-        ? 'Success'
-        : (rawStatus == 'failed' ? 'Failed' : (rawStatus == 'cancelled' ? 'Cancelled' : item.status));
-
-    final subtitle = '$peerPart  •  $sizeLabel  •  $statusText';
+    final subtitle = '$peerPart  •  $sizeLabel';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
