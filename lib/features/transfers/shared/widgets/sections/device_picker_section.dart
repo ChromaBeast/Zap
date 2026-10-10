@@ -15,6 +15,7 @@ import 'package:zap/features/transfers/shared/services/transfer/transport/transf
 import 'transfer_mode_selector.dart';
 import 'device_picker_card.dart';
 import 'device_picker_empty_card.dart';
+import 'saved_device_removal.dart';
 
 class DevicePickerSection extends StatelessWidget {
   const DevicePickerSection({super.key});
@@ -149,6 +150,14 @@ class DevicePickerSection extends StatelessWidget {
                         ? 'Local connection needs discovery'
                         : 'Internet · Available',
             onTap: () => remoteWorkflow.pickAndSendToDevice(dev),
+            onRemoveTap: () => confirmSavedDeviceRemoval(
+              context,
+              device: dev,
+              remove: () => deviceService.removeDeviceById(
+                dev.id,
+                expectedUserId: currentUser?.uid,
+              ),
+            ),
           ),
         );
       }

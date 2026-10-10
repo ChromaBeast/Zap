@@ -3,6 +3,8 @@
 Flutter P2P file-sharing app. Three transfer paths: Firebase-signaled WebRTC
 (remote), friend-based share with request/session controls, and offline nearby
 over LAN/hotspot. Primary targets **Android + Windows**. Web support is dropped.
+The iOS runner is being enabled (iOS 15+, Swift Package Manager with CocoaPods
+fallback); see `docs/ios_build.md` for build and device-setup requirements.
 
 Read this file instead of exploring. If something here is wrong, fix this file.
 
@@ -69,6 +71,8 @@ Orientation aids, cheaper than grepping:
 - Generated files (`*.g.dart`, `*.freezed.dart`, `*.mocks.dart`) are excluded
   from the analyzer and must never be hand-edited.
 - Never commit secrets, keystores, or Firebase credentials.
+- Android device registration and background transfers share the persisted
+  `DeviceInstallationIdentity`; never use `androidInfo.id` (an OS build ID).
 - Nearby transport security (X25519 identity keys, AES-GCM payloads,
   verification-code pairing) is load-bearing. Do not weaken it for convenience;
   see `docs/security_audit_nearby_transport.md` first.

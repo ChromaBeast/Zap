@@ -56,7 +56,21 @@ class CircularTargetCard extends StatelessWidget {
             ],
           )),
           const SizedBox(width: 8),
-          const Icon(Icons.chevron_right_rounded, size: 20),
+          if (target.isOwnDevice &&
+              !target.isOnline &&
+              target.onRemoveTap != null)
+            PopupMenuButton<String>(
+              tooltip: 'Manage saved device',
+              onSelected: (_) => target.onRemoveTap!(),
+              itemBuilder: (_) => const [
+                PopupMenuItem(
+                  value: 'remove',
+                  child: Text('Remove saved device'),
+                ),
+              ],
+            )
+          else
+            const Icon(Icons.chevron_right_rounded, size: 20),
         ]),
       ),
     );
@@ -80,6 +94,7 @@ class PickerTarget {
   final String? connectionLabel;
   final VoidCallback onTap;
   final VoidCallback? onSendTap;
+  final VoidCallback? onRemoveTap;
 
   PickerTarget({
     required this.name,
@@ -92,5 +107,6 @@ class PickerTarget {
     required this.onTap,
     this.connectionLabel,
     this.onSendTap,
+    this.onRemoveTap,
   });
 }

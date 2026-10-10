@@ -5,6 +5,18 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "Zap (iOS)",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "deviceId": "iphone",
+            "flutterMode": "debug",
+            "toolArgs": [
+                "--flavor",
+                "runner"
+            ]
+        },
+        {
             "name": "app (dev)",
             "request": "launch",
             "type": "dart",
