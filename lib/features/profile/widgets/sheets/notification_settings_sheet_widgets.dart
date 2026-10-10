@@ -113,46 +113,48 @@ class _OverrideEditorTileState extends State<_OverrideEditorTile> {
 
   @override
   Widget build(BuildContext context) {
-    return ExpansionTile(
-      initiallyExpanded: _expanded,
-      onExpansionChanged: (value) => setState(() => _expanded = value),
-      title: Text(widget.title),
-      subtitle: Text(widget.subtitle),
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 12, right: 8, bottom: 8),
-          child: AppToggle(
-            label: AppCopy.text('ui340586f3'),
-            value: _request,
-            onChanged: (value) {
-              setState(() => _request = value);
-              _emit();
-            },
+    return Material(
+      type: MaterialType.transparency,
+      child: ExpansionTile(
+        initiallyExpanded: _expanded,
+        onExpansionChanged: (value) => setState(() => _expanded = value),
+        title: Text(widget.title),
+        subtitle: Text(widget.subtitle),
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 12, right: 8, bottom: 8),
+            child: AppToggle(
+              label: AppCopy.text('ui340586f3'),
+              value: _request,
+              onChanged: (value) {
+                setState(() => _request = value);
+                _emit();
+              },
+            ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(left: 12, right: 8, bottom: 8),
-          child: AppToggle(
-            label: AppCopy.text('ui1a36a166'),
-            value: _progress,
-            onChanged: (value) {
-              setState(() => _progress = value);
-              _emit();
-            },
+          Padding(
+            padding: const EdgeInsets.only(left: 12, right: 8, bottom: 8),
+            child: AppToggle(
+              label: AppCopy.text('ui1a36a166'),
+              value: _progress,
+              onChanged: (value) {
+                setState(() => _progress = value);
+                _emit();
+              },
+            ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(left: 12, right: 8, bottom: 8),
-          child: AppToggle(
-            label: AppCopy.text('uieb58d4c7'),
-            value: _completion,
-            onChanged: (value) {
-              setState(() => _completion = value);
-              _emit();
-            },
+          Padding(
+            padding: const EdgeInsets.only(left: 12, right: 8, bottom: 8),
+            child: AppToggle(
+              label: AppCopy.text('uieb58d4c7'),
+              value: _completion,
+              onChanged: (value) {
+                setState(() => _completion = value);
+                _emit();
+              },
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/core/widgets/app_text_scale_limiter.dart';
 
 void main() {
-  testWidgets('AppTextScaleLimiter clamps textScaler to 2x',
+  testWidgets('AppTextScaleLimiter clamps textScaler above 2.0',
       (WidgetTester tester) async {
     late double observedScaleFactor;
 

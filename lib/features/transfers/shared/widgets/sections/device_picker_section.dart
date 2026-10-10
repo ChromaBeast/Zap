@@ -17,6 +17,7 @@ import 'transfer_mode_selector.dart';
 import 'device_picker_card.dart';
 import 'device_picker_targets.dart';
 import 'device_picker_empty_card.dart';
+import 'saved_device_removal.dart';
 
 class DevicePickerSection extends StatelessWidget {
   const DevicePickerSection({super.key});

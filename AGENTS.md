@@ -3,6 +3,8 @@
 This is the source of truth for every coding harness. Read it once per task;
 if already in context, do not read it again. Harness entry files reference
 this guide rather than copy it.
+The iOS runner is being enabled (iOS 15+, Swift Package Manager with CocoaPods
+fallback); see `docs/ios_build.md` for build and device-setup requirements.
 
 Flutter P2P file sharing: Firebase-signaled WebRTC, friend request/session
 sharing, and offline LAN/hotspot sharing. Primary targets: Android + Windows.

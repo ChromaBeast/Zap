@@ -42,18 +42,24 @@ extension DeviceServicePresence on DeviceService {
     await removeDeviceById(deviceId);
   }
 
-  Future<void> removeDeviceById(String deviceId) async {
+  Future<bool> removeDeviceById(
+    String deviceId, {
+    String? expectedUserId,
+  }) async {
     final user = _auth.currentUser;
-    if (user == null) return;
-    try {
-      await _db.ref('users/${user.uid}/devices/$deviceId').remove();
-    } catch (e) {
-      Zap.log('Error removing device entry: $e');
+    if (user == null ||
+        (expectedUserId != null && user.uid != expectedUserId)) {
+      return false;
     }
     try {
-      await _db.ref('presence/${user.uid}/$deviceId').remove();
+      await _db.ref().update({
+        'users/${user.uid}/devices/$deviceId': null,
+        'presence/${user.uid}/$deviceId': null,
+      });
+      return true;
     } catch (e) {
-      Zap.log('Error removing presence entry: $e');
+      Zap.log('Error removing device entry: $e');
+      return false;
     }
   }
 

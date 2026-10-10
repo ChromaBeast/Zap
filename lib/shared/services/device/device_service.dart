@@ -16,6 +16,7 @@ import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.d
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'device_installation_identity.dart';
 
 part 'device_service_registration.dart';
 part 'device_service_network_context.dart';
@@ -133,7 +134,17 @@ class DeviceService extends AppResource
 
           _lastRegisteredUid = user.uid;
           _listenToDevices(user.uid);
-          unawaited(_registerCurrentDevice(user.uid));
+          unawaited(_registerCurrentDevice(user.uid).catchError((Object error) {
+            Zap.log('DeviceService: registration failed: $error');
+            if (_auth.currentUser?.uid == user.uid &&
+                _lastRegisteredUid == user.uid) {
+              // A later auth event must be allowed to retry registration.
+              _lastRegisteredUid = null;
+              if (_pendingRegistrationUid == user.uid) {
+                _pendingRegistrationUid = null;
+              }
+            }
+          }));
         });
       } else {
         _lastRegisteredUid = null;

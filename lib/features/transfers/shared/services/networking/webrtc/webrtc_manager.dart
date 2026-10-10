@@ -113,6 +113,8 @@ class WebRTCManager extends AppResource
         _WebRTCManagerTransferState {
   final AuthService? _auth;
   final FirebaseDatabase _db;
+  final Future<RTCPeerConnection> Function(Map<String, dynamic>)
+      _peerConnectionFactory;
   @override
   TurnCredentialsService? _turnCredentialsService;
 
@@ -123,8 +125,11 @@ class WebRTCManager extends AppResource
     WebRTCSignalingService? signaling,
     FirebaseDatabase? db,
     TurnCredentialsService? turnCredentialsService,
+    Future<RTCPeerConnection> Function(Map<String, dynamic>)?
+        peerConnectionFactory,
   })  : _auth = auth,
         _db = db ?? FirebaseDatabase.instance,
+        _peerConnectionFactory = peerConnectionFactory ?? createPeerConnection,
         _turnCredentialsService = turnCredentialsService {
     _signaling = signaling;
   }

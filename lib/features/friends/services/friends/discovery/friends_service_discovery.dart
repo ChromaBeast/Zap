@@ -43,7 +43,7 @@ extension FriendsServiceDiscovery on FriendsService {
 
   Future<List<FriendSearchResult>> _executeSearchPeople(
       String trimmedQuery) async {
-    await ensureCallableAuthReady(requireVerifiedEmail: true);
+    await ensureCallableAuthReady(auth: _auth, requireVerifiedEmail: true);
     final result = await zapInvokeFunction(
       _functions,
       'SearchPeople',
@@ -91,7 +91,7 @@ extension FriendsServiceDiscovery on FriendsService {
 
   Future<FriendSearchResult> _executeFindPersonByEmail(
       String normalizedEmail) async {
-    await ensureCallableAuthReady(requireVerifiedEmail: true);
+    await ensureCallableAuthReady(auth: _auth, requireVerifiedEmail: true);
     final result = await zapInvokeFunction(
         _functions, 'FindPeopleByEmail', {'email': normalizedEmail});
     return FriendSearchResult.fromCallable(
@@ -106,7 +106,7 @@ extension FriendsServiceDiscovery on FriendsService {
     String? lookupToken,
   }) async {
     if (_auth.currentUser == null) throw Exception('Not authenticated');
-    await ensureCallableAuthReady(requireVerifiedEmail: true);
+    await ensureCallableAuthReady(auth: _auth, requireVerifiedEmail: true);
 
     _isLoading.value = true;
     try {
