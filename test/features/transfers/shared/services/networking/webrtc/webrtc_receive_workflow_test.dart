@@ -1,0 +1,170 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+
+import 'transfer_workflow_support.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late TransferHarness harness;
+  setUp(() async {
+    harness = TransferHarness();
+    await harness.init();
+  });
+  tearDown(() => harness.dispose());
+
+  void chunk(List<int> bytes) => harness.channel
+      .onMessage!(RTCDataChannelMessage.fromBinary(Uint8List.fromList(bytes)));
+
+  Future<Map<String, dynamic>> finish(List<int> bytes) async {
+    chunk(bytes);
+    harness.channel.receive({'type': 'end', 'id': 'file'});
+    return harness.waitForMessage('receive_finalized');
+  }
+
+  test('receives verified bytes, creates directories and records completion',
+      () async {
+    final checksum = sha256.convert([1, 2, 3]).toString();
+    harness.plan(relativePath: 'folder/file.txt', checksum: checksum);
+    final progress = <double>[];
+    harness.manager.addProgressListener((id, value) => progress.add(value));
+    final finalized = <WebRTCTransferFinalization>[];
+    harness.manager.addTransferFinalizedListener(finalized.add);
+    harness.metadata(checksum: checksum);
+    expect((await harness.waitForMessage('accept'))['offset'], 0);
+    final message = await finish([1, 2, 3]);
+    expect(message['status'], 'completed');
+    final saved = File('${harness.directory.path}/folder/file.txt');
+    expect(await saved.readAsBytes(), [1, 2, 3]);
+    expect(harness.preferences.pendingPlan, isNull);
+    expect(progress.last, 1);
+    expect(harness.history.rows.single.status.value, 'completed');
+    expect(finalized.single.isCompleted, isTrue);
+  });
+
+  test('checksum mismatch preserves existing destination and reports failure',
+      () async {
+    final destination = File('${harness.directory.path}/file.txt');
+    await destination.writeAsString('original');
+    harness.plan(policy: DuplicateNamePolicy.replace, checksum: '0' * 64);
+    harness.metadata();
+    await harness.waitForMessage('accept');
+    expect((await finish([1, 2, 3]))['status'], 'failed');
+    expect(await destination.readAsString(), 'original');
+    expect(harness.history.rows.single.status.value, 'failed');
+  });
+
+  for (final policy in DuplicateNamePolicy.values) {
+    test('duplicate policy ${policy.name} preserves the selected behavior',
+        () async {
+      final destination = File('${harness.directory.path}/file.txt');
+      await destination.writeAsString('original');
+      harness.plan(policy: policy);
+      harness.metadata();
+      await harness.waitForMessage('accept');
+      final message = await finish([1, 2, 3]);
+      expect(message['status'],
+          policy == DuplicateNamePolicy.skip ? 'skipped' : 'completed');
+      if (policy == DuplicateNamePolicy.replace) {
+        expect(await destination.readAsBytes(), [1, 2, 3]);
+      } else {
+        expect(await destination.readAsString(), 'original');
+      }
+      if (policy == DuplicateNamePolicy.rename) {
+        expect(
+            await File('${harness.directory.path}/file (1).txt').readAsBytes(),
+            [1, 2, 3]);
+      }
+    });
+  }
+
+  test('resumes a partial download and hashes the complete saved file',
+      () async {
+    harness.plan(checksum: sha256.convert([1, 2, 3]).toString());
+    final partial = File('${harness.directory.path}/.zap-temp/file.part');
+    await partial.parent.create(recursive: true);
+    await partial.writeAsBytes([1]);
+    final offsets = <int>[];
+    harness.manager
+        .addResumeListener((id, offset, size) => offsets.add(offset));
+    harness.metadata();
+    expect((await harness.waitForMessage('accept'))['offset'], 1);
+    expect(offsets, [1]);
+    expect((await finish([2, 3]))['status'], 'completed');
+    expect(await File('${harness.directory.path}/file.txt').readAsBytes(),
+        [1, 2, 3]);
+  });
+
+  test('pre-metadata chunks are buffered then written in arrival order',
+      () async {
+    harness.plan();
+    chunk([1, 2]);
+    harness.metadata();
+    await harness.waitForMessage('accept');
+    expect((await finish([3]))['status'], 'completed');
+    expect(await File('${harness.directory.path}/file.txt').readAsBytes(),
+        [1, 2, 3]);
+    expect(harness.manager.debugEvents.map((e) => e.stage),
+        contains('receive_buffered_chunks_flushed'));
+  });
+
+  test('compressed content is verified after decompression', () async {
+    final payload = gzip.encode([1, 2, 3]);
+    harness.plan(
+        size: payload.length, checksum: sha256.convert([1, 2, 3]).toString());
+    harness.metadata(size: payload.length, compressed: true);
+    await harness.waitForMessage('accept');
+    expect((await finish(payload))['status'], 'completed');
+    expect(await File('${harness.directory.path}/file.txt').readAsBytes(),
+        [1, 2, 3]);
+  });
+
+  test('cancellation removes partial bytes and ignores later frames', () async {
+    harness.plan();
+    harness.metadata();
+    await harness.waitForMessage('accept');
+    chunk([1]);
+    final staleCallback = harness.channel.onMessage!;
+    await harness.manager.cancelActiveTransfer(
+        transferId: 'file',
+        transferSessionId: 'session',
+        actor: 'receiver',
+        reason: 'user_cancelled');
+    expect(await File('${harness.directory.path}/.zap-temp/file.part').exists(),
+        isFalse);
+    staleCallback(RTCDataChannelMessage.fromBinary(Uint8List.fromList([2, 3])));
+    staleCallback(RTCDataChannelMessage(jsonEncode(
+        {'type': 'metadata', 'id': 'file', 'name': 'file.txt', 'size': 3})));
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    expect(await File('${harness.directory.path}/file.txt').exists(), isFalse);
+    expect(
+        harness.controlMessages
+            .where((m) => m['type'] == 'cancel')
+            .single['actor'],
+        'receiver');
+  });
+
+  test('malformed messages are isolated from subsequent valid transfers',
+      () async {
+    harness.channel.onMessage!(RTCDataChannelMessage('[]'));
+    harness.channel.onMessage!(RTCDataChannelMessage('invalid json'));
+    harness.plan(size: 0);
+    harness.metadata(size: 0);
+    await harness.waitForMessage('accept');
+    harness.channel.receive({'type': 'end', 'id': 'file'});
+    expect((await harness.waitForMessage('receive_finalized'))['status'],
+        'completed');
+    expect(await File('${harness.directory.path}/file.txt').length(), 0);
+    expect(
+        harness.manager.debugEvents
+            .where((e) => e.stage == 'data_channel_message_malformed'),
+        hasLength(2));
+  });
+}

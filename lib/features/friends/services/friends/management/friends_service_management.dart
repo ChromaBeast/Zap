@@ -5,7 +5,7 @@ extension FriendsServiceManagement on FriendsService {
   Future<void> removeFriend(Friend friend) async {
     final currentUser = _auth.currentUser;
     if (currentUser == null) return;
-    await ensureCallableAuthReady(requireVerifiedEmail: true);
+    await ensureCallableAuthReady(auth: _auth, requireVerifiedEmail: true);
 
     _isLoading.value = true;
     try {

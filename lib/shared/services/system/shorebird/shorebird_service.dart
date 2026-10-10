@@ -6,11 +6,13 @@ import 'package:zap/shared/services/system/shorebird/app_restart.dart';
 import 'package:zap/shared/services/system/shorebird/shorebird_update_result.dart';
 
 class ShorebirdService extends AppResource {
+  ShorebirdService({ShorebirdUpdater? updater})
+      : _updater = updater ?? ShorebirdUpdater();
   static ShorebirdService get to => Zap.find();
   static const MethodChannel _restartChannel =
       MethodChannel('zap/restart');
 
-  final ShorebirdUpdater _updater = ShorebirdUpdater();
+  final ShorebirdUpdater _updater;
 
   final isChecking = false.signal;
   final isUpdateAvailable = false.signal;

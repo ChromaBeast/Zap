@@ -1,6 +1,28 @@
 part of '../friend_share_workflow.dart';
 
 extension FriendShareSenderBatchSupport on FriendShareWorkflow {
+  Future<void> _finishUnselectedBatchFiles(
+    List<_BatchFileDescriptor> descriptors,
+    List<_BatchFileDescriptor> acceptedDescriptors,
+  ) async {
+    final acceptedIds = acceptedDescriptors.map((d) => d.transferId).toSet();
+    for (final descriptor in descriptors) {
+      final id = descriptor.transferId;
+      if (acceptedIds.contains(id)) continue;
+      _update(
+        id,
+        status: 'Not selected',
+        detail: 'The recipient did not select this file.',
+        phase: TransferUiPhase.cancelled,
+      );
+      _setAction(id);
+      await _progressService.markCancelled(id, actor: 'receiver');
+      _clearFriendRecovery([id]);
+      _scheduleCleanup(id);
+      _telemetry.end(id, 'not-selected');
+    }
+  }
+
   Future<void> _prepareBatchDescriptorsForSend(
     List<_BatchFileDescriptor> descriptors,
     String friendUid, {
@@ -32,7 +54,6 @@ extension FriendShareSenderBatchSupport on FriendShareWorkflow {
       _telemetry.event(desc.transferId, 'progress_node_created');
     }));
   }
-
 
   Future<String> _createBatchRequest(
     List<_BatchFileDescriptor> descriptors,
