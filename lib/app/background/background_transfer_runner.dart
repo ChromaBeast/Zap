@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
-import 'package:device_info_plus/device_info_plus.dart';
+import 'package:zap/shared/services/device/device_installation_identity.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
@@ -83,10 +83,8 @@ class BackgroundTransferRunner {
     }
 
     // 4. Get device ID
-    final deviceInfo = DeviceInfoPlugin();
-    final androidInfo = await deviceInfo.androidInfo;
     final myDeviceId =
-        androidInfo.id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+        await DeviceInstallationIdentity.android.requireExisting();
 
     // 5. Setup WebRTC auto-accept
     final webrtc = Zap.find<WebRTCManager>();

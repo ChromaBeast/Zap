@@ -28,7 +28,7 @@ extension DeviceServiceRegistration on DeviceService {
       os = 'web';
     } else if (Platform.isAndroid) {
       final androidInfo = await _deviceInfo.androidInfo;
-      deviceId = androidInfo.id;
+      deviceId = await DeviceInstallationIdentity.android.getOrCreate();
       deviceName = androidInfo.model;
       os = 'android';
     } else if (Platform.isIOS) {

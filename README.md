@@ -14,6 +14,7 @@ This repository is in active development.
 
 - Core transfer flows are implemented.
 - Supported Platforms: Primary target platforms are **Android** and **Windows** (Web/Chrome support has been dropped).
+- The iOS runner is under development; see [iOS build setup](docs/ios_build.md).
 - Pull request CI runs `flutter analyze lib`, `flutter test`, and `dart run scripts/check_dart_file_lengths.dart`.
 - `flutter analyze lib` is expected to pass locally.
 - `dart run scripts/check_dart_file_lengths.dart` enforces the handwritten Dart 300-line guardrail.
