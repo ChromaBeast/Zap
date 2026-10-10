@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -34,8 +35,8 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
 
       final mandatoryUpdateState = resolveAuthUpdateGateState(
         isVisible: appUpdate.showGate,
-        isChecking: appUpdate.isChecking ||
-            !appUpdate.hasCompletedInitialCheck.value,
+        isChecking:
+            appUpdate.isChecking || !appUpdate.hasCompletedInitialCheck.value,
         isBlockingUpdate: appUpdate.isBlockingUpdateRequired,
         currentVersionLabel: appUpdate.currentVersionLabel,
         title: appUpdate.title,
@@ -58,10 +59,11 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
               isChecking: false,
               isBlockingUpdate: false,
               currentVersionLabel: appUpdate.currentVersionLabel,
-              title: 'Update installed',
+              title: AppCopy.text('ui24546606'),
               message: shorebird.nextPatchVersion.value > 0
-                  ? 'Patch ${shorebird.nextPatchVersion.value} has been downloaded. Restart Zap to finish applying the update.'
-                  : 'A new update has been downloaded. Restart Zap to finish applying it.',
+                  ? AppCopy.text('ui98f5003c',
+                      [(shorebird.nextPatchVersion.value).toString()])
+                  : AppCopy.text('uic309c973'),
               primaryActionLabel: 'Restart app',
               canDismiss: true,
               primaryActionEnabled: true,
@@ -75,11 +77,10 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
         return AuthUpdateGateScreen(state: shorebirdRestartState);
       }
 
-
       if (!controller.isReady) {
-        return const AppLoading(
+        return AppLoading(
           isFullScreen: true,
-          message: 'Starting Zap…',
+          message: AppCopy.text('ui8dfd6c42'),
         );
       }
 
@@ -139,9 +140,9 @@ class _ShellRouteRedirect extends StatelessWidget {
       );
     });
 
-    return const AppLoading(
+    return AppLoading(
       isFullScreen: true,
-      message: 'Opening Zap…',
+      message: AppCopy.text('uibbcf88'),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -34,14 +35,14 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
       padding: EdgeInsets.zero,
       safeArea: false,
       appBar: AppAppBar(
-        titleText: 'My code',
+        titleText: AppCopy.text('uicc19f4c0'),
         actions: [
           AppIconButton(
             icon: LucideIcons.share_2,
             onTap: () {
               if (qrData.data != null) {
                 Clipboard.setData(ClipboardData(text: qrData.data!));
-                AppToast.success('Link copied to clipboard');
+                AppToast.success(AppCopy.text('ui9662f8e6'));
               }
             },
           ),
@@ -54,10 +55,12 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
             // Budget for code row + details toggle + gaps so the scannable
             // code always fits on screen, including short landscape phones.
             const reservedHeight = 236.0;
-            final qrSize = math.min(
-              (constraints.maxHeight - reservedHeight).clamp(180.0, 320.0),
-              constraints.maxWidth - 48,
-            ).toDouble();
+            final qrSize = math
+                .min(
+                  (constraints.maxHeight - reservedHeight).clamp(180.0, 320.0),
+                  constraints.maxWidth - 48,
+                )
+                .toDouble();
             return Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
@@ -69,13 +72,16 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
                         children: [
                           AppEntranceStagger(
                             delay: Duration.zero,
-                            child:
-                                AppQRDisplay(data: qrData.data!, size: qrSize, branded: true),
+                            child: AppQRDisplay(
+                                data: qrData.data!,
+                                size: qrSize,
+                                branded: true),
                           ),
                           const SizedBox(height: AppTokens.space32),
                           AppEntranceStagger(
                             delay: const Duration(milliseconds: 100),
-                            child: _buildConnectionCodeRow(qrData.deviceId, qrData.data),
+                            child: _buildConnectionCodeRow(
+                                qrData.deviceId, qrData.data),
                           ),
                           const SizedBox(height: AppTokens.space24),
                           AppEntranceStagger(
@@ -93,7 +99,9 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
   }
 
   Widget _buildConnectionCodeRow(String deviceId, String? fullData) {
-    final code = deviceId.length > 8 ? deviceId.substring(0, 8).toUpperCase() : deviceId.toUpperCase();
+    final code = deviceId.length > 8
+        ? deviceId.substring(0, 8).toUpperCase()
+        : deviceId.toUpperCase();
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -116,7 +124,7 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
           child: AppIconButton(
             key: ValueKey(_copied),
             icon: _copied ? LucideIcons.check : LucideIcons.copy,
-            tooltip: 'Copy connection link',
+            tooltip: AppCopy.text('uia15f37e4'),
             onTap: () => _copy(fullData ?? deviceId),
             glow: false,
           ),
@@ -130,7 +138,9 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
       children: [
         AppButton(
           variant: AppButtonVariant.ghost,
-          label: _showDetails ? 'Hide details' : 'Show details',
+          label: _showDetails
+              ? AppCopy.text('ui8aa23e3f')
+              : AppCopy.text('uidc152062'),
           onTap: () => setState(() => _showDetails = !_showDetails),
         ),
         AnimatedSize(
@@ -199,7 +209,7 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
     await Clipboard.setData(ClipboardData(text: data));
     HapticFeedback.lightImpact();
     setState(() => _copied = true);
-    AppToast.success('Connection code copied');
+    AppToast.success(AppCopy.text('ui81adfaaa'));
     await Future.delayed(const Duration(seconds: 2));
     if (mounted) {
       setState(() => _copied = false);

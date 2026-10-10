@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -46,7 +47,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
       padding: EdgeInsets.zero,
       safeArea: false,
       appBar: AppAppBar(
-        titleText: 'Privacy policy',
+        titleText: AppCopy.text('ui37cb16ff'),
         actions: [
           if (_isRefreshing)
             const Center(
@@ -62,7 +63,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
           else
             AppIconButton(
               icon: Icons.refresh_rounded,
-              tooltip: 'Check for updates',
+              tooltip: AppCopy.text('ui70ad7706'),
               onTap: _refreshPolicy,
             ),
         ],
@@ -108,7 +109,7 @@ class _ContactCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Questions or Data Requests?',
+            AppCopy.text('uia620b366'),
             style: AppTokens.titleMd.copyWith(
               color: AppTokens.textFor(context),
               fontWeight: FontWeight.bold,
@@ -123,7 +124,7 @@ class _ContactCard extends StatelessWidget {
           ),
           const SizedBox(height: AppTokens.space16),
           AppButton(
-            label: 'Copy email',
+            label: AppCopy.text('uif6458364'),
             icon: Icons.copy_rounded,
             variant: AppButtonVariant.ghost,
             onTap: SupportActions.copySupportEmail,

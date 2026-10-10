@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -50,7 +51,7 @@ class HomeBodyContent extends StatelessWidget {
             child: AppButton(
               onTap: onPasteClipboard,
               icon: Icons.content_paste_go_rounded,
-              label: 'Paste from clipboard',
+              label: AppCopy.text('ui27ad7c16'),
               variant: AppButtonVariant.ghost,
               size: AppButtonSize.sm,
             ),

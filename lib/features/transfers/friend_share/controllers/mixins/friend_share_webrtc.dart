@@ -12,7 +12,7 @@ extension FriendShareWebRtc on FriendShareWorkflow {
     }
     _setActions(
       transferId,
-      secondaryLabel: 'Cancel',
+      secondaryLabel: AppCopy.text('ui35afca3b'),
       secondaryAction: () {
         unawaited(_showCancelTransferDialog(transferId));
       },
@@ -27,12 +27,11 @@ extension FriendShareWebRtc on FriendShareWorkflow {
       return;
     }
     Zap.dialog(AppConfirmDialog(
-      titleText: 'Cancel transfer?',
-      contentText:
-          'This will stop ${transfer.fileName} and end the current session.',
-      secondaryLabel: 'Keep transfer',
+      titleText: AppCopy.text('uidf515d7'),
+      contentText: AppCopy.text('uib454ab75', [(transfer.fileName).toString()]),
+      secondaryLabel: AppCopy.text('ui8228f82b'),
       onSecondary: Zap.back,
-      primaryLabel: 'Cancel transfer',
+      primaryLabel: AppCopy.text('ui5f355512'),
       primaryDestructive: true,
       onPrimary: () {
         Zap.back();
@@ -48,7 +47,7 @@ extension FriendShareWebRtc on FriendShareWorkflow {
     _update(
       transferId,
       status: 'Cancelling…',
-      detail: 'Stopping transfer…',
+      detail: AppCopy.text('ui6d23bbbc'),
       phase: TransferUiPhase.cancelled,
     );
     try {
@@ -72,8 +71,8 @@ extension FriendShareWebRtc on FriendShareWorkflow {
       _setLiveCancelAction(transferId);
       ErrorFeedbackMapper.showToast(
         e,
-        fallbackTitle: 'Failed to cancel transfer',
-        fallbackDetail: 'Please try again.',
+        fallbackTitle: AppCopy.text('ui57610f00'),
+        fallbackDetail: AppCopy.text('ui743c7de0'),
       );
     }
   }

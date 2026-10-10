@@ -15,7 +15,8 @@ extension WebRTCTransferCryptoInit on WebRTCManager {
         cryptoState.transferId != transferId) {
       throw FormatException('Incoming encrypted metadata is invalid.');
     }
-    final encrypted = _encryptedPayloadFromMap(Map<String, dynamic>.from(payload));
+    final encrypted =
+        _encryptedPayloadFromMap(Map<String, dynamic>.from(payload));
     return _decryptJson(
       cryptoState,
       encrypted,
@@ -29,10 +30,12 @@ extension WebRTCTransferCryptoInit on WebRTCManager {
     required String name,
     required int size,
     required bool shouldCompress,
+    ShareContentKind contentKind = ShareContentKind.file,
     String? relativePath,
     String? sha256,
   }) async {
     final metadata = <String, dynamic>{
+      if (contentKind != ShareContentKind.file) 'contentKind': contentKind.name,
       'type': 'metadata',
       'id': transferId,
       'name': name,

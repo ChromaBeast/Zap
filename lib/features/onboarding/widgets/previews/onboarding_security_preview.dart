@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
@@ -36,7 +37,7 @@ class OnboardingSecurityPreview extends StatelessWidget {
                     Icon(Icons.shield_rounded, color: accentColor, size: 20),
                     const SizedBox(width: 6),
                     Text(
-                      'End-to-End Verified',
+                      AppCopy.text('uie427b7c'),
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
@@ -48,17 +49,19 @@ class OnboardingSecurityPreview extends StatelessWidget {
                 const SizedBox(height: 10),
                 // 6-digit Verification Code chip
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
                     color: accentColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: accentColor.withValues(alpha: 0.25), width: 1),
+                    border: Border.all(
+                        color: accentColor.withValues(alpha: 0.25), width: 1),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Safety Code: ',
+                        AppCopy.text('ui959e38be'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -79,7 +82,7 @@ class OnboardingSecurityPreview extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Transfers never leave your local network',
+                  AppCopy.text('uic02ae80'),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,

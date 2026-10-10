@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_route_models.dart';
@@ -83,7 +84,7 @@ class FriendLanTransferTransport extends TransferTransport {
         connectionSubtype: SmartTransferConnectionSubtype.nearbyCompat,
         localLane: true,
         terminalFailure: true,
-        detail: 'LAN upload failed after transfer started',
+        detail: AppCopy.text('ui9dd9ee2a'),
       );
     }
     return _result(sent);

@@ -19,6 +19,10 @@ extension WebRTCTransferReceiver on WebRTCManager {
     session.incomingFileName =
         TransferStringUtils.sanitizeFilename(metadata.fileName);
     session.incomingRelativePath = metadata.relativePath;
+    if (metadata.transferId != null && metadata.size <= 65536) {
+      Zap.maybeFind<TransferHistoryMetadataService>()
+          ?.stageContentKind(metadata.transferId!, metadata.contentKind);
+    }
     session.incomingSha256 = metadata.sha256;
     session.expectedSize = metadata.size;
     session.incomingTransferId = metadata.transferId;
@@ -103,7 +107,9 @@ extension WebRTCTransferReceiver on WebRTCManager {
       'Incoming file metadata received '
       '(compressed: ${session.isCompressed})',
     );
-    if (session.isInitiator || _autoAcceptRemaining > 0 || session.fileSink != null) {
+    if (session.isInitiator ||
+        _autoAcceptRemaining > 0 ||
+        session.fileSink != null) {
       if (_autoAcceptRemaining > 0) _autoAcceptRemaining -= 1;
       Zap.log('Auto-accepting/resuming already accepted transfer');
       _logTransferState('receive_auto_accept_resume',
@@ -121,15 +127,15 @@ extension WebRTCTransferReceiver on WebRTCManager {
             fileName: session.incomingFileName!,
             isDownload: true,
             status: 'Incoming file request',
-            detail: 'Review the transfer on this device to continue.',
+            detail: AppCopy.text('uibecb56cc'),
             stage: TransferNotificationStage.request,
           );
         } else {
           notificationService.showTransferNotification(
-            title: 'Incoming transfer',
-            body: 'Incoming file request',
-            detail:
-                '${session.incomingFileName ?? 'A file'} is ready to review.',
+            title: AppCopy.text('ui8061cac0'),
+            body: AppCopy.text('uia20e7220'),
+            detail: AppCopy.text('ui66888157',
+                [(session.incomingFileName ?? 'A file').toString()]),
             stage: TransferNotificationStage.request,
           );
         }
@@ -178,7 +184,8 @@ extension WebRTCTransferReceiver on WebRTCManager {
       session.webReceivedChunks.addAll(chunk);
     } else {
       session.decryptedWriteBuffer.add(chunk);
-      if (session.decryptedWriteBuffer.length >= 1024 * 1024) { // 1 MB buffer
+      if (session.decryptedWriteBuffer.length >= 1024 * 1024) {
+        // 1 MB buffer
         await _flushDecryptedBuffer(session);
       }
     }
@@ -192,8 +199,8 @@ extension WebRTCTransferReceiver on WebRTCManager {
       final nowMs = DateTime.now().millisecondsSinceEpoch;
       // Throttle listener calls to ~100 ms to avoid per-chunk RTDB/notification
       // work on the receiver side. Completion always fires.
-      final shouldNotify = isDone ||
-          nowMs - (session.lastProgressNotifyMs ?? 0) >= 100;
+      final shouldNotify =
+          isDone || nowMs - (session.lastProgressNotifyMs ?? 0) >= 100;
       if (shouldNotify) {
         session.lastProgressNotifyMs = nowMs;
         for (final listener in List.of(_progressListeners)) {
@@ -241,7 +248,8 @@ extension WebRTCTransferReceiver on WebRTCManager {
       await _handleIncomingChunk(chunk,
           transferSessionId: transferSessionId, finalizeIfReady: false);
     }
-    await _finalizeIncomingTransferIfReady(transferSessionId: transferSessionId);
+    await _finalizeIncomingTransferIfReady(
+        transferSessionId: transferSessionId);
   }
 
   bool _incomingTransferReadyToFinalize({String? transferSessionId}) {

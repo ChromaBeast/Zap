@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
@@ -26,7 +27,7 @@ class ActiveTransfersLoadingSection extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'Active transfers',
+                AppCopy.text('ui9a76fea7'),
                 style: AppTokens.titleMd.copyWith(
                   color: AppTokens.textFor(context),
                   fontWeight: FontWeight.w700,

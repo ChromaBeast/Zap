@@ -14,8 +14,8 @@ mixin _RemoteSharePickerMixin
   }) async {
     if (!pickIfEmpty && selectedFiles.isEmpty) {
       AppToast.info(
-        'Pick files first',
-        detail: 'Choose one or more files before selecting a target.',
+        AppCopy.text('uibdb86db1'),
+        detail: AppCopy.text('ui1d90bf8e'),
       );
       return;
     }

@@ -55,7 +55,15 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
       }
       if (status == 'completed' &&
           savedPath != null &&
-          receivePrefs.autoOpenOnReceive) {
+          receivePrefs.autoOpenOnReceive &&
+          Zap.maybeFind<TransferHistoryMetadataService>()
+                  ?.metadataForHistory(historyId)
+                  ?.contentKind !=
+              ShareContentKind.text &&
+          Zap.maybeFind<TransferHistoryMetadataService>()
+                  ?.metadataForHistory(historyId)
+                  ?.contentKind !=
+              ShareContentKind.link) {
         await HistoryFileActionsService().openPath(savedPath);
       }
       _logTransferState('receive_history_written',
@@ -84,8 +92,8 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
     }
     // Hashed on arrival when possible; reading the file back is a second full
     // pass over every byte, after the transfer has already been reported done.
-    final actualSha256 = precomputedSha256 ??
-        await TransferChecksum.sha256ForFilePath(filePath);
+    final actualSha256 =
+        precomputedSha256 ?? await TransferChecksum.sha256ForFilePath(filePath);
     return actualSha256?.toLowerCase() == expectedSha256.toLowerCase();
   }
 }

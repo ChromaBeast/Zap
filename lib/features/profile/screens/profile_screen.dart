@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/feature_providers.dart';
@@ -20,9 +21,9 @@ class ProfileScreen extends ConsumerWidget {
   Future<void> _logout(BuildContext context) async {
     await AppConfirmSheet.show<void>(
       context: context,
-      title: 'Log out',
-      body: 'Sign out of Zap on this device?',
-      confirmLabel: 'Log out',
+      title: AppCopy.text('ui88c6d8b5'),
+      body: AppCopy.text('ui114b5092'),
+      confirmLabel: AppCopy.text('ui88c6d8b5'),
       destructive: true,
       onConfirm: () async {
         await Zap.find<AuthService>().signOut();
@@ -39,8 +40,8 @@ class ProfileScreen extends ConsumerWidget {
       ambient: AmbientMode.breathe,
       ambientColor: AppTokens.signalPurple,
       padding: EdgeInsets.zero,
-      appBar: const AppAppBar(
-        titleText: 'Profile',
+      appBar: AppAppBar(
+        titleText: AppCopy.text('uicd17328e'),
       ),
       body: AppSignalBuilder(() {
         final authService = Zap.find<AuthService>();
@@ -95,18 +96,19 @@ class ProfileScreen extends ConsumerWidget {
                     const SizedBox(height: AppTokens.space24),
 
                     // ── 4. Consolidated Settings Entry ─────────────────
-                    const AppSectionHeader(title: 'App', dim: true),
+                    AppSectionHeader(
+                        title: AppCopy.text('ui81f51acc'), dim: true),
                     const SizedBox(height: AppTokens.space8),
                     ProfileSettingsGroup(
                       children: [
                         ProfileSettingsTile(
                           icon: Icons.settings_rounded,
-                          title: 'Settings',
+                          title: AppCopy.text('ui4b058728'),
                           onTap: () => Zap.toNamed(AppRoutes.settings),
                         ),
                         ProfileSettingsTile(
                           icon: Icons.logout_rounded,
-                          title: 'Log out',
+                          title: AppCopy.text('ui88c6d8b5'),
                           destructive: true,
                           onTap: () => _logout(context),
                         ),

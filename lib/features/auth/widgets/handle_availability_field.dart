@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -43,7 +44,7 @@ class _HandleAvailabilityFieldState extends State<HandleAvailabilityField> {
   Timer? _debounce;
   int _generation = 0;
   HandleAvailabilityStatus _status = HandleAvailabilityStatus.idle;
-  String _message = '3–20 letters, numbers, or underscores';
+  String _message = AppCopy.text('uid36ed6cc');
 
   AccountHandleOperations get _service =>
       widget.service ?? (_defaultService ??= AccountHandleService());
@@ -109,8 +110,7 @@ class _HandleAvailabilityFieldState extends State<HandleAvailabilityField> {
           Icons.check_circle_rounded,
           AppTokens.signalGreen,
         ),
-      HandleAvailabilityStatus.taken ||
-      HandleAvailabilityStatus.invalid => (
+      HandleAvailabilityStatus.taken || HandleAvailabilityStatus.invalid => (
           Icons.cancel_rounded,
           AppTokens.error,
         ),
@@ -118,8 +118,7 @@ class _HandleAvailabilityFieldState extends State<HandleAvailabilityField> {
           Icons.warning_amber_rounded,
           AppTokens.signalAmber,
         ),
-      HandleAvailabilityStatus.checking ||
-      HandleAvailabilityStatus.idle => (
+      HandleAvailabilityStatus.checking || HandleAvailabilityStatus.idle => (
           Icons.info_outline,
           AppTokens.tertiaryTextFor(context),
         ),
@@ -134,9 +133,9 @@ class _HandleAvailabilityFieldState extends State<HandleAvailabilityField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AuthTextField(
-          label: 'Username',
+          label: AppCopy.text('ui1c08d4d9'),
           isRequired: true,
-          hint: 'your_handle',
+          hint: AppCopy.text('uic6127a81'),
           controller: widget.controller,
           focusNode: widget.focusNode,
           keyboardType: TextInputType.text,
@@ -151,10 +150,10 @@ class _HandleAvailabilityFieldState extends State<HandleAvailabilityField> {
           validator: (value) {
             final trimmed = value?.trim() ?? '';
             if (!AccountHandleService.isValid(trimmed)) {
-              return 'Use 3–20 letters, numbers, or underscores';
+              return AppCopy.text('ui373bfc47');
             }
             if (_status != HandleAvailabilityStatus.available) {
-              return 'Choose an available username';
+              return AppCopy.text('uiacf22070');
             }
             return null;
           },

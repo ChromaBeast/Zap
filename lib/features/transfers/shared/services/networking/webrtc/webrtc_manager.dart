@@ -1,7 +1,16 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
+import 'package:zap/shared/models/share_content_kind.dart';
 import 'dart:convert';
 import 'dart:io'
-    show File, Directory, IOSink, Platform, FileMode, FileSystemException, RandomAccessFile;
+    show
+        File,
+        Directory,
+        IOSink,
+        Platform,
+        FileMode,
+        FileSystemException,
+        RandomAccessFile;
 import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter/widgets.dart' show WidgetsBinding, AppLifecycleState;
 import 'dart:typed_data';
@@ -133,7 +142,8 @@ class WebRTCManager extends AppResource
             unawaited(_signaling!.listen(_myDeviceId!));
           }
         }
-        Zap.log('WebRTC: Proactive TURN configuration refresh triggered on user login');
+        Zap.log(
+            'WebRTC: Proactive TURN configuration refresh triggered on user login');
         unawaited(_refreshTurnConfiguration().catchError((e) {
           Zap.log('WebRTC: Proactive TURN refresh failed on login: $e');
         }));
@@ -149,7 +159,8 @@ class WebRTCManager extends AppResource
     final user = auth.currentUser;
     if (user != null) {
       _signaling = WebRTCSignalingService(user.uid, db: _db);
-      Zap.log('WebRTC: Proactive TURN configuration refresh triggered on onInit');
+      Zap.log(
+          'WebRTC: Proactive TURN configuration refresh triggered on onInit');
       unawaited(_refreshTurnConfiguration().catchError((e) {
         Zap.log('WebRTC: Proactive TURN refresh failed on onInit: $e');
       }));
@@ -157,7 +168,8 @@ class WebRTCManager extends AppResource
   }
 
   bool get hasActiveTransfers {
-    return _sessionStore.entries.any((entry) => _sessionHasLiveArtifacts(entry.value));
+    return _sessionStore.entries
+        .any((entry) => _sessionHasLiveArtifacts(entry.value));
   }
 
   @override

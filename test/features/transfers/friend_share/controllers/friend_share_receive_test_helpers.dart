@@ -126,6 +126,8 @@ class _FakeDirectTransferService extends Fake
 
 class _FakeTransferRecoveryService extends AppResource
     implements TransferRecoveryService {
+  @override
+  Future<void> flush() async {}
   final AppSignalList<TransferRecoveryJob> _jobs =
       <TransferRecoveryJob>[].signal;
   @override

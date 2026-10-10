@@ -21,7 +21,7 @@ void _handleFriendShareProgressStatus(
         transferId: remoteTransferId,
         fileName: fileName,
         isDownload: true,
-        detail: 'Transfer complete.',
+        detail: AppCopy.text('ui9b539395'),
       );
     }
     controller._scheduleCleanup(localTransferId);
@@ -66,7 +66,7 @@ void _handleFriendShareProgressStatus(
         fileName: fileName,
         isDownload: true,
         status: 'Transfer cancelled',
-        detail: 'The sender stopped the transfer.',
+        detail: AppCopy.text('ui7c1c51d0'),
       );
     }
     controller._scheduleCleanup(localTransferId);
@@ -97,8 +97,7 @@ void _handleFriendShareProgressWatchError(
     if (hasActiveTransfer) {
       final senderUid = controller._transferRuntimeOwners[localTransferId];
       if (senderUid != null) {
-        final fileName =
-            controller._transfers[localTransferId]?.fileName ?? '';
+        final fileName = controller._transfers[localTransferId]?.fileName ?? '';
         _watchFriendShareProgress(
           controller,
           senderUid: senderUid,
@@ -120,10 +119,10 @@ void _handleFriendShareProgressWatchError(
       isDownload: true,
       status: 'Transfer unavailable',
       detail: error is TimeoutException
-          ? 'Progress updates timed out while waiting for the sender.'
+          ? AppCopy.text('ui878b22e0')
           : controller._progressService.isPermissionDeniedReadError(error)
-              ? 'Permission denied while reading sender progress.'
-              : 'Could not read sender progress.',
+              ? AppCopy.text('uicdb373ba')
+              : AppCopy.text('ui7128e835'),
     );
   }
   final detail = error is TimeoutException

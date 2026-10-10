@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/account_handle_service.dart';
@@ -14,8 +15,8 @@ class SignupScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AuthShell(
-      title: 'Create account',
-      subtitle: 'Create an account to continue',
+      title: AppCopy.text('ui50dc6622'),
+      subtitle: AppCopy.text('ui54251ef9'),
       form: SignupForm(handleService: handleService),
       footer: AuthFooterLink(
         prompt: 'Already have an account? ',

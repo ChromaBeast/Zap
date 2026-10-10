@@ -12,7 +12,7 @@ Future<bool> _sendDirectTransferEntries(
     controller._updateTransfer(
       queued,
       status: 'Queued in batch…',
-      detail: 'Waiting for the active connection.',
+      detail: AppCopy.text('uiad97af38'),
     );
     if (controller._transferSessionIds.containsKey(queued)) {
       controller._setLiveCancelAction(queued);
@@ -63,6 +63,7 @@ Future<bool> _sendDirectTransferEntries(
       });
 
       final finalization = await controller._webRTCManager.sendData(
+        contentKind: entry.file.contentKind,
         transferId: entry.transferId,
         transferSessionId: connection.sessionId,
         name: entry.file.name,
@@ -87,7 +88,7 @@ Future<bool> _sendDirectTransferEntries(
             transferId: entry.transferId,
             fileName: entry.file.name,
             isDownload: false,
-            detail: 'Recipient confirmed the file was saved.',
+            detail: AppCopy.text('ui5bfa2ae0'),
           );
         }
         controller._clearRemoteRecovery([entry.transferId]);
@@ -161,7 +162,7 @@ Future<bool> _sendDirectTransferEntries(
             status: 'cancelled',
             detail: cancelled.transferId == entry.transferId
                 ? finalization.detail
-                : 'Batch cancelled by the user.',
+                : AppCopy.text('uidb6dc985'),
             actor: finalization.actor,
             reason: finalization.reason,
           ),

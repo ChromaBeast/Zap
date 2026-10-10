@@ -79,7 +79,7 @@ extension OfflineNearbyReceiveFinalize on OfflineNearbyService {
     _markNearbyTransferCancelled(transferId);
     _markNearbyTransferUiCancelled(
       transferId,
-      detail: 'Cancelled by receiver.',
+      detail: AppCopy.text('ui3b79aa8'),
     );
     Zap.find<ReceivePreferencesService>().completeTransfer(transferId);
     accepted.completeTransfer(transferId);

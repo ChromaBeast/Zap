@@ -122,7 +122,7 @@ class _OverrideEditorTileState extends State<_OverrideEditorTile> {
         Padding(
           padding: const EdgeInsets.only(left: 12, right: 8, bottom: 8),
           child: AppToggle(
-            label: 'Requests',
+            label: AppCopy.text('ui340586f3'),
             value: _request,
             onChanged: (value) {
               setState(() => _request = value);
@@ -133,7 +133,7 @@ class _OverrideEditorTileState extends State<_OverrideEditorTile> {
         Padding(
           padding: const EdgeInsets.only(left: 12, right: 8, bottom: 8),
           child: AppToggle(
-            label: 'Progress',
+            label: AppCopy.text('ui1a36a166'),
             value: _progress,
             onChanged: (value) {
               setState(() => _progress = value);
@@ -144,7 +144,7 @@ class _OverrideEditorTileState extends State<_OverrideEditorTile> {
         Padding(
           padding: const EdgeInsets.only(left: 12, right: 8, bottom: 8),
           child: AppToggle(
-            label: 'Completion',
+            label: AppCopy.text('uieb58d4c7'),
             value: _completion,
             onChanged: (value) {
               setState(() => _completion = value);

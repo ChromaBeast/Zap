@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/friends/models/friend_request_model.dart';
@@ -59,8 +60,9 @@ class OutgoingRequestTile extends StatelessWidget {
                       const SizedBox(height: 5),
                       Text(
                         identifier.isNotEmpty && identifier != primaryLabel
-                            ? '$identifier · Pending'
-                            : 'Pending',
+                            ? AppCopy.text(
+                                'ui75995d2b', [(identifier).toString()])
+                            : AppCopy.text('ui3352afdc'),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurface
                               .withValues(alpha: 0.62),
@@ -81,7 +83,7 @@ class OutgoingRequestTile extends StatelessWidget {
               Expanded(
                 child: FriendActionButton(
                   icon: Icons.cancel_outlined,
-                  label: 'Cancel',
+                  label: AppCopy.text('ui35afca3b'),
                   onPressed: onCancel,
                   destructive: true,
                 ),

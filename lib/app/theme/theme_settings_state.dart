@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:get_storage/get_storage.dart';
@@ -11,9 +12,9 @@ enum AppThemeSelection {
 
 extension AppThemeSelectionX on AppThemeSelection {
   String get label => switch (this) {
-        AppThemeSelection.light => 'Daylight',
-        AppThemeSelection.dark => 'Eclipse',
-        AppThemeSelection.superDark => 'Midnight',
+        AppThemeSelection.light => AppCopy.text('ui29cc3b47'),
+        AppThemeSelection.dark => AppCopy.text('ui3f412a9e'),
+        AppThemeSelection.superDark => AppCopy.text('uifc321421'),
       };
 }
 

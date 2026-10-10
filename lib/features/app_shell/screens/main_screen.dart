@@ -1,4 +1,8 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
+import 'package:zap/features/app_shell/controllers/desktop_shell_controller.dart';
+import 'package:zap/shared/services/system/desktop/desktop_integration_service.dart';
+import 'package:zap/shared/services/device/foreground_service_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/core_providers.dart';
@@ -28,17 +32,30 @@ class MainScreen extends ConsumerStatefulWidget {
 class _MainScreenState extends ConsumerState<MainScreen>
     with WidgetsBindingObserver {
   Timer? _lifecycleDebounce;
+  DesktopShellController? _desktop;
   AppLifecycleState? _pendingState;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (AppPlatform.isWindows &&
+        Zap.isRegistered<DesktopIntegrationService>()) {
+      _desktop = DesktopShellController(
+          () => context, Zap.find<DesktopIntegrationService>());
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref.read(remoteShareWorkflowProvider);
+          _desktop?.attach();
+        }
+      });
+    }
   }
 
   @override
   void dispose() {
     _lifecycleDebounce?.cancel();
+    _desktop?.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -54,7 +71,8 @@ class _MainScreenState extends ConsumerState<MainScreen>
       AppLifecycleState.resumed => const Duration(milliseconds: 250),
       AppLifecycleState.paused => const Duration(seconds: 15),
       AppLifecycleState.inactive => const Duration(seconds: 5),
-      AppLifecycleState.detached || AppLifecycleState.hidden =>
+      AppLifecycleState.detached ||
+      AppLifecycleState.hidden =>
         const Duration(milliseconds: 500),
     };
 
@@ -71,18 +89,19 @@ class _MainScreenState extends ConsumerState<MainScreen>
           latest == AppLifecycleState.inactive ||
           latest == AppLifecycleState.detached ||
           latest == AppLifecycleState.hidden) {
+        if (AppPlatform.isWindows) return;
         final webrtc = Zap.isRegistered<WebRTCManager>()
             ? Zap.find<WebRTCManager>()
             : null;
-        final hasActive = webrtc != null && webrtc.hasActiveTransfers;
+        final hasActive = ForegroundServiceManager.isRunning ||
+            (webrtc != null && webrtc.hasActiveTransfers);
         if (!hasActive) {
           ref.read(deviceServiceProvider).goOffline();
           ref.read(friendsServiceProvider).stopListening();
-        } else if (!AppPlatform.isIOS) {
+        } else if (AppPlatform.isIOS) {
           AppToast.info(
-            'Transfer running in background',
-            detail:
-                'iOS allows up to ~30 seconds â keep the app open for large files.',
+            AppCopy.text('uiba669c74'),
+            detail: AppCopy.text('uic60cabbb'),
           );
         }
       }
@@ -109,8 +128,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
       listenable: themeState,
       builder: (context, _) {
         // Side rail at the expanded breakpoint; floating pill below it.
-        final useSideNav =
-            appWidthSizeFor(MediaQuery.sizeOf(context).width) ==
+        final useSideNav = appWidthSizeFor(MediaQuery.sizeOf(context).width) ==
             AppWidthSize.expanded;
         final page = AppSignalBuilder(() => pages[controller.selectedIndex]);
         return Scaffold(
@@ -143,5 +161,3 @@ class _MainScreenState extends ConsumerState<MainScreen>
     );
   }
 }
-
-

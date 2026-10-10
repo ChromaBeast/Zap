@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
@@ -63,10 +64,11 @@ class _FilePreviewVideoWidgetState extends State<FilePreviewVideoWidget> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline_rounded, color: Colors.red, size: 48),
+              const Icon(Icons.error_outline_rounded,
+                  color: Colors.red, size: 48),
               const SizedBox(height: 12),
               Text(
-                'Failed to play video',
+                AppCopy.text('ui927aaf9a'),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),

@@ -78,28 +78,26 @@ class _StatusCard extends StatelessWidget {
       NotificationPermissionState.notRequired => (
           color: AppTheme.primaryColor,
           icon: Icons.notifications_active_outlined,
-          title: 'No extra permission needed',
-          subtitle:
-              'This device can show Zap alerts without a separate notification prompt.',
+          title: AppCopy.text('ui6a4179d8'),
+          subtitle: AppCopy.text('ui3966b4e5'),
         ),
       NotificationPermissionState.granted => (
           color: AppTokens.successStrong,
           icon: Icons.check_circle_outline_rounded,
-          title: 'Notifications are on',
-          subtitle: 'Transfer alerts are enabled for this device.',
+          title: AppCopy.text('ui59a6ebea'),
+          subtitle: AppCopy.text('uiab0ffc47'),
         ),
       NotificationPermissionState.denied => (
           color: AppTokens.signalAmber,
           icon: Icons.notifications_off_outlined,
-          title: 'Notifications are off',
-          subtitle:
-              'Turn them on to receive transfer requests and progress alerts.',
+          title: AppCopy.text('uibdb15edc'),
+          subtitle: AppCopy.text('ui81aead6b'),
         ),
       NotificationPermissionState.permanentlyDenied => (
           color: AppTheme.errorColor,
           icon: Icons.settings_outlined,
-          title: 'Blocked in system settings',
-          subtitle: 'Open system settings to enable notifications again.',
+          title: AppCopy.text('ui3fe0ca70'),
+          subtitle: AppCopy.text('uiea76c8ab'),
         ),
     };
 

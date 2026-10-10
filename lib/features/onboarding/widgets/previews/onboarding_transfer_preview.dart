@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
@@ -35,10 +36,11 @@ class OnboardingTransferPreview extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.bolt_rounded, size: 18, color: AppTokens.signalGreen),
+                    const Icon(Icons.bolt_rounded,
+                        size: 18, color: AppTokens.signalGreen),
                     const SizedBox(width: 4),
                     Text(
-                      '58 MB/s',
+                      AppCopy.text('ui694c5671'),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
@@ -48,13 +50,14 @@ class OnboardingTransferPreview extends StatelessWidget {
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: AppTokens.signalGreen.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(AppTokens.rFull),
                   ),
-                  child: const Text(
-                    'Direct P2P',
+                  child: Text(
+                    AppCopy.text('ui9570ab7e'),
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
@@ -94,7 +97,7 @@ class OnboardingTransferPreview extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '3.2 GB of 4.5 GB',
+                  AppCopy.text('uibdaa9426'),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -102,7 +105,7 @@ class OnboardingTransferPreview extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '18s remaining',
+                  AppCopy.text('uife5eef91'),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -72,7 +73,7 @@ class FriendListTile extends StatelessWidget {
                   ),
                 ),
                 PopupMenuButton<String>(
-                  tooltip: 'More actions',
+                  tooltip: AppCopy.text('ui3074e04b'),
                   onSelected: (value) {
                     if (value == 'favorite') {
                       onToggleFavorite?.call();
@@ -84,12 +85,13 @@ class FriendListTile extends StatelessWidget {
                   itemBuilder: (_) => [
                     PopupMenuItem<String>(
                       value: 'favorite',
-                      child:
-                          Text(friend.isFavorite ? 'Unfavorite' : 'Favorite'),
+                      child: Text(friend.isFavorite
+                          ? AppCopy.text('uiccc53ed6')
+                          : AppCopy.text('ui7c6c19ed')),
                     ),
-                    const PopupMenuItem<String>(
+                    PopupMenuItem<String>(
                       value: 'remove',
-                      child: Text('Remove'),
+                      child: Text(AppCopy.text('ui21a5901d')),
                     ),
                   ],
                 ),
@@ -123,9 +125,9 @@ class _FriendManagementAvatar extends StatelessWidget {
     );
     if (isOnline) return avatar;
     return Semantics(
-      label: 'Offline or hidden',
+      label: AppCopy.text('uif42ffecf'),
       child: Tooltip(
-        message: 'Offline or hidden',
+        message: AppCopy.text('uif42ffecf'),
         child: avatar,
       ),
     );

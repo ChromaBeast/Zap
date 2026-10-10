@@ -22,18 +22,18 @@ extension OfflineNearbySend on OfflineNearbyService {
         LocalNearbyAvailability.startupError(message: expiredMessage),
       );
       if (!silentFailure) {
-        AppToast.error('Nearby session expired', detail: expiredMessage);
+        AppToast.error(AppCopy.text('uiaef49b77'), detail: expiredMessage);
       }
       return false;
     }
     if (requiresNearbyWindow && !isDiscoverable.value) {
-      const message = 'Open Nearby sharing and try again.';
+      final message = AppCopy.text('ui1172895a');
       _setAvailability(
         LocalNearbyAvailability.startupError(message: message),
       );
       if (!silentFailure) {
         AppToast.info(
-          'Nearby unavailable',
+          AppCopy.text('uibff05de0'),
           detail: message,
         );
       }
@@ -46,7 +46,8 @@ extension OfflineNearbySend on OfflineNearbyService {
       peer.displayName,
     );
     final session = await _createSecureSession(
-      requestId, peer.publicKey,
+      requestId,
+      peer.publicKey,
       friendSecret: friendMode ? base64Url.decode(friendSecret) : null,
     );
     final senderUid = _auth.currentUser?.uid;
@@ -66,6 +67,7 @@ extension OfflineNearbySend on OfflineNearbyService {
         }
         requestFiles.add(
           _OfflineNearbyRequestFile(
+            contentKind: desc.file.contentKind,
             transferId: desc.transferId,
             fileName: desc.file.name,
             fileSize: desc.file.size,
@@ -100,7 +102,7 @@ extension OfflineNearbySend on OfflineNearbyService {
           _clearNearbyRecovery([desc.transferId]);
           _scheduleTransferCleanup(desc.transferId);
         }
-        AppToast.info('Nearby transfer was declined');
+        AppToast.info(AppCopy.text('ui7dd1497a'));
         return false;
       }
 
@@ -108,7 +110,7 @@ extension OfflineNearbySend on OfflineNearbyService {
           .where((item) => acceptedIds.contains(item.transferId))) {
         _setTransferActions(
           desc.transferId,
-          primaryLabel: 'Cancel',
+          primaryLabel: AppCopy.text('ui35afca3b'),
           primaryAction: () {
             unawaited(_cancelNearbyOutgoingTransfer(
               peer: peer,
@@ -184,14 +186,13 @@ extension OfflineNearbySend on OfflineNearbyService {
       _updateNearbyRecovery(
         descriptors.map((item) => item.transferId),
         status: 'Failed (nearby)',
-        detail: 'Tap Retry to continue on the same local network.',
+        detail: AppCopy.text('ui1a22b397'),
       );
       if (!silentFailure) {
         ErrorFeedbackMapper.showToast(
           e,
-          fallbackTitle: 'Nearby transfer failed',
-          fallbackDetail:
-              'Ensure both devices are on the same network and retry.',
+          fallbackTitle: AppCopy.text('ui55c5943a'),
+          fallbackDetail: AppCopy.text('uiebb598e8'),
         );
       }
       return false;

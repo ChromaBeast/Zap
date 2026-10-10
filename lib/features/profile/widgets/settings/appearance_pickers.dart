@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/core_providers.dart';
@@ -11,7 +12,7 @@ class LanguagePickerSheet extends ConsumerWidget {
   static Future<void> show(BuildContext context) {
     return AppBottomSheet.show<void>(
       context: context,
-      title: 'Select language',
+      title: AppCopy.text('ui8a2b0259'),
       child: const LanguagePickerSheet(),
     );
   }
@@ -21,7 +22,10 @@ class LanguagePickerSheet extends ConsumerWidget {
     final localeService = ref.watch(localeServiceProvider);
     final currentLang = localeService.locale.value.languageCode;
 
-    final languages = [(code: 'en', label: 'English')];
+    final languages = [
+      (code: 'en', label: AppCopy.text('ui1b9ae0bb')),
+      (code: 'hi', label: 'हिंदी')
+    ];
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -56,7 +60,7 @@ class ThemePickerSheet extends ConsumerWidget {
   static Future<void> show(BuildContext context) {
     return AppBottomSheet.show<void>(
       context: context,
-      title: 'Select theme',
+      title: AppCopy.text('uif93c7238'),
       child: const ThemePickerSheet(),
     );
   }
@@ -70,17 +74,17 @@ class ThemePickerSheet extends ConsumerWidget {
       (
         selection: AppThemeSelection.light,
         icon: Icons.light_mode_rounded,
-        subtitle: 'Warm parchment light theme',
+        subtitle: AppCopy.text('ui6afed25'),
       ),
       (
         selection: AppThemeSelection.dark,
         icon: Icons.dark_mode_rounded,
-        subtitle: 'Deep charcoal dark theme',
+        subtitle: AppCopy.text('ui55e3ba2f'),
       ),
       (
         selection: AppThemeSelection.superDark,
         icon: Icons.brightness_2_rounded,
-        subtitle: 'Pure OLED black',
+        subtitle: AppCopy.text('uif6fe6860'),
       ),
     ];
 

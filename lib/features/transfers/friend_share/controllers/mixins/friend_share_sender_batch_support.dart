@@ -33,7 +33,6 @@ extension FriendShareSenderBatchSupport on FriendShareWorkflow {
     }));
   }
 
-
   Future<String> _createBatchRequest(
     List<_BatchFileDescriptor> descriptors,
     String friendUid,
@@ -91,7 +90,7 @@ extension FriendShareSenderBatchSupport on FriendShareWorkflow {
       await _failBatchDescriptors(
         acceptedDescriptors,
         status: 'Failed (prepare)',
-        detail: 'Device not ready',
+        detail: AppCopy.text('uifc966021'),
         telemetryEnd: 'no-device-id',
       );
       _retryBatch(
@@ -125,7 +124,7 @@ extension FriendShareSenderBatchSupport on FriendShareWorkflow {
         acceptedDescriptors,
         friendUid,
         friendName: friendName,
-        label: 'Retry connection',
+        label: AppCopy.text('ui6437cb8b'),
       );
     }
   }

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -21,7 +22,7 @@ class AppColorSwatch extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: label ?? 'Color swatch',
+      label: label ?? AppCopy.text('ui9c70263c'),
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,

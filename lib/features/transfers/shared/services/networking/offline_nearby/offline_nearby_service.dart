@@ -1,4 +1,6 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
+import 'package:zap/shared/services/device/foreground_service_manager.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -149,6 +151,8 @@ class LocalNearbyService extends AppResource
   AppLifecycleState _lifecycleState = AppLifecycleState.resumed;
 
   bool get _isLifecycleActive =>
+      AppPlatform.isWindows ||
+      ForegroundServiceManager.isRunning ||
       _lifecycleState == AppLifecycleState.resumed ||
       _lifecycleState == AppLifecycleState.inactive;
 

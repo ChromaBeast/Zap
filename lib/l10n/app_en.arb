@@ -20,8 +20,12 @@
   "onboardingStepLabel": "Step {step} of {total}",
   "@onboardingStepLabel": {
     "placeholders": {
-      "step": { "type": "int" },
-      "total": { "type": "int" }
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "onboardingDiscoverTitle": "Discover devices",
@@ -41,5 +45,1672 @@
   "qrConnectionCodeCopied": "Connection code copied",
   "qrShowConnectionDetails": "Show connection details",
   "qrHideConnectionDetails": "Hide connection details",
-  "qrConnectionDetailsWarning": "Only share this code with someone you want to connect with."
+  "qrConnectionDetailsWarning": "Only share this code with someone you want to connect with.",
+  "ui4d2cf951": "Connecting…",
+  "ui65393754": "Receiving… {p0}%",
+  "@ui65393754": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui76fc465e": "Something went wrong",
+  "uife2079dc": "Zap",
+  "ui2fce4529": "Signal",
+  "uidb9cc3e": "Pulse",
+  "uib6e9217c": "Bloom",
+  "ui7354314e": "Electric blue with warm amber transfer accents.",
+  "uif39caff4": "Purple social glow with blue connection accents.",
+  "ui3c45c2e2": "Amber movement with living green completion accents.",
+  "ui29cc3b47": "Daylight",
+  "ui3f412a9e": "Eclipse",
+  "uifc321421": "Midnight",
+  "uic2954bc2": "Back",
+  "uicd86acc3": "Close",
+  "ui9c70263c": "Color swatch",
+  "ui35afca3b": "Cancel",
+  "uif28e14cf": "Send",
+  "uiabcd3a39": "Remove file",
+  "uia0fee571": "File type",
+  "ui1a36a166": "Progress",
+  "ui826bac69": "Copy code",
+  "ui5a13e946": "Clear search",
+  "ui500e3555": "Show password",
+  "uicd577cde": "Hide password",
+  "uid36a45c0": "Sharing is not ready. Please try again.",
+  "ui71ab25f5": "Some selected items could not be read.",
+  "ui521fb838": "Replace selected files?",
+  "uif18a56fc": "Your existing draft will be replaced with the files from Explorer.",
+  "uie4d54f63": "Replace",
+  "uic7d473a": "Quit Zap?",
+  "uiac87c7d": "Active transfers will be interrupted. You can retry them when Zap opens again.",
+  "uic7b3d356": "Quit",
+  "ui545ead3e": "Clipboard is empty",
+  "uicdff6b87": "Could not read clipboard",
+  "uifbaf1b33": "Target sync",
+  "ui2bb86d40": "Loading devices and saved targets",
+  "ui4e570d50": "Friend sync",
+  "ui327af582": "Loading friends and shared targets",
+  "uiba669c74": "Transfer running in background",
+  "uic60cabbb": "iOS allows up to ~30 seconds â keep the app open for large files.",
+  "uid3c61db7": "Notification center",
+  "ui6d267c97": "Mark all as read",
+  "ui797a9445": "Clear all",
+  "ui265915f3": "Dismiss",
+  "uib057c8ee": "Send to device",
+  "ui766a583e": "Start transfer",
+  "uif629ec3e": "Setup checklist",
+  "ui27ad7c16": "Paste from clipboard",
+  "ui381d190f": "Notifications",
+  "ui9cb97ca5": "Go hidden",
+  "ui48363871": "Friends will see you as offline until you turn this back on. Transfers you start yourself keep working.",
+  "ui24d8dcdf": "Could not update your status",
+  "ui48ef35cc": "Check your connection and try again.",
+  "uie9ec213f": "Quick actions",
+  "ui8f185e21": "Send text or link",
+  "ui6bbd49b1": "Share notes and links",
+  "ui34f48578": "Send files",
+  "uieae74749": "Share any file or media",
+  "ui13badd69": "Receive files",
+  "ui94f2d1a3": "Show QR code to connect",
+  "ui334aaf1b": "Scan QR",
+  "uiadef371b": "Scan a device QR code",
+  "ui4b058728": "Settings",
+  "ui4c7552b0": "Manage preferences",
+  "ui50e888fe": "Recent",
+  "ui708cee6e": "No recent activity",
+  "ui9e549ac6": "Your completed transfers will appear here.",
+  "ui5213420e": "Check your inbox",
+  "ui679a51e9": "Reset password",
+  "uidcd01328": "We sent a reset link to {p0}",
+  "@uidcd01328": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui1742ce50": "Enter your email and we'll send a reset link.",
+  "ui5b7ba2af": "Back to sign in",
+  "ui43352167": "Email",
+  "ui94e61966": "email@example.com",
+  "uid36dc6d0": "Please enter your email",
+  "uib3bf70c": "Please enter a valid email",
+  "uie10f2988": "Send reset link",
+  "ui16437fb6": "Username saved",
+  "uif074a3a2": "Username no longer available",
+  "ui1086715": "Choose another username and try again.",
+  "uife04fc0": "Could not save username",
+  "uiddea5a0d": "Choose your username",
+  "uif86cc04a": "A unique username lets friends find you in Zap.",
+  "uiab43d664": "Continue",
+  "ui1ed888f4": "Let's Sign in",
+  "ui377594b4": "Get started with a registered account",
+  "ui2cc30838": "Password",
+  "uif8b9b41": "Please enter your password",
+  "uic936ae54": "Password must be at least 6 characters",
+  "ui844e6efc": "Remember me",
+  "uie2619568": "Forgot password?",
+  "ui744be623": "Sign in",
+  "ui50dc6622": "Create account",
+  "ui54251ef9": "Create an account to continue",
+  "ui3ec793ba": "Verification email sent.",
+  "uid92a8284": "Email verified. Opening Zap.",
+  "ui39cc21f6": "Still waiting for verification.",
+  "ui50ec3767": "Verify your email",
+  "ui8904008f": "Open the link we sent, then return here.",
+  "uifdf49204": "Check verification status",
+  "ui45102e8a": "Resend email ({p0}s)",
+  "@ui45102e8a": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui329d64e6": "Resend email",
+  "ui7f914f2a": "Enter a valid email address.",
+  "uif481a681": "The email or password is incorrect.",
+  "ui8e631098": "Check your email and password, then try again.",
+  "uid3bc332e": "This account has been disabled.",
+  "ui956341cc": "Could not create the account. Try signing in or use a different email.",
+  "uic9e0e45c": "Choose a stronger password.",
+  "ui3d1de66e": "Too many attempts. Please wait a moment and try again.",
+  "ui12b2ce2a": "Email and password sign-in is not enabled.",
+  "uidac1b838": "That sign-in method is already linked to another account.",
+  "uia7731081": "Please sign in again to continue.",
+  "ui637088ba": "This link has expired. Request a new one.",
+  "uia20799ab": "This link is no longer valid. Request a new one.",
+  "ui1553cfbc": "Username is already taken. Please choose another.",
+  "ui3cf999d2": "Username requirements not met.",
+  "uib583a9e3": "Username format is invalid.",
+  "uib3c04cad": "You do not have permission to perform this action.",
+  "uiad7b0fa9": "Please sign in to continue.",
+  "ui452214db": "Service temporarily unavailable. Try again later.",
+  "ui24546606": "Update installed",
+  "ui98f5003c": "Patch {p0} has been downloaded. Restart Zap to finish applying the update.",
+  "@ui98f5003c": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uic309c973": "A new update has been downloaded. Restart Zap to finish applying it.",
+  "ui8dfd6c42": "Starting Zap…",
+  "uibbcf88": "Opening Zap…",
+  "uid36ed6cc": "3–20 letters, numbers, or underscores",
+  "ui1c08d4d9": "Username",
+  "uic6127a81": "your_handle",
+  "ui373bfc47": "Use 3–20 letters, numbers, or underscores",
+  "uiacf22070": "Choose an available username",
+  "ui56a785a9": "Let people find me by username",
+  "uid450faf4": "This setting is separate from email search and can be changed later.",
+  "uif88ce2e9": "Password strength",
+  "ui49614039": "I agree with the terms and conditions",
+  "ui2e6acad": "Terms required",
+  "ui909885ac": "Please accept terms & conditions.",
+  "uid0c9f614": "Verification email sent. Check inbox.",
+  "ui9010932f": "Full name",
+  "ui45e079f8": "John Doe",
+  "ui55f3e10b": "Please enter your name",
+  "ui5ad9dc20": "Confirm password",
+  "uia8bf4976": "Passwords do not match",
+  "ui2c681f6f": "Could not search right now",
+  "uifb1ac22a": "Accepted {p0}/{p1} requests",
+  "@uifb1ac22a": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uie843d29a": "Accepted {p0} requests",
+  "@uie843d29a": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui2ae1864f": "Declined {p0}/{p1} requests",
+  "@ui2ae1864f": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui1d6dd199": "Declined {p0} requests",
+  "@ui1d6dd199": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui1b6055cb": "Remove friend",
+  "uie3423280": "Are you sure you want to remove {p0}?",
+  "@uie3423280": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui21a5901d": "Remove",
+  "ui690f1139": "Block user",
+  "ui36189d23": "Block {p0}? They will not be able to find you or send new requests.",
+  "@ui36189d23": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uibd074002": "Block",
+  "uib0a2dbb9": "Could not block user",
+  "ui1e440972": "Search for someone you can add first",
+  "ui765bc5a9": "Email search",
+  "ui3c2dfe59": "Hidden",
+  "ui9dada1a2": "People can find you using the beginning of your email address.",
+  "ui8acc49b4": "Your profile will not appear in Find People email search.",
+  "uif955511d": "Find people",
+  "ui6e1e19e9": "Search by handle or email",
+  "ui63cc7b7a": "Friends",
+  "ui65720d51": "Manage your connections and requests",
+  "ui47a22ca6": "Friend request sent",
+  "ui499ffd12": "New friend request",
+  "uie3932ed8": "{p0} sent you a friend request.",
+  "@uie3932ed8": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui8e251a0d": "Friend removed",
+  "ui83750471": "Failed to remove friend",
+  "uia12c6979": "Failed to update favourite",
+  "uid4027991": "Friend request accepted",
+  "uid349b94e": "Failed to accept request",
+  "ui3bde9a3a": "Friend request rejected",
+  "ui584d551d": "Failed to reject request",
+  "ui84cf15cb": "Friend request cancelled",
+  "ui266258b4": "Failed to cancel request",
+  "uif4392052": "User blocked",
+  "ui33be84c3": "User unblocked",
+  "ui71322d9f": "Friend details",
+  "ui13788018": "Quick share files",
+  "ui95ed8147": "Remove favorite",
+  "ui90dc84ec": "Mark favorite",
+  "ui67624834": "Search friends",
+  "ui5cf817d2": "Received",
+  "ui3171a39a": "Bulk actions",
+  "ui74b18739": "Accept all requests?",
+  "ui4ecbf2b9": "This will accept {p0} incoming requests.",
+  "@ui4ecbf2b9": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui77e04f49": "Decline all requests?",
+  "uib763d4a9": "This will decline {p0} incoming requests.",
+  "@uib763d4a9": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uie28dfb9f": "Sent",
+  "uia183c9ef": "Confirm",
+  "ui3074e04b": "More actions",
+  "uif42ffecf": "Offline or hidden",
+  "ui50b26149": "Accept",
+  "ui58eaef39": "Decline",
+  "uif47caeb8": "Find nearby devices instantly",
+  "ui4b7508ea": "Devices on your local Wi-Fi or hotspot appear right away. No pairing codes, no friction.",
+  "uiecaa0a37": "No pairing needed",
+  "ui3b47703b": "Local Wi-Fi & Hotspot",
+  "ui91174e97": "Android & Windows",
+  "ui8da5a8b1": "Send anything, uncompressed",
+  "uibe5273e7": "Raw photos, 4K videos, full folders, and large archives. Everything arrives bit-for-bit identical.",
+  "ui23b67f3b": "Original 4K & RAW",
+  "ui8cd313dd": "No size limits",
+  "ui2d382b77": "Full directories",
+  "uic6706d3a": "Max speed, zero cloud detour",
+  "ui8dca926a": "Files stream directly from device to device at full local bandwidth. Nothing touches a cloud server.",
+  "uiad890318": "Up to 100+ MB/s",
+  "ui9cc40c3b": "Zero cloud storage",
+  "uibc3af3b2": "Works offline",
+  "uidf37cdd1": "Private by design",
+  "ui4b56bf67": "Direct peer-to-peer connection with cryptographic verification. Your transfers never leave your room.",
+  "uia7f835fc": "End-to-end verified",
+  "ui15661eb9": "100% On-device",
+  "ui4265a5f2": "Direct P2P link",
+  "uie83ca5ee": "Get started",
+  "ui65f50b6b": "Run setup checklist",
+  "ui49e4f6f5": "Full Quality",
+  "ui9570ab7e": "Direct P2P",
+  "uid8afe88c": "Log sharing is not available on web",
+  "ui6241dfc": "Log service unavailable",
+  "uic595853": "No log file available yet",
+  "uid7ecab2a": "Log file is empty",
+  "ui47971dfd": "Log clearing is not available on web",
+  "uid012157a": "Logs cleared",
+  "ui5bce1716": "Export generated",
+  "ui2ffbfcdc": "Could not generate export",
+  "ui9c9a92a1": "Account deleted",
+  "ui644e46a1": "Could not delete account",
+  "ui76a85421": "Delete account",
+  "ui5a7b4d74": "Confirmation",
+  "uicfeba444": "Type DELETE",
+  "ui7b5830fd": "Enter your password",
+  "uid8100383": "Delete permanently",
+  "ui40192f12": "Account & Data",
+  "ui68ed19b4": "Danger zone",
+  "ui4cbbbdfc": "Request export",
+  "uie87485d0": "Export ready",
+  "ui6964bb19": "Download",
+  "ui37cb16ff": "Privacy policy",
+  "ui70ad7706": "Check for updates",
+  "uif6458364": "Copy email",
+  "ui88c6d8b5": "Log out",
+  "ui114b5092": "Sign out of Zap on this device?",
+  "uicd17328e": "Profile",
+  "ui81f51acc": "App",
+  "ui58fd874f": "Transfers",
+  "ui9ea4ff9": "Connection",
+  "ui31018b9f": "Appearance",
+  "uida76db83": "Privacy & Discovery",
+  "uifb84c56c": "Account & Security",
+  "ui837a3d6": "Setup",
+  "ui18916907": "Support & About",
+  "uia0c93121": "Photos & Files access",
+  "ui6a53f14d": "Choose files to send and a folder for received files.",
+  "ui1684f7fd": "Camera QR pairing",
+  "uibb8748ee": "To pair devices by scanning QR codes.",
+  "uied8c0511": "Background notifications",
+  "ui8693f92b": "To alert you when transfers finish in background.",
+  "ui363398db": "No export generated yet",
+  "uiff45ebb4": "Support email copied",
+  "uie90c6bba": "Send your first file",
+  "ui829f4dad": "Add a friend",
+  "ui3c004cbe": "Set up transfer alerts",
+  "ui9978a05f": "Scan a QR code",
+  "ui547179c9": "Connect QR receiver",
+  "ui9eacf9c8": "Customize profile & avatar",
+  "uibc3b88aa": "Online",
+  "ui31c91431": "Show my QR",
+  "ui27acf320": "Devices",
+  "ui6c31e08c": "Edit profile",
+  "uid479447a": "Send a password reset link to {p0}?",
+  "@uid479447a": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui54c6f521": "Send link",
+  "ui38e640cf": "Password reset email sent",
+  "ui336da2ba": "Failed to send reset email",
+  "ui54d2ca80": "Account data & export",
+  "uia4b2c4d7": "Export transfer history or manage account data",
+  "ui6d09e012": "Send password reset link to {p0}",
+  "@ui6d09e012": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui8a2b0259": "Select language",
+  "uif93c7238": "Select theme",
+  "ui4eaf7c92": "Theme",
+  "ui9a73db9b": "Language",
+  "uid238c97c": "Current: {p0}",
+  "@uid238c97c": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uid1d5de63": "Connection routing",
+  "ui70ef668d": "Routing settings updated",
+  "uifc85b24a": "Automatic (Recommended)",
+  "uicfe7e163": "Automatically picks the fastest available route.",
+  "ui22fab1fb": "Force Local Network (LAN)",
+  "ui1569be44": "Direct connections only. Internet relays are disabled.",
+  "ui98651be4": "Privacy Relay (TURN Only)",
+  "ui71aeb879": "Force all traffic through relay servers. Masks your IP.",
+  "uieaa9a274": "Custom STUN/TURN Servers",
+  "ui71c0f1f0": "stun:my-server.com:3478\n(one per line, optional)",
+  "ui61efb279": "Save changes",
+  "ui7d7f936a": "Automatic (Best Route)",
+  "uib66ebd5a": "Advanced connection settings",
+  "ui2bf6e11a": "Could not update desktop settings. Please try again.",
+  "uidb418603": "Desktop behavior",
+  "ui3a50cdbd": "When closing Zap",
+  "uibf2098b8": "Start with Windows",
+  "uic9d7cf4d": "Add Zap to Explorer’s Send to menu",
+  "uia61983c1": "Transfer completions",
+  "uie72ef35f": "Notify on completed files",
+  "uic07e2bc4": "Transfer requests",
+  "ui23d195e1": "Alert on incoming files",
+  "uid40ba662": "Sound effects",
+  "ui9398a773": "Play a cue when transfers finish or fail",
+  "uiaf2641f5": "Haptic feedback",
+  "uic21b5ad6": "Vibration on taps and outcomes",
+  "uiecb1db73": "Quiet hours & overrides",
+  "ui442ba761": "Schedule quiet time and configure per-friend alerts",
+  "uib9d1cbf9": "Username search, email visibility, invites & blocked users",
+  "uia2e83a6c": "Configure permissions and options",
+  "uid3dc12ac": "Contact support",
+  "ui541948d9": "Read our privacy commitments",
+  "ui51325705": "Report an issue",
+  "uie8f636f6": "Send logs or feedback via email",
+  "uid98ffb79": "About Zap",
+  "uie0635379": "Version and legal information",
+  "ui9ccbf986": "Default save location",
+  "uic4e2f181": "Loading…",
+  "ui254f60a5": "Choosing…",
+  "uia1de2fdd": "Change",
+  "uie1eb1c2f": "Duplicate handling",
+  "uib10902e": "Action on existing files",
+  "ui509b7286": "Auto-accept from Friends",
+  "uieeb2e737": "Skip dialog for trusted friends",
+  "ui87c520ea": "Data & Storage",
+  "ui2f9e56fd": "Total transfers",
+  "ui8ff341c9": "Data sent",
+  "ui1ebf690": "Data received",
+  "uife7aeb98": "Total data moved",
+  "uie54b24e9": "Clear transfer history",
+  "ui10a76e23": "Clear History?",
+  "ui6cd71667": "This will permanently delete all transfer history records.",
+  "ui4a57fc2": "Clear",
+  "uif77ba266": "Transfer history cleared",
+  "uic737aba3": "Name cannot be empty",
+  "ui2247edc5": "Profile updated",
+  "uia2efbfb7": "Failed to update profile",
+  "ui4e167b8c": "Display name",
+  "uida35da87": "Enter your name",
+  "ui319d40af": "Could not change username",
+  "ui7dbb062c": "It may have been taken. Choose another and try again.",
+  "ui9560812f": "Change username",
+  "ui4d2d5d68": "Save",
+  "uibe88f667": "System permission and in-app alert preferences",
+  "ui66fb0320": "In-app alert preferences",
+  "uic663e65c": "These switches are saved on this device and only change what Zap shows.",
+  "uie1ff4a96": "Incoming transfer requests",
+  "ui87ace084": "Shows an alert when someone wants to send you a file.",
+  "ui84605b6d": "Transfer progress",
+  "ui5d8a3798": "Shows updates while a transfer is in progress.",
+  "ui970e09a8": "Transfer completion",
+  "uibd5cf30d": "Shows a final alert when the transfer finishes.",
+  "ui721abce4": "Quiet hours",
+  "ui9eedccd0": "Suppress all notifications during this local time window.",
+  "uia5605bc0": "Start (HH:mm)",
+  "uid596144d": "End (HH:mm)",
+  "uic08934ed": "Clear quiet hours",
+  "uia61b1804": "Save window",
+  "ui79d57a06": "Advanced overrides",
+  "uiea0dd92d": "Enable per-friend or per-device preference overrides.",
+  "ui2eed3132": "Per-friend overrides",
+  "ui99605347": "Allow contact-level notification override rules.",
+  "ui25d3a27d": "Manage friend rules",
+  "ui8d39bbdf": "{p0} configured",
+  "@ui8d39bbdf": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui5c7cd9d8": "Per-device overrides",
+  "ui3e9afb6a": "Allow target-device specific notification rules.",
+  "ui97aa1d3": "Manage device rules",
+  "ui760aaee6": "Notifications enabled",
+  "ui43bcacf1": "Notifications are still off. You can enable them later in system settings.",
+  "uif66eef1d": "Could not save notification preferences",
+  "uid5487daf": "Friend notification rules",
+  "uif998f5a9": "Device notification rules",
+  "ui340586f3": "Requests",
+  "uieb58d4c7": "Completion",
+  "uifff00206": "Control username and email discovery, requests, and blocks",
+  "uiedfc4af6": "No username set",
+  "uia9ac1cbb": "Find me by username",
+  "uia70e3092": "People can find your account by username prefix. This does not change email search visibility.",
+  "ui1ac70285": "Accept new friend requests",
+  "ui432b5f5c": "Turn this off to stop new Find People and QR requests.",
+  "ui21e3bb05": "Show my online status",
+  "ui9e3aa962": "Turn this off to appear offline to friends while you use Zap.",
+  "ui987c7d5f": "Unblock",
+  "ui1ed50feb": "All files",
+  "ui277ef7e2": "Discard selected files?",
+  "uifbcf46f0": "You have a transfer batch ready. Leaving now will remove the selected files.",
+  "ui1e706c21": "Discard",
+  "uid233d38c": "Keep editing",
+  "ui4dce18e": "Select files",
+  "ui17ec53cb": "Images",
+  "ui63609fed": "Videos",
+  "ui88971439": "Audio",
+  "ui8fcacbf2": "Docs",
+  "ui542fed8a": "Folders",
+  "uifee74d6e": "Selected {p0} - total {p1}",
+  "@uifee74d6e": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uib27e438d": "Pick files first, then choose a target.",
+  "uie71d1b30": "Files",
+  "uia6478e7c": "Size",
+  "ui7914d749": "Estimated",
+  "uif99fb30d": "Remove invalid files",
+  "ui7c773c02": "No files selected",
+  "uib1bca6e": "Add files or a folder to build a transfer batch.",
+  "uife07306": "Name",
+  "uid155d06d": "Type",
+  "uieb66e456": "Path",
+  "ui8dd31791": "Done",
+  "uib7b36609": "Choose target",
+  "uidd45c7bb": "Add files",
+  "uiee6f9829": "Scan a QR code instead",
+  "uiee58d1e6": "Invalid file",
+  "uic554a193": "File size is not valid.",
+  "uif1892a1a": "File too large",
+  "ui3ee793bb": "Max size is {p0} GB.",
+  "@ui3ee793bb": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui625e6b4b": "WebRTC not supported",
+  "ui15fdc3ba": "This device cannot establish peer connections.",
+  "uia7785792": "Friend required",
+  "uif572bb6b": "You can only send files to friends.",
+  "ui1ad8fd82": "Batch too large",
+  "uif1a39bc": "Total size exceeds {p0} GB.",
+  "@uif1a39bc": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiad344b0c": "Friend appears offline",
+  "ui6683a89c": "{p0} appears offline. Send the request anyway?",
+  "@ui6683a89c": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui95b82514": "Send anyway",
+  "ui81d492e6": "Rate limit reached",
+  "ui2bdd8816": "You can send up to {p0} request(s) per {p1} to the same recipient. Try again in {p2}.",
+  "@ui2bdd8816": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      }
+    }
+  },
+  "ui4ef954ed": "Queued {p0} transfer(s)",
+  "@ui4ef954ed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui6fb649ee": "Transfer could not start. Please retry.",
+  "uie3cc5c0a": "Removed from queue",
+  "uifc966021": "Device not ready",
+  "uiae9f3da4": "Please try again in a moment.",
+  "ui9021f278": "Waiting for sender connection…",
+  "ui92243173": "Transfer accepted",
+  "ui6c1f346c": "Request already handled",
+  "ui4896335f": "Another device accepted or rejected it.",
+  "ui14d643a6": "Accept failed",
+  "uiae4bc148": "Open Zap and try accepting again in a moment.",
+  "ui9b539395": "Transfer complete.",
+  "ui7c1c51d0": "The sender stopped the transfer.",
+  "ui878b22e0": "Progress updates timed out while waiting for the sender.",
+  "uicdb373ba": "Permission denied while reading sender progress.",
+  "ui7128e835": "Could not read sender progress.",
+  "ui8abd0241": "Receiving from {p0}",
+  "@ui8abd0241": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui38a50b10": "Using your saved receive defaults.",
+  "ui1aeb17a2": "Incoming files",
+  "uiaf565765": "Incoming file",
+  "ui708f6d67": "Not enough storage",
+  "ui9a8f1dc1": "Choose another folder and try again.",
+  "ui7b9999aa": "Tap Retry to continue sending.",
+  "uie8a961bd": "The original files are no longer available.",
+  "ui18c6da5f": "Missing files were removed from this retry.",
+  "ui8036af59": "Retry",
+  "ui34a5f472": "Waiting for acceptance…",
+  "uif5910557": "Send again",
+  "ui8d95e2ad": "Retry batch",
+  "uia884d27c": "Transfer request failed",
+  "ui3688ca7f": "Tap Cancel to stop",
+  "ui6437cb8b": "Retry connection",
+  "uie182a7a6": "Direct connection is open.",
+  "ui5bfa2ae0": "Recipient confirmed the file was saved.",
+  "ui93faae63": "Cancelled by {p0}.",
+  "@ui93faae63": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui7cbb7401": "Transfer cancelled.",
+  "ui9b839d1": "Permission denied while checking request status.",
+  "ui1bae747e": "Transfer request is no longer available",
+  "ui61753079": "The recipient did not accept the transfer.",
+  "ui3434c2ff": "Friend did not accept the transfer.",
+  "ui3e21cc4b": "Friend did not accept the transfer",
+  "uia9b0c64": "Cancelled by you.",
+  "uidc1b10a2": "Cancelled by you",
+  "ui35eb80b5": "Transfer cancelled",
+  "uif93b3e8e": "Connection timed out. Please retry.",
+  "uidf515d7": "Cancel transfer?",
+  "uib454ab75": "This will stop {p0} and end the current session.",
+  "@uib454ab75": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui8228f82b": "Keep transfer",
+  "ui5f355512": "Cancel transfer",
+  "ui6d23bbbc": "Stopping transfer…",
+  "uib6e11c0e": "File received",
+  "ui538b10e9": "Open",
+  "ui63890d31": "Show in folder",
+  "uia130993f": "Another transfer is in progress",
+  "ui17da6d71": "Finish the current transfer, then try again.",
+  "ui10380094": "Current session: {p0}",
+  "@ui10380094": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui3f5decad": "Deleted file and history",
+  "uifd4a0565": "Removed from history",
+  "uia8594442": "File is no longer available",
+  "uibd78d3a1": "Open is not available on this platform",
+  "ui7607c754": "Reveal is not available on this platform",
+  "uie369b5f1": "Device \"{p0}\" reconnected. Resuming failed transfer…",
+  "@uie369b5f1": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui9dd9e17a": "Friend \"{p0}\" is online. Resuming failed transfer…",
+  "@ui9dd9e17a": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui9ed8952": "Selected files are no longer available",
+  "uic2540667": "Prepared {p0} files for resend",
+  "@uic2540667": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uifed724f6": "File ready. Choose a target to send.",
+  "uiba26331a": "Batch is no longer available",
+  "uic658d87d": "Files are no longer available",
+  "ui56056156": "Sending to {p0} again…",
+  "@ui56056156": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui9a89f696": "{p0} files",
+  "@ui9a89f696": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uia2a24532": "File & Transfer Details",
+  "uic6ad2d39": "File information",
+  "ui84aecf35": "Status on disk",
+  "ui789c166c": "Available locally",
+  "ui21b18e23": "Not on device",
+  "uifd6a4df1": "Storage path",
+  "ui8f1204": "Transfer information",
+  "ui61fefc0a": "Direction",
+  "ui1e9b3a8b": "Sent file",
+  "uifb1b510": "Received file",
+  "ui3d8e8284": "Opponent",
+  "ui282db3b3": "Completed at",
+  "ui6ed44af3": "Transfer route",
+  "uic2fe21db": "Security",
+  "ui5a874e8": "End-to-end encrypted",
+  "uic01ba290": "Standard connection",
+  "uibd385078": "Copied to clipboard",
+  "uiaf6bd13a": "Auto-resume on reconnect",
+  "ui53557dd": "Starts transfer automatically when peer is online",
+  "ui210d68ec": "Share receipt",
+  "ui2514b55c": "Resend file",
+  "ui74b93237": "Receipt exported successfully",
+  "ui2094b3ad": "Could not export proof",
+  "ui500bcacd": "File path is invalid",
+  "ui1acb7a85": "Could not open file",
+  "ui8d6d2c2f": "Failed to open file",
+  "ui59caa9be": "Could not share file",
+  "ui3e890e04": "Open in…",
+  "ui4f856dd8": "Share",
+  "uiec24245": "Details",
+  "uie3e47f": "File no longer exists on disk",
+  "uiff50eb3": "Preview not supported for this file type",
+  "ui7beee351": "Delete files",
+  "ui91b42fd0": "{p0} selected transfers will be permanently deleted from this device and removed from history.",
+  "@ui91b42fd0": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui5797ea6a": "Delete",
+  "uie7409664": "No transfers yet",
+  "uie7ed6381": "Completed, failed, timed-out, and cancelled transfers will show up here so you can reopen, resend, and recover them quickly.",
+  "ui3f5279c5": "Data",
+  "ui9c85df05": "Open file",
+  "ui136a35ae": "View details",
+  "uib26d54ce": "Select / Bulk Action",
+  "ui5f9ef9c3": "Remove from history",
+  "uicc200e59": "Unknown",
+  "uif333e253": "Encrypted",
+  "ui7d96597f": "History",
+  "uic25fc0d8": "{p0} transfers  •  {p1} sent  •  {p2} volume",
+  "@uic25fc0d8": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      }
+    }
+  },
+  "ui3813826e": "Clear history",
+  "uic8612678": "Delete file",
+  "uiea033631": "\"{p0}\" will be permanently deleted from this device and removed from history.",
+  "@uiea033631": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uid485938d": "Open with…",
+  "ui1236df3e": "Share file",
+  "ui38781f66": "Resend batch",
+  "ui121c8c1e": "Resend",
+  "ui5d8d5261": "Trusted device auto-accepted",
+  "uid2ed9494": "Saving to {p0}",
+  "@uid2ed9494": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiddec938b": "Downloading {p0}…",
+  "@uiddec938b": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui7348bc60": "Preparing the selected device to receive automatically.",
+  "ui1c278f46": "Recipient device confirmed the file was saved.",
+  "uibf2605b5": "The recipient device did not connect in time.",
+  "ui7ecf7d6a": "Connection timed out",
+  "ui9d6aad16": "Check your network and try again.",
+  "ui57610f00": "Failed to cancel transfer",
+  "ui7a27ff7d": "Scan code",
+  "ui912a6556": "Enter code",
+  "ui5d7875": "Connection code or link",
+  "uidb89a899": "Connect",
+  "ui69e2109a": "Sending to {p0}",
+  "@ui69e2109a": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui213e90fa": "Try again",
+  "ui14f08730": "Manual code",
+  "ui87f62cb7": "Checking…",
+  "uicc19f4c0": "My code",
+  "ui9662f8e6": "Link copied to clipboard",
+  "uia15f37e4": "Copy connection link",
+  "ui8aa23e3f": "Hide details",
+  "uidc152062": "Show details",
+  "ui81adfaaa": "Connection code copied",
+  "ui26237259": "The connection code must start with \"Zap://connect\"",
+  "uia726bd10": "Invalid connection code format",
+  "uid1dcc966": "The connection code is missing required information",
+  "ui1db070cf": "The connection code is missing user information. Please paste the full link.",
+  "uifeb00abc": "Connecting to {p0}…",
+  "@uifeb00abc": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uidfbac333": "Device not registered yet. Try again in a moment.",
+  "ui91379574": "You must be signed in to connect",
+  "ui70048249": "Failed to process connection code",
+  "uic5358468": "Scan QR code",
+  "uida059c79": "Point camera at a Zap QR code",
+  "ui330fe8a5": "Send to {p0}?",
+  "@ui330fe8a5": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui86b3c8a8": "Check the name on the other device before sending.",
+  "ui65293d55": "Manual connection",
+  "uia16fe8e4": "QR scanning is not available on this platform. Please enter the connection code manually:",
+  "uicbc2fe2": "Connection code",
+  "uief97074d": "Zap://connect?id=...",
+  "ui659f8cca": "Camera permission needed",
+  "uid014e1bd": "Camera access is blocked in system settings. Open Settings to enable it, or enter the connection code manually.",
+  "uic55522fc": "Camera access is needed to scan QR codes. Open Settings to enable it, or enter the connection code manually.",
+  "ui1336b4d6": "Open settings",
+  "ui34462": "Enter manually",
+  "uif96641ba": "Please select files to share first",
+  "ui79b86482": "Select nearby device",
+  "ui14c7dcec": "Signed in with your account",
+  "ui5f6451c1": "Device {p0}",
+  "@ui5f6451c1": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiad97af38": "Waiting for the active connection.",
+  "uidb6dc985": "Batch cancelled by the user.",
+  "ui24e3c7be": "Skipped unreadable file: {p0}",
+  "@ui24e3c7be": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uif5dcb0bb": "Select friend",
+  "ui6d441aba": "Local connection unavailable",
+  "ui9620257b": "Select a nearby device on the same Wi-Fi or hotspot, or choose Remote.",
+  "ui6e664a47": "User with email {p0} not found",
+  "@ui6e664a47": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui567eaecc": "Transfer rejected by recipient.",
+  "ui5717ee8e": "Accepted request missing target device.",
+  "ui28765aea": "No response from recipient.",
+  "uie1be7ddb": "Folders are not supported here",
+  "uia55cd584": "Folder picking is available on mobile and desktop builds.",
+  "ui52b8bfaa": "Folder is empty",
+  "uiaa3f8ce0": "Choose a folder that contains files to share.",
+  "ui58742b43": "Folder added",
+  "uiec8c7db2": "{p0} file(s) added from {p1}.",
+  "@uiec8c7db2": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uicc0eb1a": "{p0} duplicate file(s) skipped",
+  "@uicc0eb1a": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui835808fb": "Transfer started",
+  "ui856d5122": "{p0} file(s) queued for {p1}.",
+  "@ui856d5122": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui300cf4c9": "Connect both devices to the same Wi-Fi or hotspot, or choose Remote.",
+  "uibdb86db1": "Pick files first",
+  "ui1d90bf8e": "Choose one or more files before selecting a target.",
+  "ui894da8a3": "You must be signed in to send files",
+  "uiee3b7825": "Recent resend is unavailable here",
+  "ui7898aac4": "Use the regular picker to choose files in the browser.",
+  "uie6036a04": "Last file is no longer available",
+  "ui4757389d": "Choose another file to send to {p0}.",
+  "@ui4757389d": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uie70470ef": "Choose a device on the same Wi-Fi or hotspot, or use Remote.",
+  "ui8aca607b": "Accepted on this device.",
+  "uid365c52f": "Waiting for connection…",
+  "uia83cf3e4": "Sign in required",
+  "uifc27d663": "Please sign in before sending files.",
+  "ui141b4d41": "Verify your email first",
+  "ui82ed0536": "Check your inbox, verify your account, then retry.",
+  "uic66ecba3": "Evicted: maximum active remote transfers reached.",
+  "ui9710b1e6": "Transfer evicted",
+  "ui222d636a": "Maximum limit of {p0} active remote transfers reached. The oldest transfer was cancelled.",
+  "@ui222d636a": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uia20e7220": "Incoming file request",
+  "ui9396bdf6": "Saving to your selected folder.",
+  "uif03a7352": "This will stop {p0} and remove the current connection.",
+  "@uif03a7352": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui7a1a59cc": "Send to",
+  "ui792e2160": "Choose a recipient, then select files.",
+  "ui31d6d95d": "Choose a recipient for {p0}.",
+  "@ui31d6d95d": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uic627bfbe": "Change files",
+  "ui95bc003f": "Search recipients",
+  "ui301a1bca": "Nearby",
+  "ui17b9f9c": "My devices",
+  "ui2db80312": "Direct Wi-Fi receiving unavailable",
+  "uif71092f2": "This device could not start its local transfer server, so other devices cannot send to it over Wi-Fi directly. Internet transfers still work.",
+  "uid740be84": "Route: LAN socket",
+  "ui44cad7a6": "Saved on this device over LAN.",
+  "uif9663874": "Skipped because the file already exists.",
+  "ui60345894": "detail",
+  "ui2b5d3fd5": "Saved on recipient device over LAN.",
+  "ui32ab404a": "LAN transfer failed: {p0}",
+  "@ui32ab404a": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui927195cc": "Route: LAN socket | {p0}",
+  "@ui927195cc": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uif0a4409": "Route: LAN socket | {p0} | {p1}",
+  "@uif0a4409": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui9dadb872": "Route: Nearby native",
+  "ui5e6f1bf1": "Saved on this device over nearby native.",
+  "ui2a951d42": "Incoming nearby file",
+  "ui48eddaf4": "Recipient rejected the nearby native transfer.",
+  "ui69cd4420": "Sign in again to use Nearby.",
+  "ui54878ff8": "Nearby needs this device to finish registering.",
+  "uif36a7f67": "Nearby could not start. Please try again.",
+  "uic06fb671": "Visible nearby for {p0}",
+  "@uic06fb671": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uib026ff84": "Nearby could not start. {p0}",
+  "@uib026ff84": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uif0447a17": "Connect to the same Wi-Fi or hotspot to use Local Share.",
+  "uic52d5021": "Nearby is ready.",
+  "ui3b79aa8": "Cancelled by receiver.",
+  "ui1a22b397": "Tap Retry to continue on the same local network.",
+  "ui584b2813": "Verify nearby device",
+  "uie526e4a9": "Code matches",
+  "uiaef49b77": "Nearby session expired",
+  "ui1172895a": "Open Nearby sharing and try again.",
+  "uibff05de0": "Nearby unavailable",
+  "ui7dd1497a": "Nearby transfer was declined",
+  "uic48aaa77": "Cancel Transfer?",
+  "ui76e862a": "Keep going",
+  "ui8f6e8163": "Transfer failed",
+  "ui8e848f3": "The selected file could not be read in this session.",
+  "ui993a9730": "LAN",
+  "ui7bfbbbbc": "Direct",
+  "uibeea5c62": "Relay",
+  "uic0cc603d": "Balanced",
+  "uie7f50dc1": "LAN optimized",
+  "ui55e92233": "Relay optimized",
+  "uibecb56cc": "Review the transfer on this device to continue.",
+  "ui8061cac0": "Incoming transfer",
+  "ui66888157": "{p0} is ready to review.",
+  "@ui66888157": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uieaf9dad1": "Direct connections only",
+  "uia966d0f0": "Relay servers are unreachable right now. Transfers will use direct connections and may fail on strict networks.",
+  "uid66e00f2": "Action needed: review {p0}",
+  "@uid66e00f2": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui9ddc09b": "Saved on this device",
+  "uib3eed218": "Saved on recipient device",
+  "ui7d00138b": "Transfer active on this device",
+  "uie51a102": "Transfer active to recipient",
+  "ui8877d311": "Open Zap to view this update",
+  "ui76965f17": "{p0} wants to send you \"{p1}\"",
+  "@ui76965f17": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui2ac7a3f9": "Preparing to receive",
+  "uif74cf0e": "Preparing transfer",
+  "uic9854ac": "Transfer declined",
+  "uidb2a1cea": "Failed to accept transfer",
+  "uif7b0257e": "Failed to decline transfer",
+  "ui4f748fdf": "Transfer request",
+  "ui183bdd3": "Open Zap to continue accepting this transfer.",
+  "ui85d95242": "Open Zap to finish declining this request.",
+  "uicc29904e": "Could not open the app in time. Please try sharing again.",
+  "uic5e1f8b": "Wi-Fi direct unavailable â using internet route",
+  "ui126befb6": "Auto",
+  "ui8570d5": "Force direct",
+  "uid8ab261d": "Force relay",
+  "ui7a9b0017": "Keep both",
+  "ui60d134c0": "Replace existing",
+  "ui75072687": "Skip duplicate",
+  "ui3d54363b": "Authenticated connection ready.",
+  "uie030dc74": "Probe timed out.",
+  "ui9dd9ee2a": "LAN upload failed after transfer started",
+  "ui28b223a8": "Local",
+  "uida0f373": "Remote",
+  "ui96668938": "Prefer a local connection, otherwise use the internet.",
+  "ui328845a1": "Use the same Wi-Fi or hotspot. No internet fallback.",
+  "ui2ea7ce3d": "Use an internet connection to reach another device.",
+  "ui9cbdb4d": "Failed to send \"{p0}\" to {p1}",
+  "@ui9cbdb4d": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui77b9c131": "Failed to receive \"{p0}\" from {p1}",
+  "@ui77b9c131": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui3352afdc": "Pending",
+  "ui383a8dc6": "Awaiting acceptance",
+  "ui41d09a60": "Accepted",
+  "ui30e84ec7": "Connecting",
+  "uiabc58ffc": "Transferring",
+  "uif47b555d": "Recovering",
+  "uiec88aab2": "Completed",
+  "ui5579c3d4": "Failed",
+  "uia62b09bc": "Cancelled",
+  "ui478d190e": "Not verified",
+  "uic89721e5": "Verified",
+  "uicfc2598b": "Verification failed",
+  "uife5bd142": "Verification skipped",
+  "uif7f62b49": "Later",
+  "ui8614a9ee": "Enable",
+  "ui2e823442": "Receive",
+  "uic4e23f84": "Show QR code",
+  "ui3bc0e3b7": "Scan to connect",
+  "ui3dd0a1d9": "Pick a file, then send to another device on your account.",
+  "uie13c6bd0": "Scan first, then choose files only after a device is found.",
+  "uic0a8e29e": "Choose a file, then send to one of your contacts.",
+  "ui2fce5efe": "Let your own devices scan and connect quickly.",
+  "ui90344cd2": "Nearby receive stopped",
+  "uib3e104e6": "This device is no longer visible on the local network.",
+  "uid9b1545a": "Nearby receive enabled",
+  "uidb25d2e4": "This device is visible on the same local network for 15 minutes.",
+  "ui37c9f0fa": "Use Remote",
+  "ui6a7bbb34": "Add friend",
+  "uiaff0c27f": "Connection options",
+  "uiafa6c0a3": "Retry discovery",
+  "uib46dd872": "This content could not be previewed.",
+  "ui658f3664": "Copy",
+  "ui173a8def": "Open link",
+  "ui1ecc4ef9": "Could not open this link.",
+  "ui6d2a6275": "Your existing draft will be replaced with this text or link.",
+  "uiff76963e": "Could not prepare this content. Please try again.",
+  "ui8cffd9d1": "Text or HTTP/HTTPS link",
+  "uif2d8afbf": "Choose recipient",
+  "ui98bfff6f": "Preparing",
+  "uic9450e48": "Waiting",
+  "ui299ee3d4": "Verifying",
+  "uied8ccc73": "Preparing secure channel",
+  "ui4a737cc6": "Waiting for peer confirmation",
+  "uib0a79728": "Moving files now",
+  "uic9bf778": "Running integrity checks",
+  "ui6dc68a8b": "Receipt available in History",
+  "ui675d458e": "Retry from action buttons",
+  "ui5207cfce": "Resume or resend from History",
+  "ui59ec076": "An update is required to continue.",
+  "ui5edca568": "App is up to date.",
+  "ui40c424d6": "App update state is not loaded yet.",
+  "ui27b05f68": "Checking for updates",
+  "ui825b7695": "Update required",
+  "uibbbbda26": "Restart to update",
+  "ui676409df": "Update available",
+  "ui889579c": "Could not start update",
+  "uib883fc60": "Cloud function failed (HTTP {p0})",
+  "@uib883fc60": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui4941342a": "The operation timed out. Check connection and try again.",
+  "uia7c8539": "Network unavailable. Reconnect and retry.",
+  "ui20fb27c9": "Storage access failed. Check file availability and permissions.",
+  "ui79280c61": "Permission is required to continue. Update access settings.",
+  "ui7fc42596": "Service is temporarily unavailable. Try again shortly.",
+  "ui73a78f5c": "Access was denied. Verify account permissions and retry.",
+  "ui4877bc61": "Authentication expired. Sign in again and retry.",
+  "uib61a81f9": "Unable to reach the service. Check connection and retry.",
+  "uibaf32f26": "Service is currently unavailable. Retry in a moment.",
+  "uib3e407d5": "Network issue detected. Check connection and retry.",
+  "ui6a8b7280": "Service is unavailable right now. Try again shortly.",
+  "ui4670fe76": "Invalid input or unsupported data. Please verify and retry.",
+  "uif7eb6dc4": "Timed out",
+  "uiddf203fe": "Updates are unavailable in this build.",
+  "ui23ca2c1c": "Use a Shorebird release build to test in-app updates.",
+  "uia96577a4": "App is already up to date.",
+  "uib37ba663": "Update available.",
+  "ui2ea337a6": "Patch size and download progress are not exposed by Shorebird yet.",
+  "ui429ca228": "Update downloaded successfully.",
+  "ui4f0090fc": "Patch {p0} is ready and will be applied after restart.",
+  "@ui4f0090fc": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uia7fb6121": "Restart the app to apply the downloaded patch.",
+  "uibe6379ec": "A downloaded update is waiting to be applied.",
+  "uidd414563": "Patch {p0} is ready. Restart the app to finish updating.",
+  "@uidd414563": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui2aebbf4": "Restart the app to finish updating.",
+  "ui910d6c54": "Stack Trace:",
+  "uicb4844e6": "Reject",
+  "ui744f18ca": "Accept selected",
+  "uia8ce5bdf": "Free space: {p0}",
+  "@uia8ce5bdf": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui539307de": "Downloads",
+  "uif8f3c436": "Other files",
+  "ui6749c5ea": "Enter some text or a link.",
+  "ui403528f5": "Text must be 64 KiB or smaller.",
+  "uibafcdd26": "Enter a valid HTTP or HTTPS link.",
+  "ui93a27e55": "Reset failed",
+  "ui743c7de0": "Please try again.",
+  "uib62966b7": "Login failed",
+  "uibb5088ab": "Resend failed",
+  "ui5a5fd5d": "Try again soon.",
+  "ui6dc44571": "Refresh failed",
+  "uicd97d886": "Signup failed",
+  "uia57007d7": "Could not update name",
+  "uia636709e": "Could not send logs",
+  "uiddf4f36b": "Check storage access and retry.",
+  "ui68939bad": "Could not clear logs",
+  "ui96b112a1": "Could not update settings",
+  "uif74b459a": "Could not unblock user",
+  "ui433d7a46": "Could not accept the transfer request.",
+  "uidab04c8e": "Please try cancelling again.",
+  "ui111d6118": "Failed to clear history",
+  "uid85891e0": "Could not remove item",
+  "ui37b532df": "Could not prepare resend",
+  "ui659e4021": "Please check file availability and retry.",
+  "ui9a1e579f": "Remote transfer failed",
+  "ui43abdc9": "Check connection and target availability, then retry.",
+  "ui4593fae8": "Failed to resolve user",
+  "ui6631dde3": "Check email and connection, then retry.",
+  "ui91d68789": "Failed to pick files",
+  "ui2194336e": "Check storage access and try again.",
+  "ui939972b6": "Failed to pick folder",
+  "uif99572e0": "Check folder access permissions and retry.",
+  "ui6e13cbcb": "Check connection and try sending again.",
+  "uiff9fd14e": "Check recipient availability and retry.",
+  "ui5f8d9a4a": "Nearby transfer could not start. Try again.",
+  "uia79b77ff": "Could not reach target device. Retry in a moment.",
+  "ui55c5943a": "Nearby transfer failed",
+  "uiebb598e8": "Ensure both devices are on the same network and retry.",
+  "ui5dd76094": "An unexpected error occurred. The team has been notified.",
+  "ui14515e31": "Unknown device",
+  "uicc810ae4": "Share copied link",
+  "ui27e1123": "Share copied text",
+  "ui4b0fd830": "Tap Ã to dismiss",
+  "uibbd12f21": "Direct device-to-device sharing",
+  "uib71d4612": "Select photos, videos, or folders to send directly to nearby devices or friends.",
+  "uicb7a044f": "Visible to friends",
+  "uidbaec539": "Hidden — tap to go visible",
+  "uia9789e95": "Zap update",
+  "ui642d8934": "Update check",
+  "uiedd06259": "Version unavailable",
+  "ui1609c444": "Current version: {p0}",
+  "@ui1609c444": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui6f2c7466": "By continuing, you agree and accept our ",
+  "ui2526541f": "Privacy Policy",
+  "uid63843d4": "Transfer at the speed of light",
+  "uic47c37c8": "Offline",
+  "uid0efcbee": "Accept all",
+  "ui60937e5e": "Decline all",
+  "uiccc53ed6": "Unfavorite",
+  "ui7c6c19ed": "Favorite",
+  "ui75995d2b": "{p0} · Pending",
+  "@ui75995d2b": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uic197c7e2": "Skip",
+  "ui1742fd3e": "MacBook Pro",
+  "ui8d5a8c84": "Ready to receive",
+  "uif3e05a2c": "Alex's Pixel 9",
+  "ui5f1c1daf": "Same Wi-Fi network",
+  "uib8b931bf": "Vacation_RAW",
+  "uiaed3c5d8": "48 files · 4.8 GB",
+  "uia36eb1db": "Project_Film_4K.mov",
+  "uifb771552": "ProRes · 8.2 GB",
+  "uie427b7c": "End-to-End Verified",
+  "ui959e38be": "Safety Code: ",
+  "uic02ae80": "Transfers never leave your local network",
+  "ui694c5671": "58 MB/s",
+  "uibdaa9426": "3.2 GB of 4.5 GB",
+  "uife5eef91": "18s remaining",
+  "uia143683f": "This permanently deletes your account, profile, and transfer metadata. Type DELETE to unlock the final action.",
+  "ui819f3fe": "Your data",
+  "uib307f160": "Generate a package containing your account settings and transfer metadata statistics.",
+  "uic748bef3": "Last requested {p0}",
+  "@uic748bef3": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uib10d4f4e": "Once you delete your account, there is no going back.",
+  "uia620b366": "Questions or Data Requests?",
+  "ui3d2097b4": "First setup",
+  "ui32e60e16": "I'll finish later",
+  "uib281961f": "More things to try",
+  "ui603ef3f7": "Activity & Storage",
+  "ui6a180d15": "Manage files",
+  "uif8c2e14f": "Zap moved {p0} across {p1} transfers.",
+  "@uif8c2e14f": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui7ca39490": "All systems active",
+  "ui77006e3e": "System configuration",
+  "ui884edc85": "You are ready to send and receive files instantly.",
+  "ui72bb6e29": "Grant the required permissions below to enable nearby sharing.",
+  "ui917dae9": "{p0} of {p1} configured",
+  "@ui917dae9": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui7da450dc": "Choose how Zap routes your connection and configure custom STUN/TURN servers.",
+  "uie352a53a": "Minimize to tray",
+  "uief198661": "Quit app",
+  "uib4bb78d9": "Choose avatar",
+  "ui6e3c0713": "Choose background color",
+  "uif9528907": "Control the system permission separately from the three alert categories below.",
+  "ui97c1cc57": "System notifications are currently blocked, so these preferences will apply once permission is restored.",
+  "ui83fd046f": "Email search visibility",
+  "ui1fc1a882": "Blocked people",
+  "ui4a4ae4ba": "Nobody is blocked right now.",
+  "uic2c76cb1": "Edit",
+  "ui138f40b0": "Browse files",
+  "ui43efba47": "Choose photos, videos, documents, or archives",
+  "uif4acc73a": "Ready for target selection",
+  "ui74a0ae7": "Build your send queue",
+  "uid7a29917": "{p0} file(s) are missing a path or are zero bytes. Remove them or replace them before sending.",
+  "@uid7a29917": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui13d0aec": "0 files · 0 KB",
+  "uic4eeaa73": "{p0} ready | {p1}",
+  "@uic4eeaa73": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui3bef723f": "No details available",
+  "ui72a02209": "No media files found",
+  "ui927aaf9a": "Failed to play video",
+  "uibcade02b": "Analytics",
+  "ui3826ddde": "{p0} selected",
+  "@ui3826ddde": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui2124c3c5": "7-Day Volume",
+  "uidfa4f7c7": "Max: {p0}",
+  "@uidfa4f7c7": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uibba2a3f0": "Reveal",
+  "uiade3b28d": "Delete file and history",
+  "uiece34790": "{p0} Ã¢Â€Â¢ {p1} File",
+  "@uiece34790": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui8300979f": "Batch summary",
+  "uiee83229e": "Transfer summary",
+  "uic5f11e28": "Transfer successful",
+  "ui1b927d2": "Sent to:",
+  "ui72ad2498": "Received from:",
+  "uib4a5eeab": "Camera scanning unavailable",
+  "ui4bc33d06": "Enter the connection code shown on the other device to pair and send your files.",
+  "ui21350d43": "Connection established",
+  "uicba1427f": "Scanning connection QR…",
+  "uid781bc61": "Can't show your code yet",
+  "ui9391d555": "Finishing setup for this device. Try again in a moment.",
+  "ui90a7e9cd": "Sign in to Zap so nearby devices can verify it's really you.",
+  "ui7d564449": "Device: {p0}",
+  "@ui7d564449": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui58007d04": "User: {p0}",
+  "@ui58007d04": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uifd349395": "No nearby devices are available right now",
+  "ui5808e843": "Local nearby",
+  "ui5c29b1fb": "No friends found",
+  "ui1cae4d3b": "Auto-accepted from {p0} — transfer starting",
+  "@ui1cae4d3b": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui6199fa64": "Compare this code with {p0} before sending.",
+  "@ui6199fa64": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui5455f616": "Ask {p0} to confirm this code before receiving files.",
+  "@ui5455f616": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui4289de6b": "Stop {p0} now? Partial data will be removed and the transfer will not resume.",
+  "@ui4289de6b": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uif174705b": "Enable status bar updates",
+  "ui1d350ed9": "See real-time file transfer progress directly in your status bar chip and ongoing notifications.",
+  "ui4da23db0": "Choose a recipient, then files",
+  "uib7833b1d": "Pick files first, then choose where to send them.",
+  "ui5ba40b6c": "Choose how other devices should send files to this device.",
+  "ui9a76fea7": "Active transfers",
+  "ui4e66f4c5": "No recipients available",
+  "ui18f82bd3": "Connect both devices to the same Wi-Fi or hotspot and open Zap. Local mode will not use an internet fallback.",
+  "uid3ffc33f": "Connect both devices to the internet and open Zap. Add a friend or scan their QR code to connect.",
+  "ui76d1b7d7": "Open Zap on another device. Use the same Wi-Fi for a local connection, or add a friend to send over the internet.",
+  "ui8fd4cc07": "Recent activity",
+  "uia475d9f3": "See all",
+  "ui1b4eb2a": "Automatic (recommended)",
+  "ui3e142d5e": "Text",
+  "ui8e08e589": "Link",
+  "ui7e289577": "File {p0} of {p1}",
+  "@ui7e289577": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uide98eb3e": "Render Error in AppSignalBuilder:",
+  "uif1c67ab1": "Save to",
+  "uief87c8fb": "If a file already exists",
+  "uic6e4fcbf": "Future requests will use your saved folder and duplicate policy.",
+  "ui3f51462b": "Selected size: {p0}",
+  "@ui3f51462b": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui823681e8": "Files to receive",
+  "uie7855fa0": "{p0}/{p1} selected",
+  "@uie7855fa0": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uic75b62f6": "{p0} files · {p1}",
+  "@uic75b62f6": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "ui52f50eae": "Home",
+  "ui6de87ae9": "Weak",
+  "ui82fa0d53": "Fair",
+  "ui7a8c7df8": "Good",
+  "uidad409a": "Strong",
+  "ui1b9ae0bb": "English",
+  "ui6afed25": "Warm parchment light theme",
+  "ui55e3ba2f": "Deep charcoal dark theme",
+  "uif6fe6860": "Pure OLED black",
+  "ui6a4179d8": "No extra permission needed",
+  "ui3966b4e5": "This device can show Zap alerts without a separate notification prompt.",
+  "ui59a6ebea": "Notifications are on",
+  "uiab0ffc47": "Transfer alerts are enabled for this device.",
+  "uibdb15edc": "Notifications are off",
+  "ui81aead6b": "Turn them on to receive transfer requests and progress alerts.",
+  "ui3fe0ca70": "Blocked in system settings",
+  "uiea76c8ab": "Open system settings to enable notifications again.",
+  "ui79d04770": "View history",
+  "ui4e4885ac": "View receipt",
+  "ui5353e207": "Zap transfer",
+  "uid48ce16f": "Preparing to receive…",
+  "uid6a53243": "Action needed on this device",
+  "ui67dde974": "Incoming request",
+  "ui444dd63a": "Preparing to send",
+  "ui349f4172": "Outgoing transfer",
+  "uie6cbf045": "Connecting to sender",
+  "ui980aa8d3": "Connecting to recipient",
+  "ui1c282c33": "Accepted. Waiting for sender",
+  "ui92a54e06": "Waiting for approval",
+  "ui38be57e4": "Receiving on this device",
+  "ui5d93a339": "Sending to recipient",
+  "ui6e0a640c": "Resuming receive",
+  "uif4f6d601": "Resuming send",
+  "uid285f18e": "Saving to this device",
+  "uia613a292": "Waiting for recipient save confirmation",
+  "ui652ef2f5": "Finalizing receive",
+  "ui4a9494b6": "Finalizing send",
+  "ui699ef19": "Transfer complete",
+  "ui36df4431": "Existing file kept on this device",
+  "ui3bd2fc46": "Recipient kept the existing file",
+  "uia5d944ca": "Transfer skipped",
+  "uia16b60bf": "Could not save on this device",
+  "ui1cd10190": "Recipient could not save the file",
+  "ui5290260f": "Transfer stopped",
+  "uid95075eb": "Transfer update",
+  "ui9e437c74": "Queued",
+  "ui86e0e3ee": "Finishing"
 }

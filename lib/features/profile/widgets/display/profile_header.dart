@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_avatar.dart';
@@ -112,14 +113,14 @@ class ProfileHeader extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const AppChip(
-              label: 'Online',
+            AppChip(
+              label: AppCopy.text('uibc3b88aa'),
               isSelected: true,
               icon: Icons.circle,
             ),
             const SizedBox(width: AppTokens.space8),
             AppButton(
-              label: 'Show my QR',
+              label: AppCopy.text('ui31c91431'),
               variant: AppButtonVariant.secondary,
               compact: true,
               icon: Icons.qr_code_rounded,

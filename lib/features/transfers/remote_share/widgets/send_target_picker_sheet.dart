@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -8,15 +9,14 @@ import 'package:zap/features/transfers/remote_share/controllers/remote_share_wor
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
 import 'package:zap/shared/models/device_model.dart';
-import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/device_picker_card.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/device_picker_targets.dart';
 import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/transfer_mode_selector.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/device_picker_empty_card.dart';
 
 part 'send_target_picker_sheet_tiles.dart';
-part 'send_target_picker_sheet_avatars.dart';
-part 'send_target_picker_sheet_avatar_button.dart';
 part 'send_target_picker_sheet_target_tiles.dart';
 
 Future<void> showSendTargetPickerSheet(
@@ -59,10 +59,11 @@ Future<void> showSendTargetPickerSheet(
                               ? controller.selectedFiles.first.name
                               : '$count files';
                           return _SheetTitleBlock(
-                            title: 'Send to',
+                            title: AppCopy.text('ui7a1a59cc'),
                             subtitle: count == 0
-                                ? 'Choose a recipient, then select files.'
-                                : 'Choose a recipient for $primaryName.',
+                                ? AppCopy.text('ui792e2160')
+                                : AppCopy.text(
+                                    'ui31d6d95d', [(primaryName).toString()]),
                           );
                         }),
                         const SizedBox(height: 14),
@@ -80,7 +81,7 @@ Future<void> showSendTargetPickerSheet(
                             if (allowChangeFiles)
                               _HeaderActionChip(
                                 icon: Icons.add_rounded,
-                                label: 'Change files',
+                                label: AppCopy.text('uic627bfbe'),
                                 onTap: () async {
                                   await controller.pickFilesForSend(
                                     replaceSelection: true,
@@ -90,7 +91,7 @@ Future<void> showSendTargetPickerSheet(
                               ),
                             _HeaderActionChip(
                               icon: Icons.qr_code_scanner_rounded,
-                              label: 'Scan QR',
+                              label: AppCopy.text('ui334aaf1b'),
                               onTap: () {
                                 Zap.back();
                                 Zap.toNamed(AppRoutes.scanQr);
@@ -102,7 +103,7 @@ Future<void> showSendTargetPickerSheet(
                         TextField(
                           onChanged: (value) => query.value = value,
                           decoration: InputDecoration(
-                            labelText: 'Search recipients',
+                            labelText: AppCopy.text('ui95bc003f'),
                             prefixIcon: const Icon(Icons.search_rounded),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
@@ -114,7 +115,11 @@ Future<void> showSendTargetPickerSheet(
                     )),
                     AppSignalBuilder(() {
                       final devices = targetPrefs.sortDevices(
-                        controller.deviceService.myDevices,
+                        controller.deviceService.myDevices
+                            .where((device) =>
+                                device.id !=
+                                controller.deviceService.currentDeviceId)
+                            .toList(),
                         ownerUid: currentUid,
                       );
                       final friends =
@@ -152,7 +157,7 @@ Future<void> showSendTargetPickerSheet(
                         slivers: [
                           if (filteredPeers.isNotEmpty)
                             _TargetGridSection(
-                              title: 'Nearby',
+                              title: AppCopy.text('ui301a1bca'),
                               childCount: filteredPeers.length,
                               itemBuilder: (context, index) =>
                                   _NearbyTargetGridItem(
@@ -162,7 +167,7 @@ Future<void> showSendTargetPickerSheet(
                             ),
                           if (filteredFriends.isNotEmpty)
                             _TargetGridSection(
-                              title: 'Friends',
+                              title: AppCopy.text('ui63cc7b7a'),
                               childCount: filteredFriends.length,
                               itemBuilder: (context, index) =>
                                   _FriendTargetGridItem(
@@ -175,7 +180,7 @@ Future<void> showSendTargetPickerSheet(
                               devices: filteredDevices,
                               controller: controller,
                             ),
-                          const SliverToBoxAdapter(child: SizedBox(height: 8)),
+                          const SliverToBoxAdapter(child: SizedBox(height: 32)),
                         ],
                       );
                     }),

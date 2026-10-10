@@ -7,7 +7,8 @@ mixin _RemoteShareFriendSendLookupMixin
         _RemoteShareNudgeMixin {
   Future<void> initiateTransferByEmail(ShareableFile file, String email) async {
     if (sendMode.value == TransferSendMode.local) {
-      AppToast.info('Local connection unavailable', detail: 'Select a nearby device on the same Wi-Fi or hotspot, or choose Remote.');
+      AppToast.info(AppCopy.text('ui6d441aba'),
+          detail: AppCopy.text('ui9620257b'));
       return;
     }
     try {
@@ -16,7 +17,7 @@ mixin _RemoteShareFriendSendLookupMixin
       final user = await _requestService.searchUserByEmail(email);
       Zap.back();
       if (user == null) {
-        AppToast.error('User with email $email not found');
+        AppToast.error(AppCopy.text('ui6e664a47', [(email).toString()]));
         return;
       }
       await initiateUserTransfer(file, user['uid']!);
@@ -24,8 +25,8 @@ mixin _RemoteShareFriendSendLookupMixin
       if (Zap.isDialogOpen ?? false) Zap.back();
       ErrorFeedbackMapper.showToast(
         e,
-        fallbackTitle: 'Failed to resolve user',
-        fallbackDetail: 'Check email and connection, then retry.',
+        fallbackTitle: AppCopy.text('ui4593fae8'),
+        fallbackDetail: AppCopy.text('ui6631dde3'),
       );
     }
   }

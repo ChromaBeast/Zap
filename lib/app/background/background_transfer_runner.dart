@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
@@ -65,7 +66,7 @@ class BackgroundTransferRunner {
     await _postLiveUpdate(
       liveTransferId: liveTransferId,
       filename: job.filename,
-      body: 'Connecting…',
+      body: AppCopy.text('ui4d2cf951'),
       indeterminate: true,
       shortCriticalText: 'Link',
     );
@@ -137,7 +138,7 @@ class BackgroundTransferRunner {
       unawaited(_postLiveUpdate(
         liveTransferId: liveTransferId,
         filename: job.filename,
-        body: 'Receiving… $latestProgressPercent%',
+        body: AppCopy.text('ui65393754', [(latestProgressPercent).toString()]),
         progressPercent: latestProgressPercent,
         indeterminate: false,
         shortCriticalText: '$latestProgressPercent%',

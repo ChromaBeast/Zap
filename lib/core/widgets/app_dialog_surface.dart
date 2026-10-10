@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -22,10 +23,8 @@ class AppDialogSurface extends StatelessWidget {
         color: AppTokens.cardFor(context),
         borderRadius: BorderRadius.circular(AppTokens.r24),
         border: Border.all(
-          color: Theme.of(context)
-              .colorScheme
-              .onSurface
-              .withValues(alpha: 0.08),
+          color:
+              Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
         ),
         boxShadow: AppTokens.shadowMd,
       ),
@@ -47,7 +46,7 @@ class AppDialogSurface extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Close',
+                  tooltip: AppCopy.text('uicd86acc3'),
                   icon: const Icon(LucideIcons.x, size: 20),
                   color: AppTokens.mutedTextFor(context),
                   constraints: const BoxConstraints(

@@ -1,4 +1,8 @@
+import 'package:zap/l10n/app_copy.dart';
+import 'package:zap/shared/models/share_content_kind.dart';
+
 class IncomingTransferMetadata {
+  final ShareContentKind contentKind;
   final String fileName;
   final int size;
   final String? transferId;
@@ -13,6 +17,7 @@ class IncomingTransferMetadata {
     required this.compressed,
     this.relativePath,
     this.sha256,
+    this.contentKind = ShareContentKind.file,
   });
 
   factory IncomingTransferMetadata.fromMap(Map<String, dynamic> data) {
@@ -49,6 +54,7 @@ class IncomingTransferMetadata {
     }
 
     return IncomingTransferMetadata(
+      contentKind: parseShareContentKind(data['contentKind']),
       fileName: rawName.trim(),
       size: rawSize.toInt(),
       transferId: rawTransferId as String?,
@@ -105,8 +111,7 @@ class WebRTCTransferFinalization {
       throw FormatException(
           'Incoming transfer finalization has an invalid detail');
     }
-    if (rawActor != null &&
-        (rawActor is! String || rawActor.trim().isEmpty)) {
+    if (rawActor != null && (rawActor is! String || rawActor.trim().isEmpty)) {
       throw FormatException(
           'Incoming transfer finalization has an invalid actor');
     }
@@ -161,13 +166,13 @@ extension WebRTCConnectionRouteX on WebRTCConnectionRoute {
   String get label {
     switch (this) {
       case WebRTCConnectionRoute.localNetwork:
-        return 'LAN';
+        return AppCopy.text('ui993a9730');
       case WebRTCConnectionRoute.directInternet:
-        return 'Direct';
+        return AppCopy.text('ui7bfbbbbc');
       case WebRTCConnectionRoute.relayed:
-        return 'Relay';
+        return AppCopy.text('uibeea5c62');
       case WebRTCConnectionRoute.unknown:
-        return 'Unknown';
+        return AppCopy.text('uicc200e59');
     }
   }
 }
@@ -187,11 +192,11 @@ extension WebRTCConnectionProfileX on WebRTCConnectionProfile {
   String get label {
     switch (this) {
       case WebRTCConnectionProfile.balanced:
-        return 'Balanced';
+        return AppCopy.text('uic0cc603d');
       case WebRTCConnectionProfile.lanOptimized:
-        return 'LAN optimized';
+        return AppCopy.text('uie7f50dc1');
       case WebRTCConnectionProfile.relayOptimized:
-        return 'Relay optimized';
+        return AppCopy.text('ui55e92233');
     }
   }
 }

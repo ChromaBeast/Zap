@@ -18,6 +18,9 @@ class ZapForegroundService : Service() {
         private const val CHANNEL_ID = "zap_transfers_foreground"
         private const val CHANNEL_NAME = "Active Transfers"
         private const val NOTIFICATION_ID = 99912
+        var onTimeout: (() -> Unit)? = null
+        var title = "File transfer active"
+        var body = "Zap is keeping your transfer active in the background"
 
         fun start(context: Context) {
             val intent = Intent(context, ZapForegroundService::class.java)
@@ -35,6 +38,12 @@ class ZapForegroundService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        onTimeout?.invoke()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent == null) {
@@ -67,8 +76,8 @@ class ZapForegroundService : Service() {
         }
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("File Transfer Active")
-            .setContentText("Zap is keeping the transfer active in the background")
+            .setContentTitle(title)
+            .setContentText(body)
             .setSmallIcon(R.drawable.ic_zap_notification)
             .setContentIntent(pendingIntent)
             .setOngoing(true)

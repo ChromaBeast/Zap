@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -31,7 +32,7 @@ class ExportCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Your data',
+            AppCopy.text('ui819f3fe'),
             style: AppTokens.titleMd.copyWith(
               color: AppTokens.textFor(context),
               fontWeight: FontWeight.bold,
@@ -39,7 +40,7 @@ class ExportCard extends StatelessWidget {
           ),
           const SizedBox(height: AppTokens.space8),
           Text(
-            'Generate a package containing your account settings and transfer metadata statistics.',
+            AppCopy.text('uib307f160'),
             style: AppTokens.bodyMd.copyWith(
               color: AppTokens.mutedTextFor(context).withValues(alpha: 0.8),
             ),
@@ -47,7 +48,7 @@ class ExportCard extends StatelessWidget {
           if (lastExportLabel != null) ...[
             const SizedBox(height: AppTokens.space12),
             Text(
-              'Last requested $lastExportLabel',
+              AppCopy.text('uic748bef3', [(lastExportLabel).toString()]),
               style: AppTokens.label.copyWith(
                 color: AppTokens.mutedTextFor(context).withValues(alpha: 0.6),
               ),
@@ -55,7 +56,7 @@ class ExportCard extends StatelessWidget {
           ],
           const SizedBox(height: AppTokens.space16),
           AppButton(
-            label: 'Request export',
+            label: AppCopy.text('ui4cbbbdfc'),
             variant: AppButtonVariant.secondary,
             isLoading: isBusy,
             onTap: onRequest,
@@ -89,10 +90,11 @@ class DownloadCard extends StatelessWidget {
         opacity: isDark ? 0.45 : 0.65,
         child: Row(
           children: [
-            const AppStatusBadge(status: AppStatus.success, label: 'Export ready'),
+            AppStatusBadge(
+                status: AppStatus.success, label: AppCopy.text('uie87485d0')),
             const Spacer(),
             AppButton(
-              label: 'Download',
+              label: AppCopy.text('ui6964bb19'),
               icon: Icons.download_rounded,
               onTap: onDownload,
             ),
@@ -128,7 +130,7 @@ class DeleteCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Delete account',
+              AppCopy.text('ui76a85421'),
               style: AppTokens.titleMd.copyWith(
                 color: AppTokens.textFor(context),
                 fontWeight: FontWeight.bold,
@@ -136,14 +138,14 @@ class DeleteCard extends StatelessWidget {
             ),
             const SizedBox(height: AppTokens.space8),
             Text(
-              'Once you delete your account, there is no going back.',
+              AppCopy.text('uib10d4f4e'),
               style: AppTokens.bodyMd.copyWith(
                 color: AppTokens.mutedTextFor(context).withValues(alpha: 0.8),
               ),
             ),
             const SizedBox(height: AppTokens.space16),
             AppButton(
-              label: 'Delete account',
+              label: AppCopy.text('ui76a85421'),
               variant: AppButtonVariant.destructive,
               onTap: onDelete,
             ),

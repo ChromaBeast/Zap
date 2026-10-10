@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
@@ -72,6 +73,8 @@ class LanDirectTransportService extends AppResource {
   int get protocolVersion => _protocolVersion;
 
   Future<void> cancelTransfer(String transferId) async {
+    TransportTransferSupport.releaseTransfers(
+        activeTransfers.where((item) => item.id == transferId));
     final socket = _activeSockets.remove(transferId);
     _lastNotificationMs.remove(transferId);
     if (socket != null) {
@@ -102,6 +105,7 @@ class LanDirectTransportService extends AppResource {
 
   @override
   void onClose() {
+    TransportTransferSupport.releaseTransfers(activeTransfers);
     _authSub?.cancel();
     _progressSamplers.clear();
     _lastNotificationMs.clear();
@@ -182,11 +186,8 @@ class LanDirectTransportService extends AppResource {
     if (!Zap.isRegistered<SystemNoticeService>()) return;
     unawaited(
       Zap.find<SystemNoticeService>().addNotice(
-        title: 'Direct Wi-Fi receiving unavailable',
-        message:
-            'This device could not start its local transfer server, so other '
-            'devices cannot send to it over Wi-Fi directly. Internet '
-            'transfers still work.',
+        title: AppCopy.text('ui2db80312'),
+        message: AppCopy.text('uif71092f2'),
         type: 'lan_host_unavailable',
         metadata: 'lan_host_unavailable_session',
       ),

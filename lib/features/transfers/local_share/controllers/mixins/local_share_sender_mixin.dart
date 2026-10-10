@@ -19,7 +19,7 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
       if (myUid == null || myDeviceId == null) {
         _update(transferId,
             status: 'Failed (prepare)',
-            detail: 'Device not ready',
+            detail: AppCopy.text('uifc966021'),
             phase: TransferUiPhase.failed);
         return;
       }
@@ -89,7 +89,7 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           fileName: file.name,
           isDownload: false,
           status: 'Starting transfer…',
-          detail: 'Preparing the selected device to receive automatically.',
+          detail: AppCopy.text('ui7348bc60'),
           stage: TransferNotificationStage.waiting,
         );
       }
@@ -121,7 +121,7 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
             transferId: transferId,
             fileName: file.name,
             isDownload: false,
-            detail: 'Recipient device confirmed the file was saved.',
+            detail: AppCopy.text('ui1c278f46'),
           );
         }
       } else {
@@ -175,7 +175,7 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
     } on TimeoutException {
       _update(transferId,
           status: 'Failed (connect)',
-          detail: 'Connection timed out. Please retry.',
+          detail: AppCopy.text('uif93b3e8e'),
           phase: TransferUiPhase.failed);
       if (Zap.isRegistered<NotificationService>()) {
         await Zap.find<NotificationService>().failTransferNotification(
@@ -183,12 +183,12 @@ mixin _LocalShareSenderMixin on _LocalShareStateMixin {
           fileName: file.name,
           isDownload: false,
           status: 'Connection timed out',
-          detail: 'The recipient device did not connect in time.',
+          detail: AppCopy.text('uibf2605b5'),
         );
       }
       _scheduleCleanup(transferId);
-      AppToast.error('Connection timed out',
-          detail: 'Check your network and try again.');
+      AppToast.error(AppCopy.text('ui7ecf7d6a'),
+          detail: AppCopy.text('ui9d6aad16'));
     } catch (e) {
       _update(transferId,
           status: 'Failed (connect)',

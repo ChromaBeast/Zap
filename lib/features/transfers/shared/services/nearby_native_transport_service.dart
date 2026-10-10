@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -26,6 +27,7 @@ import 'package:zap/shared/utils/transfer_checksum.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 
+part 'nearby_native_transport_service_cancel.dart';
 part 'nearby_native_transport_service_connection.dart';
 part 'nearby_native_transport_service_payload.dart';
 part 'nearby_native_transport_service_peers.dart';
@@ -86,6 +88,7 @@ class NearbyNativeTransportService extends AppResource {
 
   @override
   void onClose() {
+    TransportTransferSupport.releaseTransfers(activeTransfers);
     _authSub?.cancel();
     unawaited(stop());
     super.onClose();
@@ -217,6 +220,7 @@ class NearbyNativeTransportService extends AppResource {
         file: file,
         targetLabel: peer.displayName,
       );
+      TransportTransferSupport.stageContent(transferId, file.contentKind);
       _putTransfer(ActiveTransfer(
         routeLabel: 'Nearby',
         id: transferId,
@@ -228,14 +232,14 @@ class NearbyNativeTransportService extends AppResource {
         targetLabel: peer.displayName,
         batchIndex: index + 1,
         batchCount: files.length,
-        detail: 'Route: Nearby native',
+        detail: AppCopy.text('ui9dadb872'),
       ));
       started = true;
       await _notifyStart(
         transferId: transferId,
         fileName: file.name,
         isDownload: false,
-        detail: 'Route: Nearby native',
+        detail: AppCopy.text('ui9dadb872'),
       );
       final payloadMeta = jsonEncode({
         'type': 'file_meta',
@@ -243,6 +247,8 @@ class NearbyNativeTransportService extends AppResource {
         'transferId': transferId,
         'fileName': file.name,
         'relativePath': file.normalizedRelativePath,
+        if (file.contentKind != ShareContentKind.file)
+          'contentKind': file.contentKind.name,
         'size': file.size,
         'sha256': checksum,
         'senderUid': myUid,
@@ -258,41 +264,4 @@ class NearbyNativeTransportService extends AppResource {
     }
     return started;
   }
-
-  Future<void> cancelTransfer(String transferId) async {
-    // 1. Check outgoing transfers
-    for (final entry in _outgoingTransfers.entries) {
-      if (entry.value.transferId == transferId) {
-        final payloadId = entry.key;
-        Zap.log('NearbyNativeTransport: cancelling outgoing payloadId=$payloadId');
-        try {
-          await _nearby.cancelPayload(payloadId);
-        } catch (e) {
-          Zap.log('NearbyNativeTransport: cancelPayload failed: $e');
-        }
-        _outgoingTransfers.remove(payloadId);
-        return;
-      }
-    }
-
-    // 2. Check incoming transfers
-    for (final entry in _incomingMetas.entries) {
-      if (entry.value.transferId == transferId) {
-        final payloadId = entry.key;
-        Zap.log('NearbyNativeTransport: cancelling incoming payloadId=$payloadId');
-        try {
-          await _nearby.cancelPayload(payloadId);
-        } catch (e) {
-          Zap.log('NearbyNativeTransport: cancelPayload failed: $e');
-        }
-        _incomingMetas.remove(payloadId);
-        return;
-      }
-    }
-  }
-
-  bool canAttemptDevice(DeviceModel device) {
-    return isSupportedPlatform && _started;
-  }
 }
-

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -141,7 +142,7 @@ class _ScanScreenState extends State<ScanScreen> {
             left: 0,
             right: 0,
             child: AppAppBar(
-              titleText: 'Scan code',
+              titleText: AppCopy.text('ui7a27ff7d'),
               leading: AppIconButton(
                 icon: LucideIcons.arrow_left,
                 onTap: () => Zap.back(result: false),
@@ -171,6 +172,4 @@ class _ScanScreenState extends State<ScanScreen> {
       ),
     );
   }
-
 }
-

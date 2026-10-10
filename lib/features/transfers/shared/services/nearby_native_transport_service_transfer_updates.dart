@@ -33,7 +33,7 @@ extension NearbyNativeTransportServiceTransferUpdates
         transferredBytes: bytesDone,
         totalBytes: totalBytes,
         phase: TransferUiPhase.transferring,
-        detail: 'Route: Nearby native',
+        detail: AppCopy.text('ui9dadb872'),
       ),
     );
     await TransportTransferSupport.notifyProgress(
@@ -41,7 +41,7 @@ extension NearbyNativeTransportServiceTransferUpdates
       fileName: fileName,
       isDownload: isDownload,
       progress: notificationProgress,
-      detail: 'Route: Nearby native',
+      detail: AppCopy.text('ui9dadb872'),
     );
   }
 

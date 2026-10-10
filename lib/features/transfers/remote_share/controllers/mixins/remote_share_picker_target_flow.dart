@@ -33,7 +33,7 @@ mixin _RemoteSharePickerTargetFlowMixin
   ) async {
     final myUid = _authService.currentUser?.uid;
     if (myUid == null) {
-      AppToast.error('You must be signed in to send files');
+      AppToast.error(AppCopy.text('ui894da8a3'));
       return;
     }
     await _sendDirectFilesToTargetBatch(
@@ -96,7 +96,7 @@ mixin _RemoteSharePickerTargetFlowMixin
   Future<void> sendFilesToDeviceAndRemember(DeviceModel device) async {
     final myUid = _authService.currentUser?.uid;
     if (myUid == null) {
-      AppToast.error('You must be signed in to send files');
+      AppToast.error(AppCopy.text('ui894da8a3'));
       return;
     }
     Zap.find<SendTargetPreferencesService>().markDeviceUsed(
@@ -114,22 +114,22 @@ mixin _RemoteSharePickerTargetFlowMixin
   }) async {
     if (kIsWeb) {
       AppToast.info(
-        'Recent resend is unavailable here',
-        detail: 'Use the regular picker to choose files in the browser.',
+        AppCopy.text('uiee3b7825'),
+        detail: AppCopy.text('ui7898aac4'),
       );
       return false;
     }
     final file = File(filePath);
     if (!await file.exists()) {
       AppToast.info(
-        'Last file is no longer available',
-        detail: 'Choose another file to send to ${device.name}.',
+        AppCopy.text('uie6036a04'),
+        detail: AppCopy.text('ui4757389d', [(device.name).toString()]),
       );
       return false;
     }
     final myUid = _authService.currentUser?.uid;
     if (myUid == null) {
-      AppToast.error('You must be signed in to send files');
+      AppToast.error(AppCopy.text('ui894da8a3'));
       return false;
     }
     final effectiveSize = fileSize ?? await file.length();
@@ -198,9 +198,8 @@ mixin _RemoteSharePickerTargetFlowMixin
   }) async {
     if (!_ensureAuthenticatedForSend()) return false;
     if (sendMode.value == TransferSendMode.local) {
-      AppToast.info('Local connection unavailable',
-          detail:
-              'Choose a device on the same Wi-Fi or hotspot, or use Remote.');
+      AppToast.info(AppCopy.text('ui6d441aba'),
+          detail: AppCopy.text('uie70470ef'));
       return false;
     }
     if (pickIfEmpty && selectedFiles.isEmpty) {
@@ -229,15 +228,16 @@ mixin _RemoteSharePickerTargetFlowMixin
         Zap.back();
       }
       AppToast.success(
-        'Transfer started',
-        detail: '${files.length} file(s) queued for $displayName.',
+        AppCopy.text('ui835808fb'),
+        detail: AppCopy.text('ui856d5122',
+            [(files.length).toString(), (displayName).toString()]),
       );
       return true;
     } catch (e) {
       ErrorFeedbackMapper.showToast(
         e,
-        fallbackTitle: 'Transfer failed',
-        fallbackDetail: 'Could not reach target device. Retry in a moment.',
+        fallbackTitle: AppCopy.text('ui8f6e8163'),
+        fallbackDetail: AppCopy.text('uia79b77ff'),
       );
       return false;
     }

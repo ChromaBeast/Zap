@@ -1,4 +1,7 @@
 import 'dart:io' show Directory, File, Platform, Process;
+import 'package:zap/shared/models/share_content_kind.dart';
+import 'package:zap/shared/state/zap.dart';
+import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
@@ -17,6 +20,11 @@ class HistoryFileActionsService {
   }
 
   Future<bool> openPath(String path) async {
+    if (Zap.maybeFind<TransferHistoryMetadataService>()
+            ?.contentKindForPath(path)
+        case ShareContentKind.text || ShareContentKind.link) {
+      return false;
+    }
     if (!await exists(path)) return false;
     if (kIsWeb) return false;
     if (defaultTargetPlatform == TargetPlatform.android) {

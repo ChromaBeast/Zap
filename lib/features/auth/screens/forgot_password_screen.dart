@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -45,8 +46,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       if (!mounted) return;
       final feedback = authFeedbackMessage(
         error,
-        fallbackTitle: 'Reset failed',
-        fallbackDetail: 'Please try again.',
+        fallbackTitle: AppCopy.text('ui93a27e55'),
+        fallbackDetail: AppCopy.text('ui743c7de0'),
       );
       AppToast.error(feedback.title, detail: feedback.detail);
     } finally {
@@ -60,10 +61,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     return AuthShell(
       transitionKey: _sentSuccess,
-      title: _sentSuccess ? 'Check your inbox' : 'Reset password',
+      title: _sentSuccess
+          ? AppCopy.text('ui5213420e')
+          : AppCopy.text('ui679a51e9'),
       subtitle: _sentSuccess
-          ? 'We sent a reset link to ${_emailController.text.trim()}'
-          : "Enter your email and we'll send a reset link.",
+          ? AppCopy.text(
+              'uidcd01328', [(_emailController.text.trim()).toString()])
+          : AppCopy.text('ui1742ce50'),
       form: _sentSuccess ? _sentBody() : _formBody(),
       footer: _sentSuccess
           ? null
@@ -95,7 +99,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         ),
         const SizedBox(height: AppTokens.space32),
         AuthButton(
-          label: 'Back to sign in',
+          label: AppCopy.text('ui5b7ba2af'),
           onTap: _backToLogin,
         ),
       ],
@@ -112,25 +116,30 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AuthTextField(
-              label: 'Email',
+              label: AppCopy.text('ui43352167'),
               isRequired: true,
-              hint: 'email@example.com',
+              hint: AppCopy.text('ui94e61966'),
               controller: _emailController,
               focusNode: _emailFocus,
               prefixIcon: Icon(LucideIcons.mail, size: 18, color: iconColor),
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.username, AutofillHints.email],
+              autofillHints: const [
+                AutofillHints.username,
+                AutofillHints.email
+              ],
               onFieldSubmitted: (_) => _handleReset(),
               validator: (value) {
-                if (value == null || value.isEmpty) return 'Please enter your email';
-                if (!value.contains('@')) return 'Please enter a valid email';
+                if (value == null || value.isEmpty) {
+                  return AppCopy.text('uid36dc6d0');
+                }
+                if (!value.contains('@')) return AppCopy.text('uib3bf70c');
                 return null;
               },
             ),
             const SizedBox(height: AppTokens.space24),
             AuthButton(
-              label: 'Send reset link',
+              label: AppCopy.text('uie10f2988'),
               isLoading: _isLoading,
               onTap: _handleReset,
             ),

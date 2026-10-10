@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
 import 'package:cloud_functions/cloud_functions.dart';
@@ -28,7 +29,8 @@ class TurnCredentialsService {
   static const Duration defaultTtl = Duration(hours: 1);
   static const Duration minTtl = Duration(minutes: 1);
   static const Duration maxTtl = Duration(hours: 6);
-  static const String _persistentTurnCacheKey = 'persistent_turn_credentials_v1';
+  static const String _persistentTurnCacheKey =
+      'persistent_turn_credentials_v1';
 
   final FirebaseFunctions _functions;
   final DateTime Function() _clock;
@@ -47,9 +49,8 @@ class TurnCredentialsService {
     if (!Zap.isRegistered<sys.SystemNoticeService>()) return;
     unawaited(
       Zap.find<sys.SystemNoticeService>().addNotice(
-        title: 'Direct connections only',
-        message: 'Relay servers are unreachable right now. Transfers will use '
-            'direct connections and may fail on strict networks.',
+        title: AppCopy.text('uieaf9dad1'),
+        message: AppCopy.text('uia966d0f0'),
         type: 'turn_unavailable',
         metadata: 'turn_unavailable_session',
       ),
@@ -111,7 +112,8 @@ class TurnCredentialsService {
           <String, Object>{'ttlSeconds': _normalizeTtl(ttl).inSeconds},
         );
 
-        final credentials = TurnCredentials.fromCallableData(result, now: _clock());
+        final credentials =
+            TurnCredentials.fromCallableData(result, now: _clock());
         _cachedCredentials = credentials;
         _savePersistentCache(credentials);
         return credentials;
@@ -164,12 +166,14 @@ class TurnCredentialsService {
     return Zap.find<AuthService>().hasVerifiedSession;
   }
 
-  Future<dynamic> _invokeWithAuthRetry(String name, Map<String, Object> args) async {
+  Future<dynamic> _invokeWithAuthRetry(
+      String name, Map<String, Object> args) async {
     try {
       return await zapInvokeFunction(_functions, name, args);
     } on ZapCallableException catch (error) {
       if (error.code != 'unauthenticated') rethrow;
-      Zap.log('TurnCredentialsService: callable unauthenticated; retrying once.');
+      Zap.log(
+          'TurnCredentialsService: callable unauthenticated; retrying once.');
       await _authGuard(requireVerifiedEmail: true);
       return await zapInvokeFunction(_functions, name, args);
     }

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -35,14 +36,14 @@ Future<void> showSendOptionsSheet(RemoteShareWorkflow controller) {
             ),
             const SizedBox(height: 18),
             Text(
-              'Send files',
+              AppCopy.text('ui34f48578'),
               style: Zap.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Pick files first, then choose where to send them.',
+              AppCopy.text('uib7833b1d'),
               style: Zap.textTheme.bodyMedium?.copyWith(
                 color: Zap.theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
@@ -50,9 +51,8 @@ Future<void> showSendOptionsSheet(RemoteShareWorkflow controller) {
             const SizedBox(height: 20),
             ActionOptionTile(
               icon: Icons.devices_other_rounded,
-              title: 'My devices',
-              subtitle:
-                  'Pick a file, then send to another device on your account.',
+              title: AppCopy.text('ui17b9f9c'),
+              subtitle: AppCopy.text('ui3dd0a1d9'),
               onTap: () async {
                 Zap.back();
                 final picked = await controller.pickFilesForSend(
@@ -66,9 +66,8 @@ Future<void> showSendOptionsSheet(RemoteShareWorkflow controller) {
             const SizedBox(height: 12),
             ActionOptionTile(
               icon: Icons.qr_code_scanner_rounded,
-              title: 'Scan QR',
-              subtitle:
-                  'Scan first, then choose files only after a device is found.',
+              title: AppCopy.text('ui334aaf1b'),
+              subtitle: AppCopy.text('uie13c6bd0'),
               onTap: () async {
                 Zap.back();
                 Zap.toNamed(AppRoutes.scanQr);
@@ -77,8 +76,8 @@ Future<void> showSendOptionsSheet(RemoteShareWorkflow controller) {
             const SizedBox(height: 12),
             ActionOptionTile(
               icon: Icons.people_alt_rounded,
-              title: 'Friends',
-              subtitle: 'Choose a file, then send to one of your contacts.',
+              title: AppCopy.text('ui63cc7b7a'),
+              subtitle: AppCopy.text('uic0a8e29e'),
               onTap: () async {
                 Zap.back();
                 final picked = await controller.pickFilesForSend(
@@ -124,14 +123,14 @@ Future<void> showReceiveOptionsSheet(OfflineNearbyService discovery) {
             ),
             const SizedBox(height: 18),
             Text(
-              'Receive files',
+              AppCopy.text('ui13badd69'),
               style: Zap.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Choose how other devices should send files to this device.',
+              AppCopy.text('ui5ba40b6c'),
               style: Zap.textTheme.bodyMedium?.copyWith(
                 color: Zap.theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
@@ -139,8 +138,8 @@ Future<void> showReceiveOptionsSheet(OfflineNearbyService discovery) {
             const SizedBox(height: 20),
             ActionOptionTile(
               icon: Icons.qr_code_rounded,
-              title: 'Show my QR',
-              subtitle: 'Let your own devices scan and connect quickly.',
+              title: AppCopy.text('ui31c91431'),
+              subtitle: AppCopy.text('ui2fce5efe'),
               onTap: () {
                 Zap.back();
                 Zap.toNamed(AppRoutes.showQr);

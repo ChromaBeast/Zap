@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:path/path.dart' as p;
 
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_models.dart';
@@ -56,7 +57,7 @@ List<AcceptDialogFileGroup> buildAcceptDialogFileGroups(
   }
   if (ungrouped.isNotEmpty) {
     groups.add(AcceptDialogFileGroup(
-      label: 'Other files',
+      label: AppCopy.text('uif8f3c436'),
       files: ungrouped,
       isFolder: false,
     ));

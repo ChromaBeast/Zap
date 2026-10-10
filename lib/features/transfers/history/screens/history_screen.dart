@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/feature_providers.dart';
@@ -45,10 +46,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     // delete in HistoryItemWidget).
     AppConfirmSheet.show<void>(
       context: context,
-      title: 'Delete files',
-      body: '$count selected transfers will be permanently deleted from this '
-          'device and removed from history.',
-      confirmLabel: 'Delete',
+      title: AppCopy.text('ui7beee351'),
+      body: AppCopy.text('ui91b42fd0', [(count).toString()]),
+      confirmLabel: AppCopy.text('ui5797ea6a'),
       destructive: true,
       onConfirm: () => ref
           .read(historyStateProvider)
@@ -72,19 +72,18 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 child: HistoryHeader(),
               ),
               AppSignalBuilder(() => ResponsiveContent(
-                padding: EdgeInsets.zero,
-                child: HistoryCategoryChips(controller: controller),
-              )),
+                    padding: EdgeInsets.zero,
+                    child: HistoryCategoryChips(controller: controller),
+                  )),
               Expanded(
                 child: Stack(
                   children: [
                     AppSignalBuilder(() {
                       if (controller.filteredHistory.isEmpty) {
-                        return const ResponsiveContent(
+                        return ResponsiveContent(
                           child: AppEmptyState(
-                            title: 'No transfers yet',
-                            subtitle:
-                                'Completed, failed, timed-out, and cancelled transfers will show up here so you can reopen, resend, and recover them quickly.',
+                            title: AppCopy.text('uie7409664'),
+                            subtitle: AppCopy.text('uie7ed6381'),
                             iconData: Icons.history_toggle_off_rounded,
                           ),
                         );
@@ -105,8 +104,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                         child: SafeArea(
                           top: false,
                           child: Padding(
-                            padding:
-                                const EdgeInsets.only(bottom: AppTokens.space16),
+                            padding: const EdgeInsets.only(
+                                bottom: AppTokens.space16),
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 560),
                               child: BulkActionBar(

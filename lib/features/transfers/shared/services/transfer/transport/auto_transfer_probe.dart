@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
 import 'transfer_transport.dart';
@@ -19,7 +20,7 @@ Future<TransportProbeResult> safeTransferProbe(
       routeKind: 'unknown',
       connectionSubtype: 'unknown',
       failureReason: TransportFailureReason.timeout,
-      detail: 'Probe timed out.',
+      detail: AppCopy.text('uie030dc74'),
     );
   } catch (error) {
     return TransportProbeResult.unavailable(

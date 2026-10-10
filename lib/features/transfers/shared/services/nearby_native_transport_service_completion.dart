@@ -1,6 +1,7 @@
 part of 'nearby_native_transport_service.dart';
 
-extension NearbyNativeTransportServiceCompletion on NearbyNativeTransportService {
+extension NearbyNativeTransportServiceCompletion
+    on NearbyNativeTransportService {
   Future<void> _completeIncoming(
     _IncomingNearbyMeta meta,
     String savedPath, {
@@ -19,9 +20,9 @@ extension NearbyNativeTransportServiceCompletion on NearbyNativeTransportService
       status: status == 'completed' ? 'Completed' : 'Skipped',
       progress: 1,
       phase: TransferUiPhase.completed,
-      detail: status == 'completed'
-          ? 'Saved on this device over nearby native.'
-          : 'Skipped because the file already exists.',
+      detail: status == "completed"
+          ? AppCopy.text('ui5e6f1bf1')
+          : AppCopy.text('uif9663874'),
     ));
     await _writeHistory(
       transferId: meta.transferId,
@@ -81,4 +82,3 @@ extension NearbyNativeTransportServiceCompletion on NearbyNativeTransportService
     );
   }
 }
-

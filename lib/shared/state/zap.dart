@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 // ignore_for_file: non_constant_identifier_names, constant_identifier_names
 
 import 'dart:async';
@@ -119,10 +120,12 @@ class Zap {
       debugPrint('[AppLog] $message');
     }
     try {
-      if (CapabilityDetector.hasFirebaseCrashlyticsSupport() && Firebase.apps.isNotEmpty) {
+      if (CapabilityDetector.hasFirebaseCrashlyticsSupport() &&
+          Firebase.apps.isNotEmpty) {
         FirebaseCrashlytics.instance.log(message);
         if (error != null) {
-          FirebaseCrashlytics.instance.recordError(error, stackTrace, reason: message);
+          FirebaseCrashlytics.instance
+              .recordError(error, stackTrace, reason: message);
         }
       }
     } catch (_) {}

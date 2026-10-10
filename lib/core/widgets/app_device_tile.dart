@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_motion.dart';
@@ -96,7 +97,7 @@ class AppDeviceTile extends StatelessWidget {
             ),
             if (onSend != null)
               AppButton(
-                label: 'Send',
+                label: AppCopy.text('uif28e14cf'),
                 variant: AppButtonVariant.secondary,
                 compact: true,
                 onTap: onSend,

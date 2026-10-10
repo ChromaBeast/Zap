@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -20,15 +21,19 @@ class HistoryHeader extends ConsumerWidget {
       final totalVolume = FileSizeFormatter.format(analytics.totalBytes);
 
       return AppPageHeader(
-        title: 'History',
-        subtitle: '$totalFiles transfers  •  ${analytics.sentCount} sent  •  $totalVolume volume',
+        title: AppCopy.text('ui7d96597f'),
+        subtitle: AppCopy.text('uic25fc0d8', [
+          (totalFiles).toString(),
+          (analytics.sentCount).toString(),
+          (totalVolume).toString()
+        ]),
         actions: [
           AppIconButton(
             icon: LucideIcons.trash,
             iconSize: 20,
             color: AppTokens.signalRose,
             onTap: () => controller.clearHistory(),
-            tooltip: 'Clear history',
+            tooltip: AppCopy.text('ui3813826e'),
           ),
         ],
       );

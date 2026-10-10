@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/profile/utils/support_actions.dart';
@@ -17,7 +18,7 @@ class AuthLegalFooter extends StatelessWidget {
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text('By continuing, you agree and accept our ', style: muted),
+        Text(AppCopy.text('ui6f2c7466'), style: muted),
         Semantics(
           link: true,
           child: InkWell(
@@ -29,7 +30,7 @@ class AuthLegalFooter extends StatelessWidget {
                 vertical: AppTokens.space4,
               ),
               child: Text(
-                'Privacy Policy',
+                AppCopy.text('ui2526541f'),
                 style: AppTokens.bodyMd.copyWith(
                   color: AppTokens.signalBlue,
                   fontWeight: FontWeight.w700,

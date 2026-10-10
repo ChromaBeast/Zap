@@ -3,12 +3,14 @@ part of 'history_feature_state.dart';
 extension HistoryFeatureStateAutoResume on HistoryFeatureState {
   void _initAutoResumeListeners() {
     if (Zap.isRegistered<DeviceService>()) {
-      _devicesResumeSub = Zap.find<DeviceService>().myDevices.stream.listen((devices) {
+      _devicesResumeSub =
+          Zap.find<DeviceService>().myDevices.stream.listen((devices) {
         _checkAutoResumeForDevices(devices);
       });
     }
     if (Zap.isRegistered<FriendsService>()) {
-      _friendsResumeSub = Zap.find<FriendsService>().friends.stream.listen((friends) {
+      _friendsResumeSub =
+          Zap.find<FriendsService>().friends.stream.listen((friends) {
         _checkAutoResumeForFriends(friends);
       });
     }
@@ -47,7 +49,7 @@ extension HistoryFeatureStateAutoResume on HistoryFeatureState {
 
         for (final match in matches) {
           toggleAutoResume(match.id);
-          AppToast.info('Device "${device.name}" reconnected. Resuming failed transfer…');
+          AppToast.info(AppCopy.text('uie369b5f1', [(device.name).toString()]));
           resendEntry(match);
         }
       }
@@ -70,12 +72,14 @@ extension HistoryFeatureStateAutoResume on HistoryFeatureState {
 
           final metadata = metadataFor(entry);
           return metadata?.targetUid == friend.friendUserId ||
-              entry.userOrDeviceName.toLowerCase() == friend.friendDisplayName.toLowerCase();
+              entry.userOrDeviceName.toLowerCase() ==
+                  friend.friendDisplayName.toLowerCase();
         }).toList();
 
         for (final match in matches) {
           toggleAutoResume(match.id);
-          AppToast.info('Friend "${friend.friendDisplayName}" is online. Resuming failed transfer…');
+          AppToast.info(AppCopy.text(
+              'ui9dd9e17a', [(friend.friendDisplayName).toString()]));
           resendEntry(match);
         }
       }

@@ -3,6 +3,7 @@ import { TickerMarquee } from "@/components/ticker-marquee";
 import { HeroTransferCards } from "@/components/hero-transfer-cards";
 import { StatsGrid } from "@/components/stats-grid";
 import { ModesShowcase } from "@/components/modes-showcase";
+import { MediaShowcase } from "@/components/media-showcase";
 import { StepsSection } from "@/components/steps-section";
 import { FeaturesBento } from "@/components/features-bento";
 import { DownloadCta } from "@/components/download-cta";
@@ -62,16 +63,19 @@ export default function HomePage() {
       {/* 4. Transfer Modes Showcase */}
       <ModesShowcase />
 
-      {/* 5. 3-Step Experience */}
+      {/* 5. Product Video and Screenshots */}
+      <MediaShowcase />
+
+      {/* 6. 3-Step Experience */}
       <StepsSection />
 
-      {/* 6. Deep Features & Security Bento */}
+      {/* 7. Deep Features & Security Bento */}
       <FeaturesBento />
 
-      {/* 7. Download Callout Section */}
+      {/* 8. Download Callout Section */}
       <DownloadCta />
 
-      {/* 8. Dark Reverse Marquee before Footer */}
+      {/* 9. Dark Reverse Marquee before Footer */}
       <TickerMarquee theme="dark" reverse />
     </main>
   );

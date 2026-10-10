@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -32,17 +33,17 @@ class MainScreenNavBar extends StatelessWidget {
     final items = [
       (
         icon: LucideIcons.house,
-        label: 'Home',
+        label: AppCopy.text('ui52f50eae'),
         count: badges.attentionTransfers,
       ),
       (
         icon: LucideIcons.users,
-        label: 'Friends',
+        label: AppCopy.text('ui63cc7b7a'),
         count: badges.friendsTabBadge,
       ),
       (
         icon: LucideIcons.rotate_ccw_clock,
-        label: 'History',
+        label: AppCopy.text('ui7d96597f'),
         count: badges.historyTabBadge,
       ),
     ];
@@ -64,7 +65,8 @@ class MainScreenNavBar extends StatelessWidget {
                   border: Border.all(color: borderColor),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.08),
+                      color:
+                          Colors.black.withValues(alpha: isDark ? 0.25 : 0.08),
                       blurRadius: 16,
                       offset: const Offset(0, 8),
                     ),
@@ -175,7 +177,7 @@ class _NavBarQuickActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Quick actions',
+      label: AppCopy.text('uie9ec213f'),
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
@@ -191,7 +193,8 @@ class _NavBarQuickActionButton extends StatelessWidget {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: AppTokens.signalBlue.withValues(alpha: isDark ? 0.35 : 0.25),
+                    color: AppTokens.signalBlue
+                        .withValues(alpha: isDark ? 0.35 : 0.25),
                     blurRadius: 16,
                     offset: const Offset(0, 8),
                   ),

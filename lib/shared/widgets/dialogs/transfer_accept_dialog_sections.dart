@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
@@ -104,7 +105,7 @@ class TransferAcceptContent extends StatelessWidget {
                     ),
                   ),
                   subtitle: Text(
-                    'Future requests will use your saved folder and duplicate policy.',
+                    AppCopy.text('uic6e4fcbf'),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: subtitleColor,
                     ),
@@ -123,7 +124,8 @@ class TransferAcceptContent extends StatelessWidget {
               _buildFileList(),
               const SizedBox(height: 6),
               Text(
-                'Selected size: ${FileSizeFormatter.format(selectedBytes)}',
+                AppCopy.text('ui3f51462b',
+                    [(FileSizeFormatter.format(selectedBytes)).toString()]),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: subtitleColor,
                   fontWeight: FontWeight.w700,
@@ -194,14 +196,15 @@ class _FileListHeader extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            'Files to receive',
+            AppCopy.text('ui823681e8'),
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
           ),
         ),
         Text(
-          '$selectedCount/$totalCount selected',
+          AppCopy.text('uie7855fa0',
+              [(selectedCount).toString(), (totalCount).toString()]),
           style: theme.textTheme.bodySmall?.copyWith(
             color: subtitleColor,
             fontWeight: FontWeight.w700,

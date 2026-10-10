@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'dart:io' show File;
 import 'package:flutter/foundation.dart' show kIsWeb;

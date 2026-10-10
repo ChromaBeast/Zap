@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/core_providers.dart';
@@ -12,7 +13,9 @@ class AppearanceSettingsCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ctrl = ref.watch(themeSettingsProvider);
-    const activeLangName = 'English';
+    final locale = ref.watch(localeServiceProvider);
+    final activeLangName =
+        locale.locale.value.languageCode == 'hi' ? 'हिंदी' : 'English';
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -28,7 +31,7 @@ class AppearanceSettingsCard extends ConsumerWidget {
                 : (ctrl.isDark
                     ? Icons.dark_mode_rounded
                     : Icons.light_mode_rounded),
-            title: 'Theme',
+            title: AppCopy.text('ui4eaf7c92'),
             subtitle: ctrl.selection.label,
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => ThemePickerSheet.show(context),
@@ -36,8 +39,8 @@ class AppearanceSettingsCard extends ConsumerWidget {
           const SettingsHairlineDivider(),
           AppSettingsTile(
             icon: Icons.language_rounded,
-            title: 'Language',
-            subtitle: 'Current: $activeLangName',
+            title: AppCopy.text('ui9a73db9b'),
+            subtitle: AppCopy.text('uid238c97c', [(activeLangName).toString()]),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => LanguagePickerSheet.show(context),
           ),

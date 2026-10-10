@@ -14,8 +14,8 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
     if (deviceId == null) {
       if (allowUiFeedback) {
         AppToast.error(
-          'Device not ready',
-          detail: 'Please try again in a moment.',
+          AppCopy.text('uifc966021'),
+          detail: AppCopy.text('uiae9f3da4'),
         );
       }
       _handledRequestIds.remove(request.id);
@@ -93,8 +93,8 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
 
     if (allowUiFeedback) {
       AppToast.info(
-        'Waiting for sender connection…',
-        detail: 'Transfer accepted',
+        AppCopy.text('ui9021f278'),
+        detail: AppCopy.text('ui92243173'),
       );
     }
     _requestActionsInFlight.remove(request.id);
@@ -132,13 +132,13 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
           e.code == 'permission-denied') {
         if (allowUiFeedback) {
           AppToast.info(
-            'Request already handled',
-            detail: 'Another device accepted or rejected it.',
+            AppCopy.text('ui6c1f346c'),
+            detail: AppCopy.text('ui4896335f'),
           );
         }
       } else {
         if (allowUiFeedback) {
-          AppToast.error('Accept failed', detail: e.message);
+          AppToast.error(AppCopy.text('ui14d643a6'), detail: e.message);
         }
         Zap.log('FriendShare: acceptRequest failed: ${e.code} ${e.message}');
       }
@@ -150,8 +150,8 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
       if (allowUiFeedback) {
         ErrorFeedbackMapper.showToast(
           e,
-          fallbackTitle: 'Accept failed',
-          fallbackDetail: 'Could not accept the transfer request.',
+          fallbackTitle: AppCopy.text('ui14d643a6'),
+          fallbackDetail: AppCopy.text('ui433d7a46'),
         );
       }
       Zap.log('FriendShare: acceptRequest failed: $e');

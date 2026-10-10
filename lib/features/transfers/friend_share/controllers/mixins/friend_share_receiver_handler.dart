@@ -67,7 +67,7 @@ extension FriendShareReceiverHandler on FriendShareWorkflow {
       );
       _setActions(
         transferId,
-        primaryLabel: 'Accept',
+        primaryLabel: AppCopy.text('ui50b26149'),
         primaryAction: () {
           _update(
             transferId,
@@ -81,7 +81,7 @@ extension FriendShareReceiverHandler on FriendShareWorkflow {
           _setActions(transferId);
           unawaited(_promptRequestAcceptance(req));
         },
-        secondaryLabel: 'Decline',
+        secondaryLabel: AppCopy.text('ui58eaef39'),
         secondaryAction: () {
           if (!_requestActionsInFlight.add(req.id)) return;
           _handledRequestIds.add(req.id);
@@ -94,7 +94,8 @@ extension FriendShareReceiverHandler on FriendShareWorkflow {
               phase: TransferUiPhase.cancelled);
           _setActions(transferId);
           _requestService.rejectRequest(req.id).catchError((Object error) {
-            Zap.log('FriendShareReceiverHandler: Failed to reject request: $error');
+            Zap.log(
+                'FriendShareReceiverHandler: Failed to reject request: $error');
           }).whenComplete(() {
             _requestActionsInFlight.remove(req.id);
             _transfers.remove(transferId);
@@ -103,17 +104,15 @@ extension FriendShareReceiverHandler on FriendShareWorkflow {
       );
     }
 
-    final staleIds = _transfers.keys
-        .where((id) {
-          if (!id.startsWith('friend_request:')) return false;
-          final reqId = id.substring('friend_request:'.length);
-          if (_handledRequestIds.contains(reqId) ||
-              _requestActionsInFlight.contains(reqId)) {
-            return false;
-          }
-          return !pendingIds.contains(id);
-        })
-        .toList(growable: false);
+    final staleIds = _transfers.keys.where((id) {
+      if (!id.startsWith('friend_request:')) return false;
+      final reqId = id.substring('friend_request:'.length);
+      if (_handledRequestIds.contains(reqId) ||
+          _requestActionsInFlight.contains(reqId)) {
+        return false;
+      }
+      return !pendingIds.contains(id);
+    }).toList(growable: false);
     for (final staleId in staleIds) {
       _transfers.remove(staleId);
     }

@@ -32,8 +32,8 @@ mixin _RemoteSharePickerFileSelectionMixin
     } catch (e) {
       ErrorFeedbackMapper.showToast(
         e,
-        fallbackTitle: 'Failed to pick files',
-        fallbackDetail: 'Check storage access and try again.',
+        fallbackTitle: AppCopy.text('ui91d68789'),
+        fallbackDetail: AppCopy.text('ui2194336e'),
       );
     }
   }
@@ -41,8 +41,8 @@ mixin _RemoteSharePickerFileSelectionMixin
   Future<void> pickFolder({bool replaceSelection = false}) async {
     if (kIsWeb) {
       AppToast.info(
-        'Folders are not supported here',
-        detail: 'Folder picking is available on mobile and desktop builds.',
+        AppCopy.text('uie1be7ddb'),
+        detail: AppCopy.text('uia55cd584'),
       );
       return;
     }
@@ -55,8 +55,8 @@ mixin _RemoteSharePickerFileSelectionMixin
       final folderFiles = await ShareableFile.fromDirectory(directoryPath);
       if (folderFiles.isEmpty) {
         AppToast.info(
-          'Folder is empty',
-          detail: 'Choose a folder that contains files to share.',
+          AppCopy.text('ui52b8bfaa'),
+          detail: AppCopy.text('uiaa3f8ce0'),
         );
         return;
       }
@@ -65,15 +65,17 @@ mixin _RemoteSharePickerFileSelectionMixin
         replaceSelection: replaceSelection,
       );
       AppToast.success(
-        'Folder added',
-        detail:
-            '${folderFiles.length} file(s) added from ${directoryPath.split(Platform.pathSeparator).last}.',
+        AppCopy.text('ui58742b43'),
+        detail: AppCopy.text('uiec8c7db2', [
+          (folderFiles.length).toString(),
+          (directoryPath.split(Platform.pathSeparator).last).toString()
+        ]),
       );
     } catch (e) {
       ErrorFeedbackMapper.showToast(
         e,
-        fallbackTitle: 'Failed to pick folder',
-        fallbackDetail: 'Check folder access permissions and retry.',
+        fallbackTitle: AppCopy.text('ui939972b6'),
+        fallbackDetail: AppCopy.text('uif99572e0'),
       );
     }
   }
@@ -109,7 +111,7 @@ mixin _RemoteSharePickerFileSelectionMixin
             .toList(growable: false),
       );
       AppToast.info(
-        '$skippedCount duplicate file(s) skipped',
+        AppCopy.text('uicc0eb1a', [(skippedCount).toString()]),
       );
     } else {
       selectionDedupeSummary.value = const SelectionDedupeSummary();
@@ -140,14 +142,15 @@ mixin _RemoteSharePickerFileSelectionMixin
         Zap.back();
       }
       AppToast.success(
-        'Transfer started',
-        detail: '${files.length} file(s) queued for ${device.name}.',
+        AppCopy.text('ui835808fb'),
+        detail: AppCopy.text('ui856d5122',
+            [(files.length).toString(), (device.name).toString()]),
       );
     } catch (e) {
       ErrorFeedbackMapper.showToast(
         e,
-        fallbackTitle: 'Transfer failed',
-        fallbackDetail: 'Check connection and try sending again.',
+        fallbackTitle: AppCopy.text('ui8f6e8163'),
+        fallbackDetail: AppCopy.text('ui6e13cbcb'),
       );
     }
   }
@@ -186,14 +189,15 @@ mixin _RemoteSharePickerFileSelectionMixin
       }
 
       AppToast.success(
-        'Transfer started',
-        detail: '${files.length} file(s) queued for $friendName.',
+        AppCopy.text('ui835808fb'),
+        detail: AppCopy.text(
+            'ui856d5122', [(files.length).toString(), (friendName).toString()]),
       );
     } catch (e) {
       ErrorFeedbackMapper.showToast(
         e,
-        fallbackTitle: 'Transfer failed',
-        fallbackDetail: 'Check recipient availability and retry.',
+        fallbackTitle: AppCopy.text('ui8f6e8163'),
+        fallbackDetail: AppCopy.text('uiff9fd14e'),
       );
     }
   }
@@ -219,15 +223,16 @@ mixin _RemoteSharePickerFileSelectionMixin
         Zap.back();
       }
       AppToast.success(
-        'Transfer started',
-        detail: '${files.length} file(s) queued for ${peer.displayName}.',
+        AppCopy.text('ui835808fb'),
+        detail: AppCopy.text('ui856d5122',
+            [(files.length).toString(), (peer.displayName).toString()]),
       );
       return true;
     } catch (e) {
       ErrorFeedbackMapper.showToast(
         e,
-        fallbackTitle: 'Transfer failed',
-        fallbackDetail: 'Nearby transfer could not start. Try again.',
+        fallbackTitle: AppCopy.text('ui8f6e8163'),
+        fallbackDetail: AppCopy.text('ui5f8d9a4a'),
       );
       return false;
     }
@@ -248,9 +253,8 @@ mixin _RemoteSharePickerFileSelectionMixin
       }
     }
     if (mode == TransferSendMode.local) {
-      AppToast.info('Local connection unavailable',
-          detail:
-              'Connect both devices to the same Wi-Fi or hotspot, or choose Remote.');
+      AppToast.info(AppCopy.text('ui6d441aba'),
+          detail: AppCopy.text('ui300cf4c9'));
       return false;
     }
     return _sendSelectedFilesToDirectTarget(

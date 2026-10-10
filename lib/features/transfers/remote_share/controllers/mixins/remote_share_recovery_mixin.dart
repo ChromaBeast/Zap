@@ -1,4 +1,5 @@
 part of '../remote_share_workflow.dart';
+
 mixin _RemoteShareRecoveryMixin on _RemoteShareStateMixin {
   TransferRecoveryService get _recovery => Zap.find<TransferRecoveryService>();
   @override
@@ -17,7 +18,7 @@ mixin _RemoteShareRecoveryMixin on _RemoteShareStateMixin {
         files: [TransferRecoveryFile.fromShareableFile(file, effectiveId)],
         updatedAt: DateTime.now(),
         status: 'Interrupted',
-        detail: 'Tap Retry to continue sending.',
+        detail: AppCopy.text('ui7b9999aa'),
         metadata: {
           'targetUid': targetUid,
           if (displayName != null) 'displayName': displayName,
@@ -25,6 +26,7 @@ mixin _RemoteShareRecoveryMixin on _RemoteShareStateMixin {
       ),
     );
   }
+
   @override
   void _rememberRemoteDirectRecovery({
     required List<ShareableFile> files,
@@ -46,7 +48,7 @@ mixin _RemoteShareRecoveryMixin on _RemoteShareStateMixin {
         ],
         updatedAt: DateTime.now(),
         status: 'Interrupted',
-        detail: 'Tap Retry to continue sending.',
+        detail: AppCopy.text('ui7b9999aa'),
         metadata: {
           'targetUid': targetUid,
           'targetDeviceId': targetDeviceId,
@@ -59,6 +61,7 @@ mixin _RemoteShareRecoveryMixin on _RemoteShareStateMixin {
       ),
     );
   }
+
   @override
   void _updateRemoteRecovery(
     Iterable<String> transferIds, {
@@ -75,10 +78,12 @@ mixin _RemoteShareRecoveryMixin on _RemoteShareStateMixin {
     if (job == null) return;
     _recovery.updateJob(job.jobId, status: status, detail: detail);
   }
+
   @override
   void _clearRemoteRecovery(Iterable<String> transferIds) {
     _recovery.removeTransferIds(transferIds);
   }
+
   void _restoreRemoteRecoveryTransfers() {
     final jobs = [
       ..._recovery.jobsForKind(TransferRecoveryKind.remoteFriend),
@@ -91,15 +96,16 @@ mixin _RemoteShareRecoveryMixin on _RemoteShareStateMixin {
           job.jobId,
           files: recoverable,
           detail: recoverable.isEmpty
-              ? 'The original files are no longer available.'
-              : 'Missing files were removed from this retry.',
+              ? AppCopy.text('uie8a961bd')
+              : AppCopy.text('ui18c6da5f'),
         );
       }
       final filesToShow = recoverable.isEmpty ? job.files : recoverable;
       for (var i = 0; i < filesToShow.length; i += 1) {
         final file = filesToShow[i];
-        final targetLabel =
-            job.stringMeta('displayName') ?? job.stringMeta('targetUid') ?? 'Device';
+        final targetLabel = job.stringMeta('displayName') ??
+            job.stringMeta('targetUid') ??
+            'Device';
         final existingIndex = _activeRemoteTransfers
             .indexWhere((item) => item.id == file.transferId);
         final status =
@@ -135,7 +141,9 @@ mixin _RemoteShareRecoveryMixin on _RemoteShareStateMixin {
         }
         _setTransferActions(
           file.transferId,
-          primaryLabel: recoverable.isEmpty ? 'Dismiss' : 'Retry',
+          primaryLabel: recoverable.isEmpty
+              ? AppCopy.text('ui265915f3')
+              : AppCopy.text('ui8036af59'),
           primaryAction: () {
             if (recoverable.isEmpty) {
               _dismissRecoveredRemoteJob(job);
@@ -143,7 +151,8 @@ mixin _RemoteShareRecoveryMixin on _RemoteShareStateMixin {
             }
             unawaited(_retryRecoveredRemoteJob(job.jobId));
           },
-          secondaryLabel: recoverable.isEmpty ? null : 'Dismiss',
+          secondaryLabel:
+              recoverable.isEmpty ? null : AppCopy.text('ui265915f3'),
           secondaryAction: recoverable.isEmpty
               ? null
               : () => _dismissRecoveredRemoteJob(job),

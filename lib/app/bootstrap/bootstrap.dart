@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -14,6 +15,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/app/background/background_service_initializer.dart';
 import 'package:zap/shared/services/device/foreground_service_manager.dart';
+import 'package:zap/shared/services/system/desktop/desktop_integration_service.dart';
 
 Future<void> bootstrapZapApp() async {
   final startupStopwatch = Stopwatch()..start();
@@ -60,15 +62,15 @@ Future<void> bootstrapZapApp() async {
                 const Icon(Icons.error_outline_rounded,
                     color: Colors.redAccent, size: 64),
                 const SizedBox(height: 16),
-                const Text(
-                  'Something went wrong',
+                Text(
+                  AppCopy.text('ui76fc465e'),
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   kDebugMode
                       ? details.exceptionAsString()
-                      : 'An unexpected error occurred. The team has been notified.',
+                      : AppCopy.text('ui5dd76094'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.grey),
                 ),
@@ -81,6 +83,9 @@ Future<void> bootstrapZapApp() async {
   };
 
   await GetStorage.init();
+  if (AppPlatform.isWindows) {
+    await Zap.put(DesktopIntegrationService(), permanent: true).initialize();
+  }
   await ForegroundServiceManager.initialize();
 
   final firebaseManager = FirebaseServiceManager();

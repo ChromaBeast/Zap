@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -53,8 +54,8 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       final feedback = authFeedbackMessage(
         error,
-        fallbackTitle: 'Login failed',
-        fallbackDetail: 'Please try again.',
+        fallbackTitle: AppCopy.text('uib62966b7'),
+        fallbackDetail: AppCopy.text('ui743c7de0'),
       );
       AppToast.error(feedback.title, detail: feedback.detail);
     } finally {
@@ -67,8 +68,8 @@ class _LoginScreenState extends State<LoginScreen> {
     final iconColor = AppTokens.mutedTextFor(context);
 
     return AuthShell(
-      title: "Let's Sign in",
-      subtitle: 'Get started with a registered account',
+      title: AppCopy.text('ui1ed888f4'),
+      subtitle: AppCopy.text('ui377594b4'),
       form: AutofillGroup(
         child: Form(
           key: _formKey,
@@ -76,24 +77,29 @@ class _LoginScreenState extends State<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               AuthTextField(
-                label: 'Email',
-                hint: 'email@example.com',
+                label: AppCopy.text('ui43352167'),
+                hint: AppCopy.text('ui94e61966'),
                 controller: _emailController,
                 focusNode: _emailFocus,
                 prefixIcon: Icon(LucideIcons.mail, size: 18, color: iconColor),
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
-                autofillHints: const [AutofillHints.username, AutofillHints.email],
+                autofillHints: const [
+                  AutofillHints.username,
+                  AutofillHints.email
+                ],
                 onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                 validator: (value) {
-                  if (value == null || value.isEmpty) return 'Please enter your email';
-                  if (!value.contains('@')) return 'Please enter a valid email';
+                  if (value == null || value.isEmpty) {
+                    return AppCopy.text('uid36dc6d0');
+                  }
+                  if (!value.contains('@')) return AppCopy.text('uib3bf70c');
                   return null;
                 },
               ),
               const SizedBox(height: AppTokens.space16),
               AuthTextField(
-                label: 'Password',
+                label: AppCopy.text('ui2cc30838'),
                 hint: '••••••••',
                 controller: _passwordController,
                 focusNode: _passwordFocus,
@@ -103,8 +109,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 autofillHints: const [AutofillHints.password],
                 onFieldSubmitted: (_) => _handleLogin(),
                 validator: (value) {
-                  if (value == null || value.isEmpty) return 'Please enter your password';
-                  if (value.length < 6) return 'Password must be at least 6 characters';
+                  if (value == null || value.isEmpty) {
+                    return AppCopy.text('uif8b9b41');
+                  }
+                  if (value.length < 6) return AppCopy.text('uic936ae54');
                   return null;
                 },
               ),
@@ -115,18 +123,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: AuthCheckbox(
                       value: _rememberMe,
                       onChanged: (v) => setState(() => _rememberMe = v),
-                      labelText: 'Remember me',
+                      labelText: AppCopy.text('ui844e6efc'),
                     ),
                   ),
                   AuthInlineLink(
-                    label: 'Forgot password?',
+                    label: AppCopy.text('uie2619568'),
                     onTap: () => Zap.toNamed(AppRoutes.forgotPassword),
                   ),
                 ],
               ),
               const SizedBox(height: AppTokens.space24),
               AuthButton(
-                label: 'Sign in',
+                label: AppCopy.text('ui744be623'),
                 isLoading: _isLoading,
                 onTap: _handleLogin,
               ),

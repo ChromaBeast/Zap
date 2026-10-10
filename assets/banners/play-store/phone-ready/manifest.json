@@ -1,0 +1,32 @@
+[
+  {
+    "file": "01-share-anywhere.png",
+    "size": "1080x1920",
+    "mode": "RGB",
+    "bytes": 245147
+  },
+  {
+    "file": "02-recipient-first.png",
+    "size": "1080x1920",
+    "mode": "RGB",
+    "bytes": 195216
+  },
+  {
+    "file": "03-choose-files.png",
+    "size": "1080x1920",
+    "mode": "RGB",
+    "bytes": 212626
+  },
+  {
+    "file": "04-transfer-preferences.png",
+    "size": "1080x1920",
+    "mode": "RGB",
+    "bytes": 220942
+  },
+  {
+    "file": "05-choose-your-theme.png",
+    "size": "1080x1920",
+    "mode": "RGB",
+    "bytes": 131277
+  }
+]

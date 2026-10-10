@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 
 class HomeWarmupSectionStack extends StatelessWidget {
@@ -5,18 +6,18 @@ class HomeWarmupSectionStack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         HomeWarmupPlaceholderSection(
-          title: 'Target sync',
-          subtitle: 'Loading devices and saved targets',
+          title: AppCopy.text('uifbaf1b33'),
+          subtitle: AppCopy.text('ui2bb86d40'),
           icon: Icons.devices_outlined,
         ),
         SizedBox(height: 12),
         HomeWarmupPlaceholderSection(
-          title: 'Friend sync',
-          subtitle: 'Loading friends and shared targets',
+          title: AppCopy.text('ui4e570d50'),
+          subtitle: AppCopy.text('ui327af582'),
           icon: Icons.group_outlined,
         ),
       ],
@@ -80,7 +81,8 @@ class HomeWarmupPlaceholderSection extends StatelessWidget {
                     Text(
                       subtitle,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.62),
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.62),
                       ),
                     ),
                   ],

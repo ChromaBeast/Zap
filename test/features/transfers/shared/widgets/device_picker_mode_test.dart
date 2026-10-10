@@ -1,12 +1,107 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/device_picker_card.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/device_picker_empty_card.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/device_picker_targets.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/transfer_mode_selector.dart';
+import 'package:zap/shared/models/device_model.dart';
 
 void main() {
+  testWidgets('availability uses icon colour without repeating status text',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData.dark(),
+      home: Scaffold(
+        body: Column(children: [
+          for (final online in [true, false])
+            CircularTargetCard(
+              target: PickerTarget(
+                name: online ? 'Online laptop' : 'Sleeping phone',
+                type: online ? 'laptop' : 'phone',
+                kind: PickerTargetKind.ownDevice,
+                isOwnDevice: true,
+                isOnline: online,
+                connectionLabel:
+                    online ? 'Internet' : 'Open Zap on this device',
+                onTap: () {},
+              ),
+            ),
+        ]),
+      ),
+    ));
+    expect(find.textContaining('Offline'), findsNothing);
+    expect(find.textContaining('Available'), findsNothing);
+    expect(find.text('My device · Open Zap on this device'), findsOneWidget);
+    expect(find.text('My device · Internet'), findsOneWidget);
+    final laptop = tester.widget<Icon>(find.byIcon(Icons.laptop_rounded));
+    final phone = tester.widget<Icon>(find.byIcon(Icons.phone_android_rounded));
+    expect(laptop.color, AppTokens.signalGreen);
+    expect(phone.color, isNot(AppTokens.signalGreen));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('devices show device icons while friends retain avatars',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Column(children: [
+          for (final kind in [
+            PickerTargetKind.ownDevice,
+            PickerTargetKind.nearby
+          ])
+            CircularTargetCard(
+              target: PickerTarget(
+                name: kind.name,
+                type: kind == PickerTargetKind.ownDevice ? 'laptop' : 'phone',
+                kind: kind,
+                initials: 'Me',
+                onTap: () {},
+              ),
+            ),
+          CircularTargetCard(
+            target: PickerTarget(
+              name: 'Friend',
+              type: 'phone',
+              kind: PickerTargetKind.friend,
+              initials: 'F',
+              onTap: () {},
+            ),
+          ),
+        ]),
+      ),
+    ));
+    expect(find.byIcon(Icons.laptop_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.phone_android_rounded), findsOneWidget);
+    expect(find.byType(AppAvatar), findsOneWidget);
+    expect(find.text('Me'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('shared target factories classify desktop and phone operating systems',
+      () {
+    for (final os in ['Windows', 'macOS', 'Linux', 'Android', 'iOS']) {
+      final target = DevicePickerTargets.device(
+        DeviceModel(
+          id: os,
+          name: os,
+          os: os,
+          lastSeen: DateTime.now(),
+          isOnline: true,
+        ),
+        mode: TransferSendMode.remote,
+        sameLocalNetwork: false,
+        onTap: () {},
+      );
+      expect(target.type, ['Android', 'iOS'].contains(os) ? 'phone' : 'laptop');
+      expect(target.imageUrl, isNull);
+      expect(target.initials, isNull);
+    }
+  });
+
   testWidgets('mode selector fits narrow screens with enlarged text',
       (tester) async {
     tester.view.physicalSize = const Size(320, 800);
@@ -53,10 +148,12 @@ void main() {
         ]),
       ),
     ))));
+    await tester.tap(find.text('Connection options'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Local'));
     await tester.pumpAndSettle();
     expect(mode, TransferSendMode.local);
-    expect(find.text(TransferSendMode.local.description), findsOneWidget);
+    expect(find.text(TransferSendMode.local.description), findsWidgets);
     expect(
         find.text('Family Windows laptop in the living room'), findsOneWidget);
     expect(tester.takeException(), isNull);

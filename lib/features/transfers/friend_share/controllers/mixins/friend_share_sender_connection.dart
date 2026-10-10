@@ -25,7 +25,7 @@ extension FriendShareSenderConnection on FriendShareWorkflow {
           fileName: desc.file.name,
           isDownload: false,
           status: 'Starting transfer…',
-          detail: 'Direct connection is open.',
+          detail: AppCopy.text('uie182a7a6'),
           stage: TransferNotificationStage.transferring,
         );
       }
@@ -35,6 +35,7 @@ extension FriendShareSenderConnection on FriendShareWorkflow {
           'targetDeviceId': acceptedDeviceId,
         });
         final finalization = await _webRTCManager.sendData(
+          contentKind: desc.file.contentKind,
           transferId: desc.transferId,
           transferSessionId: sessionId,
           name: desc.file.name,
@@ -69,7 +70,7 @@ extension FriendShareSenderConnection on FriendShareWorkflow {
                   transferId: desc.transferId,
                   fileName: desc.file.name,
                   isDownload: false,
-                  detail: 'Recipient confirmed the file was saved.',
+                  detail: AppCopy.text('ui5bfa2ae0'),
                 )).catchError((Object error) {
               Zap.log('FriendShare: completion notification failed: $error');
             }));
@@ -155,8 +156,9 @@ extension FriendShareSenderConnection on FriendShareWorkflow {
               status: 'cancelled',
               detail: e.finalization.detail ??
                   (e.finalization.actor != null
-                      ? 'Cancelled by ${e.finalization.actor}.'
-                      : 'Transfer cancelled.'),
+                      ? AppCopy.text(
+                          'ui93faae63', [(e.finalization.actor).toString()])
+                      : AppCopy.text('ui7cbb7401')),
               actor: e.finalization.actor,
               reason: e.finalization.reason,
             ),

@@ -131,9 +131,9 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
       status: status == 'completed' ? 'Completed' : 'Skipped',
       progress: 1,
       phase: TransferUiPhase.completed,
-      detail: status == 'completed'
-          ? 'Saved on this device over LAN.'
-          : 'Skipped because the file already exists.',
+      detail: status == "completed"
+          ? AppCopy.text('ui44cad7a6')
+          : AppCopy.text('uif9663874'),
     ));
     _progressSamplers.remove(transferId);
     await _writeHistory(

@@ -103,6 +103,7 @@ class TransferRecoveryService extends AppResource {
   }
 
   Future<void>? _pendingWrite;
+  Future<void> flush() => _pendingWrite ?? Future<void>.value();
 
   void _scheduleWrite() {
     final payload = jobs.map((job) => job.toJson()).toList(growable: false);
@@ -144,8 +145,8 @@ class TransferRecoveryService extends AppResource {
     final pruned = jobs.where((job) {
       final isExpired = now.difference(job.updatedAt).inDays > 7;
       if (isExpired) return false;
-      final allMissing = job.files.every((file) =>
-          file.filePath != '__content_uri__' && !file.existsSync);
+      final allMissing = job.files.every(
+          (file) => file.filePath != '__content_uri__' && !file.existsSync);
       if (allMissing) return false;
       return true;
     }).toList();

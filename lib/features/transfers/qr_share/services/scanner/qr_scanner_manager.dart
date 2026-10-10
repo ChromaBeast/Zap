@@ -58,7 +58,7 @@ class _QRScannerScreenState extends State<_QRScannerScreen> {
         child: Column(
           children: [
             AppPageHeader(
-              title: 'Scan QR code',
+              title: AppCopy.text('uic5358468'),
               implyLeading: true,
               actions: [
                 AppPageHeaderButton(
@@ -88,8 +88,8 @@ class _QRScannerScreenState extends State<_QRScannerScreen> {
                           color: Colors.black54,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Text(
-                          'Point camera at a Zap QR code',
+                        child: Text(
+                          AppCopy.text('uida059c79'),
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 16,

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -50,8 +51,7 @@ class ReceivePreferencesService extends AppResource {
   bool get silentReceiveTrusted =>
       _storage.read<bool>(_silentReceiveTrustedKey) ?? false;
 
-  bool get quickAccept =>
-      _storage.read<bool>(_quickAcceptKey) ?? true;
+  bool get quickAccept => _storage.read<bool>(_quickAcceptKey) ?? true;
 
   bool get backgroundReceiveEnabled =>
       _storage.read<bool>(_backgroundReceiveEnabledKey) ?? true;

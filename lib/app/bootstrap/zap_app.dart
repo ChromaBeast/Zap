@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -19,9 +20,9 @@ class ZapApp extends ConsumerWidget {
     final theme = ref.watch(themeSettingsProvider);
     final localeService = ref.watch(localeServiceProvider);
     return ListenableBuilder(
-      listenable: theme,
+      listenable: Listenable.merge([theme, localeService.locale]),
       builder: (context, _) => MaterialApp.router(
-        title: 'Zap',
+        title: AppCopy.text('uife2079dc'),
         debugShowCheckedModeBanner: false,
         scrollBehavior: const AppScrollBehavior(),
         theme: AppTheme.lightTheme,

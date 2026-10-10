@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -27,7 +28,7 @@ class AppProgressRing extends StatelessWidget {
     final clamped = value.clamp(0.0, 1.0);
 
     return Semantics(
-      label: 'Progress',
+      label: AppCopy.text('ui1a36a166'),
       value: '${(clamped * 100).round()}%',
       child: Container(
         width: size,

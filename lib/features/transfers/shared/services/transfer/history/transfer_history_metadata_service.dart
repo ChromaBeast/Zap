@@ -1,4 +1,6 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
+import 'package:zap/shared/models/share_content_kind.dart';
 
 import 'package:zap/shared/state/zap.dart';
 import 'package:get_storage/get_storage.dart';
@@ -9,6 +11,7 @@ import 'package:zap/shared/services/system/storage/encrypted_local_storage_servi
 export 'package:zap/features/transfers/shared/services/transfer/workflow/transfer_workflow_models.dart';
 
 part 'transfer_history_metadata_models.dart';
+part 'transfer_history_content.dart';
 
 class TransferHistoryMetadataService extends AppResource {
   TransferHistoryMetadataService({
@@ -57,7 +60,10 @@ class TransferHistoryMetadataService extends AppResource {
   void stageTransfer(TransferHistoryMetadata metadata) {
     final key = metadata.transferId ?? metadata.historyId;
     if (key.isEmpty) return;
-    _stagedMetadata[key] = metadata;
+    _stagedMetadata[key] = metadata.copyWith(
+        contentKind: metadata.contentKind == ShareContentKind.file
+            ? _stagedMetadata[key]?.contentKind
+            : metadata.contentKind);
     _persist(_stagedKey, _stagedMetadata);
   }
 
@@ -197,10 +203,10 @@ class TransferHistoryMetadataService extends AppResource {
     String key,
     Map<String, TransferHistoryMetadata> values,
   ) {
-    unawaited(_encryptedStorage.writeJson(
-      key,
-      values.map((entryKey, value) => MapEntry(entryKey, value.toJson())),
-    ));
+    final payload =
+        values.map((entryKey, value) => MapEntry(entryKey, value.toJson()));
+    _pendingContentWrite = _pendingContentWrite
+        .then((_) => _encryptedStorage.writeJson(key, payload));
   }
 
   Future<void> _hydrate() async {

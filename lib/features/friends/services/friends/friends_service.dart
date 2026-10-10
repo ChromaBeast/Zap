@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'package:drift/drift.dart' as d;
 import 'package:cloud_functions/cloud_functions.dart';
@@ -156,8 +157,8 @@ class FriendsService extends AppResource {
                   ? req.fromDisplayName
                   : req.fromEmail;
               await noticeService.addNotice(
-                title: 'New friend request',
-                message: '$senderName sent you a friend request.',
+                title: AppCopy.text('ui499ffd12'),
+                message: AppCopy.text('uie3932ed8', [(senderName).toString()]),
                 type: 'friend_request',
                 metadata: req.id,
               );

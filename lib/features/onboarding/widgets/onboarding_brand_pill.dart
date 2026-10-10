@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/l10n/app_localizations.dart';
@@ -26,13 +27,15 @@ class OnboardingBrandPill extends StatelessWidget {
         : const Color(0xFF111224).withValues(alpha: 0.95);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppTokens.space24, vertical: AppTokens.space12),
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppTokens.space24, vertical: AppTokens.space12),
       child: Stack(
         alignment: Alignment.center,
         children: [
           // Centered Brand Pill
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppTokens.space16, vertical: 7),
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.space16, vertical: 7),
             decoration: BoxDecoration(
               color: pillBg,
               borderRadius: BorderRadius.circular(AppTokens.rFull),
@@ -62,8 +65,8 @@ class OnboardingBrandPill extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Text(
-                  'Zap',
+                Text(
+                  AppCopy.text('uife2079dc'),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
@@ -86,9 +89,10 @@ class OnboardingBrandPill extends StatelessWidget {
                   onTap: onSkip,
                   behavior: HitTestBehavior.opaque,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                     child: Text(
-                      l10n?.onboardingSkip ?? 'Skip',
+                      l10n?.onboardingSkip ?? AppCopy.text('uic197c7e2'),
                       style: TextStyle(
                         color: skipColor.withValues(alpha: 0.85),
                         fontWeight: FontWeight.w700,

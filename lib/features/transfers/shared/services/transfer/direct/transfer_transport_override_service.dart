@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -22,11 +23,11 @@ extension TransferTransportOverrideX on TransferTransportOverride {
   String get label {
     switch (this) {
       case TransferTransportOverride.auto:
-        return 'Auto';
+        return AppCopy.text('ui126befb6');
       case TransferTransportOverride.forceDirect:
-        return 'Force direct';
+        return AppCopy.text('ui8570d5');
       case TransferTransportOverride.forceRelay:
-        return 'Force relay';
+        return AppCopy.text('uid8ab261d');
     }
   }
 

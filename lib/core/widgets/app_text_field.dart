@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_motion.dart';
@@ -117,7 +118,9 @@ class _ZapTextFieldState extends State<AppTextField> {
         AppTokens.mutedTextFor(context).withValues(alpha: 0.8);
     final suffix = widget.obscure
         ? IconButton(
-            tooltip: _obscureText ? 'Show password' : 'Hide password',
+            tooltip: _obscureText
+                ? AppCopy.text('ui500e3555')
+                : AppCopy.text('uicd577cde'),
             icon: Icon(
               _obscureText ? LucideIcons.eye_off : LucideIcons.eye,
               size: 20,
@@ -156,6 +159,7 @@ class _ZapTextFieldState extends State<AppTextField> {
             focusNode: _focusNode,
             controller: widget.controller,
             obscureText: _obscureText,
+            textAlignVertical: TextAlignVertical.center,
             keyboardType: widget.keyboardType,
             textInputAction: widget.textInputAction,
             autofillHints: widget.enabled ? widget.autofillHints : null,
@@ -178,8 +182,20 @@ class _ZapTextFieldState extends State<AppTextField> {
               errorStyle: AppTokens.label.copyWith(
                 color: AppTokens.signalRose,
               ),
-              prefixIcon: widget.prefixIcon,
-              suffixIcon: suffix,
+              prefixIcon: widget.prefixIcon == null
+                  ? null
+                  : Align(
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: widget.prefixIcon,
+                    ),
+              suffixIcon: suffix == null
+                  ? null
+                  : Align(
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: suffix,
+                    ),
               filled: true,
               fillColor: Colors.transparent,
               contentPadding: const EdgeInsets.symmetric(

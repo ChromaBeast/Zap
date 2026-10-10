@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/auth/widgets/auth_button.dart';
@@ -27,11 +28,11 @@ class SignupActions extends StatelessWidget {
         AuthCheckbox(
           value: agreeTerms,
           onChanged: onAgreeTermsChanged,
-          labelText: 'I agree with the terms and conditions',
+          labelText: AppCopy.text('ui49614039'),
         ),
         const SizedBox(height: AppTokens.space24),
         AuthButton(
-          label: 'Create account',
+          label: AppCopy.text('ui50dc6622'),
           isLoading: isLoading,
           onTap: canSubmit ? onSubmit : null,
         ),

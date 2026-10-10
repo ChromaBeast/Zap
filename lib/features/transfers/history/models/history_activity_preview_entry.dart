@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/database/database.dart';
 
@@ -14,7 +15,9 @@ class HistoryActivityPreviewEntry {
 
   TransferHistoryTableData get primaryItem => items.first;
 
-  String get title => isBatch ? '${items.length} files' : primaryItem.fileName;
+  String get title => isBatch
+      ? AppCopy.text('ui9a89f696', [(items.length).toString()])
+      : primaryItem.fileName;
 
   String get peerLabel =>
       metadata?.receiverLabel ??

@@ -15,7 +15,7 @@ mixin _RemoteShareWebRTCCancel on _RemoteShareStateMixin {
     }
     _setTransferActions(
       transferId,
-      secondaryLabel: 'Cancel',
+      secondaryLabel: AppCopy.text('ui35afca3b'),
       secondaryAction: () {
         unawaited(_showCancelTransferDialog(transferId));
       },
@@ -32,12 +32,12 @@ mixin _RemoteShareWebRTCCancel on _RemoteShareStateMixin {
     }
     Zap.dialog(
       AppConfirmDialog(
-        titleText: 'Cancel transfer?',
+        titleText: AppCopy.text('uidf515d7'),
         contentText:
-            'This will stop ${transfer.fileName} and remove the current connection.',
-        secondaryLabel: 'Keep transfer',
+            AppCopy.text('uif03a7352', [(transfer.fileName).toString()]),
+        secondaryLabel: AppCopy.text('ui8228f82b'),
         onSecondary: Zap.back,
-        primaryLabel: 'Cancel transfer',
+        primaryLabel: AppCopy.text('ui5f355512'),
         primaryDestructive: true,
         onPrimary: () {
           Zap.back();
@@ -55,7 +55,7 @@ mixin _RemoteShareWebRTCCancel on _RemoteShareStateMixin {
     _updateTransfer(
       transferId,
       status: 'Cancelling…',
-      detail: 'Stopping transfer…',
+      detail: AppCopy.text('ui6d23bbbc'),
       phase: TransferUiPhase.cancelled,
     );
     try {
@@ -72,7 +72,7 @@ mixin _RemoteShareWebRTCCancel on _RemoteShareStateMixin {
         phase: transfer.phase,
       );
       _setLiveCancelAction(transferId);
-      AppToast.error('Failed to cancel transfer', detail: e.toString());
+      AppToast.error(AppCopy.text('ui57610f00'), detail: e.toString());
     }
   }
 }

@@ -75,7 +75,7 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
       }
       _setTransferActions(
         transferId,
-        primaryLabel: 'Accept',
+        primaryLabel: AppCopy.text('ui50b26149'),
         primaryAction: () {
           _updateTransfer(
             transferId,
@@ -89,7 +89,7 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
           _setTransferActions(transferId);
           _acceptRequest(req);
         },
-        secondaryLabel: 'Decline',
+        secondaryLabel: AppCopy.text('ui58eaef39'),
         secondaryAction: () {
           if (!_requestActionsInFlight.add(req.id)) return;
           _updateTransfer(
@@ -104,7 +104,8 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
           _setTransferActions(transferId);
           _telemetry.event(req.id, 'incoming_request_rejected');
           _requestService.rejectRequest(req.id).catchError((Object error) {
-            Zap.log('RemoteShareRequestMixin: Failed to reject request: $error');
+            Zap.log(
+                'RemoteShareRequestMixin: Failed to reject request: $error');
           }).whenComplete(() {
             _requestActionsInFlight.remove(req.id);
             _activeRemoteTransfers.removeWhere((t) => t.id == transferId);
@@ -135,8 +136,8 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
   void _initIncomingRequestListener() {
     if (Zap.find<FriendShareRuntimeService>().isControllerAvailable) return;
     _incomingRequestsAppSubscription?.dispose();
-    _incomingRequestsAppSubscription = listenSignal(_requestService.incomingRequests,
-        (List<TransferRequest> requests) {
+    _incomingRequestsAppSubscription = listenSignal(
+        _requestService.incomingRequests, (List<TransferRequest> requests) {
       _syncPendingRequestCards(requests);
     });
   }

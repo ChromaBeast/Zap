@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/friends/models/friend_request_model.dart';
@@ -73,16 +74,16 @@ class FriendRequestTile extends StatelessWidget {
                 ),
               ),
               PopupMenuButton<String>(
-                tooltip: 'More actions',
+                tooltip: AppCopy.text('ui3074e04b'),
                 onSelected: (value) {
                   if (value == 'block') {
                     onBlock?.call();
                   }
                 },
-                itemBuilder: (_) => const [
+                itemBuilder: (_) => [
                   PopupMenuItem<String>(
                     value: 'block',
-                    child: Text('Block'),
+                    child: Text(AppCopy.text('uibd074002')),
                   ),
                 ],
               ),
@@ -94,7 +95,7 @@ class FriendRequestTile extends StatelessWidget {
               Expanded(
                 child: FriendActionButton(
                   icon: Icons.check_rounded,
-                  label: 'Accept',
+                  label: AppCopy.text('ui50b26149'),
                   onPressed: onAccept,
                   prominent: true,
                 ),
@@ -103,7 +104,7 @@ class FriendRequestTile extends StatelessWidget {
               Expanded(
                 child: FriendActionButton(
                   icon: Icons.close_rounded,
-                  label: 'Decline',
+                  label: AppCopy.text('ui58eaef39'),
                   onPressed: onReject,
                   destructive: true,
                 ),

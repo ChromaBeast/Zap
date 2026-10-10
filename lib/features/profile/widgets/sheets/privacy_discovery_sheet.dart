@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -46,21 +47,21 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
   Widget build(BuildContext context) {
     final prefs = _preferences;
     return ProfileSheetScaffold(
-      title: 'Privacy & Discovery',
-      subtitle: 'Control username and email discovery, requests, and blocks',
+      title: AppCopy.text('uida76db83'),
+      subtitle: AppCopy.text('uifff00206'),
       child: prefs == null
           ? const Center(child: AppProgressIndicator())
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AppListTile(
-                  title: 'Username',
+                  title: AppCopy.text('ui1c08d4d9'),
                   subtitle: _currentHandle == null
-                      ? 'No username set'
+                      ? AppCopy.text('uiedfc4af6')
                       : '@$_currentHandle',
                   trailing: AppButton(
                     onTap: _isSaving ? null : _changeHandle,
-                    label: 'Change',
+                    label: AppCopy.text('uia1de2fdd'),
                     variant: AppButtonVariant.ghost,
                     size: AppButtonSize.sm,
                   ),
@@ -70,14 +71,13 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
                   child: AppToggle(
                     value: prefs.handleSearchEnabled,
                     onChanged: _isSaving ? null : _updateHandleSearch,
-                    label: 'Find me by username',
-                    subtitle:
-                        'People can find your account by username prefix. This does not change email search visibility.',
+                    label: AppCopy.text('uia9ac1cbb'),
+                    subtitle: AppCopy.text('uia70e3092'),
                   ),
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Email search visibility',
+                  AppCopy.text('ui83fd046f'),
                   style: Theme.of(context)
                       .textTheme
                       .titleMedium
@@ -101,9 +101,8 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
                   child: AppToggle(
                     value: prefs.acceptsInvites,
                     onChanged: _isSaving ? null : _updateAcceptsInvites,
-                    label: 'Accept new friend requests',
-                    subtitle:
-                        'Turn this off to stop new Find People and QR requests.',
+                    label: AppCopy.text('ui1ac70285'),
+                    subtitle: AppCopy.text('ui432b5f5c'),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -112,14 +111,13 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
                   child: AppToggle(
                     value: prefs.shareOnlineStatus,
                     onChanged: _isSaving ? null : _updateShareOnlineStatus,
-                    label: 'Show my online status',
-                    subtitle:
-                        'Turn this off to appear offline to friends while you use Zap.',
+                    label: AppCopy.text('ui21e3bb05'),
+                    subtitle: AppCopy.text('ui9e3aa962'),
                   ),
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  'Blocked people',
+                  AppCopy.text('ui1fc1a882'),
                   style: Theme.of(context)
                       .textTheme
                       .titleMedium
@@ -128,7 +126,7 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
                 const SizedBox(height: 12),
                 if (_blockedUsers.isEmpty)
                   Text(
-                    'Nobody is blocked right now.',
+                    AppCopy.text('ui4a4ae4ba'),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context)
                               .colorScheme
@@ -235,8 +233,8 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
     } catch (e) {
       ErrorFeedbackMapper.showToast(
         e,
-        fallbackTitle: 'Could not update settings',
-        fallbackDetail: 'Please try again.',
+        fallbackTitle: AppCopy.text('ui96b112a1'),
+        fallbackDetail: AppCopy.text('ui743c7de0'),
       );
     } finally {
       if (mounted) {
@@ -258,8 +256,8 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
     } catch (e) {
       ErrorFeedbackMapper.showToast(
         e,
-        fallbackTitle: 'Could not unblock user',
-        fallbackDetail: 'Please try again.',
+        fallbackTitle: AppCopy.text('uif74b459a'),
+        fallbackDetail: AppCopy.text('ui743c7de0'),
       );
     } finally {
       if (mounted) {

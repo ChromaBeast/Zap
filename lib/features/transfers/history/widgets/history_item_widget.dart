@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zap/core/widgets/app_confirm_sheet.dart';
@@ -32,11 +33,14 @@ class HistoryItemWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Zap.find<HistoryFeatureState>();
     final metadata = controller.metadataFor(item);
-    final presentation = historyStatusPresentationForEntry(item, metadata: metadata);
+    final presentation =
+        historyStatusPresentationForEntry(item, metadata: metadata);
     final hasFile = item.filePath?.isNotEmpty == true;
     final cardColor = Theme.of(context).cardColor;
-    final borderColor = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08);
-    final subtitleColor = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
+    final borderColor =
+        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08);
+    final subtitleColor =
+        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
     final statusColor = presentation.color;
     final statusText = presentation.label;
     final bulk = controller.bulkState.value;
@@ -93,10 +97,12 @@ class HistoryItemWidget extends StatelessWidget {
                   )
                 else
                   PopupMenuButton<_HistoryItemAction>(
-                    tooltip: 'More actions',
+                    tooltip: AppCopy.text('ui3074e04b'),
                     icon: Icon(Icons.more_horiz_rounded, color: subtitleColor),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                    onSelected: (action) => _handleAction(context, controller, action),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18)),
+                    onSelected: (action) =>
+                        _handleAction(context, controller, action),
                     itemBuilder: (context) => _buildMenuItems(hasFile),
                   ),
               ],
@@ -107,7 +113,8 @@ class HistoryItemWidget extends StatelessWidget {
     );
   }
 
-  void _handleTap(BuildContext context, HistoryFeatureState controller, dynamic bulk) {
+  void _handleTap(
+      BuildContext context, HistoryFeatureState controller, dynamic bulk) {
     if (bulk.enabled) {
       controller.toggleBulkEntry(item.id);
       return;
@@ -117,23 +124,29 @@ class HistoryItemWidget extends StatelessWidget {
 
   List<PopupMenuEntry<_HistoryItemAction>> _buildMenuItems(bool hasFile) {
     return [
-      const PopupMenuItem(
+      PopupMenuItem(
         value: _HistoryItemAction.details,
-        child: Text('Details'),
+        child: Text(AppCopy.text('uiec24245')),
       ),
       if (hasFile) ...[
-        const PopupMenuItem(value: _HistoryItemAction.open, child: Text('Open')),
-        const PopupMenuItem(value: _HistoryItemAction.reveal, child: Text('Reveal')),
-        const PopupMenuItem(value: _HistoryItemAction.resend, child: Text('Resend')),
+        PopupMenuItem(
+            value: _HistoryItemAction.open,
+            child: Text(AppCopy.text('ui538b10e9'))),
+        PopupMenuItem(
+            value: _HistoryItemAction.reveal,
+            child: Text(AppCopy.text('uibba2a3f0'))),
+        PopupMenuItem(
+            value: _HistoryItemAction.resend,
+            child: Text(AppCopy.text('ui121c8c1e'))),
       ],
-      const PopupMenuItem(
+      PopupMenuItem(
         value: _HistoryItemAction.remove,
-        child: Text('Remove from history'),
+        child: Text(AppCopy.text('ui5f9ef9c3')),
       ),
       if (hasFile)
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _HistoryItemAction.deleteFile,
-          child: Text('Delete file and history'),
+          child: Text(AppCopy.text('uiade3b28d')),
         ),
     ];
   }
@@ -163,10 +176,9 @@ class HistoryItemWidget extends StatelessWidget {
         // Fix C1: deleting the local file is irreversible, so confirm first.
         await AppConfirmSheet.show<void>(
           context: context,
-          title: 'Delete file',
-          body:
-              '"${item.fileName}" will be permanently deleted from this device and removed from history.',
-          confirmLabel: 'Delete',
+          title: AppCopy.text('uic8612678'),
+          body: AppCopy.text('uiea033631', [(item.fileName).toString()]),
+          confirmLabel: AppCopy.text('ui5797ea6a'),
           destructive: true,
           onConfirm: () => controller.removeEntry(item, deleteFile: true),
         );

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -8,11 +9,7 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_list_tile.dart';
 import 'package:zap/features/friends/widgets/sheets/friend_detail_sheet.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart'
-    show
-        AppWidthSize,
-        ResponsiveContent,
-        appWidthSizeFor,
-        appContentMaxWidth;
+    show AppWidthSize, ResponsiveContent, appWidthSizeFor, appContentMaxWidth;
 
 class FriendsTab extends StatelessWidget {
   final FriendsFeatureState controller;
@@ -62,7 +59,7 @@ class FriendsTab extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 6),
                     child: AppSearchBar(
-                      hint: 'Search friends',
+                      hint: AppCopy.text('ui67624834'),
                       onChanged: (value) => controller.listQuery.value = value,
                     ),
                   ),

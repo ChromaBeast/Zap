@@ -8,6 +8,12 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     String? senderUid,
     required _OfflineNearbySecureSession secureSession,
   }) async {
+    for (final file in files) {
+      if (file.fileSize <= 65536) {
+        Zap.maybeFind<TransferHistoryMetadataService>()
+            ?.stageContentKind(file.transferId, file.contentKind);
+      }
+    }
     final receivePrefs = Zap.find<ReceivePreferencesService>();
     final storageHealth = Zap.find<StorageHealthService>();
     final totalSize = files.fold<int>(0, (sum, file) => sum + file.fileSize);
@@ -80,7 +86,7 @@ extension OfflineNearbyReceive on OfflineNearbyService {
         );
         _setTransferActions(
           file.transferId,
-          primaryLabel: 'Cancel',
+          primaryLabel: AppCopy.text('ui35afca3b'),
           primaryAction: () {
             unawaited(_cancelNearbyIncomingTransfer(
               requestId: requestId,
@@ -98,7 +104,9 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     }
 
     final decision = await TransferAcceptDialog.show(
-      titleText: files.length > 1 ? 'Incoming files' : 'Incoming file',
+      titleText: files.length > 1
+          ? AppCopy.text('ui1aeb17a2')
+          : AppCopy.text('uiaf565765'),
       senderLabel: senderLabel,
       summaryName:
           files.length > 1 ? '${files.length} files' : files.first.fileName,
@@ -135,9 +143,8 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     );
     if (!storageResult.writable || !storageResult.enoughSpace) {
       AppToast.error(
-        'Not enough storage',
-        detail: storageResult.errorMessage ??
-            'Choose another folder and try again.',
+        AppCopy.text('ui708f6d67'),
+        detail: storageResult.errorMessage ?? AppCopy.text('ui9a8f1dc1'),
       );
       return _promptIncomingRequest(
         requestId,
@@ -193,7 +200,7 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       );
       _setTransferActions(
         file.transferId,
-        primaryLabel: 'Cancel',
+        primaryLabel: AppCopy.text('ui35afca3b'),
         primaryAction: () {
           unawaited(_cancelNearbyIncomingTransfer(
             requestId: requestId,
@@ -208,4 +215,3 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     return acceptedRequest;
   }
 }
-

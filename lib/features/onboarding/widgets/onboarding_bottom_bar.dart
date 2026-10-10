@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_button.dart';
@@ -50,8 +51,8 @@ class OnboardingBottomBar extends StatelessWidget {
           // Primary CTA Button
           AppButton(
             label: isLastPage
-                ? (l10n?.onboardingFinish ?? 'Get started')
-                : (l10n?.onboardingContinue ?? 'Continue'),
+                ? (l10n?.onboardingFinish ?? AppCopy.text('uie83ca5ee'))
+                : (l10n?.onboardingContinue ?? AppCopy.text('uiab43d664')),
             fullWidth: true,
             onTap: isLastPage ? onFinish : onNext,
           ),
@@ -59,7 +60,8 @@ class OnboardingBottomBar extends StatelessWidget {
           if (isLastPage) ...[
             const SizedBox(height: AppTokens.space12),
             AppButton(
-              label: l10n?.onboardingSetupChecklist ?? 'Run setup checklist',
+              label:
+                  l10n?.onboardingSetupChecklist ?? AppCopy.text('ui65f50b6b'),
               variant: AppButtonVariant.ghost,
               size: AppButtonSize.sm,
               fullWidth: true,

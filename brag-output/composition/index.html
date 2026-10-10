@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920,height=1080">
+<title>Zap — Your files. Anywhere.</title>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/audio.js"></script>
+<style>
+@font-face{font-family:ZapSans;src:url('assets/GoogleSans-Regular.ttf');font-weight:400}
+@font-face{font-family:ZapSans;src:url('assets/GoogleSans-Bold.ttf');font-weight:700}
+*{box-sizing:border-box}body{margin:0;background:#111110;color:#f4f2ee;font-family:ZapSans,sans-serif}
+#root{position:relative;width:100%;height:100%;overflow:hidden;background:#111110}
+.clip{position:absolute;inset:0}.scene{position:absolute;inset:0;padding:100px 140px}
+.brand{display:flex;gap:24px;align-items:center;font-size:44px;font-weight:700}.brand img{width:84px;height:84px;object-fit:contain}
+.headline{font-size:108px;line-height:1.06;letter-spacing:-3px;font-weight:700;margin:0;width:850px}
+.sub{font-size:34px;line-height:1.4;color:#b5b9c3;margin:30px 0 0;max-width:790px}
+.hero{position:absolute;left:220px;top:300px;display:flex;align-items:center;gap:75px}.hero img{width:260px;height:260px;object-fit:contain}
+.hero .headline{width:1030px;font-size:120px}.copy{position:absolute;left:140px;top:365px}
+.modes{display:flex;gap:18px;margin-top:52px}.mode{font-size:30px;padding:17px 27px;border:1px solid #3d8eff;border-radius:40px;background:#172335;color:#f4f2ee}
+.shot{position:absolute;left:1060px;top:130px;width:710px;height:820px;overflow:hidden;border-radius:30px;background:#252c32;box-shadow:0 28px 70px #0008}
+.shot img{width:710px;height:auto;display:block}.file-shot{left:1120px;top:140px;width:590px;height:800px;background:#202124}.file-shot img{width:590px}.settings-shot{left:1110px;top:160px;width:680px;height:760px;display:flex;align-items:center;background:#20252a}.settings-shot img{width:100%;height:auto;display:block}
+.footer{position:absolute;left:140px;bottom:78px;color:#b5b9c3;font-size:25px}
+#signal{position:absolute;left:140px;right:140px;bottom:42px;height:3px;background:#3d8eff;opacity:.5}
+#traveler{position:absolute;left:140px;bottom:34px;width:18px;height:18px;border-radius:50%;background:#3d8eff}
+.outro{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:30px}
+.outro-brand{display:flex;align-items:center;gap:50px}.outro-brand img{width:210px;height:210px}.outro-brand h1{font-size:150px;margin:0;letter-spacing:-4px}
+.outro p{font-size:52px;margin:0}.outro .platform{font-size:30px;color:#b5b9c3;margin-top:14px}
+</style>
+</head>
+<body>
+<div data-hf-id="hf-5gjy" id="root" data-composition-id="zap" data-width="1920" data-height="1080" data-duration="20">
+<section data-hf-id="hf-zgla" id="intro-clip" class="clip" data-start="0" data-duration="3" data-track-index="0"><div data-hf-id="hf-bbac" class="scene" id="intro"><div data-hf-id="hf-hie8" class="hero"><img data-hf-id="hf-p7h9" id="intro-logo" src="assets/zap_logo_v2_mark.png" alt="Zap logo"><div data-hf-id="hf-yeow"><h1 data-hf-id="hf-0r11" class="headline" id="hook">Your files.<div data-hf-id="hf-5fst">Anywhere.</div></h1><p data-hf-id="hf-yo85" class="sub" id="hook-sub">Meet Zap.</p></div></div></div></section>
+<section data-hf-id="hf-ebfi" id="recipient-clip" class="clip" data-start="3" data-duration="5" data-track-index="1"><div data-hf-id="hf-ho2z" class="scene" id="recipient"><div data-hf-id="hf-oojr" class="brand"><img data-hf-id="hf-s9rv" src="assets/zap_logo_v2_mark.png" alt=""><span data-hf-id="hf-u4r4">Zap</span></div><div data-hf-id="hf-bdx3" class="copy"><h1 data-hf-id="hf-udl5" class="headline" style="width:800px">Choose who.</h1><p data-hf-id="hf-qf4g" class="sub" style="width:770px">One place for friends and devices.</p><div data-hf-id="hf-d4u0" class="modes"><span data-hf-id="hf-8ulo" class="mode" id="auto">Auto</span><span data-hf-id="hf-7vua" class="mode" id="local">Local</span><span data-hf-id="hf-lrke" class="mode" id="remote">Remote</span></div></div><div data-hf-id="hf-5zpw" class="shot" id="recipient-shot"><img data-hf-id="hf-iztw" src="assets/recipient-controls.png" alt="Actual Zap recipient and connection controls"></div><div data-hf-id="hf-vsg6" class="footer">Pick a recipient. Then select files.</div></div></section>
+<section data-hf-id="hf-xinr" id="files-clip" class="clip" data-start="8" data-duration="5" data-track-index="2"><div data-hf-id="hf-q2gv" class="scene" id="files"><div data-hf-id="hf-jbzb" class="brand"><img data-hf-id="hf-mbsr" src="assets/zap_logo_v2_mark.png" alt=""><span data-hf-id="hf-2kbs">Zap</span></div><div data-hf-id="hf-r8s7" class="copy"><h1 data-hf-id="hf-xszk" class="headline" style="width:840px">Then choose<div data-hf-id="hf-avhf">files.</div></h1><p data-hf-id="hf-0o5o" class="sub" id="file-sub">Photos. Documents. More.</p></div><div data-hf-id="hf-d7ar" class="shot file-shot" id="files-shot"><img data-hf-id="hf-6mj2" src="assets/files.png" alt="Android picker with three selected Zap sample files"></div><div data-hf-id="hf-jfub" class="footer">Share files across Android and Windows.</div></div></section>
+<section id="settings-clip" class="clip" data-start="13" data-duration="4" data-track-index="3"><div class="scene" id="settings"><div class="brand"><img src="assets/zap_logo_v2_mark.png" alt=""><span>Zap</span></div><div class="copy"><h1 class="headline" style="width:850px">Keep in<div>the loop.</div></h1><p class="sub" style="width:790px">Choose which transfer alerts reach you.</p></div><div class="shot settings-shot" id="settings-shot"><img src="assets/settings.png" alt="Zap transfer notification controls with blue enabled switches"></div><div class="footer">Set up transfers your way.</div></div></section>
+<section data-hf-id="hf-abjq" id="outro-clip" class="clip" data-start="17" data-duration="3" data-track-index="4"><div data-hf-id="hf-zwmw" class="scene outro" id="outro"><div data-hf-id="hf-r6oc" class="outro-brand" id="outro-brand"><img data-hf-id="hf-lke1" src="assets/zap_logo_v2_mark.png" alt="Zap logo"><h1 data-hf-id="hf-6vep">Zap</h1></div><p data-hf-id="hf-reyn" id="outro-line">Nearby. Or across the internet.</p><p data-hf-id="hf-8vxw" class="platform" id="platform">Android + Windows</p></div></section>
+<div data-hf-id="hf-nmlp" id="signal"></div><div data-hf-id="hf-zy9s" id="traveler"></div>
+<audio data-hf-id="hf-et8r" id="music" src="assets/music.mp3" data-start="0" data-duration="20" data-track-index="10" data-volume="0.32" data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:0},{&quot;t&quot;:0.5,&quot;v&quot;:1},{&quot;t&quot;:18.5,&quot;v&quot;:1},{&quot;t&quot;:20,&quot;v&quot;:0}]}]}"></audio>
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+tl.fromTo('#hook',{y:32,opacity:0},{y:0,opacity:1,duration:.5,ease:'power3.out'},0.05);
+tl.fromTo('#intro-logo',{scale:.85,opacity:0},{scale:1,opacity:1,duration:.6,ease:'back.out(1.2)'},0.1);
+tl.fromTo('#hook-sub',{opacity:0},{opacity:1,duration:.35},.6);
+tl.to('#intro',{opacity:0,duration:.18},2.82);
+tl.fromTo('#recipient',{opacity:0,x:45},{opacity:1,x:0,duration:.45,ease:'power3.out'},3);
+tl.fromTo('#recipient-shot',{y:30,scale:.98},{y:0,scale:1.02,duration:5,ease:'none'},3);
+// beat-grid: readable labels on every other beat; held together until 9s.
+for(const [id,time] of [['auto',4.02],['local',5.03],['remote',6.03]])tl.fromTo('#'+id,{y:18,opacity:0},{y:0,opacity:1,duration:.3,ease:'power3.out'},time);
+tl.to('#recipient',{opacity:0,duration:.18},7.82);
+tl.fromTo('#files',{opacity:0,x:45},{opacity:1,x:0,duration:.45,ease:'power3.out'},8);
+tl.fromTo('#files-shot',{scale:.98,y:20},{scale:1.02,y:0,duration:5,ease:'none'},8);
+tl.fromTo('#file-sub',{opacity:0,y:16},{opacity:1,y:0,duration:.4},9.02);
+tl.to('#files',{opacity:0,duration:.18},12.82);
+tl.fromTo('#settings',{opacity:0,x:45},{opacity:1,x:0,duration:.45,ease:'power3.out'},13);
+tl.fromTo('#settings-shot',{scale:.98,y:20},{scale:1.02,y:0,duration:4,ease:'none'},13);
+tl.to('#settings',{opacity:0,duration:.18},16.82);
+tl.fromTo('#outro-brand',{opacity:0,y:26},{opacity:1,y:0,duration:.55,ease:'power3.out'},17);
+tl.fromTo('#outro-line',{opacity:0,y:20},{opacity:1,y:0,duration:.4},17.65);
+tl.fromTo('#platform',{opacity:0},{opacity:1,duration:.4},18.3);
+// beat-locked: 17.02s strong cue, restrained brand emphasis.
+tl.to('#outro-brand',{scale:1.035,duration:.22,ease:'power2.out'},19.02).to('#outro-brand',{scale:1,duration:.5,ease:'power2.out'},19.24);
+tl.to('#traveler',{x:1620,duration:20,ease:'none'},0);
+for(let i=0;i<600;i+=3){const band=AUDIO_DATA.frames[i].bands[0];tl.to('#signal',{opacity:.25+band*.4,duration:.099,ease:'none'},i/30);}
+window.__timelines['zap']=tl;
+</script>
+</body>
+</html>

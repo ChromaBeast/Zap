@@ -105,7 +105,7 @@ class _AppSignalBuilderState extends State<AppSignalBuilder> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Render Error in AppSignalBuilder:',
+                    AppCopy.text('uide98eb3e'),
                     style: TextStyle(
                       color: Colors.redAccent.shade100,
                       fontWeight: FontWeight.bold,
@@ -122,8 +122,8 @@ class _AppSignalBuilderState extends State<AppSignalBuilder> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Stack Trace:',
+                  Text(
+                    AppCopy.text('ui910d6c54'),
                     style: TextStyle(
                       color: Colors.grey,
                       fontWeight: FontWeight.bold,

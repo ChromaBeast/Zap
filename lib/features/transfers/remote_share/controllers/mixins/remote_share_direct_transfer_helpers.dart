@@ -88,5 +88,5 @@ Future<void> _handleBatchSingleEntryFileError({
   if (controller._currentTransferId == entry.transferId) {
     controller._currentTransferId = null;
   }
-  AppToast.error('Skipped unreadable file: ${entry.file.name}');
+  AppToast.error(AppCopy.text('ui24e3c7be', [(entry.file.name).toString()]));
 }

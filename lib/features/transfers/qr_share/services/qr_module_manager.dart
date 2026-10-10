@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -73,13 +74,13 @@ class QRModuleManager extends AppResource {
   ///
   QRConnectionTarget? parseConnectionTarget(String uriString) {
     if (!uriString.toLowerCase().startsWith('zap://connect')) {
-      AppToast.error('The connection code must start with "Zap://connect"');
+      AppToast.error(AppCopy.text('ui26237259'));
       return null;
     }
 
     final uri = Uri.tryParse(uriString);
     if (uri == null) {
-      AppToast.error('Invalid connection code format');
+      AppToast.error(AppCopy.text('uia726bd10'));
       return null;
     }
 
@@ -88,7 +89,7 @@ class QRModuleManager extends AppResource {
     var uid = uri.queryParameters['uid'];
 
     if (id == null || id.isEmpty) {
-      AppToast.error('The connection code is missing required information');
+      AppToast.error(AppCopy.text('uid1dcc966'));
       return null;
     }
 
@@ -118,7 +119,7 @@ class QRModuleManager extends AppResource {
     }
 
     if (uid == null || uid.isEmpty) {
-      AppToast.error('The connection code is missing user information. Please paste the full link.');
+      AppToast.error(AppCopy.text('ui1db070cf'));
       return null;
     }
 
@@ -135,19 +136,20 @@ class QRModuleManager extends AppResource {
       final target = parseConnectionTarget(uriString);
       if (target == null) return false;
 
-      AppToast.info('Connecting to ${target.displayName}…');
+      AppToast.info(
+          AppCopy.text('uifeb00abc', [(target.displayName).toString()]));
 
       final deviceService = Zap.find<DeviceService>();
       final authService = Zap.find<AuthService>();
       final sessionService = Zap.find<TransferSessionService>();
       final myDeviceId = deviceService.currentDeviceId;
       if (myDeviceId == null) {
-        AppToast.error('Device not registered yet. Try again in a moment.');
+        AppToast.error(AppCopy.text('uidfbac333'));
         return false;
       }
       final myUid = authService.currentUser?.uid;
       if (myUid == null) {
-        AppToast.error('You must be signed in to connect');
+        AppToast.error(AppCopy.text('ui91379574'));
         return false;
       }
 
@@ -166,7 +168,7 @@ class QRModuleManager extends AppResource {
 
       return true;
     } catch (e) {
-      AppToast.error('Failed to process connection code', detail: e.toString());
+      AppToast.error(AppCopy.text('ui70048249'), detail: e.toString());
       return false;
     }
   }

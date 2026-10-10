@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -57,7 +58,7 @@ ZapCallableException _zapRestErrorFrom(
 ) {
   final error = decoded['error'];
   var code = 'internal';
-  var message = 'Cloud function failed (HTTP $statusCode)';
+  var message = AppCopy.text('uib883fc60', [(statusCode).toString()]);
   dynamic details;
   if (error is Map) {
     details = error['details'];

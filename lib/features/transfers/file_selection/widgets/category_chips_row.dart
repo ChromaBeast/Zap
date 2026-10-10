@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -21,25 +22,25 @@ class CategoryChipsRow extends StatelessWidget {
       child: Row(
         children: [
           AppChip(
-            label: 'Images',
+            label: AppCopy.text('ui17ec53cb'),
             icon: LucideIcons.image,
             onTap: () => controller.pickFiles(type: FileType.image),
           ),
           const SizedBox(width: AppTokens.space8),
           AppChip(
-            label: 'Videos',
+            label: AppCopy.text('ui63609fed'),
             icon: LucideIcons.video,
             onTap: () => controller.pickFiles(type: FileType.video),
           ),
           const SizedBox(width: AppTokens.space8),
           AppChip(
-            label: 'Audio',
+            label: AppCopy.text('ui88971439'),
             icon: LucideIcons.music,
             onTap: () => controller.pickFiles(type: FileType.audio),
           ),
           const SizedBox(width: AppTokens.space8),
           AppChip(
-            label: 'Docs',
+            label: AppCopy.text('ui8fcacbf2'),
             icon: LucideIcons.file_text,
             onTap: () => controller.pickFiles(
               type: FileType.custom,
@@ -48,7 +49,7 @@ class CategoryChipsRow extends StatelessWidget {
           ),
           const SizedBox(width: AppTokens.space8),
           AppChip(
-            label: 'Folders',
+            label: AppCopy.text('ui542fed8a'),
             icon: LucideIcons.folder,
             onTap: controller.pickFolder,
           ),

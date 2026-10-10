@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:path/path.dart' as p;
 
@@ -89,7 +90,10 @@ List<SelectionFileGroup> groupSelectionFiles(
   required SelectionGroupMode mode,
 }) {
   if (mode == SelectionGroupMode.none) {
-    return [SelectionFileGroup(label: 'All files', files: files.toList())];
+    return [
+      SelectionFileGroup(
+          label: AppCopy.text('ui1ed50feb'), files: files.toList())
+    ];
   }
 
   final grouped = <String, List<ShareableFile>>{};

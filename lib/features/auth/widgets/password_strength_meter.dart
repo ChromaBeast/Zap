@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -15,12 +16,28 @@ class PasswordStrengthMeter extends StatelessWidget {
   /// 0.0 for an empty field, otherwise 0.25 to 1.0.
   final double strength;
 
-  static const _steps = <({double max, String label, Color color})>[
-    (max: 0.25, label: 'Weak', color: AppTokens.signalRose),
-    (max: 0.50, label: 'Fair', color: AppTokens.signalAmber),
-    (max: 0.75, label: 'Good', color: AppTokens.signalAmber),
-    (max: 1.00, label: 'Strong', color: AppTokens.signalGreen),
-  ];
+  static List<({double max, String label, Color color})> get _steps => [
+        (
+          max: 0.25,
+          label: AppCopy.text('ui6de87ae9'),
+          color: AppTokens.signalRose
+        ),
+        (
+          max: 0.50,
+          label: AppCopy.text('ui82fa0d53'),
+          color: AppTokens.signalAmber
+        ),
+        (
+          max: 0.75,
+          label: AppCopy.text('ui7a8c7df8'),
+          color: AppTokens.signalAmber
+        ),
+        (
+          max: 1.00,
+          label: AppCopy.text('uidad409a'),
+          color: AppTokens.signalGreen
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +56,7 @@ class PasswordStrengthMeter extends StatelessWidget {
       // Fair" — and nothing at all while the field is empty.
       child: Semantics(
         excludeSemantics: true,
-        label: visible ? 'Password strength' : null,
+        label: visible ? AppCopy.text('uif88ce2e9') : null,
         value: visible ? step.label : null,
         child: Padding(
           padding: const EdgeInsets.only(top: AppTokens.space4),

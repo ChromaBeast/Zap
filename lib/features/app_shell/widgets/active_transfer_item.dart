@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -102,7 +103,7 @@ class _ActiveTransferItemState extends State<ActiveTransferItem>
                       ),
                       const SizedBox(height: AppTokens.space4),
                       Text(
-                        transfer.targetLabel ?? 'Unknown device',
+                        transfer.targetLabel ?? AppCopy.text('ui14515e31'),
                         style: AppTokens.bodyMd.copyWith(
                           color: AppTokens.mutedTextFor(context),
                         ),
@@ -116,7 +117,9 @@ class _ActiveTransferItemState extends State<ActiveTransferItem>
                 AppProgressRing(
                   value: transfer.progress,
                   size: 36,
-                  color: _flashing ? AppTokens.signalGreen : Theme.of(context).colorScheme.primary,
+                  color: _flashing
+                      ? AppTokens.signalGreen
+                      : Theme.of(context).colorScheme.primary,
                   child: Text(
                     progressLabel,
                     style: AppTokens.label.copyWith(
@@ -134,7 +137,9 @@ class _ActiveTransferItemState extends State<ActiveTransferItem>
                 Expanded(
                   child: AppProgressBar(
                     value: transfer.progress,
-                    color: _flashing ? AppTokens.signalGreen : Theme.of(context).colorScheme.primary,
+                    color: _flashing
+                        ? AppTokens.signalGreen
+                        : Theme.of(context).colorScheme.primary,
                     height: 6,
                   ),
                 ),

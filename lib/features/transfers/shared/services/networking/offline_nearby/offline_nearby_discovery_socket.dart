@@ -56,7 +56,7 @@ Future<void> _offlineNearbyStartWatchingNearbySafely(
   } catch (error) {
     service._setAvailability(
       LocalNearbyAvailability.startupError(
-        message: 'Nearby could not start. $error',
+        message: AppCopy.text('uib026ff84', [(error).toString()]),
       ),
     );
     service._clearNearbyPeersSafely();

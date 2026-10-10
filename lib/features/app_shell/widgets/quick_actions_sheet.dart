@@ -1,4 +1,6 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/foundation.dart';
+import 'package:zap/features/transfers/shared/widgets/text_share_composer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -22,7 +24,7 @@ class QuickActionsSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return AppBottomSheet(
-      title: 'Quick actions',
+      title: AppCopy.text('uie9ec213f'),
       child: Padding(
         padding: const EdgeInsets.only(bottom: AppTokens.space16),
         child: GridView.count(
@@ -34,9 +36,18 @@ class QuickActionsSheet extends ConsumerWidget {
           childAspectRatio: 1.25,
           children: [
             _QuickActionCard(
+                icon: Icons.text_snippet_outlined,
+                title: AppCopy.text('ui8f185e21'),
+                subtitle: AppCopy.text('ui6bbd49b1'),
+                accentColor: AppTokens.signalBlue,
+                onTap: () {
+                  Navigator.pop(context);
+                  TextShareComposer.show(Zap.context ?? context);
+                }),
+            _QuickActionCard(
               icon: Icons.cloud_upload_outlined,
-              title: 'Send files',
-              subtitle: 'Share any file or media',
+              title: AppCopy.text('ui34f48578'),
+              subtitle: AppCopy.text('uieae74749'),
               accentColor: AppTokens.signalBlue,
               onTap: () {
                 Navigator.pop(context);
@@ -45,8 +56,8 @@ class QuickActionsSheet extends ConsumerWidget {
             ),
             _QuickActionCard(
               icon: Icons.qr_code_rounded,
-              title: 'Receive files',
-              subtitle: 'Show QR code to connect',
+              title: AppCopy.text('ui13badd69'),
+              subtitle: AppCopy.text('ui94f2d1a3'),
               accentColor: AppTokens.mutedTextFor(context),
               onTap: () {
                 Navigator.pop(context);
@@ -56,8 +67,8 @@ class QuickActionsSheet extends ConsumerWidget {
             if (!kIsWeb)
               _QuickActionCard(
                 icon: Icons.qr_code_scanner_rounded,
-                title: 'Scan QR',
-                subtitle: 'Scan a device QR code',
+                title: AppCopy.text('ui334aaf1b'),
+                subtitle: AppCopy.text('uiadef371b'),
                 accentColor: AppTokens.mutedTextFor(context),
                 onTap: () {
                   Navigator.pop(context);
@@ -66,8 +77,8 @@ class QuickActionsSheet extends ConsumerWidget {
               ),
             _QuickActionCard(
               icon: Icons.settings_outlined,
-              title: 'Settings',
-              subtitle: 'Manage preferences',
+              title: AppCopy.text('ui4b058728'),
+              subtitle: AppCopy.text('ui4c7552b0'),
               accentColor: AppTokens.mutedTextFor(context),
               onTap: () {
                 Navigator.pop(context);

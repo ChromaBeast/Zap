@@ -9,11 +9,12 @@ extension _ScanScreenStatusPanel on _ScanScreenState {
           if (_success) ...[
             AppStatusBadge(
               status: AppStatus.success,
-              label: 'Sending to ${_detectedName ?? "Device"}',
+              label: AppCopy.text(
+                  'ui69e2109a', [(_detectedName ?? "Device").toString()]),
             ),
             const SizedBox(height: AppTokens.space8),
             Text(
-              'Connection established',
+              AppCopy.text('ui21350d43'),
               style: AppTokens.bodyMd.copyWith(color: AppTokens.inkPrimaryDk),
             ),
           ] else if (_errorMessage != null) ...[
@@ -26,7 +27,7 @@ extension _ScanScreenStatusPanel on _ScanScreenState {
               children: [
                 Expanded(
                   child: AppButton(
-                    label: 'Try again',
+                    label: AppCopy.text('ui213e90fa'),
                     variant: AppButtonVariant.ghost,
                     onTap: _clearError,
                   ),
@@ -34,7 +35,7 @@ extension _ScanScreenStatusPanel on _ScanScreenState {
                 const SizedBox(width: AppTokens.space12),
                 Expanded(
                   child: AppButton(
-                    label: 'Enter code',
+                    label: AppCopy.text('ui912a6556'),
                     variant: AppButtonVariant.secondary,
                     onTap: _showManualEntrySheet,
                   ),
@@ -52,7 +53,7 @@ extension _ScanScreenStatusPanel on _ScanScreenState {
                 ),
                 const SizedBox(width: AppTokens.space12),
                 Text(
-                  'Scanning connection QR…',
+                  AppCopy.text('uicba1427f'),
                   style:
                       AppTokens.bodyMd.copyWith(color: AppTokens.inkPrimaryDk),
                 ),
@@ -60,7 +61,7 @@ extension _ScanScreenStatusPanel on _ScanScreenState {
             ),
             const SizedBox(height: AppTokens.space16),
             AppButton(
-              label: 'Manual code',
+              label: AppCopy.text('ui14f08730'),
               variant: AppButtonVariant.secondary,
               fullWidth: true,
               onTap: _showManualEntrySheet,

@@ -39,6 +39,7 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
             encrypted: true,
             verificationState: TransferVerificationState.none,
             sourcePath: files[i].path,
+            contentKind: files[i].contentKind,
             targetKind: TransferTargetKind.nearby,
             startedAt: DateTime.now(),
             status: 'preparing',
@@ -62,17 +63,17 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
       _updateTransfer(
         desc.transferId,
         status: 'Failed (nearby)',
-        detail: 'Tap Retry to continue on the same local network.',
+        detail: AppCopy.text('ui1a22b397'),
         phase: TransferUiPhase.failed,
       );
       _updateNearbyRecovery(
         [desc.transferId],
         status: 'Failed (nearby)',
-        detail: 'Tap Retry to continue on the same local network.',
+        detail: AppCopy.text('ui1a22b397'),
       );
       _setTransferActions(
         desc.transferId,
-        primaryLabel: 'Retry',
+        primaryLabel: AppCopy.text('ui8036af59'),
         primaryAction: () {
           for (final id in ids) {
             _transferCleanupTimers.remove(id)?.cancel();
@@ -84,7 +85,7 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
             transferIds: ids,
           ));
         },
-        secondaryLabel: 'Dismiss',
+        secondaryLabel: AppCopy.text('ui265915f3'),
         secondaryAction: () {
           _clearNearbyRecovery([desc.transferId]);
           _dismissTransfer(desc.transferId);
@@ -146,4 +147,3 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
     }
   }
 }
-

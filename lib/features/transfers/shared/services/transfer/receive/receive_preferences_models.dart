@@ -10,11 +10,11 @@ extension DuplicateNamePolicyX on DuplicateNamePolicy {
   String get label {
     switch (this) {
       case DuplicateNamePolicy.rename:
-        return 'Keep both';
+        return AppCopy.text('ui7a9b0017');
       case DuplicateNamePolicy.replace:
-        return 'Replace existing';
+        return AppCopy.text('ui60d134c0');
       case DuplicateNamePolicy.skip:
-        return 'Skip duplicate';
+        return AppCopy.text('ui75072687');
     }
   }
 

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -69,8 +70,7 @@ class AuthUpdateGateScreen extends StatelessWidget {
                     // Loading takes over only where the action is unavailable
                     // anyway, so tap availability matches the previous
                     // enabled/disabled FilledButton in every combination.
-                    isLoading:
-                        state.isChecking && !state.primaryActionEnabled,
+                    isLoading: state.isChecking && !state.primaryActionEnabled,
                     onTap: state.primaryActionEnabled
                         ? state.onPrimaryAction
                         : null,
@@ -121,7 +121,9 @@ class _UpdateHeader extends StatelessWidget {
         ),
         const SizedBox(height: AppTokens.space12),
         Text(
-          state.isBlockingUpdate ? 'Zap update' : 'Update check',
+          state.isBlockingUpdate
+              ? AppCopy.text('uia9789e95')
+              : AppCopy.text('ui642d8934'),
           textAlign: TextAlign.center,
           style: AppTokens.bodyMd.copyWith(
             color: AppTokens.signalBlue,
@@ -152,8 +154,8 @@ class _VersionChip extends StatelessWidget {
         ),
         child: Text(
           versionLabel.isEmpty
-              ? 'Version unavailable'
-              : 'Current version: $versionLabel',
+              ? AppCopy.text('uiedd06259')
+              : AppCopy.text('ui1609c444', [(versionLabel).toString()]),
           style: AppTokens.bodyMd.copyWith(
             color: AppTokens.mutedTextFor(context),
             fontWeight: FontWeight.w700,

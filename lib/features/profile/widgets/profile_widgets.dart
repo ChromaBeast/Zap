@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -33,7 +34,7 @@ class ProfileHero extends StatelessWidget {
             iconSize: 22,
             backgroundColor: theme.cardColor.withValues(alpha: 0.5),
             onTap: onSettings,
-            tooltip: 'Settings',
+            tooltip: AppCopy.text('ui4b058728'),
           ),
         ),
         Column(
@@ -68,7 +69,7 @@ class ProfileHero extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             AppButton(
-              label: 'Edit profile',
+              label: AppCopy.text('ui6c31e08c'),
               variant: AppButtonVariant.ghost,
               size: AppButtonSize.sm,
               onTap: onEdit,
@@ -99,7 +100,7 @@ class StatsRow extends StatelessWidget {
         Expanded(
           child: AppStatCard(
             value: '$transfers',
-            label: 'Transfers',
+            label: AppCopy.text('ui58fd874f'),
             color: AppTokens.signalBlue,
           ),
         ),
@@ -107,7 +108,7 @@ class StatsRow extends StatelessWidget {
         Expanded(
           child: AppStatCard(
             value: '$friends',
-            label: 'Friends',
+            label: AppCopy.text('ui63cc7b7a'),
             color: AppTokens.signalPurple,
           ),
         ),
@@ -115,7 +116,7 @@ class StatsRow extends StatelessWidget {
         Expanded(
           child: AppStatCard(
             value: '$devices',
-            label: 'Devices',
+            label: AppCopy.text('ui27acf320'),
             color: AppTokens.signalGreen,
           ),
         ),
@@ -123,7 +124,6 @@ class StatsRow extends StatelessWidget {
     );
   }
 }
-
 
 String initialsFor(String name) {
   final parts = name

@@ -130,15 +130,15 @@ mixin _RemoteShareStateMixin on AppFeatureState {
     final user = _authService.currentUser;
     if (user == null || user.isAnonymous) {
       AppToast.error(
-        'Sign in required',
-        detail: 'Please sign in before sending files.',
+        AppCopy.text('uia83cf3e4'),
+        detail: AppCopy.text('uifc27d663'),
       );
       return false;
     }
     if (!_authService.hasVerifiedSession) {
       AppToast.error(
-        'Verify your email first',
-        detail: 'Check your inbox, verify your account, then retry.',
+        AppCopy.text('ui141b4d41'),
+        detail: AppCopy.text('ui82ed0536'),
       );
       return false;
     }

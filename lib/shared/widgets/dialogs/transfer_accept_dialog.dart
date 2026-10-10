@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:io' show Platform;
 
 import 'package:file_picker/file_picker.dart';
@@ -183,10 +184,11 @@ class _TransferAcceptDialogState extends State<TransferAcceptDialog> {
         onToggleRememberSender: (value) =>
             setState(() => _rememberSender = value),
       ),
-      secondaryLabel: 'Reject',
+      secondaryLabel: AppCopy.text('uicb4844e6'),
       onSecondary: () => Zap.back(),
-      primaryLabel:
-          _selectedFileIds.isEmpty ? 'Select files' : 'Accept selected',
+      primaryLabel: _selectedFileIds.isEmpty
+          ? AppCopy.text('ui4dce18e')
+          : AppCopy.text('ui744f18ca'),
       onPrimary: _submit,
     );
   }

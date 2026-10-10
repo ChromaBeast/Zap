@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -34,7 +35,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
     Widget? leadingWidget = leading;
     if (leadingWidget == null && canPop) {
       leadingWidget = IconButton(
-        tooltip: 'Back',
+        tooltip: AppCopy.text('uic2954bc2'),
         icon: const Icon(LucideIcons.chevron_left, size: 24),
         onPressed: () => Navigator.maybePop(context),
       );

@@ -123,7 +123,8 @@ class _RemoteDeviceListSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return SliverMainAxisGroup(
       slivers: [
-        const SliverToBoxAdapter(child: _SectionHeader(title: 'My devices')),
+        SliverToBoxAdapter(
+            child: _SectionHeader(title: AppCopy.text('ui17b9f9c'))),
         const SliverToBoxAdapter(child: SizedBox(height: 12)),
         SliverList.separated(
           itemCount: devices.length,
@@ -153,51 +154,16 @@ class _RemoteDeviceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Material(
-      color: theme.cardColor.withValues(alpha: 0.72),
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+    return CircularTargetCard(
+      target: DevicePickerTargets.device(
+        device,
+        mode: controller.sendMode.value,
+        sameLocalNetwork: device.isRecentlyActive &&
+            controller.sendMode.value != TransferSendMode.remote &&
+            controller.deviceService.isLikelySameLocalNetwork(device),
         onTap: () => _sendToPickedTarget(
           controller,
           () => controller.sendFilesToDeviceAndRemember(device),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Row(
-            children: [
-              _DeviceAvatar(device: device),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      device.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Zap.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${device.os} · ${!device.isRecentlyActive ? 'Offline · Open Zap' : controller.sendMode.value != TransferSendMode.remote && controller.deviceService.isLikelySameLocalNetwork(device) ? 'Same Wi-Fi · Check connection' : controller.sendMode.value == TransferSendMode.local ? 'Local connection needs discovery' : 'Internet · Available'}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Zap.textTheme.bodySmall?.copyWith(
-                        color: Zap.theme.colorScheme.onSurface
-                            .withValues(alpha: 0.62),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              const Icon(Icons.chevron_right_rounded),
-            ],
-          ),
         ),
       ),
     );

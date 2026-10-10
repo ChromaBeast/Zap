@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -64,11 +65,12 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
       await _authService.sendEmailVerification();
       if (!mounted) return;
       _startCooldown();
-      AppToast.success('Verification email sent.');
+      AppToast.success(AppCopy.text('ui3ec793ba'));
     } catch (error) {
       if (!mounted) return;
       final f = authFeedbackMessage(error,
-          fallbackTitle: 'Resend failed', fallbackDetail: 'Try again soon.');
+          fallbackTitle: AppCopy.text('uibb5088ab'),
+          fallbackDetail: AppCopy.text('ui5a5fd5d'));
       AppToast.error(f.title, detail: f.detail);
     }
   }
@@ -81,17 +83,18 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
       if (!mounted) return;
       if (user?.emailVerified == true) {
         if (showSuccessToast) {
-          AppToast.success('Email verified. Opening Zap.');
+          AppToast.success(AppCopy.text('uid92a8284'));
         }
         await Zap.offAllNamed(AppRoutes.root);
         return;
       }
       if (showSuccessToast) {
-        AppToast.info('Still waiting for verification.');
+        AppToast.info(AppCopy.text('ui39cc21f6'));
       }
     } catch (error) {
       final f = authFeedbackMessage(error,
-          fallbackTitle: 'Refresh failed', fallbackDetail: 'Try again soon.');
+          fallbackTitle: AppCopy.text('ui6dc44571'),
+          fallbackDetail: AppCopy.text('ui5a5fd5d'));
       if (showSuccessToast && mounted) {
         AppToast.error(f.title, detail: f.detail);
       }
@@ -106,8 +109,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
     final brandBlue = AppTokens.signalBlue;
 
     return AuthShell(
-      title: 'Verify your email',
-      subtitle: 'Open the link we sent, then return here.',
+      title: AppCopy.text('ui50ec3767'),
+      subtitle: AppCopy.text('ui8904008f'),
       showLegalFooter: false,
       form: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -166,15 +169,15 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
           ),
           const SizedBox(height: AppTokens.space24),
           AuthButton(
-            label: 'Check verification status',
+            label: AppCopy.text('uifdf49204'),
             isLoading: _isChecking,
             onTap: () => _checkVerification(showSuccessToast: true),
           ),
           const SizedBox(height: AppTokens.space12),
           AuthButton(
             label: _cooldownSeconds > 0
-                ? 'Resend email (${_cooldownSeconds}s)'
-                : 'Resend email',
+                ? AppCopy.text('ui45102e8a', [(_cooldownSeconds).toString()])
+                : AppCopy.text('ui329d64e6'),
             isOutlined: true,
             onTap: _cooldownSeconds > 0 ? null : _resendVerificationEmail,
           ),

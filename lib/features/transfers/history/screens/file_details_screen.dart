@@ -1,4 +1,7 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:io';
+import 'package:zap/shared/models/share_content_kind.dart';
+import 'package:zap/features/transfers/shared/widgets/share_content_preview.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,7 +23,7 @@ class FileDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final item = Zap.arguments as TransferHistoryTableData?;
     if (item == null) {
-      return const Scaffold(body: Center(child: Text('No details available')));
+      return Scaffold(body: Center(child: Text(AppCopy.text('ui3bef723f'))));
     }
 
     final controller = Zap.find<HistoryFeatureState>();
@@ -40,7 +43,7 @@ class FileDetailsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('File & Transfer Details'),
+        title: Text(AppCopy.text('uia2a24532')),
         elevation: 0,
         backgroundColor: Colors.transparent,
       ),
@@ -51,31 +54,58 @@ class FileDetailsScreen extends StatelessWidget {
           children: [
             HistoryStatusDiagnosticCard(item: item, metadata: metadata),
             const SizedBox(height: 20),
-            _buildSectionTitle(context, 'File information'),
+            _buildSectionTitle(context, AppCopy.text('uic6ad2d39')),
             const SizedBox(height: 10),
             _buildCard(context, cardBg, [
-              _buildDetailRow(context, 'Name', item.fileName, onCopy: () => _copy(item.fileName)),
-              _buildDetailRow(context, 'Size', FileSizeFormatter.format(item.fileSize)),
-              _buildDetailRow(context, 'Type', item.fileName.split('.').last.toUpperCase()),
+              _buildDetailRow(context, AppCopy.text('uife07306'), item.fileName,
+                  onCopy: () => _copy(item.fileName)),
+              _buildDetailRow(context, AppCopy.text('uia6478e7c'),
+                  FileSizeFormatter.format(item.fileSize)),
+              _buildDetailRow(context, AppCopy.text('uid155d06d'),
+                  item.fileName.split('.').last.toUpperCase()),
               _buildDetailRow(
                 context,
-                'Status on disk',
-                exists ? 'Available locally' : 'Not on device',
-                valueColor: exists ? AppTokens.signalGreen : AppTokens.signalRose,
+                AppCopy.text('ui84aecf35'),
+                exists
+                    ? AppCopy.text('ui789c166c')
+                    : AppCopy.text('ui21b18e23'),
+                valueColor:
+                    exists ? AppTokens.signalGreen : AppTokens.signalRose,
               ),
               if (path.isNotEmpty)
-                _buildDetailRow(context, 'Storage path', path, isMonospace: true, onCopy: () => _copy(path)),
+                _buildDetailRow(context, AppCopy.text('uifd6a4df1'), path,
+                    isMonospace: true, onCopy: () => _copy(path)),
             ]),
             const SizedBox(height: 24),
-            _buildSectionTitle(context, 'Transfer information'),
+            if (exists &&
+                metadata != null &&
+                metadata.contentKind != ShareContentKind.file) ...[
+              ShareContentPreview(path: path, kind: metadata.contentKind),
+              const SizedBox(height: 24),
+            ],
+            _buildSectionTitle(context, AppCopy.text('ui8f1204')),
             const SizedBox(height: 10),
             _buildCard(context, cardBg, [
-              _buildDetailRow(context, 'Direction', item.isSender ? 'Sent file' : 'Received file'),
-              _buildDetailRow(context, 'Opponent', item.userOrDeviceName, onCopy: () => _copy(item.userOrDeviceName)),
-              _buildDetailRow(context, 'Completed at', item.timestamp.toLocal().toString()),
+              _buildDetailRow(
+                  context,
+                  AppCopy.text('ui61fefc0a'),
+                  item.isSender
+                      ? AppCopy.text('ui1e9b3a8b')
+                      : AppCopy.text('uifb1b510')),
+              _buildDetailRow(
+                  context, AppCopy.text('ui3d8e8284'), item.userOrDeviceName,
+                  onCopy: () => _copy(item.userOrDeviceName)),
+              _buildDetailRow(context, AppCopy.text('ui282db3b3'),
+                  item.timestamp.toLocal().toString()),
               if (metadata != null) ...[
-                _buildDetailRow(context, 'Transfer route', metadata.routeLabel),
-                _buildDetailRow(context, 'Security', metadata.encrypted ? 'End-to-end encrypted' : 'Standard connection'),
+                _buildDetailRow(
+                    context, AppCopy.text('ui6ed44af3'), metadata.routeLabel),
+                _buildDetailRow(
+                    context,
+                    AppCopy.text('uic2fe21db'),
+                    metadata.encrypted
+                        ? AppCopy.text('ui5a874e8')
+                        : AppCopy.text('uic01ba290')),
               ],
               if (isFailed) _buildAutoResumeRow(context, controller, item.id),
             ]),
@@ -89,17 +119,18 @@ class FileDetailsScreen extends StatelessWidget {
 
   void _copy(String text) {
     Clipboard.setData(ClipboardData(text: text));
-    AppToast.success('Copied to clipboard');
+    AppToast.success(AppCopy.text('uibd385078'));
   }
 
-  Widget _buildAutoResumeRow(BuildContext context, HistoryFeatureState controller, String id) {
+  Widget _buildAutoResumeRow(
+      BuildContext context, HistoryFeatureState controller, String id) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: AppSignalBuilder(() {
         final isEnabled = controller.isAutoResumeEnabled(id);
         return AppToggle(
-          label: 'Auto-resume on reconnect',
-          subtitle: 'Starts transfer automatically when peer is online',
+          label: AppCopy.text('uiaf6bd13a'),
+          subtitle: AppCopy.text('ui53557dd'),
           value: isEnabled,
           onChanged: (_) => controller.toggleAutoResume(id),
         );
@@ -123,14 +154,17 @@ class FileDetailsScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Theme.of(context).dividerColor.withValues(alpha: 0.05)),
+        border: Border.all(
+            color: Theme.of(context).dividerColor.withValues(alpha: 0.05)),
       ),
       child: ListView.separated(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
         itemCount: children.length,
-        separatorBuilder: (_, __) => Divider(color: Theme.of(context).dividerColor.withValues(alpha: 0.05), height: 1),
+        separatorBuilder: (_, __) => Divider(
+            color: Theme.of(context).dividerColor.withValues(alpha: 0.05),
+            height: 1),
         itemBuilder: (_, index) => children[index],
       ),
     );
@@ -187,15 +221,15 @@ class FileDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildActions(BuildContext context, HistoryFeatureState controller, TransferHistoryTableData item,
-      TransferHistoryMetadata? metadata) {
+  Widget _buildActions(BuildContext context, HistoryFeatureState controller,
+      TransferHistoryTableData item, TransferHistoryMetadata? metadata) {
     return Row(
       children: [
         Expanded(
           child: AppButton(
             onTap: () => _shareProof(item, metadata),
             icon: Icons.ios_share_rounded,
-            label: 'Share receipt',
+            label: AppCopy.text('ui210d68ec'),
             variant: AppButtonVariant.secondary,
           ),
         ),
@@ -206,7 +240,7 @@ class FileDetailsScreen extends StatelessWidget {
               await controller.resendEntry(item);
             },
             icon: Icons.refresh_rounded,
-            label: 'Resend file',
+            label: AppCopy.text('ui2514b55c'),
             variant: AppButtonVariant.primary,
           ),
         ),
@@ -214,7 +248,8 @@ class FileDetailsScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _shareProof(TransferHistoryTableData item, TransferHistoryMetadata? metadata) async {
+  Future<void> _shareProof(
+      TransferHistoryTableData item, TransferHistoryMetadata? metadata) async {
     try {
       final payload = TransferProofExportV1(
         generatedAt: DateTime.now(),
@@ -223,12 +258,13 @@ class FileDetailsScreen extends StatelessWidget {
       );
       await SharePlus.instance.share(
         ShareParams(
-          text: 'Zap transfer proof\n${const JsonEncoder.withIndent('  ').convert(payload.toJson())}',
+          text:
+              'Zap transfer proof\n${const JsonEncoder.withIndent('  ').convert(payload.toJson())}',
         ),
       );
-      AppToast.success('Receipt exported successfully');
+      AppToast.success(AppCopy.text('ui74b93237'));
     } catch (e) {
-      AppToast.error('Could not export proof', detail: e.toString());
+      AppToast.error(AppCopy.text('ui2094b3ad'), detail: e.toString());
     }
   }
 }

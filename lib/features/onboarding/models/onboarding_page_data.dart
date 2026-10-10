@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/l10n/app_localizations.dart';
@@ -41,27 +42,27 @@ class OnboardingPageData {
 List<OnboardingPageData> buildOnboardingData(AppLocalizations? l10n) {
   return [
     OnboardingPageData(
-      title: l10n?.onboardingDiscoverTitle ?? 'Find nearby devices instantly',
-      description: l10n?.onboardingDiscoverDescription ??
-          'Devices on your local Wi-Fi or hotspot appear right away. No pairing codes, no friction.',
+      title: l10n?.onboardingDiscoverTitle ?? AppCopy.text('uif47caeb8'),
+      description:
+          l10n?.onboardingDiscoverDescription ?? AppCopy.text('ui4b7508ea'),
       stepKind: OnboardingStepKind.discover,
       accent: AppTokens.signalBlue,
       stepNumber: 1,
-      badges: const [
+      badges: [
         OnboardingBadgeInfo(
-          label: 'No pairing needed',
+          label: AppCopy.text('uiecaa0a37'),
           icon: Icons.flash_on_rounded,
           alignment: Alignment(-1.02, -0.82),
           floatPhase: 0.0,
         ),
         OnboardingBadgeInfo(
-          label: 'Local Wi-Fi & Hotspot',
+          label: AppCopy.text('ui3b47703b'),
           icon: Icons.wifi_rounded,
           alignment: Alignment(1.02, -0.62),
           floatPhase: 0.5,
         ),
         OnboardingBadgeInfo(
-          label: 'Android & Windows',
+          label: AppCopy.text('ui91174e97'),
           icon: Icons.devices_rounded,
           alignment: Alignment(0.92, 0.82),
           floatPhase: 0.25,
@@ -74,27 +75,27 @@ List<OnboardingPageData> buildOnboardingData(AppLocalizations? l10n) {
       ],
     ),
     OnboardingPageData(
-      title: l10n?.onboardingSelectTitle ?? 'Send anything, uncompressed',
-      description: l10n?.onboardingSelectDescription ??
-          'Raw photos, 4K videos, full folders, and large archives. Everything arrives bit-for-bit identical.',
+      title: l10n?.onboardingSelectTitle ?? AppCopy.text('ui8da5a8b1'),
+      description:
+          l10n?.onboardingSelectDescription ?? AppCopy.text('uibe5273e7'),
       stepKind: OnboardingStepKind.files,
       accent: AppTokens.signalPurple,
       stepNumber: 2,
-      badges: const [
+      badges: [
         OnboardingBadgeInfo(
-          label: 'Original 4K & RAW',
+          label: AppCopy.text('ui23b67f3b'),
           icon: Icons.photo_library_rounded,
           alignment: Alignment(-1.02, -0.82),
           floatPhase: 0.2,
         ),
         OnboardingBadgeInfo(
-          label: 'No size limits',
+          label: AppCopy.text('ui8cd313dd'),
           icon: Icons.all_inclusive_rounded,
           alignment: Alignment(1.02, -0.62),
           floatPhase: 0.7,
         ),
         OnboardingBadgeInfo(
-          label: 'Full directories',
+          label: AppCopy.text('ui2d382b77'),
           icon: Icons.folder_zip_rounded,
           alignment: Alignment(0.92, 0.82),
           floatPhase: 0.4,
@@ -107,27 +108,27 @@ List<OnboardingPageData> buildOnboardingData(AppLocalizations? l10n) {
       ],
     ),
     OnboardingPageData(
-      title: l10n?.onboardingTransferTitle ?? 'Max speed, zero cloud detour',
-      description: l10n?.onboardingTransferDescription ??
-          'Files stream directly from device to device at full local bandwidth. Nothing touches a cloud server.',
+      title: l10n?.onboardingTransferTitle ?? AppCopy.text('uic6706d3a'),
+      description:
+          l10n?.onboardingTransferDescription ?? AppCopy.text('ui8dca926a'),
       stepKind: OnboardingStepKind.transfer,
       accent: AppTokens.signalBlue,
       stepNumber: 3,
-      badges: const [
+      badges: [
         OnboardingBadgeInfo(
-          label: 'Up to 100+ MB/s',
+          label: AppCopy.text('uiad890318'),
           icon: Icons.speed_rounded,
           alignment: Alignment(-1.02, -0.82),
           floatPhase: 0.1,
         ),
         OnboardingBadgeInfo(
-          label: 'Zero cloud storage',
+          label: AppCopy.text('ui9cc40c3b'),
           icon: Icons.cloud_off_rounded,
           alignment: Alignment(1.02, -0.62),
           floatPhase: 0.6,
         ),
         OnboardingBadgeInfo(
-          label: 'Works offline',
+          label: AppCopy.text('uibc3af3b2'),
           icon: Icons.wifi_off_rounded,
           alignment: Alignment(0.92, 0.82),
           floatPhase: 0.3,
@@ -140,27 +141,27 @@ List<OnboardingPageData> buildOnboardingData(AppLocalizations? l10n) {
       ],
     ),
     OnboardingPageData(
-      title: l10n?.onboardingVerifyTitle ?? 'Private by design',
-      description: l10n?.onboardingVerifyDescription ??
-          'Direct peer-to-peer connection with cryptographic verification. Your transfers never leave your room.',
+      title: l10n?.onboardingVerifyTitle ?? AppCopy.text('uidf37cdd1'),
+      description:
+          l10n?.onboardingVerifyDescription ?? AppCopy.text('ui4b56bf67'),
       stepKind: OnboardingStepKind.verified,
       accent: AppTokens.signalGreen,
       stepNumber: 4,
-      badges: const [
+      badges: [
         OnboardingBadgeInfo(
-          label: 'End-to-end verified',
+          label: AppCopy.text('uia7f835fc'),
           icon: Icons.lock_outline_rounded,
           alignment: Alignment(-1.02, -0.82),
           floatPhase: 0.3,
         ),
         OnboardingBadgeInfo(
-          label: '100% On-device',
+          label: AppCopy.text('ui15661eb9'),
           icon: Icons.shield_outlined,
           alignment: Alignment(1.02, -0.62),
           floatPhase: 0.8,
         ),
         OnboardingBadgeInfo(
-          label: 'Direct P2P link',
+          label: AppCopy.text('ui4265a5f2'),
           icon: Icons.link_rounded,
           alignment: Alignment(0.92, 0.82),
           floatPhase: 0.1,

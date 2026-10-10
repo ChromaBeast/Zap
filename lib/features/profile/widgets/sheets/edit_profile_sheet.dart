@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -14,10 +15,11 @@ class EditProfileSheet extends StatefulWidget {
     this.currentPhotoUrl,
   });
 
-  static Future<void> show(BuildContext context, String currentName, String? currentPhotoUrl) {
+  static Future<void> show(
+      BuildContext context, String currentName, String? currentPhotoUrl) {
     return AppBottomSheet.show<void>(
       context: context,
-      title: 'Edit profile',
+      title: AppCopy.text('ui6c31e08c'),
       isScrollControlled: true,
       child: EditProfileSheet(
         currentName: currentName,
@@ -77,7 +79,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.currentName);
-    
+
     final url = widget.currentPhotoUrl;
     if (url != null && url.startsWith('assets/')) {
       final uri = Uri.tryParse(url);
@@ -97,7 +99,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   Future<void> _save() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      AppToast.error('Name cannot be empty');
+      AppToast.error(AppCopy.text('uic737aba3'));
       return;
     }
 
@@ -109,12 +111,12 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         displayName: name,
         photoURL: newPhotoUrl,
       );
-      AppToast.success('Profile updated');
+      AppToast.success(AppCopy.text('ui2247edc5'));
       if (mounted) {
         Navigator.pop(context);
       }
     } catch (e) {
-      AppToast.error('Failed to update profile', detail: e.toString());
+      AppToast.error(AppCopy.text('uia2efbfb7'), detail: e.toString());
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -137,13 +139,13 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         ),
         const SizedBox(height: AppTokens.space24),
         AppTextField(
-          label: 'Display name',
+          label: AppCopy.text('ui4e167b8c'),
           controller: _nameController,
-          hint: 'Enter your name',
+          hint: AppCopy.text('uida35da87'),
         ),
         const SizedBox(height: AppTokens.space20),
         Text(
-          'Choose avatar',
+          AppCopy.text('uib4bb78d9'),
           style: AppTokens.bodyMd.copyWith(
             fontWeight: FontWeight.bold,
             color: AppTokens.textFor(context),
@@ -159,7 +161,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
             itemBuilder: (context, index) {
               final avatar = _avatars[index];
               final isSelected = _selectedAvatar == avatar;
-              
+
               return GestureDetector(
                 onTap: () => setState(() => _selectedAvatar = avatar),
                 child: Container(
@@ -169,7 +171,9 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                     color: _colorValue(_selectedBg).withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: isSelected ? _colorValue(_selectedBg) : Colors.transparent,
+                      color: isSelected
+                          ? _colorValue(_selectedBg)
+                          : Colors.transparent,
                       width: 2.5,
                     ),
                   ),
@@ -190,7 +194,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         ),
         const SizedBox(height: AppTokens.space20),
         Text(
-          'Choose background color',
+          AppCopy.text('ui6e3c0713'),
           style: AppTokens.bodyMd.copyWith(
             fontWeight: FontWeight.bold,
             color: AppTokens.textFor(context),
@@ -207,7 +211,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
               final bg = _bgColors[index];
               final color = _colorValue(bg);
               final isSelected = _selectedBg == bg;
-              
+
               return GestureDetector(
                 onTap: () => setState(() => _selectedBg = bg),
                 child: Container(
@@ -217,7 +221,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                     color: color,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: isSelected 
+                      color: isSelected
                           ? (isDark ? Colors.white : Colors.black87)
                           : Colors.transparent,
                       width: 2.5,
@@ -237,7 +241,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         ),
         const SizedBox(height: AppTokens.space32),
         AppButton(
-          label: 'Save changes',
+          label: AppCopy.text('ui61efb279'),
           isLoading: _isLoading,
           fullWidth: true,
           onTap: _save,

@@ -49,7 +49,8 @@ extension FriendShareQueue on FriendShareWorkflow {
     _refreshQueuePositions();
 
     if (_sendQueue.length > 1) {
-      AppToast.info('Queued ${_sendQueue.length} transfer(s)');
+      AppToast.info(
+          AppCopy.text('ui4ef954ed', [(_sendQueue.length).toString()]));
     }
 
     if (!_isProcessingQueue) {
@@ -98,7 +99,7 @@ extension FriendShareQueue on FriendShareWorkflow {
         _update(
           desc.transferId,
           status: 'Failed (prepare)',
-          detail: 'Transfer could not start. Please retry.',
+          detail: AppCopy.text('ui6fb649ee'),
           queuePosition: 0,
           phase: TransferUiPhase.failed,
         );
@@ -134,7 +135,7 @@ extension FriendShareQueue on FriendShareWorkflow {
       );
       _setAction(
         desc.transferId,
-        label: 'Cancel',
+        label: AppCopy.text('ui35afca3b'),
         action: () => _cancelQueuedTransfer(desc.transferId),
       );
     }
@@ -149,7 +150,7 @@ extension FriendShareQueue on FriendShareWorkflow {
       _update(
         desc.transferId,
         status: 'Cancelled',
-        detail: 'Removed from queue',
+        detail: AppCopy.text('uie3cc5c0a'),
         targetLabel: desc.targetLabel,
         batchIndex: desc.batchIndex,
         batchCount: desc.batchCount,

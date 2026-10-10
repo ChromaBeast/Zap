@@ -138,7 +138,7 @@ class _BlockedUserTile extends StatelessWidget {
           ),
           AppButton(
             onTap: onUnblock,
-            label: 'Unblock',
+            label: AppCopy.text('ui987c7d5f'),
             variant: AppButtonVariant.ghost,
             size: AppButtonSize.sm,
           ),

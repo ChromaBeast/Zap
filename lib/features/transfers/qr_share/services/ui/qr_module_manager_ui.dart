@@ -14,22 +14,23 @@ extension QRModuleManagerUI on QRModuleManager {
     var confirmed = false;
     await Zap.dialog(
       AppConfirmDialog(
-        titleText: 'Send to ${target.displayName}?',
+        titleText:
+            AppCopy.text('ui330fe8a5', [(target.displayName).toString()]),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Check the name on the other device before sending.',
+            Text(
+              AppCopy.text('ui86b3c8a8'),
             ),
             const SizedBox(height: 12),
-            Text('Device: ${target.displayName}'),
-            Text('User: ${target.shortUid}'),
+            Text(AppCopy.text('ui7d564449', [(target.displayName).toString()])),
+            Text(AppCopy.text('ui58007d04', [(target.shortUid).toString()])),
           ],
         ),
-        secondaryLabel: 'Cancel',
+        secondaryLabel: AppCopy.text('ui35afca3b'),
         onSecondary: () => Zap.back(),
-        primaryLabel: 'Send',
+        primaryLabel: AppCopy.text('uif28e14cf'),
         onPrimary: () {
           confirmed = true;
           Zap.back();
@@ -70,30 +71,29 @@ extension QRModuleManagerUI on QRModuleManager {
 
     await Zap.dialog(
       AppConfirmDialog(
-        titleText: 'Manual connection',
+        titleText: AppCopy.text('ui65293d55'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'QR scanning is not available on this platform. '
-              'Please enter the connection code manually:',
+            Text(
+              AppCopy.text('uia16fe8e4'),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: controller,
-              decoration: const InputDecoration(
-                labelText: 'Connection code',
-                hintText: 'Zap://connect?id=...',
+              decoration: InputDecoration(
+                labelText: AppCopy.text('uicbc2fe2'),
+                hintText: AppCopy.text('uief97074d'),
                 border: OutlineInputBorder(),
               ),
               maxLines: 3,
             ),
           ],
         ),
-        secondaryLabel: 'Cancel',
+        secondaryLabel: AppCopy.text('ui35afca3b'),
         onSecondary: () => Zap.back(),
-        primaryLabel: 'Connect',
+        primaryLabel: AppCopy.text('uidb89a899'),
         onPrimary: () {
           result = controller.text.trim();
           Zap.back();
@@ -108,13 +108,13 @@ extension QRModuleManagerUI on QRModuleManager {
   Future<String?> _recoverCameraAccess(PermissionStatus status) async {
     final action = await Zap.dialog<_CameraRecoveryAction>(
       AppConfirmDialog(
-        titleText: 'Camera permission needed',
+        titleText: AppCopy.text('ui659f8cca'),
         contentText: status.isPermanentlyDenied || status.isRestricted
-            ? 'Camera access is blocked in system settings. Open Settings to enable it, or enter the connection code manually.'
-            : 'Camera access is needed to scan QR codes. Open Settings to enable it, or enter the connection code manually.',
-        primaryLabel: 'Open settings',
+            ? AppCopy.text('uid014e1bd')
+            : AppCopy.text('uic55522fc'),
+        primaryLabel: AppCopy.text('ui1336b4d6'),
         onPrimary: () => Zap.back(result: _CameraRecoveryAction.openSettings),
-        secondaryLabel: 'Enter manually',
+        secondaryLabel: AppCopy.text('ui34462'),
         onSecondary: () => Zap.back(result: _CameraRecoveryAction.manual),
       ),
     );

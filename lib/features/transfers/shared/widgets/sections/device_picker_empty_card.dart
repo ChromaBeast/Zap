@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -20,7 +21,7 @@ class DevicePickerEmptyCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'No recipients available',
+            AppCopy.text('ui4e66f4c5'),
             style: AppTokens.titleMd.copyWith(
               color: AppTokens.textFor(context),
               fontWeight: FontWeight.w600,
@@ -29,12 +30,9 @@ class DevicePickerEmptyCard extends StatelessWidget {
           const SizedBox(height: AppTokens.space4),
           Text(
             switch (mode) {
-              TransferSendMode.local =>
-                'Connect both devices to the same Wi-Fi or hotspot and open Zap. Local mode will not use an internet fallback.',
-              TransferSendMode.remote =>
-                'Connect both devices to the internet and open Zap. Add a friend or scan their QR code to connect.',
-              TransferSendMode.auto =>
-                'Open Zap on another device. Use the same Wi-Fi for a local connection, or add a friend to send over the internet.',
+              TransferSendMode.local => AppCopy.text('ui18f82bd3'),
+              TransferSendMode.remote => AppCopy.text('uid3ffc33f'),
+              TransferSendMode.auto => AppCopy.text('ui76d1b7d7'),
             },
             style: AppTokens.bodyMd.copyWith(
               color: AppTokens.mutedTextFor(context),
@@ -46,7 +44,7 @@ class DevicePickerEmptyCard extends StatelessWidget {
             runSpacing: AppTokens.space8,
             children: [
               AppButton(
-                label: 'Scan QR',
+                label: AppCopy.text('ui334aaf1b'),
                 size: AppButtonSize.sm,
                 variant: AppButtonVariant.secondary,
                 icon: LucideIcons.qr_code,
@@ -54,13 +52,13 @@ class DevicePickerEmptyCard extends StatelessWidget {
               ),
               if (mode == TransferSendMode.local && onUseRemote != null)
                 AppButton(
-                    label: 'Use Remote',
+                    label: AppCopy.text('ui37c9f0fa'),
                     size: AppButtonSize.sm,
                     variant: AppButtonVariant.ghost,
                     onTap: onUseRemote),
               if (mode != TransferSendMode.local)
                 AppButton(
-                  label: 'Add friend',
+                  label: AppCopy.text('ui6a7bbb34'),
                   size: AppButtonSize.sm,
                   variant: AppButtonVariant.ghost,
                   icon: LucideIcons.user_plus,

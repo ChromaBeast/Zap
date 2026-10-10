@@ -8,7 +8,7 @@ extension OfflineNearbyTransferCancellation on OfflineNearbyService {
     _updateTransfer(
       transferId,
       status: 'Cancelled',
-      detail: detail ?? 'Transfer cancelled',
+      detail: detail ?? AppCopy.text('ui35eb80b5'),
       phase: TransferUiPhase.cancelled,
     );
     _clearNearbyTransferActions(transferId);
@@ -49,13 +49,13 @@ extension OfflineNearbyTransferCancellation on OfflineNearbyService {
   Future<bool> _confirmNearbyCancellation(String fileName) async {
     final result = await Zap.dialog<bool>(
       AppConfirmDialog(
-        titleText: 'Cancel Transfer?',
+        titleText: AppCopy.text('uic48aaa77'),
         content: Text(
-          'Stop $fileName now? Partial data will be removed and the transfer will not resume.',
+          AppCopy.text('ui4289de6b', [(fileName).toString()]),
         ),
-        primaryLabel: 'Cancel transfer',
+        primaryLabel: AppCopy.text('ui5f355512'),
         onPrimary: () => Zap.back(result: true),
-        secondaryLabel: 'Keep going',
+        secondaryLabel: AppCopy.text('ui76e862a'),
         onSecondary: () => Zap.back(result: false),
       ),
       barrierDismissible: false,
@@ -73,7 +73,7 @@ extension OfflineNearbyTransferCancellation on OfflineNearbyService {
     _markNearbyTransferCancelled(file.transferId);
     _markNearbyTransferUiCancelled(
       file.transferId,
-      detail: 'Cancelled by you.',
+      detail: AppCopy.text('uia9b0c64'),
     );
     final resolution = await _resolveReceiveResolution(accepted, file);
     final tempFile = File(resolution.tempPath);
@@ -105,7 +105,7 @@ extension OfflineNearbyTransferCancellation on OfflineNearbyService {
     _markNearbyTransferCancelled(desc.transferId);
     _markNearbyTransferUiCancelled(
       desc.transferId,
-      detail: 'Cancelled by you.',
+      detail: AppCopy.text('uia9b0c64'),
     );
     _clearNearbyRecovery([desc.transferId]);
     session.markTransferCancelled(

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -38,17 +39,17 @@ class MainScreenNavRail extends StatelessWidget {
     final destinations = [
       (
         icon: LucideIcons.house,
-        label: 'Home',
+        label: AppCopy.text('ui52f50eae'),
         count: badges.attentionTransfers,
       ),
       (
         icon: LucideIcons.users,
-        label: 'Friends',
+        label: AppCopy.text('ui63cc7b7a'),
         count: badges.friendsTabBadge,
       ),
       (
         icon: LucideIcons.rotate_ccw_clock,
-        label: 'History',
+        label: AppCopy.text('ui7d96597f'),
         count: badges.historyTabBadge,
       ),
     ];
@@ -148,7 +149,7 @@ class _QuickActionButton extends StatelessWidget {
       padding: const EdgeInsets.only(top: 12),
       child: Semantics(
         button: true,
-        label: 'Quick actions',
+        label: AppCopy.text('uie9ec213f'),
         child: GestureDetector(
           onTap: onTap,
           behavior: HitTestBehavior.opaque,

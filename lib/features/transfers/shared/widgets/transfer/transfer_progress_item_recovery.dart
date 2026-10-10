@@ -1,6 +1,5 @@
 part of 'transfer_progress_item.dart';
 
-
 ({
   String? primaryLabel,
   VoidCallback? primaryAction,
@@ -24,29 +23,29 @@ part of 'transfer_progress_item.dart';
 
   if (hasPermissionIssue) {
     return (
-      primaryLabel: 'Open settings',
+      primaryLabel: AppCopy.text('ui1336b4d6'),
       primaryAction: () {
         if (Zap.isRegistered<PermissionService>()) {
           Zap.find<PermissionService>().openSystemSettings();
         }
       },
-      secondaryLabel: 'Setup checklist',
+      secondaryLabel: AppCopy.text('uif629ec3e'),
       secondaryAction: () => Zap.toNamed(AppRoutes.setupChecklist),
     );
   }
   if (hasTimeoutIssue) {
     return (
-      primaryLabel: 'Setup checklist',
+      primaryLabel: AppCopy.text('uif629ec3e'),
       primaryAction: () => Zap.toNamed(AppRoutes.setupChecklist),
-      secondaryLabel: 'View history',
+      secondaryLabel: AppCopy.text('ui79d04770'),
       secondaryAction: () => Zap.toNamed(AppRoutes.history),
     );
   }
   if (hasChecksumIssue) {
     return (
-      primaryLabel: 'View receipt',
+      primaryLabel: AppCopy.text('ui4e4885ac'),
       primaryAction: () => Zap.toNamed(AppRoutes.history),
-      secondaryLabel: 'Setup checklist',
+      secondaryLabel: AppCopy.text('uif629ec3e'),
       secondaryAction: () => Zap.toNamed(AppRoutes.setupChecklist),
     );
   }
@@ -54,9 +53,9 @@ part of 'transfer_progress_item.dart';
   // engages when the sender retries, and every Retry executor lives inside
   // the send workflows. Lead with actionable guidance over plain navigation.
   return (
-    primaryLabel: 'Setup checklist',
+    primaryLabel: AppCopy.text('uif629ec3e'),
     primaryAction: () => Zap.toNamed(AppRoutes.setupChecklist),
-    secondaryLabel: 'View history',
+    secondaryLabel: AppCopy.text('ui79d04770'),
     secondaryAction: () => Zap.toNamed(AppRoutes.history),
   );
 }

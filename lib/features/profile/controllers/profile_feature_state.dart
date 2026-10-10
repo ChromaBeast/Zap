@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -81,8 +82,8 @@ class ProfileFeatureState extends AppFeatureState {
     } catch (e) {
       ErrorFeedbackMapper.showToast(
         e,
-        fallbackTitle: 'Could not update name',
-        fallbackDetail: 'Please try again.',
+        fallbackTitle: AppCopy.text('uia57007d7'),
+        fallbackDetail: AppCopy.text('ui743c7de0'),
       );
     } finally {
       isUpdatingName.value = false;
@@ -96,11 +97,11 @@ class ProfileFeatureState extends AppFeatureState {
 
   Future<void> sendLogs() async {
     if (kIsWeb) {
-      AppToast.info('Log sharing is not available on web');
+      AppToast.info(AppCopy.text('uid8afe88c'));
       return;
     }
     if (!Zap.isRegistered<TransferLogFileService>()) {
-      AppToast.error('Log service unavailable');
+      AppToast.error(AppCopy.text('ui6241dfc'));
       return;
     }
 
@@ -109,7 +110,7 @@ class ProfileFeatureState extends AppFeatureState {
       await logService.flush();
       final logFiles = await logService.getLogFiles();
       if (logFiles.isEmpty) {
-        AppToast.info('No log file available yet');
+        AppToast.info(AppCopy.text('uic595853'));
         return;
       }
 
@@ -127,7 +128,7 @@ class ProfileFeatureState extends AppFeatureState {
       }
 
       if (files.isEmpty) {
-        AppToast.info('Log file is empty');
+        AppToast.info(AppCopy.text('uid7ecab2a'));
         return;
       }
 
@@ -141,30 +142,30 @@ class ProfileFeatureState extends AppFeatureState {
     } catch (e) {
       ErrorFeedbackMapper.showToast(
         e,
-        fallbackTitle: 'Could not send logs',
-        fallbackDetail: 'Check storage access and retry.',
+        fallbackTitle: AppCopy.text('uia636709e'),
+        fallbackDetail: AppCopy.text('uiddf4f36b'),
       );
     }
   }
 
   Future<void> clearLogs() async {
     if (kIsWeb) {
-      AppToast.info('Log clearing is not available on web');
+      AppToast.info(AppCopy.text('ui47971dfd'));
       return;
     }
     if (!Zap.isRegistered<TransferLogFileService>()) {
-      AppToast.error('Log service unavailable');
+      AppToast.error(AppCopy.text('ui6241dfc'));
       return;
     }
 
     try {
       await Zap.find<TransferLogFileService>().clearLogs();
-      AppToast.success('Logs cleared');
+      AppToast.success(AppCopy.text('uid012157a'));
     } catch (e) {
       ErrorFeedbackMapper.showToast(
         e,
-        fallbackTitle: 'Could not clear logs',
-        fallbackDetail: 'Please try again.',
+        fallbackTitle: AppCopy.text('ui68939bad'),
+        fallbackDetail: AppCopy.text('ui743c7de0'),
       );
     }
   }

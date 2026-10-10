@@ -1,4 +1,10 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:io';
+import 'dart:async';
+import 'package:zap/shared/models/share_content_kind.dart';
+import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
+import 'package:zap/shared/services/device/foreground_service_manager.dart';
+import 'package:zap/shared/models/transfer_ui_phase.dart';
 
 import 'package:drift/drift.dart' as d;
 import 'package:zap/shared/state/zap.dart';
@@ -7,11 +13,24 @@ import 'package:zap/features/transfers/shared/services/notification/notification
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
-import 'package:zap/shared/services/system/notification/notification_service.dart' as sys;
+import 'package:zap/shared/services/system/notification/notification_service.dart'
+    as sys;
 import 'package:zap/shared/utils/transfer_string_utils.dart';
 
 class TransportTransferSupport {
   const TransportTransferSupport._();
+  static void releaseTransfers(Iterable<ActiveTransfer> transfers) {
+    for (final transfer in transfers) {
+      unawaited(ForegroundServiceManager.stop(
+          transferId: 'transport:${transfer.id}'));
+    }
+  }
+
+  static void stageContent(String transferId, Object? kind) {
+    Zap.maybeFind<TransferHistoryMetadataService>()?.stageContentKind(
+        transferId,
+        kind is ShareContentKind ? kind : parseShareContentKind(kind));
+  }
 
   static NotificationService? _notificationService() =>
       Zap.isRegistered<NotificationService>()
@@ -27,11 +46,17 @@ class TransportTransferSupport {
   ) =>
       transfers.firstWhereOrNull((item) => item.id == transferId);
 
-
   static void upsertTransfer(
-    AppSignalList<ActiveTransfer> transfers,
-    ActiveTransfer transfer,
-  ) {
+      AppSignalList<ActiveTransfer> transfers, ActiveTransfer transfer,
+      {void Function(String)? onInterrupted}) {
+    final lease = 'transport:${transfer.id}';
+    if (transfer.phase.isTerminal ||
+        transfer.phase == TransferUiPhase.waiting) {
+      unawaited(ForegroundServiceManager.stop(transferId: lease));
+    } else {
+      unawaited(ForegroundServiceManager.start(
+          transferId: lease, onInterrupted: onInterrupted));
+    }
     final index = transfers.indexWhere((item) => item.id == transfer.id);
     if (index >= 0) {
       transfers[index] = transfer;
@@ -63,22 +88,28 @@ class TransportTransferSupport {
         filePath: d.Value<String?>(filePath),
       ),
     );
+    Zap.maybeFind<TransferHistoryMetadataService>()?.attachToHistory(transferId,
+        transferId: transferId,
+        savedPath: isSender ? null : filePath,
+        sourcePath: isSender ? filePath : null,
+        status: status);
 
-    final isSuccess =
-        status.toLowerCase() == 'completed' || status.toLowerCase() == 'accepted';
+    final isSuccess = status.toLowerCase() == 'completed' ||
+        status.toLowerCase() == 'accepted';
     if (!isSuccess && Zap.isRegistered<sys.SystemNoticeService>()) {
       final noticeService = Zap.find<sys.SystemNoticeService>();
       final message = isSender
-          ? 'Failed to send "$fileName" to $userOrDeviceName'
-          : 'Failed to receive "$fileName" from $userOrDeviceName';
+          ? AppCopy.text('ui9cbdb4d',
+              [(fileName).toString(), (userOrDeviceName).toString()])
+          : AppCopy.text('ui77b9c131',
+              [(fileName).toString(), (userOrDeviceName).toString()]);
       await noticeService.addNotice(
-        title: 'Transfer failed',
+        title: AppCopy.text('ui8f6e8163'),
         message: message,
         type: 'transfer_failed',
         metadata: transferId,
       );
     }
-
   }
 
   static Future<void> notifyStarted({

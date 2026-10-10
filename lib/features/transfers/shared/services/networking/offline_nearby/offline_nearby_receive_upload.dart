@@ -129,7 +129,7 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
     }
     await raf.writeFrom(plainBytes);
 
-    final writtenBytes = await tempFile.length();
+    final writtenBytes = await raf.length();
     _updateTransfer(
       transferId,
       status: chunkIndex > 0 ? 'Resuming…' : 'Receiving…',

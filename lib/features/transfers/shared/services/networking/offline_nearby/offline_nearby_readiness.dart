@@ -6,7 +6,7 @@ extension OfflineNearbyReadiness on LocalNearbyService {
     if ((_deviceService.currentLocalNetworkPrefix ?? '').isEmpty) {
       _setAvailability(
         LocalNearbyAvailability.missingNetwork(
-          message: 'Connect to the same Wi-Fi or hotspot to use Local Share.',
+          message: AppCopy.text('uif0447a17'),
         ),
       );
       return false;
@@ -15,8 +15,8 @@ extension OfflineNearbyReadiness on LocalNearbyService {
     _setAvailability(
       LocalNearbyAvailability.ready(
         message: isDiscoverable.value
-            ? 'Visible nearby for $formattedCountdown'
-            : 'Nearby is ready.',
+            ? AppCopy.text('uic06fb671', [(formattedCountdown).toString()])
+            : AppCopy.text('uic52d5021'),
       ),
     );
     return true;
@@ -30,8 +30,10 @@ extension OfflineNearbyReadiness on LocalNearbyService {
   Future<void> stopOwnDevicePresence() async {
     _shouldAdvertiseOwnDevices = false;
     _restartPresenceBroadcasting();
-    await _closeServerIfIdle(force: !_shouldWatchNearby && !isDiscoverable.value);
-    await _closeSocketIfIdle(force: !_shouldWatchNearby && !isDiscoverable.value);
+    await _closeServerIfIdle(
+        force: !_shouldWatchNearby && !isDiscoverable.value);
+    await _closeSocketIfIdle(
+        force: !_shouldWatchNearby && !isDiscoverable.value);
   }
 
   void _restartPresenceBroadcasting() {
@@ -67,7 +69,7 @@ extension OfflineNearbyReadiness on LocalNearbyService {
     } catch (error) {
       _setAvailability(
         LocalNearbyAvailability.startupError(
-          message: 'Nearby could not start. $error',
+          message: AppCopy.text('uib026ff84', [(error).toString()]),
         ),
       );
       await _closeServerIfIdle(force: true);

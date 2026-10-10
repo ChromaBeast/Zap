@@ -68,6 +68,11 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
     _activeSockets[transferId] = socket;
     try {
       final fileName = frame.fileName ?? 'Incoming file';
+      if ((frame.raw['fileSize'] as num? ?? frame.raw['size'] as num? ?? 0) <=
+          65536) {
+        TransportTransferSupport.stageContent(
+            transferId, frame.raw['contentKind']);
+      }
       final relativePath = frame.raw['relativePath'] as String?;
       final size = (frame.raw['size'] as num?)?.toInt() ?? frame.fileSize ?? 0;
       final expectedSha256 = frame.raw['sha256'] as String?;
@@ -126,7 +131,7 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         progress: size == 0 ? 0 : offset / size,
         isDownload: true,
         phase: TransferUiPhase.transferring,
-        detail: 'Route: LAN socket',
+        detail: AppCopy.text('uid740be84'),
       ));
       await _notifyStart(transferId, fileName, true, 'Route: LAN socket');
       await _writeFrame(socket, {'action': 'receive', 'offset': offset});

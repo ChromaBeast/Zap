@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
@@ -5,11 +6,7 @@ import 'package:zap/core/widgets/app_empty_state.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_request_tile.dart';
 import 'package:zap/features/friends/widgets/tiles/outgoing_request_tile.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart'
-    show
-        ResponsiveContent,
-        AppWidthSize,
-        appWidthSizeFor,
-        appContentMaxWidth;
+    show ResponsiveContent, AppWidthSize, appWidthSizeFor, appContentMaxWidth;
 import 'package:zap/core/theme/app_tokens.dart';
 import 'requests_tab_helpers.dart';
 
@@ -59,8 +56,7 @@ class RequestsTab extends StatelessWidget {
                     int count,
                     Widget Function(int index) build,
                   ) {
-                    final tiles =
-                        List.generate(count, build, growable: false);
+                    final tiles = List.generate(count, build, growable: false);
                     if (cardWidth == null) return tiles;
                     return [
                       Wrap(
@@ -84,11 +80,11 @@ class RequestsTab extends StatelessWidget {
                     children: [
                       if (incoming.isNotEmpty) ...[
                         SectionHeader(
-                          title: 'Received',
+                          title: AppCopy.text('ui5cf817d2'),
                           count: incoming.length,
                           trailing: PopupMenuButton<String>(
                             icon: const Icon(Icons.more_horiz_rounded),
-                            tooltip: 'Bulk actions',
+                            tooltip: AppCopy.text('ui3171a39a'),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(18),
                             ),
@@ -96,29 +92,29 @@ class RequestsTab extends StatelessWidget {
                               if (val == 'accept_all') {
                                 confirmBulkAction(
                                   context,
-                                  title: 'Accept all requests?',
-                                  message:
-                                      'This will accept ${incoming.length} incoming requests.',
+                                  title: AppCopy.text('ui74b18739'),
+                                  message: AppCopy.text('ui4ecbf2b9',
+                                      [(incoming.length).toString()]),
                                   action: controller.acceptAllIncomingRequests,
                                 );
                               } else if (val == 'decline_all') {
                                 confirmBulkAction(
                                   context,
-                                  title: 'Decline all requests?',
-                                  message:
-                                      'This will decline ${incoming.length} incoming requests.',
+                                  title: AppCopy.text('ui77e04f49'),
+                                  message: AppCopy.text('uib763d4a9',
+                                      [(incoming.length).toString()]),
                                   action: controller.declineAllIncomingRequests,
                                 );
                               }
                             },
                             itemBuilder: (_) => [
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: 'accept_all',
-                                child: Text('Accept all'),
+                                child: Text(AppCopy.text('uid0efcbee')),
                               ),
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: 'decline_all',
-                                child: Text('Decline all'),
+                                child: Text(AppCopy.text('ui60937e5e')),
                               ),
                             ],
                           ),
@@ -140,7 +136,7 @@ class RequestsTab extends StatelessWidget {
                       ],
                       if (outgoing.isNotEmpty) ...[
                         SectionHeader(
-                          title: 'Sent',
+                          title: AppCopy.text('uie28dfb9f'),
                           count: outgoing.length,
                         ),
                         const SizedBox(height: 10),
@@ -148,8 +144,8 @@ class RequestsTab extends StatelessWidget {
                           outgoing.length,
                           (index) => OutgoingRequestTile(
                             request: outgoing[index],
-                            onCancel: () =>
-                                controller.cancelOutgoingRequest(outgoing[index]),
+                            onCancel: () => controller
+                                .cancelOutgoingRequest(outgoing[index]),
                           ),
                         ),
                       ],

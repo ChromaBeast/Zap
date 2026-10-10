@@ -7,11 +7,11 @@ extension FriendsFeatureStateActions on FriendsFeatureState {
         : friend.friendEmail;
     final confirmed = await Zap.dialog<bool>(
       AppConfirmDialog(
-        titleText: 'Remove friend',
-        contentText: 'Are you sure you want to remove $label?',
-        secondaryLabel: 'Cancel',
+        titleText: AppCopy.text('ui1b6055cb'),
+        contentText: AppCopy.text('uie3423280', [(label).toString()]),
+        secondaryLabel: AppCopy.text('ui35afca3b'),
         onSecondary: () => Zap.back(result: false),
-        primaryLabel: 'Remove',
+        primaryLabel: AppCopy.text('ui21a5901d'),
         primaryFilled: false,
         primaryDestructive: true,
         onPrimary: () => Zap.back(result: true),
@@ -88,12 +88,11 @@ extension FriendsFeatureStateActions on FriendsFeatureState {
   }) async {
     final confirmed = await Zap.dialog<bool>(
       AppConfirmDialog(
-        titleText: 'Block user',
-        contentText:
-            'Block $label? They will not be able to find you or send new requests.',
-        secondaryLabel: 'Cancel',
+        titleText: AppCopy.text('ui690f1139'),
+        contentText: AppCopy.text('ui36189d23', [(label).toString()]),
+        secondaryLabel: AppCopy.text('ui35afca3b'),
         onSecondary: () => Zap.back(result: false),
-        primaryLabel: 'Block',
+        primaryLabel: AppCopy.text('uibd074002'),
         primaryFilled: false,
         primaryDestructive: true,
         onPrimary: () => Zap.back(result: true),
@@ -109,7 +108,7 @@ extension FriendsFeatureStateActions on FriendsFeatureState {
         displayName: displayName,
       );
     } catch (e) {
-      AppToast.error('Could not block user', detail: e.toString());
+      AppToast.error(AppCopy.text('uib0a2dbb9'), detail: e.toString());
     } finally {
       isProcessing.value = false;
     }

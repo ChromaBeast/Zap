@@ -28,7 +28,7 @@ class _ShowQrNotReadyView extends StatelessWidget {
             ),
             const SizedBox(height: AppTokens.space16),
             Text(
-              "Can't show your code yet",
+              AppCopy.text('uid781bc61'),
               style: AppTokens.titleLg.copyWith(
                 color: AppTokens.textFor(context),
               ),
@@ -36,8 +36,8 @@ class _ShowQrNotReadyView extends StatelessWidget {
             const SizedBox(height: AppTokens.space8),
             Text(
               qrData.signedIn
-                  ? 'Finishing setup for this device. Try again in a moment.'
-                  : "Sign in to Zap so nearby devices can verify it's really you.",
+                  ? AppCopy.text('ui9391d555')
+                  : AppCopy.text('ui90a7e9cd'),
               textAlign: TextAlign.center,
               style: AppTokens.bodyMd.copyWith(
                 color: AppTokens.mutedTextFor(context),
@@ -47,7 +47,9 @@ class _ShowQrNotReadyView extends StatelessWidget {
             Opacity(
               opacity: canRetry ? 1 : 0.5,
               child: AppButton(
-                label: isRetrying ? 'Checking…' : 'Retry',
+                label: isRetrying
+                    ? AppCopy.text('ui87f62cb7')
+                    : AppCopy.text('ui8036af59'),
                 variant: AppButtonVariant.secondary,
                 onTap: canRetry ? onRetry : null,
               ),

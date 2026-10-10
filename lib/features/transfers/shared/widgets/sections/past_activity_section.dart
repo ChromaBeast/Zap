@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -60,7 +61,7 @@ class _PastActivitySectionState extends State<PastActivitySection> {
                 Padding(
                   padding: const EdgeInsets.only(left: 4),
                   child: Text(
-                    'Recent activity',
+                    AppCopy.text('ui8fd4cc07'),
                     style: AppTokens.titleMd.copyWith(
                       color: AppTokens.textFor(context),
                       fontWeight: FontWeight.w700,
@@ -71,9 +72,10 @@ class _PastActivitySectionState extends State<PastActivitySection> {
                   onTap: mainController.showHistory,
                   behavior: HitTestBehavior.opaque,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     child: Text(
-                      'See all',
+                      AppCopy.text('uia475d9f3'),
                       style: AppTokens.bodyMd.copyWith(
                         color: theme.colorScheme.primary,
                         fontWeight: FontWeight.w700,
@@ -127,7 +129,8 @@ class _GridFilePreview extends StatelessWidget {
     final primaryColor = theme.colorScheme.primary;
 
     final path = file.filePath;
-    final fileExists = path != null && path.isNotEmpty && File(path).existsSync();
+    final fileExists =
+        path != null && path.isNotEmpty && File(path).existsSync();
     final ext = file.fileName.split('.').last.toLowerCase();
 
     final isImage = ['jpg', 'jpeg', 'png', 'webp', 'gif'].contains(ext);
@@ -199,7 +202,9 @@ class _GridFilePreview extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         child: Container(
           decoration: BoxDecoration(
-            color: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.black.withValues(alpha: 0.03),
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.03)
+                : Colors.black.withValues(alpha: 0.03),
             border: Border.all(
               color: AppTokens.textFor(context).withValues(alpha: 0.08),
               width: 1,
@@ -215,9 +220,13 @@ class _GridFilePreview extends StatelessWidget {
                   top: 6,
                   left: 6,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                     decoration: BoxDecoration(
-                      color: (isVideo ? AppTokens.signalBlue : AppTokens.signalRose).withValues(alpha: 0.85),
+                      color: (isVideo
+                              ? AppTokens.signalBlue
+                              : AppTokens.signalRose)
+                          .withValues(alpha: 0.85),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
@@ -236,7 +245,8 @@ class _GridFilePreview extends StatelessWidget {
                 left: 0,
                 right: 0,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [

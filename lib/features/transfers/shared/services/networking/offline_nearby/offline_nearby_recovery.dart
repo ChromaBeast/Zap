@@ -19,7 +19,7 @@ extension OfflineNearbyRecovery on OfflineNearbyService {
             .toList(growable: false),
         updatedAt: DateTime.now(),
         status: 'Interrupted',
-        detail: 'Tap Retry to continue on the same local network.',
+        detail: AppCopy.text('ui1a22b397'),
         metadata: {
           'peerUid': peer.uid,
           'peerDisplayName': peer.displayName,
@@ -61,8 +61,8 @@ extension OfflineNearbyRecovery on OfflineNearbyService {
           job.jobId,
           files: recoverable,
           detail: recoverable.isEmpty
-              ? 'The original files are no longer available.'
-              : 'Missing files were removed from this retry.',
+              ? AppCopy.text('uie8a961bd')
+              : AppCopy.text('ui18c6da5f'),
         );
       }
       final filesToShow = recoverable.isEmpty ? job.files : recoverable;
@@ -88,7 +88,9 @@ extension OfflineNearbyRecovery on OfflineNearbyService {
         ));
         _setTransferActions(
           file.transferId,
-          primaryLabel: recoverable.isEmpty ? 'Dismiss' : 'Retry',
+          primaryLabel: recoverable.isEmpty
+              ? AppCopy.text('ui265915f3')
+              : AppCopy.text('ui8036af59'),
           primaryAction: () {
             if (recoverable.isEmpty) {
               _dismissRecoveredNearbyJob(job);
@@ -96,7 +98,8 @@ extension OfflineNearbyRecovery on OfflineNearbyService {
             }
             unawaited(_retryRecoveredNearbyJob(job.jobId));
           },
-          secondaryLabel: recoverable.isEmpty ? null : 'Dismiss',
+          secondaryLabel:
+              recoverable.isEmpty ? null : AppCopy.text('ui265915f3'),
           secondaryAction: recoverable.isEmpty
               ? null
               : () => _dismissRecoveredNearbyJob(job),
@@ -142,4 +145,3 @@ extension OfflineNearbyRecovery on OfflineNearbyService {
     }
   }
 }
-

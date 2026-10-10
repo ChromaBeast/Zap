@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -40,22 +41,21 @@ class ErrorFeedbackMapper {
       return ErrorFeedback(
         kind: ErrorKind.timeout,
         title: fallbackTitle,
-        detail: 'The operation timed out. Check connection and try again.',
+        detail: AppCopy.text('ui4941342a'),
       );
     }
     if (error is SocketException) {
       return ErrorFeedback(
         kind: ErrorKind.network,
         title: fallbackTitle,
-        detail: 'Network unavailable. Reconnect and retry.',
+        detail: AppCopy.text('uia7c8539'),
       );
     }
     if (error is FileSystemException) {
       return ErrorFeedback(
         kind: ErrorKind.storage,
         title: fallbackTitle,
-        detail:
-            'Storage access failed. Check file availability and permissions.',
+        detail: AppCopy.text('ui20fb27c9'),
       );
     }
     if (error is PlatformException) {
@@ -64,14 +64,14 @@ class ErrorFeedbackMapper {
         return ErrorFeedback(
           kind: ErrorKind.permission,
           title: fallbackTitle,
-          detail: 'Permission is required to continue. Update access settings.',
+          detail: AppCopy.text('ui79280c61'),
         );
       }
       if (_isUnavailable(code, error.message)) {
         return ErrorFeedback(
           kind: ErrorKind.unavailable,
           title: fallbackTitle,
-          detail: 'Service is temporarily unavailable. Try again shortly.',
+          detail: AppCopy.text('ui7fc42596'),
         );
       }
       return ErrorFeedback(
@@ -86,28 +86,28 @@ class ErrorFeedbackMapper {
         return ErrorFeedback(
           kind: ErrorKind.permission,
           title: fallbackTitle,
-          detail: 'Access was denied. Verify account permissions and retry.',
+          detail: AppCopy.text('ui73a78f5c'),
         );
       }
       if (_isAuth(code, error.message)) {
         return ErrorFeedback(
           kind: ErrorKind.auth,
           title: fallbackTitle,
-          detail: 'Authentication expired. Sign in again and retry.',
+          detail: AppCopy.text('ui4877bc61'),
         );
       }
       if (_isNetwork(code, error.message)) {
         return ErrorFeedback(
           kind: ErrorKind.network,
           title: fallbackTitle,
-          detail: 'Unable to reach the service. Check connection and retry.',
+          detail: AppCopy.text('uib61a81f9'),
         );
       }
       if (_isUnavailable(code, error.message)) {
         return ErrorFeedback(
           kind: ErrorKind.unavailable,
           title: fallbackTitle,
-          detail: 'Service is currently unavailable. Retry in a moment.',
+          detail: AppCopy.text('uibaf32f26'),
         );
       }
       return ErrorFeedback(
@@ -122,28 +122,28 @@ class ErrorFeedbackMapper {
       return ErrorFeedback(
         kind: ErrorKind.permission,
         title: fallbackTitle,
-        detail: 'Permission is required to continue. Update access settings.',
+        detail: AppCopy.text('ui79280c61'),
       );
     }
     if (_isNetwork(raw, raw)) {
       return ErrorFeedback(
         kind: ErrorKind.network,
         title: fallbackTitle,
-        detail: 'Network issue detected. Check connection and retry.',
+        detail: AppCopy.text('uib3e407d5'),
       );
     }
     if (_isUnavailable(raw, raw)) {
       return ErrorFeedback(
         kind: ErrorKind.unavailable,
         title: fallbackTitle,
-        detail: 'Service is unavailable right now. Try again shortly.',
+        detail: AppCopy.text('ui6a8b7280'),
       );
     }
     if (raw.contains('invalid') || raw.contains('format')) {
       return ErrorFeedback(
         kind: ErrorKind.validation,
         title: fallbackTitle,
-        detail: 'Invalid input or unsupported data. Please verify and retry.',
+        detail: AppCopy.text('ui4670fe76'),
       );
     }
 

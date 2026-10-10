@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
@@ -41,15 +42,15 @@ HistoryStatusPresentation historyStatusPresentationForBatch(
 HistoryStatusPresentation historyStatusPresentationForStatus(String status) {
   final normalized = status.trim().toLowerCase();
   if (normalized.contains('cancel')) {
-    return const HistoryStatusPresentation(
-      label: 'Cancelled',
+    return HistoryStatusPresentation(
+      label: AppCopy.text('uia62b09bc'),
       color: Colors.orange,
       icon: Icons.block_rounded,
     );
   }
   if (normalized.contains('timeout') || normalized.contains('timed out')) {
-    return const HistoryStatusPresentation(
-      label: 'Timed out',
+    return HistoryStatusPresentation(
+      label: AppCopy.text('uif7eb6dc4'),
       color: AppTheme.errorColor,
       icon: Icons.schedule_rounded,
     );
@@ -57,14 +58,14 @@ HistoryStatusPresentation historyStatusPresentationForStatus(String status) {
   if (normalized.startsWith('completed') ||
       normalized == 'done' ||
       normalized.contains('saved')) {
-    return const HistoryStatusPresentation(
-      label: 'Completed',
+    return HistoryStatusPresentation(
+      label: AppCopy.text('uiec88aab2'),
       color: Colors.green,
       icon: Icons.check_circle_rounded,
     );
   }
-  return const HistoryStatusPresentation(
-    label: 'Failed',
+  return HistoryStatusPresentation(
+    label: AppCopy.text('ui5579c3d4'),
     color: AppTheme.errorColor,
     icon: Icons.error_rounded,
   );

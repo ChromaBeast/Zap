@@ -1,0 +1,7 @@
+[
+  {"source":"fixed-home.png","title":"Your files.|Anywhere.","caption":"Send, receive, and connect in Zap.","output":"01-share-anywhere.png","x":0,"y":335,"width":1080,"height":1570},
+  {"source":"recipients-pixel.png","title":"Recipient first.|Files next.","caption":"Pick a friend, device, or nearby receiver.","output":"02-recipient-first.png","x":0,"y":445,"width":1080,"height":1175,"note":"Friends. Devices. Nearby."},
+  {"source":"files-fixed-selected.png","title":"Choose what|travels.","caption":"Photos, documents, and more.","output":"03-choose-files.png","x":0,"y":90,"width":1080,"height":1180,"note":"Multiple files. One selection."},
+  {"source":"qr-fixed.png","title":"Connect with|a QR code.","caption":"Open your code on the receiving device.","output":"04-connect-with-qr.png","x":0,"y":530,"width":1080,"height":1410},
+  {"source":"settings-current.png","title":"Make Zap|yours.","caption":"Themes, language, and transfer preferences.","output":"05-make-zap-yours.png","x":0,"y":245,"width":1080,"height":1575}
+]

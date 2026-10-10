@@ -241,7 +241,7 @@ Future<void> _sendDirectFilesToTargetBatch(
     await runtime.failRemaining(
       failedEntries: runtime.remainingEntries(),
       status: 'Failed (connect)',
-      detail: 'Connection timed out. Please retry.',
+      detail: AppCopy.text('uif93b3e8e'),
       telemetryEnd: 'timeout',
       toastTitle: 'Connection timed out',
       toastDetail: 'Check your network and try again.',

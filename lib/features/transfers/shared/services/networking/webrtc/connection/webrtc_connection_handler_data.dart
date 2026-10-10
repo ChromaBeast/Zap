@@ -17,6 +17,7 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
       }
       return session;
     }
+
     final initialSession = existingSession();
     if (initialSession == null) {
       unawaited(channel.close());
@@ -52,8 +53,7 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
         final fileToUpload = session.hostedFile!;
         final fileSize =
             await fileToUpload.length() ?? fileToUpload.lengthSync() ?? 0;
-        Zap.log(
-            'Data channel open, sending hosted file: ${fileToUpload.name}');
+        Zap.log('Data channel open, sending hosted file: ${fileToUpload.name}');
         _logTransferState('hosted_file_send_start',
             transferId: transferSessionId,
             data: {
@@ -79,8 +79,7 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
         } catch (e) {
           Zap.log('Error sending hosted file: $e');
           _logTransferState('hosted_file_send_failed',
-              transferId: transferSessionId,
-              data: {'error': e.toString()});
+              transferId: transferSessionId, data: {'error': e.toString()});
           if (kIsWeb || !Zap.isRegistered<NotificationService>()) {
             Zap.snackbar(
               'Transfer failed',
@@ -88,18 +87,20 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
             );
           } else {
             unawaited(Zap.find<NotificationService>().showTransferNotification(
-              title: 'Transfer failed',
-              body: 'The selected file could not be read in this session.',
+              title: AppCopy.text('ui8f6e8163'),
+              body: AppCopy.text('ui8e848f3'),
               stage: TransferNotificationStage.failed,
             ));
           }
         }
       }
     }
+
     channel.onDataChannelState = (state) {
       final session = existingSession();
       if (session == null) return;
-      if (transferSessionId != null && !identical(session.dataChannel, channel)) {
+      if (transferSessionId != null &&
+          !identical(session.dataChannel, channel)) {
         Zap.log('WebRTC: Ignoring state change from stale data channel');
         return;
       }
@@ -141,7 +142,8 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
     channel.onMessage = (RTCDataChannelMessage message) {
       final session = existingSession();
       if (session == null) return;
-      if (transferSessionId != null && !identical(session.dataChannel, channel)) {
+      if (transferSessionId != null &&
+          !identical(session.dataChannel, channel)) {
         Zap.log('WebRTC: Ignoring message from stale data channel');
         return;
       }

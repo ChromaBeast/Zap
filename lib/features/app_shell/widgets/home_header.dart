@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,7 +72,7 @@ class HomeHeader extends ConsumerWidget {
               children: [
                 AppIconButton(
                   icon: LucideIcons.bell,
-                  tooltip: 'Notifications',
+                  tooltip: AppCopy.text('ui381d190f'),
                   onTap: () => Zap.toNamed(AppRoutes.notifications),
                 ),
                 if (unreadCount > 0)

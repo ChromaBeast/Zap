@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/database/database.dart';
@@ -72,7 +73,7 @@ class HistoryBatchItemWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${items.length} files',
+                      AppCopy.text('ui9a89f696', [(items.length).toString()]),
                       style: AppTokens.titleMd.copyWith(
                         color: AppTokens.textFor(context),
                         fontWeight: FontWeight.w700,
@@ -93,11 +94,13 @@ class HistoryBatchItemWidget extends StatelessWidget {
                       spacing: AppTokens.space8,
                       runSpacing: AppTokens.space4,
                       children: [
-                        _MiniBadge(label: metadata?.routeLabel ?? 'Unknown'),
+                        _MiniBadge(
+                            label: metadata?.routeLabel ??
+                                AppCopy.text('uicc200e59')),
                         _MiniBadge(
                           label: metadata?.encrypted == true
-                              ? 'Encrypted'
-                              : 'Open',
+                              ? AppCopy.text('uif333e253')
+                              : AppCopy.text('ui538b10e9'),
                         ),
                       ],
                     ),
@@ -136,7 +139,7 @@ class HistoryBatchItemWidget extends StatelessWidget {
                     GestureDetector(
                       onTap: () => controller.resendBatch(metadata?.batchId),
                       child: Text(
-                        'Resend batch',
+                        AppCopy.text('ui38781f66'),
                         style: AppTokens.bodyMd.copyWith(
                           color: AppTokens.signalBlue,
                           fontWeight: FontWeight.w600,
@@ -163,8 +166,8 @@ class _MiniBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-          horizontal: AppTokens.space8, vertical: 3),
+      padding:
+          const EdgeInsets.symmetric(horizontal: AppTokens.space8, vertical: 3),
       decoration: BoxDecoration(
         color: AppTokens.signalBlue.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(AppTokens.rFull),

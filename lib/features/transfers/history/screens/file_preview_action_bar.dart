@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -18,23 +19,23 @@ class FilePreviewActionBar extends StatelessWidget {
   Future<void> _handleOpen() async {
     final path = item.filePath;
     if (path == null || path.isEmpty) {
-      AppToast.error('File path is invalid');
+      AppToast.error(AppCopy.text('ui500bcacd'));
       return;
     }
     try {
       final opened = await HistoryFileActionsService().openPath(path);
       if (!opened) {
-        AppToast.error('Could not open file');
+        AppToast.error(AppCopy.text('ui1acb7a85'));
       }
     } catch (e) {
-      AppToast.error('Failed to open file', detail: e.toString());
+      AppToast.error(AppCopy.text('ui8d6d2c2f'), detail: e.toString());
     }
   }
 
   Future<void> _handleShare() async {
     final path = item.filePath;
     if (path == null || path.isEmpty) {
-      AppToast.error('File path is invalid');
+      AppToast.error(AppCopy.text('ui500bcacd'));
       return;
     }
     try {
@@ -42,7 +43,7 @@ class FilePreviewActionBar extends StatelessWidget {
         ShareParams(files: <XFile>[XFile(path)]),
       );
     } catch (e) {
-      AppToast.error('Could not share file', detail: e.toString());
+      AppToast.error(AppCopy.text('ui59caa9be'), detail: e.toString());
     }
   }
 
@@ -76,7 +77,7 @@ class FilePreviewActionBar extends StatelessWidget {
               child: AppButton(
                 onTap: _handleOpen,
                 icon: Icons.open_in_new_rounded,
-                label: 'Open in…',
+                label: AppCopy.text('ui3e890e04'),
                 variant: AppButtonVariant.primary,
               ),
             ),
@@ -85,7 +86,7 @@ class FilePreviewActionBar extends StatelessWidget {
               icon: Icons.share_rounded,
               iconSize: 20,
               onTap: _handleShare,
-              tooltip: 'Share',
+              tooltip: AppCopy.text('ui4f856dd8'),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -94,7 +95,7 @@ class FilePreviewActionBar extends StatelessWidget {
                   Zap.toNamed(AppRoutes.fileDetails, arguments: item);
                 },
                 icon: Icons.arrow_forward_rounded,
-                label: 'Details',
+                label: AppCopy.text('uiec24245'),
                 variant: AppButtonVariant.secondary,
               ),
             ),
@@ -104,4 +105,3 @@ class FilePreviewActionBar extends StatelessWidget {
     );
   }
 }
-

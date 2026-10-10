@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_motion.dart';
@@ -85,7 +86,9 @@ class _AuthTextFieldState extends State<AuthTextField> {
 
     final suffix = widget.obscure
         ? AppIconButton(
-            semanticLabel: _obscureText ? 'Show password' : 'Hide password',
+            semanticLabel: _obscureText
+                ? AppCopy.text('ui500e3555')
+                : AppCopy.text('uicd577cde'),
             icon: _obscureText ? LucideIcons.eye_off : LucideIcons.eye,
             iconSize: 19,
             size: 32,
@@ -130,6 +133,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
             focusNode: _focusNode,
             controller: widget.controller,
             obscureText: _obscureText,
+            textAlignVertical: TextAlignVertical.center,
             keyboardType: widget.keyboardType,
             textInputAction: widget.textInputAction,
             autofillHints: widget.autofillHints,
@@ -149,14 +153,20 @@ class _AuthTextFieldState extends State<AuthTextField> {
               prefixIcon: widget.prefixIcon != null
                   ? Padding(
                       padding: const EdgeInsets.only(left: 14, right: 10),
-                      child: widget.prefixIcon,
+                      child: Align(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: widget.prefixIcon,
+                      ),
                     )
                   : null,
               prefixIconConstraints: const BoxConstraints(
                 minWidth: 44,
                 minHeight: 44,
               ),
-              suffixIcon: suffix,
+              suffixIcon: suffix == null
+                  ? null
+                  : Align(widthFactor: 1, heightFactor: 1, child: suffix),
               filled: true,
               fillColor: Colors.transparent,
               contentPadding: const EdgeInsets.symmetric(

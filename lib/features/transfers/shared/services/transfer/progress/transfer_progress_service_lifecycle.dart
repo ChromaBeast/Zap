@@ -2,7 +2,6 @@ part of 'transfer_progress_service.dart';
 
 extension TransferProgressServiceLifecycle on TransferProgressService {
   Future<void> markAccepted(String transferId) {
-    _markTransferActive(transferId);
     return _updateOwnRuntime(transferId, {
       'stage': TransferRuntimeStage.accepted,
       'status': TransferProgressStatus.pending,
@@ -63,6 +62,7 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
   }) async {
     final uid = _resolvedAuthService.currentUser?.uid;
     if (uid == null) return;
+    _markTransferActive(transferId);
 
     final now = DateTime.now().millisecondsSinceEpoch;
     final resolvedTotalBytes =

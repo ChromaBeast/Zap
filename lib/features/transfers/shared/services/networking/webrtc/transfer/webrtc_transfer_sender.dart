@@ -10,6 +10,7 @@ extension WebRTCTransferSender on WebRTCManager {
     String? relativePath,
     String? sha256,
     String? sourcePath,
+    ShareContentKind contentKind = ShareContentKind.file,
   }) async {
     const shouldCompress = false;
     final prep = await _prepareOutgoingSession(
@@ -25,9 +26,12 @@ extension WebRTCTransferSender on WebRTCManager {
     final session = prep.session;
     final channel = prep.channel;
     final effectiveTransferId = prep.effectiveTransferId;
+    Zap.maybeFind<TransferHistoryMetadataService>()
+        ?.stageContentKind(effectiveTransferId, contentKind);
 
     final metadataMessage = await _buildOutgoingMetadataMessage(
       session,
+      contentKind: contentKind,
       transferId: effectiveTransferId,
       name: name,
       size: size,
@@ -128,14 +132,14 @@ extension WebRTCTransferSender on WebRTCManager {
     // every core but one idle for the duration of each frame. The window is
     // sized to the pool so all workers stay busy while the head frame is being
     // sent; going wider only buys queued memory.
-    final cipherConcurrency =
-        session.cryptoState?.cipherPool?.concurrency ?? 1;
+    final cipherConcurrency = session.cryptoState?.cipherPool?.concurrency ?? 1;
     final maxInFlight = cipherConcurrency + 1;
     final inFlight = <_PendingOutgoingChunk>[];
     final freeBuffers = <Uint8List>[];
 
-    Uint8List takeBuffer() =>
-        freeBuffers.isNotEmpty ? freeBuffers.removeLast() : Uint8List(chunkSize);
+    Uint8List takeBuffer() => freeBuffers.isNotEmpty
+        ? freeBuffers.removeLast()
+        : Uint8List(chunkSize);
 
     void dispatchChunk(Uint8List plainChunk, {Uint8List? recyclableBuffer}) {
       // _buildOutgoingBinaryChunk assigns the chunk index synchronously, so
@@ -224,8 +228,11 @@ extension WebRTCTransferSender on WebRTCManager {
         var chunkOffset = 0;
         while (chunkOffset < chunk.length) {
           final space = chunkSize - bytesInBuffer;
-          final toCopy = chunk.length - chunkOffset < space ? chunk.length - chunkOffset : space;
-          buffer.setRange(bytesInBuffer, bytesInBuffer + toCopy, chunk, chunkOffset);
+          final toCopy = chunk.length - chunkOffset < space
+              ? chunk.length - chunkOffset
+              : space;
+          buffer.setRange(
+              bytesInBuffer, bytesInBuffer + toCopy, chunk, chunkOffset);
           bytesInBuffer += toCopy;
           chunkOffset += toCopy;
 
@@ -246,7 +253,6 @@ extension WebRTCTransferSender on WebRTCManager {
       }
 
       if (bytesInBuffer > 0) {
-        // A view, so the backing buffer must not be recycled behind it.
         dispatchChunk(Uint8List.sublistView(buffer, 0, bytesInBuffer));
       }
 
@@ -271,8 +277,6 @@ extension WebRTCTransferSender on WebRTCManager {
       );
     }
 
-    // The buffer is drained, so netted progress is now exactly sent/size.
-    // Without this the bar stalls a chunk or two short of 100%.
     notifyProgress(force: true);
 
     await channel.send(RTCDataChannelMessage(jsonEncode({'type': 'end'})));
