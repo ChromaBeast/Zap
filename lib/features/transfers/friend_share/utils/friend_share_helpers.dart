@@ -158,7 +158,7 @@ extension FriendShareHelpers on FriendShareWorkflow {
           }
           unawaited(onRetry());
         },
-        secondaryLabel: 'Dismiss',
+        secondaryLabel: AppCopy.text('ui265915f3'),
         secondaryAction: () => _dismissTransfer(id),
       );
     }

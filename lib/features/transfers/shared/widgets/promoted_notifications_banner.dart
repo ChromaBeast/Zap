@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -13,10 +14,12 @@ class PromotedNotificationsBanner extends StatefulWidget {
   const PromotedNotificationsBanner({super.key});
 
   @override
-  State<PromotedNotificationsBanner> createState() => _PromotedNotificationsBannerState();
+  State<PromotedNotificationsBanner> createState() =>
+      _PromotedNotificationsBannerState();
 }
 
-class _PromotedNotificationsBannerState extends State<PromotedNotificationsBanner> {
+class _PromotedNotificationsBannerState
+    extends State<PromotedNotificationsBanner> {
   bool _shouldShow = false;
   final _storage = GetStorage();
   static const _storageKey = 'prefs.promoted_notif_prompted.v1';
@@ -30,12 +33,14 @@ class _PromotedNotificationsBannerState extends State<PromotedNotificationsBanne
 
   Future<void> _checkEligibility() async {
     if (kIsWeb || !Platform.isAndroid) return;
-    
+
     final prompted = _storage.read<bool>(_storageKey) ?? false;
     if (prompted) return;
 
     try {
-      final supported = await _liveChannel.invokeMethod<bool>('canPostPromotedNotifications') ?? false;
+      final supported = await _liveChannel
+              .invokeMethod<bool>('canPostPromotedNotifications') ??
+          false;
       if (supported && mounted) {
         setState(() {
           _shouldShow = true;
@@ -65,7 +70,8 @@ class _PromotedNotificationsBannerState extends State<PromotedNotificationsBanne
     if (!_shouldShow) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppTokens.space16, vertical: AppTokens.space8),
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppTokens.space16, vertical: AppTokens.space8),
       child: AppCard(
         glow: AppTokens.signalBlue,
         child: Column(
@@ -81,7 +87,7 @@ class _PromotedNotificationsBannerState extends State<PromotedNotificationsBanne
                 const SizedBox(width: AppTokens.space12),
                 Expanded(
                   child: Text(
-                    'Enable status bar updates',
+                    AppCopy.text('uif174705b'),
                     style: AppTokens.titleMd.copyWith(
                       color: AppTokens.textFor(context),
                       fontWeight: FontWeight.w700,
@@ -98,7 +104,7 @@ class _PromotedNotificationsBannerState extends State<PromotedNotificationsBanne
             ),
             const SizedBox(height: AppTokens.space8),
             Text(
-              'See real-time file transfer progress directly in your status bar chip and ongoing notifications.',
+              AppCopy.text('ui1d350ed9'),
               style: AppTokens.body.copyWith(
                 color: AppTokens.mutedTextFor(context),
               ),
@@ -108,14 +114,14 @@ class _PromotedNotificationsBannerState extends State<PromotedNotificationsBanne
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 AppButton(
-                  label: 'Later',
+                  label: AppCopy.text('uif7f62b49'),
                   variant: AppButtonVariant.secondary,
                   onTap: _dismiss,
                   size: AppButtonSize.sm,
                 ),
                 const SizedBox(width: AppTokens.space8),
                 AppButton(
-                  label: 'Enable',
+                  label: AppCopy.text('ui8614a9ee'),
                   onTap: _enable,
                   size: AppButtonSize.sm,
                 ),

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
@@ -57,7 +58,7 @@ class SupportSettingsCard extends StatelessWidget {
         children: [
           AppSettingsTile(
             icon: Icons.headset_mic_outlined,
-            title: 'Contact support',
+            title: AppCopy.text('uid3dc12ac'),
             subtitle: SupportActions.supportEmail,
             trailing: const Icon(Icons.copy_rounded, size: 18),
             onTap: SupportActions.copySupportEmail,
@@ -65,24 +66,24 @@ class SupportSettingsCard extends StatelessWidget {
           const SettingsHairlineDivider(),
           AppSettingsTile(
             icon: Icons.privacy_tip_outlined,
-            title: 'Privacy policy',
-            subtitle: 'Read our privacy commitments',
+            title: AppCopy.text('ui37cb16ff'),
+            subtitle: AppCopy.text('ui541948d9'),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: SupportActions.openPrivacyPolicy,
           ),
           const SettingsHairlineDivider(),
           AppSettingsTile(
             icon: Icons.bug_report_outlined,
-            title: 'Report an issue',
-            subtitle: 'Send logs or feedback via email',
+            title: AppCopy.text('ui51325705'),
+            subtitle: AppCopy.text('uie8f636f6'),
             trailing: const Icon(Icons.open_in_new_rounded, size: 18),
             onTap: () => _reportIssue(context),
           ),
           const SettingsHairlineDivider(),
           AppSettingsTile(
             icon: Icons.info_outline_rounded,
-            title: 'About Zap',
-            subtitle: 'Version and legal information',
+            title: AppCopy.text('uid98ffb79'),
+            subtitle: AppCopy.text('uie0635379'),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => showAboutDialog(
               context: context,

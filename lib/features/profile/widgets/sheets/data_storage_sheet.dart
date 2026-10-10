@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/theme/app_theme.dart';
@@ -24,7 +25,7 @@ class DataStorageSheet extends StatelessWidget {
     final controller = Zap.find<ProfileFeatureState>();
 
     return ProfileSheetScaffold(
-      title: 'Data & Storage',
+      title: AppCopy.text('ui87c520ea'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -68,25 +69,25 @@ class _StatsGrid extends StatelessWidget {
       children: [
         _StatRow(
           icon: Icons.swap_horiz,
-          label: 'Total transfers',
+          label: AppCopy.text('ui2f9e56fd'),
           value: '$totalFiles files',
         ),
         const SizedBox(height: 12),
         _StatRow(
           icon: Icons.upload_outlined,
-          label: 'Data sent',
+          label: AppCopy.text('ui8ff341c9'),
           value: FileSizeFormatter.format(totalBytesSent),
         ),
         const SizedBox(height: 12),
         _StatRow(
           icon: Icons.download_outlined,
-          label: 'Data received',
+          label: AppCopy.text('ui1ebf690'),
           value: FileSizeFormatter.format(totalBytesReceived),
         ),
         const SizedBox(height: 12),
         _StatRow(
           icon: Icons.storage_outlined,
-          label: 'Total data moved',
+          label: AppCopy.text('uife7aeb98'),
           value: FileSizeFormatter.format(totalBytes),
         ),
       ],
@@ -155,7 +156,7 @@ class _ClearHistoryButton extends StatelessWidget {
       key: const ValueKey('clearTransferHistoryButton'),
       onTap: () => _confirm(context, controller),
       icon: Icons.delete_sweep_outlined,
-      label: 'Clear transfer history',
+      label: AppCopy.text('uie54b24e9'),
       variant: AppButtonVariant.destructive,
       fullWidth: true,
     );
@@ -164,18 +165,17 @@ class _ClearHistoryButton extends StatelessWidget {
   void _confirm(BuildContext context, ProfileFeatureState controller) {
     Zap.dialog(
       AppConfirmDialog(
-        titleText: 'Clear History?',
-        contentText:
-            'This will permanently delete all transfer history records.',
-        secondaryLabel: 'Cancel',
+        titleText: AppCopy.text('ui10a76e23'),
+        contentText: AppCopy.text('ui6cd71667'),
+        secondaryLabel: AppCopy.text('ui35afca3b'),
         onSecondary: () => Zap.back(),
-        primaryLabel: 'Clear',
+        primaryLabel: AppCopy.text('ui4a57fc2'),
         primaryDestructive: true,
         onPrimary: () async {
           Zap.back();
           Zap.back();
           await controller.clearHistory();
-          AppToast.success('Transfer history cleared');
+          AppToast.success(AppCopy.text('uif77ba266'));
         },
       ),
     );

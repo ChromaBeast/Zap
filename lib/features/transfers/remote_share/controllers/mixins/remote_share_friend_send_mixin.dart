@@ -141,7 +141,7 @@ mixin _RemoteShareFriendSendMixin
               targetUid: targetUid,
               transferId: effectiveTransferId,
               status: 'Rejected',
-              detail: 'Transfer rejected by recipient.',
+              detail: AppCopy.text('ui567eaecc'),
               telemetryEnd: 'rejected',
               retryLabel: 'Send again',
               toastTitle: 'Transfer rejected by recipient',
@@ -157,7 +157,7 @@ mixin _RemoteShareFriendSendMixin
               targetUid: targetUid,
               transferId: effectiveTransferId,
               status: 'Failed (request)',
-              detail: 'Accepted request missing target device.',
+              detail: AppCopy.text('ui5717ee8e'),
               telemetryEnd: 'failed',
               telemetryData: {'reason': 'accepted_device_missing'},
               toastTitle: 'Accepted request missing target device',
@@ -173,9 +173,7 @@ mixin _RemoteShareFriendSendMixin
             targetUid: targetUid,
             transferId: effectiveTransferId,
             status: unavailable ? 'Request unavailable' : 'Failed (request)',
-            detail: unavailable
-                ? 'Permission denied while checking request status.'
-                : error.toString(),
+            detail: unavailable ? AppCopy.text('ui9b839d1') : error.toString(),
             telemetryEnd: unavailable ? 'request_unavailable' : 'failed',
             telemetryData: {'error': error.toString()},
             toastTitle: unavailable
@@ -194,7 +192,7 @@ mixin _RemoteShareFriendSendMixin
           targetUid: targetUid,
           transferId: effectiveTransferId,
           status: 'No response',
-          detail: 'No response from recipient.',
+          detail: AppCopy.text('ui28765aea'),
           telemetryEnd: 'timeout',
           toastTitle: 'No response from recipient',
           infoToast: true,
@@ -234,4 +232,3 @@ mixin _RemoteShareFriendSendMixin
     }
   }
 }
-

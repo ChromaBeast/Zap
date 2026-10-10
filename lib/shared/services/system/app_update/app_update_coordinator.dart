@@ -1,6 +1,8 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform;
 import 'package:zap/shared/state/zap.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:zap/shared/services/system/app_update/app_update_models.dart';
@@ -140,7 +142,7 @@ class AppUpdateCoordinator extends AppResource {
         appInfo: appInfo,
         config: config,
         requirement: AppUpdateRequirement.blockingUpdateRequired,
-        message: 'An update is required to continue.',
+        message: AppCopy.text('ui59ec076'),
         minimumSupportedVersion: minVersion,
         storeUri: storeUri,
         actionIntent: _blockingIntent(platform, storeUri),
@@ -187,7 +189,7 @@ class AppUpdateCoordinator extends AppResource {
       appInfo: appInfo,
       config: config,
       requirement: AppUpdateRequirement.none,
-      message: 'App is up to date.',
+      message: AppCopy.text('ui5edca568'),
       storeUri: storeUri,
       shorebirdResult: shorebirdResult,
     );
@@ -284,7 +286,7 @@ class AppUpdateCoordinator extends AppResource {
       platform: platformTarget,
       installedApp: appInfo,
       requirement: AppUpdateRequirement.none,
-      message: 'App update state is not loaded yet.',
+      message: AppCopy.text('ui40c424d6'),
       config: currentConfig.value,
       shorebirdResult: lastShorebirdResult.value,
     );

@@ -11,17 +11,14 @@ class _FriendTargetGridItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _TargetAvatarButton(
-      avatar: _FriendAvatar(friend: friend),
-      label: _friendLabel(friend),
-      subtitle: controller.sendMode.value == TransferSendMode.local
-          ? 'Local connection needs discovery'
-          : friend.isOnline.value
-              ? 'Internet · Available'
-              : 'Offline · Invite to connect',
-      onTap: () => _sendToPickedTarget(
-        controller,
-        () => controller.sendFilesToFriendAndRemember(friend),
+    return CircularTargetCard(
+      target: DevicePickerTargets.friend(
+        friend,
+        mode: controller.sendMode.value,
+        onTap: () => _sendToPickedTarget(
+          controller,
+          () => controller.sendFilesToFriendAndRemember(friend),
+        ),
       ),
     );
   }
@@ -38,13 +35,13 @@ class _NearbyTargetGridItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _TargetAvatarButton(
-      avatar: const _NearbyAvatar(),
-      label: peer.displayName,
-      subtitle: 'Local connection available',
-      onTap: () => _sendToPickedTarget(controller, () async {
-        await controller.sendSelectedFilesToNearbyPeer(peer);
-      }),
+    return CircularTargetCard(
+      target: DevicePickerTargets.nearby(
+        peer,
+        onTap: () => _sendToPickedTarget(controller, () async {
+          await controller.sendSelectedFilesToNearbyPeer(peer);
+        }),
+      ),
     );
   }
 }

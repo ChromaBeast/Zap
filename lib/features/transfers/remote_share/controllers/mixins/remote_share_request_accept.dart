@@ -7,8 +7,8 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
     final deviceId = _deviceService.currentDeviceId;
     if (deviceId == null) {
       AppToast.error(
-        'Device not ready',
-        detail: 'Please try again in a moment.',
+        AppCopy.text('uifc966021'),
+        detail: AppCopy.text('uiae9f3da4'),
       );
       _activeRemoteTransfers
           .removeWhere((t) => t.id == _requestTransferId(request.id));
@@ -36,20 +36,20 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
           e.code == 'not-found' ||
           e.code == 'permission-denied') {
         AppToast.info(
-          'Request already handled',
-          detail: 'Another device accepted or rejected it.',
+          AppCopy.text('ui6c1f346c'),
+          detail: AppCopy.text('ui4896335f'),
         );
         _requestActionsInFlight.remove(request.id);
         return;
       }
-      AppToast.error('Accept failed', detail: e.message);
+      AppToast.error(AppCopy.text('ui14d643a6'), detail: e.message);
       Zap.log('acceptRequest failed: ${e.code} ${e.message}');
       _requestActionsInFlight.remove(request.id);
       return;
     } catch (e) {
       _activeRemoteTransfers
           .removeWhere((t) => t.id == _requestTransferId(request.id));
-      AppToast.error('Accept failed', detail: e.toString());
+      AppToast.error(AppCopy.text('ui14d643a6'), detail: e.toString());
       Zap.log('acceptRequest failed: $e');
       _requestActionsInFlight.remove(request.id);
       return;
@@ -82,7 +82,7 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
             fileName: file.fileName,
             isDownload: true,
             status: 'Waiting for sender…',
-            detail: 'Accepted on this device.',
+            detail: AppCopy.text('ui8aca607b'),
             stage: TransferNotificationStage.waiting,
           );
         }
@@ -108,13 +108,14 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
           fileName: request.fileName ?? '',
           isDownload: true,
           status: 'Waiting for sender…',
-          detail: 'Accepted on this device.',
+          detail: AppCopy.text('ui8aca607b'),
           stage: TransferNotificationStage.waiting,
         );
       }
     }
 
-    AppToast.info('Waiting for connection…', detail: 'Transfer accepted');
+    AppToast.info(AppCopy.text('uid365c52f'),
+        detail: AppCopy.text('ui92243173'));
     _requestActionsInFlight.remove(request.id);
   }
 }

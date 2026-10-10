@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/profile/models/setup_item.dart';
@@ -80,15 +81,14 @@ class ChecklistFirstSetupCard extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
-    final btnBg = AppTokens.isDark(context)
-        ? AppTokens.raisedDark
-        : AppTokens.raised;
+    final btnBg =
+        AppTokens.isDark(context) ? AppTokens.raisedDark : AppTokens.raised;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          'First setup',
+          AppCopy.text('ui3d2097b4'),
           style: AppTokens.titleLg.copyWith(
             color: AppTokens.textFor(context),
             fontWeight: FontWeight.w700,
@@ -152,7 +152,7 @@ class ChecklistFirstSetupCard extends StatelessWidget {
               ),
               const SizedBox(width: 4),
               Text(
-                "I'll finish later",
+                AppCopy.text('ui32e60e16'),
                 style: AppTokens.bodyMd.copyWith(
                   color: AppTokens.mutedTextFor(context),
                   fontWeight: FontWeight.w500,

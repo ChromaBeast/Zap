@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -26,6 +27,7 @@ void backgroundTransferMain(ServiceInstance service) async {
 
   // 2. Init GetStorage (for settings/preferences)
   await GetStorage.init();
+  AppCopy.language = GetStorage().read<String>('app.locale') ?? 'en';
 
   // 3. Init Firebase (essential for WebRTC and Firestore)
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -73,7 +75,8 @@ void backgroundTransferMain(ServiceInstance service) async {
   Zap.put<HistoryService>(historyService, permanent: true);
 
   final historyMetadataService = TransferHistoryMetadataService();
-  Zap.put<TransferHistoryMetadataService>(historyMetadataService, permanent: true);
+  Zap.put<TransferHistoryMetadataService>(historyMetadataService,
+      permanent: true);
 
   final webrtcManager = WebRTCManager(
     auth: authService,

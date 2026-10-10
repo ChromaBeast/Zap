@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_avatar.dart';
@@ -44,7 +45,7 @@ class AppFriendTile extends StatelessWidget {
           (onSend == null
               ? null
               : AppButton(
-                  label: 'Send',
+                  label: AppCopy.text('uif28e14cf'),
                   variant: AppButtonVariant.secondary,
                   compact: true,
                   onTap: onSend,

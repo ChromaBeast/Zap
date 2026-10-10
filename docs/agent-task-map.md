@@ -1,0 +1,121 @@
+# Zap task map — read only the relevant section
+
+Paths are repository-relative. Start with one entry and its relevant tests;
+service paths are follow-up locations, not a mandatory reading list. If a path
+has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
+
+## QR sharing / scanning
+
+- Entry: `lib/features/transfers/qr_share/services/qr_module_manager.dart`.
+- UI: `lib/features/transfers/qr_share/screens/scan_screen.dart` and
+  `lib/features/transfers/qr_share/screens/show_qr_screen.dart`.
+- Test: `test/features/transfers/qr_share/services/qr_module_manager_test.dart`.
+
+## Remote sharing / recipient picker / WebRTC
+
+- Workflow: `lib/features/transfers/remote_share/controllers/remote_share_workflow.dart`.
+- Picker: `lib/features/transfers/remote_share/widgets/send_target_picker_sheet.dart`.
+- Transport: `lib/features/transfers/shared/services/networking/webrtc/`.
+- Tests: `test/features/transfers/remote_share/` or
+  `test/features/transfers/shared/services/networking/webrtc/`.
+- Read same-prefix sender/receiver siblings when changing lifecycle logic.
+  Architecture only: `docs/transfer_architecture_analysis.md`.
+
+## Friend sharing / requests / sessions
+
+- Entry: `lib/features/transfers/friend_share/controllers/friend_share_workflow.dart`.
+- Runtime: `lib/features/transfers/friend_share/services/friend_share_runtime_service.dart`.
+- Session services: `lib/features/transfers/shared/services/transfer/`.
+- Tests: `test/features/transfers/friend_share/controllers/` and, when relevant,
+  `test/features/transfers/shared/services/transfer/session/`.
+
+## Local sharing / nearby discovery / LAN / hotspot
+
+- Workflow: `lib/features/transfers/local_share/controllers/local_share_workflow.dart`.
+- Discovery: `lib/features/transfers/shared/services/lan_discovery_service.dart`;
+  helpers: `lib/features/transfers/shared/services/networking/discovery/`.
+- Transports: `lib/features/transfers/shared/services/lan_direct_transport_service.dart`,
+  `lib/features/transfers/shared/services/nearby_native_transport_service.dart`,
+  `lib/features/transfers/shared/services/networking/offline_nearby/`.
+- Tests: `test/features/transfers/shared/services/networking/offline_nearby/`;
+  `test/features/transfers/shared/services/lan_direct_hosting_test.dart`.
+- Security changes: first read `docs/security_audit_nearby_transport.md`.
+  Discovery diagnosis: `docs/lan_nsd_verification.md`.
+
+## Transport choice / shared transfer orchestration
+
+- Entry: `lib/features/transfers/shared/services/smart_transfer_coordinator.dart`.
+- Route selection: `lib/features/transfers/shared/services/smart_transfer_route_planner.dart`.
+- Tests: `test/features/transfers/shared/services/smart_transfer_coordinator_test.dart`,
+  `test/features/transfers/shared/services/smart_transfer_route_planner_test.dart`.
+- Follow only the chosen transport/workflow dependency.
+
+## File selection / composer
+
+- Entry: `lib/features/transfers/file_selection/screens/file_selection_screen.dart`.
+- Tests: `test/features/transfers/file_selection/`.
+- Follow selection models/widgets before exploring networking.
+- Text/link composer: `lib/features/transfers/shared/widgets/text_share_composer.dart`;
+  content validation and managed sources: `services/share/share_content_service.dart`.
+  Typed metadata: `lib/shared/models/share_content_kind.dart`, recovery/history
+  models and each existing transport's metadata header (unknown kinds are files).
+
+## History / resend / transfer proof
+
+- Entry: `lib/features/transfers/history/controllers/history_feature_state.dart`.
+- UI: `lib/features/transfers/history/screens/history_screen.dart`.
+- Tests: `test/features/transfers/history/` and, for persistence/file actions,
+  `test/shared/services/system/history/`.
+
+## Friends / discovery / presence / blocking
+
+- State: `lib/features/friends/controllers/friends_feature_state.dart`.
+- Service: `lib/features/friends/services/friends/friends_service.dart`.
+- Tests: `test/features/friends/`.
+- Follow the relevant discovery/presence/requests/safety service sibling only.
+
+## Authentication / sign-in / account gates
+
+- Service: `lib/features/auth/services/auth/auth_service.dart`.
+- UI: `lib/features/auth/screens/login_screen.dart`.
+- Tests: `test/features/auth/`.
+
+## Profile / settings / account data / onboarding
+
+- Settings: `lib/features/profile/screens/settings_screen.dart`.
+- Profile state: `lib/features/profile/controllers/profile_feature_state.dart`.
+- Account deletion/export: `lib/features/profile/services/`.
+- Onboarding: `lib/features/onboarding/screens/onboarding_screen.dart`.
+- Existing profile tests: `test/features/profile/`.
+
+## App shell / navigation / startup
+
+- UI: `lib/features/app_shell/screens/main_screen.dart`.
+- Router: `lib/app/providers/app_router.dart`; routes: `lib/app/routes/app_routes.dart`.
+- Tests: `test/features/app_shell/`, `test/app/routes/`, `test/app/background/`.
+- Open bootstrap/providers only for startup or dependency-registration issues.
+- Windows tray/launch intake: `lib/shared/services/system/desktop/desktop_integration_service.dart`,
+  `lib/features/app_shell/controllers/desktop_shell_controller.dart`, and
+  `windows/runner/desktop_integration.*` / `desktop_registration.*`.
+- Active transfer protection: `lib/shared/services/device/foreground_service_manager.dart`;
+  Android timeout callback: `android/app/src/main/kotlin/com/sheersh/zap/ZapForegroundService.kt`.
+
+## Theme / reusable UI / shared state / data
+
+- Theme: `lib/app/theme/`; components: `lib/core/`, `lib/shared/widgets/`.
+- Shared UI state: `lib/shared/state/zap_ui.dart`.
+- Database: `lib/shared/database/database.dart`; owning services/repositories:
+  `lib/shared/services/`, `lib/shared/repositories/`.
+- Tests: `test/app/theme/`, `test/core/widgets/`, `test/shared/`.
+- Search the specific component/service symbol first. Never read generated Drift
+  files. Check consumers when changing a shared contract.
+- English/Hindi: `lib/l10n/app_en.arb`, `app_hi.arb`, `app_copy.dart` and
+  `lib/shared/services/system/locale/locale_service.dart`. After catalog edits run
+  `dart run scripts/generate_app_copy.dart` and `flutter gen-l10n`.
+
+## Cloud functions / platform configuration / releases
+
+- Cloud functions: `functions/social_nudge/`; run its `npm test`.
+- Platform work: start in `android/` or `windows/` with the named file/error.
+- Windows releases only: `docs/windows_release_checklist.md`.
+- Setup/Firebase wiring only: relevant section of `README.md`.

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -23,10 +24,9 @@ class HomeHeaderVisibility extends StatelessWidget {
     }
     await AppConfirmSheet.show<void>(
       context: context,
-      title: 'Go hidden',
-      body: 'Friends will see you as offline until you turn this back on. '
-          'Transfers you start yourself keep working.',
-      confirmLabel: 'Go hidden',
+      title: AppCopy.text('ui9cb97ca5'),
+      body: AppCopy.text('ui48363871'),
+      confirmLabel: AppCopy.text('ui9cb97ca5'),
       onConfirm: () => unawaited(_apply(false)),
     );
   }
@@ -43,8 +43,8 @@ class HomeHeaderVisibility extends StatelessWidget {
     } catch (e) {
       Zap.log('HomeHeaderVisibility: setOnlineStatusSharing failed => $e');
       AppToast.error(
-        'Could not update your status',
-        detail: 'Check your connection and try again.',
+        AppCopy.text('ui24d8dcdf'),
+        detail: AppCopy.text('ui48ef35cc'),
       );
     }
   }
@@ -76,7 +76,9 @@ class HomeHeaderVisibility extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             Text(
-              isVisible ? 'Visible to friends' : 'Hidden — tap to go visible',
+              isVisible
+                  ? AppCopy.text('uicb7a044f')
+                  : AppCopy.text('uidbaec539'),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: isVisible ? mutedText : AppTokens.signalBlue,
                 fontWeight: FontWeight.w500,

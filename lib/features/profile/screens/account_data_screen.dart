@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -31,9 +32,9 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
     setState(() => _isBusy = true);
     try {
       await s.requestExport();
-      AppToast.success('Export generated');
+      AppToast.success(AppCopy.text('ui5bce1716'));
     } catch (e) {
-      AppToast.error('Could not generate export', detail: e.toString());
+      AppToast.error(AppCopy.text('ui2ffbfcdc'), detail: e.toString());
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -46,10 +47,10 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
         email: email,
         password: password,
       );
-      AppToast.success('Account deleted');
+      AppToast.success(AppCopy.text('ui9c9a92a1'));
       Zap.offAllNamed(AppRoutes.root);
     } catch (e) {
-      AppToast.error('Could not delete account', detail: e.toString());
+      AppToast.error(AppCopy.text('ui644e46a1'), detail: e.toString());
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -60,11 +61,12 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
     _deletePhraseController.clear();
     AppBottomSheet.show<void>(
       context: context,
-      title: 'Delete account',
+      title: AppCopy.text('ui76a85421'),
       isScrollControlled: true,
       child: StatefulBuilder(
         builder: (context, setSheetState) {
-          final phraseMatches = _deletePhraseController.text.trim().toUpperCase() == 'DELETE';
+          final phraseMatches =
+              _deletePhraseController.text.trim().toUpperCase() == 'DELETE';
           final hasPassword = _passwordController.text.trim().isNotEmpty;
           final canDelete = phraseMatches && hasPassword && !_isBusy;
 
@@ -72,40 +74,42 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'This permanently deletes your account, profile, and transfer metadata. Type DELETE to unlock the final action.',
-                style: AppTokens.body.copyWith(color: AppTokens.mutedTextFor(context)),
+                AppCopy.text('uia143683f'),
+                style: AppTokens.body
+                    .copyWith(color: AppTokens.mutedTextFor(context)),
               ),
               const SizedBox(height: AppTokens.space16),
               AppTextField(
-                label: 'Confirmation',
-                hint: 'Type DELETE',
+                label: AppCopy.text('ui5a7b4d74'),
+                hint: AppCopy.text('uicfeba444'),
                 controller: _deletePhraseController,
                 onChanged: (_) => setSheetState(() {}),
               ),
               const SizedBox(height: AppTokens.space16),
               AppTextField(
-                label: 'Confirm password',
-                hint: 'Enter your password',
+                label: AppCopy.text('ui5ad9dc20'),
+                hint: AppCopy.text('ui7b5830fd'),
                 obscure: true,
                 controller: _passwordController,
                 onChanged: (_) => setSheetState(() {}),
               ),
               const SizedBox(height: AppTokens.space24),
               AppButton(
-                label: 'Delete permanently',
+                label: AppCopy.text('uid8100383'),
                 variant: AppButtonVariant.destructive,
                 fullWidth: true,
                 isLoading: _isBusy,
                 onTap: canDelete
                     ? () async {
                         Navigator.pop(context);
-                        await _deleteAccount(email, _passwordController.text.trim());
+                        await _deleteAccount(
+                            email, _passwordController.text.trim());
                       }
                     : null,
               ),
               const SizedBox(height: AppTokens.space8),
               AppButton(
-                label: 'Cancel',
+                label: AppCopy.text('ui35afca3b'),
                 variant: AppButtonVariant.ghost,
                 fullWidth: true,
                 onTap: () => Navigator.pop(context),
@@ -128,7 +132,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
       ambientColor: AppTokens.signalPurple,
       padding: EdgeInsets.zero,
       safeArea: false,
-      appBar: const AppAppBar(titleText: 'Account & Data'),
+      appBar: AppAppBar(titleText: AppCopy.text('ui40192f12')),
       body: SafeArea(
         top: false,
         child: AppSignalBuilder(() {
@@ -148,17 +152,23 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                   delegate: SliverChildListDelegate([
                     ExportCard(
                       isBusy: _isBusy,
-                      lastExportLabel: export == null ? null : exportTimeLabel(export),
-                      onRequest: _isBusy ? null : () => _requestExport(exportService),
+                      lastExportLabel:
+                          export == null ? null : exportTimeLabel(export),
+                      onRequest:
+                          _isBusy ? null : () => _requestExport(exportService),
                     ),
                     if (exportReady) ...[
                       const SizedBox(height: AppTokens.space12),
-                      DownloadCard(onDownload: exportService.downloadLatestExport),
+                      DownloadCard(
+                          onDownload: exportService.downloadLatestExport),
                     ],
                     const SizedBox(height: AppTokens.space24),
-                    const AppSectionHeader(title: 'Danger zone', color: AppTokens.signalRose),
+                    AppSectionHeader(
+                        title: AppCopy.text('ui68ed19b4'),
+                        color: AppTokens.signalRose),
                     const SizedBox(height: AppTokens.space8),
-                    DeleteCard(onDelete: () => _showDeleteBottomSheet(context, email)),
+                    DeleteCard(
+                        onDelete: () => _showDeleteBottomSheet(context, email)),
                   ]),
                 ),
               ),

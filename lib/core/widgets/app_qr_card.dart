@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -51,7 +52,9 @@ class AppQRCard extends StatelessWidget {
               ),
             ),
           ),
-          CustomPaint(size: Size(size, size), painter: _QrCornersPainter(color: primaryColor)),
+          CustomPaint(
+              size: Size(size, size),
+              painter: _QrCornersPainter(color: primaryColor)),
           Container(
             width: 44,
             height: 44,
@@ -72,7 +75,7 @@ class AppQRCard extends StatelessWidget {
               bottom: 4,
               child: AppIconButton(
                 icon: LucideIcons.copy,
-                tooltip: 'Copy code',
+                tooltip: AppCopy.text('ui826bac69'),
                 onTap: onCopy,
                 size: 40,
                 glow: true,

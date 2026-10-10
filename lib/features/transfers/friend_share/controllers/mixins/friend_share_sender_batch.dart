@@ -53,7 +53,7 @@ extension FriendShareSenderBatch on FriendShareWorkflow {
 
       _updateBatchStatus(descriptors, 'Waiting for acceptance…');
       _armBatchCancelAction(descriptors, friendUid, requestId);
-      AppToast.loading('Waiting for acceptance…');
+      AppToast.loading(AppCopy.text('ui34a5f472'));
 
       final result = await _waitForAcceptance(
           friendUid, requestId, descriptors.first.transferId);
@@ -80,8 +80,8 @@ extension FriendShareSenderBatch on FriendShareWorkflow {
           friendUid,
           friendName: friendName,
           label: result.decision == _AcceptanceDecision.rejected
-              ? 'Send again'
-              : 'Retry batch',
+              ? AppCopy.text('uif5910557')
+              : AppCopy.text('ui8d95e2ad'),
         );
         return;
       }
@@ -127,7 +127,7 @@ extension FriendShareSenderBatch on FriendShareWorkflow {
         telemetryData: {'code': e.code, 'message': e.message},
       );
       _retryBatch(descriptors, friendUid, friendName: friendName);
-      AppToast.error('Transfer request failed', detail: e.message);
+      AppToast.error(AppCopy.text('uia884d27c'), detail: e.message);
     } catch (e) {
       await _failBatchDescriptors(
         descriptors,
@@ -145,4 +145,3 @@ extension FriendShareSenderBatch on FriendShareWorkflow {
     }
   }
 }
-

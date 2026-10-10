@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -42,7 +43,7 @@ class _HandleSetupScreenState extends State<HandleSetupScreen> {
         handleSearchEnabled: _handleSearchEnabled,
       );
       if (!mounted) return;
-      AppToast.success('Username saved');
+      AppToast.success(AppCopy.text('ui16437fb6'));
       await Zap.offAllNamed(AppRoutes.navigation);
     } catch (error) {
       if (!mounted) return;
@@ -51,13 +52,13 @@ class _HandleSetupScreenState extends State<HandleSetupScreen> {
               error.code == 'failed-precondition')) {
         setState(() => _handleAvailable = false);
         AppToast.error(
-          'Username no longer available',
-          detail: 'Choose another username and try again.',
+          AppCopy.text('uif074a3a2'),
+          detail: AppCopy.text('ui1086715'),
         );
       } else {
         AppToast.error(
-          'Could not save username',
-          detail: 'Check your connection and try again.',
+          AppCopy.text('uife04fc0'),
+          detail: AppCopy.text('ui48ef35cc'),
         );
       }
     } finally {
@@ -68,8 +69,8 @@ class _HandleSetupScreenState extends State<HandleSetupScreen> {
   @override
   Widget build(BuildContext context) {
     return AuthShell(
-      title: 'Choose your username',
-      subtitle: 'A unique username lets friends find you in Zap.',
+      title: AppCopy.text('uiddea5a0d'),
+      subtitle: AppCopy.text('uif86cc04a'),
       form: Form(
         key: _formKey,
         child: Column(
@@ -94,7 +95,7 @@ class _HandleSetupScreenState extends State<HandleSetupScreen> {
             ),
             const SizedBox(height: AppTokens.space24),
             AuthButton(
-              label: 'Continue',
+              label: AppCopy.text('uiab43d664'),
               isLoading: _isSaving,
               onTap: _handleAvailable && !_isSaving ? _claimHandle : null,
             ),

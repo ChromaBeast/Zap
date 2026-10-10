@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_card.dart';
@@ -25,7 +26,7 @@ class ProfileStatsRow extends StatelessWidget {
           Expanded(
             child: AppStatCard(
               value: '$filesShared',
-              label: 'Transfers',
+              label: AppCopy.text('ui58fd874f'),
             ),
           ),
           Container(
@@ -36,7 +37,7 @@ class ProfileStatsRow extends StatelessWidget {
           Expanded(
             child: AppStatCard(
               value: '$friendCount',
-              label: 'Friends',
+              label: AppCopy.text('ui63cc7b7a'),
             ),
           ),
           Container(
@@ -47,7 +48,7 @@ class ProfileStatsRow extends StatelessWidget {
           Expanded(
             child: AppStatCard(
               value: '$deviceCount',
-              label: 'Devices',
+              label: AppCopy.text('ui27acf320'),
             ),
           ),
         ],

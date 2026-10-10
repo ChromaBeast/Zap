@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:io' show Platform;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -76,14 +77,17 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
           AppListTile(
             leading: const Icon(Icons.folder_open_rounded,
                 color: AppTokens.signalBlue),
-            title: 'Default save location',
-            subtitle:
-                managedSave ? _managedSubtitle : (_directory ?? 'Loading…'),
+            title: AppCopy.text('ui9ccbf986'),
+            subtitle: managedSave
+                ? _managedSubtitle
+                : (_directory ?? AppCopy.text('uic4e2f181')),
             trailing: managedSave
                 ? null
                 : AppButton(
                     onTap: _supportsDirectoryPicker ? _pickDirectory : null,
-                    label: _isPicking ? 'Choosing…' : 'Change',
+                    label: _isPicking
+                        ? AppCopy.text('ui254f60a5')
+                        : AppCopy.text('uia1de2fdd'),
                     variant: AppButtonVariant.ghost,
                     size: AppButtonSize.sm,
                   ),
@@ -92,8 +96,8 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
           AppListTile(
             leading: const Icon(Icons.file_copy_rounded,
                 color: AppTokens.signalBlue),
-            title: 'Duplicate handling',
-            subtitle: 'Action on existing files',
+            title: AppCopy.text('uie1eb1c2f'),
+            subtitle: AppCopy.text('uib10902e'),
             trailing: DropdownButtonHideUnderline(
               child: DropdownButton<DuplicateNamePolicy>(
                 value: policy,
@@ -125,8 +129,8 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
                 _receivePreferences.updateDefaults(silentReceiveTrusted: val);
                 setState(() {});
               },
-              label: 'Auto-accept from Friends',
-              subtitle: 'Skip dialog for trusted friends',
+              label: AppCopy.text('ui509b7286'),
+              subtitle: AppCopy.text('uieeb2e737'),
             ),
           ),
         ],

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/database/database.dart';
@@ -41,14 +42,15 @@ class HistoryAnalyticsChart extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              '7-Day Volume',
+              AppCopy.text('ui2124c3c5'),
               style: AppTokens.titleMd.copyWith(
                 color: AppTokens.textFor(context),
                 fontWeight: FontWeight.bold,
               ),
             ),
             Text(
-              'Max: ${FileSizeFormatter.format(maxVolume.toInt())}',
+              AppCopy.text('uidfa4f7c7',
+                  [(FileSizeFormatter.format(maxVolume.toInt())).toString()]),
               style: AppTokens.label.copyWith(
                 color: AppTokens.mutedTextFor(context),
               ),
@@ -84,7 +86,9 @@ class HistoryAnalyticsChart extends StatelessWidget {
                 child: Text(
                   dayLabel,
                   style: AppTokens.label.copyWith(
-                    color: isToday ? AppTokens.signalPurple : AppTokens.mutedTextFor(context),
+                    color: isToday
+                        ? AppTokens.signalPurple
+                        : AppTokens.mutedTextFor(context),
                     fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
                   ),
                 ),
@@ -122,7 +126,8 @@ class _AreaChartPainter extends CustomPainter {
     final List<Offset> points = [];
     for (int i = 0; i < volumes.length; i++) {
       final double x = i * widthStep;
-      final double y = size.height - (volumes[i] / maxVal * (size.height - 20) + 10);
+      final double y =
+          size.height - (volumes[i] / maxVal * (size.height - 20) + 10);
       points.add(Offset(x, y));
     }
 
@@ -186,7 +191,8 @@ class _AreaChartPainter extends CustomPainter {
 
     for (int i = 0; i < points.length; i++) {
       final Offset p = points[i];
-      canvas.drawCircle(p, 7.0, Paint()..color = themeColor.withValues(alpha: 0.25));
+      canvas.drawCircle(
+          p, 7.0, Paint()..color = themeColor.withValues(alpha: 0.25));
       canvas.drawCircle(p, 4.0, dotPaint);
       canvas.drawCircle(p, 4.0, dotOutlinePaint);
     }
@@ -194,6 +200,7 @@ class _AreaChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _AreaChartPainter oldDelegate) {
-    return oldDelegate.maxVolume != maxVolume || oldDelegate.themeColor != themeColor;
+    return oldDelegate.maxVolume != maxVolume ||
+        oldDelegate.themeColor != themeColor;
   }
 }

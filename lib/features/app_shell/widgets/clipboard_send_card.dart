@@ -1,12 +1,9 @@
-import 'dart:io';
+import 'package:zap/l10n/app_copy.dart';
+import 'package:zap/features/transfers/shared/widgets/text_share_composer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:path/path.dart' as p;
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
-import 'package:zap/shared/models/shareable_file.dart';
-import 'package:zap/shared/state/zap.dart';
 
 class ClipboardSendCard extends StatelessWidget {
   const ClipboardSendCard({
@@ -21,39 +18,8 @@ class ClipboardSendCard extends StatelessWidget {
   bool get _isUrl => text.startsWith('http://') || text.startsWith('https://');
 
   Future<void> _handleSend(BuildContext context) async {
-    final workflow = Zap.maybeFind<RemoteShareWorkflow>(
-      from: 'ClipboardSendCard._handleSend',
-    );
-    if (workflow == null) {
-      AppToast.error('Could not find transfer workflow');
-      return;
-    }
-
-    try {
-      final tempDir = Directory.systemTemp;
-      final fileName = _isUrl ? 'clipboard_link.txt' : 'clipboard_note.txt';
-      final tempFile = File(p.join(tempDir.path, fileName));
-      await tempFile.writeAsString(text);
-
-      final size = await tempFile.length();
-      final shareableFile = ShareableFile(
-        name: p.basename(tempFile.path),
-        size: size,
-        path: tempFile.path,
-      );
-
-      workflow.selectedFiles
-        ..clear()
-        ..add(shareableFile);
-
-      await workflow.showSendTargetPicker(
-        pickIfEmpty: false,
-        allowChangeFiles: false,
-      );
-      onDismiss();
-    } catch (e) {
-      AppToast.error('Failed to prepare clipboard content', detail: e.toString());
-    }
+    await TextShareComposer.show(context, initialText: text);
+    onDismiss();
   }
 
   @override
@@ -79,7 +45,8 @@ class ClipboardSendCard extends StatelessWidget {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: AppTokens.signalBlue.withValues(alpha: isDark ? 0.15 : 0.08),
+                  color: AppTokens.signalBlue
+                      .withValues(alpha: isDark ? 0.15 : 0.08),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -94,7 +61,9 @@ class ClipboardSendCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _isUrl ? 'Share copied link' : 'Share copied text',
+                      _isUrl
+                          ? AppCopy.text('uicc810ae4')
+                          : AppCopy.text('ui27e1123'),
                       style: AppTokens.titleMd.copyWith(
                         color: AppTokens.textFor(context),
                         fontWeight: FontWeight.w700,
@@ -119,7 +88,7 @@ class ClipboardSendCard extends StatelessWidget {
                 iconSize: 18,
                 size: 28,
                 onTap: onDismiss,
-                tooltip: 'Dismiss',
+                tooltip: AppCopy.text('ui265915f3'),
               ),
             ],
           ),
@@ -133,7 +102,7 @@ class ClipboardSendCard extends StatelessWidget {
               ),
               const SizedBox(width: 4),
               Text(
-                'Tap Ã to dismiss',
+                AppCopy.text('ui4b0fd830'),
                 style: AppTokens.label.copyWith(
                   color: AppTokens.tertiaryTextFor(context),
                   fontWeight: FontWeight.w400,
@@ -146,7 +115,7 @@ class ClipboardSendCard extends StatelessWidget {
             children: [
               Expanded(
                 child: AppButton(
-                  label: 'Send to device',
+                  label: AppCopy.text('uib057c8ee'),
                   icon: LucideIcons.send,
                   onTap: () => _handleSend(context),
                   size: AppButtonSize.sm,
@@ -168,7 +137,8 @@ class _DashedAccentLine extends StatelessWidget {
     return SizedBox(
       height: 2,
       child: CustomPaint(
-        painter: _DashPainter(color: AppTokens.signalBlue.withValues(alpha: 0.35)),
+        painter:
+            _DashPainter(color: AppTokens.signalBlue.withValues(alpha: 0.35)),
         child: const SizedBox.expand(),
       ),
     );

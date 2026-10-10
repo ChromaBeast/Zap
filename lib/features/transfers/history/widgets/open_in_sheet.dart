@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -28,23 +29,23 @@ class OpenInSheet extends StatelessWidget {
   Future<void> _handleOpen() async {
     final path = item.filePath;
     if (path == null || path.isEmpty) {
-      AppToast.error('File path is invalid');
+      AppToast.error(AppCopy.text('ui500bcacd'));
       return;
     }
     try {
       final opened = await HistoryFileActionsService().openPath(path);
       if (!opened) {
-        AppToast.error('Could not open file');
+        AppToast.error(AppCopy.text('ui1acb7a85'));
       }
     } catch (e) {
-      AppToast.error('Failed to open file', detail: e.toString());
+      AppToast.error(AppCopy.text('ui8d6d2c2f'), detail: e.toString());
     }
   }
 
   Future<void> _handleShare() async {
     final path = item.filePath;
     if (path == null || path.isEmpty) {
-      AppToast.error('File path is invalid');
+      AppToast.error(AppCopy.text('ui500bcacd'));
       return;
     }
     try {
@@ -52,7 +53,7 @@ class OpenInSheet extends StatelessWidget {
         ShareParams(files: <XFile>[XFile(path)]),
       );
     } catch (e) {
-      AppToast.error('Could not share file', detail: e.toString());
+      AppToast.error(AppCopy.text('ui59caa9be'), detail: e.toString());
     }
   }
 
@@ -96,19 +97,46 @@ class OpenInSheet extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '${FileSizeFormatter.format(item.fileSize)} Ã¢Â€Â¢ $ext File',
+              AppCopy.text('uiece34790', [
+                (FileSizeFormatter.format(item.fileSize)).toString(),
+                (ext).toString()
+              ]),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
               ),
             ),
             const SizedBox(height: 28),
-            AppButton(onTap: () { Zap.back(); _handleOpen(); }, icon: Icons.open_in_new_rounded, label: 'Open with…', variant: AppButtonVariant.primary, fullWidth: true),
+            AppButton(
+                onTap: () {
+                  Zap.back();
+                  _handleOpen();
+                },
+                icon: Icons.open_in_new_rounded,
+                label: AppCopy.text('uid485938d'),
+                variant: AppButtonVariant.primary,
+                fullWidth: true),
             const SizedBox(height: 12),
             Row(
               children: [
-                Expanded(child: AppButton(onTap: () { Zap.back(); _handleShare(); }, icon: Icons.share_rounded, label: 'Share file', variant: AppButtonVariant.secondary)),
+                Expanded(
+                    child: AppButton(
+                        onTap: () {
+                          Zap.back();
+                          _handleShare();
+                        },
+                        icon: Icons.share_rounded,
+                        label: AppCopy.text('ui1236df3e'),
+                        variant: AppButtonVariant.secondary)),
                 const SizedBox(width: 12),
-                Expanded(child: AppButton(onTap: () { Zap.back(); Zap.toNamed(AppRoutes.fileDetails, arguments: item); }, icon: Icons.info_outline_rounded, label: 'View details', variant: AppButtonVariant.secondary)),
+                Expanded(
+                    child: AppButton(
+                        onTap: () {
+                          Zap.back();
+                          Zap.toNamed(AppRoutes.fileDetails, arguments: item);
+                        },
+                        icon: Icons.info_outline_rounded,
+                        label: AppCopy.text('ui136a35ae'),
+                        variant: AppButtonVariant.secondary)),
               ],
             ),
           ],

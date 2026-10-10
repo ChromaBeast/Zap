@@ -19,10 +19,10 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
         if (result == NotificationPermissionState.granted &&
             Zap.isRegistered<NotificationService>()) {
           await Zap.find<NotificationService>().refreshToken();
-          AppToast.success('Notifications enabled');
+          AppToast.success(AppCopy.text('ui760aaee6'));
         } else {
           AppToast.info(
-            'Notifications are still off. You can enable them later in system settings.',
+            AppCopy.text('ui43bcacf1'),
           );
         }
       } else if (permissionState ==
@@ -77,7 +77,7 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
       setState(() => _preferences = _notifications.notificationPreferences);
     } catch (e) {
       AppToast.error(
-        'Could not save notification preferences',
+        AppCopy.text('uif66eef1d'),
         detail: e.toString(),
       );
     } finally {
@@ -103,7 +103,7 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
 
     _showOverridesSheet(
       context,
-      title: 'Friend notification rules',
+      title: AppCopy.text('uid5487daf'),
       emptyMessage: 'No friends found',
       items: friends,
       tileBuilder: (friend) => _OverrideEditorTile(
@@ -126,7 +126,7 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
 
     _showOverridesSheet(
       context,
-      title: 'Device notification rules',
+      title: AppCopy.text('uif998f5a9'),
       emptyMessage: 'No devices found',
       items: devices,
       tileBuilder: (device) => _OverrideEditorTile(

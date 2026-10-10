@@ -12,12 +12,12 @@ extension OfflineNearbySecurityDialogs on OfflineNearbyService {
   ) async {
     final result = await Zap.dialog<bool>(
       AppConfirmDialog(
-        titleText: 'Verify nearby device',
+        titleText: AppCopy.text('ui584b2813'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Compare this code with ${peer.displayName} before sending.'),
+            Text(AppCopy.text('ui6199fa64', [(peer.displayName).toString()])),
             const SizedBox(height: 18),
             Center(
               child: Text(
@@ -28,9 +28,9 @@ extension OfflineNearbySecurityDialogs on OfflineNearbyService {
             ),
           ],
         ),
-        primaryLabel: 'Code matches',
+        primaryLabel: AppCopy.text('uie526e4a9'),
         onPrimary: () => Zap.back(result: true),
-        secondaryLabel: 'Cancel',
+        secondaryLabel: AppCopy.text('ui35afca3b'),
         onSecondary: () => Zap.back(result: false),
       ),
       barrierDismissible: false,
@@ -46,13 +46,12 @@ extension OfflineNearbySecurityDialogs on OfflineNearbyService {
     if (Zap.isDialogOpen ?? false) return;
     await Zap.dialog<void>(
       AppConfirmDialog(
-        titleText: 'Verify nearby device',
+        titleText: AppCopy.text('ui584b2813'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-                'Ask $senderLabel to confirm this code before receiving files.'),
+            Text(AppCopy.text('ui5455f616', [(senderLabel).toString()])),
             const SizedBox(height: 18),
             Center(
               child: Text(
@@ -63,7 +62,7 @@ extension OfflineNearbySecurityDialogs on OfflineNearbyService {
             ),
           ],
         ),
-        primaryLabel: 'Code matches',
+        primaryLabel: AppCopy.text('uie526e4a9'),
         onPrimary: () {
           session.receiverReady = true;
           Zap.back<void>();

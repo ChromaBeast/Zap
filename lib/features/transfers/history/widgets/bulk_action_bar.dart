@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_motion.dart';
@@ -34,7 +35,7 @@ class BulkActionBar extends StatelessWidget {
           child: Row(
             children: [
               Text(
-                '$count selected',
+                AppCopy.text('ui3826ddde', [(count).toString()]),
                 style: AppTokens.titleMd.copyWith(
                   color: AppTokens.textFor(context),
                 ),

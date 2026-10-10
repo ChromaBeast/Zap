@@ -207,6 +207,8 @@ class _FakeFirebaseFunctions extends Fake implements FirebaseFunctions {}
 
 class _FakeRecoveryService extends AppResource
     implements TransferRecoveryService {
+  @override
+  Future<void> flush() async {}
   final AppSignalList<TransferRecoveryJob> _jobs =
       <TransferRecoveryJob>[].signal;
 

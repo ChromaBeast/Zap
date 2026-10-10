@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -67,7 +68,7 @@ class AppFileTile extends StatelessWidget {
             if (onRemove != null)
               AppIconButton(
                 icon: LucideIcons.x,
-                tooltip: 'Remove file',
+                tooltip: AppCopy.text('uiabcd3a39'),
                 onTap: onRemove,
                 size: 40,
               ),

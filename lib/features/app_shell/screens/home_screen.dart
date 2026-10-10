@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -71,11 +72,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       if (text != null && text.trim().isNotEmpty) {
         if (mounted) setState(() => _clipboardText = text);
       } else {
-        AppToast.info('Clipboard is empty');
+        AppToast.info(AppCopy.text('ui545ead3e'));
       }
     } catch (e) {
       Zap.log('Clipboard paste action failed: $e');
-      AppToast.error('Could not read clipboard');
+      AppToast.error(AppCopy.text('uicdff6b87'));
     }
   }
 

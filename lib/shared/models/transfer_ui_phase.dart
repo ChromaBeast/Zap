@@ -1,3 +1,5 @@
+import 'package:zap/l10n/app_copy.dart';
+
 enum TransferUiPhase {
   preparing,
   waiting,
@@ -12,19 +14,19 @@ extension TransferUiPhasePresentation on TransferUiPhase {
   String get label {
     switch (this) {
       case TransferUiPhase.preparing:
-        return 'Preparing';
+        return AppCopy.text('ui98bfff6f');
       case TransferUiPhase.waiting:
-        return 'Waiting';
+        return AppCopy.text('uic9450e48');
       case TransferUiPhase.transferring:
-        return 'Transferring';
+        return AppCopy.text('uiabc58ffc');
       case TransferUiPhase.verifying:
-        return 'Verifying';
+        return AppCopy.text('ui299ee3d4');
       case TransferUiPhase.completed:
-        return 'Completed';
+        return AppCopy.text('uiec88aab2');
       case TransferUiPhase.failed:
-        return 'Failed';
+        return AppCopy.text('ui5579c3d4');
       case TransferUiPhase.cancelled:
-        return 'Cancelled';
+        return AppCopy.text('uia62b09bc');
     }
   }
 
@@ -45,19 +47,19 @@ extension TransferUiPhasePresentation on TransferUiPhase {
   String get nextStepHint {
     switch (this) {
       case TransferUiPhase.preparing:
-        return 'Preparing secure channel';
+        return AppCopy.text('uied8ccc73');
       case TransferUiPhase.waiting:
-        return 'Waiting for peer confirmation';
+        return AppCopy.text('ui4a737cc6');
       case TransferUiPhase.transferring:
-        return 'Moving files now';
+        return AppCopy.text('uib0a79728');
       case TransferUiPhase.verifying:
-        return 'Running integrity checks';
+        return AppCopy.text('uic9bf778');
       case TransferUiPhase.completed:
-        return 'Receipt available in History';
+        return AppCopy.text('ui6dc68a8b');
       case TransferUiPhase.failed:
-        return 'Retry from action buttons';
+        return AppCopy.text('ui675d458e');
       case TransferUiPhase.cancelled:
-        return 'Resume or resend from History';
+        return AppCopy.text('ui5207cfce');
     }
   }
 }

@@ -60,19 +60,19 @@ _ResolvedNotificationPresentation _resolveNotificationPresentation({
           ? payload.senderName
           : isTransferActivity
               ? payload.fileName
-              : 'Zap');
+              : AppCopy.text('uife2079dc'));
   final body = message.notification?.body ??
       (isTransferRequest
-          ? 'Action needed: review ${payload.filename}'
+          ? AppCopy.text('uid66e00f2', [(payload.filename).toString()])
           : isTransferActivity
               ? payload.isComplete
                   ? payload.isDownload
-                      ? 'Saved on this device'
-                      : 'Saved on recipient device'
+                      ? AppCopy.text('ui9ddc09b')
+                      : AppCopy.text('uib3eed218')
                   : payload.isDownload
-                      ? 'Transfer active on this device'
-                      : 'Transfer active to recipient'
-              : 'Open Zap to view this update');
+                      ? AppCopy.text('ui7d00138b')
+                      : AppCopy.text('uie51a102')
+              : AppCopy.text('ui8877d311'));
 
   return _ResolvedNotificationPresentation(
     title: title,
@@ -193,4 +193,3 @@ class _ResolvedTransferNotificationAppearance {
   final bool showNumericProgress;
   final bool usesIndeterminateProgress;
 }
-

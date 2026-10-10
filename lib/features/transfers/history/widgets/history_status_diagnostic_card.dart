@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
@@ -18,17 +19,24 @@ class HistoryStatusDiagnosticCard extends StatelessWidget {
     final status = item.status.trim().toLowerCase();
     final isCompleted = status == 'completed';
     final isCancelled = status == 'cancelled';
-    final isFailed = status == 'failed' || status.contains('failed') || status.contains('timeout');
+    final isFailed = status == 'failed' ||
+        status.contains('failed') ||
+        status.contains('timeout');
 
     final color = isCompleted
         ? AppTokens.signalGreen
         : (isCancelled ? AppTokens.signalAmber : AppTokens.signalRose);
 
     final statusText = isCompleted
-        ? 'Completed'
-        : (isCancelled ? 'Cancelled' : 'Failed');
+        ? AppCopy.text('uiec88aab2')
+        : (isCancelled
+            ? AppCopy.text('uia62b09bc')
+            : AppCopy.text('ui5579c3d4'));
 
-    final detail = metadata?.detail ?? (isCancelled ? 'Transfer was cancelled.' : (isFailed ? 'Transfer failed to complete.' : null));
+    final detail = metadata?.detail ??
+        (isCancelled
+            ? 'Transfer was cancelled.'
+            : (isFailed ? 'Transfer failed to complete.' : null));
 
     return Container(
       width: double.infinity,
@@ -63,10 +71,12 @@ class HistoryStatusDiagnosticCard extends StatelessWidget {
                   fontSize: 14,
                 ),
               ),
-              if (metadata?.routeLabel != null && metadata!.routeLabel.isNotEmpty) ...[
+              if (metadata?.routeLabel != null &&
+                  metadata!.routeLabel.isNotEmpty) ...[
                 const Spacer(),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),
@@ -88,7 +98,10 @@ class HistoryStatusDiagnosticCard extends StatelessWidget {
             Text(
               detail,
               style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.85),
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withValues(alpha: 0.85),
                 fontSize: 13,
                 height: 1.35,
               ),

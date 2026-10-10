@@ -39,23 +39,23 @@ extension TransferWorkflowStatusCodec on TransferWorkflowStatus {
   String get label {
     switch (this) {
       case TransferWorkflowStatus.pending:
-        return 'Pending';
+        return AppCopy.text('ui3352afdc');
       case TransferWorkflowStatus.awaitingAcceptance:
-        return 'Awaiting acceptance';
+        return AppCopy.text('ui383a8dc6');
       case TransferWorkflowStatus.accepted:
-        return 'Accepted';
+        return AppCopy.text('ui41d09a60');
       case TransferWorkflowStatus.connecting:
-        return 'Connecting';
+        return AppCopy.text('ui30e84ec7');
       case TransferWorkflowStatus.transferring:
-        return 'Transferring';
+        return AppCopy.text('uiabc58ffc');
       case TransferWorkflowStatus.recovering:
-        return 'Recovering';
+        return AppCopy.text('uif47b555d');
       case TransferWorkflowStatus.completed:
-        return 'Completed';
+        return AppCopy.text('uiec88aab2');
       case TransferWorkflowStatus.failed:
-        return 'Failed';
+        return AppCopy.text('ui5579c3d4');
       case TransferWorkflowStatus.cancelled:
-        return 'Cancelled';
+        return AppCopy.text('uia62b09bc');
     }
   }
 
@@ -142,13 +142,13 @@ extension TransferRouteTypePresentation on TransferRouteType {
   String get label {
     switch (this) {
       case TransferRouteType.direct:
-        return 'Direct';
+        return AppCopy.text('ui7bfbbbbc');
       case TransferRouteType.relay:
-        return 'Relay';
+        return AppCopy.text('uibeea5c62');
       case TransferRouteType.nearby:
-        return 'Nearby';
+        return AppCopy.text('ui301a1bca');
       case TransferRouteType.unknown:
-        return 'Unknown';
+        return AppCopy.text('uicc200e59');
     }
   }
 }
@@ -164,13 +164,13 @@ extension TransferVerificationStatePresentation on TransferVerificationState {
   String get label {
     switch (this) {
       case TransferVerificationState.none:
-        return 'Not verified';
+        return AppCopy.text('ui478d190e');
       case TransferVerificationState.verified:
-        return 'Verified';
+        return AppCopy.text('uic89721e5');
       case TransferVerificationState.failed:
-        return 'Verification failed';
+        return AppCopy.text('uicfc2598b');
       case TransferVerificationState.skipped:
-        return 'Verification skipped';
+        return AppCopy.text('uife5bd142');
     }
   }
 

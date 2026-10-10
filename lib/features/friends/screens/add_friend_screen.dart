@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -17,7 +18,7 @@ class AddFriendScreen extends ConsumerWidget {
     return AppScaffold(
       ambient: AmbientMode.breathe,
       ambientColor: AppTokens.signalPurple,
-      appBar: const AppAppBar(titleText: 'Find people'),
+      appBar: AppAppBar(titleText: AppCopy.text('uif955511d')),
       body: Column(
         children: [
           Padding(
@@ -29,7 +30,7 @@ class AddFriendScreen extends ConsumerWidget {
             ),
             child: AppSearchBar(
               controller: controller.emailController,
-              hint: 'Search by handle or email',
+              hint: AppCopy.text('ui6e1e19e9'),
               onChanged: controller.onSearchQueryChanged,
             ),
           ),

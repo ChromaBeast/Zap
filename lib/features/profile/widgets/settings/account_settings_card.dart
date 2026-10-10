@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -11,15 +12,15 @@ class AccountSettingsCard extends StatelessWidget {
   Future<void> _sendPasswordReset(BuildContext context, String email) async {
     await AppConfirmSheet.show<void>(
       context: context,
-      title: 'Reset password',
-      body: 'Send a password reset link to $email?',
-      confirmLabel: 'Send link',
+      title: AppCopy.text('ui679a51e9'),
+      body: AppCopy.text('uid479447a', [(email).toString()]),
+      confirmLabel: AppCopy.text('ui54c6f521'),
       onConfirm: () async {
         try {
           await Zap.find<AuthService>().sendPasswordResetEmail(email);
-          AppToast.success('Password reset email sent');
+          AppToast.success(AppCopy.text('ui38e640cf'));
         } catch (e) {
-          AppToast.error('Failed to send reset email', detail: e.toString());
+          AppToast.error(AppCopy.text('ui336da2ba'), detail: e.toString());
         }
       },
     );
@@ -38,8 +39,8 @@ class AccountSettingsCard extends StatelessWidget {
         children: [
           AppSettingsTile(
             icon: Icons.badge_outlined,
-            title: 'Account data & export',
-            subtitle: 'Export transfer history or manage account data',
+            title: AppCopy.text('ui54d2ca80'),
+            subtitle: AppCopy.text('uia4b2c4d7'),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => Zap.toNamed(AppRoutes.accountData),
           ),
@@ -47,8 +48,8 @@ class AccountSettingsCard extends StatelessWidget {
             const SettingsHairlineDivider(),
             AppSettingsTile(
               icon: Icons.lock_reset_rounded,
-              title: 'Reset password',
-              subtitle: 'Send password reset link to $email',
+              title: AppCopy.text('ui679a51e9'),
+              subtitle: AppCopy.text('ui6d09e012', [(email).toString()]),
               onTap: () => _sendPasswordReset(context, email),
             ),
           ],

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 import 'dart:async';
 import 'dart:io' show File, Platform, FileSystemException;

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:convert';
 
 import 'package:cloud_functions/cloud_functions.dart';
@@ -32,7 +33,7 @@ class UserDataExportService extends AppResource {
   Future<void> downloadLatestExport() async {
     final export = _lastExport.value;
     if (export == null) {
-      AppToast.info('No export generated yet');
+      AppToast.info(AppCopy.text('ui363398db'));
       return;
     }
     await SharePlus.instance.share(

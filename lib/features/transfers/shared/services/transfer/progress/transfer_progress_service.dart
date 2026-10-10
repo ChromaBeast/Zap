@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 
 import 'package:firebase_database/firebase_database.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -36,18 +37,22 @@ class TransferProgressService extends AppResource {
   final Set<String> _activeTransferIds = {};
 
   void _markTransferActive(String transferId) {
-    final wasEmpty = _activeTransferIds.isEmpty;
-    _activeTransferIds.add(transferId);
-    if (wasEmpty) {
-      ForegroundServiceManager.start();
-    }
+    if (!_activeTransferIds.add(transferId)) return;
+    unawaited(ForegroundServiceManager.start(
+        transferId: 'progress:$transferId',
+        onInterrupted: (reason) {
+          if (Zap.isRegistered<WebRTCManager>()) {
+            unawaited(Zap.find<WebRTCManager>().cancelActiveTransfer(
+                transferId: transferId, actor: 'system', reason: reason));
+          }
+          unawaited(markFailed(transferId, reason));
+        }));
   }
 
   void _markTransferInactive(String transferId) {
     _activeTransferIds.remove(transferId);
-    if (_activeTransferIds.isEmpty) {
-      ForegroundServiceManager.stop();
-    }
+    unawaited(
+        ForegroundServiceManager.stop(transferId: 'progress:$transferId'));
   }
 
   TransferProgressService({
@@ -130,7 +135,6 @@ class TransferProgressService extends AppResource {
       'startedAt': ServerValue.timestamp,
       'updatedAt': ServerValue.timestamp,
     });
-    _markTransferActive(transferId);
     _scheduleSessionKeepAlive(transferId);
   }
 
@@ -139,8 +143,9 @@ class TransferProgressService extends AppResource {
     _knownFileSizes.clear();
     _snapshotSamplers.clear();
     _lastSnapshotEmitMs.clear();
-    _activeTransferIds.clear();
-    ForegroundServiceManager.stop();
+    for (final id in _activeTransferIds.toList()) {
+      _markTransferInactive(id);
+    }
     for (final controller in _snapshotControllers.values) {
       unawaited(controller.close());
     }

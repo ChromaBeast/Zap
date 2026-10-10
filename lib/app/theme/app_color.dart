@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
@@ -9,16 +10,15 @@ enum AppColor {
 
 extension AppColorX on AppColor {
   String get label => switch (this) {
-        AppColor.blue => 'Signal',
-        AppColor.indigo => 'Pulse',
-        AppColor.violet => 'Bloom',
+        AppColor.blue => AppCopy.text('ui2fce4529'),
+        AppColor.indigo => AppCopy.text('uidb9cc3e'),
+        AppColor.violet => AppCopy.text('uib6e9217c'),
       };
 
   String get description => switch (this) {
-        AppColor.blue => 'Electric blue with warm amber transfer accents.',
-        AppColor.indigo => 'Purple social glow with blue connection accents.',
-        AppColor.violet =>
-          'Amber movement with living green completion accents.',
+        AppColor.blue => AppCopy.text('ui7354314e'),
+        AppColor.indigo => AppCopy.text('uif39caff4'),
+        AppColor.violet => AppCopy.text('ui3c45c2e2'),
       };
 
   Color get primaryColor => switch (this) {

@@ -1,106 +1,87 @@
-# Zap — Agent Guide
+# Zap — shared coding-agent guide
 
-Flutter P2P file-sharing app. Three transfer paths: Firebase-signaled WebRTC
-(remote), friend-based share with request/session controls, and offline nearby
-over LAN/hotspot. Primary targets **Android + Windows**. Web support is dropped.
+This is the source of truth for every coding harness. Read it once per task;
+if already in context, do not read it again. Harness entry files reference
+this guide rather than copy it.
 
-Read this file instead of exploring. If something here is wrong, fix this file.
+Flutter P2P file sharing: Firebase-signaled WebRTC, friend request/session
+sharing, and offline LAN/hotspot sharing. Primary targets: Android + Windows.
+Web app support is dropped. Stack: Riverpod, custom Zap locator, GoRouter,
+Drift/GetStorage, flutter_webrtc, nsd, Firebase, Shorebird.
 
-## Commands
+## Start with the task
 
-```bash
-flutter pub get
-flutter analyze lib                              # scope to lib/ -- see note below
-flutter test
-flutter test test/path/to/one_test.dart          # prefer this over the full suite
-dart run scripts/check_dart_file_lengths.dart    # 300-LOC guardrail
-dart run scripts/check_coverage.dart             # coverage threshold (CI)
-dart run build_runner build --delete-conflicting-outputs
-cd functions/social_nudge; npm test              # Cloud Functions
-```
+1. Use the user's paths/symbols first. Otherwise read only the matching section
+   of `docs/agent-task-map.md`; search its headings before opening a section.
+2. Check `git status --short`. Preserve unrelated work already present.
+3. Read the entry file and relevant tests. Follow imports, callers and
+   same-prefix sibling files only when needed to understand the change.
+4. Search the relevant subtree with a file/type filter before widening scope.
+   Search `LIB_MINDMAP.md` for missing entries; never read the index in full.
+5. Widen only for a concrete dependency, failing check or unanswered question.
+   Do not inventory the repository or read every architecture document first.
+6. Edit surgically, run focused checks, and report results and limitations.
+   Update the task map when an entry moves or becomes misleading.
 
-CI (`.github/workflows/pr_checks.yml`) runs, in order: file lengths, `flutter
-analyze lib`, `flutter test --coverage`, coverage threshold. Flutter 3.47.5.
+For routine fixes, aim to start with 2–4 source/test files. This is a starting
+budget, not a cap: inspect enough context for correctness, especially crypto,
+concurrency and transfer lifecycle work. Documentation-only tasks need no Dart
+source exploration or Flutter tests.
 
-Always `flutter analyze lib`, never bare `flutter analyze` — the bare form also
-analyzes `scripts/`, which contains known-broken files and produces noise that
-is not your problem.
+## Where to look
 
-## Layout
+- `lib/features/transfers/`: file_selection, friend_share, history, local_share,
+  qr_share, remote_share; shared services/widgets support these workflows.
+- `lib/features/`: app_shell, auth, friends, onboarding, profile.
+- `lib/app/`: bootstrap, routes, providers, middleware, theme, background.
+- `lib/core/`: design system/navigation/widgets; `lib/shared/`: database,
+  models, repositories, services, state, utilities and shared widgets.
+- `test/`: feature/shared tests; `functions/social_nudge/`: cloud functions.
+- Regenerate the file index as needed: `python scripts/generate_lib_mindmap.py`.
 
-```
-lib/
-  app/          bootstrap, routes, providers, middleware, theme, background
-  core/         design system: navigation, theme, widgets
-  shared/       database (Drift), models, repositories, services, state, utils, widgets
-  features/     transfers(342) profile(58) friends(34) app_shell(20) auth(13) onboarding(7)
-  l10n/
-```
+## Constraints
 
-`features/transfers/` is over half the codebase. Its subtree:
+- Handwritten Dart files must stay at or below 300 LOC. Split by responsibility;
+  existing `webrtc_transfer_*` files are the pattern.
+- Never hand-edit generated Dart (`*.g.dart`, `*.freezed.dart`, `*.mocks.dart`).
+- Never commit secrets, keystores or Firebase credentials.
+- Before changing nearby pairing, identity, authentication or encryption, read
+  `docs/security_audit_nearby_transport.md`. Preserve X25519 identity keys,
+  AES-GCM payloads and verification-code pairing.
+- For transfer architecture changes, read the relevant sections of
+  `docs/transfer_architecture_analysis.md`; for restructuring, use
+  `docs/maintainability_guardrails.md`. Do not load these for unrelated UI work.
 
-```
-transfers/
-  file_selection/ friend_share/ history/ local_share/ qr_share/ remote_share/
-  shared/services/
-    networking/webrtc/          connection/ models/ state/ transfer/
-    networking/offline_nearby/  LAN/hotspot transport
-    networking/discovery/       UDP presence + NSD
-    notification/ share/ targets/ transfer/
-```
+## Checks
 
-The live QR code is `features/transfers/qr_share/`.
+Use the narrowest relevant test while iterating:
+`flutter test test/path/to/one_test.dart`.
+For Dart changes, run `flutter analyze lib` (never bare `flutter analyze`) and
+`dart run scripts/check_dart_file_lengths.dart`.
+Before committing app changes, run the full suite once. CI order:
+file lengths → `flutter analyze lib` → `flutter test --coverage` →
+`dart run scripts/check_coverage.dart`. CI uses Flutter 3.47.5.
+Cloud function changes: run `npm test` in `functions/social_nudge`.
+Use `flutter pub get` only when dependency/setup work requires it; regenerate
+code with `dart run build_runner build --delete-conflicting-outputs` as needed.
 
-Stack: Riverpod (+ custom `Zap` locator), GoRouter, Drift + GetStorage,
-`flutter_webrtc`, `nsd`, Firebase (Auth/RTDB/Firestore/Functions/Messaging/
-Crashlytics), Shorebird.
+## Keep context small
 
-Orientation aids, cheaper than grepping:
-- `LIB_MINDMAP.md` — per-file inventory of `lib/`. Grep it; do not read all 59KB
-  (regen: `python scripts/generate_lib_mindmap.py`)
-- `docs/` — 12 design/architecture notes, incl. `transfer_architecture_analysis.md`,
-  `security_audit_nearby_transport.md`, `maintainability_guardrails.md`
-- `README.md` — setup and Firebase wiring
-
-## Hard constraints
-
-- **Handwritten Dart files stay at or under 300 LOC.** CI fails otherwise. Split
-  by responsibility; the existing `webrtc_transfer_*` split is the pattern.
-- Generated files (`*.g.dart`, `*.freezed.dart`, `*.mocks.dart`) are excluded
-  from the analyzer and must never be hand-edited.
-- Never commit secrets, keystores, or Firebase credentials.
-- Nearby transport security (X25519 identity keys, AES-GCM payloads,
-  verification-code pairing) is load-bearing. Do not weaken it for convenience;
-  see `docs/security_audit_nearby_transport.md` first.
-
-## Token discipline
-
-The dominant cost in this repo is reading files that cannot change the answer.
-
-1. **Orient before searching.** Use the layout above, `LIB_MINDMAP.md`, and
-   `docs/` first. Blind repo-wide grep is the most common waste here.
-2. **Delegate multi-file exploration to a subagent.** It runs in a separate
-   context window and returns only a summary, so the search cost never enters
-   this conversation. Use `zap-explorer` (Claude Code) or a `research` subagent
-   (Antigravity).
-3. **Never redirect command output to a file and then read it.** That is how the
-   repo accumulated 1.4MB of stale `analyze_*.txt` dumps. Filter inline instead:
-   `flutter analyze lib 2>&1 | Select-String -Pattern "error|warning"`
-4. **Edit surgically.** Rewriting a 300-line file to change three lines costs
-   300 lines of output tokens at roughly 5x the input rate. Use targeted edits.
-5. **Read with `offset`/`limit`** on large files, and never re-read a file that
-   is already in context.
-6. **Run the narrowest test.** `flutter test test/one_test.dart` over the full
-   suite while iterating; full suite once before committing.
-7. **Match model to task.** Cheap/fast tier for edits, renames, and mechanical
-   fixes; strong tier only for architecture, WebRTC/crypto reasoning, and
-   debugging. This is the largest single lever on cost.
-
-## Never read these
-
-Excluded via `.antigravityignore` and `.claude/settings.json`, but do not try to
-route around it: `vendor/` (7,887 files, ~103MB of third-party skills), `build/`,
-`.dart_tool/`, `node_modules/`, `.firebase/`, `coverage/`, generated Dart,
-lockfiles (`pubspec.lock`, `package-lock.json`), and any `*.log` or
-`analyze_*.txt`. For dependency versions use `flutter pub deps` or read
-`pubspec.yaml`, not the lockfile.
+- Do not read/search `vendor/`, `build/`, `.dart_tool/`, `node_modules/`,
+  `.firebase/`, `coverage/`, generated Dart, lockfiles, `*.log` or
+  `analyze_*.txt`. Read `pubspec.yaml` for declared dependencies.
+  These exclusions apply even when a harness has no ignore-file support.
+- Bound file reads and search output. Search filenames before file contents.
+  Do not repeat reads already in context unless the file changed.
+- Never save command output to a dump and read it back. Filter inline, but
+  preserve exit status and enough diagnostics to identify failures.
+- Delegate only substantial, independently scoped investigations when the
+  harness supports it. Small fixes and known paths need no subagent. Give a
+  delegate the question and paths, request a short answer with locations, and
+  avoid repeating its investigation. Delegation still consumes tokens.
+- Load skills only for relevant work. Do not preload unrelated design/media
+  guides. Choose model/effort according to complexity when the harness allows.
+- For interrupted work, use a task-specific handoff based on
+  `docs/agent-handoff-template.md`; read one only when resuming that task.
+- If your harness does not discover this file, explicitly load `AGENTS.md`
+  before code work. Setup: `docs/agent-harness-setup.md` (on demand).

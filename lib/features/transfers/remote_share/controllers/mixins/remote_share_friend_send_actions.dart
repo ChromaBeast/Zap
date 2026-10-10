@@ -18,7 +18,7 @@ mixin _RemoteShareFriendSendActionsMixin on _RemoteShareStateMixin {
           transferId: transferId,
         ));
       },
-      secondaryLabel: 'Dismiss',
+      secondaryLabel: AppCopy.text('ui265915f3'),
       secondaryAction: () {
         _clearRemoteRecovery([transferId]);
         _dismissRemoteTransfer(this, transferId);

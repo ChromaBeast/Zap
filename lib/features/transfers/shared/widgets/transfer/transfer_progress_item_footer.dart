@@ -36,7 +36,7 @@ Widget? _buildTransferProgressFooter({
       const SizedBox(height: 12),
       if (hasDetail)
         Text(
-          detail,
+          AppCopy.translate(detail),
           style: theme.textTheme.bodySmall?.copyWith(
             color: tertiaryText,
             height: 1.25,

@@ -49,12 +49,13 @@ extension HistoryFeatureStateBulk on HistoryFeatureState {
           name: p.basename(path),
           path: path,
           size: await file.length(),
+          contentKind: metadataFor(entry)?.contentKind ?? ShareContentKind.file,
         ),
       );
     }
 
     if (shareableFiles.isEmpty) {
-      AppToast.info('Selected files are no longer available');
+      AppToast.info(AppCopy.text('ui9ed8952'));
       return;
     }
 
@@ -63,6 +64,7 @@ extension HistoryFeatureStateBulk on HistoryFeatureState {
     if (Zap.currentRoute != AppRoutes.fileSelection) {
       Zap.toNamed(AppRoutes.fileSelection);
     }
-    AppToast.success('Prepared ${shareableFiles.length} files for resend');
+    AppToast.success(
+        AppCopy.text('uic2540667', [(shareableFiles.length).toString()]));
   }
 }

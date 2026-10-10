@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -105,7 +106,7 @@ class _EditChip extends StatelessWidget {
         ),
       ),
       child: Text(
-        'Edit',
+        AppCopy.text('uic2c76cb1'),
         style: AppTokens.label.copyWith(
           color: AppTokens.signalBlue,
           fontWeight: FontWeight.w700,

@@ -52,7 +52,7 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
             : 'Sending over local network…',
         progress: progressClamped,
         phase: TransferUiPhase.transferring,
-        detail: 'Route: LAN socket | $speedLabel',
+        detail: AppCopy.text('ui927195cc', [(speedLabel).toString()]),
         etaRemaining: eta,
         currentSpeedBps: snapshot.currentSpeedBps,
         averageSpeedBps: snapshot.averageSpeedBps,
@@ -69,8 +69,11 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
         fileName: fileName,
         isDownload: isDownload,
         progress: notificationProgress,
-        detail:
-            'Route: LAN socket | $speedLabel | ${TransferProgressFormatting.eta(snapshot.estimatedSecondsRemaining)}',
+        detail: AppCopy.text('uif0a4409', [
+          (speedLabel).toString(),
+          (TransferProgressFormatting.eta(snapshot.estimatedSecondsRemaining))
+              .toString()
+        ]),
       ));
     }
     return snapshot;
@@ -86,8 +89,7 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
       transferId: transferId,
       fileName: fileName,
       isDownload: isDownload,
-      status:
-          isDownload ? 'Receiving on this device…' : 'Starting transfer…',
+      status: isDownload ? 'Receiving on this device…' : 'Starting transfer…',
       detail: detail,
     );
   }
@@ -164,4 +166,3 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
     );
   }
 }
-

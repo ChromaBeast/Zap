@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:zap/shared/database/database.dart';
@@ -49,9 +50,11 @@ class _FilePreviewScreenState extends State<FilePreviewScreen> {
   @override
   Widget build(BuildContext context) {
     if (_items.isEmpty) {
-      return const Scaffold(
+      return Scaffold(
         backgroundColor: Colors.black,
-        body: Center(child: Text('No media files found', style: TextStyle(color: Colors.white))),
+        body: Center(
+            child: Text(AppCopy.text('ui72a02209'),
+                style: TextStyle(color: Colors.white))),
       );
     }
 
@@ -112,10 +115,11 @@ class _FilePreviewScreenState extends State<FilePreviewScreen> {
     final path = item.filePath;
     final hasFile = path != null && path.isNotEmpty && File(path).existsSync();
     if (!hasFile) {
-      return const _ErrorPreviewState(message: 'File no longer exists on disk');
+      return _ErrorPreviewState(message: AppCopy.text('uie3e47f'));
     }
 
-    if (FileTypeUtils.isImage(item.fileName) || FileTypeUtils.isGif(item.fileName)) {
+    if (FileTypeUtils.isImage(item.fileName) ||
+        FileTypeUtils.isGif(item.fileName)) {
       return FilePreviewImageWidget(filePath: path);
     } else if (FileTypeUtils.isVideo(item.fileName)) {
       return FilePreviewVideoWidget(filePath: path);
@@ -123,7 +127,7 @@ class _FilePreviewScreenState extends State<FilePreviewScreen> {
       return FilePreviewAudioWidget(filePath: path);
     }
 
-    return const _ErrorPreviewState(message: 'Preview not supported for this file type');
+    return _ErrorPreviewState(message: AppCopy.text('uiff50eb3'));
   }
 }
 

@@ -86,9 +86,8 @@ class _NearbyReceiveRecoveryCard extends StatelessWidget {
                     Zap.back();
                     await discovery.disable();
                     AppToast.info(
-                      'Nearby receive stopped',
-                      detail:
-                          'This device is no longer visible on the local network.',
+                      AppCopy.text('ui90344cd2'),
+                      detail: AppCopy.text('uib3e104e6'),
                     );
                     return;
                   }
@@ -96,9 +95,8 @@ class _NearbyReceiveRecoveryCard extends StatelessWidget {
                   final enabled = await discovery.enable();
                   if (enabled && discovery.isDiscoverable.value) {
                     AppToast.success(
-                      'Nearby receive enabled',
-                      detail:
-                          'This device is visible on the same local network for 15 minutes.',
+                      AppCopy.text('uid9b1545a'),
+                      detail: AppCopy.text('uidb25d2e4'),
                     );
                     return;
                   }

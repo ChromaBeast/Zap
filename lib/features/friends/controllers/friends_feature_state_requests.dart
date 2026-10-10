@@ -27,7 +27,7 @@ extension FriendsFeatureStateRequests on FriendsFeatureState {
   Future<void> sendSearchResultRequest([FriendSearchResult? candidate]) async {
     final result = candidate ?? searchResult.value;
     if (result == null || !result.canSendRequest) {
-      AppToast.info('Search for someone you can add first');
+      AppToast.info(AppCopy.text('ui1e440972'));
       return;
     }
 

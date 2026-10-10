@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/utils/asset_directory.dart';
@@ -72,7 +73,7 @@ class _BrandMark extends StatelessWidget {
         ),
         const SizedBox(width: AppTokens.space12),
         Text(
-          'Zap',
+          AppCopy.text('uife2079dc'),
           style: AppTokens.displayMd.copyWith(
             fontWeight: FontWeight.w800,
             fontSize: 22,

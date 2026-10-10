@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -91,8 +92,8 @@ class _SignupFormState extends State<SignupForm> {
   Future<void> _handleSignup() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (!_agreeTerms) {
-      AppToast.error('Terms required',
-          detail: 'Please accept terms & conditions.');
+      AppToast.error(AppCopy.text('ui2e6acad'),
+          detail: AppCopy.text('ui909885ac'));
       return;
     }
     setState(() => _isLoading = true);
@@ -114,21 +115,21 @@ class _SignupFormState extends State<SignupForm> {
       );
       try {
         await auth.sendEmailVerification();
-        if (mounted) AppToast.success('Verification email sent. Check inbox.');
+        if (mounted) AppToast.success(AppCopy.text('uid0c9f614'));
       } catch (_) {}
       await Zap.offAllNamed(AppRoutes.root);
     } catch (e) {
       if (mounted) {
         if (e is ZapCallableException &&
             (e.code == 'already-exists' || e.code == 'failed-precondition')) {
-          AppToast.error('Username no longer available',
-              detail: 'Choose another username and try again.');
+          AppToast.error(AppCopy.text('uif074a3a2'),
+              detail: AppCopy.text('ui1086715'));
           _onHandleAvailabilityChanged(false);
           return;
         }
         final f = authFeedbackMessage(e,
-            fallbackTitle: 'Signup failed',
-            fallbackDetail: 'Please try again.');
+            fallbackTitle: AppCopy.text('uicd97d886'),
+            fallbackDetail: AppCopy.text('ui743c7de0'));
         AppToast.error(f.title, detail: f.detail);
       }
     } finally {

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_motion.dart';
@@ -28,9 +29,10 @@ class AppBottomSheet extends StatelessWidget {
     bool handle = true,
   }) {
     final width = MediaQuery.sizeOf(context).width;
-    final isDesktopPlatform = Theme.of(context).platform == TargetPlatform.windows ||
-        Theme.of(context).platform == TargetPlatform.linux ||
-        Theme.of(context).platform == TargetPlatform.macOS;
+    final isDesktopPlatform =
+        Theme.of(context).platform == TargetPlatform.windows ||
+            Theme.of(context).platform == TargetPlatform.linux ||
+            Theme.of(context).platform == TargetPlatform.macOS;
     final useDialog = isDesktopPlatform || appUsesTwoPaneLayout(width);
 
     if (useDialog) {
@@ -39,7 +41,8 @@ class AppBottomSheet extends StatelessWidget {
         builder: (context) => Dialog(
           backgroundColor: Colors.transparent,
           elevation: 0,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          insetPadding:
+              const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: appSheetMaxWidth(context)),
             child: AppDialogSurface(
@@ -134,7 +137,7 @@ class AppBottomSheet extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Close',
+                  tooltip: AppCopy.text('uicd86acc3'),
                   icon: const Icon(LucideIcons.x, size: 20),
                   color: AppTokens.mutedTextFor(context),
                   constraints: const BoxConstraints(

@@ -37,7 +37,7 @@ extension FriendsServiceSafety on FriendsService {
             ..where((tbl) => tbl.friendUserId.equals(targetUserId)))
           .go();
 
-      AppToast.success('User blocked');
+      AppToast.success(AppCopy.text('uif4392052'));
     } finally {
       _isLoading.value = false;
     }
@@ -48,6 +48,6 @@ extension FriendsServiceSafety on FriendsService {
     if (currentUser == null) throw Exception('Not authenticated');
 
     await _blockedCol(currentUser.uid).doc(targetUserId).delete();
-    AppToast.success('User unblocked');
+    AppToast.success(AppCopy.text('ui33be84c3'));
   }
 }

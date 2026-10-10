@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_shell_navigation.dart';
@@ -6,6 +7,7 @@ import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 
 import 'dart:io';
+import 'package:flutter/widgets.dart';
 
 class ShareService extends AppResource {
   StreamSubscription? _intentSub;
@@ -81,21 +83,19 @@ class ShareService extends AppResource {
   void _dispatchFiles(List<File> files, {required int attempt}) {
     if (Zap.isRegistered<RemoteShareWorkflow>()) {
       final controller = Zap.find<RemoteShareWorkflow>();
-      // Small delay to ensure UI is ready if we just navigated
-      Future.delayed(const Duration(milliseconds: 500), () {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
         controller.onFilesShared(files);
       });
-    } else if (attempt < 5) {
-      // Retry with exponential backoff (500ms, 1s, 2s, 4s, 8s)
-      final delay = Duration(milliseconds: 500 * (1 << attempt));
+    } else if (attempt < 10) {
+      // Check every 100ms for up to 1 second
+      const delay = Duration(milliseconds: 100);
       Zap.log(
           'ShareService: controller not ready, retrying in ${delay.inMilliseconds}ms (attempt $attempt)');
       Future.delayed(delay, () => _dispatchFiles(files, attempt: attempt + 1));
     } else {
       Zap.log(
           'ShareService: gave up waiting for RemoteShareWorkflow after $attempt retries');
-      AppToast.info(
-          'Could not open the app in time. Please try sharing again.');
+      AppToast.info(AppCopy.text('uicc29904e'));
     }
   }
 

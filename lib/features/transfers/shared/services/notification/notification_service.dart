@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' as ui;
@@ -96,8 +97,7 @@ class NotificationService extends AppResource {
   final Map<String, LocalNotification> _desktopNotificationsById =
       <String, LocalNotification>{};
   final Set<String> _activeLiveTransferIds = <String>{};
-  final Map<String, int> _lastTransferNotificationPostTimeMs =
-      <String, int>{};
+  final Map<String, int> _lastTransferNotificationPostTimeMs = <String, int>{};
   _LiveUpdateCapability _liveUpdateCapability = _LiveUpdateCapability.unknown;
 
   static NotificationService get to => Zap.find<NotificationService>();
@@ -164,11 +164,9 @@ class NotificationService extends AppResource {
   static int deterministicNotificationId(String key) =>
       _deterministicNotificationId(key);
 
-
   @override
   void onClose() {
     cleanup();
     super.onClose();
   }
 }
-

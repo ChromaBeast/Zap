@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -43,7 +44,9 @@ class AppConfirmSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final signal = destructive ? AppTokens.signalRose : Theme.of(context).colorScheme.primary;
+    final signal = destructive
+        ? AppTokens.signalRose
+        : Theme.of(context).colorScheme.primary;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -85,7 +88,7 @@ class AppConfirmSheet extends StatelessWidget {
         ),
         const SizedBox(height: AppTokens.space8),
         AppButton(
-          label: 'Cancel',
+          label: AppCopy.text('ui35afca3b'),
           variant: AppButtonVariant.ghost,
           fullWidth: true,
           onTap: () => Navigator.of(context).pop(),

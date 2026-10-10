@@ -9,7 +9,7 @@ extension _ScanScreenManualEntry on _ScanScreenState {
       backgroundColor: Colors.transparent,
       builder: (context) {
         return AppBottomSheet(
-          title: 'Enter code',
+          title: AppCopy.text('ui912a6556'),
           child: Padding(
             padding: EdgeInsets.only(
                 bottom: MediaQuery.viewInsetsOf(context).bottom +
@@ -18,13 +18,13 @@ extension _ScanScreenManualEntry on _ScanScreenState {
               mainAxisSize: MainAxisSize.min,
               children: [
                 AppTextField(
-                  label: 'Connection code or link',
+                  label: AppCopy.text('ui5d7875'),
                   controller: textController,
                   prefixIcon: const Icon(LucideIcons.keyboard),
                 ),
                 const SizedBox(height: AppTokens.space20),
                 AppButton(
-                  label: 'Connect',
+                  label: AppCopy.text('uidb89a899'),
                   fullWidth: true,
                   onTap: () {
                     Navigator.of(context).pop();
@@ -60,19 +60,19 @@ extension _ScanScreenManualEntry on _ScanScreenState {
                 Icon(LucideIcons.keyboard,
                     size: 32, color: AppTokens.signalBlue),
                 const SizedBox(height: AppTokens.space16),
-                Text('Camera scanning unavailable',
+                Text(AppCopy.text('uib4a5eeab'),
                     style: AppTokens.titleMd
                         .copyWith(color: AppTokens.textFor(context))),
                 const SizedBox(height: AppTokens.space8),
                 Text(
-                  'Enter the connection code shown on the other device to pair and send your files.',
+                  AppCopy.text('ui4bc33d06'),
                   textAlign: TextAlign.center,
                   style: AppTokens.bodyMd
                       .copyWith(color: AppTokens.mutedTextFor(context)),
                 ),
                 const SizedBox(height: AppTokens.space20),
                 AppButton(
-                  label: 'Enter code',
+                  label: AppCopy.text('ui912a6556'),
                   fullWidth: true,
                   onTap: _showManualEntrySheet,
                 ),

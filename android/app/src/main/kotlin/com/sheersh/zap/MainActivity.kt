@@ -92,14 +92,22 @@ class MainActivity : FlutterActivity() {
             liveUpdateNotificationManager.handle(call, result)
         }
 
-        MethodChannel(
+        val foregroundChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "zap/foreground_service"
-        ).setMethodCallHandler { call, result ->
+        )
+        ZapForegroundService.onTimeout = { foregroundChannel.invokeMethod("onTimeout", null) }
+        foregroundChannel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "start" -> {
-                    ZapForegroundService.start(applicationContext)
-                    result.success(true)
+                    try {
+                        ZapForegroundService.title = call.argument<String>("title") ?: "File transfer active"
+                        ZapForegroundService.body = call.argument<String>("body") ?: "Zap is keeping your transfer active in the background"
+                        ZapForegroundService.start(applicationContext)
+                        result.success(true)
+                    } catch (error: RuntimeException) {
+                        result.error("foreground_service_start_failed", error.message, null)
+                    }
                 }
                 "stop" -> {
                     ZapForegroundService.stop(applicationContext)
@@ -111,6 +119,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        ZapForegroundService.onTimeout = null
         releaseMulticastLock()
         super.onDestroy()
     }

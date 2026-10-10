@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 import 'dart:async';
 
@@ -208,7 +209,7 @@ class AutoTransferOrchestrator {
         attempts.add(AutoTransferAttempt(
           transportId: prepared.transportId,
           available: true,
-          detail: 'Authenticated connection ready.',
+          detail: AppCopy.text('ui3d54363b'),
         ));
         try {
           final execution = await prepared.commit();

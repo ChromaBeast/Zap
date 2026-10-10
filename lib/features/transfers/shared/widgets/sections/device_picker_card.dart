@@ -14,27 +14,37 @@ class CircularTargetCard extends StatelessWidget {
         : target.kind == PickerTargetKind.friend
             ? 'Friend'
             : 'Nearby';
-    final status =
-        target.connectionLabel ?? (target.isOnline ? 'Available' : 'Offline');
+    final guidance = target.connectionLabel;
+    final subtitle =
+        guidance == null || guidance.isEmpty ? role : '$role · $guidance';
+    final status = target.isOnline ? 'Available' : 'Offline';
+    final statusColor = target.isOnline
+        ? AppTokens.signalGreen
+        : AppTokens.mutedTextFor(context);
     return Semantics(
       button: true,
-      label: '${target.name}, $role, $status',
+      label: '${target.name}, $subtitle, $status',
       child: AppCard(
         onTap: target.onTap,
         padding: const EdgeInsets.all(12),
         child: Row(children: [
-          if (target.imageUrl != null || target.initials != null)
+          if (target.kind == PickerTargetKind.friend)
             AppAvatar(
                 imageUrl: target.imageUrl,
                 initials: target.initials ?? 'U',
+                statusColor: statusColor,
                 size: 40)
           else
-            Icon(
-                target.type == 'laptop'
-                    ? Icons.laptop_rounded
-                    : Icons.devices_rounded,
-                size: 28,
-                color: AppTokens.mutedTextFor(context)),
+            SizedBox(
+              width: 40,
+              height: 40,
+              child: Icon(
+                  target.type == 'laptop'
+                      ? Icons.laptop_rounded
+                      : Icons.phone_android_rounded,
+                  size: 28,
+                  color: statusColor),
+            ),
           const SizedBox(width: 12),
           Expanded(
               child: Column(
@@ -48,7 +58,7 @@ class CircularTargetCard extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       color: AppTokens.textFor(context))),
               const SizedBox(height: 4),
-              Text('$role · $status',
+              Text(subtitle,
                   style: TextStyle(
                       fontSize: 13,
                       height: 1.4,

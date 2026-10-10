@@ -17,8 +17,8 @@ mixin _RemoteShareDeviceSendMixin
     } catch (e) {
       ErrorFeedbackMapper.showToast(
         e,
-        fallbackTitle: 'Remote transfer failed',
-        fallbackDetail: 'Check connection and target availability, then retry.',
+        fallbackTitle: AppCopy.text('ui9a1e579f'),
+        fallbackDetail: AppCopy.text('ui43abdc9'),
       );
     }
   }

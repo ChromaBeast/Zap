@@ -1,3 +1,5 @@
+import 'package:zap/l10n/app_copy.dart';
+
 enum FriendDiscoveryVisibility {
   discoverableByExactEmail,
   hidden,
@@ -28,18 +30,18 @@ extension FriendDiscoveryVisibilityX on FriendDiscoveryVisibility {
   String get label {
     switch (this) {
       case FriendDiscoveryVisibility.discoverableByExactEmail:
-        return 'Email search';
+        return AppCopy.text('ui765bc5a9');
       case FriendDiscoveryVisibility.hidden:
-        return 'Hidden';
+        return AppCopy.text('ui3c2dfe59');
     }
   }
 
   String get description {
     switch (this) {
       case FriendDiscoveryVisibility.discoverableByExactEmail:
-        return 'People can find you using the beginning of your email address.';
+        return AppCopy.text('ui9dada1a2');
       case FriendDiscoveryVisibility.hidden:
-        return 'Your profile will not appear in Find People email search.';
+        return AppCopy.text('ui8acc49b4');
     }
   }
 }

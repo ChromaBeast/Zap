@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -48,8 +49,8 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
 
   List<SetupItem> _buildItems() => [
         SetupItem(
-          title: 'Photos & Files access',
-          subtitle: 'Choose files to send and a folder for received files.',
+          title: AppCopy.text('uia0c93121'),
+          subtitle: AppCopy.text('ui6a53f14d'),
           completedSubtitle: 'File picker is ready to use.',
           estimatedTime: 'No setup needed',
           complete: _storageGranted,
@@ -61,8 +62,8 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
           },
         ),
         SetupItem(
-          title: 'Camera QR pairing',
-          subtitle: 'To pair devices by scanning QR codes.',
+          title: AppCopy.text('ui1684f7fd'),
+          subtitle: AppCopy.text('uibb8748ee'),
           completedSubtitle: 'Looking official already!',
           estimatedTime: '~ 30 sec',
           complete: _cameraGranted,
@@ -74,8 +75,8 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
           },
         ),
         SetupItem(
-          title: 'Background notifications',
-          subtitle: 'To alert you when transfers finish in background.',
+          title: AppCopy.text('uied8c0511'),
+          subtitle: AppCopy.text('ui8693f92b'),
           completedSubtitle: 'Transfer alerts enabled!',
           estimatedTime: '~ 15 sec',
           complete: _notificationsGranted,

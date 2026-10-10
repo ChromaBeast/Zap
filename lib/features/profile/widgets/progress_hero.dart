@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -53,7 +54,9 @@ class ProgressHero extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      complete ? 'All systems active' : 'System configuration',
+                      complete
+                          ? AppCopy.text('ui7ca39490')
+                          : AppCopy.text('ui77006e3e'),
                       style: AppTokens.titleLg.copyWith(
                         color: AppTokens.textFor(context),
                         fontWeight: FontWeight.bold,
@@ -62,8 +65,8 @@ class ProgressHero extends StatelessWidget {
                     const SizedBox(height: AppTokens.space4),
                     Text(
                       complete
-                          ? 'You are ready to send and receive files instantly.'
-                          : 'Grant the required permissions below to enable nearby sharing.',
+                          ? AppCopy.text('ui884edc85')
+                          : AppCopy.text('ui72bb6e29'),
                       style: AppTokens.bodyMd.copyWith(
                         color: AppTokens.mutedTextFor(context),
                       ),
@@ -81,7 +84,10 @@ class ProgressHero extends StatelessWidget {
                         ),
                         const SizedBox(width: AppTokens.space8),
                         Text(
-                          '$completeCount of $totalCount configured',
+                          AppCopy.text('ui917dae9', [
+                            (completeCount).toString(),
+                            (totalCount).toString()
+                          ]),
                           style: AppTokens.label.copyWith(
                             color: baseColor,
                             fontWeight: FontWeight.w700,

@@ -20,6 +20,10 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     }
     final type = message.type;
     if (type == 'file_meta') {
+      if ((message.size ?? 0) <= 65536 && message.transferId != null) {
+        TransportTransferSupport.stageContent(
+            message.transferId!, message.raw['contentKind']);
+      }
       final payloadId = message.payloadId;
       if (payloadId == null) return;
       _incomingMetas[payloadId] = _IncomingNearbyMeta(
@@ -58,7 +62,8 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     }
   }
 
-  void _onPayloadTransferUpdate(String endpointId, PayloadTransferUpdate update) {
+  void _onPayloadTransferUpdate(
+      String endpointId, PayloadTransferUpdate update) {
     final outgoing = _outgoingTransfers[update.id];
     if (outgoing != null) {
       if (update.status == PayloadStatus.IN_PROGRESS) {
@@ -94,7 +99,9 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
   Future<void> _tryFinalizeIncoming(int payloadId) async {
     final meta = _incomingMetas[payloadId];
     final uri = _incomingUris[payloadId];
-    if (meta == null || uri == null || !_incomingCompletedPayloads.contains(payloadId)) {
+    if (meta == null ||
+        uri == null ||
+        !_incomingCompletedPayloads.contains(payloadId)) {
       return;
     }
     final receivePrefs = Zap.find<ReceivePreferencesService>();
@@ -107,7 +114,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
         meta.endpointId,
         payloadId,
         status: 'failed',
-        detail: 'Recipient rejected the nearby native transfer.',
+        detail: AppCopy.text('ui48eddaf4'),
       );
       await _discardIncomingUri(uri);
       _incomingMetas.remove(payloadId);
@@ -127,7 +134,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
         meta.endpointId,
         payloadId,
         status: 'skipped',
-        detail: 'Skipped because the file already exists.',
+        detail: AppCopy.text('uif9663874'),
       );
       await _discardIncomingUri(uri);
       await _completeIncoming(meta, resolved.finalPath, status: 'skipped');
@@ -142,19 +149,20 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       progress: 0.99,
       isDownload: true,
       phase: TransferUiPhase.transferring,
-      detail: 'Route: Nearby native',
+      detail: AppCopy.text('ui9dadb872'),
     ));
     await _notifyStart(
       transferId: meta.transferId,
       fileName: meta.fileName,
       isDownload: true,
-      detail: 'Route: Nearby native',
+      detail: AppCopy.text('ui9dadb872'),
     );
     try {
       await Directory(p.dirname(resolved.finalPath)).create(recursive: true);
       await _nearby.copyFileAndDeleteOriginal(uri, resolved.finalPath);
       if (meta.sha256 != null && meta.sha256!.isNotEmpty) {
-        final actual = await TransferChecksum.sha256ForFilePath(resolved.finalPath);
+        final actual =
+            await TransferChecksum.sha256ForFilePath(resolved.finalPath);
         if (actual != meta.sha256) {
           if (await File(resolved.finalPath).exists()) {
             await File(resolved.finalPath).delete();
@@ -166,7 +174,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
         meta.endpointId,
         payloadId,
         status: 'completed',
-        detail: 'Saved on this device over nearby native.',
+        detail: AppCopy.text('ui5e6f1bf1'),
       );
       await _completeIncoming(meta, resolved.finalPath, status: 'completed');
       if (receivePrefs.autoOpenOnReceive) {
@@ -188,4 +196,3 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     }
   }
 }
-

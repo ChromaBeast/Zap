@@ -89,7 +89,7 @@ Future<void> _handleRemoteShareAcceptDialog(
     return;
   }
   final decision = await TransferAcceptDialog.show(
-    titleText: 'Incoming file request',
+    titleText: AppCopy.text('uia20e7220'),
     senderLabel: senderLabel,
     summaryName: fileName,
     sizeLabel: _humanFileSize(size),
@@ -117,9 +117,8 @@ Future<void> _handleRemoteShareAcceptDialog(
   );
   if (!storageResult.writable || !storageResult.enoughSpace) {
     AppToast.error(
-      'Not enough storage',
-      detail:
-          storageResult.errorMessage ?? 'Choose another folder and try again.',
+      AppCopy.text('ui708f6d67'),
+      detail: storageResult.errorMessage ?? AppCopy.text('ui9a8f1dc1'),
     );
     unawaited(_handleRemoteShareAcceptDialog(
       controller,
@@ -149,23 +148,23 @@ Future<void> _handleRemoteShareAcceptDialog(
     ),
   );
   controller._webRTCManager.acceptIncomingTransfer();
-  AppToast.loading('Downloading $fileName…');
+  AppToast.loading(AppCopy.text('uiddec938b', [(fileName).toString()]));
   final effectiveId = transferId.isNotEmpty
       ? transferId
       : DateTime.now().millisecondsSinceEpoch.toString();
-    controller._currentTransferId = effectiveId;
-    controller._addTransfer(ActiveTransfer(
-      id: effectiveId,
-      fileName: fileName,
-      status: 'Downloading…',
-      progress: 0.0,
-      isDownload: true,
-      targetLabel: senderLabel,
-      batchIndex: 1,
-      batchCount: 1,
-      phase: TransferUiPhase.transferring,
-    ));
-    if (remoteUserId != null) {
+  controller._currentTransferId = effectiveId;
+  controller._addTransfer(ActiveTransfer(
+    id: effectiveId,
+    fileName: fileName,
+    status: 'Downloading…',
+    progress: 0.0,
+    isDownload: true,
+    targetLabel: senderLabel,
+    batchIndex: 1,
+    batchCount: 1,
+    phase: TransferUiPhase.transferring,
+  ));
+  if (remoteUserId != null) {
     controller._transferRuntimeOwners[effectiveId] = remoteUserId;
     controller._watchTransferRuntime(
       transferId: effectiveId,
@@ -183,7 +182,7 @@ Future<void> _handleRemoteShareAcceptDialog(
       fileName: fileName,
       isDownload: true,
       status: 'Receiving on this device…',
-      detail: 'Saving to your selected folder.',
+      detail: AppCopy.text('ui9396bdf6'),
       stage: TransferNotificationStage.transferring,
     );
   }
@@ -211,7 +210,7 @@ String _remoteSenderLabel(
 void _announceTrustedAutoAccept(String fileName, String senderLabel) {
   final ctx = Zap.context;
   if (ctx == null) {
-    AppToast.loading('Downloading $fileName…');
+    AppToast.loading(AppCopy.text('uiddec938b', [(fileName).toString()]));
     return;
   }
   ScaffoldMessenger.maybeOf(ctx)
@@ -220,7 +219,7 @@ void _announceTrustedAutoAccept(String fileName, String senderLabel) {
       SnackBar(
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 4),
-        content: Text('Auto-accepted from $senderLabel — transfer starting'),
+        content: Text(AppCopy.text('ui1cae4d3b', [(senderLabel).toString()])),
       ),
     );
 }

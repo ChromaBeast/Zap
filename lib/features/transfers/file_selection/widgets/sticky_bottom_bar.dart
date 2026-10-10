@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -36,7 +37,7 @@ class StickyBottomBar extends StatelessWidget {
                       Text(
                         hasFiles
                             ? '${summary.countLabel} · ${summary.sizeLabel}'
-                            : '0 files · 0 KB',
+                            : AppCopy.text('ui13d0aec'),
                         style: AppTokens.body.copyWith(
                           color: AppTokens.textFor(context),
                         ),
@@ -47,7 +48,9 @@ class StickyBottomBar extends StatelessWidget {
                   AppButton(
                     variant: AppButtonVariant.primary,
                     fullWidth: true,
-                    label: hasFiles ? 'Choose target' : 'Add files',
+                    label: hasFiles
+                        ? AppCopy.text('uib7b36609')
+                        : AppCopy.text('uidd45c7bb'),
                     onTap: hasFiles
                         ? () => controller.showSendTargetPicker(
                               pickIfEmpty: false,
@@ -68,7 +71,7 @@ class StickyBottomBar extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         child: Text(
-                          'Discard',
+                          AppCopy.text('ui1e706c21'),
                           style: AppTokens.bodyMd.copyWith(
                             color: AppTokens.signalRose,
                             fontWeight: FontWeight.w600,

@@ -6,7 +6,7 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
     if (_auth.currentUser == null) {
       _setAvailability(
         LocalNearbyAvailability.startupError(
-          message: 'Sign in again to use Nearby.',
+          message: AppCopy.text('ui69cd4420'),
         ),
       );
       return false;
@@ -15,7 +15,7 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
     if (deviceId == null || deviceId.isEmpty) {
       _setAvailability(
         LocalNearbyAvailability.startupError(
-          message: 'Nearby needs this device to finish registering.',
+          message: AppCopy.text('ui54878ff8'),
         ),
       );
       return false;
@@ -35,7 +35,7 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
         await _offlineNearbyPauseTransport(this);
         _setAvailability(
           LocalNearbyAvailability.startupError(
-            message: 'Nearby could not start. Please try again.',
+            message: AppCopy.text('uif36a7f67'),
           ),
         );
         return false;
@@ -52,7 +52,8 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
       _startPeerPruneTimer();
       _setAvailability(
         LocalNearbyAvailability.ready(
-          message: 'Visible nearby for $formattedCountdown',
+          message:
+              AppCopy.text('uic06fb671', [(formattedCountdown).toString()]),
         ),
       );
       return true;
@@ -61,7 +62,7 @@ extension OfflineNearbyDiscovery on OfflineNearbyService {
       await _offlineNearbyPauseTransport(this);
       _setAvailability(
         LocalNearbyAvailability.startupError(
-          message: 'Nearby could not start. $error',
+          message: AppCopy.text('uib026ff84', [(error).toString()]),
         ),
       );
       return false;

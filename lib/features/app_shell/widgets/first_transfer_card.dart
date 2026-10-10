@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -57,7 +58,7 @@ class FirstTransferCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Send files',
+                        AppCopy.text('ui34f48578'),
                         style: AppTokens.titleLg.copyWith(
                           color: AppTokens.textFor(context),
                           fontWeight: FontWeight.w700,
@@ -66,7 +67,7 @@ class FirstTransferCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Direct device-to-device sharing',
+                        AppCopy.text('uibbd12f21'),
                         style: AppTokens.label.copyWith(
                           color: AppTokens.mutedTextFor(context),
                           fontWeight: FontWeight.w500,
@@ -79,7 +80,7 @@ class FirstTransferCard extends StatelessWidget {
             ),
             const SizedBox(height: AppTokens.space16),
             Text(
-              'Select photos, videos, or folders to send directly to nearby devices or friends.',
+              AppCopy.text('uib71d4612'),
               style: AppTokens.bodyMd.copyWith(
                 color: AppTokens.textFor(context).withValues(alpha: 0.85),
                 height: 1.45,
@@ -91,7 +92,7 @@ class FirstTransferCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: AppButton(
-                    label: 'Start transfer',
+                    label: AppCopy.text('ui766a583e'),
                     icon: LucideIcons.arrow_right,
                     onTap: _startTransfer,
                     size: AppButtonSize.sm,
@@ -100,7 +101,7 @@ class FirstTransferCard extends StatelessWidget {
                 const SizedBox(width: AppTokens.space8),
                 AppIconButton(
                   icon: LucideIcons.list_checks,
-                  tooltip: 'Setup checklist',
+                  tooltip: AppCopy.text('uif629ec3e'),
                   onTap: () => Zap.toNamed(AppRoutes.setupChecklist),
                 ),
               ],

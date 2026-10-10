@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -45,9 +46,8 @@ class HandleSetupFields extends StatelessWidget {
         AppToggle(
           value: handleSearchEnabled,
           onChanged: enabled ? onSearchEnabledChanged : null,
-          label: 'Let people find me by username',
-          subtitle:
-              'This setting is separate from email search and can be changed later.',
+          label: AppCopy.text('ui56a785a9'),
+          subtitle: AppCopy.text('uid450faf4'),
         ),
       ],
     );

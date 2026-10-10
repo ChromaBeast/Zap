@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_motion.dart';
@@ -15,7 +16,8 @@ class AnalyticsCard extends StatefulWidget {
   State<AnalyticsCard> createState() => _AnalyticsCardState();
 }
 
-class _AnalyticsCardState extends State<AnalyticsCard> with SingleTickerProviderStateMixin {
+class _AnalyticsCardState extends State<AnalyticsCard>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _expandController;
   late final Animation<double> _expandAnimation;
   bool _isCollapsed = false;
@@ -83,7 +85,8 @@ class _AnalyticsCardState extends State<AnalyticsCard> with SingleTickerProvider
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppTokens.space20, vertical: AppTokens.space12),
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppTokens.space20, vertical: AppTokens.space12),
       child: AppCard(
         glow: AppTokens.signalGreen,
         child: Column(
@@ -92,13 +95,14 @@ class _AnalyticsCardState extends State<AnalyticsCard> with SingleTickerProvider
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Analytics',
+                  AppCopy.text('uibcade02b'),
                   style: AppTokens.titleMd.copyWith(
                     color: AppTokens.textFor(context),
                   ),
                 ),
                 RotationTransition(
-                  turns: Tween<double>(begin: 0, end: 0.5).animate(_expandAnimation),
+                  turns: Tween<double>(begin: 0, end: 0.5)
+                      .animate(_expandAnimation),
                   child: AppIconButton(
                     icon: LucideIcons.chevron_down,
                     onTap: _toggleCollapse,
@@ -117,15 +121,15 @@ class _AnalyticsCardState extends State<AnalyticsCard> with SingleTickerProvider
                     children: [
                       AppStatCard(
                         value: '$sentCount',
-                        label: 'Sent',
+                        label: AppCopy.text('uie28dfb9f'),
                       ),
                       AppStatCard(
                         value: '$receivedCount',
-                        label: 'Received',
+                        label: AppCopy.text('ui5cf817d2'),
                       ),
                       AppStatCard(
                         value: FileSizeFormatter.format(totalBytes.toInt()),
-                        label: 'Data',
+                        label: AppCopy.text('ui3f5279c5'),
                       ),
                     ],
                   ),
@@ -172,7 +176,8 @@ class _BarChartPainter extends CustomPainter {
     final int barCount = values.length;
     final double totalSpacing = spacing * (barCount - 1);
     final double barWidth = (size.width - totalSpacing) / barCount;
-    final double maxValue = values.fold(0.0, (max, val) => val > max ? val : max);
+    final double maxValue =
+        values.fold(0.0, (max, val) => val > max ? val : max);
 
     for (var i = 0; i < barCount; i++) {
       final val = values[i];

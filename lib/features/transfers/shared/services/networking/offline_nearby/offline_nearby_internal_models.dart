@@ -8,6 +8,7 @@ class _OfflineNearbyRequestFile {
     this.relativePath,
     this.sha256,
     this.deferredSha256 = false,
+    this.contentKind = ShareContentKind.file,
   });
 
   final String transferId;
@@ -16,10 +17,12 @@ class _OfflineNearbyRequestFile {
   final String? relativePath;
   final String? sha256;
   final bool deferredSha256;
+  final ShareContentKind contentKind;
 
   Map<String, dynamic> toJson() {
     return {
       'transferId': transferId,
+      if (contentKind != ShareContentKind.file) 'contentKind': contentKind.name,
       'fileName': fileName,
       'fileSize': fileSize,
       if (relativePath != null) 'relativePath': relativePath,
@@ -30,6 +33,7 @@ class _OfflineNearbyRequestFile {
 
   factory _OfflineNearbyRequestFile.fromJson(Map<String, dynamic> json) {
     return _OfflineNearbyRequestFile(
+      contentKind: parseShareContentKind(json['contentKind']),
       transferId: json['transferId'] as String? ?? '',
       fileName: json['fileName'] as String? ?? 'Incoming file',
       fileSize: (json['fileSize'] as num?)?.toInt() ?? 0,

@@ -1,0 +1,5 @@
+file '00-intro-segment.mp4'
+file '01-recipients-segment.mp4'
+file '02-files-segment.mp4'
+file '03-qr-segment.mp4'
+file '04-outro-segment.mp4'

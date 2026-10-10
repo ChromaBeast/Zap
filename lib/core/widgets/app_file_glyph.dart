@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -21,7 +22,7 @@ class AppFileGlyph extends StatelessWidget {
     final (icon, color) = _resolveGlyph(fileName, mimeType);
 
     return Semantics(
-      label: 'File type',
+      label: AppCopy.text('uia0fee571'),
       child: Container(
         width: size,
         height: size,
@@ -42,15 +43,43 @@ class AppFileGlyph extends StatelessWidget {
     }
 
     if (combined.startsWith('image/') ||
-        _hasExt(combined, const ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.heic', '.avif', '.bmp'])) {
+        _hasExt(combined, const [
+          '.png',
+          '.jpg',
+          '.jpeg',
+          '.gif',
+          '.webp',
+          '.svg',
+          '.heic',
+          '.avif',
+          '.bmp'
+        ])) {
       return (LucideIcons.image, AppTokens.signalPurple);
     }
     if (combined.startsWith('video/') ||
-        _hasExt(combined, const ['.mp4', '.mkv', '.mov', '.avi', '.webm', '.flv', '.wmv', '.m4v'])) {
+        _hasExt(combined, const [
+          '.mp4',
+          '.mkv',
+          '.mov',
+          '.avi',
+          '.webm',
+          '.flv',
+          '.wmv',
+          '.m4v'
+        ])) {
       return (LucideIcons.video, AppTokens.signalAmber);
     }
     if (combined.startsWith('audio/') ||
-        _hasExt(combined, const ['.mp3', '.wav', '.flac', '.aac', '.m4a', '.ogg', '.opus', '.wma'])) {
+        _hasExt(combined, const [
+          '.mp3',
+          '.wav',
+          '.flac',
+          '.aac',
+          '.m4a',
+          '.ogg',
+          '.opus',
+          '.wma'
+        ])) {
       return (LucideIcons.music, AppTokens.signalGreen);
     }
     if (combined.contains('pdf') || _hasExt(combined, const ['.pdf'])) {
@@ -59,16 +88,32 @@ class AppFileGlyph extends StatelessWidget {
     if (_hasExt(combined, const ['.xls', '.xlsx', '.csv', '.numbers'])) {
       return (LucideIcons.file_spreadsheet, AppTokens.signalGreen);
     }
-    if (_hasExt(combined, const ['.zip', '.rar', '.7z', '.tar', '.gz', '.bz2', '.xz', '.iso'])) {
+    if (_hasExt(combined,
+        const ['.zip', '.rar', '.7z', '.tar', '.gz', '.bz2', '.xz', '.iso'])) {
       return (LucideIcons.archive, AppTokens.signalAmber);
     }
-    if (_hasExt(combined, const ['.dart', '.js', '.ts', '.html', '.css', '.json', '.xml', '.py', '.java', '.cpp', '.rs', '.go'])) {
+    if (_hasExt(combined, const [
+      '.dart',
+      '.js',
+      '.ts',
+      '.html',
+      '.css',
+      '.json',
+      '.xml',
+      '.py',
+      '.java',
+      '.cpp',
+      '.rs',
+      '.go'
+    ])) {
       return (LucideIcons.file_code, AppTokens.signalPurple);
     }
-    if (_hasExt(combined, const ['.apk', '.exe', '.dmg', '.deb', '.msi', '.pkg'])) {
+    if (_hasExt(
+        combined, const ['.apk', '.exe', '.dmg', '.deb', '.msi', '.pkg'])) {
       return (LucideIcons.box, AppTokens.signalPurple);
     }
-    if (combined.contains('document') || combined.contains('text') ||
+    if (combined.contains('document') ||
+        combined.contains('text') ||
         _hasExt(combined, const ['.doc', '.docx', '.txt', '.rtf', '.md'])) {
       return (LucideIcons.file_text, AppTokens.signalBlue);
     }

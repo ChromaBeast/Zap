@@ -57,8 +57,9 @@ Future<void> _promptFriendShareRequestAcceptance(
     );
     controller._setActions(requestTransferId);
     AppToast.success(
-      'Receiving from ${request.senderName ?? 'your trusted friend'}',
-      detail: 'Using your saved receive defaults.',
+      AppCopy.text('ui8abd0241',
+          [(request.senderName ?? 'your trusted friend').toString()]),
+      detail: AppCopy.text('ui38a50b10'),
     );
     await controller._acceptRequest(request, acceptedFiles: files);
     return;
@@ -76,7 +77,9 @@ Future<void> _promptFriendShareRequestAcceptance(
     );
   } else {
     decision = await TransferAcceptDialog.show(
-      titleText: files.length > 1 ? 'Incoming files' : 'Incoming file',
+      titleText: files.length > 1
+          ? AppCopy.text('ui1aeb17a2')
+          : AppCopy.text('uiaf565765'),
       senderLabel: 'From ${request.senderName ?? 'Someone'}',
       summaryName: controller._requestSummaryName(request),
       sizeLabel: FileSizeFormatter.format(totalSize),
@@ -126,7 +129,8 @@ Future<void> _promptFriendShareRequestAcceptance(
       request.senderId!,
       actualDecision.rememberSenderTrust,
     );
-    if (actualDecision.rememberSenderTrust && !receivePrefs.silentReceiveTrusted) {
+    if (actualDecision.rememberSenderTrust &&
+        !receivePrefs.silentReceiveTrusted) {
       receivePrefs.updateDefaults(silentReceiveTrusted: true);
     }
   }
@@ -143,9 +147,8 @@ Future<void> _promptFriendShareRequestAcceptance(
   );
   if (!storageResult.writable || !storageResult.enoughSpace) {
     AppToast.error(
-      'Not enough storage',
-      detail:
-          storageResult.errorMessage ?? 'Choose another folder and try again.',
+      AppCopy.text('ui708f6d67'),
+      detail: storageResult.errorMessage ?? AppCopy.text('ui9a8f1dc1'),
     );
     unawaited(_promptFriendShareRequestAcceptance(controller, request));
     return;

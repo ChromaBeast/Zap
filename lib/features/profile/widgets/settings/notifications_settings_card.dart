@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -52,8 +53,8 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
                 );
                 setState(() {});
               },
-              label: 'Transfer completions',
-              subtitle: 'Notify on completed files',
+              label: AppCopy.text('uia61983c1'),
+              subtitle: AppCopy.text('uie72ef35f'),
             ),
           ),
           const SettingsHairlineDivider(),
@@ -70,8 +71,8 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
                 );
                 setState(() {});
               },
-              label: 'Transfer requests',
-              subtitle: 'Alert on incoming files',
+              label: AppCopy.text('uic07e2bc4'),
+              subtitle: AppCopy.text('ui23d195e1'),
             ),
           ),
           if (feedback != null) ...[
@@ -87,8 +88,8 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
                   await feedback.setSoundsEnabled(val);
                   setState(() {});
                 },
-                label: 'Sound effects',
-                subtitle: 'Play a cue when transfers finish or fail',
+                label: AppCopy.text('uid40ba662'),
+                subtitle: AppCopy.text('ui9398a773'),
               ),
             ),
             const SettingsHairlineDivider(),
@@ -103,16 +104,16 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
                   await feedback.setHapticsEnabled(val);
                   setState(() {});
                 },
-                label: 'Haptic feedback',
-                subtitle: 'Vibration on taps and outcomes',
+                label: AppCopy.text('uiaf2641f5'),
+                subtitle: AppCopy.text('uic21b5ad6'),
               ),
             ),
           ],
-              const SettingsHairlineDivider(),
+          const SettingsHairlineDivider(),
           AppSettingsTile(
             icon: Icons.tune_rounded,
-            title: 'Quiet hours & overrides',
-            subtitle: 'Schedule quiet time and configure per-friend alerts',
+            title: AppCopy.text('uiecb1db73'),
+            subtitle: AppCopy.text('ui442ba761'),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: NotificationSettingsSheet.show,
           ),

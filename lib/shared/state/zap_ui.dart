@@ -35,6 +35,7 @@ Future<T?> _showZapBottomSheet<T>(
     backgroundColor: backgroundColor,
     builder: (_) => Align(
       alignment: Alignment.bottomCenter,
+      heightFactor: 1,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: appSheetMaxWidth(ctx)),
         child: widget,

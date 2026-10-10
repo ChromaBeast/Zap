@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
@@ -38,7 +39,8 @@ class OnboardingDiscoveryPreview extends StatelessWidget {
                     color: accentColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(Icons.laptop_mac_rounded, color: accentColor, size: 20),
+                  child: Icon(Icons.laptop_mac_rounded,
+                      color: accentColor, size: 20),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -47,7 +49,7 @@ class OnboardingDiscoveryPreview extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'MacBook Pro',
+                        AppCopy.text('ui1742fd3e'),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -67,7 +69,7 @@ class OnboardingDiscoveryPreview extends StatelessWidget {
                           ),
                           const SizedBox(width: 5),
                           Text(
-                            'Ready to receive',
+                            AppCopy.text('ui8d5a8c84'),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
@@ -79,7 +81,8 @@ class OnboardingDiscoveryPreview extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(Icons.arrow_forward_ios_rounded, size: 12, color: AppTokens.mutedTextFor(context)),
+                Icon(Icons.arrow_forward_ios_rounded,
+                    size: 12, color: AppTokens.mutedTextFor(context)),
               ],
             ),
           ),
@@ -100,7 +103,8 @@ class OnboardingDiscoveryPreview extends StatelessWidget {
                     color: AppTokens.signalPurple.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.smartphone_rounded, color: AppTokens.signalPurple, size: 20),
+                  child: const Icon(Icons.smartphone_rounded,
+                      color: AppTokens.signalPurple, size: 20),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -109,7 +113,7 @@ class OnboardingDiscoveryPreview extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        "Alex's Pixel 9",
+                        AppCopy.text('uif3e05a2c'),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -118,7 +122,7 @@ class OnboardingDiscoveryPreview extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Same Wi-Fi network',
+                        AppCopy.text('ui5f1c1daf'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,

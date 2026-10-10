@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -168,7 +169,7 @@ class _ZapFileCardState extends State<AppFileCard> {
                     IconButton(
                       icon: const Icon(LucideIcons.x, size: 18),
                       onPressed: widget.onRemove,
-                      tooltip: 'Remove file',
+                      tooltip: AppCopy.text('uiabcd3a39'),
                       constraints: const BoxConstraints(
                         minWidth: 44,
                         minHeight: 44,

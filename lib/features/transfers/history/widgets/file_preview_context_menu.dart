@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -50,7 +51,8 @@ class FilePreviewContextMenu extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final dialogBg = isDark ? AppTokens.raisedDark : AppTokens.raised;
     final path = item.filePath;
-    final fileExists = path != null && path.isNotEmpty && File(path).existsSync();
+    final fileExists =
+        path != null && path.isNotEmpty && File(path).existsSync();
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 40),
@@ -63,7 +65,8 @@ class FilePreviewContextMenu extends StatelessWidget {
               decoration: BoxDecoration(
                 color: dialogBg,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: theme.dividerColor.withValues(alpha: 0.08)),
+                border: Border.all(
+                    color: theme.dividerColor.withValues(alpha: 0.08)),
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(24),
@@ -97,7 +100,8 @@ class FilePreviewContextMenu extends StatelessWidget {
                         children: [
                           Text(
                             item.fileName,
-                            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                            style: theme.textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.bold),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -105,7 +109,8 @@ class FilePreviewContextMenu extends StatelessWidget {
                           Text(
                             '${FileSizeFormatter.format(item.fileSize)} • ${item.isSender ? "Sent to" : "Received from"} ${item.userOrDeviceName}',
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.55),
                             ),
                           ),
                         ],
@@ -120,7 +125,8 @@ class FilePreviewContextMenu extends StatelessWidget {
               decoration: BoxDecoration(
                 color: dialogBg,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: theme.dividerColor.withValues(alpha: 0.08)),
+                border: Border.all(
+                    color: theme.dividerColor.withValues(alpha: 0.08)),
               ),
               child: Column(
                 children: [
@@ -128,7 +134,7 @@ class FilePreviewContextMenu extends StatelessWidget {
                     _buildMenuAction(
                       context,
                       icon: Icons.open_in_new_rounded,
-                      label: 'Open file',
+                      label: AppCopy.text('ui9c85df05'),
                       onTap: () {
                         Zap.back();
                         FileTypeUtils.handleTap(item, controller);
@@ -139,7 +145,7 @@ class FilePreviewContextMenu extends StatelessWidget {
                   _buildMenuAction(
                     context,
                     icon: Icons.info_outline_rounded,
-                    label: 'View details',
+                    label: AppCopy.text('ui136a35ae'),
                     onTap: () {
                       Zap.back();
                       Zap.toNamed(AppRoutes.fileDetails, arguments: item);
@@ -149,7 +155,7 @@ class FilePreviewContextMenu extends StatelessWidget {
                   _buildMenuAction(
                     context,
                     icon: Icons.check_box_outlined,
-                    label: 'Select / Bulk Action',
+                    label: AppCopy.text('uib26d54ce'),
                     onTap: () {
                       Zap.back();
                       controller.toggleBulkSelectionMode(true);
@@ -160,7 +166,7 @@ class FilePreviewContextMenu extends StatelessWidget {
                   _buildMenuAction(
                     context,
                     icon: Icons.delete_outline_rounded,
-                    label: 'Remove from history',
+                    label: AppCopy.text('ui5f9ef9c3'),
                     isDestructive: true,
                     onTap: () {
                       Zap.back();
@@ -184,7 +190,8 @@ class FilePreviewContextMenu extends StatelessWidget {
     bool isDestructive = false,
   }) {
     final theme = Theme.of(context);
-    final color = isDestructive ? AppTokens.signalRose : theme.colorScheme.onSurface;
+    final color =
+        isDestructive ? AppTokens.signalRose : theme.colorScheme.onSurface;
 
     return InkWell(
       onTap: onTap,

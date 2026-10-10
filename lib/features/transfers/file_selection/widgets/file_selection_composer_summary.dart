@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -71,8 +72,9 @@ class FileSelectionComposerSummary extends StatelessWidget {
     return AppSignalBuilder(() {
       final summary = summarizeSelectedFiles(controller.selectedFiles);
       final message = summary.hasFiles
-          ? 'Selected ${summary.countLabel} - total ${summary.sizeLabel}'
-          : 'Pick files first, then choose a target.';
+          ? AppCopy.text('uifee74d6e',
+              [(summary.countLabel).toString(), (summary.sizeLabel).toString()])
+          : AppCopy.text('uib27e438d');
 
       return AppCard(
         elevated: summary.hasFiles,
@@ -93,8 +95,8 @@ class FileSelectionComposerSummary extends StatelessWidget {
                 Expanded(
                   child: Text(
                     summary.hasFiles
-                        ? 'Ready for target selection'
-                        : 'Build your send queue',
+                        ? AppCopy.text('uif4acc73a')
+                        : AppCopy.text('ui74a0ae7'),
                     style: AppTokens.titleMd.copyWith(
                       color: AppTokens.textFor(context),
                       fontWeight: FontWeight.w700,
@@ -120,7 +122,7 @@ class FileSelectionComposerSummary extends StatelessWidget {
               children: [
                 Expanded(
                   child: _SummaryMetric(
-                    label: 'Files',
+                    label: AppCopy.text('uie71d1b30'),
                     value:
                         summary.hasFiles ? summary.validCount.toString() : '0',
                   ),
@@ -128,14 +130,14 @@ class FileSelectionComposerSummary extends StatelessWidget {
                 const SizedBox(width: AppTokens.space8),
                 Expanded(
                   child: _SummaryMetric(
-                    label: 'Size',
+                    label: AppCopy.text('uia6478e7c'),
                     value: summary.hasFiles ? summary.sizeLabel : '0 KB',
                   ),
                 ),
                 const SizedBox(width: AppTokens.space8),
                 Expanded(
                   child: _SummaryMetric(
-                    label: 'Estimated',
+                    label: AppCopy.text('ui7914d749'),
                     value: summary.estimatedTimeLabel,
                   ),
                 ),
@@ -160,7 +162,8 @@ class FileSelectionComposerSummary extends StatelessWidget {
                         const SizedBox(width: AppTokens.space8),
                         Expanded(
                           child: Text(
-                            '${summary.invalidCount} file(s) are missing a path or are zero bytes. Remove them or replace them before sending.',
+                            AppCopy.text('uid7a29917',
+                                [(summary.invalidCount).toString()]),
                             style: AppTokens.bodyMd.copyWith(
                               color: AppTokens.signalRose,
                               fontWeight: FontWeight.w600,
@@ -171,7 +174,7 @@ class FileSelectionComposerSummary extends StatelessWidget {
                     ),
                     const SizedBox(height: AppTokens.space8),
                     AppButton(
-                      label: 'Remove invalid files',
+                      label: AppCopy.text('uif99fb30d'),
                       icon: LucideIcons.trash,
                       variant: AppButtonVariant.ghost,
                       size: AppButtonSize.sm,

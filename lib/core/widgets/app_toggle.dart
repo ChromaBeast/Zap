@@ -28,15 +28,33 @@ class AppToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final control = M3ESwitch(
-      value: value,
-      onChanged: onChanged == null
-          ? null
-          : (next) {
-              AppHaptics.fire(AppHapticTier.selection);
-              onChanged!(next);
-            },
-      semanticLabel: semanticLabel ?? label,
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final expressiveTheme = M3ETheme.of(context);
+    final toggleScheme = expressiveTheme.colorScheme.copyWith(
+      primary: isDark ? AppTokens.signalBlue : AppTokens.primaryDark,
+      onPrimary: Colors.white,
+      primaryContainer: Colors.white,
+      surface: isDark ? AppTokens.surfaceDark : AppTokens.surface,
+      surfaceContainerHighest:
+          isDark ? AppTokens.border : AppTokens.lightBorder,
+      onSurface: AppTokens.textFor(context),
+      onSurfaceVariant:
+          isDark ? AppTokens.inkPrimaryDk : AppTokens.inkSecondary,
+      outline: isDark ? AppTokens.inkSecDk : AppTokens.inkSecondary,
+    );
+    final control = M3ETheme(
+      data: expressiveTheme.copyWith(colorScheme: toggleScheme),
+      child: M3ESwitch(
+        value: value,
+        onChanged: onChanged == null
+            ? null
+            : (next) {
+                AppHaptics.fire(AppHapticTier.selection);
+                onChanged!(next);
+              },
+        semanticLabel: semanticLabel ?? label,
+      ),
     );
 
     if (label == null && subtitle == null) {

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 
 import 'package:zap/shared/utils/file_size_formatter.dart';
@@ -25,8 +26,7 @@ class TransferAcceptFolderGroup extends StatefulWidget {
       _TransferAcceptFolderGroupState();
 }
 
-class _TransferAcceptFolderGroupState
-    extends State<TransferAcceptFolderGroup> {
+class _TransferAcceptFolderGroupState extends State<TransferAcceptFolderGroup> {
   bool _expanded = true;
 
   int get _selectedCount =>
@@ -134,7 +134,10 @@ class _FolderHeader extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '$fileCount files · ${FileSizeFormatter.format(totalSize)}',
+                    AppCopy.text('uic75b62f6', [
+                      (fileCount).toString(),
+                      (FileSizeFormatter.format(totalSize)).toString()
+                    ]),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(

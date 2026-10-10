@@ -99,3 +99,22 @@ flutter_*.log
 .trae/
 .warp/
 .windsurf/
+
+# Share only the small project instruction adapter; retain other Cursor ignores.
+!.cursor/
+.cursor/*
+!.cursor/rules/
+.cursor/rules/*
+!.cursor/rules/project-guide.mdc
+
+# Share scoped explorer definitions, keeping local settings and caches ignored.
+!.claude/
+.claude/*
+!.claude/agents/
+.claude/agents/*
+!.claude/agents/zap-explorer.md
+!.codex/
+.codex/*
+!.codex/agents/
+.codex/agents/*
+!.codex/agents/zap-explorer.toml

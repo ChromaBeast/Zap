@@ -143,7 +143,7 @@ Future<_TransferActionResult> _executeTransferRequestAction({
     }
 
     if (context == _TransferActionContext.foreground && !accept) {
-      AppToast.info('Transfer declined');
+      AppToast.info(AppCopy.text('uic9854ac'));
     }
 
     if (context == _TransferActionContext.background && accept) {
@@ -154,7 +154,7 @@ Future<_TransferActionResult> _executeTransferRequestAction({
   } catch (error) {
     if (context == _TransferActionContext.foreground) {
       AppToast.error(
-        accept ? 'Failed to accept transfer' : 'Failed to decline transfer',
+        accept ? AppCopy.text('uidb2a1cea') : AppCopy.text('uif7b0257e'),
         detail: error.toString(),
       );
     }
@@ -205,10 +205,8 @@ Future<void> _showTransferActionFallbackNotification({
 
   final transferPayload =
       payload is TransferRequestNotificationPayload ? payload : null;
-  final title = transferPayload?.filename ?? 'Transfer request';
-  final body = accept
-      ? 'Open Zap to continue accepting this transfer.'
-      : 'Open Zap to finish declining this request.';
+  final title = transferPayload?.filename ?? AppCopy.text('ui4f748fdf');
+  final body = accept ? AppCopy.text('ui183bdd3') : AppCopy.text('ui85d95242');
   final idSeed = transferPayload?.requestId?.trim().isNotEmpty == true
       ? transferPayload!.requestId!
       : title;

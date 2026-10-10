@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -18,7 +19,7 @@ class SupportActions {
     await Clipboard.setData(
       const ClipboardData(text: supportEmail),
     );
-    AppToast.success('Support email copied');
+    AppToast.success(AppCopy.text('uiff45ebb4'));
   }
 
   static void openPrivacyPolicy() {

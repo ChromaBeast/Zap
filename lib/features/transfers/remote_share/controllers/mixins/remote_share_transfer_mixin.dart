@@ -47,13 +47,12 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
           completedAt: DateTime.now(),
           workflowStatus: TransferWorkflowStatus.failed,
           status: 'failed',
-          detail: 'Evicted: maximum active remote transfers reached.',
+          detail: AppCopy.text('uic66ecba3'),
         );
       }
       AppToast.error(
-        'Transfer evicted',
-        detail:
-            'Maximum limit of $_maxTransfers active remote transfers reached. The oldest transfer was cancelled.',
+        AppCopy.text('ui9710b1e6'),
+        detail: AppCopy.text('ui222d636a', [(_maxTransfers).toString()]),
       );
 
       _activeRemoteTransfers.removeAt(0);
@@ -206,10 +205,12 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
     final windowLabel =
         windowMinutes <= 1 ? 'minute' : '$windowMinutes minutes';
     AppToast.info(
-      'Rate limit reached',
-      detail:
-          'You can send up to ${_requestService.clientRateLimitMax} request(s) '
-          'per $windowLabel to the same recipient. Try again in $waitLabel.',
+      AppCopy.text('ui81d492e6'),
+      detail: AppCopy.text('ui2bdd8816', [
+        (_requestService.clientRateLimitMax).toString(),
+        (windowLabel).toString(),
+        (waitLabel).toString()
+      ]),
     );
   }
 

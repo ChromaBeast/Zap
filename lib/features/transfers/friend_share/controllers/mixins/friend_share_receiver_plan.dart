@@ -32,8 +32,8 @@ extension FriendShareReceiverPlan on FriendShareWorkflow {
     });
     if (allowUiFeedback) {
       AppToast.info(
-        'Device not ready',
-        detail: 'Open Zap and try accepting again in a moment.',
+        AppCopy.text('uifc966021'),
+        detail: AppCopy.text('uiae4bc148'),
       );
     }
     return false;

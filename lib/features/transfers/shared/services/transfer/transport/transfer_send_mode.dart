@@ -1,17 +1,19 @@
+import 'package:zap/l10n/app_copy.dart';
+
 enum TransferSendMode {
   auto,
   local,
   remote;
 
   String get label => switch (this) {
-        auto => 'Auto',
-        local => 'Local',
-        remote => 'Remote',
+        auto => AppCopy.text('ui126befb6'),
+        local => AppCopy.text('ui28b223a8'),
+        remote => AppCopy.text('uida0f373'),
       };
 
   String get description => switch (this) {
-        auto => 'Prefer a local connection, otherwise use the internet.',
-        local => 'Use the same Wi-Fi or hotspot. No internet fallback.',
-        remote => 'Use an internet connection to reach another device.',
+        auto => AppCopy.text('ui96668938'),
+        local => AppCopy.text('ui328845a1'),
+        remote => AppCopy.text('ui2ea7ce3d'),
       };
 }

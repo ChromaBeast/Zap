@@ -18,7 +18,8 @@ _ResolvedTransferNotificationAppearance _resolveTransferNotificationAppearance({
         showCompleteIcon: showCompleteIcon,
         progress: progress,
       );
-  final baseBody = body.trim().isEmpty ? 'Transfer update' : body.trim();
+  final baseBody =
+      AppCopy.translate(body.trim().isEmpty ? 'Transfer update' : body.trim());
   final baseBigText = (detail == null || detail.trim().isEmpty)
       ? baseBody
       : '$baseBody\n${detail.trim()}';
@@ -31,8 +32,8 @@ _ResolvedTransferNotificationAppearance _resolveTransferNotificationAppearance({
         color: const ui.Color(0xFF1D4ED8),
         body: baseBody,
         bigText: baseBigText,
-        summaryText: 'Action needed on this device',
-        subText: 'Incoming request',
+        summaryText: AppCopy.text('uid6a53243'),
+        subText: AppCopy.text('ui67dde974'),
         progressText: baseBody,
         showNumericProgress: false,
         usesIndeterminateProgress: false,
@@ -44,8 +45,12 @@ _ResolvedTransferNotificationAppearance _resolveTransferNotificationAppearance({
         color: const ui.Color(0xFFB45309),
         body: baseBody,
         bigText: baseBigText,
-        summaryText: isDownload ? 'Preparing to receive' : 'Preparing to send',
-        subText: isDownload ? 'Incoming transfer' : 'Outgoing transfer',
+        summaryText: isDownload
+            ? AppCopy.text('ui2ac7a3f9')
+            : AppCopy.text('ui444dd63a'),
+        subText: isDownload
+            ? AppCopy.text('ui8061cac0')
+            : AppCopy.text('ui349f4172'),
         progressText: baseBody,
         showNumericProgress: false,
         usesIndeterminateProgress: ongoing || indeterminate,
@@ -57,9 +62,12 @@ _ResolvedTransferNotificationAppearance _resolveTransferNotificationAppearance({
         color: const ui.Color(0xFFB45309),
         body: baseBody,
         bigText: baseBigText,
-        summaryText:
-            isDownload ? 'Connecting to sender' : 'Connecting to recipient',
-        subText: isDownload ? 'Incoming transfer' : 'Outgoing transfer',
+        summaryText: isDownload
+            ? AppCopy.text('uie6cbf045')
+            : AppCopy.text('ui980aa8d3'),
+        subText: isDownload
+            ? AppCopy.text('ui8061cac0')
+            : AppCopy.text('ui349f4172'),
         progressText: baseBody,
         showNumericProgress: false,
         usesIndeterminateProgress: true,
@@ -72,9 +80,11 @@ _ResolvedTransferNotificationAppearance _resolveTransferNotificationAppearance({
         body: baseBody,
         bigText: baseBigText,
         summaryText: isDownload
-            ? 'Accepted. Waiting for sender'
-            : 'Waiting for approval',
-        subText: isDownload ? 'Incoming transfer' : 'Outgoing transfer',
+            ? AppCopy.text('ui1c282c33')
+            : AppCopy.text('ui92a54e06'),
+        subText: isDownload
+            ? AppCopy.text('ui8061cac0')
+            : AppCopy.text('ui349f4172'),
         progressText: baseBody,
         showNumericProgress: false,
         usesIndeterminateProgress: true,
@@ -86,9 +96,12 @@ _ResolvedTransferNotificationAppearance _resolveTransferNotificationAppearance({
         color: const ui.Color(0xFF0F766E),
         body: baseBody,
         bigText: baseBigText,
-        summaryText:
-            isDownload ? 'Receiving on this device' : 'Sending to recipient',
-        subText: isDownload ? 'Incoming transfer' : 'Outgoing transfer',
+        summaryText: isDownload
+            ? AppCopy.text('ui38be57e4')
+            : AppCopy.text('ui5d93a339'),
+        subText: isDownload
+            ? AppCopy.text('ui8061cac0')
+            : AppCopy.text('ui349f4172'),
         progressText: progress == null || baseBody.contains('%')
             ? baseBody
             : _progressBody(baseBody, progress),
@@ -102,8 +115,12 @@ _ResolvedTransferNotificationAppearance _resolveTransferNotificationAppearance({
         color: const ui.Color(0xFF0F766E),
         body: baseBody,
         bigText: baseBigText,
-        summaryText: isDownload ? 'Resuming receive' : 'Resuming send',
-        subText: isDownload ? 'Incoming transfer' : 'Outgoing transfer',
+        summaryText: isDownload
+            ? AppCopy.text('ui6e0a640c')
+            : AppCopy.text('uif4f6d601'),
+        subText: isDownload
+            ? AppCopy.text('ui8061cac0')
+            : AppCopy.text('ui349f4172'),
         progressText: progress == null || baseBody.contains('%')
             ? baseBody
             : _progressBody(baseBody, progress),
@@ -118,9 +135,11 @@ _ResolvedTransferNotificationAppearance _resolveTransferNotificationAppearance({
         body: baseBody,
         bigText: baseBigText,
         summaryText: isDownload
-            ? 'Saving to this device'
-            : 'Waiting for recipient save confirmation',
-        subText: isDownload ? 'Finalizing receive' : 'Finalizing send',
+            ? AppCopy.text('uid285f18e')
+            : AppCopy.text('uia613a292'),
+        subText: isDownload
+            ? AppCopy.text('ui652ef2f5')
+            : AppCopy.text('ui4a9494b6'),
         progressText: baseBody,
         showNumericProgress: false,
         usesIndeterminateProgress: true,
@@ -133,8 +152,8 @@ _ResolvedTransferNotificationAppearance _resolveTransferNotificationAppearance({
         body: baseBody,
         bigText: baseBigText,
         summaryText:
-            isDownload ? 'Saved on this device' : 'Saved on recipient device',
-        subText: 'Transfer complete',
+            isDownload ? AppCopy.text('ui9ddc09b') : AppCopy.text('uib3eed218'),
+        subText: AppCopy.text('ui699ef19'),
         progressText: baseBody,
         showNumericProgress: false,
         usesIndeterminateProgress: false,
@@ -147,9 +166,9 @@ _ResolvedTransferNotificationAppearance _resolveTransferNotificationAppearance({
         body: baseBody,
         bigText: baseBigText,
         summaryText: isDownload
-            ? 'Existing file kept on this device'
-            : 'Recipient kept the existing file',
-        subText: 'Transfer skipped',
+            ? AppCopy.text('ui36df4431')
+            : AppCopy.text('ui3bd2fc46'),
+        subText: AppCopy.text('uia5d944ca'),
         progressText: baseBody,
         showNumericProgress: false,
         usesIndeterminateProgress: false,
@@ -162,9 +181,9 @@ _ResolvedTransferNotificationAppearance _resolveTransferNotificationAppearance({
         body: baseBody,
         bigText: baseBigText,
         summaryText: isDownload
-            ? 'Could not save on this device'
-            : 'Recipient could not save the file',
-        subText: 'Transfer failed',
+            ? AppCopy.text('uia16b60bf')
+            : AppCopy.text('ui1cd10190'),
+        subText: AppCopy.text('ui8f6e8163'),
         progressText: baseBody,
         showNumericProgress: false,
         usesIndeterminateProgress: false,
@@ -176,8 +195,8 @@ _ResolvedTransferNotificationAppearance _resolveTransferNotificationAppearance({
         color: const ui.Color(0xFF6B7280),
         body: baseBody,
         bigText: baseBigText,
-        summaryText: 'Transfer cancelled',
-        subText: 'Transfer stopped',
+        summaryText: AppCopy.text('ui35eb80b5'),
+        subText: AppCopy.text('ui5290260f'),
         progressText: baseBody,
         showNumericProgress: false,
         usesIndeterminateProgress: false,
@@ -189,8 +208,10 @@ _ResolvedTransferNotificationAppearance _resolveTransferNotificationAppearance({
         color: const ui.Color(0xFF2563EB),
         body: baseBody,
         bigText: baseBigText,
-        summaryText: isDownload ? 'Incoming transfer' : 'Outgoing transfer',
-        subText: 'Transfer update',
+        summaryText: isDownload
+            ? AppCopy.text('ui8061cac0')
+            : AppCopy.text('ui349f4172'),
+        subText: AppCopy.text('uid95075eb'),
         progressText: progress == null || baseBody.contains('%')
             ? baseBody
             : _progressBody(baseBody, progress),

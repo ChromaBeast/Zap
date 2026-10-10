@@ -72,13 +72,13 @@ extension FriendShareSenderLogic on FriendShareWorkflow {
           fileName: fileName,
           isDownload: false,
           status: 'Request unavailable',
-          detail: 'Permission denied while checking request status.',
+          detail: AppCopy.text('ui9b839d1'),
         );
       }
       _update(
         id,
         status: 'Request unavailable',
-        detail: 'Permission denied while checking request status.',
+        detail: AppCopy.text('ui9b839d1'),
       );
       _scheduleCleanup(id);
       _telemetry.end(id, 'request_unavailable');
@@ -86,9 +86,9 @@ extension FriendShareSenderLogic on FriendShareWorkflow {
     _updateFriendRecovery(
       transferIds,
       status: 'Request unavailable',
-      detail: 'Permission denied while checking request status.',
+      detail: AppCopy.text('ui9b839d1'),
     );
-    AppToast.info('Transfer request is no longer available');
+    AppToast.info(AppCopy.text('ui1bae747e'));
   }
 
   Future<void> _handleRejectionOrTimeout(String friendUid, String requestId,
@@ -103,7 +103,7 @@ extension FriendShareSenderLogic on FriendShareWorkflow {
           fileName: fileName,
           isDownload: false,
           status: 'Request expired or rejected',
-          detail: 'The recipient did not accept the transfer.',
+          detail: AppCopy.text('ui61753079'),
         );
       }
       _update(id, status: 'Rejected or timed out');
@@ -113,9 +113,9 @@ extension FriendShareSenderLogic on FriendShareWorkflow {
     _updateFriendRecovery(
       transferIds,
       status: 'Rejected or timed out',
-      detail: 'Friend did not accept the transfer.',
+      detail: AppCopy.text('ui3434c2ff'),
     );
-    AppToast.info('Friend did not accept the transfer');
+    AppToast.info(AppCopy.text('ui3e21cc4b'));
   }
 
   Future<void> _cancelPendingRequest(
@@ -134,8 +134,8 @@ extension FriendShareSenderLogic on FriendShareWorkflow {
       }
       ErrorFeedbackMapper.showToast(
         e,
-        fallbackTitle: 'Failed to cancel transfer',
-        fallbackDetail: 'Please try cancelling again.',
+        fallbackTitle: AppCopy.text('ui57610f00'),
+        fallbackDetail: AppCopy.text('uidab04c8e'),
       );
       return;
     }
@@ -149,15 +149,15 @@ extension FriendShareSenderLogic on FriendShareWorkflow {
           fileName: fileName,
           isDownload: false,
           status: 'Transfer cancelled',
-          detail: 'Cancelled by you.',
+          detail: AppCopy.text('uia9b0c64'),
         );
       }
-      _update(id, status: 'Cancelled', detail: 'Cancelled by you');
+      _update(id, status: 'Cancelled', detail: AppCopy.text('uidc1b10a2'));
       _scheduleCleanup(id);
       _telemetry.end(id, 'cancelled', data: {'reason': 'user_cancelled'});
     }
     _clearFriendRecovery(transferIds);
-    AppToast.info('Transfer cancelled');
+    AppToast.info(AppCopy.text('ui35eb80b5'));
   }
 }
 

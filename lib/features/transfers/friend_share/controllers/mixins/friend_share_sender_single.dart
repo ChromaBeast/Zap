@@ -60,12 +60,12 @@ extension FriendShareSenderSingle on FriendShareWorkflow {
       _update(effectiveId, status: 'Waiting for acceptance…');
       _setAction(
         effectiveId,
-        label: 'Cancel',
+        label: AppCopy.text('ui35afca3b'),
         action: () =>
             _cancelPendingRequest(friendUid, requestId, [effectiveId]),
       );
-      _update(effectiveId, detail: 'Tap Cancel to stop');
-      AppToast.loading('Waiting for acceptance…');
+      _update(effectiveId, detail: AppCopy.text('ui3688ca7f'));
+      AppToast.loading(AppCopy.text('ui34a5f472'));
 
       final result =
           await _waitForAcceptance(friendUid, requestId, effectiveId);
@@ -92,8 +92,8 @@ extension FriendShareSenderSingle on FriendShareWorkflow {
           effectiveId,
           friendName: friendName,
           label: result.decision == _AcceptanceDecision.rejected
-              ? 'Send again'
-              : 'Retry',
+              ? AppCopy.text('uif5910557')
+              : AppCopy.text('ui8036af59'),
         );
         return;
       }
@@ -117,7 +117,7 @@ extension FriendShareSenderSingle on FriendShareWorkflow {
         transferId: effectiveId,
         friendName: friendName,
         status: 'Failed (connect)',
-        detail: 'Connection timed out. Please retry.',
+        detail: AppCopy.text('uif93b3e8e'),
         telemetryEnd: 'timeout',
         scheduleCleanup: true,
         toastTitle: 'Connection timed out',
@@ -162,4 +162,3 @@ extension FriendShareSenderSingle on FriendShareWorkflow {
     }
   }
 }
-

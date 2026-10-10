@@ -5,7 +5,6 @@ extension TransferProgressServiceLifecycleReceiver on TransferProgressService {
     required String senderUid,
     required String transferId,
   }) {
-    _markTransferActive(transferId);
     return _updateRuntimeForSender(senderUid, transferId, {
       'receiverState': TransferRuntimeEndpointState.accepted,
       'stage': TransferRuntimeStage.accepted,

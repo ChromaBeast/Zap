@@ -169,10 +169,10 @@ class FriendShareWorkflow extends AppFeatureState {
     }
     final activeContext = _webRTCManager.activeTransferSlot;
     AppToast.info(
-      'Another transfer is in progress',
+      AppCopy.text('uia130993f'),
       detail: activeContext == null
-          ? 'Finish the current transfer, then try again.'
-          : 'Current session: $activeContext',
+          ? AppCopy.text('ui17da6d71')
+          : AppCopy.text('ui10380094', [(activeContext).toString()]),
     );
     return false;
   }

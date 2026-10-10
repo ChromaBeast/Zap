@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 
@@ -12,9 +13,9 @@ Future<void> confirmBulkAction(
     builder: (_) => AppConfirmDialog(
       titleText: title,
       contentText: message,
-      primaryLabel: 'Confirm',
+      primaryLabel: AppCopy.text('uia183c9ef'),
       onPrimary: () => Navigator.of(context).pop(true),
-      secondaryLabel: 'Cancel',
+      secondaryLabel: AppCopy.text('ui35afca3b'),
       onSecondary: () => Navigator.of(context).pop(false),
     ),
   );

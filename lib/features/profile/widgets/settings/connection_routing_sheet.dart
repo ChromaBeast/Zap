@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:get_storage/get_storage.dart';
@@ -13,7 +14,7 @@ class ConnectionRoutingSheet extends StatefulWidget {
   static Future<void> show(BuildContext context) {
     return AppBottomSheet.show<void>(
       context: context,
-      title: 'Connection routing',
+      title: AppCopy.text('uid1d5de63'),
       isScrollControlled: true,
       child: const ConnectionRoutingSheet(),
     );
@@ -46,7 +47,7 @@ class _ConnectionRoutingSheetState extends State<ConnectionRoutingSheet> {
   void _save() {
     _box.write('connection_routing_mode', _routingMode);
     _box.write('custom_ice_servers', _iceController.text.trim());
-    AppToast.success('Routing settings updated');
+    AppToast.success(AppCopy.text('ui70ef668d'));
     Navigator.pop(context);
   }
 
@@ -56,7 +57,7 @@ class _ConnectionRoutingSheetState extends State<ConnectionRoutingSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Choose how Zap routes your connection and configure custom STUN/TURN servers.',
+          AppCopy.text('ui7da450dc'),
           style: AppTokens.bodyMd.copyWith(
             color: AppTokens.mutedTextFor(context),
           ),
@@ -64,35 +65,35 @@ class _ConnectionRoutingSheetState extends State<ConnectionRoutingSheet> {
         const SizedBox(height: AppTokens.space16),
         _buildOption(
           mode: 'automatic',
-          title: 'Automatic (Recommended)',
-          subtitle: 'Automatically picks the fastest available route.',
+          title: AppCopy.text('uifc85b24a'),
+          subtitle: AppCopy.text('uicfe7e163'),
           icon: LucideIcons.zap,
         ),
         const SizedBox(height: AppTokens.space8),
         _buildOption(
           mode: 'local_lan',
-          title: 'Force Local Network (LAN)',
-          subtitle: 'Direct connections only. Internet relays are disabled.',
+          title: AppCopy.text('ui22fab1fb'),
+          subtitle: AppCopy.text('ui1569be44'),
           icon: LucideIcons.wifi,
         ),
         const SizedBox(height: AppTokens.space8),
         _buildOption(
           mode: 'privacy_relay',
-          title: 'Privacy Relay (TURN Only)',
-          subtitle: 'Force all traffic through relay servers. Masks your IP.',
+          title: AppCopy.text('ui98651be4'),
+          subtitle: AppCopy.text('ui71aeb879'),
           icon: LucideIcons.shield_check,
         ),
         const SizedBox(height: AppTokens.space24),
         const Divider(),
         const SizedBox(height: AppTokens.space16),
         AppTextField(
-          label: 'Custom STUN/TURN Servers',
-          hint: 'stun:my-server.com:3478\n(one per line, optional)',
+          label: AppCopy.text('uieaa9a274'),
+          hint: AppCopy.text('ui71c0f1f0'),
           controller: _iceController,
         ),
         const SizedBox(height: AppTokens.space24),
         AppButton(
-          label: 'Save changes',
+          label: AppCopy.text('ui61efb279'),
           onTap: _save,
           fullWidth: true,
         ),
@@ -130,7 +131,9 @@ class _ConnectionRoutingSheetState extends State<ConnectionRoutingSheet> {
           children: [
             Icon(
               icon,
-              color: isSelected ? AppTokens.signalPurple : AppTokens.mutedTextFor(context),
+              color: isSelected
+                  ? AppTokens.signalPurple
+                  : AppTokens.mutedTextFor(context),
               size: 24,
             ),
             const SizedBox(width: AppTokens.space16),
@@ -162,7 +165,9 @@ class _ConnectionRoutingSheetState extends State<ConnectionRoutingSheet> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? AppTokens.signalPurple : AppTokens.borderFor(context),
+                  color: isSelected
+                      ? AppTokens.signalPurple
+                      : AppTokens.borderFor(context),
                   width: 2,
                 ),
                 color: isSelected ? AppTokens.signalPurple : Colors.transparent,

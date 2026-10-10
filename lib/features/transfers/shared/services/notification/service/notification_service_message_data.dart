@@ -40,7 +40,6 @@ void _handleNotificationMessageData(
     return;
   }
 
-
   if (payload is! TransferRequestNotificationPayload) {
     return;
   }
@@ -80,7 +79,8 @@ void _handleNotificationMessageData(
       Future.delayed(const Duration(seconds: 2), () async {
         final shown = await _tryShowIncomingDialogWithRetry(service);
         if (!shown) {
-          AppToast.info('$senderName wants to send you "$filename"');
+          AppToast.info(AppCopy.text(
+              'ui76965f17', [(senderName).toString(), (filename).toString()]));
         }
       });
     });
@@ -115,7 +115,8 @@ Future<bool> _tryShowIncomingDialogWithRetry(
   if (!Zap.isRegistered<IncomingTransferWorkflowService>()) {
     return false;
   }
-  return Zap.find<IncomingTransferWorkflowService>().promptIncomingRequestDialog(
+  return Zap.find<IncomingTransferWorkflowService>()
+      .promptIncomingRequestDialog(
     attempts: attempts,
     delay: delay,
   );

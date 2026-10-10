@@ -3,7 +3,7 @@ part of 'history_feature_state.dart';
 extension HistoryFeatureStateResend on HistoryFeatureState {
   Future<void> resendEntry(TransferHistoryTableData item) async {
     if (!await _hasFile(item)) {
-      AppToast.info('File is no longer available');
+      AppToast.info(AppCopy.text('uia8594442'));
       return;
     }
 
@@ -16,17 +16,18 @@ extension HistoryFeatureStateResend on HistoryFeatureState {
           name: p.basename(path),
           size: await file.length(),
           path: path,
+          contentKind: metadataFor(item)?.contentKind ?? ShareContentKind.file,
         ),
       ]);
       if (Zap.currentRoute != AppRoutes.fileSelection) {
         Zap.toNamed(AppRoutes.fileSelection);
       }
-      AppToast.info('File ready. Choose a target to send.');
+      AppToast.info(AppCopy.text('uifed724f6'));
     } catch (e) {
       ErrorFeedbackMapper.showToast(
         e,
-        fallbackTitle: 'Could not prepare resend',
-        fallbackDetail: 'Please check file availability and retry.',
+        fallbackTitle: AppCopy.text('ui37b532df'),
+        fallbackDetail: AppCopy.text('ui659e4021'),
       );
     }
   }
@@ -34,7 +35,7 @@ extension HistoryFeatureStateResend on HistoryFeatureState {
   Future<void> resendBatch(String? batchId) async {
     final items = entriesForBatch(batchId);
     if (items.isEmpty) {
-      AppToast.info('Batch is no longer available');
+      AppToast.info(AppCopy.text('uiba26331a'));
       return;
     }
 
@@ -49,11 +50,12 @@ extension HistoryFeatureStateResend on HistoryFeatureState {
           name: p.basename(path),
           path: path,
           size: await file.length(),
+          contentKind: metadataFor(item)?.contentKind ?? ShareContentKind.file,
         ),
       );
     }
     if (shareableFiles.isEmpty) {
-      AppToast.info('Files are no longer available');
+      AppToast.info(AppCopy.text('uic658d87d'));
       return;
     }
 
@@ -66,7 +68,7 @@ extension HistoryFeatureStateResend on HistoryFeatureState {
             (candidate) => candidate.id == firstMetadata?.targetDeviceId,
           );
       if (device != null) {
-        AppToast.info('Sending to ${device.name} again…');
+        AppToast.info(AppCopy.text('ui56056156', [(device.name).toString()]));
         await remoteShare.sendFilesToDeviceBatch(shareableFiles, device);
         return;
       }
@@ -82,7 +84,7 @@ extension HistoryFeatureStateResend on HistoryFeatureState {
             : (friend.friendEmail.contains('@')
                 ? friend.friendEmail.split('@').first
                 : 'Friend');
-        AppToast.info('Sending to $fName again…');
+        AppToast.info(AppCopy.text('ui56056156', [(fName).toString()]));
         await remoteShare.sendFilesToFriendBatch(shareableFiles, friend);
         return;
       }

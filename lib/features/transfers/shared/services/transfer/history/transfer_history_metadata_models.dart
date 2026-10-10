@@ -21,6 +21,7 @@ class TransferHistoryMetadata {
     this.authorizationMode,
     this.status,
     this.detail,
+    this.contentKind = ShareContentKind.file,
   });
 
   final String historyId;
@@ -42,6 +43,7 @@ class TransferHistoryMetadata {
   final String? authorizationMode;
   final String? status;
   final String? detail;
+  final ShareContentKind contentKind;
 
   String get routeLabel => routeType.label;
 
@@ -65,6 +67,7 @@ class TransferHistoryMetadata {
       );
 
   TransferHistoryMetadata copyWith({
+    ShareContentKind? contentKind,
     String? historyId,
     String? transferId,
     String? batchId,
@@ -87,6 +90,7 @@ class TransferHistoryMetadata {
     String? detail,
   }) {
     return TransferHistoryMetadata(
+      contentKind: contentKind ?? this.contentKind,
       historyId: historyId ?? this.historyId,
       transferId: transferId ?? this.transferId,
       batchId: batchId ?? this.batchId,
@@ -111,6 +115,7 @@ class TransferHistoryMetadata {
 
   Map<String, dynamic> toJson() {
     return {
+      if (contentKind != ShareContentKind.file) 'contentKind': contentKind.name,
       'historyId': historyId,
       if (transferId != null) 'transferId': transferId,
       if (batchId != null) 'batchId': batchId,
@@ -142,6 +147,7 @@ class TransferHistoryMetadata {
     final targetKindValue =
         json['targetKind'] as String? ?? TransferTargetKind.unknown.name;
     return TransferHistoryMetadata(
+      contentKind: parseShareContentKind(json['contentKind']),
       historyId: json['historyId'] as String? ?? '',
       transferId: json['transferId'] as String?,
       batchId: json['batchId'] as String?,
@@ -177,7 +183,7 @@ class TransferHistoryMetadata {
             ),
       authorizationMode: json['authorizationMode'] as String?,
       status: json['status'] as String?,
-      detail: json['detail'] as String?,
+      detail: json[AppCopy.text('ui60345894')] as String?,
     );
   }
 }

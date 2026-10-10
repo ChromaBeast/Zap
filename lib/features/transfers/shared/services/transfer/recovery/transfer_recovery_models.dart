@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:io' show File;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -18,6 +19,7 @@ class TransferRecoveryFile {
     required this.filePath,
     this.relativePath,
     this.sourceRoot,
+    this.contentKind = ShareContentKind.file,
   });
 
   final String transferId;
@@ -26,6 +28,7 @@ class TransferRecoveryFile {
   final String filePath;
   final String? relativePath;
   final String? sourceRoot;
+  final ShareContentKind contentKind;
 
   bool get existsSync =>
       !kIsWeb && filePath != '__content_uri__' && File(filePath).existsSync();
@@ -37,6 +40,7 @@ class TransferRecoveryFile {
       path: filePath == '__content_uri__' ? null : filePath,
       relativePath: relativePath ?? fileName,
       sourceRoot: sourceRoot,
+      contentKind: contentKind,
     );
   }
 
@@ -48,6 +52,7 @@ class TransferRecoveryFile {
       'filePath': filePath,
       if (relativePath != null) 'relativePath': relativePath,
       if (sourceRoot != null) 'sourceRoot': sourceRoot,
+      if (contentKind != ShareContentKind.file) 'contentKind': contentKind.name,
     };
   }
 
@@ -59,6 +64,7 @@ class TransferRecoveryFile {
       filePath: json['filePath'] as String? ?? '',
       relativePath: json['relativePath'] as String?,
       sourceRoot: json['sourceRoot'] as String?,
+      contentKind: parseShareContentKind(json['contentKind']),
     );
   }
 
@@ -73,6 +79,7 @@ class TransferRecoveryFile {
       filePath: file.path ?? '__content_uri__',
       relativePath: file.normalizedRelativePath,
       sourceRoot: file.sourceRoot,
+      contentKind: file.contentKind,
     );
   }
 }
@@ -158,7 +165,7 @@ class TransferRecoveryJob {
       updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ??
           DateTime.now(),
       status: json['status'] as String?,
-      detail: json['detail'] as String?,
+      detail: json[AppCopy.text('ui60345894')] as String?,
       metadata: Map<String, dynamic>.from(
         (json['metadata'] as Map?) ?? const <String, dynamic>{},
       ),

@@ -34,7 +34,8 @@ class _TransferProgressItemMetrics extends StatelessWidget {
             children: [
               if (showBatch)
                 Text(
-                  'File $batchIndex of $batchCount',
+                  AppCopy.text('ui7e289577',
+                      [(batchIndex).toString(), (batchCount).toString()]),
                   style: TextStyle(
                     fontSize: 12,
                     color: colorScheme.onSurfaceVariant,

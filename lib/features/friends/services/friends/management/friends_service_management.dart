@@ -9,16 +9,17 @@ extension FriendsServiceManagement on FriendsService {
 
     _isLoading.value = true;
     try {
-      await zapInvokeFunction(_functions, 'RemoveFriend', {'friendUid': friend.friendUserId});
+      await zapInvokeFunction(
+          _functions, 'RemoveFriend', {'friendUid': friend.friendUserId});
 
       await (_localDb.delete(_localDb.friendsTable)
             ..where((tbl) => tbl.userId.equals(currentUser.uid))
             ..where((tbl) => tbl.friendUserId.equals(friend.friendUserId)))
           .go();
 
-      AppToast.success('Friend removed');
+      AppToast.success(AppCopy.text('ui8e251a0d'));
     } catch (e) {
-      AppToast.error('Failed to remove friend', detail: e.toString());
+      AppToast.error(AppCopy.text('ui83750471'), detail: e.toString());
       rethrow;
     } finally {
       _isLoading.value = false;
@@ -38,7 +39,7 @@ extension FriendsServiceManagement on FriendsService {
           .doc(friend.id)
           .update({'isFavorite': !friend.isFavorite});
     } catch (e) {
-      AppToast.error('Failed to update favourite', detail: e.toString());
+      AppToast.error(AppCopy.text('uia12c6979'), detail: e.toString());
       rethrow;
     }
   }

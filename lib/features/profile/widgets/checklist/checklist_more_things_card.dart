@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -16,32 +17,32 @@ class ChecklistMoreThingsCard extends StatelessWidget {
     return [
       ChecklistDiscoveryItem(
         icon: Icons.file_upload_outlined,
-        title: 'Send your first file',
+        title: AppCopy.text('uie90c6bba'),
         onTap: () => context.push(AppRoutes.fileSelection),
       ),
       ChecklistDiscoveryItem(
         icon: Icons.person_add_outlined,
-        title: 'Add a friend',
+        title: AppCopy.text('ui829f4dad'),
         onTap: () => context.push(AppRoutes.addFriend),
       ),
       ChecklistDiscoveryItem(
         icon: Icons.notifications_none_rounded,
-        title: 'Set up transfer alerts',
+        title: AppCopy.text('ui3c004cbe'),
         onTap: () => context.push(AppRoutes.notifications),
       ),
       ChecklistDiscoveryItem(
         icon: Icons.qr_code_scanner_rounded,
-        title: 'Scan a QR code',
+        title: AppCopy.text('ui9978a05f'),
         onTap: () => context.push(AppRoutes.scanQr),
       ),
       ChecklistDiscoveryItem(
         icon: Icons.qr_code_2_rounded,
-        title: 'Connect QR receiver',
+        title: AppCopy.text('ui547179c9'),
         onTap: () => context.push(AppRoutes.showQr),
       ),
       ChecklistDiscoveryItem(
         icon: Icons.badge_outlined,
-        title: 'Customize profile & avatar',
+        title: AppCopy.text('ui9eacf9c8'),
         onTap: () => context.push(AppRoutes.profile),
       ),
     ];
@@ -68,7 +69,7 @@ class ChecklistMoreThingsCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'More things to try',
+            AppCopy.text('uib281961f'),
             style: AppTokens.titleLg.copyWith(
               color: AppTokens.textFor(context),
               fontWeight: FontWeight.w700,

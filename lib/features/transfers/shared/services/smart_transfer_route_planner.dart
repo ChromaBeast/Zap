@@ -193,54 +193,16 @@ class SmartTransferRoutePlanner extends AppResource {
       );
     }
 
-    if (_nearbyNativeTransportService.isAvailable) {
-      final nativePeer = myUid == null
-          ? null
-          : await _nearbyNativeTransportService.waitForDevicePeer(
-              uid: myUid,
-              deviceId: device.id,
-            );
-      if (nativePeer != null) {
-        return SmartTransferRouteResult(
-          selectedRoute: SmartTransferRouteKind.nearby,
-          connectionSubtype: SmartTransferConnectionSubtype.nearbyNative,
-          fallbackChain: const <String>[SmartTransferRouteKind.remote],
-          autoAcceptPolicy: autoAcceptPolicy,
-          sameAccount: sameAccount,
-          sameLocalNetwork: sameLocalNetwork,
-          matchedNearbyPeer: true,
-          matchedDeviceId: device.id,
-          matchedUserId: myUid,
-          notes: <String>[
-            ...notes,
-            'nearby_native_peer_matched',
-          ],
-        );
-      }
-    }
-
-    final nearbyPeer = myUid == null
-        ? null
-        : await _localNearbyService.waitForDevicePeer(
-            uid: myUid,
-            deviceId: device.id,
-          );
-    if (nearbyPeer != null) {
-      return SmartTransferRouteResult(
-        selectedRoute: SmartTransferRouteKind.nearby,
-        connectionSubtype: SmartTransferConnectionSubtype.nearbyCompat,
-        fallbackChain: const <String>[SmartTransferRouteKind.remote],
-        autoAcceptPolicy: autoAcceptPolicy,
-        sameAccount: sameAccount,
-        sameLocalNetwork: sameLocalNetwork,
-        matchedNearbyPeer: true,
-        matchedDeviceId: device.id,
-        matchedUserId: myUid,
-        notes: <String>[
-          ...notes,
-          'nearby_compat_peer_matched',
-        ],
-      );
+    final nearbyRoute = await _resolveNearbyDeviceRoute(
+      myUid: myUid,
+      device: device,
+      sameAccount: sameAccount,
+      sameLocalNetwork: sameLocalNetwork,
+      autoAcceptPolicy: autoAcceptPolicy,
+      notes: notes,
+    );
+    if (nearbyRoute != null) {
+      return nearbyRoute;
     }
 
     return SmartTransferRouteResult(

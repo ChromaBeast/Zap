@@ -45,21 +45,36 @@ extension HistoryFeatureStateActivity on HistoryFeatureState {
 
   Future<void> openEntry(TransferHistoryTableData item) async {
     if (!await _hasFile(item)) {
-      AppToast.info('File is no longer available');
+      AppToast.info(AppCopy.text('uia8594442'));
+      return;
+    }
+    final metadata = metadataFor(item);
+    if (metadata != null && metadata.contentKind != ShareContentKind.file) {
+      await Zap.dialog<void>(AlertDialog(
+          title: Text(item.fileName),
+          content: SizedBox(
+              width: 480,
+              child: ShareContentPreview(
+                  path: item.filePath!, kind: metadata.contentKind)),
+          actions: [
+            TextButton(
+                onPressed: () => Zap.back(),
+                child: Text(AppCopy.text('uicd86acc3')))
+          ]));
       return;
     }
     if (!await _fileActions.openPath(item.filePath!)) {
-      AppToast.info('Open is not available on this platform');
+      AppToast.info(AppCopy.text('uibd78d3a1'));
     }
   }
 
   Future<void> revealEntry(TransferHistoryTableData item) async {
     if (!await _hasFile(item)) {
-      AppToast.info('File is no longer available');
+      AppToast.info(AppCopy.text('uia8594442'));
       return;
     }
     if (!await _fileActions.revealPath(item.filePath!)) {
-      AppToast.info('Reveal is not available on this platform');
+      AppToast.info(AppCopy.text('ui7607c754'));
     }
   }
 

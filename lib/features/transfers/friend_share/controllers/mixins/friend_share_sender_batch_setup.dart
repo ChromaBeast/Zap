@@ -81,7 +81,7 @@ extension FriendShareSenderBatchSetup on FriendShareWorkflow {
     for (final desc in descriptors) {
       _setAction(
         desc.transferId,
-        label: 'Cancel',
+        label: AppCopy.text('ui35afca3b'),
         action: () => _cancelPendingRequest(
           friendUid,
           requestId,
@@ -90,7 +90,7 @@ extension FriendShareSenderBatchSetup on FriendShareWorkflow {
       );
       _update(
         desc.transferId,
-        detail: 'Tap Cancel to stop',
+        detail: AppCopy.text('ui3688ca7f'),
         targetLabel: desc.targetLabel,
         batchIndex: desc.batchIndex,
         batchCount: desc.batchCount,

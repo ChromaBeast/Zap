@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -20,9 +21,9 @@ class SelectedFilesList extends StatelessWidget {
       child: AppSignalBuilder(() {
         final files = controller.selectedFiles;
         if (files.isEmpty) {
-          return const AppEmptyState(
-            title: 'No files selected',
-            subtitle: 'Add files or a folder to build a transfer batch.',
+          return AppEmptyState(
+            title: AppCopy.text('ui7c773c02'),
+            subtitle: AppCopy.text('uib1bca6e'),
           );
         }
 
@@ -165,13 +166,17 @@ void _showFilePreview(
               ],
             ),
             const SizedBox(height: AppTokens.space20),
-            _PreviewRow(label: 'Name', value: file.name),
-            _PreviewRow(label: 'Size', value: sizeLabel),
-            _PreviewRow(label: 'Type', value: _fileTypeLabel(file.name)),
-            _PreviewRow(label: 'Path', value: file.path ?? file.displayPath),
+            _PreviewRow(label: AppCopy.text('uife07306'), value: file.name),
+            _PreviewRow(label: AppCopy.text('uia6478e7c'), value: sizeLabel),
+            _PreviewRow(
+                label: AppCopy.text('uid155d06d'),
+                value: _fileTypeLabel(file.name)),
+            _PreviewRow(
+                label: AppCopy.text('uieb66e456'),
+                value: file.path ?? file.displayPath),
             const SizedBox(height: AppTokens.space16),
             AppButton(
-              label: 'Done',
+              label: AppCopy.text('ui8dd31791'),
               fullWidth: true,
               onTap: Zap.back,
             ),

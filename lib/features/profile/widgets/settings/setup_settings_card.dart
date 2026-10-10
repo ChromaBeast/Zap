@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -56,8 +57,8 @@ class _SetupSettingsCardState extends State<SetupSettingsCard> {
       padding: EdgeInsets.zero,
       child: AppSettingsTile(
         icon: Icons.checklist_rounded,
-        title: 'Run setup checklist',
-        subtitle: 'Configure permissions and options',
+        title: AppCopy.text('ui65f50b6b'),
+        subtitle: AppCopy.text('uia2e83a6c'),
         trailing: AppProgressRing(
           value: _completion,
           size: 20,

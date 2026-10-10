@@ -20,7 +20,7 @@ extension FriendShareRecovery on FriendShareWorkflow {
         }).toList(growable: false),
         updatedAt: DateTime.now(),
         status: 'Interrupted',
-        detail: 'Tap Retry to continue sending.',
+        detail: AppCopy.text('ui7b9999aa'),
         metadata: {
           'friendUid': friendUid,
           if (friendName != null) 'friendName': friendName,
@@ -57,8 +57,8 @@ extension FriendShareRecovery on FriendShareWorkflow {
           job.jobId,
           files: recoverable,
           detail: recoverable.isEmpty
-              ? 'The original files are no longer available.'
-              : 'Missing files were removed from this retry.',
+              ? AppCopy.text('uie8a961bd')
+              : AppCopy.text('ui18c6da5f'),
         );
       }
       final status =
@@ -67,7 +67,8 @@ extension FriendShareRecovery on FriendShareWorkflow {
           ? 'The original files are no longer available.'
           : (job.detail ?? 'App closed before the transfer finished.');
       final filesToShow = recoverable.isEmpty ? job.files : recoverable;
-      final friendLabel = job.stringMeta('friendName') ?? job.stringMeta('friendUid');
+      final friendLabel =
+          job.stringMeta('friendName') ?? job.stringMeta('friendUid');
       for (final file in filesToShow) {
         if (!_transfers.containsKey(file.transferId)) {
           _addTransfer(
@@ -93,7 +94,9 @@ extension FriendShareRecovery on FriendShareWorkflow {
         );
         _setActions(
           file.transferId,
-          primaryLabel: recoverable.isEmpty ? 'Dismiss' : 'Retry',
+          primaryLabel: recoverable.isEmpty
+              ? AppCopy.text('ui265915f3')
+              : AppCopy.text('ui8036af59'),
           primaryAction: () {
             if (recoverable.isEmpty) {
               _dismissRecoveredFriendJob(job);
@@ -101,7 +104,8 @@ extension FriendShareRecovery on FriendShareWorkflow {
             }
             unawaited(_retryRecoveredFriendJob(job.jobId));
           },
-          secondaryLabel: recoverable.isEmpty ? null : 'Dismiss',
+          secondaryLabel:
+              recoverable.isEmpty ? null : AppCopy.text('ui265915f3'),
           secondaryAction: recoverable.isEmpty
               ? null
               : () => _dismissRecoveredFriendJob(job),

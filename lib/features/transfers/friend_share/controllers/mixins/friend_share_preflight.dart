@@ -4,19 +4,22 @@ extension FriendSharePreflight on FriendShareWorkflow {
   Future<bool> _preflightSend(ShareableFile file, String friendUid,
       {String? friendName}) async {
     if (file.size <= 0) {
-      AppToast.error('Invalid file', detail: 'File size is not valid.');
+      AppToast.error(AppCopy.text('uiee58d1e6'),
+          detail: AppCopy.text('uic554a193'));
       return false;
     }
     if (file.size > FriendShareWorkflow._maxFileSizeBytes) {
-      final maxGb = (FriendShareWorkflow._maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0);
-      AppToast.error('File too large', detail: 'Max size is $maxGb GB.');
+      final maxGb = (FriendShareWorkflow._maxFileSizeBytes / 1024 / 1024 / 1024)
+          .toStringAsFixed(0);
+      AppToast.error(AppCopy.text('uif1892a1a'),
+          detail: AppCopy.text('ui3ee793bb', [(maxGb).toString()]));
       return false;
     }
 
     final supported = await _webRTCManager.verifyPeerConnectionSupport();
     if (!supported) {
-      AppToast.error('WebRTC not supported',
-          detail: 'This device cannot establish peer connections.');
+      AppToast.error(AppCopy.text('ui625e6b4b'),
+          detail: AppCopy.text('ui15fdc3ba'));
       return false;
     }
 
@@ -26,8 +29,8 @@ extension FriendSharePreflight on FriendShareWorkflow {
       final friend = _friendsService.friends
           .firstWhereOrNull((f) => f.friendUserId == friendUid);
       if (friend == null) {
-        AppToast.error('Friend required',
-            detail: 'You can only send files to friends.');
+        AppToast.error(AppCopy.text('uia7785792'),
+            detail: AppCopy.text('uif572bb6b'));
         return false;
       }
 
@@ -54,25 +57,29 @@ extension FriendSharePreflight on FriendShareWorkflow {
     var totalSize = 0;
     for (final file in files) {
       if (file.size <= 0) {
-        AppToast.error('Invalid file', detail: 'File size is not valid.');
+        AppToast.error(AppCopy.text('uiee58d1e6'),
+            detail: AppCopy.text('uic554a193'));
         return false;
       }
-      final maxGb = (FriendShareWorkflow._maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0);
+      final maxGb = (FriendShareWorkflow._maxFileSizeBytes / 1024 / 1024 / 1024)
+          .toStringAsFixed(0);
       if (file.size > FriendShareWorkflow._maxFileSizeBytes) {
-        AppToast.error('File too large', detail: 'Max size is $maxGb GB.');
+        AppToast.error(AppCopy.text('uif1892a1a'),
+            detail: AppCopy.text('ui3ee793bb', [(maxGb).toString()]));
         return false;
       }
       totalSize += file.size;
       if (totalSize > FriendShareWorkflow._maxFileSizeBytes) {
-        AppToast.error('Batch too large', detail: 'Total size exceeds $maxGb GB.');
+        AppToast.error(AppCopy.text('ui1ad8fd82'),
+            detail: AppCopy.text('uif1a39bc', [(maxGb).toString()]));
         return false;
       }
     }
 
     final supported = await _webRTCManager.verifyPeerConnectionSupport();
     if (!supported) {
-      AppToast.error('WebRTC not supported',
-          detail: 'This device cannot establish peer connections.');
+      AppToast.error(AppCopy.text('ui625e6b4b'),
+          detail: AppCopy.text('ui15fdc3ba'));
       return false;
     }
 
@@ -82,8 +89,8 @@ extension FriendSharePreflight on FriendShareWorkflow {
       final friend = _friendsService.friends
           .firstWhereOrNull((f) => f.friendUserId == friendUid);
       if (friend == null) {
-        AppToast.error('Friend required',
-            detail: 'You can only send files to friends.');
+        AppToast.error(AppCopy.text('uia7785792'),
+            detail: AppCopy.text('uif572bb6b'));
         return false;
       }
 
@@ -107,17 +114,17 @@ extension FriendSharePreflight on FriendShareWorkflow {
   Future<bool> _confirmOfflineSend(String friendLabel) async {
     final result = await Zap.dialog<bool>(
       AppDialog(
-        titleText: 'Friend appears offline',
-        contentText: '$friendLabel appears offline. Send the request anyway?',
+        titleText: AppCopy.text('uiad344b0c'),
+        contentText: AppCopy.text('ui6683a89c', [(friendLabel).toString()]),
         actions: [
           AppButton(
-            label: 'Cancel',
+            label: AppCopy.text('ui35afca3b'),
             variant: AppButtonVariant.ghost,
             size: AppButtonSize.sm,
             onTap: () => Zap.back(result: false),
           ),
           AppButton(
-            label: 'Send anyway',
+            label: AppCopy.text('ui95b82514'),
             size: AppButtonSize.sm,
             onTap: () => Zap.back(result: true),
           ),
@@ -154,10 +161,12 @@ extension FriendSharePreflight on FriendShareWorkflow {
     final windowLabel =
         windowMinutes <= 1 ? 'minute' : '$windowMinutes minutes';
     AppToast.info(
-      'Rate limit reached',
-      detail:
-          'You can send up to ${_requestService.clientRateLimitMax} request(s) '
-          'per $windowLabel to the same recipient. Try again in $waitLabel.',
+      AppCopy.text('ui81d492e6'),
+      detail: AppCopy.text('ui2bdd8816', [
+        (_requestService.clientRateLimitMax).toString(),
+        (windowLabel).toString(),
+        (waitLabel).toString()
+      ]),
     );
   }
 

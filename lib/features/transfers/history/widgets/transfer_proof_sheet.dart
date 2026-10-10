@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -55,7 +56,8 @@ class TransferProofSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Zap.find<HistoryFeatureState>();
-    final totalBytes = entries.fold<int>(0, (sum, entry) => sum + entry.fileSize);
+    final totalBytes =
+        entries.fold<int>(0, (sum, entry) => sum + entry.fileSize);
     final batchMode = entries.length > 1;
     final theme = Theme.of(context);
     final primaryEntry = entries.first;
@@ -81,8 +83,11 @@ class TransferProofSheet extends StatelessWidget {
           children: [
             const BottomSheetDragHandle(),
             Text(
-              batchMode ? 'Batch summary' : 'Transfer summary',
-              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+              batchMode
+                  ? AppCopy.text('ui8300979f')
+                  : AppCopy.text('uiee83229e'),
+              style: theme.textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 16),
             Flexible(
@@ -90,7 +95,8 @@ class TransferProofSheet extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: theme.cardColor,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: theme.dividerColor.withValues(alpha: 0.08)),
+                  border: Border.all(
+                      color: theme.dividerColor.withValues(alpha: 0.08)),
                 ),
                 padding: const EdgeInsets.all(20),
                 child: SingleChildScrollView(
@@ -103,11 +109,11 @@ class TransferProofSheet extends StatelessWidget {
                       if (isFailed) ...[
                         const SizedBox(height: 12),
                         AppSignalBuilder(() {
-                          final isEnabled = controller.isAutoResumeEnabled(primaryEntry.id);
+                          final isEnabled =
+                              controller.isAutoResumeEnabled(primaryEntry.id);
                           return AppToggle(
-                            label: 'Auto-resume on reconnect',
-                            subtitle:
-                                'Starts transfer automatically when peer is online',
+                            label: AppCopy.text('uiaf6bd13a'),
+                            subtitle: AppCopy.text('ui53557dd'),
                             value: isEnabled,
                             onChanged: (_) =>
                                 controller.toggleAutoResume(primaryEntry.id),
@@ -139,7 +145,8 @@ class TransferProofSheet extends StatelessWidget {
           height: 56,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: (isFailed ? AppTokens.signalRose : AppTokens.successStrong).withValues(alpha: 0.12),
+            color: (isFailed ? AppTokens.signalRose : AppTokens.successStrong)
+                .withValues(alpha: 0.12),
           ),
           child: Icon(
             isFailed ? Icons.error_outline_rounded : Icons.check_circle_rounded,
@@ -158,7 +165,7 @@ class TransferProofSheet extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          isFailed ? 'Transfer failed' : 'Transfer successful',
+          isFailed ? AppCopy.text('ui8f6e8163') : AppCopy.text('uic5f11e28'),
           style: theme.textTheme.labelMedium?.copyWith(
             color: isFailed ? AppTokens.signalRose : AppTokens.successStrong,
             fontWeight: FontWeight.w700,
@@ -178,10 +185,15 @@ class TransferProofSheet extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(entry.isSender ? 'Sent to:' : 'Received from:', style: theme.textTheme.bodyMedium),
+          Text(
+              entry.isSender
+                  ? AppCopy.text('ui1b927d2')
+                  : AppCopy.text('ui72ad2498'),
+              style: theme.textTheme.bodyMedium),
           Text(
             entry.userOrDeviceName,
-            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(fontWeight: FontWeight.bold),
           ),
         ],
       ),
@@ -202,7 +214,8 @@ class TransferProofSheet extends StatelessWidget {
             Expanded(
               child: Text(
                 entry.fileName,
-                style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(fontWeight: FontWeight.w600),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -222,7 +235,8 @@ class TransferProofSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildActions(BuildContext context, HistoryFeatureState controller, bool batchMode) {
+  Widget _buildActions(
+      BuildContext context, HistoryFeatureState controller, bool batchMode) {
     return Row(
       children: [
         Expanded(
@@ -231,7 +245,7 @@ class TransferProofSheet extends StatelessWidget {
               Zap.back();
               Zap.toNamed(AppRoutes.fileDetails, arguments: entries.first);
             },
-            label: 'View details',
+            label: AppCopy.text('ui136a35ae'),
             variant: AppButtonVariant.secondary,
           ),
         ),
@@ -246,7 +260,9 @@ class TransferProofSheet extends StatelessWidget {
                 await controller.resendEntry(entries.first);
               }
             },
-            label: batchMode ? 'Resend batch' : 'Resend',
+            label: batchMode
+                ? AppCopy.text('ui38781f66')
+                : AppCopy.text('ui121c8c1e'),
             variant: AppButtonVariant.primary,
           ),
         ),

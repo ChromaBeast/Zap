@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -96,7 +97,7 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
             child: Text(
-              'Transfers',
+              AppCopy.text('ui58fd874f'),
               style: AppTokens.titleMd.copyWith(
                 color: AppTokens.textFor(context),
                 fontWeight: FontWeight.w600,

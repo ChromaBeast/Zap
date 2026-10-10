@@ -1,15 +1,16 @@
 part of '../friends_service.dart';
 
 extension FriendsServiceDiscovery on FriendsService {
-  static final Map<String, ({List<FriendSearchResult> results, DateTime expiresAt})>
+  static final Map<String,
+          ({List<FriendSearchResult> results, DateTime expiresAt})>
       _searchCache = {};
-  static final Map<String, Future<List<FriendSearchResult>>>
-      _searchInFlight = {};
+  static final Map<String, Future<List<FriendSearchResult>>> _searchInFlight =
+      {};
 
   static final Map<String, ({FriendSearchResult result, DateTime expiresAt})>
       _emailSearchCache = {};
-  static final Map<String, Future<FriendSearchResult>>
-      _emailSearchInFlight = {};
+  static final Map<String, Future<FriendSearchResult>> _emailSearchInFlight =
+      {};
 
   static const Duration _searchTtl = Duration(minutes: 5);
 
@@ -40,7 +41,8 @@ extension FriendsServiceDiscovery on FriendsService {
     }
   }
 
-  Future<List<FriendSearchResult>> _executeSearchPeople(String trimmedQuery) async {
+  Future<List<FriendSearchResult>> _executeSearchPeople(
+      String trimmedQuery) async {
     await ensureCallableAuthReady(requireVerifiedEmail: true);
     final result = await zapInvokeFunction(
       _functions,
@@ -87,7 +89,8 @@ extension FriendsServiceDiscovery on FriendsService {
     }
   }
 
-  Future<FriendSearchResult> _executeFindPersonByEmail(String normalizedEmail) async {
+  Future<FriendSearchResult> _executeFindPersonByEmail(
+      String normalizedEmail) async {
     await ensureCallableAuthReady(requireVerifiedEmail: true);
     final result = await zapInvokeFunction(
         _functions, 'FindPeopleByEmail', {'email': normalizedEmail});
@@ -116,7 +119,7 @@ extension FriendsServiceDiscovery on FriendsService {
         'displayName': displayName,
       };
       await zapInvokeFunction(_functions, 'SendFriendRequest', payload);
-      AppToast.success('Friend request sent');
+      AppToast.success(AppCopy.text('ui47a22ca6'));
     } finally {
       _isLoading.value = false;
     }

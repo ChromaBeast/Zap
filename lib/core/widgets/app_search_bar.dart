@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_motion.dart';
@@ -85,6 +86,7 @@ class _ZapSearchBarState extends State<AppSearchBar> {
           boxShadow: _focused ? AppTokens.glow(AppTokens.signalBlue, 18) : null,
         ),
         child: TextField(
+          textAlignVertical: TextAlignVertical.center,
           controller: _controller,
           focusNode: _focusNode,
           autofocus: widget.autoFocus,
@@ -102,7 +104,7 @@ class _ZapSearchBarState extends State<AppSearchBar> {
             ),
             suffixIcon: _showClearButton
                 ? IconButton(
-                    tooltip: 'Clear search',
+                    tooltip: AppCopy.text('ui5a13e946'),
                     icon: const Icon(LucideIcons.x, size: 18),
                     onPressed: _handleClear,
                     color: AppTokens.mutedTextFor(context),

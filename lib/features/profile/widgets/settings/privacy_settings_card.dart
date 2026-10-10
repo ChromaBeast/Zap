@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/widgets/sheets/privacy_discovery_sheet.dart';
@@ -12,8 +13,8 @@ class PrivacySettingsCard extends StatelessWidget {
       padding: EdgeInsets.zero,
       child: AppSettingsTile(
         icon: Icons.shield_outlined,
-        title: 'Privacy & Discovery',
-        subtitle: 'Username search, email visibility, invites & blocked users',
+        title: AppCopy.text('uida76db83'),
+        subtitle: AppCopy.text('uib9d1cbf9'),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: PrivacyDiscoverySheet.show,
       ),

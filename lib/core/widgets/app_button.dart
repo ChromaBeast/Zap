@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zap/l10n/app_copy.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -83,7 +84,8 @@ class _ZapButtonState extends State<AppButton> {
     };
     final radius = switch (widget.shape) {
       M3EButtonShape.round => minimumHeight / 2,
-      M3EButtonShape.square || null =>
+      M3EButtonShape.square ||
+      null =>
         widget.compact || resolvedSize == AppButtonSize.sm
             ? M3EShapes.medium
             : M3EShapes.large,
@@ -101,11 +103,11 @@ class _ZapButtonState extends State<AppButton> {
       child: Semantics(
         button: true,
         enabled: enabled,
-        label: widget.semanticLabel ?? widget.label,
+        label: AppCopy.translate(widget.semanticLabel ?? widget.label),
         child: AppPressable(
           onTap: enabled ? _handleTap : null,
-          builder:
-              (context, {required hovered, required pressed, required focused}) {
+          builder: (context,
+              {required hovered, required pressed, required focused}) {
             final ring = focused
                 ? BoxShadow(
                     color: AppTokens.signalBlue.withValues(alpha: 0.55),
@@ -119,7 +121,13 @@ class _ZapButtonState extends State<AppButton> {
                 heightFactor: 1.0,
                 child: AnimatedSlide(
                   offset: Offset(
-                      0, (pressed ? 2 : hovered ? -4 : 0) / minimumHeight),
+                      0,
+                      (pressed
+                              ? 2
+                              : hovered
+                                  ? -4
+                                  : 0) /
+                          minimumHeight),
                   duration: M3EMotion.short3,
                   curve: M3EMotion.standard,
                   child: AnimatedScale(
@@ -133,52 +141,52 @@ class _ZapButtonState extends State<AppButton> {
                         minWidth: resolvedSize == AppButtonSize.sm ? 64 : 88,
                         minHeight: minimumHeight,
                       ),
-                  padding:
-                      EdgeInsets.symmetric(horizontal: horizontalPadding),
-                  decoration: BoxDecoration(
-                    color: stateBackground,
-                    borderRadius: BorderRadius.circular(radius),
-                    border: colors.border,
-                    boxShadow: [
-                      if (enabled)
-                        ..._buildButtonShadows(
-                          variant: widget.variant,
-                          success: success,
-                          error: error,
-                          pressed: pressed,
-                        ),
-                      if (ring != null) ring,
-                    ],
-                  ),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      if (success)
-                        const Positioned.fill(child: _SuccessPulse()),
-                      Center(
-                        widthFactor: widget.fullWidth ? 1 : null,
-                        child: AnimatedSwitcher(
-                          duration: AppMotion.quick,
-                          child: _loading
-                              ? _ButtonShimmer(color: colors.foreground)
-                              : _ButtonLabel(
-                                  label: widget.label,
-                                  icon: widget.icon,
-                                  color: success || error
-                                      ? Colors.white
-                                      : colors.foreground,
-                                  small: resolvedSize == AppButtonSize.sm,
-                                ),
-                        ),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: horizontalPadding),
+                      decoration: BoxDecoration(
+                        color: stateBackground,
+                        borderRadius: BorderRadius.circular(radius),
+                        border: colors.border,
+                        boxShadow: [
+                          if (enabled)
+                            ..._buildButtonShadows(
+                              variant: widget.variant,
+                              success: success,
+                              error: error,
+                              pressed: pressed,
+                            ),
+                          if (ring != null) ring,
+                        ],
                       ),
-                    ],
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          if (success)
+                            const Positioned.fill(child: _SuccessPulse()),
+                          Center(
+                            widthFactor: widget.fullWidth ? 1 : null,
+                            child: AnimatedSwitcher(
+                              duration: AppMotion.quick,
+                              child: _loading
+                                  ? _ButtonShimmer(color: colors.foreground)
+                                  : _ButtonLabel(
+                                      label: AppCopy.translate(widget.label),
+                                      icon: widget.icon,
+                                      color: success || error
+                                          ? Colors.white
+                                          : colors.foreground,
+                                      small: resolvedSize == AppButtonSize.sm,
+                                    ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
-        );
-      },
+            );
+          },
         ),
       ),
     );

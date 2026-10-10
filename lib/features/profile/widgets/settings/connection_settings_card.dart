@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -9,11 +10,12 @@ class ConnectionSettingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final box = GetStorage();
-    final routingMode = box.read<String>('connection_routing_mode') ?? 'automatic';
+    final routingMode =
+        box.read<String>('connection_routing_mode') ?? 'automatic';
     final routingLabel = switch (routingMode) {
-      'local_lan' => 'Force Local Network (LAN)',
-      'privacy_relay' => 'Privacy Relay (TURN Only)',
-      'automatic' || _ => 'Automatic (Best Route)',
+      "local_lan" => AppCopy.text('ui22fab1fb'),
+      "privacy_relay" => AppCopy.text('ui98651be4'),
+      'automatic' || _ => AppCopy.text('ui7d7f936a'),
     };
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -24,7 +26,7 @@ class ConnectionSettingsCard extends StatelessWidget {
       padding: EdgeInsets.zero,
       child: AppSettingsTile(
         icon: Icons.route_rounded,
-        title: 'Connection routing',
+        title: AppCopy.text('uib66ebd5a'),
         subtitle: routingLabel,
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => ConnectionRoutingSheet.show(context),

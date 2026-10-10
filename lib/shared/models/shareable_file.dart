@@ -1,4 +1,6 @@
-import 'dart:io' show Directory, File;
+import 'dart:io' show Directory, File, FileSystemException;
+import 'share_content_kind.dart';
+export 'share_content_kind.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
@@ -11,6 +13,7 @@ class ShareableFile {
     this.platformFile,
     String? relativePath,
     this.sourceRoot,
+    this.contentKind = ShareContentKind.file,
   }) : relativePath = relativePath ?? name;
 
   final String name;
@@ -19,6 +22,7 @@ class ShareableFile {
   final PlatformFile? platformFile;
   final String relativePath;
   final String? sourceRoot;
+  final ShareContentKind contentKind;
 
   PlatformFile? get file => platformFile;
   String get fileName => name;
@@ -30,8 +34,7 @@ class ShareableFile {
     return parts.isEmpty ? name : p.posix.joinAll(parts);
   }
 
-  String get displayPath =>
-      cameFromDirectory ? normalizedRelativePath : name;
+  String get displayPath => cameFromDirectory ? normalizedRelativePath : name;
 
   ShareableFile copyWith({
     String? name,
@@ -40,6 +43,7 @@ class ShareableFile {
     PlatformFile? platformFile,
     String? relativePath,
     String? sourceRoot,
+    ShareContentKind? contentKind,
   }) {
     return ShareableFile(
       name: name ?? this.name,
@@ -48,6 +52,7 @@ class ShareableFile {
       platformFile: platformFile ?? this.platformFile,
       relativePath: relativePath ?? this.relativePath,
       sourceRoot: sourceRoot ?? this.sourceRoot,
+      contentKind: contentKind ?? this.contentKind,
     );
   }
 
@@ -73,14 +78,18 @@ class ShareableFile {
     return Future.wait(files.map(fromPlatformFile));
   }
 
-  static Future<List<ShareableFile>> fromDirectory(String directoryPath) async {
+  static Future<List<ShareableFile>> fromDirectory(String directoryPath,
+      {void Function(String)? onUnreadable}) async {
     final root = Directory(directoryPath);
     if (!await root.exists()) {
       return const <ShareableFile>[];
     }
 
     final fileEntities = <File>[];
-    await for (final entity in root.list(recursive: true, followLinks: false)) {
+    final entities = root.list(recursive: true, followLinks: false);
+    await for (final entity in onUnreadable == null
+        ? entities
+        : entities.handleError((Object error) => onUnreadable(directoryPath))) {
       if (entity is File) {
         fileEntities.add(entity);
       }
@@ -90,7 +99,14 @@ class ShareableFile {
     final items = await Future.wait(fileEntities.map((entity) async {
       final fileName = p.basename(entity.path);
       final relativePath = p.relative(entity.path, from: root.path);
-      final size = await entity.length();
+      int size;
+      try {
+        size = await entity.length();
+      } on FileSystemException {
+        if (onUnreadable == null) rethrow;
+        onUnreadable(entity.path);
+        return null;
+      }
       return ShareableFile(
         name: fileName,
         size: size,
@@ -101,19 +117,20 @@ class ShareableFile {
     }));
 
     // Sort with cached lowercase normalizedRelativePath keys
+    final readableItems = items.whereType<ShareableFile>().toList();
     final cachedKeys = <ShareableFile, String>{};
-    for (final item in items) {
+    for (final item in readableItems) {
       cachedKeys[item] = item.normalizedRelativePath.toLowerCase();
     }
 
-    items.sort((a, b) {
+    readableItems.sort((a, b) {
       final keyA = cachedKeys[a]!;
       final keyB = cachedKeys[b]!;
       final byPath = keyA.compareTo(keyB);
       if (byPath != 0) return byPath;
       return a.size.compareTo(b.size);
     });
-    return items;
+    return readableItems;
   }
 }
 

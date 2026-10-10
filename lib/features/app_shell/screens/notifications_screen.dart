@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -32,20 +33,20 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       ambient: AmbientMode.none,
       padding: EdgeInsets.zero,
       appBar: AppAppBar(
-        titleText: 'Notification center',
+        titleText: AppCopy.text('uid3c61db7'),
         showDivider: true,
         blur: true,
         actions: [
           AppIconButton(
             icon: LucideIcons.square_check,
-            tooltip: 'Mark all as read',
+            tooltip: AppCopy.text('ui6d267c97'),
             onTap: () async {
               await notificationService.markAllAsRead();
             },
           ),
           AppIconButton(
             icon: LucideIcons.trash,
-            tooltip: 'Clear all',
+            tooltip: AppCopy.text('ui797a9445'),
             onTap: () async {
               await notificationService.clearAll();
             },

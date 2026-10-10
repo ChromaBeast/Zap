@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -69,8 +70,8 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
     final permissionState = _state;
     final preferences = _preferences;
     return ProfileSheetScaffold(
-      title: 'Notifications',
-      subtitle: 'System permission and in-app alert preferences',
+      title: AppCopy.text('ui381d190f'),
+      subtitle: AppCopy.text('uibe88f667'),
       child: permissionState == null || preferences == null
           ? const Center(child: AppProgressIndicator())
           : Column(
@@ -79,21 +80,19 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                 _StatusCard(state: permissionState, preferences: preferences),
                 const SizedBox(height: 16),
                 Text(
-                  'Control the system permission separately from the three alert categories below.',
+                  AppCopy.text('uif9528907'),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         height: 1.45,
                       ),
                 ),
                 const SizedBox(height: 16),
                 _NotificationPreferenceCard(
-                  title: 'In-app alert preferences',
-                  subtitle:
-                      'These switches are saved on this device and only change what Zap shows.',
+                  title: AppCopy.text('ui66fb0320'),
+                  subtitle: AppCopy.text('uic663e65c'),
                   children: [
                     _NotificationPreferenceTile(
-                      title: 'Incoming transfer requests',
-                      subtitle:
-                          'Shows an alert when someone wants to send you a file.',
+                      title: AppCopy.text('uie1ff4a96'),
+                      subtitle: AppCopy.text('ui87ace084'),
                       value: preferences.requestAlertsEnabled,
                       thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
                         WidgetState.selected: Icon(Icons.download_rounded),
@@ -107,9 +106,8 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                     ),
                     const Divider(height: 1),
                     _NotificationPreferenceTile(
-                      title: 'Transfer progress',
-                      subtitle:
-                          'Shows updates while a transfer is in progress.',
+                      title: AppCopy.text('ui84605b6d'),
+                      subtitle: AppCopy.text('ui5d8a3798'),
                       value: preferences.progressAlertsEnabled,
                       thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
                         WidgetState.selected: Icon(Icons.sync_rounded),
@@ -123,9 +121,8 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                     ),
                     const Divider(height: 1),
                     _NotificationPreferenceTile(
-                      title: 'Transfer completion',
-                      subtitle:
-                          'Shows a final alert when the transfer finishes.',
+                      title: AppCopy.text('ui970e09a8'),
+                      subtitle: AppCopy.text('uibd5cf30d'),
                       value: preferences.completionAlertsEnabled,
                       thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
                         WidgetState.selected: Icon(Icons.check_circle_rounded),
@@ -141,21 +138,20 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                 ),
                 const SizedBox(height: 16),
                 _NotificationPreferenceCard(
-                  title: 'Quiet hours',
-                  subtitle:
-                      'Suppress all notifications during this local time window.',
+                  title: AppCopy.text('ui721abce4'),
+                  subtitle: AppCopy.text('ui9eedccd0'),
                   children: [
                     TextField(
                       controller: _quietStartController,
-                      decoration: const InputDecoration(
-                        labelText: 'Start (HH:mm)',
+                      decoration: InputDecoration(
+                        labelText: AppCopy.text('uia5605bc0'),
                       ),
                     ),
                     const SizedBox(height: 8),
                     TextField(
                       controller: _quietEndController,
-                      decoration: const InputDecoration(
-                        labelText: 'End (HH:mm)',
+                      decoration: InputDecoration(
+                        labelText: AppCopy.text('uid596144d'),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -167,7 +163,7 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                                 ? null
                                 : () =>
                                     _updatePreferences(clearQuietHours: true),
-                            label: 'Clear quiet hours',
+                            label: AppCopy.text('uic08934ed'),
                             variant: AppButtonVariant.secondary,
                             size: AppButtonSize.sm,
                           ),
@@ -183,7 +179,7 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                                       quietHoursEnd:
                                           _quietEndController.text.trim(),
                                     ),
-                            label: 'Save window',
+                            label: AppCopy.text('uia61b1804'),
                             variant: AppButtonVariant.primary,
                             size: AppButtonSize.sm,
                           ),
@@ -194,17 +190,16 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                 ),
                 const SizedBox(height: 16),
                 _NotificationPreferenceCard(
-                  title: 'Advanced overrides',
-                  subtitle:
-                      'Enable per-friend or per-device preference overrides.',
+                  title: AppCopy.text('ui79d57a06'),
+                  subtitle: AppCopy.text('uiea0dd92d'),
                   children: [
                     _NotificationPreferenceTile(
-                      title: 'Per-friend overrides',
-                      subtitle:
-                          'Allow contact-level notification override rules.',
+                      title: AppCopy.text('ui2eed3132'),
+                      subtitle: AppCopy.text('ui99605347'),
                       value: preferences.friendOverridesEnabled,
                       thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
-                        WidgetState.selected: Icon(Icons.person_outline_rounded),
+                        WidgetState.selected:
+                            Icon(Icons.person_outline_rounded),
                         WidgetState.any: Icon(Icons.close_rounded),
                       }),
                       onChanged: _isBusy
@@ -217,9 +212,9 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                       const Divider(height: 1),
                       AppListTile(
                         leading: const Icon(Icons.people_outline_rounded),
-                        title: 'Manage friend rules',
-                        subtitle:
-                            '${preferences.friendOverrides.length} configured',
+                        title: AppCopy.text('ui25d3a27d'),
+                        subtitle: AppCopy.text('ui8d39bbdf',
+                            [(preferences.friendOverrides.length).toString()]),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: _isBusy
                             ? null
@@ -228,9 +223,8 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                     ],
                     const Divider(height: 1),
                     _NotificationPreferenceTile(
-                      title: 'Per-device overrides',
-                      subtitle:
-                          'Allow target-device specific notification rules.',
+                      title: AppCopy.text('ui5c7cd9d8'),
+                      subtitle: AppCopy.text('ui3e9afb6a'),
                       value: preferences.deviceOverridesEnabled,
                       thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
                         WidgetState.selected: Icon(Icons.devices_rounded),
@@ -246,9 +240,9 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                       const Divider(height: 1),
                       AppListTile(
                         leading: const Icon(Icons.devices_outlined),
-                        title: 'Manage device rules',
-                        subtitle:
-                            '${preferences.deviceOverrides.length} configured',
+                        title: AppCopy.text('ui97aa1d3'),
+                        subtitle: AppCopy.text('ui8d39bbdf',
+                            [(preferences.deviceOverrides.length).toString()]),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: _isBusy
                             ? null
@@ -262,7 +256,7 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                         NotificationPermissionState.permanentlyDenied) ...[
                   const SizedBox(height: 16),
                   Text(
-                    'System notifications are currently blocked, so these preferences will apply once permission is restored.',
+                    AppCopy.text('ui97c1cc57'),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           height: 1.45,
                         ),
@@ -270,7 +264,11 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                 ],
                 if (_actionLabel(permissionState) != null) ...[
                   const SizedBox(height: 20),
-                  AppButton(onTap: _isBusy ? null : _handlePrimaryAction, label: _actionLabel(permissionState)!, isLoading: _isBusy, fullWidth: true),
+                  AppButton(
+                      onTap: _isBusy ? null : _handlePrimaryAction,
+                      label: _actionLabel(permissionState)!,
+                      isLoading: _isBusy,
+                      fullWidth: true),
                 ],
               ],
             ),

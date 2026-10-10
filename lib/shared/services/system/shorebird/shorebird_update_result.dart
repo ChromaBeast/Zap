@@ -1,3 +1,5 @@
+import 'package:zap/l10n/app_copy.dart';
+
 enum ShorebirdUpdateOutcome {
   unavailable,
   upToDate,
@@ -22,41 +24,39 @@ class ShorebirdUpdateResult {
       outcome == ShorebirdUpdateOutcome.updateInstalled ||
       outcome == ShorebirdUpdateOutcome.restartRequired;
 
-  factory ShorebirdUpdateResult.unavailable() => const ShorebirdUpdateResult._(
+  factory ShorebirdUpdateResult.unavailable() => ShorebirdUpdateResult._(
         outcome: ShorebirdUpdateOutcome.unavailable,
-        message: 'Updates are unavailable in this build.',
-        detail: 'Use a Shorebird release build to test in-app updates.',
+        message: AppCopy.text('uiddf203fe'),
+        detail: AppCopy.text('ui23ca2c1c'),
       );
 
-  factory ShorebirdUpdateResult.upToDate() => const ShorebirdUpdateResult._(
+  factory ShorebirdUpdateResult.upToDate() => ShorebirdUpdateResult._(
         outcome: ShorebirdUpdateOutcome.upToDate,
-        message: 'App is already up to date.',
+        message: AppCopy.text('uia96577a4'),
       );
 
-  factory ShorebirdUpdateResult.updateAvailable() =>
-      const ShorebirdUpdateResult._(
+  factory ShorebirdUpdateResult.updateAvailable() => ShorebirdUpdateResult._(
         outcome: ShorebirdUpdateOutcome.updateAvailable,
-        message: 'Update available.',
-        detail:
-            'Patch size and download progress are not exposed by Shorebird yet.',
+        message: AppCopy.text('uib37ba663'),
+        detail: AppCopy.text('ui2ea337a6'),
       );
 
   factory ShorebirdUpdateResult.updateInstalled({int? nextPatchVersion}) =>
       ShorebirdUpdateResult._(
         outcome: ShorebirdUpdateOutcome.updateInstalled,
-        message: 'Update downloaded successfully.',
+        message: AppCopy.text('ui429ca228'),
         detail: nextPatchVersion != null && nextPatchVersion > 0
-            ? 'Patch $nextPatchVersion is ready and will be applied after restart.'
-            : 'Restart the app to apply the downloaded patch.',
+            ? AppCopy.text('ui4f0090fc', [(nextPatchVersion).toString()])
+            : AppCopy.text('uia7fb6121'),
       );
 
   factory ShorebirdUpdateResult.restartRequired({int? nextPatchVersion}) =>
       ShorebirdUpdateResult._(
         outcome: ShorebirdUpdateOutcome.restartRequired,
-        message: 'A downloaded update is waiting to be applied.',
+        message: AppCopy.text('uibe6379ec'),
         detail: nextPatchVersion != null && nextPatchVersion > 0
-            ? 'Patch $nextPatchVersion is ready. Restart the app to finish updating.'
-            : 'Restart the app to finish updating.',
+            ? AppCopy.text('uidd414563', [(nextPatchVersion).toString()])
+            : AppCopy.text('ui2aebbf4'),
       );
 
   factory ShorebirdUpdateResult.error(

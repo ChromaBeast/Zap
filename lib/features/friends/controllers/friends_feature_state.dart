@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -52,7 +53,7 @@ class FriendsFeatureState extends AppFeatureState {
       searchResult.value = ranked.firstOrNull;
     },
     onError: (error) => AppToast.error(
-      'Could not search right now',
+      AppCopy.text('ui2c681f6f'),
       detail: FriendsSearchHelper.friendErrorMessage(error),
     ),
   );
@@ -101,10 +102,14 @@ class FriendsFeatureState extends AppFeatureState {
     isProcessing.value = false;
     if (failed > 0) {
       AppToast.info(
-        'Accepted ${pending.length - failed}/${pending.length} requests',
+        AppCopy.text('uifb1ac22a', [
+          (pending.length - failed).toString(),
+          (pending.length).toString()
+        ]),
       );
     } else {
-      AppToast.success('Accepted ${pending.length} requests');
+      AppToast.success(
+          AppCopy.text('uie843d29a', [(pending.length).toString()]));
     }
   }
 
@@ -123,10 +128,14 @@ class FriendsFeatureState extends AppFeatureState {
     isProcessing.value = false;
     if (failed > 0) {
       AppToast.info(
-        'Declined ${pending.length - failed}/${pending.length} requests',
+        AppCopy.text('ui2ae1864f', [
+          (pending.length - failed).toString(),
+          (pending.length).toString()
+        ]),
       );
     } else {
-      AppToast.success('Declined ${pending.length} requests');
+      AppToast.success(
+          AppCopy.text('ui1d6dd199', [(pending.length).toString()]));
     }
   }
 }

@@ -6,20 +6,23 @@ mixin _RemoteSharePreflightMixin on _RemoteShareStateMixin {
   Future<bool> _preflightFriendTransfer(
       ShareableFile file, String targetUid) async {
     if (file.size <= 0) {
-      AppToast.error('Invalid file', detail: 'File size is not valid.');
+      AppToast.error(AppCopy.text('uiee58d1e6'),
+          detail: AppCopy.text('uic554a193'));
       return false;
     }
     if (file.size > _maxFileSizeBytes) {
-      AppToast.error('File too large',
-          detail:
-              'Max size is ${(_maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0)} GB.');
+      AppToast.error(AppCopy.text('uif1892a1a'),
+          detail: AppCopy.text('ui3ee793bb', [
+            ((_maxFileSizeBytes / 1024 / 1024 / 1024).toStringAsFixed(0))
+                .toString()
+          ]));
       return false;
     }
     _peerConnectionSupported ??=
         await _webRTCManager.verifyPeerConnectionSupport();
     if (!_peerConnectionSupported!) {
-      AppToast.error('WebRTC not supported',
-          detail: 'This device cannot establish peer connections.');
+      AppToast.error(AppCopy.text('ui625e6b4b'),
+          detail: AppCopy.text('ui15fdc3ba'));
       return false;
     }
     if (_friendsService.friends.isEmpty) {
@@ -29,8 +32,8 @@ mixin _RemoteSharePreflightMixin on _RemoteShareStateMixin {
     final friend = _friendsService.friends
         .firstWhereOrNull((f) => f.friendUserId == targetUid);
     if (friend == null) {
-      AppToast.error('Friend required',
-          detail: 'You can only send files to friends.');
+      AppToast.error(AppCopy.text('uia7785792'),
+          detail: AppCopy.text('uif572bb6b'));
       return false;
     }
     unawaited(_webRTCManager.prewarmConnectionResources().catchError((error) {
@@ -48,11 +51,11 @@ mixin _RemoteSharePreflightMixin on _RemoteShareStateMixin {
   Future<bool> _confirmOfflineSend(String friendLabel) async {
     final result = await Zap.dialog<bool>(
       AppConfirmDialog(
-        titleText: 'Friend appears offline',
-        contentText: '$friendLabel appears offline. Send the request anyway?',
-        secondaryLabel: 'Cancel',
+        titleText: AppCopy.text('uiad344b0c'),
+        contentText: AppCopy.text('ui6683a89c', [(friendLabel).toString()]),
+        secondaryLabel: AppCopy.text('ui35afca3b'),
         onSecondary: () => Zap.back(result: false),
-        primaryLabel: 'Send anyway',
+        primaryLabel: AppCopy.text('ui95b82514'),
         onPrimary: () => Zap.back(result: true),
       ),
     );

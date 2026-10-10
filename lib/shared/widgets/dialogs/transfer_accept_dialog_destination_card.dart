@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 
 import 'package:zap/core/widgets/widgets.dart';
@@ -40,7 +41,7 @@ class TransferAcceptDestinationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Save to',
+            AppCopy.text('uif1c67ab1'),
             style: theme.textTheme.labelLarge?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -51,19 +52,22 @@ class TransferAcceptDestinationCard extends StatelessWidget {
             title: destinationDirectory,
             subtitle: availableBytes == null
                 ? null
-                : 'Free space: ${FileSizeFormatter.format(availableBytes!)}',
+                : AppCopy.text('uia8ce5bdf',
+                    [(FileSizeFormatter.format(availableBytes!)).toString()]),
             trailing: canChooseDirectory
                 ? AppButton(
                     onTap: onPickDirectory,
-                    label: isPickingDirectory ? 'Choosing…' : 'Change',
+                    label: isPickingDirectory
+                        ? AppCopy.text('ui254f60a5')
+                        : AppCopy.text('uia1de2fdd'),
                     size: AppButtonSize.small,
                     variant: AppButtonVariant.secondary,
                   )
-                : const Text('Downloads'),
+                : Text(AppCopy.text('ui539307de')),
           ),
           const SizedBox(height: 8),
           Text(
-            'If a file already exists',
+            AppCopy.text('uief87c8fb'),
             style: theme.textTheme.labelLarge?.copyWith(
               fontWeight: FontWeight.w700,
             ),

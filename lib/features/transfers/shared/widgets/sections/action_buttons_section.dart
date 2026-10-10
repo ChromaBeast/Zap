@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -33,8 +34,8 @@ class ActionButtonsSection extends StatelessWidget {
             Expanded(
               child: _SecondaryActionCard(
                 icon: LucideIcons.arrow_down_left,
-                label: 'Receive',
-                subtitle: 'Show QR code',
+                label: AppCopy.text('ui2e823442'),
+                subtitle: AppCopy.text('uic4e23f84'),
                 accentColor: AppTokens.mutedTextFor(context),
                 onTap: () => Zap.toNamed(AppRoutes.showQr),
                 isDark: isDark,
@@ -44,8 +45,8 @@ class ActionButtonsSection extends StatelessWidget {
             Expanded(
               child: _SecondaryActionCard(
                 icon: LucideIcons.qr_code,
-                label: 'Scan QR',
-                subtitle: 'Scan to connect',
+                label: AppCopy.text('ui334aaf1b'),
+                subtitle: AppCopy.text('ui3bc0e3b7'),
                 accentColor: AppTokens.mutedTextFor(context),
                 onTap: () => Zap.toNamed(AppRoutes.scanQr),
                 isDark: isDark,
@@ -108,7 +109,7 @@ class _HeroSendCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Send files',
+                      AppCopy.text('ui34f48578'),
                       style: AppTokens.titleLg.copyWith(
                         color: AppTokens.textFor(context),
                         fontWeight: FontWeight.w700,
@@ -117,7 +118,7 @@ class _HeroSendCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Choose a recipient, then files',
+                      AppCopy.text('ui4da23db0'),
                       style: AppTokens.bodyMd.copyWith(
                         color: AppTokens.mutedTextFor(context),
                         fontSize: 14,

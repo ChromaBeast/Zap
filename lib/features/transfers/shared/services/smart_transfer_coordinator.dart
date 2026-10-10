@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 import 'dart:async';
 
@@ -65,7 +66,7 @@ class SmartTransferCoordinator extends AppResource {
     if (context == null || !context.mounted) return;
     _lastFallbackToastAt = now;
     try {
-      AppToast.info('Wi-Fi direct unavailable â using internet route');
+      AppToast.info(AppCopy.text('uic5e1f8b'));
     } catch (_) {}
   }
 

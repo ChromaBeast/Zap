@@ -56,8 +56,9 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       );
       _setLiveCancelAction(transferId);
       AppToast.success(
-        'Trusted device auto-accepted',
-        detail: 'Saving to $effectiveInitialDirectory',
+        AppCopy.text('ui5d8d5261'),
+        detail: AppCopy.text(
+            'uid2ed9494', [(effectiveInitialDirectory).toString()]),
       );
       return;
     }
@@ -85,8 +86,9 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       );
       _setLiveCancelAction(transferId);
       AppToast.success(
-        'Receiving from ${senderDevice?.name ?? deviceId}',
-        detail: 'Using your saved receive defaults.',
+        AppCopy.text(
+            'ui8abd0241', [(senderDevice?.name ?? deviceId).toString()]),
+        detail: AppCopy.text('ui38a50b10'),
       );
       return;
     }
@@ -102,7 +104,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
     } else {
       final sizeLabel = _humanFileSize(size);
       decision = await TransferAcceptDialog.show(
-        titleText: 'Incoming file',
+        titleText: AppCopy.text('uiaf565765'),
         senderLabel: 'Device: ${senderDevice?.name ?? deviceId}',
         summaryName: fileName,
         sizeLabel: sizeLabel,
@@ -135,9 +137,8 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
     );
     if (!storageResult.writable || !storageResult.enoughSpace) {
       AppToast.error(
-        'Not enough storage',
-        detail: storageResult.errorMessage ??
-            'Choose another folder and try again.',
+        AppCopy.text('ui708f6d67'),
+        detail: storageResult.errorMessage ?? AppCopy.text('ui9a8f1dc1'),
       );
       unawaited(_showAcceptDialog(fileName, deviceId, size, transferId));
       return;
@@ -163,7 +164,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       phase: TransferUiPhase.transferring,
     );
     _setLiveCancelAction(transferId);
-    AppToast.loading('Downloading $fileName…');
+    AppToast.loading(AppCopy.text('uiddec938b', [(fileName).toString()]));
   }
 }
 

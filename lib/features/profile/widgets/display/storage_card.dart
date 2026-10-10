@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -33,7 +34,7 @@ class StorageCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Activity & Storage',
+                AppCopy.text('ui603ef3f7'),
                 style: AppTokens.titleMd.copyWith(
                   color: AppTokens.textFor(context),
                   fontWeight: FontWeight.bold,
@@ -42,7 +43,7 @@ class StorageCard extends StatelessWidget {
               GestureDetector(
                 onTap: () => DataStorageSheet.show(),
                 child: Text(
-                  'Manage files',
+                  AppCopy.text('ui6a180d15'),
                   style: AppTokens.label.copyWith(
                     color: AppTokens.signalBlue,
                     fontWeight: FontWeight.bold,
@@ -53,7 +54,10 @@ class StorageCard extends StatelessWidget {
           ),
           const SizedBox(height: AppTokens.space12),
           Text(
-            'Zap moved ${FileSizeFormatter.format(totalBytes)} across $totalFiles transfers.',
+            AppCopy.text('uif8c2e14f', [
+              (FileSizeFormatter.format(totalBytes)).toString(),
+              (totalFiles).toString()
+            ]),
             style: AppTokens.bodyMd.copyWith(
               color: AppTokens.mutedTextFor(context),
               fontSize: 13,
@@ -69,7 +73,7 @@ class StorageCard extends StatelessWidget {
                 context,
                 icon: Icons.people_outline_rounded,
                 count: friendCount,
-                label: 'Friends',
+                label: AppCopy.text('ui63cc7b7a'),
               ),
               Container(
                 width: 1,
@@ -80,7 +84,7 @@ class StorageCard extends StatelessWidget {
                 context,
                 icon: Icons.devices_rounded,
                 count: deviceCount,
-                label: 'Devices',
+                label: AppCopy.text('ui27acf320'),
               ),
             ],
           ),

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 part 'transfer_workflow_models_types.dart';
 
 class TransferProof {

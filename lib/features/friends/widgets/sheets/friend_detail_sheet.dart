@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -17,10 +18,11 @@ class FriendDetailSheet extends StatefulWidget {
   final Friend friend;
   final FriendsFeatureState controller;
 
-  static Future<void> show(BuildContext context, Friend friend, FriendsFeatureState controller) {
+  static Future<void> show(
+      BuildContext context, Friend friend, FriendsFeatureState controller) {
     return AppBottomSheet.show<void>(
       context: context,
-      title: 'Friend details',
+      title: AppCopy.text('ui71322d9f'),
       child: FriendDetailSheet(friend: friend, controller: controller),
     );
   }
@@ -71,7 +73,8 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
               ),
               const SizedBox(height: AppTokens.space8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: isOnline
                       ? AppTokens.signalGreen.withValues(alpha: 0.08)
@@ -79,9 +82,13 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  isOnline ? 'Online' : 'Offline',
+                  isOnline
+                      ? AppCopy.text('uibc3b88aa')
+                      : AppCopy.text('uic47c37c8'),
                   style: AppTokens.label.copyWith(
-                    color: isOnline ? AppTokens.signalGreen : AppTokens.mutedTextFor(context),
+                    color: isOnline
+                        ? AppTokens.signalGreen
+                        : AppTokens.mutedTextFor(context),
                     fontWeight: FontWeight.bold,
                     fontSize: 11,
                   ),
@@ -97,7 +104,7 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
           children: [
             Expanded(
               child: AppButton(
-                label: 'Quick share files',
+                label: AppCopy.text('ui13788018'),
                 icon: LucideIcons.send,
                 onTap: () {
                   Navigator.pop(context);
@@ -112,8 +119,11 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
           children: [
             Expanded(
               child: AppButton(
-                label: isFavorite ? 'Remove favorite' : 'Mark favorite',
-                icon: isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
+                label: isFavorite
+                    ? AppCopy.text('ui95ed8147')
+                    : AppCopy.text('ui90dc84ec'),
+                icon:
+                    isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
                 variant: AppButtonVariant.secondary,
                 onTap: () {
                   setState(() {
@@ -125,7 +135,7 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
             const SizedBox(width: 12),
             Expanded(
               child: AppButton(
-                label: 'Remove friend',
+                label: AppCopy.text('ui1b6055cb'),
                 icon: LucideIcons.user_minus,
                 variant: AppButtonVariant.destructive,
                 onTap: () async {

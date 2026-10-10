@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -16,8 +17,8 @@ Future<void> initBackgroundTransferService() async {
       autoStartOnBoot: false,
       isForegroundMode: true,
       notificationChannelId: 'zap_bg_transfer',
-      initialNotificationTitle: 'Zap transfer',
-      initialNotificationContent: 'Preparing to receive…',
+      initialNotificationTitle: AppCopy.text('ui5353e207'),
+      initialNotificationContent: AppCopy.text('uid48ce16f'),
       foregroundServiceNotificationId: 99913,
     ),
     iosConfiguration: IosConfiguration(autoStart: false),

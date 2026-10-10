@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/feature_providers.dart';
@@ -81,16 +82,16 @@ class RecentActivity extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AppSectionHeader(
-              title: 'Recent',
+              title: AppCopy.text('ui50e888fe'),
               actionLabel: 'See all',
               onAction: mainController.showHistory,
             ),
             const SizedBox(height: AppTokens.space8),
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: AppTokens.space20),
               child: AppEmptyState(
-                title: 'No recent activity',
-                subtitle: 'Your completed transfers will appear here.',
+                title: AppCopy.text('ui708cee6e'),
+                subtitle: AppCopy.text('ui9e549ac6'),
               ),
             ),
           ],
@@ -101,7 +102,7 @@ class RecentActivity extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppSectionHeader(
-            title: 'Recent',
+            title: AppCopy.text('ui50e888fe'),
             actionLabel: 'See all',
             onAction: mainController.showHistory,
           ),

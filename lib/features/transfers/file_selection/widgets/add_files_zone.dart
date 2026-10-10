@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -29,13 +30,13 @@ class AddFilesZone extends StatelessWidget {
                   Icon(Icons.create_new_folder_outlined,
                       size: 32, color: AppTokens.textFor(context)),
                   const SizedBox(height: AppTokens.space12),
-                  Text('Browse files',
+                  Text(AppCopy.text('ui138f40b0'),
                       style: AppTokens.titleLg.copyWith(
                         color: AppTokens.textFor(context),
                       )),
                   const SizedBox(height: AppTokens.space4),
                   Text(
-                    'Choose photos, videos, documents, or archives',
+                    AppCopy.text('ui43efba47'),
                     textAlign: TextAlign.center,
                     style: AppTokens.bodyMd.copyWith(
                       color: AppTokens.mutedTextFor(context),

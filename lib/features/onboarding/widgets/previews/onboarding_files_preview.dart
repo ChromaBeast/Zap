@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
@@ -38,7 +39,8 @@ class OnboardingFilesPreview extends StatelessWidget {
                     color: AppTokens.signalBlue.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.folder_rounded, color: AppTokens.signalBlue, size: 20),
+                  child: const Icon(Icons.folder_rounded,
+                      color: AppTokens.signalBlue, size: 20),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -47,7 +49,7 @@ class OnboardingFilesPreview extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Vacation_RAW',
+                        AppCopy.text('uib8b931bf'),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -56,7 +58,7 @@ class OnboardingFilesPreview extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '48 files · 4.8 GB',
+                        AppCopy.text('uiaed3c5d8'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
@@ -67,13 +69,14 @@ class OnboardingFilesPreview extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: AppTokens.signalBlue.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(AppTokens.rFull),
                   ),
-                  child: const Text(
-                    'Full Quality',
+                  child: Text(
+                    AppCopy.text('ui49e4f6f5'),
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
@@ -101,7 +104,8 @@ class OnboardingFilesPreview extends StatelessWidget {
                     color: accentColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(Icons.video_library_rounded, color: accentColor, size: 20),
+                  child: Icon(Icons.video_library_rounded,
+                      color: accentColor, size: 20),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -110,7 +114,7 @@ class OnboardingFilesPreview extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Project_Film_4K.mov',
+                        AppCopy.text('uia36eb1db'),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -119,7 +123,7 @@ class OnboardingFilesPreview extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'ProRes · 8.2 GB',
+                        AppCopy.text('uifb771552'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,

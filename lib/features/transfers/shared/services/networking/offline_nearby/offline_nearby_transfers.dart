@@ -45,12 +45,14 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
   }
 
   void _forgetNearbyTransferState(String transferId) {
+    unawaited(ForegroundServiceManager.stop(transferId: 'nearby:$transferId'));
     _cancelledNearbyTransferIds.remove(transferId);
     _loggedNearbyCancellationIds.remove(transferId);
     _offlineNearbyProgressUiTimesFor(this).remove(transferId);
   }
 
   void _addTransfer(ActiveTransfer transfer) {
+    _syncBackgroundLease(transfer);
     final startedAt = _offlineNearbyTransferStartTimesFor(this);
     while (activeTransfers.length >= OfflineNearbyService._maxTransfers) {
       final oldest = activeTransfers.first;
@@ -116,6 +118,19 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
               : _offlineNearbyEtaFor(this, transferId, progress)),
       phase: phase,
     );
+    _syncBackgroundLease(activeTransfers[index]);
+  }
+
+  void _syncBackgroundLease(ActiveTransfer transfer) {
+    final lease = 'nearby:${transfer.id}';
+    if (transfer.phase.isTerminal ||
+        transfer.phase == TransferUiPhase.waiting) {
+      unawaited(ForegroundServiceManager.stop(transferId: lease));
+    } else {
+      unawaited(ForegroundServiceManager.start(
+          transferId: lease,
+          onInterrupted: (_) => unawaited(cancelTransfer(transfer.id))));
+    }
   }
 
   void _setTransferActions(

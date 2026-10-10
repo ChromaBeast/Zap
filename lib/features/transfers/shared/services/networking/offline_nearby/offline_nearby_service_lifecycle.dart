@@ -5,6 +5,7 @@ void _offlineNearbyHandleLifecycleState(
   AppLifecycleState state,
 ) {
   service._lifecycleState = state;
+  if (AppPlatform.isWindows || ForegroundServiceManager.isRunning) return;
   if (state == AppLifecycleState.resumed) {
     unawaited(_offlineNearbyResumeTransport(service));
     return;
@@ -17,6 +18,10 @@ void _offlineNearbyHandleLifecycleState(
 }
 
 void _offlineNearbyOnClose(LocalNearbyService service) {
+  for (final transfer in service.activeTransfers) {
+    unawaited(
+        ForegroundServiceManager.stop(transferId: 'nearby:${transfer.id}'));
+  }
   WidgetsBinding.instance.removeObserver(service);
   service._authSub?.cancel();
   service._countdownTimer?.cancel();

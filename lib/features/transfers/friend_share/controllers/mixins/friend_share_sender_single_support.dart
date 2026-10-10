@@ -130,7 +130,7 @@ extension FriendShareSenderSingleSupport on FriendShareWorkflow {
         transferId: transferId,
         friendName: friendName,
         status: 'Failed (prepare)',
-        detail: 'Device not ready',
+        detail: AppCopy.text('uifc966021'),
         telemetryEnd: 'no-device-id',
         cancelProgress: false,
       );

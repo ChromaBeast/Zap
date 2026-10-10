@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/utils/asset_directory.dart';
@@ -36,7 +37,7 @@ class ZapWordmark extends StatelessWidget {
         ),
         const SizedBox(height: AppTokens.space12),
         Text(
-          'Zap',
+          AppCopy.text('uife2079dc'),
           textAlign: TextAlign.center,
           style: AppTokens.displayMd.copyWith(
             fontSize: 32,
@@ -47,7 +48,7 @@ class ZapWordmark extends StatelessWidget {
         ),
         const SizedBox(height: AppTokens.space4),
         Text(
-          'Transfer at the speed of light',
+          AppCopy.text('uid63843d4'),
           textAlign: TextAlign.center,
           style: AppTokens.label.copyWith(
             color: AppTokens.mutedTextFor(context),

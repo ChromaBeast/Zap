@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/feature_providers.dart';
@@ -27,13 +28,12 @@ class FileSelectionScreen extends ConsumerWidget {
 
     final discard = await Zap.dialog<bool>(
       AppConfirmDialog(
-        titleText: 'Discard selected files?',
-        contentText:
-            'You have a transfer batch ready. Leaving now will remove the selected files.',
-        primaryLabel: 'Discard',
+        titleText: AppCopy.text('ui277ef7e2'),
+        contentText: AppCopy.text('uifbcf46f0'),
+        primaryLabel: AppCopy.text('ui1e706c21'),
         onPrimary: () => Zap.back<bool>(result: true),
         primaryDestructive: true,
-        secondaryLabel: 'Keep editing',
+        secondaryLabel: AppCopy.text('uid233d38c'),
         onSecondary: () => Zap.back<bool>(result: false),
       ),
     );
@@ -61,7 +61,7 @@ class FileSelectionScreen extends ConsumerWidget {
           padding: EdgeInsets.zero,
           bottomNavigationBar: StickyBottomBar(controller: controller),
           appBar: AppAppBar(
-            titleText: 'Select files',
+            titleText: AppCopy.text('ui4dce18e'),
             leading: AppIconButton(
               icon: Icons.arrow_back,
               onTap: () => _closeSelectionScreen(context, controller),

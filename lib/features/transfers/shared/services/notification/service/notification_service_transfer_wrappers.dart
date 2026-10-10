@@ -18,7 +18,7 @@ extension NotificationServiceTransferWrappers on NotificationService {
     return showTransferNotification(
       title: fileName,
       body: status ??
-          (isDownload ? 'Preparing to receive' : 'Preparing transfer'),
+          (isDownload ? AppCopy.text('ui2ac7a3f9') : AppCopy.text('uif74cf0e')),
       transferId: transferId,
       fileName: fileName,
       isDownload: isDownload,
@@ -63,7 +63,7 @@ extension NotificationServiceTransferWrappers on NotificationService {
     return showTransferNotification(
       title: fileName,
       body: status ??
-          (isDownload ? 'Saved on this device' : 'Saved on recipient device'),
+          (isDownload ? AppCopy.text('ui9ddc09b') : AppCopy.text('uib3eed218')),
       transferId: transferId,
       fileName: fileName,
       isDownload: isDownload,

@@ -9,7 +9,8 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
     Duration connectTimeout = const Duration(seconds: 4),
     PreparedLanConnection? preparedConnection,
   }) async {
-    if (preparedConnection != null && preparedConnection.deviceId != device.id) {
+    if (preparedConnection != null &&
+        preparedConnection.deviceId != device.id) {
       throw StateError('Prepared LAN connection targets another device.');
     }
 
@@ -67,6 +68,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
         }
 
         _activeSockets[transferId] = socket;
+        TransportTransferSupport.stageContent(transferId, file.contentKind);
         try {
           _putTransfer(ActiveTransfer(
             routeLabel: 'LAN Direct',
@@ -79,11 +81,10 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
             targetLabel: device.name,
             batchIndex: index + 1,
             batchCount: validFiles.length,
-            detail: 'Route: LAN socket',
+            detail: AppCopy.text('uid740be84'),
           ));
           started = true;
-          await _notifyStart(
-              transferId, file.name, false, 'Route: LAN socket');
+          await _notifyStart(transferId, file.name, false, 'Route: LAN socket');
 
           // Await the checksum that was started earlier (usually already done).
           final checksum = await checksumFutures[index];
@@ -96,6 +97,8 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
             'transferId': transferId,
             'fileName': file.name,
             'relativePath': file.normalizedRelativePath,
+            if (file.contentKind != ShareContentKind.file)
+              'contentKind': file.contentKind.name,
             'size': file.size,
             'sha256': checksum,
           });
@@ -108,8 +111,8 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
               file: file,
               targetLabel: device.name,
               status: 'skipped',
-              detail: decision['detail'] as String? ??
-                  'Skipped because the file already exists.',
+              detail: decision[AppCopy.text('ui60345894')] as String? ??
+                  AppCopy.text('uif9663874'),
             );
             continue;
           }
@@ -147,9 +150,9 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
               targetLabel: device.name,
               status: status,
               detail: detail ??
-                  (status == 'completed'
-                      ? 'Saved on recipient device over LAN.'
-                      : 'Skipped because the file already exists.'),
+                  (status == "completed"
+                      ? AppCopy.text('ui2b5d3fd5')
+                      : AppCopy.text('uif9663874')),
             );
           } else {
             final detailMsg = detail ?? 'Recipient could not save the file.';
@@ -178,7 +181,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
             _putTransfer(item.copyWith(
               status: 'Failed',
               phase: TransferUiPhase.failed,
-              detail: 'LAN transfer failed: $error',
+              detail: AppCopy.text('ui32ab404a', [(error).toString()]),
             ));
           }
         }
@@ -247,4 +250,3 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
     }
   }
 }
-

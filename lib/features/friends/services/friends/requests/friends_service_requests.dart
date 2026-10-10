@@ -53,11 +53,11 @@ extension FriendsServiceRequests on FriendsService {
 
     _isLoading.value = true;
     try {
-      await zapInvokeFunction(
-          _functions, 'AcceptFriendRequest', {'requesterUid': request.fromUserId});
-      AppToast.success('Friend request accepted');
+      await zapInvokeFunction(_functions, 'AcceptFriendRequest',
+          {'requesterUid': request.fromUserId});
+      AppToast.success(AppCopy.text('uid4027991'));
     } catch (e) {
-      AppToast.error('Failed to accept request', detail: e.toString());
+      AppToast.error(AppCopy.text('uid349b94e'), detail: e.toString());
       rethrow;
     } finally {
       _isLoading.value = false;
@@ -72,9 +72,9 @@ extension FriendsServiceRequests on FriendsService {
       batch.delete(_incomingCol(request.toUserId).doc(request.fromUserId));
       batch.delete(_outgoingCol(request.fromUserId).doc(request.toUserId));
       await batch.commit();
-      AppToast.success('Friend request rejected');
+      AppToast.success(AppCopy.text('ui3bde9a3a'));
     } catch (e) {
-      AppToast.error('Failed to reject request', detail: e.toString());
+      AppToast.error(AppCopy.text('ui584d551d'), detail: e.toString());
       rethrow;
     } finally {
       _isLoading.value = false;
@@ -89,9 +89,9 @@ extension FriendsServiceRequests on FriendsService {
       batch.delete(_outgoingCol(request.fromUserId).doc(request.toUserId));
       batch.delete(_incomingCol(request.toUserId).doc(request.fromUserId));
       await batch.commit();
-      AppToast.success('Friend request cancelled');
+      AppToast.success(AppCopy.text('ui84cf15cb'));
     } catch (e) {
-      AppToast.error('Failed to cancel request', detail: e.toString());
+      AppToast.error(AppCopy.text('ui266258b4'), detail: e.toString());
       rethrow;
     } finally {
       _isLoading.value = false;

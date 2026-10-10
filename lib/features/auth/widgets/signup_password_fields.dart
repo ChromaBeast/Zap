@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -32,7 +33,7 @@ class SignupPasswordFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AuthTextField(
-          label: 'Password',
+          label: AppCopy.text('ui2cc30838'),
           isRequired: true,
           hint: '••••••••',
           controller: passwordController,
@@ -42,9 +43,8 @@ class SignupPasswordFields extends StatelessWidget {
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.newPassword],
           onFieldSubmitted: (_) => confirmFocus.requestFocus(),
-          validator: (v) => (v == null || v.length < 6)
-              ? 'Password must be at least 6 characters'
-              : null,
+          validator: (v) =>
+              (v == null || v.length < 6) ? AppCopy.text('uic936ae54') : null,
         ),
         ValueListenableBuilder<double>(
           valueListenable: strength,
@@ -53,7 +53,7 @@ class SignupPasswordFields extends StatelessWidget {
         ),
         const SizedBox(height: AppTokens.space8),
         AuthTextField(
-          label: 'Confirm password',
+          label: AppCopy.text('ui5ad9dc20'),
           isRequired: true,
           hint: '••••••••',
           controller: confirmPasswordController,
@@ -66,7 +66,7 @@ class SignupPasswordFields extends StatelessWidget {
           autofillHints: const [AutofillHints.newPassword],
           onFieldSubmitted: (_) => onSubmit(),
           validator: (v) => (v != passwordController.text)
-              ? 'Passwords do not match'
+              ? AppCopy.text('uia8bf4976')
               : null,
         ),
       ],

@@ -1,92 +1,87 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:zap/shared/services/system/desktop/desktop_integration_service.dart';
 import 'package:zap/shared/state/zap.dart';
 
+/// Identity-based leases prevent overlapping transfers from stopping protection.
 class ForegroundServiceManager {
   static const _channel = MethodChannel('zap/foreground_service');
-  static int _activeCount = 0;
+  static final Map<String, void Function(String)?> _leases = {};
+  static Future<void> _operations = Future.value();
   static String? _iosTaskId;
+  static bool _nativeRunning = false;
+  static bool get isRunning => _leases.isNotEmpty;
+  static Set<String> get activeTransferIds => Set.unmodifiable(_leases.keys);
 
-  static bool get isRunning => _activeCount > 0;
-
-  /// Must be called once at app startup (before any transfers) to register
-  /// the native → Dart callback handler. Currently only used on iOS to handle
-  /// the expiration notification when the OS kills a background task early.
   static Future<void> initialize() async {
-    if (kIsWeb || !Platform.isIOS) return;
+    if (!Platform.isAndroid && !Platform.isIOS) return;
     _channel.setMethodCallHandler((call) async {
-      if (call.method == 'onExpired') {
-        Zap.log(
-          'ForegroundServiceManager: iOS background task expired by OS — resetting state. '
-          '(was count: $_activeCount, taskId: $_iosTaskId)',
-        );
-        _activeCount = 0;
-        _iosTaskId = null;
+      if (call.method == 'onExpired' || call.method == 'onTimeout') {
+        handleInterruption('background_service_timeout');
+        Zap.log('Transfer background protection expired; recovery retained.');
       }
     });
   }
 
-  static Future<void> start() async {
-    if (kIsWeb) return;
-    _activeCount++;
-    if (_activeCount > 1) {
-      Zap.log('ForegroundServiceManager: Service already running (active count: $_activeCount)');
-      return;
-    }
-
-    if (Platform.isAndroid) {
-      try {
-        final success = await _channel.invokeMethod<bool>('start') ?? false;
-        if (success) {
-          Zap.log('ForegroundServiceManager: Foreground service started (active count: $_activeCount)');
-        }
-      } catch (e) {
-        Zap.log('ForegroundServiceManager: Failed to start foreground service: $e');
-      }
-    } else if (Platform.isIOS) {
-      try {
-        final taskId = await _channel.invokeMethod<String>('start');
-        if (taskId != null) {
-          _iosTaskId = taskId;
-          Zap.log('ForegroundServiceManager: iOS background task started: $taskId (active count: $_activeCount)');
-        }
-      } catch (e) {
-        Zap.log('ForegroundServiceManager: Failed to start iOS background task: $e');
-      }
-    }
+  static Future<void> start(
+      {String transferId = 'legacy', void Function(String)? onInterrupted}) {
+    _leases.putIfAbsent(transferId, () => onInterrupted);
+    return _synchronize();
   }
 
-  static Future<void> stop() async {
-    if (kIsWeb) return;
-    if (_activeCount == 0) return;
-    _activeCount--;
-    if (_activeCount > 0) {
-      Zap.log('ForegroundServiceManager: Service still needed (active count: $_activeCount)');
-      return;
-    }
+  static Future<void> stop({String transferId = 'legacy'}) {
+    _leases.remove(transferId);
+    return _synchronize();
+  }
 
-    if (Platform.isAndroid) {
-      try {
-        final success = await _channel.invokeMethod<bool>('stop') ?? false;
-        if (success) {
-          Zap.log('ForegroundServiceManager: Foreground service stopped');
-        }
-      } catch (e) {
-        Zap.log('ForegroundServiceManager: Failed to stop foreground service: $e');
+  static Future<void> _synchronize() {
+    return _operations = _operations.then((_) async {
+      if (Platform.isWindows) {
+        await Zap.maybeFind<DesktopIntegrationService>()?.setActive(isRunning);
+        return;
       }
-    } else if (Platform.isIOS) {
-      if (_iosTaskId == null) return;
+      if (!Platform.isAndroid && !Platform.isIOS) return;
       try {
-        final success = await _channel.invokeMethod<bool>('stop', {'taskId': _iosTaskId}) ?? false;
-        if (success) {
-          Zap.log('ForegroundServiceManager: iOS background task stopped: $_iosTaskId');
+        if (isRunning && !_nativeRunning) {
+          final hi = GetStorage().read<String>('app.locale') == 'hi';
+          final result = await _channel.invokeMethod<Object>('start', {
+            'title': hi ? 'ट्रांसफर चल रहा है' : 'File transfer active',
+            'body': hi
+                ? 'ज़ैप बैकग्राउंड में ट्रांसफर जारी रख रहा है'
+                : 'Zap is keeping your transfer active in the background',
+          });
+          if (Platform.isIOS) _iosTaskId = result as String?;
+          _nativeRunning =
+              Platform.isAndroid ? result == true : _iosTaskId != null;
+          if (!_nativeRunning) {
+            throw PlatformException(code: 'background_service_start_failed');
+          }
+        } else if (!isRunning && _nativeRunning) {
+          await _channel.invokeMethod<Object>('stop', {'taskId': _iosTaskId});
+          _nativeRunning = false;
           _iosTaskId = null;
         }
-      } catch (e) {
-        Zap.log('ForegroundServiceManager: Failed to stop iOS background task: $e');
+      } on PlatformException catch (error) {
+        handleInterruption(error.code);
+      } on MissingPluginException {
+        // Background receive isolates already own their foreground service.
+        Zap.log('Foreground service channel unavailable in this engine.');
       }
+    }).catchError((Object error) {
+      Zap.log('Background protection failed: $error');
+    });
+  }
+
+  /// Releases all protection and informs each transport to retain recovery state.
+  static void handleInterruption(String reason) {
+    final callbacks = List.of(_leases.values);
+    _leases.clear();
+    _nativeRunning = false;
+    _iosTaskId = null;
+    for (final callback in callbacks) {
+      callback?.call(reason);
     }
   }
 }

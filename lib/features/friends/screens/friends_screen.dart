@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -23,8 +24,8 @@ class FriendsScreen extends StatelessWidget {
     if (Zap.isRegistered<WebRTCManager>()) {
       unawaited(
         Zap.find<WebRTCManager>().prewarmConnectionResources().catchError(
-          (e) => Zap.log('FriendsScreen: TURN pre-warm failed: $e'),
-        ),
+              (e) => Zap.log('FriendsScreen: TURN pre-warm failed: $e'),
+            ),
       );
     }
     final controller = Zap.find<FriendsFeatureState>();
@@ -46,8 +47,8 @@ class FriendsScreen extends StatelessWidget {
                 ResponsiveContent(
                   padding: EdgeInsets.zero,
                   child: AppPageHeader(
-                    title: 'Friends',
-                    subtitle: 'Manage your connections and requests',
+                    title: AppCopy.text('ui63cc7b7a'),
+                    subtitle: AppCopy.text('ui65720d51'),
                     leading: canPop
                         ? AppPageHeaderButton(
                             icon: LucideIcons.arrow_left,
@@ -81,7 +82,8 @@ class FriendsScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(18),
                               boxShadow: [
                                 BoxShadow(
-                                  color: theme.colorScheme.primary.withValues(alpha: 0.35),
+                                  color: theme.colorScheme.primary
+                                      .withValues(alpha: 0.35),
                                   blurRadius: 10,
                                   offset: const Offset(0, 4),
                                 ),
@@ -89,8 +91,8 @@ class FriendsScreen extends StatelessWidget {
                             ),
                             indicatorSize: TabBarIndicatorSize.tab,
                             labelColor: Colors.white,
-                            unselectedLabelColor:
-                                theme.colorScheme.onSurface.withValues(alpha: 0.62),
+                            unselectedLabelColor: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.62),
                             labelStyle: theme.textTheme.labelLarge?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
@@ -176,15 +178,16 @@ class _GlowingAddFriendFab extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(18),
-          child: const Padding(
+          child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.person_add_alt_1_rounded, color: Colors.white, size: 20),
+                Icon(Icons.person_add_alt_1_rounded,
+                    color: Colors.white, size: 20),
                 SizedBox(width: 10),
                 Text(
-                  'Find people',
+                  AppCopy.text('uif955511d'),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,

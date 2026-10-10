@@ -1,4 +1,9 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
+import 'package:zap/features/transfers/shared/services/share/share_content_service.dart';
+import 'package:zap/shared/services/device/foreground_service_manager.dart';
+import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';
+import 'package:flutter/material.dart';
 import 'dart:io' show File;
 
 import 'package:zap/shared/state/zap.dart';
@@ -10,6 +15,7 @@ import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
+import 'package:zap/features/transfers/shared/widgets/share_content_preview.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/features/transfers/history/models/history_activity_preview_entry.dart';
@@ -167,8 +173,8 @@ class HistoryFeatureState extends AppFeatureState {
       Zap.log('HistoryFeatureState: clearHistory failed: $e');
       ErrorFeedbackMapper.showToast(
         e,
-        fallbackTitle: 'Failed to clear history',
-        fallbackDetail: 'Please try again.',
+        fallbackTitle: AppCopy.text('ui111d6118'),
+        fallbackDetail: AppCopy.text('ui743c7de0'),
       );
     }
   }
@@ -194,15 +200,28 @@ class HistoryFeatureState extends AppFeatureState {
         await _fileActions.deletePath(item.filePath!);
       }
       await _historyService.deleteEntry(item.id);
+      final metadata = metadataFor(item);
+      final source = metadata?.sourcePath ?? item.filePath;
+      final recoverable = ForegroundServiceManager.isRunning ||
+          _metadataService.sourceReferencedElsewhere(source, item.id) ||
+          Zap.isRegistered<TransferRecoveryService>() &&
+              Zap.find<TransferRecoveryService>().jobs.any(
+                  (job) => job.files.any((file) => file.filePath == source));
+      if (item.isSender &&
+          !recoverable &&
+          metadata?.contentKind != ShareContentKind.file) {
+        await ShareContentService.cleanupSource(
+            metadata?.sourcePath ?? item.filePath);
+      }
       _metadataService.removeHistory(item.id);
       AppToast.success(
-        deleteFile ? 'Deleted file and history' : 'Removed from history',
+        deleteFile ? AppCopy.text('ui3f5decad') : AppCopy.text('uifd4a0565'),
       );
     } catch (e) {
       ErrorFeedbackMapper.showToast(
         e,
-        fallbackTitle: 'Could not remove item',
-        fallbackDetail: 'Please try again.',
+        fallbackTitle: AppCopy.text('uid85891e0'),
+        fallbackDetail: AppCopy.text('ui743c7de0'),
       );
     }
   }

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/profile/models/setup_item.dart';
@@ -66,7 +67,7 @@ class ChecklistCompletedTile extends StatelessWidget {
           ),
           const SizedBox(width: AppTokens.space12),
           Text(
-            'Done',
+            AppCopy.text('ui8dd31791'),
             style: AppTokens.label.copyWith(
               color: isDark ? AppTokens.signalGreen : AppTokens.successStrong,
               fontWeight: FontWeight.w700,

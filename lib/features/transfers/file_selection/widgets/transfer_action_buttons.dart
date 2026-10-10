@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -43,8 +44,11 @@ class TransferActionButtons extends StatelessWidget {
             children: [
               Text(
                 summary.hasFiles
-                    ? '${summary.countLabel} ready | ${summary.sizeLabel}'
-                    : 'Pick files first, then choose a target.',
+                    ? AppCopy.text('uic4eeaa73', [
+                        (summary.countLabel).toString(),
+                        (summary.sizeLabel).toString()
+                      ])
+                    : AppCopy.text('uib27e438d'),
                 style: AppTokens.titleMd.copyWith(
                   color: AppTokens.textFor(context),
                 ),
@@ -72,10 +76,9 @@ class TransferActionButtons extends StatelessWidget {
                   ),
                   const SizedBox(width: AppTokens.space8),
                   AppIconButton(
-                    tooltip: 'Scan a QR code instead',
+                    tooltip: AppCopy.text('uiee6f9829'),
                     icon: LucideIcons.qr_code,
-                    onTap:
-                        canSend ? () => Zap.toNamed(AppRoutes.scanQr) : null,
+                    onTap: canSend ? () => Zap.toNamed(AppRoutes.scanQr) : null,
                   ),
                 ],
               ),

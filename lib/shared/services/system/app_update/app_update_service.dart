@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -41,11 +42,11 @@ class AppUpdateService extends AppResource with WidgetsBindingObserver {
   }
 
   String get title {
-    if (!hasCompletedInitialCheck.value) return 'Checking for updates';
-    if (isBlockingUpdateRequired) return 'Update required';
-    if (isRestartRequired) return 'Restart to update';
-    if (isPatchAvailable) return 'Update available';
-    return 'Checking for updates';
+    if (!hasCompletedInitialCheck.value) return AppCopy.text('ui27b05f68');
+    if (isBlockingUpdateRequired) return AppCopy.text('ui825b7695');
+    if (isRestartRequired) return AppCopy.text('uibbbbda26');
+    if (isPatchAvailable) return AppCopy.text('ui676409df');
+    return AppCopy.text('ui27b05f68');
   }
 
   String get message {
@@ -165,7 +166,7 @@ class AppUpdateService extends AppResource with WidgetsBindingObserver {
       await _coordinator.runAction(intent);
     } catch (e) {
       lastActionError.value = e.toString();
-      AppToast.error('Could not start update', detail: e.toString());
+      AppToast.error(AppCopy.text('ui889579c'), detail: e.toString());
     } finally {
       isRunningPrimaryAction.value = false;
       await refresh();

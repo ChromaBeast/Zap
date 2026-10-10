@@ -22,7 +22,7 @@ mixin _LocalShareWebRTCMixin
     }
     _setActions(
       transferId,
-      secondaryLabel: 'Cancel',
+      secondaryLabel: AppCopy.text('ui35afca3b'),
       secondaryAction: () {
         unawaited(_showCancelTransferDialog(transferId));
       },
@@ -38,12 +38,12 @@ mixin _LocalShareWebRTCMixin
     }
     Zap.dialog(
       AppConfirmDialog(
-        titleText: 'Cancel transfer?',
+        titleText: AppCopy.text('uidf515d7'),
         contentText:
-            'This will stop ${transfer.fileName} and end the current session.',
-        secondaryLabel: 'Keep transfer',
+            AppCopy.text('uib454ab75', [(transfer.fileName).toString()]),
+        secondaryLabel: AppCopy.text('ui8228f82b'),
         onSecondary: Zap.back,
-        primaryLabel: 'Cancel transfer',
+        primaryLabel: AppCopy.text('ui5f355512'),
         primaryDestructive: true,
         onPrimary: () {
           Zap.back();
@@ -60,7 +60,7 @@ mixin _LocalShareWebRTCMixin
     _update(
       transferId,
       status: 'Cancelling…',
-      detail: 'Stopping transfer…',
+      detail: AppCopy.text('ui6d23bbbc'),
       phase: TransferUiPhase.cancelled,
     );
     try {
@@ -77,7 +77,7 @@ mixin _LocalShareWebRTCMixin
         phase: transfer.phase,
       );
       _setLiveCancelAction(transferId);
-      AppToast.error('Failed to cancel transfer', detail: e.toString());
+      AppToast.error(AppCopy.text('ui57610f00'), detail: e.toString());
     }
   }
 
@@ -94,9 +94,7 @@ mixin _LocalShareWebRTCMixin
             ? null
             : _etaRemainingForProgress(transferId, displayProgress),
         status: isTerminalProgress
-            ? (transfer.isDownload
-                ? 'Finalizing…'
-                : 'Waiting for receiver…')
+            ? (transfer.isDownload ? 'Finalizing…' : 'Waiting for receiver…')
             : null,
         phase: isTerminalProgress
             ? TransferUiPhase.verifying
@@ -110,9 +108,7 @@ mixin _LocalShareWebRTCMixin
           isDownload: transfer.isDownload,
           progress: displayProgress,
           status: isTerminalProgress
-              ? (transfer.isDownload
-                  ? 'Finalizing…'
-                  : 'Waiting for receiver…')
+              ? (transfer.isDownload ? 'Finalizing…' : 'Waiting for receiver…')
               : (transfer.isDownload
                   ? 'Receiving on this device…'
                   : 'Sending to recipient…'),
@@ -125,8 +121,9 @@ mixin _LocalShareWebRTCMixin
     _webRTCManager.addProgressListener(_progressListener!);
 
     _transferFinalizedListener = (finalization) {
-      final activeId =
-          _transfers.containsKey(finalization.transferId) ? finalization.transferId : _activeTransferId();
+      final activeId = _transfers.containsKey(finalization.transferId)
+          ? finalization.transferId
+          : _activeTransferId();
       if (activeId == null) return;
       final transfer = _transfers[activeId];
       _transferSessionIds.remove(activeId);

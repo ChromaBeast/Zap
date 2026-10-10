@@ -1,6 +1,8 @@
 part of 'nearby_native_transport_service.dart';
 
-extension NearbyNativeTransportServicePersistence on NearbyNativeTransportService {
+extension NearbyNativeTransportServicePersistence
+    on NearbyNativeTransportService {
+  bool canAttemptDevice(DeviceModel device) => isSupportedPlatform && _started;
   Future<void> _sendResult(
     String endpointId,
     int payloadId, {
@@ -72,10 +74,12 @@ extension NearbyNativeTransportServicePersistence on NearbyNativeTransportServic
         .firstWhereOrNull((d) => d.id == userOrDeviceName);
     if (device != null) {
       resolvedName = device.name;
-    } else if (userOrDeviceName == 'My Device' || userOrDeviceName == 'my_device') {
+    } else if (userOrDeviceName == 'My Device' ||
+        userOrDeviceName == 'my_device') {
       resolvedName = 'My Device';
     } else {
-      final isDeviceId = RegExp(r'^[a-zA-Z0-9_-]{8,}$').hasMatch(userOrDeviceName);
+      final isDeviceId =
+          RegExp(r'^[a-zA-Z0-9_-]{8,}$').hasMatch(userOrDeviceName);
       if (isDeviceId) {
         resolvedName = 'My Device';
       }
@@ -96,6 +100,7 @@ extension NearbyNativeTransportServicePersistence on NearbyNativeTransportServic
       TransportTransferSupport.findTransfer(activeTransfers, id);
 
   void _putTransfer(ActiveTransfer transfer) {
-    TransportTransferSupport.upsertTransfer(activeTransfers, transfer);
+    TransportTransferSupport.upsertTransfer(activeTransfers, transfer,
+        onInterrupted: (_) => unawaited(cancelTransfer(transfer.id)));
   }
 }

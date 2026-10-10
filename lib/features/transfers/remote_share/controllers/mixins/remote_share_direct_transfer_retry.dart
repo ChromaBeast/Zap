@@ -20,7 +20,7 @@ void _scheduleDirectTransferRetry(
 }) {
   controller._setTransferActions(
     entry.transferId,
-    primaryLabel: 'Retry',
+    primaryLabel: AppCopy.text('ui8036af59'),
     primaryAction: () {
       controller._setTransferActions(entry.transferId);
       unawaited(controller._sendDirectFileToTarget(
@@ -34,7 +34,7 @@ void _scheduleDirectTransferRetry(
         transferId: entry.transferId,
       ));
     },
-    secondaryLabel: 'Dismiss',
+    secondaryLabel: AppCopy.text('ui265915f3'),
     secondaryAction: () {
       controller._clearRemoteRecovery([entry.transferId]);
       _dismissRemoteTransfer(controller, entry.transferId);

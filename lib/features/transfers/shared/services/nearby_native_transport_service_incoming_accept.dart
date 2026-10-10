@@ -55,7 +55,7 @@ extension NearbyNativeTransportServiceIncomingAccept
     }
 
     final decision = await TransferAcceptDialog.show(
-      titleText: 'Incoming nearby file',
+      titleText: AppCopy.text('ui2a951d42'),
       senderLabel: senderLabel,
       summaryName: meta.fileName,
       sizeLabel: '${(meta.size / (1024 * 1024)).toStringAsFixed(2)} MB',
@@ -86,9 +86,8 @@ extension NearbyNativeTransportServiceIncomingAccept
     );
     if (!finalHealth.writable || !finalHealth.enoughSpace) {
       AppToast.error(
-        'Not enough storage',
-        detail:
-            finalHealth.errorMessage ?? 'Choose another folder and try again.',
+        AppCopy.text('ui708f6d67'),
+        detail: finalHealth.errorMessage ?? AppCopy.text('ui9a8f1dc1'),
       );
       return _acceptIncomingTransfer(meta, receivePrefs: receivePrefs);
     }

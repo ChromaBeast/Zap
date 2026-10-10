@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/account_handle_service.dart';
@@ -50,8 +51,8 @@ class _HandleChangeDialogState extends State<HandleChangeDialog> {
       if (mounted) {
         setState(() => _available = false);
         AppToast.error(
-          'Could not change username',
-          detail: 'It may have been taken. Choose another and try again.',
+          AppCopy.text('ui319d40af'),
+          detail: AppCopy.text('ui7dbb062c'),
         );
       }
     } finally {
@@ -62,7 +63,7 @@ class _HandleChangeDialogState extends State<HandleChangeDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Change username'),
+      title: Text(AppCopy.text('ui9560812f')),
       content: Form(
         key: _formKey,
         child: SizedBox(
@@ -81,13 +82,13 @@ class _HandleChangeDialogState extends State<HandleChangeDialog> {
       actions: [
         AppButton(
           onTap: _saving ? null : () => Navigator.of(context).pop(),
-          label: 'Cancel',
+          label: AppCopy.text('ui35afca3b'),
           variant: AppButtonVariant.ghost,
           size: AppButtonSize.sm,
         ),
         AppButton(
           onTap: _available && !_saving ? _save : null,
-          label: 'Save',
+          label: AppCopy.text('ui4d2d5d68'),
           isLoading: _saving,
           size: AppButtonSize.sm,
         ),

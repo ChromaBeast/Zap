@@ -1,4 +1,6 @@
 import 'dart:ui';
+import 'package:zap/l10n/app_copy.dart';
+import 'package:zap/shared/services/system/desktop/desktop_integration_service.dart';
 
 import 'package:zap/shared/state/zap.dart';
 import 'package:get_storage/get_storage.dart';
@@ -11,6 +13,7 @@ class LocaleService extends AppResource {
 
   final supportedLocales = const <Locale>[
     Locale('en'),
+    Locale('hi'),
   ];
 
   final locale = const Locale('en').signal;
@@ -23,18 +26,26 @@ class LocaleService extends AppResource {
       final parts = saved.split('_');
       final restored =
           parts.length == 2 ? Locale(parts[0], parts[1]) : Locale(parts[0]);
-      locale.value =
-          restored.languageCode == 'en' ? restored : const Locale('en');
+      locale.value = supportedLocales
+              .any((value) => value.languageCode == restored.languageCode)
+          ? Locale(restored.languageCode)
+          : const Locale('en');
     }
+    AppCopy.language = locale.value.languageCode;
   }
 
   Future<void> setLocale(Locale next) async {
-    if (next.languageCode != 'en') next = const Locale('en');
+    next =
+        supportedLocales.any((value) => value.languageCode == next.languageCode)
+            ? Locale(next.languageCode)
+            : const Locale('en');
     locale.value = next;
+    AppCopy.language = next.languageCode;
     final code = next.countryCode == null
         ? next.languageCode
         : '${next.languageCode}_${next.countryCode}';
     await _storage.write(_localeKey, code);
     Zap.updateLocale(next);
+    await Zap.maybeFind<DesktopIntegrationService>()?.updateConfiguration();
   }
 }

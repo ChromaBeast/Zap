@@ -51,15 +51,15 @@ Widget _buildTransferProgressContent({
           : cs.error)
       : cs.primary;
   final badgeLabel = phase == TransferUiPhase.completed
-      ? 'Done'
+      ? AppCopy.text('ui8dd31791')
       : phase == TransferUiPhase.failed
-          ? 'Failed'
+          ? AppCopy.text('ui5579c3d4')
           : phase == TransferUiPhase.cancelled
-              ? 'Cancelled'
+              ? AppCopy.text('uia62b09bc')
               : status.toLowerCase().contains('queued')
-                  ? 'Queued'
+                  ? AppCopy.text('ui9e437c74')
                   : progress >= 1.0 && phase == TransferUiPhase.transferring
-                      ? 'Finishing'
+                      ? AppCopy.text('ui86e0e3ee')
                       : phase.label;
 
   final isDark = Theme.of(context).brightness == Brightness.dark;
