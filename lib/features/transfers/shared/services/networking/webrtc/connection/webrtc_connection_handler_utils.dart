@@ -47,7 +47,7 @@ extension WebRTCConnectionHandlerUtils on WebRTCManager {
     _preparedPeerConfiguration = null;
     if (prepared != null && !matches) unawaited(prepared.close());
     if (matches) return prepared;
-    return createPeerConnection(config);
+    return _peerConnectionFactory(config);
   }
 
   void _closePreparedPeerConnection() {
@@ -72,7 +72,7 @@ extension WebRTCConnectionHandlerUtils on WebRTCManager {
     final probe = () async {
       try {
         await _refreshTurnConfiguration();
-        final testPc = await createPeerConnection(_buildRtcConfiguration());
+        final testPc = await _peerConnectionFactory(_buildRtcConfiguration());
         await testPc.close();
         _peerConnectionSupportCache = true;
         return true;
@@ -119,7 +119,7 @@ extension WebRTCConnectionHandlerUtils on WebRTCManager {
       }
       try {
         final config = _buildRtcConfiguration();
-        final peerConnection = await createPeerConnection(config);
+        final peerConnection = await _peerConnectionFactory(config);
         if (_peerConnection != null || hasActiveTransferAdmission) {
           await peerConnection.close();
           return;

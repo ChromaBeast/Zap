@@ -146,6 +146,14 @@ class FakeSignalDatabaseReference implements DatabaseReference {
   int removeCalls = 0;
 
   Object? storedValue;
+  final writes = <Object?>[];
+  @override
+  DatabaseReference push() => this;
+  @override
+  Future<void> set(Object? value) async {
+    storedValue = value;
+    writes.add(value);
+  }
 
   @override
   Future<void> remove() async {

@@ -18,7 +18,7 @@ extension FriendsServiceSafety on FriendsService {
   }) async {
     final currentUser = _auth.currentUser;
     if (currentUser == null) throw Exception('Not authenticated');
-    await ensureCallableAuthReady(requireVerifiedEmail: true);
+    await ensureCallableAuthReady(auth: _auth, requireVerifiedEmail: true);
 
     _isLoading.value = true;
     try {

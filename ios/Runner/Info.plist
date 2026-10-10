@@ -45,6 +45,27 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneDelegateClassName</key>
+					<string>FlutterSceneDelegate</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
 	
 	<!-- Permissions -->
 	<key>NSPhotoLibraryUsageDescription</key>
@@ -53,6 +74,12 @@
 	<string>Zap needs camera access to scan QR codes.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Zap needs local network access to discover devices.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_zap._tcp</string>
+	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Zap needs location permission to identify the Wi-Fi network for nearby sharing.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Zap needs microphone access for WebRTC connections.</string>
 

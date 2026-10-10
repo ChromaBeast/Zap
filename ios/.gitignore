@@ -14,6 +14,8 @@ Icon?
 **/.symlinks/
 profile
 xcuserdata
+# Xcode resolves the Flutter-generated Swift package graph locally.
+**/xcshareddata/swiftpm/Package.resolved
 **/.generated/
 Flutter/App.framework
 Flutter/Flutter.framework

@@ -1,12 +1,3 @@
-// Covers remote_share_direct_transfer_batch.dart and
-// remote_share_direct_transfer_batch_entries.dart through public
-// RemoteShareWorkflow.sendFilesToDeviceBatch (the batch functions are
-// library-private). The WebRTCManager is REAL because sendData/
-// bindOutgoingTransferToSession are extension methods a Fake cannot
-// intercept; a replayed session_created binds the outgoing transfer and the
-// send then fails deterministically at the closed data channel. Stubbed:
-// DirectTransferService.connectToTarget, orchestration nudges, telemetry,
-// session keep-alive and Firebase are faked - see *_fakes.dart.
 import 'dart:async';
 import 'dart:io';
 
@@ -38,6 +29,7 @@ import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/utils/transfer_checksum.dart';
 
 part 'remote_share_direct_transfer_batch_test_fakes.dart';
 
@@ -54,6 +46,7 @@ void main() {
   late _RecordingTelemetry telemetry;
   late RemoteShareWorkflow controller;
   late DeviceModel device;
+  final createdFiles = <ShareableFile>[];
 
   ActiveTransfer rowById(String id) => controller.activeRemoteTransfers
       .firstWhere((transfer) => transfer.id == id);
@@ -70,7 +63,9 @@ void main() {
   Future<ShareableFile> makeFile(String name) async {
     final file = File('${tempDir.path}${Platform.pathSeparator}$name');
     await file.writeAsBytes(List.generate(16, (i) => i));
-    return ShareableFile(name: name, path: file.path, size: 16);
+    final item = ShareableFile(name: name, path: file.path, size: 16);
+    createdFiles.add(item);
+    return item;
   }
 
   bool notReusable() =>
@@ -83,7 +78,6 @@ void main() {
   }
 
   setUpAll(() async {
-    // Shared dir: unawaited checksum primes may outlive a single test.
     tempDir = await Directory.systemTemp.createTemp('zap_remote_batch');
   });
 
@@ -141,6 +135,10 @@ void main() {
   });
 
   tearDown(() async {
+    // Join checksum primes before another test overwrites the shared fixtures.
+    await Future.wait(
+        createdFiles.map(TransferChecksum.sha256ForShareableFile));
+    createdFiles.clear();
     controller.onClose();
     directService.onClose();
     webRTCManager.dispose();
@@ -168,6 +166,7 @@ void main() {
       expect((r.phase, r.actionLabel), (TransferUiPhase.failed, 'Retry'));
       expect(r.secondaryActionLabel, 'Dismiss');
     }
+
     rows.forEach(checkFailedRow);
     expect(rows.map((r) => (r.batchCount, r.targetLabel, r.isDownload)),
         everyElement((2, 'My Laptop', false)));
@@ -177,7 +176,8 @@ void main() {
     expect(statusesFor(rows[1].id), ['Queued in batch…', 'Failed (send)']);
     expect(sentBlocked(rows[0].id), isTrue);
     expect(sentBlocked(rows[1].id), isFalse);
-    expect(db.setPaths.where((p) => p.startsWith('transfers/sender-1/')), hasLength(2));
+    expect(db.setPaths.where((p) => p.startsWith('transfers/sender-1/')),
+        hasLength(2));
     final started =
         telemetry.recordedEvents.singleWhere((e) => e.$2 == 'send_started');
     expect(started.$1, rows[0].id);
@@ -200,8 +200,8 @@ void main() {
 
     await controller.sendFilesToDeviceBatch(files, device);
 
-    final started = telemetry.recordedEvents
-        .firstWhere((e) => e.$2 == 'send_started');
+    final started =
+        telemetry.recordedEvents.firstWhere((e) => e.$2 == 'send_started');
     expect(started.$3?['checksumEnabled'], false);
     expect(orchestration.nudgeFileNames.single, 'a.txt');
   });
@@ -211,8 +211,8 @@ void main() {
 
     await controller.sendFilesToDeviceBatch(files, device);
 
-    final victim =
-        controller.activeRemoteTransfers.firstWhere((r) => r.fileName == 'a.txt');
+    final victim = controller.activeRemoteTransfers
+        .firstWhere((r) => r.fileName == 'a.txt');
     final retriedId = victim.id;
     expect(sentBlocked(retriedId), isTrue);
     victim.action!();

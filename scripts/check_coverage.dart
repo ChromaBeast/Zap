@@ -1,15 +1,17 @@
 import 'dart:io';
 
-void main() async {
+void main(List<String> args) async {
   final lcovFile = File('coverage/lcov.info');
   if (!lcovFile.existsSync()) {
-    stderr.writeln('Error: coverage/lcov.info not found. Please run tests with --coverage.');
+    stderr.writeln(
+        'Error: coverage/lcov.info not found. Please run tests with --coverage.');
     exit(1);
   }
 
   final lines = await lcovFile.readAsLines();
   int totalFound = 0;
   int totalHit = 0;
+  final files = <({String path, int found, int hit})>[];
 
   // Generated code (*.g.dart / *.freezed.dart) is not hand-testable and is
   // excluded from the analyzer elsewhere too.
@@ -36,6 +38,7 @@ void main() async {
     }
     totalFound += fileFound;
     totalHit += fileHit;
+    files.add((path: normalized, found: fileFound, hit: fileHit));
     currentFile = null;
   }
 
@@ -55,6 +58,18 @@ void main() async {
   }
   flush();
 
+  final reportArg =
+      args.where((arg) => arg.startsWith('--report=')).firstOrNull;
+  if (args.contains('--report') || reportArg != null) {
+    final prefix = reportArg?.substring('--report='.length) ?? '';
+    files.sort((a, b) => (b.found - b.hit).compareTo(a.found - a.hit));
+    stdout.writeln('Largest coverage gaps (missing / total executable lines):');
+    for (final file
+        in files.where((file) => file.path.startsWith(prefix)).take(100)) {
+      stdout.writeln('${file.found - file.hit} / ${file.found}: ${file.path}');
+    }
+  }
+
   if (totalFound == 0) {
     stdout.writeln('No lines found for coverage calculations.');
     exit(0);
@@ -63,11 +78,13 @@ void main() async {
   final coveragePercent = (totalHit / totalFound) * 100;
   stdout.writeln('Total lines found: $totalFound');
   stdout.writeln('Total lines hit: $totalHit');
-  stdout.writeln('Computed code coverage: ${coveragePercent.toStringAsFixed(2)}%');
+  stdout.writeln(
+      'Computed code coverage: ${coveragePercent.toStringAsFixed(2)}%');
 
   const minCoverage = 60.0;
   if (coveragePercent < minCoverage) {
-    stderr.writeln('Error: Code coverage (${coveragePercent.toStringAsFixed(2)}%) is below the minimum threshold of $minCoverage%.');
+    stderr.writeln(
+        'Error: Code coverage (${coveragePercent.toStringAsFixed(2)}%) is below the minimum threshold of $minCoverage%.');
     exit(1);
   }
 
