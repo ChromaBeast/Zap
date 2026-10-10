@@ -13,7 +13,9 @@ import 'package:zap/features/profile/widgets/sheets/handle_change_dialog.dart';
 part 'privacy_discovery_sheet_tiles.dart';
 
 class PrivacyDiscoverySheet extends StatefulWidget {
-  const PrivacyDiscoverySheet({super.key});
+  const PrivacyDiscoverySheet({super.key, this.handleService});
+
+  final AccountHandleService? handleService;
 
   static void show() {
     Zap.bottomSheet(
@@ -34,7 +36,7 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
   List<BlockedUser> _blockedUsers = const [];
   bool _isSaving = false;
   String? _currentHandle;
-  final _handleService = AccountHandleService();
+  late final _handleService = widget.handleService ?? AccountHandleService();
 
   @override
   void initState() {

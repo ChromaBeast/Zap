@@ -93,7 +93,8 @@ extension FriendShareSenderBatch on FriendShareWorkflow {
         _retryBatch(descriptors, friendUid, friendName: friendName);
         return;
       }
-      for (final desc in descriptors) {
+      await _finishUnselectedBatchFiles(descriptors, acceptedDescriptors);
+      for (final desc in acceptedDescriptors) {
         _update(desc.transferId, detail: '');
       }
       _orchestration.markRequestResolved(requestId);
@@ -145,4 +146,3 @@ extension FriendShareSenderBatch on FriendShareWorkflow {
     }
   }
 }
-
