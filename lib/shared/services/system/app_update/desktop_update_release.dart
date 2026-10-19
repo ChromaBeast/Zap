@@ -10,6 +10,7 @@ class DesktopUpdateRelease {
     required this.sha256,
     required this.size,
     required this.notes,
+    this.platform = 'windows-x64',
   });
 
   final AppVersion version;
@@ -17,6 +18,7 @@ class DesktopUpdateRelease {
   final String sha256;
   final int size;
   final String notes;
+  final String platform;
 
   static const maxInstallerSize = 1024 * 1024 * 1024;
 
@@ -24,6 +26,7 @@ class DesktopUpdateRelease {
   static Future<DesktopUpdateRelease> verify(
     List<int> envelopeBytes, {
     required String publicKey,
+    String expectedPlatform = 'windows-x64',
   }) async {
     final envelope = jsonDecode(utf8.decode(envelopeBytes));
     if (envelope is! Map || envelope['schema'] != 1) {
@@ -46,20 +49,27 @@ class DesktopUpdateRelease {
     final hash = data['sha256'] as String;
     final size = data['size'] as int;
     final notes = data['notes'] as String? ?? '';
-    if (data['platform'] != 'windows-x64' ||
+    final extension = expectedPlatform == 'macos-universal' ? '.zip' : '.exe';
+    if (!['windows-x64', 'macos-universal'].contains(expectedPlatform) ||
+        data['platform'] != expectedPlatform ||
         version.hasPreRelease ||
         url.scheme != 'https' ||
         url.host.isEmpty ||
         url.userInfo.isNotEmpty ||
         url.fragment.isNotEmpty ||
-        !url.path.endsWith('.exe') ||
+        !url.path.endsWith(extension) ||
         !RegExp(r'^[a-f0-9]{64}$').hasMatch(hash) ||
         size <= 0 ||
         size > maxInstallerSize ||
         notes.length > 16000) {
-      throw const FormatException('Invalid Windows update release');
+      throw const FormatException('Invalid desktop update release');
     }
     return DesktopUpdateRelease(
-        version: version, url: url, sha256: hash, size: size, notes: notes);
+        version: version,
+        url: url,
+        sha256: hash,
+        size: size,
+        notes: notes,
+        platform: expectedPlatform);
   }
 }

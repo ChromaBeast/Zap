@@ -1,4 +1,4 @@
-"""Create an Ed25519-signed Windows update feed using OpenSSL (no pip setup)."""
+"""Create an Ed25519-signed desktop update feed using OpenSSL (no pip setup)."""
 import argparse
 import base64
 import hashlib
@@ -51,6 +51,10 @@ def manifest(args):
     if public_key(args.private_key) != expected_key:
         raise ValueError("Signing key does not match the key embedded in the app")
     installer = Path(args.installer)
+    platform = getattr(args, 'platform', 'windows-x64')
+    extension = {'windows-x64': '.exe', 'macos-universal': '.zip'}.get(platform)
+    if extension is None or installer.suffix.lower() != extension:
+        raise ValueError('Installer extension does not match the update platform')
     size = installer.stat().st_size
     if not 0 < size <= 1024 * 1024 * 1024:
         raise ValueError("Installer must be between 1 byte and 1 GiB")
@@ -63,7 +67,7 @@ def manifest(args):
         raise ValueError("Release notes are too long")
     payload = json.dumps({
         "version": args.version,
-        "platform": "windows-x64",
+        "platform": platform,
         "url": f"https://github.com/{args.repository}/releases/download/"
                f"{args.tag}/{installer.name}",
         "sha256": digest.hexdigest(),
@@ -93,6 +97,8 @@ def main():
                  "repository", "tag", "output"]:
         sign.add_argument("--" + name, required=True)
     sign.add_argument("--notes-file")
+    sign.add_argument("--platform", choices=['windows-x64', 'macos-universal'],
+                      default='windows-x64')
     sign.set_defaults(run=manifest)
     args = parser.parse_args()
     args.run(args)

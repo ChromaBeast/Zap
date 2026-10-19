@@ -120,3 +120,6 @@ flutter_*.log
 !.codex/agents/
 .codex/agents/*
 !.codex/agents/zap-explorer.toml
+
+# Packaged desktop installers and update feeds.
+/artifacts/

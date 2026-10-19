@@ -117,11 +117,15 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 
 - Cloud functions: `functions/social_nudge/`; run its `npm test`.
 - Platform work: start in `android/` or `windows/` with the named file/error.
-- Windows releases only: `docs/windows_release_checklist.md`.
-- Windows updater: `lib/shared/services/system/app_update/desktop_update_*.dart`;
+- Desktop releases: `docs/windows_release_checklist.md`, `docs/macos_build.md`.
+- Desktop updater: `lib/shared/services/system/app_update/desktop_update_*.dart`;
   composition: `lib/app/bootstrap/desktop_updates.dart`; settings:
   `lib/features/profile/widgets/settings/desktop_update_settings_card.dart`.
-- Windows installer/feed: `windows/packaging/zap.iss`, `scripts/windows_release.py`,
+- Desktop installer/feed: `windows/packaging/zap.iss`, `scripts/windows_release.py`,
   `.github/workflows/deploy_windows.yml`; tests: `test/shared/services/system/app_update/`,
   `test/scripts/windows_release_test.py`.
+- macOS runner/updater: `macos/Runner/`; Dart bridge:
+  `lib/shared/services/system/desktop/macos_desktop_service.dart`; packaging:
+  `scripts/build_macos.py`, `scripts/macos_keychain_compat.py`,
+  `scripts/package_macos_release.py`; tests: `test/scripts/macos_updater_test.py`.
 - Setup/Firebase wiring only: relevant section of `README.md`.

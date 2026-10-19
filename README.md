@@ -13,7 +13,7 @@ The app includes batch transfer flows, folder preservation, duplicate-name handl
 This repository is in active development.
 
 - Core transfer flows are implemented.
-- Supported Platforms: Primary target platforms are **Android** and **Windows** (Web/Chrome support has been dropped).
+- Supported Platforms: Primary target platforms are **Android** and **Windows**, with a native **macOS** runner and universal DMG (Mac device QA remains; Web/Chrome support has been dropped).
 - The iOS runner is under development; see [iOS build setup](docs/ios_build.md).
 - Pull request CI runs `flutter analyze lib`, `flutter test`, and `dart run scripts/check_dart_file_lengths.dart`.
 - `flutter analyze lib` is expected to pass locally.
@@ -150,7 +150,11 @@ flutter run -d windows
 flutter build windows --release
 ```
 
-The developer build lands in `build/windows/x64/runner/Release`. CI packages a per-user Windows installer and Ed25519-signed update feed for the public binary-only [Zap-releases repository](https://github.com/ChromaBeast/Zap-releases). Settings offers manual checks, startup notifications, or automatic startup installation after active transfers finish. Authenticode signing is optional and requires certificate secrets. See [Windows releases and updates](docs/windows_release_checklist.md) for repository setup, publishing, validation, and macOS limitations.
+The developer build lands in `build/windows/x64/runner/Release`. CI packages a per-user Windows installer and Ed25519-signed update feed for the public binary-only [Zap-releases repository](https://github.com/ChromaBeast/Zap-releases). Settings offers manual checks, startup notifications, or automatic startup installation after active transfers finish. Authenticode signing is optional and requires certificate secrets. See [Windows releases and updates](docs/windows_release_checklist.md) for repository setup, publishing and validation.
+
+### 6. Build on macOS
+
+Build a native universal `Zap.app` with Xcode and `python3 scripts/build_macos.py` (required for free Mac credential storage), then package a free ad-hoc signed DMG with `python3 scripts/package_macos_release.py`. macOS offers the same update preferences as Windows. Downloaded free builds can require first-launch approval; Developer ID signing/notarization is optional. See [macOS build and update instructions](docs/macos_build.md) for the configured build command, permissions and remaining device QA.
 
 ## Transfer Modes
 
@@ -198,7 +202,7 @@ cd functions/social_nudge && npm test && cd ../..
 dart run scripts/check_dart_file_lengths.dart
 ```
 
-- The checked-in GitHub Actions workflows include a PR validation job, an Android internal deployment job, and an unsigned Windows artifact job.
+- The checked-in GitHub Actions workflows include a PR validation job, an Android internal deployment job, and a desktop release workflow that packages Windows installers and universal macOS DMGs with signed update feeds.
 
 ## Contributing
 
@@ -213,7 +217,7 @@ Contributions are welcome, but keep changes coherent and reviewable.
 ## Known Gaps
 
 - The Flutter app still needs broader widget and integration coverage across the main transfer flows.
-- The app still needs broader release-build device QA across Android and Windows.
+- The app still needs broader release-build device QA across Android, Windows and macOS.
 - Nearby transport is secured at the application layer, but the overall threat model should still be reviewed before sensitive or large-scale deployment.
 
 ## License

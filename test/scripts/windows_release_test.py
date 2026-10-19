@@ -47,6 +47,22 @@ class WindowsReleaseTest(unittest.TestCase):
         release.openssl("pkeyutl", "-verify", "-rawin", "-pubin", "-keyform", "DER",
                         "-inkey", public_der, "-sigfile", signature, "-in", source)
 
+    def test_mac_archive_has_separate_platform_and_url(self):
+        self.args.platform = "macos-universal"
+        archive = self.installer.with_name("Zap-macos-universal.zip")
+        archive.write_bytes(b"zip test")
+        self.args.installer = str(archive)
+        release.manifest(self.args)
+        envelope = json.loads(Path(self.args.output).read_text())
+        data = json.loads(base64.b64decode(envelope["payload"]))
+        self.assertEqual(data["platform"], "macos-universal")
+        self.assertTrue(data["url"].endswith("/Zap-macos-universal.zip"))
+
+    def test_mac_rejects_exe(self):
+        self.args.platform = "macos-universal"
+        with self.assertRaises(ValueError):
+            release.manifest(self.args)
+
     def test_tag_mismatch_is_rejected(self):
         self.args.tag = "v9.9.9"
         with self.assertRaises(ValueError):

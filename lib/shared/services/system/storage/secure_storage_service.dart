@@ -11,10 +11,12 @@ class SecureStorageService extends AppResource {
       : _storage = storage ??
             const FlutterSecureStorage(
               iOptions: IOSOptions(
-                accessibility:
-                    KeychainAccessibility.first_unlock_this_device,
+                accessibility: KeychainAccessibility.first_unlock_this_device,
               ),
               aOptions: AndroidOptions(),
+              // The macOS login Keychain remains encrypted and ACL-protected,
+              // and supports free direct builds without a provisioning profile.
+              mOptions: MacOsOptions(usesDataProtectionKeychain: false),
             );
 
   final FlutterSecureStorage _storage;

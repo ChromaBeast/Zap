@@ -1,7 +1,8 @@
 # Windows releases and updates
 
-Windows x64 builds use `.github/workflows/deploy_windows.yml`. The workflow
-produces `Zap-windows-x64-Setup.exe` and `windows-update.json`. Application
+Windows x64 and universal macOS builds use `.github/workflows/deploy_windows.yml`. The workflow
+produces `Zap-windows-x64-Setup.exe`, `windows-update.json`, and the macOS
+DMG/ZIP/feed described in [macOS builds](macos_build.md). Application
 source stays private; public binaries live in
 https://github.com/ChromaBeast/Zap-releases.
 
@@ -84,8 +85,8 @@ update wait/relaunch, and uninstall on Windows. Artifacts remain on the run.
 For a release, increase `version:` in `pubspec.yaml`, including its numeric
 build number (for example `1.0.52+63`), commit the release changes, and push the
 matching tag (`v1.0.52`). A tag also triggers the existing Android/iOS workflows;
-use the Windows manual workflow with **publish=true** for Windows-only releases.
-Publishing creates a draft with both installer and feed attached, then publishes
+use the desktop manual workflow with **publish=true** to publish desktop builds.
+Publishing creates a draft with both platforms’ installers and feeds attached, then publishes
 it as latest, preventing a feed pointing to a missing installer. Existing
 published tags are not overwritten; issue a higher version for a correction.
 
@@ -126,19 +127,11 @@ has production support from Firebase.
 
 ## macOS and DMG
 
-Creating a macOS app and `.dmg` with Flutter/Xcode and `hdiutil` does not require
-a paid Apple membership. This checkout currently has **no macOS runner** and
-its Firebase macOS configuration is absent, so it cannot yet produce a working
-Mac app. A port must add the runner, Firebase Apple app configuration, network
-client/server and file-access entitlements, plugin/capability guards, and
-physical-device transfer tests. DMG packaging alone does not add that support.
-
-Developer ID signing and Apple notarization require Apple Developer Program
-membership (normally US$99/year; eligible organizations may qualify for a fee
-waiver). An unsigned/unnotarized download faces Gatekeeper restrictions and
-is suitable for explicit testing rather than a frictionless public install.
-The Windows EXE updater does not install macOS applications; a Mac port needs
-its own signed update backend (for example Sparkle) and relaunch flow.
+The native Mac runner and verified ZIP updater are implemented. The shared
+workflow builds a free ad-hoc signed universal DMG alongside Windows and
+publishes both sets of assets together. See [macOS builds and device
+validation](macos_build.md) for setup, first-launch approval, permissions,
+notification behavior, and optional Developer ID signing/notarization.
 
 References:
 - https://firebase.google.com/docs/flutter/setup

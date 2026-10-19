@@ -1,7 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/firebase_options.dart';
+import 'firebase_platform_options.dart';
 
 import '../../utils/capability_detector.dart';
 import '../../utils/platform_detector.dart';
@@ -30,7 +30,7 @@ class FirebaseServiceManager {
 
       if (!alreadyInitialized) {
         await Firebase.initializeApp(
-          options: DefaultFirebaseOptions.currentPlatform,
+          options: firebasePlatformOptions(),
         );
         Zap.log('Firebase initialized successfully');
       } else {

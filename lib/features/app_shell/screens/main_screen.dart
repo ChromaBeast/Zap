@@ -89,7 +89,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
           latest == AppLifecycleState.inactive ||
           latest == AppLifecycleState.detached ||
           latest == AppLifecycleState.hidden) {
-        if (AppPlatform.isWindows) return;
+        if (AppPlatform.isWindows || AppPlatform.isMacOS) return;
         final webrtc = Zap.isRegistered<WebRTCManager>()
             ? Zap.find<WebRTCManager>()
             : null;
