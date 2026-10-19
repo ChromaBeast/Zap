@@ -1,6 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/features/profile/widgets/settings/desktop_settings_card.dart';
+import 'package:zap/features/profile/widgets/settings/desktop_update_settings_card.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/widgets/settings/account_settings_card.dart';
@@ -37,6 +38,7 @@ class SettingsScreen extends StatelessWidget {
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
                   const DesktopSettingsCard(),
+                  const DesktopUpdateSettingsCard(),
                   AppSectionHeader(
                       title: AppCopy.text('ui58fd874f'), dim: true),
                   const SizedBox(height: AppTokens.space8),

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -23,7 +22,7 @@ class DesktopIntegrationService extends AppResource {
   bool get sendToEnabled => _storage.read<bool>('desktop.sendTo') ?? false;
 
   Future<void> initialize() async {
-    if (!Platform.isWindows) return;
+    if (!AppPlatform.isWindows) return;
     _channel.setMethodCallHandler((call) async {
       switch (call.method) {
         case 'launch':
@@ -88,7 +87,7 @@ class DesktopIntegrationService extends AppResource {
   }
 
   Future<void> updateConfiguration() async {
-    if (!Platform.isWindows) return;
+    if (!AppPlatform.isWindows) return;
     final hi = _storage.read<String>('app.locale')?.startsWith('hi') ?? false;
     available = await _channel.invokeMethod<bool>('configure', {
           'closeToTray': closeToTray,

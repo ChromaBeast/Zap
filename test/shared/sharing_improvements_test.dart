@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -107,6 +108,8 @@ void main() {
   });
   test('desktop settings only persist successful native registration',
       () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final storage = await initTestStorage('desktop_improvements');
     const channel = MethodChannel('test/zap_desktop');
     var success = true;
@@ -150,6 +153,8 @@ void main() {
     expect(ForegroundServiceManager.isRunning, isFalse);
   });
   test('desktop launch intake queues until workflow attaches', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final storage = await initTestStorage('desktop_queue');
     const channel = MethodChannel('test/zap_queue');
     final messenger =

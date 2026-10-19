@@ -255,6 +255,7 @@ void main() {
       status: 'completed',
     );
 
+    await first.flush();
     final second = _service(storage, encrypted);
     second.onInit();
     await settle();
