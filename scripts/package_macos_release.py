@@ -40,7 +40,7 @@ def package(app, output, identity='-', notary_profile=None, universal=True):
     run('/usr/bin/codesign', '--verify', '--deep', '--strict', app)
     # Compiling/opening a window does not prove Firebase can persist credentials.
     # Refuse a distributable package when this app's secure Keychain is broken.
-    run(binary, '--zap-check-keychain')
+    run(binary, '--zap-self-check')
 
     def zip_app():
         archive.unlink(missing_ok=True)

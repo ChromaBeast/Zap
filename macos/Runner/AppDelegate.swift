@@ -1,6 +1,7 @@
 import Cocoa
 import FlutterMacOS
 import Security
+import Darwin
 
 @main
 class AppDelegate: FlutterAppDelegate {
@@ -10,8 +11,45 @@ class AppDelegate: FlutterAppDelegate {
   private var updateHandoff = false
   private var quitting = false
 
-  static func runKeychainCheckIfRequested() {
-    if ProcessInfo.processInfo.arguments.contains("--zap-check-keychain") {
+  private static var instanceLock: Int32 = -1
+
+  static func acquireInstanceLock() {
+    do {
+      let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("com.sheersh.zap", isDirectory: true)
+      try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true,
+                                            attributes: [.posixPermissions: 0o700])
+      let descriptor = Darwin.open(root.appendingPathComponent("desktop-instance.lock").path,
+                                   O_CREAT | O_RDWR | O_CLOEXEC | O_NOFOLLOW, 0o600)
+      guard descriptor >= 0 else { throw NSError(domain: "ZapInstance", code: Int(errno)) }
+      if flock(descriptor, LOCK_EX | LOCK_NB) != 0 {
+        let reason = errno
+        Darwin.close(descriptor)
+        guard reason == EWOULDBLOCK else { throw NSError(domain: "ZapInstance", code: Int(reason)) }
+        if let identifier = Bundle.main.bundleIdentifier {
+          NSRunningApplication.runningApplications(withBundleIdentifier: identifier)
+            .first { $0.processIdentifier != getpid() && !$0.isTerminated }?
+            .activate(options: [.activateAllWindows, .activateIgnoringOtherApps])
+        }
+        exit(0)
+      }
+      // Keep the lock until process exit; helpers must not inherit it.
+      instanceLock = descriptor
+    } catch {
+      fputs("Zap could not reserve its app state for this process.\n", stderr)
+      exit(1)
+    }
+  }
+
+  static func runDesktopSelfCheckIfRequested() {
+    if ProcessInfo.processInfo.arguments.contains("--zap-self-check") ||
+        ProcessInfo.processInfo.arguments.contains("--zap-check-keychain") {
+      guard let task = SecTaskCreateFromSelf(nil),
+            SecTaskCopyValueForEntitlement(task,
+              "com.apple.security.files.user-selected.read-write" as CFString, nil) as? Bool == true else {
+        fputs("Zap file-picker self-check failed: user-selected read/write entitlement missing.\n", stderr)
+        exit(1)
+      }
       // Test only this app's own storage using disposable, non-secret bytes.
       let service = "com.sheersh.zap.release-check." + UUID().uuidString
       let query: [String: Any] = [
