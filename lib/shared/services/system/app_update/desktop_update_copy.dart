@@ -58,6 +58,11 @@ class DesktopUpdateCopy {
       DesktopUpdateStatus.installing => _text(
           'Installing update. Zap will reopen…',
           'अपडेट इंस्टॉल हो रहा है। ज़ैप फिर खुलेगा…'),
+      DesktopUpdateStatus.failed
+          when service.error?.contains('read_only_installation') ?? false =>
+        _text(
+            'Move Zap to a writable Applications folder, then try the update again.',
+            'ज़ैप को लिखने योग्य Applications फ़ोल्डर में ले जाएँ, फिर अपडेट करें।'),
       DesktopUpdateStatus.failed => _text(
           'The update could not be completed. Check your connection and try again.',
           'अपडेट पूरा नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।'),

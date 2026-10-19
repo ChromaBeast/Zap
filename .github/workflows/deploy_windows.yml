@@ -1,4 +1,4 @@
-name: Deploy Windows Artifact
+name: Deploy Desktop Artifacts
 
 on:
   push:
@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: windows-deploy-${{ github.ref }}
+  group: desktop-deploy-${{ github.ref }}
   cancel-in-progress: false
 
 env:
@@ -182,9 +182,64 @@ jobs:
           path: artifacts/*
           if-no-files-found: error
 
+  build_macos:
+    name: Build Universal macOS DMG and Signed Update Feed
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.5
+          channel: stable
+          cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: flutter pub get
+      - name: Build macOS release with update verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          public_key=$(tr -d '\r\n' < windows/packaging/update-public-key.txt)
+          python3 scripts/build_macos.py "--dart-define=MACOS_UPDATE_PUBLIC_KEY=$public_key" "--dart-define=MACOS_UPDATE_FEED=https://github.com/$RELEASE_REPOSITORY/releases/latest/download/macos-update.json"
+      - name: Test macOS update replacement and rollback
+        run: python3 -m unittest discover -s test/scripts -p 'macos*_test.py'
+      - name: Verify protected Keychain access and package DMG
+        run: python3 scripts/package_macos_release.py
+      - name: Sign macOS update feed
+        shell: bash
+        env:
+          SIGNING_KEY: ${{ secrets.WINDOWS_UPDATE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          key="$RUNNER_TEMP/zap-update-signing.pem"
+          trap 'rm -f "$key"' EXIT
+          umask 077
+          printf '%s' "$SIGNING_KEY" > "$key"
+          full_version=$(sed -n 's/^version: *//p' pubspec.yaml | tr -d '\r')
+          tag="v${full_version%%+*}"
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "$tag" ]]; then
+            echo 'Release tag must match pubspec.yaml' >&2
+            exit 1
+          fi
+          python3 scripts/windows_release.py manifest --platform macos-universal --private-key "$key" --public-key-file windows/packaging/update-public-key.txt --installer artifacts/Zap-macos-universal.zip --version "$full_version" --repository "$RELEASE_REPOSITORY" --tag "$tag" --output artifacts/macos-update.json
+      - name: Verify DMG and launch native app
+        shell: bash
+        run: |
+          set -euo pipefail
+          hdiutil verify artifacts/Zap-macos-universal.dmg
+          open -n build/macos/Build/Products/Release/Zap.app
+          sleep 10
+          pgrep -x Zap
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zap-macos-universal
+          path: artifacts/*
+          if-no-files-found: error
+
   publish:
-    name: Publish Public Windows Update
-    needs: [validate, build]
+    name: Publish Public Desktop Update
+    needs: [validate, build, build_macos]
     if: startsWith(github.ref, 'refs/tags/') || inputs.publish == true
     runs-on: ubuntu-latest
     environment: windows-release
@@ -193,7 +248,11 @@ jobs:
         with:
           name: Zap-windows-x64
           path: artifacts
-      - name: Publish installer and feed together
+      - uses: actions/download-artifact@v4
+        with:
+          name: Zap-macos-universal
+          path: artifacts
+      - name: Publish installers and feeds together
         env:
           GH_TOKEN: ${{ secrets.WINDOWS_RELEASE_TOKEN }}
           RELEASE_TAG: ${{ needs.build.outputs.tag }}
@@ -205,5 +264,5 @@ jobs:
             exit 1
           fi
           # Upload into a draft so clients never see a partially published update.
-          gh release create "$RELEASE_TAG" --repo "$RELEASE_REPOSITORY" --draft --title "Zap $RELEASE_TAG for Windows" --notes 'Windows x64 installer. Install once; future versions follow your update preference in Settings. This build may show a Windows unknown-publisher warning.' artifacts/Zap-windows-x64-Setup.exe artifacts/windows-update.json
+          gh release create "$RELEASE_TAG" --repo "$RELEASE_REPOSITORY" --draft --title "Zap $RELEASE_TAG for Windows and macOS" --notes 'Windows x64 installer and universal macOS DMG. Install once; future versions follow your update preference in Settings. Windows may show an unknown-publisher warning. The free macOS build is ad-hoc signed and is not Apple notarized; first launch may require approval in Privacy & Security. Drag Zap into a writable Applications folder before opening.' artifacts/Zap-windows-x64-Setup.exe artifacts/windows-update.json artifacts/Zap-macos-universal.dmg artifacts/Zap-macos-universal.zip artifacts/macos-update.json
           gh release edit "$RELEASE_TAG" --repo "$RELEASE_REPOSITORY" --draft=false --latest

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 
@@ -57,6 +58,19 @@ void main() {
       skipPlatformInitializationForTesting: true,
     );
   }
+
+  test('Mac initialization does not register APNs/FCM listeners', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    addTearDown(() { debugDefaultTargetPlatformOverride = null; });
+    final service = createService();
+    addTearDown(service.cleanup);
+    await service.init();
+    expect(foregroundListenCount, 0);
+    expect(openedAppListenCount, 0);
+    expect(tokenRefreshListenCount, 0);
+    expect(backgroundRegistrations, 0);
+    expect(syncedTokens, isEmpty);
+  });
 
   test('init called twice registers each listener once', () async {
     final service = createService();

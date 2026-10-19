@@ -37,6 +37,29 @@ void main() {
     expect(release.version.toString(), '1.2.0+5');
     expect(release.size, 1024);
   });
+  test('accepts a Mac archive only on macOS', () async {
+    data['platform'] = 'macos-universal';
+    data['url'] = 'https://example.com/Zap-macos-universal.zip';
+    final feed = await signed(data);
+    final release = await DesktopUpdateRelease.verify(feed,
+        publicKey: public, expectedPlatform: 'macos-universal');
+    expect(release.platform, 'macos-universal');
+    await expectLater(DesktopUpdateRelease.verify(feed, publicKey: public),
+        throwsFormatException);
+  });
+  test('Mac rejects an EXE even when signed for macOS', () async {
+    data['platform'] = 'macos-universal';
+    await expectLater(
+        DesktopUpdateRelease.verify(await signed(data),
+            publicKey: public, expectedPlatform: 'macos-universal'),
+        throwsFormatException);
+  });
+  test('Mac rejects a Windows release', () async {
+    await expectLater(
+        DesktopUpdateRelease.verify(await signed(data),
+            publicKey: public, expectedPlatform: 'macos-universal'),
+        throwsFormatException);
+  });
   test('rejects a signature from a different key', () async {
     final other = await algorithm.newKeyPair();
     await expectLater(

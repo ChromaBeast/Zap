@@ -129,6 +129,33 @@ void main() {
     await backend.install(path);
     expect(launched, isTrue);
   });
+  test('Mac downloads a verified ZIP and hands it to the native installer',
+      () async {
+    String? installed;
+    final backend = DesktopUpdateClient(
+      platform: 'macos-universal',
+      feed: Uri.parse('https://example.com/macos-update.json'),
+      publicKey: 'configured',
+      launchInstaller: (path) async {
+        installed = path;
+      },
+      httpClientFactory: () => _Client([_Response(bytes)]),
+      tempDirectory: () async => directory,
+    );
+    final path = await backend.download(
+        DesktopUpdateRelease(
+          version: AppVersion.parse('1.2.0+2'),
+          platform: 'macos-universal',
+          url: Uri.parse('https://example.com/Zap.zip'),
+          sha256: sha256.convert(bytes).toString(),
+          size: bytes.length,
+          notes: '',
+        ),
+        (_) {});
+    expect(path.endsWith('.zip'), isTrue);
+    await backend.install(path);
+    expect(installed, path);
+  });
   test('corrupt installer is removed and cannot be launched', () async {
     final backend = client([
       _Response([1, 2, 4])

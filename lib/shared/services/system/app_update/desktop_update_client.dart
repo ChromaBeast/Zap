@@ -19,6 +19,7 @@ class DesktopUpdateClient implements DesktopUpdateBackend {
     required this.feed,
     required this.publicKey,
     required this.launchInstaller,
+    this.platform = 'windows-x64',
     HttpClient Function()? httpClientFactory,
     Future<Directory> Function()? tempDirectory,
   })  : _httpClientFactory = httpClientFactory ?? HttpClient.new,
@@ -26,6 +27,7 @@ class DesktopUpdateClient implements DesktopUpdateBackend {
 
   final Uri feed;
   final String publicKey;
+  final String platform;
   final Future<void> Function(String) launchInstaller;
   final HttpClient Function() _httpClientFactory;
   final Future<Directory> Function() _tempDirectory;
@@ -76,8 +78,8 @@ class DesktopUpdateClient implements DesktopUpdateBackend {
           }
           bytes.addAll(chunk);
         }
-        final release =
-            await DesktopUpdateRelease.verify(bytes, publicKey: publicKey);
+        final release = await DesktopUpdateRelease.verify(bytes,
+            publicKey: publicKey, expectedPlatform: platform);
         return release.version.isNewerThan(installed) ? release : null;
       })()
           .timeout(const Duration(seconds: 30));
@@ -91,7 +93,8 @@ class DesktopUpdateClient implements DesktopUpdateBackend {
       DesktopUpdateRelease release, void Function(double) onProgress) async {
     final root = await _tempDirectory();
     final directory = await root.createTemp('zap-update-');
-    final file = File(p.join(directory.path, 'Zap-Setup.exe'));
+    final file = File(p.join(directory.path,
+        platform == 'macos-universal' ? 'Zap-Update.zip' : 'Zap-Setup.exe'));
     final client = _httpClientFactory()
       ..connectionTimeout = const Duration(seconds: 15);
     var verified = false;

@@ -152,6 +152,7 @@ class _OverrideEditorTileState extends State<_OverrideEditorTile> {
                 setState(() => _completion = value);
                 _emit();
               },
+            ),
           ),
         ],
       ),

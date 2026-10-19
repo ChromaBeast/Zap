@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
@@ -8,15 +9,21 @@ import 'package:zap/features/transfers/shared/services/transfer/transport/smart_
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport_models.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/models/shareable_file.dart';
+import 'package:zap/shared/services/device/device_service.dart';
 import '../../../../../../support/smart_transfer_test_support.dart';
 
-class _Native extends Fake implements NearbyNativeTransportService {
+class _Auth extends Fake implements AuthService {}
+
+class _Device extends Fake implements DeviceService {}
+
+class _Native extends NearbyNativeTransportService {
+  _Native() : super(authService: _Auth(), deviceService: _Device());
+
   bool available = true;
   bool success = true;
   LocalNearbyPeer? peer;
   final resolutions = <String>[];
   final sent = <LocalNearbyPeer>[];
-  final cancelled = <String>[];
   @override
   bool get isAvailable => available;
   @override
@@ -43,10 +50,6 @@ class _Native extends Fake implements NearbyNativeTransportService {
     return success;
   }
 
-  @override
-  Future<void> cancelTransfer(String transferId) async {
-    cancelled.add(transferId);
-  }
 }
 
 class _PreparedGateway extends FakeRemoteGateway
@@ -79,6 +82,7 @@ class _Connection extends Fake implements DirectTransferConnection {}
 class _Lan extends Fake implements LanDirectTransportService {}
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   final device = AutoTransferTarget.device(sampleDevice(), ownerUid: 'me');
   final friend = AutoTransferTarget.friend(sampleFriend());
   final peer = samplePeer(uid: 'me', deviceId: 'tablet');
@@ -127,7 +131,7 @@ void main() {
     expect((await transport.send(job(target))).started, isFalse);
     await transport.cancel('a');
     expect(native.sent, [nativePeer, nativePeer]);
-    expect(native.cancelled, ['a']);
+    expect(native.activeTransfers, isEmpty);
   });
 
   test(

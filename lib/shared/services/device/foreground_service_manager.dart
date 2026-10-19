@@ -55,6 +55,11 @@ class ForegroundServiceManager {
         await Zap.maybeFind<DesktopIntegrationService>()?.setActive(isRunning);
         return;
       }
+      if (Platform.isMacOS) {
+        await const MethodChannel('zap/macos')
+            .invokeMethod<void>('setTransferActive', {'active': isRunning});
+        return;
+      }
       if (!Platform.isAndroid && !Platform.isIOS) return;
       try {
         if (isRunning && !_nativeRunning) {
