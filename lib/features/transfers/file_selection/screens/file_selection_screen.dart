@@ -69,19 +69,22 @@ class FileSelectionScreen extends ConsumerWidget {
           ),
           body: ResponsiveContent(
             padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                CategoryChipsRow(controller: controller),
-                AddFilesZone(controller: controller),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppTokens.space20,
+            child: NestedScrollView(
+              headerSliverBuilder: (context, innerScrolled) => [
+                SliverToBoxAdapter(
+                    child: Column(children: [
+                  CategoryChipsRow(controller: controller),
+                  AddFilesZone(controller: controller),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppTokens.space20,
+                    ),
+                    child: FileSelectionComposerSummary(controller: controller),
                   ),
-                  child: FileSelectionComposerSummary(controller: controller),
-                ),
-                const SizedBox(height: AppTokens.space8),
-                SelectedFilesList(controller: controller),
+                  const SizedBox(height: AppTokens.space8),
+                ])),
               ],
+              body: SelectedFilesList(controller: controller, expand: false),
             ),
           ),
         ),
