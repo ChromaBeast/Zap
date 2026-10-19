@@ -31,10 +31,13 @@ class OnboardingTransferPreview extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Top: Speed badge & Protocol
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.bolt_rounded,
                         size: 18, color: AppTokens.signalGreen),
@@ -93,8 +96,9 @@ class OnboardingTransferPreview extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             // Metrics line
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
               children: [
                 Text(
                   AppCopy.text('uibdaa9426'),

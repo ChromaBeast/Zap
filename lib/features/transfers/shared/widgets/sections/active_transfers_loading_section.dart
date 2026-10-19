@@ -26,13 +26,14 @@ class ActiveTransfersLoadingSection extends StatelessWidget {
                 size: 20,
               ),
               const SizedBox(width: 8),
-              Text(
+              Expanded(
+                  child: Text(
                 AppCopy.text('ui9a76fea7'),
                 style: AppTokens.titleMd.copyWith(
                   color: AppTokens.textFor(context),
                   fontWeight: FontWeight.w700,
                 ),
-              ),
+              )),
             ],
           ),
         ),

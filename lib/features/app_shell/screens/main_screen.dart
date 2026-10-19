@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
+import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/app_shell/controllers/desktop_shell_controller.dart';
 import 'package:zap/shared/services/system/desktop/desktop_integration_service.dart';
 import 'package:zap/shared/services/device/foreground_service_manager.dart';
@@ -10,8 +11,7 @@ import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/app_shell/screens/home_screen.dart';
-import 'package:zap/features/app_shell/widgets/main_screen_nav_bar.dart';
-import 'package:zap/features/app_shell/widgets/main_screen_nav_rail.dart';
+import 'package:zap/features/app_shell/widgets/main_screen_navigation.dart';
 import 'package:zap/features/app_shell/widgets/quick_actions_sheet.dart';
 import 'package:zap/features/friends/screens/friends_screen.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
@@ -20,7 +20,6 @@ import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/core/widgets/app_toast.dart';
-import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});
@@ -127,35 +126,16 @@ class _MainScreenState extends ConsumerState<MainScreen>
     return ListenableBuilder(
       listenable: themeState,
       builder: (context, _) {
-        // Side rail at the expanded breakpoint; floating pill below it.
-        final useSideNav = appWidthSizeFor(MediaQuery.sizeOf(context).width) ==
-            AppWidthSize.expanded;
-        final page = AppSignalBuilder(() => pages[controller.selectedIndex]);
-        return Scaffold(
-          extendBody: true,
-          body: useSideNav
-              ? Row(
-                  children: [
-                    MainScreenNavRail(
-                      selectedIndex: controller.selectedIndex,
-                      onTabSelected: controller.changeIndex,
-                      onQuickActions: () => QuickActionsSheet.show(context),
-                      badges: controller.navBadges.value,
-                    ),
-                    Expanded(child: page),
-                  ],
-                )
-              : page,
-          bottomNavigationBar: useSideNav
-              ? null
-              : AppSignalBuilder(
-                  () => MainScreenNavBar(
-                    selectedIndex: controller.selectedIndex,
-                    onTabSelected: controller.changeIndex,
-                    onQuickActions: () => QuickActionsSheet.show(context),
-                    badges: controller.navBadges.value,
-                  ),
-                ),
+        return AppSignalBuilder(
+          () => MainScreenNavigation(
+            storage:
+                Zap.isRegistered<GetStorage>() ? Zap.find<GetStorage>() : null,
+            selectedIndex: controller.selectedIndex,
+            onTabSelected: controller.changeIndex,
+            onQuickActions: () => QuickActionsSheet.show(context),
+            badges: controller.navBadges.value,
+            child: pages[controller.selectedIndex],
+          ),
         );
       },
     );

@@ -17,9 +17,9 @@ import 'package:zap/shared/services/system/feedback/feedback_sound_service.dart'
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/state/zap.dart';
 import '../../shared/get_storage_test_support.dart';
+import '../../shared/responsive_screen_test_support.dart';
 
-class _FakePermissionService extends AppResource
-    implements PermissionService {
+class _FakePermissionService extends AppResource implements PermissionService {
   @override
   Future<NotificationPermissionState> getNotificationPermissionState() async =>
       NotificationPermissionState.granted;
@@ -84,8 +84,7 @@ class _FakeAuthService extends AppResource implements AuthService {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _FakeProfileState extends AppFeatureState
-    implements ProfileFeatureState {
+class _FakeProfileState extends AppFeatureState implements ProfileFeatureState {
   @override
   final totalFiles = 5.signal;
 
@@ -135,6 +134,13 @@ void main() {
         home: child,
       ),
     );
+  }
+
+  for (final page in [const SettingsScreen(), const ProfileScreen()]) {
+    testWidgets('${page.runtimeType} adapts to desktop sizes and text',
+        (tester) async {
+      await checkResponsiveScreen(tester, page: page, wrap: wrap);
+    });
   }
 
   testWidgets('SettingsScreen renders all consolidated sections without errors',

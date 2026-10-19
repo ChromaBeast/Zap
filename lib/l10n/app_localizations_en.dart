@@ -3445,4 +3445,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ui86e0e3ee => 'Finishing';
+
+  @override
+  String get uiSidebarExpand => 'Expand sidebar';
+
+  @override
+  String get uiSidebarCollapse => 'Collapse sidebar';
 }

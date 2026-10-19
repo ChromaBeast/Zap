@@ -106,8 +106,9 @@ jobs:
           $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
           $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
           if (!$vs) { throw 'Visual C++ runtime location not found' }
-          $redist = Get-ChildItem "$vs/VC/Redist/MSVC" -Directory | Sort-Object Name -Descending | Select-Object -First 1
-          $crt = Get-ChildItem "$($redist.FullName)/x64" -Directory -Filter 'Microsoft.VC*.CRT' | Select-Object -First 1
+          $crt = Get-ChildItem "$vs/VC/Redist/MSVC" -Directory -Recurse -Filter 'Microsoft.VC*.CRT' |
+            Where-Object { $_.Parent.Name -eq 'x64' } |
+            Sort-Object FullName -Descending | Select-Object -First 1
           if (!$crt) { throw 'Visual C++ runtime DLLs not found' }
           Copy-Item "$($crt.FullName)/*.dll" build/windows/x64/runner/Release/
       - name: Build per-user installer

@@ -50,6 +50,8 @@ class OnboardingDiscoveryPreview extends StatelessWidget {
                     children: [
                       Text(
                         AppCopy.text('ui1742fd3e'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -68,14 +70,17 @@ class OnboardingDiscoveryPreview extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 5),
-                          Text(
+                          Flexible(
+                              child: Text(
                             AppCopy.text('ui8d5a8c84'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
                               color: AppTokens.mutedTextFor(context),
                             ),
-                          ),
+                          )),
                         ],
                       ),
                     ],
@@ -114,6 +119,8 @@ class OnboardingDiscoveryPreview extends StatelessWidget {
                     children: [
                       Text(
                         AppCopy.text('uif3e05a2c'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -123,6 +130,8 @@ class OnboardingDiscoveryPreview extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         AppCopy.text('ui5f1c1daf'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
