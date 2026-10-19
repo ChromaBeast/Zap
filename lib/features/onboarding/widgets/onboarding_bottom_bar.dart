@@ -31,46 +31,50 @@ class OnboardingBottomBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final isLastPage = pageIndex == pageCount - 1;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppTokens.space24,
-        AppTokens.space12,
-        AppTokens.space24,
-        AppTokens.space24,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Indicators
-          OnboardingPageIndicators(
-            count: pageCount,
-            scrollOffset: scrollOffset,
-            accentColor: accentColor,
-          ),
-          const SizedBox(height: AppTokens.space20),
-          // Primary CTA Button
-          AppButton(
-            label: isLastPage
-                ? (l10n?.onboardingFinish ?? AppCopy.text('uie83ca5ee'))
-                : (l10n?.onboardingContinue ?? AppCopy.text('uiab43d664')),
-            fullWidth: true,
-            onTap: isLastPage ? onFinish : onNext,
-          ),
-          // Setup Checklist Sub-action on last page
-          if (isLastPage) ...[
-            const SizedBox(height: AppTokens.space12),
-            AppButton(
-              label:
-                  l10n?.onboardingSetupChecklist ?? AppCopy.text('ui65f50b6b'),
-              variant: AppButtonVariant.ghost,
-              size: AppButtonSize.sm,
-              fullWidth: true,
-              foregroundColor: AppTokens.signalBlue,
-              onTap: onSetupChecklist,
-            ),
-          ],
-        ],
-      ),
-    );
+    return Center(
+        child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppTokens.space24,
+                AppTokens.space12,
+                AppTokens.space24,
+                AppTokens.space24,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Indicators
+                  OnboardingPageIndicators(
+                    count: pageCount,
+                    scrollOffset: scrollOffset,
+                    accentColor: accentColor,
+                  ),
+                  const SizedBox(height: AppTokens.space20),
+                  // Primary CTA Button
+                  AppButton(
+                    label: isLastPage
+                        ? (l10n?.onboardingFinish ?? AppCopy.text('uie83ca5ee'))
+                        : (l10n?.onboardingContinue ??
+                            AppCopy.text('uiab43d664')),
+                    fullWidth: true,
+                    onTap: isLastPage ? onFinish : onNext,
+                  ),
+                  // Setup Checklist Sub-action on last page
+                  if (isLastPage) ...[
+                    const SizedBox(height: AppTokens.space12),
+                    AppButton(
+                      label: l10n?.onboardingSetupChecklist ??
+                          AppCopy.text('ui65f50b6b'),
+                      variant: AppButtonVariant.ghost,
+                      size: AppButtonSize.sm,
+                      fullWidth: true,
+                      foregroundColor: AppTokens.signalBlue,
+                      onTap: onSetupChecklist,
+                    ),
+                  ],
+                ],
+              ),
+            )));
   }
 }

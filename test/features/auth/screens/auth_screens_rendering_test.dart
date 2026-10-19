@@ -9,6 +9,8 @@ import 'package:zap/features/auth/screens/signup_screen.dart';
 import 'package:zap/features/auth/screens/forgot_password_screen.dart';
 import 'package:zap/features/auth/screens/verify_email_screen.dart';
 import 'package:zap/features/auth/services/account_handle_service.dart';
+import 'package:zap/features/auth/screens/handle_setup_screen.dart';
+import '../../../shared/responsive_screen_test_support.dart';
 
 void main() {
   setUp(() {
@@ -22,6 +24,20 @@ void main() {
   tearDown(() {
     Zap.reset();
   });
+
+  for (final page in <Widget>[
+    const LoginScreen(),
+    SignupScreen(handleService: _FakeAccountHandleService()),
+    const ForgotPasswordScreen(),
+    const VerifyEmailScreen(),
+    HandleSetupScreen(handleService: _FakeAccountHandleService()),
+  ]) {
+    testWidgets('${page.runtimeType} adapts to desktop sizes and text',
+        (tester) async {
+      await checkResponsiveScreen(tester,
+          page: page, wrap: (child) => MaterialApp(home: child));
+    });
+  }
 
   group('Auth Screens Rendering', () {
     testWidgets('LoginScreen renders without overflow', (tester) async {

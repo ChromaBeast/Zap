@@ -137,7 +137,9 @@ class ShareableFile {
 String shareableFileSelectionKey(ShareableFile item) {
   final path = item.path?.trim();
   if (path != null && path.isNotEmpty) {
-    return 'path:$path';
+    // Explorer and directory traversal may spell the same Windows path with
+    // different separators. Compare normalized absolute paths for deduplication.
+    return 'path:${p.normalize(p.absolute(path))}';
   }
 
   return 'fallback:${item.normalizedRelativePath}:${item.size}';

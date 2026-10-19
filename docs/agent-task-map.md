@@ -91,6 +91,8 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 ## App shell / navigation / startup
 
 - UI: `lib/features/app_shell/screens/main_screen.dart`.
+- Desktop sidebar/resizing: `lib/features/app_shell/widgets/main_screen_navigation.dart`,
+  `test/features/app_shell/screens/main_screen_rendering_test.dart`; see `docs/desktop_layouts.md`.
 - Router: `lib/app/providers/app_router.dart`; routes: `lib/app/routes/app_routes.dart`.
 - Tests: `test/features/app_shell/`, `test/app/routes/`, `test/app/background/`.
 - Open bootstrap/providers only for startup or dependency-registration issues.

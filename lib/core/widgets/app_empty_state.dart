@@ -51,52 +51,63 @@ class AppEmptyState extends StatelessWidget {
       );
     }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTokens.space32,
-        vertical: AppTokens.space48,
-      ),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            if (iconWidget != null) ...[
-              iconWidget,
-              const SizedBox(height: AppTokens.space24),
-            ],
-            Text(
-              resolvedTitle,
-              style: AppTokens.titleLg.copyWith(
-                color: AppTokens.textFor(context),
-              ),
-              textAlign: TextAlign.center,
+    return LayoutBuilder(builder: (context, constraints) {
+      return SingleChildScrollView(
+        primary: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: constraints.hasBoundedHeight ? constraints.maxHeight : 0,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTokens.space32,
+              vertical: AppTokens.space48,
             ),
-            if (resolvedSubtitle.isNotEmpty) ...[
-              const SizedBox(height: AppTokens.space8),
-              Text(
-                resolvedSubtitle,
-                style: AppTokens.body.copyWith(
-                  color: AppTokens.mutedTextFor(context),
-                ),
-                textAlign: TextAlign.center,
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  if (iconWidget != null) ...[
+                    iconWidget,
+                    const SizedBox(height: AppTokens.space24),
+                  ],
+                  Text(
+                    resolvedTitle,
+                    style: AppTokens.titleLg.copyWith(
+                      color: AppTokens.textFor(context),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  if (resolvedSubtitle.isNotEmpty) ...[
+                    const SizedBox(height: AppTokens.space8),
+                    Text(
+                      resolvedSubtitle,
+                      style: AppTokens.body.copyWith(
+                        color: AppTokens.mutedTextFor(context),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                  if (action != null) ...[
+                    const SizedBox(height: AppTokens.space32),
+                    action!,
+                  ],
+                  if (actionLabel != null && onAction != null) ...[
+                    const SizedBox(height: AppTokens.space32),
+                    AppButton(
+                      label: actionLabel!,
+                      onTap: onAction,
+                      variant: AppButtonVariant.primary,
+                    ),
+                  ],
+                ],
               ),
-            ],
-            if (action != null) ...[
-              const SizedBox(height: AppTokens.space32),
-              action!,
-            ],
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: AppTokens.space32),
-              AppButton(
-                label: actionLabel!,
-                onTap: onAction,
-                variant: AppButtonVariant.primary,
-              ),
-            ],
-          ],
+            ),
+          ),
         ),
-      ),
-    );
+      );
+    });
   }
 }

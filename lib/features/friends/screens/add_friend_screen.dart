@@ -8,6 +8,7 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_discovery_models.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class AddFriendScreen extends ConsumerWidget {
   const AddFriendScreen({super.key});
@@ -19,57 +20,60 @@ class AddFriendScreen extends ConsumerWidget {
       ambient: AmbientMode.breathe,
       ambientColor: AppTokens.signalPurple,
       appBar: AppAppBar(titleText: AppCopy.text('uif955511d')),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppTokens.space20,
-              AppTokens.space12,
-              AppTokens.space20,
-              AppTokens.space8,
-            ),
-            child: AppSearchBar(
-              controller: controller.emailController,
-              hint: AppCopy.text('ui6e1e19e9'),
-              onChanged: controller.onSearchQueryChanged,
-            ),
-          ),
-          Expanded(
-            child: AppSignalBuilder(() {
-              final results = controller.searchResults;
-              if (controller.isSearching.value && results.isEmpty) {
-                return const Center(child: AppProgressIndicator());
-              }
-              if (results.isEmpty) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTokens.space24),
-                    child: Text(
-                      controller.searchMessage.value,
-                      textAlign: TextAlign.center,
-                      style: AppTokens.bodyMd.copyWith(
-                        color: AppTokens.tertiaryTextFor(context),
+      body: ResponsiveContent(
+          maxWidth: 840,
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppTokens.space20,
+                  AppTokens.space12,
+                  AppTokens.space20,
+                  AppTokens.space8,
+                ),
+                child: AppSearchBar(
+                  controller: controller.emailController,
+                  hint: AppCopy.text('ui6e1e19e9'),
+                  onChanged: controller.onSearchQueryChanged,
+                ),
+              ),
+              Expanded(
+                child: AppSignalBuilder(() {
+                  final results = controller.searchResults;
+                  if (controller.isSearching.value && results.isEmpty) {
+                    return const Center(child: AppProgressIndicator());
+                  }
+                  if (results.isEmpty) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppTokens.space24),
+                        child: Text(
+                          controller.searchMessage.value,
+                          textAlign: TextAlign.center,
+                          style: AppTokens.bodyMd.copyWith(
+                            color: AppTokens.tertiaryTextFor(context),
+                          ),
+                        ),
                       ),
+                    );
+                  }
+                  return ListView.builder(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppTokens.space20,
+                      vertical: AppTokens.space8,
                     ),
-                  ),
-                );
-              }
-              return ListView.builder(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppTokens.space20,
-                  vertical: AppTokens.space8,
-                ),
-                itemCount: results.length,
-                itemBuilder: (context, index) => _SearchResultTile(
-                  result: results[index],
-                  onSend: () =>
-                      controller.sendSearchResultRequest(results[index]),
-                ),
-              );
-            }),
-          ),
-        ],
-      ),
+                    itemCount: results.length,
+                    itemBuilder: (context, index) => _SearchResultTile(
+                      result: results[index],
+                      onSend: () =>
+                          controller.sendSearchResultRequest(results[index]),
+                    ),
+                  );
+                }),
+              ),
+            ],
+          )),
     );
   }
 }

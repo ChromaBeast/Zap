@@ -188,6 +188,7 @@ void main() {
       final result = await DesktopLaunchSelection.fromPaths([
         folder.path,
         file.path,
+        '${nested.path}/./नमस्ते.txt',
         '${root.path}/missing.txt',
       ]);
       expect(result.files, hasLength(1));

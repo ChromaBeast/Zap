@@ -1,4 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 import 'dart:io';
 import 'package:zap/shared/models/share_content_kind.dart';
 import 'package:zap/features/transfers/shared/widgets/share_content_preview.dart';
@@ -47,73 +48,78 @@ class FileDetailsScreen extends StatelessWidget {
         elevation: 0,
         backgroundColor: Colors.transparent,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            HistoryStatusDiagnosticCard(item: item, metadata: metadata),
-            const SizedBox(height: 20),
-            _buildSectionTitle(context, AppCopy.text('uic6ad2d39')),
-            const SizedBox(height: 10),
-            _buildCard(context, cardBg, [
-              _buildDetailRow(context, AppCopy.text('uife07306'), item.fileName,
-                  onCopy: () => _copy(item.fileName)),
-              _buildDetailRow(context, AppCopy.text('uia6478e7c'),
-                  FileSizeFormatter.format(item.fileSize)),
-              _buildDetailRow(context, AppCopy.text('uid155d06d'),
-                  item.fileName.split('.').last.toUpperCase()),
-              _buildDetailRow(
-                context,
-                AppCopy.text('ui84aecf35'),
-                exists
-                    ? AppCopy.text('ui789c166c')
-                    : AppCopy.text('ui21b18e23'),
-                valueColor:
-                    exists ? AppTokens.signalGreen : AppTokens.signalRose,
-              ),
-              if (path.isNotEmpty)
-                _buildDetailRow(context, AppCopy.text('uifd6a4df1'), path,
-                    isMonospace: true, onCopy: () => _copy(path)),
-            ]),
-            const SizedBox(height: 24),
-            if (exists &&
-                metadata != null &&
-                metadata.contentKind != ShareContentKind.file) ...[
-              ShareContentPreview(path: path, kind: metadata.contentKind),
-              const SizedBox(height: 24),
-            ],
-            _buildSectionTitle(context, AppCopy.text('ui8f1204')),
-            const SizedBox(height: 10),
-            _buildCard(context, cardBg, [
-              _buildDetailRow(
-                  context,
-                  AppCopy.text('ui61fefc0a'),
-                  item.isSender
-                      ? AppCopy.text('ui1e9b3a8b')
-                      : AppCopy.text('uifb1b510')),
-              _buildDetailRow(
-                  context, AppCopy.text('ui3d8e8284'), item.userOrDeviceName,
-                  onCopy: () => _copy(item.userOrDeviceName)),
-              _buildDetailRow(context, AppCopy.text('ui282db3b3'),
-                  item.timestamp.toLocal().toString()),
-              if (metadata != null) ...[
-                _buildDetailRow(
-                    context, AppCopy.text('ui6ed44af3'), metadata.routeLabel),
-                _buildDetailRow(
+      body: ResponsiveContent(
+          maxWidth: 840,
+          padding: EdgeInsets.zero,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                HistoryStatusDiagnosticCard(item: item, metadata: metadata),
+                const SizedBox(height: 20),
+                _buildSectionTitle(context, AppCopy.text('uic6ad2d39')),
+                const SizedBox(height: 10),
+                _buildCard(context, cardBg, [
+                  _buildDetailRow(
+                      context, AppCopy.text('uife07306'), item.fileName,
+                      onCopy: () => _copy(item.fileName)),
+                  _buildDetailRow(context, AppCopy.text('uia6478e7c'),
+                      FileSizeFormatter.format(item.fileSize)),
+                  _buildDetailRow(context, AppCopy.text('uid155d06d'),
+                      item.fileName.split('.').last.toUpperCase()),
+                  _buildDetailRow(
                     context,
-                    AppCopy.text('uic2fe21db'),
-                    metadata.encrypted
-                        ? AppCopy.text('ui5a874e8')
-                        : AppCopy.text('uic01ba290')),
+                    AppCopy.text('ui84aecf35'),
+                    exists
+                        ? AppCopy.text('ui789c166c')
+                        : AppCopy.text('ui21b18e23'),
+                    valueColor:
+                        exists ? AppTokens.signalGreen : AppTokens.signalRose,
+                  ),
+                  if (path.isNotEmpty)
+                    _buildDetailRow(context, AppCopy.text('uifd6a4df1'), path,
+                        isMonospace: true, onCopy: () => _copy(path)),
+                ]),
+                const SizedBox(height: 24),
+                if (exists &&
+                    metadata != null &&
+                    metadata.contentKind != ShareContentKind.file) ...[
+                  ShareContentPreview(path: path, kind: metadata.contentKind),
+                  const SizedBox(height: 24),
+                ],
+                _buildSectionTitle(context, AppCopy.text('ui8f1204')),
+                const SizedBox(height: 10),
+                _buildCard(context, cardBg, [
+                  _buildDetailRow(
+                      context,
+                      AppCopy.text('ui61fefc0a'),
+                      item.isSender
+                          ? AppCopy.text('ui1e9b3a8b')
+                          : AppCopy.text('uifb1b510')),
+                  _buildDetailRow(context, AppCopy.text('ui3d8e8284'),
+                      item.userOrDeviceName,
+                      onCopy: () => _copy(item.userOrDeviceName)),
+                  _buildDetailRow(context, AppCopy.text('ui282db3b3'),
+                      item.timestamp.toLocal().toString()),
+                  if (metadata != null) ...[
+                    _buildDetailRow(context, AppCopy.text('ui6ed44af3'),
+                        metadata.routeLabel),
+                    _buildDetailRow(
+                        context,
+                        AppCopy.text('uic2fe21db'),
+                        metadata.encrypted
+                            ? AppCopy.text('ui5a874e8')
+                            : AppCopy.text('uic01ba290')),
+                  ],
+                  if (isFailed)
+                    _buildAutoResumeRow(context, controller, item.id),
+                ]),
+                const SizedBox(height: 32),
+                _buildActions(context, controller, item, metadata),
               ],
-              if (isFailed) _buildAutoResumeRow(context, controller, item.id),
-            ]),
-            const SizedBox(height: 32),
-            _buildActions(context, controller, item, metadata),
-          ],
-        ),
-      ),
+            ),
+          )),
     );
   }
 
