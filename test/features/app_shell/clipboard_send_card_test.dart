@@ -35,10 +35,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(TextShareComposer), findsOneWidget);
       expect(workflow.selectedFiles, isEmpty);
-      await tester.runAsync(() async {
-        await tester.tap(find.byType(FilledButton));
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-      });
+      await tester.tap(find.byType(FilledButton));
+      final deadline = DateTime.now().add(const Duration(seconds: 5));
+      while (workflow.pickerCalls == 0 && DateTime.now().isBefore(deadline)) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)));
+        await tester.pump();
+      }
       await tester.pumpAndSettle();
       expect(workflow.selectedFiles, hasLength(1));
       final file = workflow.selectedFiles.single;

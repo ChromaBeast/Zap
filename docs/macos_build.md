@@ -41,7 +41,8 @@ resolved into a dedicated cache, patched before compilation, and built with
 automatic package resolution disabled. Raw Flutter builds do not apply the
 patch and may fail authentication. Never package them as working free builds.
 
-The built app must pass a native disposable Keychain check before packaging.
+The built app must pass native checks for the file-picker read/write entitlement
+and disposable Keychain write/read/delete operations before packaging.
 Actual account sign-in, session restoration after relaunch, and access after
 an older-to-newer update still require validation. macOS may ask the user to
 approve access to Zap's own login-Keychain entries after an ad-hoc update;
@@ -74,6 +75,8 @@ local packaging path.
   notifications are local while Zap is running. A completely quit app cannot
   receive push notifications or incoming transfers. Closing the window keeps
   Zap running; reopening its Dock icon restores the window.
+- A per-user process lock prevents two app instances from opening the same
+  database; a second launch activates the existing app.
 - Active transfers prevent idle system sleep. Quit asks before interrupting a
   transfer and flushes recovery/history/storage. An update waits for the same
   transfer reservation used by Windows.
@@ -94,6 +97,11 @@ python3 scripts/package_macos_release.py
 Outputs are `artifacts/Zap-macos-universal.dmg` for initial installation and
 `artifacts/Zap-macos-universal.zip` for the updater. A plain developer build
 without the pinned public key cannot check/install updates.
+
+For live debugging with the same Keychain compatibility, build with
+`python3 scripts/build_macos.py --debug`, launch
+`build/macos/Build/Products/Debug/Zap.app`, then run `flutter attach -d macos`.
+Do not use a stock `flutter run` rebuild for free-build authentication testing.
 
 `.github/workflows/deploy_windows.yml` now builds **both desktop platforms**.
 Its existing name/path and repository secret names are retained for continuity.

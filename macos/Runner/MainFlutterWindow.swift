@@ -3,7 +3,8 @@ import FlutterMacOS
 
 class MainFlutterWindow: NSWindow {
   override func awakeFromNib() {
-    AppDelegate.runKeychainCheckIfRequested()
+    AppDelegate.runDesktopSelfCheckIfRequested()
+    AppDelegate.acquireInstanceLock()
     let flutterViewController = FlutterViewController()
     let windowFrame = self.frame
     self.contentViewController = flutterViewController
