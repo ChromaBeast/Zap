@@ -49,6 +49,22 @@ void desktopPopulatedPageTests() {
         status: 'completed',
       ));
       Zap.find<MainShellState>().changeIndex(tab.clamp(0, 2));
+      if (tab == 3) {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(700, 520);
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(wrapWithRiverpod(const FileSelectionScreen()));
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.drag(find.byType(NestedScrollView), const Offset(0, -500));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(tester.getSize(find.byType(ReorderableListView)).height,
+            greaterThanOrEqualTo(64),
+            reason: 'Selected files must remain usable in a short window');
+        final filename = workflow.selectedFiles.single.name;
+        await tester.ensureVisible(find.text(filename));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.text(filename).hitTestable(), findsOneWidget);
+      }
       await checkResponsiveScreen(tester,
           page: tab == 3 ? const FileSelectionScreen() : const MainScreen(),
           wrap: wrapWithRiverpod);

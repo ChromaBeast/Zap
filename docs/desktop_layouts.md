@@ -15,6 +15,8 @@ The main page receives the available width beside the sidebar. Home uses
 its actual inner constraints for split panes. Standalone forms, file details,
 notifications, and account data have readable maximum widths. Empty states
 and onboarding content can scroll in short windows. System text scaling
+The file-selection footer sizes to its content; its header can scroll away
+so selected files remain reachable even in a short window.
 remains enabled for page content and actions; decorative onboarding previews
 are treated as illustrations and do not scale their miniature labels.
 
