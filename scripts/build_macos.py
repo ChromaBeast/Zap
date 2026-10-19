@@ -33,6 +33,13 @@ def build(package_cache, defines, debug=False):
          '-disableAutomaticPackageResolution', '-skipPackageUpdates',
          'ZAP_KEYCHAIN_BACKEND=login', '-quiet'])
     binary = Path(f'build/macos/Build/Products/{configuration}/Zap.app/Contents/MacOS/Zap').resolve()
+    # Incremental Flutter builds can replace App.framework after Xcode decides
+    # the outer bundle's CodeSign step is up to date. Refresh only the app seal;
+    # deep verification still rejects a damaged nested framework.
+    app = binary.parents[2]
+    run(['/usr/bin/codesign', '--force', '--sign', '-',
+         '--preserve-metadata=entitlements', str(app)])
+    run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(app)])
     run([str(binary), '--zap-self-check'])
     print('Native app build, file entitlement and Keychain self-check passed.', flush=True)
 
