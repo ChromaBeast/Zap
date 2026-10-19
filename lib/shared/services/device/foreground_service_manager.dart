@@ -12,8 +12,18 @@ class ForegroundServiceManager {
   static Future<void> _operations = Future.value();
   static String? _iosTaskId;
   static bool _nativeRunning = false;
+  static bool _appUpdatePending = false;
   static bool get isRunning => _leases.isNotEmpty;
   static Set<String> get activeTransferIds => Set.unmodifiable(_leases.keys);
+
+  /// Reserve the idle interval until the updater exits this process.
+  static bool tryBeginAppUpdate() {
+    if (isRunning || _appUpdatePending) return false;
+    _appUpdatePending = true;
+    return true;
+  }
+
+  static void cancelAppUpdate() => _appUpdatePending = false;
 
   static Future<void> initialize() async {
     if (!Platform.isAndroid && !Platform.isIOS) return;
@@ -27,6 +37,9 @@ class ForegroundServiceManager {
 
   static Future<void> start(
       {String transferId = 'legacy', void Function(String)? onInterrupted}) {
+    if (_appUpdatePending) {
+      throw StateError('Zap is restarting to install an update.');
+    }
     _leases.putIfAbsent(transferId, () => onInterrupted);
     return _synchronize();
   }

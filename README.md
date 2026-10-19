@@ -150,7 +150,7 @@ flutter run -d windows
 flutter build windows --release
 ```
 
-The release build lands in `build/windows/x64/runner/Release`. CI packages it as an unsigned `Zap-windows-x64.zip` on tag pushes; signing steps are stubbed in `.github/workflows/deploy_windows.yml` until certificate secrets exist.
+The developer build lands in `build/windows/x64/runner/Release`. CI packages a per-user Windows installer and Ed25519-signed update feed for the public binary-only [Zap-releases repository](https://github.com/ChromaBeast/Zap-releases). Settings offers manual checks, startup notifications, or automatic startup installation after active transfers finish. Authenticode signing is optional and requires certificate secrets. See [Windows releases and updates](docs/windows_release_checklist.md) for repository setup, publishing, validation, and macOS limitations.
 
 ## Transfer Modes
 

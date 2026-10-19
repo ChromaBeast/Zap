@@ -19,8 +19,11 @@ class TurnCredentialsService {
     DateTime Function()? clock,
     bool Function()? hasAuthenticatedUser,
     Future<void> Function({bool requireVerifiedEmail})? authGuard,
+    Future<dynamic> Function(FirebaseFunctions?, String, Map<String, Object?>?)?
+        invokeFunction,
     this.enablePersistentCache = true,
-  })  : _functions = functions ?? FirebaseFunctions.instance,
+  })  : _functions = functions,
+        _invokeFunction = invokeFunction ?? zapInvokeFunction,
         _clock = clock ?? DateTime.now,
         _hasAuthenticatedUser =
             hasAuthenticatedUser ?? _defaultHasAuthenticatedUser,
@@ -32,7 +35,10 @@ class TurnCredentialsService {
   static const String _persistentTurnCacheKey =
       'persistent_turn_credentials_v1';
 
-  final FirebaseFunctions _functions;
+  // Keep null in production so desktop calls use the authenticated REST path.
+  final FirebaseFunctions? _functions;
+  final Future<dynamic> Function(
+      FirebaseFunctions?, String, Map<String, Object?>?) _invokeFunction;
   final DateTime Function() _clock;
   final bool Function() _hasAuthenticatedUser;
   final Future<void> Function({bool requireVerifiedEmail}) _authGuard;
@@ -169,13 +175,13 @@ class TurnCredentialsService {
   Future<dynamic> _invokeWithAuthRetry(
       String name, Map<String, Object> args) async {
     try {
-      return await zapInvokeFunction(_functions, name, args);
+      return await _invokeFunction(_functions, name, args);
     } on ZapCallableException catch (error) {
       if (error.code != 'unauthenticated') rethrow;
       Zap.log(
           'TurnCredentialsService: callable unauthenticated; retrying once.');
       await _authGuard(requireVerifiedEmail: true);
-      return await zapInvokeFunction(_functions, name, args);
+      return await _invokeFunction(_functions, name, args);
     }
   }
 }

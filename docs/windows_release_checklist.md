@@ -1,73 +1,147 @@
-# Windows Release Checklist
+# Windows releases and updates
 
-Companion to `docs/ux_and_cross_platform_findings.md` Part 2 (anchors below
-point there unless noted). Pipeline: `.github/workflows/deploy_windows.yml`.
+Windows x64 builds use `.github/workflows/deploy_windows.yml`. The workflow
+produces `Zap-windows-x64-Setup.exe` and `windows-update.json`. Application
+source stays private; public binaries live in
+https://github.com/ChromaBeast/Zap-releases.
 
-## Prerequisites (local build)
+## User behavior
 
-- Flutter 3.44.7 stable (same pin as CI).
-- Visual Studio 2022 with the **Desktop development with C++** workload
-  (MSVC, CMake, Windows 10/11 SDK). `flutter doctor -v` must show a Visual
-  Studio install or `flutter build windows` fails at configure.
-- Git; no Android/iOS toolchain needed.
+Settings → App updates offers three persisted choices:
 
-## Triggering the pipeline
+- **Manual checks only:** no startup or scheduled update requests. Use
+  **Check for updates**, then **Install and restart**.
+- **Notify me at startup** (default): check on launch and every six hours while
+  running. Show a Windows notification once per new version. The user installs
+  from Settings.
+- **Install automatically at startup:** check on launch and every six hours
+  while running, download and verify the installer, then install and reopen.
 
-- Tag push matching `v*` (same pattern as Android/iOS deploys), or Actions ▸
-  **Deploy Windows Artifact** ▸ Run workflow.
-- Order: validate job (file lengths, `flutter analyze lib`, `flutter test`)
-  → build job → zip of `build/windows/x64/runner/Release` → artifact
-  `Zap-windows-x64` on the run page.
-- Local equivalent: `flutter pub get && flutter analyze lib && flutter test &&
-  flutter build windows --release`.
+Both manual and automatic installation wait for active transfers to finish.
+A pending installation can be cancelled. Changing an automatic preference to
+manual/notify cancels an automatic handoff that has not started. Settings show
+progress, release notes, current version, availability and retryable failures.
+Zap checks while running (including its tray); a completely closed app does
+not check. No Firebase account, FCM token or Shorebird release is required for
+this Windows full-application updater.
 
-## Unsigned-artifact reality (current state)
+## Trust and installation
 
-- The exe is **not signed** — no keystore/cert secrets exist yet.
-- SmartScreen shows "Windows protected your PC" on first run; testers click
-  **More info → Run anyway** and confirm once. Expect the same nag per machine
-  until reputation accrues with install volume over time.
-- Signing is wired as commented-out hooks in the workflow (signtool with
-  `WINDOWS_PFX_BASE64` / `WINDOWS_PFX_PASSWORD`, MSIX alternative). Enabling
-  them requires adding those secrets — do not fabricate them in active steps.
-- EV cert guidance: an EV code-signing certificate earns immediate SmartScreen
-  reputation (no accumulation period), while OV certs start from zero like an
-  unsigned binary. Azure Trusted Signing is the lower-overhead modern route if
-  cert procurement is the blocker.
+The feed contains an exact base64 payload plus its Ed25519 signature. The app
+pins the public key at build time, rejects prereleases/platform mismatches,
+compares semantic versions and build numbers, and verifies the installer size
+and SHA-256 before handing off. HTTPS redirects stay HTTPS. Download and feed
+sizes and network waits are bounded. No GitHub access token ships in the app.
+The installer is checked again immediately before launching.
 
-## Manual QA gate (known gaps — verify each before shipping a release)
+Inno Setup installs per user under `%LOCALAPPDATA%\Programs\Zap`, normally
+without administrator access. The entire Flutter Release directory and Visual
+C++ runtime DLLs are bundled. During updates the installer waits for the
+original Zap PID to exit, rechecks the single-instance mutex before replacing
+files, and reopens Zap. An installer failure is recorded in `install.log`
+inside the temporary `zap-update-*` directory; reopening the existing app lets
+the user retry. User data is outside the installation folder and is retained.
 
-- [ ] Cloud Functions callables on Windows: all `httpsCallable` calls are
-      suspect (`cloud_functions` absent from Windows registrant) — exercise
-      TURN cred fetch, transfer request/session, friend request, email
-      discovery, account delete/export; record which fail.
-- [ ] TURN relay: callable failure falls back to direct P2P silently
-      (`turn_credentials_service.dart:138-143`) — verify remote transfer
-      between symmetric-NAT networks degrades gracefully and note the failure
-      mode users will hit.
-- [ ] Push: FCM tokens are skipped on desktop — confirm local_notifier toasts
-      arrive only while the app is running.
-- [ ] QR scan is mobile-only — verify manual code entry path end-to-end.
-- [ ] Video preview tile shows "Failed to play video" — expected; confirm it
-      doesn't crash the details screen.
-- [ ] RTDB offline persistence is disabled on desktop — check cold-start auth
-      and first-transfer behavior with flaky network.
-- [ ] Shorebird restart falls back to quitting the window — verify update UX
-      is acceptable or hide the affordance pre-release.
-- [ ] App-update gate / background service / share-target are absent on
-      desktop — confirm no dead UI surfaces for them.
-- [ ] Free-space preflight spawns PowerShell per check — works, but verify it
-      isn't flagged/slowed under Defender policy.
-- [ ] Desktop shell is stock runner — verify single-instance behavior (none),
-      window state not persisted across launches, no tray icon; decide if any
-      block the release.
-- [ ] Window resize: set minimum sensible size, drag to smallest — layout
-      must stay usable (nav rail, action buttons).
-- [ ] Nav rail at wide sizes — stretch a maximized window on ≥2560px display;
-      check rail alignment and content max-width.
-- [ ] Network resilience: UDP 41541 + mDNS + HTTP/TCP across Defender profiles
-      (Public/Private), multi-NIC host, hotspot with AP isolation; observe
-      reusePort fallback (`offline_nearby_discovery_socket.dart:55-73`);
-      confirm `windowsInfo.deviceId` survives rename/reinstall.
-- [ ] Telemetry: Crashlytics/App Check off on desktop — confirm team accepts
-      silent-failure risk for this channel.
+Ed25519 signatures authenticate updates independently of Windows Authenticode.
+Without an Authenticode certificate, Windows can show an unknown-publisher or
+SmartScreen warning. This is still an unsigned Windows installer; do not claim
+otherwise. Configure `WINDOWS_PFX_BASE64` / `WINDOWS_PFX_PASSWORD` to enable
+installer Authenticode signing. Signing does not guarantee SmartScreen reputation.
+
+## One-time repository setup
+
+- Source Actions variable `WINDOWS_RELEASE_REPOSITORY`: `ChromaBeast/Zap-releases`.
+- Source Actions secret `WINDOWS_UPDATE_SIGNING_KEY`: PEM Ed25519 private key.
+- Committed public key: `windows/packaging/update-public-key.txt`.
+- Source Actions secret `WINDOWS_RELEASE_TOKEN`: fine-grained token with access
+  **only** to `ChromaBeast/Zap-releases`, **Contents: Read and write**. The source
+  repository's default `GITHUB_TOKEN` cannot publish to the other repository.
+- Optionally protect the `windows-release` GitHub environment for release review.
+
+The first key was configured during setup. Its local private backup is outside
+this repository at `~/.config/zap-release/update-signing-key.pem`. Back it up
+securely. Never commit it. Losing/changing the key prevents existing builds
+from trusting future updates; plan a migration signed by the existing key.
+Do not run keygen again for routine releases.
+
+For a fresh project only:
+
+```sh
+python3 scripts/windows_release.py keygen \
+  --private-key ~/.config/zap-release/update-signing-key.pem \
+  --public-key-file windows/packaging/update-public-key.txt
+```
+
+## Building and publishing
+
+CI uses Flutter 3.47.5. Local Windows builds need Visual Studio 2022 with
+Desktop development with C++, the Windows SDK, Inno Setup 6, and OpenSSL 3.
+Run the workflow manually with **publish=false** to validate an installer
+without publishing. It runs lengths → analyze → tests/coverage and signing
+script tests, builds, packages, signs the feed, then smoke-tests install,
+update wait/relaunch, and uninstall on Windows. Artifacts remain on the run.
+
+For a release, increase `version:` in `pubspec.yaml`, including its numeric
+build number (for example `1.0.52+63`), commit the release changes, and push the
+matching tag (`v1.0.52`). A tag also triggers the existing Android/iOS workflows;
+use the Windows manual workflow with **publish=true** for Windows-only releases.
+Publishing creates a draft with both installer and feed attached, then publishes
+it as latest, preventing a feed pointing to a missing installer. Existing
+published tags are not overwritten; issue a higher version for a correction.
+
+The latest feed URL stays fixed:
+`https://github.com/ChromaBeast/Zap-releases/releases/latest/download/windows-update.json`.
+GitHub's automatic source ZIP is not the installer. Distribute the Setup.exe.
+Release versions must increase, and stable tags must match the version in the
+app. The updater rejects prereleases. New version availability is polled, not
+an instantaneous server push.
+
+A raw `flutter build windows --release` is a developer build with updater
+configuration absent. To test updates locally, supply these Dart defines:
+`WINDOWS_UPDATE_FEED` (HTTPS feed URL) and `WINDOWS_UPDATE_PUBLIC_KEY` (the base64
+contents of the public-key file). The workflow supplies both automatically.
+
+## Release validation on physical Windows machines
+
+CI smoke tests cannot prove hardware/network behavior. Before broad release:
+
+- [ ] Run on a clean supported Windows x64 PC without Visual Studio/Flutter.
+- [ ] Exercise sign-in, friend requests, session creation, and account operations.
+- [ ] Transfer Windows ↔ Android on LAN/hotspot and across different networks;
+      force a TURN relay and confirm credentials use the desktop REST fallback.
+- [ ] Test firewall prompts on Private/Public profiles and multi-NIC machines.
+- [ ] Install version N; publish N+1; verify notification/manual/automatic modes,
+      transfer deferral/cancel, preferences retained, and automatic relaunch.
+- [ ] Test interrupted downloads, unavailable feed, corrupted installer,
+      restart/retry, and running an older installer while Zap is open.
+- [ ] Verify window resize, notifications, QR manual-entry fallback, file saving,
+      and storage/free-space checks.
+
+Firebase's official Flutter documentation still describes Windows support as
+intended for local development rather than production. This repository has
+Windows plugin implementations registered for core/auth/database/Remote Config,
+and a callable HTTP fallback; those do not change Firebase's support policy.
+Treat it as an explicit product dependency limitation, not a claim that the app
+has production support from Firebase.
+
+## macOS and DMG
+
+Creating a macOS app and `.dmg` with Flutter/Xcode and `hdiutil` does not require
+a paid Apple membership. This checkout currently has **no macOS runner** and
+its Firebase macOS configuration is absent, so it cannot yet produce a working
+Mac app. A port must add the runner, Firebase Apple app configuration, network
+client/server and file-access entitlements, plugin/capability guards, and
+physical-device transfer tests. DMG packaging alone does not add that support.
+
+Developer ID signing and Apple notarization require Apple Developer Program
+membership (normally US$99/year; eligible organizations may qualify for a fee
+waiver). An unsigned/unnotarized download faces Gatekeeper restrictions and
+is suitable for explicit testing rather than a frictionless public install.
+The Windows EXE updater does not install macOS applications; a Mac port needs
+its own signed update backend (for example Sparkle) and relaunch flow.
+
+References:
+- https://firebase.google.com/docs/flutter/setup
+- https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases
+- https://developer.apple.com/help/account/certificates/create-developer-id-certificates/
+- https://developer.apple.com/help/account/membership/program-enrollment/

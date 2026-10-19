@@ -3,13 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/app_shell/widgets/clipboard_send_card.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
+import 'package:zap/features/transfers/shared/widgets/text_share_composer.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/state/zap.dart';
+import '../../shared/get_storage_test_support.dart';
 
 void main() {
   setUp(() async {
     await Zap.reset();
     Zap.testMode = true;
+    await initTestStorage('clipboard_send_card');
   });
   tearDown(Zap.reset);
   for (final content in ['https://example.com/document', 'A copied note']) {
@@ -28,18 +31,19 @@ void main() {
               ? 'Share copied link'
               : 'Share copied text'),
           findsOneWidget);
+      await tester.tap(find.text('Send to device'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextShareComposer), findsOneWidget);
+      expect(workflow.selectedFiles, isEmpty);
       await tester.runAsync(() async {
-        await tester.tap(find.text('Send to device'));
+        await tester.tap(find.byType(FilledButton));
         await Future<void>.delayed(const Duration(milliseconds: 50));
       });
       await tester.pumpAndSettle();
       expect(workflow.selectedFiles, hasLength(1));
       final file = workflow.selectedFiles.single;
-      expect(
-          file.name,
-          content.startsWith('https')
-              ? 'clipboard_link.txt'
-              : 'clipboard_note.txt');
+      expect(file.name,
+          startsWith(content.startsWith('https') ? 'link_' : 'text_'));
       expect(File(file.path!).readAsStringSync(), content);
       expect(file.size, content.length);
       expect(workflow.pickerCalls, 1);

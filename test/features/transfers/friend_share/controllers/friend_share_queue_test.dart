@@ -16,6 +16,7 @@ import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
+import '../../../../shared/get_storage_test_support.dart';
 
 void main() {
   late _FakeFirebaseDatabase firebaseDatabase;
@@ -23,7 +24,8 @@ void main() {
   late TransferRequestService requestService;
   late FriendShareWorkflow controller;
 
-  setUp(() {
+  setUp(() async {
+    await initTestStorage('friend_share_queue');
     Zap.reset();
     Zap.testMode = true;
     firebaseDatabase = _FakeFirebaseDatabase();
