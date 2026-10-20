@@ -83,7 +83,8 @@ class ActiveTransfer {
       status: status ?? this.status,
       progress: progress ?? this.progress,
       isDownload: isDownload ?? this.isDownload,
-      phase: phase ?? inferTransferUiPhase(status ?? this.status),
+      phase:
+          phase ?? (status == null ? this.phase : inferTransferUiPhase(status)),
       detail: detail ?? this.detail,
       routeLabel: routeLabel ?? this.routeLabel,
       targetLabel: targetLabel ?? this.targetLabel,
@@ -106,4 +107,3 @@ class ActiveTransfer {
     );
   }
 }
-

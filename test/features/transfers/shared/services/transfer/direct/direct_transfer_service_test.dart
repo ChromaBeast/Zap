@@ -17,6 +17,8 @@ import 'package:zap/features/transfers/shared/services/transfer/session/transfer
 import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 part 'direct_transfer_service_test_helpers.dart';
+part 'direct_transfer_warm_lifetime_test_cases.dart';
+
 void main() {
   group('DirectTransferService', () {
     late _FakeAuthService authService;
@@ -213,54 +215,6 @@ void main() {
         isTrue,
       );
     });
-    test('expires retained warm connections after the idle window', () {
-      fakeAsync((async) {
-        final target = _target();
-        final connection = _connection(
-          sessionId: 'warm-session',
-          sameLocalNetwork: true,
-          allowPrivateHostCandidates: true,
-          effectivePreference: WebRTCTransportPreference.preferDirect,
-          connectionProfile: WebRTCConnectionProfile.lanOptimized,
-        );
-        service.retainConnection(
-          target: target,
-          connection: connection,
-          idleWindow: const Duration(seconds: 5),
-        );
-        expect(webRTCClient.closeCalls, hasLength(1));
-        expect(webRTCClient.closeCalls.single.keepWarm, isTrue);
-        async.elapse(const Duration(seconds: 5));
-        expect(webRTCClient.closeCalls, hasLength(2));
-        expect(webRTCClient.closeCalls.last.reason, 'warm_session_expired');
-        expect(webRTCClient.closeCalls.last.keepWarm, isFalse);
-      });
-    });
-    test(
-        'retains the default warm connection window longer than the old cutoff',
-        () {
-      fakeAsync((async) {
-        final target = _target();
-        final connection = _connection(
-          sessionId: 'warm-session',
-          sameLocalNetwork: true,
-          allowPrivateHostCandidates: true,
-          effectivePreference: WebRTCTransportPreference.preferDirect,
-          connectionProfile: WebRTCConnectionProfile.lanOptimized,
-        );
-        service.retainConnection(
-          target: target,
-          connection: connection,
-        );
-        expect(webRTCClient.closeCalls, hasLength(1));
-        expect(webRTCClient.closeCalls.single.keepWarm, isTrue);
-        async.elapse(const Duration(seconds: 16));
-        expect(webRTCClient.closeCalls, hasLength(1));
-        async.elapse(const Duration(seconds: 44));
-        expect(webRTCClient.closeCalls, hasLength(2));
-        expect(webRTCClient.closeCalls.last.reason, 'warm_session_expired');
-        expect(webRTCClient.closeCalls.last.keepWarm, isFalse);
-      });
-    });
+    _warmLifetimeTests(() => service, () => webRTCClient);
   });
 }

@@ -94,6 +94,11 @@ extension DirectTransferServiceInternalConnect on DirectTransferService {
       );
       return null;
     }
+    // Reuse transfers ownership from the idle cache to the active caller.
+    // Its old idle deadline must not close a transfer that is now in flight.
+    _warmConnectionTimer?.cancel();
+    _warmConnectionTimer = null;
+    _warmConnection = null;
     onEvent?.call('webrtc_reused_warm_session', data: {
       'sessionId': warmConnection.connection.sessionId,
       'targetUid': target.recipientUid,
@@ -168,8 +173,8 @@ extension DirectTransferServiceInternalConnect on DirectTransferService {
       transferSessionId: sessionResult.transferId,
     );
     connectStopwatch.stop();
-    final setupLatencyMs =
-        slotStopwatch.elapsedMilliseconds + connectStopwatch.elapsedMilliseconds;
+    final setupLatencyMs = slotStopwatch.elapsedMilliseconds +
+        connectStopwatch.elapsedMilliseconds;
     onEvent?.call('webrtc_connected', data: {
       'sessionId': sessionResult.transferId,
       'forceRelay': attempt.forceRelay,

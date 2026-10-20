@@ -110,7 +110,7 @@ void main() {
     },
   );
   testWidgets(
-    'keeps the receive slot while batch files are still finalizing locally',
+    'sender completion cannot advance received bytes or release a batch slot',
     (tester) async {
       await _pumpShell(tester);
       final controller = buildController();
@@ -137,7 +137,7 @@ void main() {
         controller.transfers
             .firstWhere((transfer) => transfer.id == 'remote-a')
             .status,
-        'Finalizing…',
+        'Receiving…',
       );
       expect(
         controller.transfers
@@ -145,6 +145,7 @@ void main() {
             .status,
         'Waiting for sender…',
       );
+      expect(controller.transfers.firstWhere((t) => t.id == 'remote-a').progress, 0);
       expect(_eventsFor(webRTCManager, 'transfer_admission_released'), isEmpty);
       firebaseDatabase.emitProgressNode(
         senderUid: request.senderId!,
@@ -159,7 +160,7 @@ void main() {
         controller.transfers
             .firstWhere((transfer) => transfer.id == 'remote-b')
             .status,
-        'Finalizing…',
+        'Receiving…',
       );
       expect(_eventsFor(webRTCManager, 'transfer_admission_released'), isEmpty);
       await tester.pump(TransferProgressService.defaultTerminalRetention);
@@ -254,7 +255,7 @@ void main() {
     },
   );
   testWidgets(
-    'transitions receiver from Finalizing to Completed on completed stage',
+    'sender finalization waits for local bytes before marking completion',
     (tester) async {
       await _pumpShell(tester);
       final controller = buildController();
@@ -269,8 +270,9 @@ void main() {
         node: _progressNode(progress: 1.0, status: TransferProgressStatus.done),
       );
       await tester.pump();
-      expect(controller.transfers.single.status, 'Finalizing…');
-      expect(controller.transfers.single.phase, TransferUiPhase.verifying);
+      expect(controller.transfers.single.status, 'Receiving…');
+      expect(controller.transfers.single.progress, 0);
+      expect(controller.transfers.single.phase, TransferUiPhase.transferring);
       firebaseDatabase.emitProgressMap(
         senderUid: request.senderId!,
         transferId: id,

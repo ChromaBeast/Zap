@@ -44,12 +44,13 @@ void _handleFriendShareProgressStatus(
 
   if (status == TransferProgressStatus.done ||
       stage == TransferRuntimeStage.finalizing) {
+    final receivedAll = controller._transfers[localTransferId]?.progress == 1.0;
     controller._update(
       localTransferId,
-      status: 'Finalizing…',
-      progress: 1.0,
-      etaRemaining: null,
-      phase: TransferUiPhase.verifying,
+      status: receivedAll ? 'Finalizing…' : 'Receiving…',
+      phase: receivedAll
+          ? TransferUiPhase.verifying
+          : TransferUiPhase.transferring,
     );
     return;
   }

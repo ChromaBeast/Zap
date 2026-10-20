@@ -44,7 +44,7 @@ def checked_patch(path, expected_hash, original, replacement, count):
         # while writing the reviewed patch, then restore its original mode.
         file.chmod(mode | stat.S_IWUSR)
         try:
-            file.write_text(patched, encoding='utf-8')
+            file.write_bytes(patched.encode('utf-8'))
         finally:
             file.chmod(mode)
 

@@ -36,53 +36,71 @@ extension WebRTCSignalingHandler on WebRTCManager {
     _logTransferState('offer_handling_started', transferId: sessionId, data: {
       'sdpType': offer.type,
     });
-    _resetConnectionArtifacts(
-      reason: 'handle_offer',
-      preserveTransferSlot: true,
-      preserveSignalingContext: true,
-      targetTransferSessionId: sessionId,
-    );
-    final routingMode =
-        GetStorage().read<String>('connection_routing_mode') ?? 'automatic';
-    await _refreshTurnForConnection(
-        forceRelay: false, routingMode: routingMode);
-    if (sessionId != null) {
-      _throwIfTransferCancelled(sessionId);
-    }
-    final config = _buildRtcConfiguration(
-      connectionProfile: session.connectionProfile,
-    );
-    final peerConnection = await _takeOrCreatePeerConnection(config);
-    session.peerConnection = peerConnection;
-    _clearSessionConnectionSnapshot(session);
-    _logTransferState('peer_connection_created_for_offer',
-        transferId: sessionId,
-        data: {
-          'profile': session.connectionProfile.name,
-          'policy': config['iceTransportPolicy'],
-          'pool': config['iceCandidatePoolSize'],
-        });
-    _bindPeerConnectionHandlers(transferSessionId: sessionId);
-
-    if (session.remoteSupportsNegotiatedDataChannel) {
-      final dcInit = RTCDataChannelInit()
-        ..negotiated = true
-        ..id = 0
-        ..ordered = true;
-      final dataChannel =
-          await peerConnection.createDataChannel('fileTransfer', dcInit);
-      session.dataChannel = dataChannel;
-      _setupDataChannel(dataChannel, transferSessionId: sessionId);
-    }
-
-    if (queuedCandidatesBeforeReset.isNotEmpty) {
-      WebRTCIncomingCandidateRouter.restoreQueuedCandidates(
-        session.queuedCandidates,
-        queuedCandidatesBeforeReset,
+    final existingPeer = session.peerConnection;
+    final reuseOpenChannel = existingPeer != null &&
+        session.dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen &&
+        existingPeer.connectionState !=
+            RTCPeerConnectionState.RTCPeerConnectionStateClosed &&
+        existingPeer.connectionState !=
+            RTCPeerConnectionState.RTCPeerConnectionStateFailed;
+    if (reuseOpenChannel) {
+      // An ICE-restart offer renegotiates the existing SCTP association. Closing
+      // its peer here interrupts active file writes and discards their crypto
+      // counters, even when the sender keeps its data channel connected.
+      if (!_isValidRemoteSessionDescription(offer, context: 'restart_offer')) {
+        return;
+      }
+      if (validationFuture != null && !await validationFuture) return;
+      if (!identical(session.peerConnection, existingPeer)) return;
+      _logTransferState('offer_reuses_open_data_channel',
+          transferId: sessionId);
+    } else {
+      _resetConnectionArtifacts(
+        reason: 'handle_offer',
+        preserveTransferSlot: true,
+        preserveSignalingContext: true,
+        targetTransferSessionId: sessionId,
       );
-      _logTransferState('candidate_queue_restored_after_offer_reset',
+      final routingMode =
+          GetStorage().read<String>('connection_routing_mode') ?? 'automatic';
+      await _refreshTurnForConnection(
+          forceRelay: false, routingMode: routingMode);
+    }
+    if (sessionId != null) _throwIfTransferCancelled(sessionId);
+    final config =
+        _buildRtcConfiguration(connectionProfile: session.connectionProfile);
+    final peerConnection = reuseOpenChannel
+        ? existingPeer
+        : await _takeOrCreatePeerConnection(config);
+    session.peerConnection = peerConnection;
+    if (!reuseOpenChannel) {
+      _clearSessionConnectionSnapshot(session);
+      _logTransferState('peer_connection_created_for_offer',
           transferId: sessionId,
-          data: {'restoredCount': queuedCandidatesBeforeReset.length});
+          data: {
+            'profile': session.connectionProfile.name,
+            'policy': config['iceTransportPolicy'],
+            'pool': config['iceCandidatePoolSize']
+          });
+      _bindPeerConnectionHandlers(transferSessionId: sessionId);
+
+      if (session.remoteSupportsNegotiatedDataChannel) {
+        final dcInit = RTCDataChannelInit()
+          ..negotiated = true
+          ..id = 0
+          ..ordered = true;
+        final dataChannel =
+            await peerConnection.createDataChannel('fileTransfer', dcInit);
+        session.dataChannel = dataChannel;
+        _setupDataChannel(dataChannel, transferSessionId: sessionId);
+      }
+      if (queuedCandidatesBeforeReset.isNotEmpty) {
+        WebRTCIncomingCandidateRouter.restoreQueuedCandidates(
+            session.queuedCandidates, queuedCandidatesBeforeReset);
+        _logTransferState('candidate_queue_restored_after_offer_reset',
+            transferId: sessionId,
+            data: {'restoredCount': queuedCandidatesBeforeReset.length});
+      }
     }
 
     if (!identical(session.peerConnection, peerConnection)) {

@@ -10,6 +10,7 @@ import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 
 import 'transfer_workflow_support.dart';
+import 'peer_test_support.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -47,6 +48,47 @@ void main() {
     expect(progress.last, 1);
     expect(harness.history.rows.single.status.value, 'completed');
     expect(finalized.single.isCompleted, isTrue);
+  });
+
+  test('an ICE restart during receive preserves bytes and checksum state',
+      () async {
+    await harness.manager.init('local-device');
+    harness.peerHarness.db.ref('transfer_sessions/me/session').set({
+      'recipientUid': 'me',
+      'recipientDeviceId': 'local-device',
+      'senderDeviceId': 'remote-device',
+      'authorizationMode': 'self',
+      'expiresAt':
+          DateTime.now().add(const Duration(hours: 1)).millisecondsSinceEpoch,
+    });
+    final checksum = sha256.convert([1, 2, 3]).toString();
+    harness.manager.setAutoAcceptNext();
+    harness.plan(checksum: checksum);
+    harness.metadata(checksum: checksum);
+    await harness.waitForMessage('accept');
+    chunk([1]);
+    await flushPeerCallbacks();
+    harness.peerHarness.db.signalingRef('me', 'local-device').emitChild({
+      'type': 'offer',
+      'senderId': 'me',
+      'senderDeviceId': 'remote-device',
+      'transferId': 'session',
+      'ts': DateTime.now().millisecondsSinceEpoch,
+      'sdp': 'ice-restart-offer',
+      'sdpType': 'offer',
+    });
+    for (var i = 0;
+        i < 200 &&
+            !harness.manager.debugEvents.any((e) => e.stage == 'answer_sent');
+        i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(harness.manager.debugEvents.map((e) => e.stage),
+        contains('answer_sent'));
+    expect(harness.peerHarness.peers, hasLength(1));
+    expect((await finish([2, 3]))['status'], 'completed');
+    expect(await File('${harness.directory.path}/file.txt').readAsBytes(),
+        [1, 2, 3]);
   });
 
   test('checksum mismatch preserves existing destination and reports failure',
