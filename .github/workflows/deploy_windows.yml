@@ -162,20 +162,24 @@ jobs:
         run: |
           $destination = Join-Path $env:RUNNER_TEMP 'Zap Installer Smoke Test'
           $setup = (Resolve-Path artifacts/Zap-windows-x64-Setup.exe).Path
-          $install = Start-Process $setup -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/DIR=`"$destination`"") -PassThru -Wait
+          $install = Start-Process $setup -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/DIR=`"$destination`"") -PassThru
+          if (!$install.WaitForExit(180000)) { throw 'Install process did not exit within three minutes' }
           if ($install.ExitCode -ne 0) { throw "Installer failed: $($install.ExitCode)" }
           foreach ($file in @('zap.exe', 'flutter_windows.dll', 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll')) {
             if (!(Test-Path (Join-Path $destination $file))) { throw "Missing installed dependency: $file" }
           }
           $parent = Start-Process pwsh -ArgumentList @('-NoProfile', '-Command', 'Start-Sleep -Seconds 2') -PassThru
-          $update = Start-Process $setup -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/ZAPUPDATE=1', "/ZAPPID=$($parent.Id)", "/DIR=`"$destination`"") -PassThru -Wait
+          $update = Start-Process $setup -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/ZAPUPDATE=1', "/ZAPPID=$($parent.Id)", "/DIR=`"$destination`"") -PassThru
+          # Wait only for setup; Start-Process -Wait also waits for its relaunched Zap child.
+          if (!$update.WaitForExit(180000)) { throw 'Update process did not exit within three minutes' }
           if ($update.ExitCode -ne 0) { throw "Update handoff failed: $($update.ExitCode)" }
           Start-Sleep -Seconds 10
           $app = Get-Process zap -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq (Join-Path $destination 'zap.exe') }
           if (!$app) { throw 'Zap did not stay running after the update relaunched it' }
           $app | Stop-Process -Force
           $app | Wait-Process -ErrorAction SilentlyContinue
-          $uninstall = Start-Process (Join-Path $destination 'unins000.exe') -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -PassThru -Wait
+          $uninstall = Start-Process (Join-Path $destination 'unins000.exe') -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -PassThru
+          if (!$uninstall.WaitForExit(180000)) { throw 'Uninstall process did not exit within three minutes' }
           if ($uninstall.ExitCode -ne 0) { throw "Uninstall failed: $($uninstall.ExitCode)" }
       - uses: actions/upload-artifact@v4
         with:
