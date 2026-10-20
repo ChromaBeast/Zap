@@ -36,6 +36,7 @@ import 'package:zap/shared/state/zap.dart';
 import '../../shared/services/transfer/requests/transfer_request_lifecycle_fakes.dart';
 import '../../shared/services/networking/webrtc/peer_test_support.dart';
 part 'remote_share_request_lifecycle_test_fakes.dart';
+part 'remote_share_progress_test_cases.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -132,6 +133,8 @@ void main() {
     disposed = true;
     await tester.pump();
   }
+
+  _registerProgressCases(() => controller, () => db, finish);
 
   for (final outcome in [
     'rejected',

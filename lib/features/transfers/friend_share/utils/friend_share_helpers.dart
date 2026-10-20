@@ -212,18 +212,27 @@ extension FriendShareHelpers on FriendShareWorkflow {
       transferId: transferId,
       onSnapshot: (snapshot) {
         final transfer = _transfers[transferId];
-        if (transfer == null) return;
+        if (transfer == null || transfer.phase.isTerminal) return;
+        final phase = transferRuntimeUiPhase(snapshot);
+        final activeLocally = transfer.phase == TransferUiPhase.transferring ||
+            transfer.phase == TransferUiPhase.verifying;
+        final localBytes = transfer.isDownload || activeLocally;
+        final keepLocalPhase = activeLocally && !phase.isTerminal;
         _update(
           transferId,
-          progress: snapshot.progress,
-          status: transferRuntimeStatusLabel(snapshot),
+          progress: localBytes ? null : snapshot.progress,
+          status: keepLocalPhase
+              ? transfer.status
+              : transferRuntimeStatusLabel(snapshot),
           detail: snapshot.failureReason,
-          transferredBytes: snapshot.bytesTransferred,
+          transferredBytes: localBytes ? null : snapshot.bytesTransferred,
           totalBytes: snapshot.totalBytes,
-          etaRemaining: snapshot.progress >= 1.0
-              ? Duration.zero
-              : _etaRemainingForProgress(transferId, snapshot.progress),
-          phase: transferRuntimeUiPhase(snapshot),
+          etaRemaining: localBytes
+              ? null
+              : snapshot.progress >= 1.0
+                  ? Duration.zero
+                  : _etaRemainingForProgress(transferId, snapshot.progress),
+          phase: keepLocalPhase ? transfer.phase : phase,
         );
         _setLiveCancelAction(transferId);
       },

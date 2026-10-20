@@ -16,6 +16,8 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 - Workflow: `lib/features/transfers/remote_share/controllers/remote_share_workflow.dart`.
 - Picker: `lib/features/transfers/remote_share/widgets/send_target_picker_sheet.dart`.
 - Transport: `lib/features/transfers/shared/services/networking/webrtc/`.
+- Runtime progress: `lib/features/transfers/remote_share/controllers/mixins/remote_share_runtime_mixin.dart`;
+  failure/recovery regressions: `docs/transfer_reliability.md`.
 - Tests: `test/features/transfers/remote_share/` or
   `test/features/transfers/shared/services/networking/webrtc/`.
 - Read same-prefix sender/receiver siblings when changing lifecycle logic.

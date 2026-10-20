@@ -17,7 +17,7 @@ class MacKeychainCompatTest(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.path = Path(self.temp.name) / 'Storage.swift'
         self.source = 'prefix\n' + compat.AUTH_ORIGINAL + '\nsuffix\n'
-        self.path.write_text(self.source)
+        self.path.write_bytes(self.source.encode('utf-8'))
         self.digest = hashlib.sha256(self.source.encode()).hexdigest()
 
     def patch(self):
@@ -33,7 +33,7 @@ class MacKeychainCompatTest(unittest.TestCase):
         self.assertIn('#else\n' + compat.AUTH_ORIGINAL, first.decode())
 
     def test_changed_sdk_is_rejected_without_writing(self):
-        self.path.write_text(self.source + 'upstream edit')
+        self.path.write_bytes((self.source + 'upstream edit').encode('utf-8'))
         before = self.path.read_bytes()
         with self.assertRaises(ValueError):
             self.patch()
@@ -41,9 +41,16 @@ class MacKeychainCompatTest(unittest.TestCase):
 
     def test_partial_or_modified_patch_is_rejected(self):
         self.patch()
-        self.path.write_text(self.path.read_text().replace('#else', '#elseif os(iOS)'))
+        self.path.write_bytes(self.path.read_bytes().replace(b'#else', b'#elseif os(iOS)'))
         with self.assertRaises(ValueError):
             self.patch()
+
+    def test_line_ending_changes_are_rejected_without_writing(self):
+        self.path.write_bytes(self.source.replace('\n', '\r\n').encode('utf-8'))
+        before = self.path.read_bytes()
+        with self.assertRaises(ValueError):
+            self.patch()
+        self.assertEqual(self.path.read_bytes(), before)
 
     def test_wrong_number_of_call_sites_is_rejected(self):
         with self.assertRaises(ValueError):

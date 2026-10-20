@@ -41,7 +41,15 @@ extension WebRTCTransferCoordinator on WebRTCManager {
       _logTransferState('offer_ignored_cancelled', transferId: transferId);
       return;
     }
-    session.isInitiator = false;
+    final hasOpenChannel =
+        session.dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen;
+    if (hasOpenChannel &&
+        (session.remoteDeviceId != data.senderDeviceId ||
+            session.remoteUserId != data.senderId)) {
+      _logTransferState('offer_ignored_peer_mismatch', transferId: transferId);
+      return;
+    }
+    if (!hasOpenChannel) session.isInitiator = false;
     session.remoteDeviceId = data.senderDeviceId;
     session.remoteUserId = data.senderId;
     session.remoteSupportsCandidateBatching = data.supportsCandidateBatching;
@@ -174,8 +182,14 @@ extension WebRTCTransferCoordinator on WebRTCManager {
       case WebRTCIncomingCandidateDisposition.queueActiveSession:
       case WebRTCIncomingCandidateDisposition.applyNow:
         _logTransferState('candidate_received', transferId: transferId, data: {
-          'candidateType': RegExp(r'typ (\w+)').firstMatch(data.candidate)?.group(1) ?? 'unknown',
-          'candidateProtocol': RegExp(r'candidate:\S+ \d+ (\w+)').firstMatch(data.candidate)?.group(1)?.toLowerCase() ?? 'unknown',
+          'candidateType':
+              RegExp(r'typ (\w+)').firstMatch(data.candidate)?.group(1) ??
+                  'unknown',
+          'candidateProtocol': RegExp(r'candidate:\S+ \d+ (\w+)')
+                  .firstMatch(data.candidate)
+                  ?.group(1)
+                  ?.toLowerCase() ??
+              'unknown',
           'disposition': disposition.name,
         });
         await _handleRemoteCandidate(
