@@ -38,7 +38,7 @@ class AppTokens {
   static const Color inkTertiary = Color(0xFFADAA9F);
   static const Color inkPrimaryDk = Color(0xFFF5F3EF);
   static const Color inkSecDk = Color(0xFF9E9B95);
-  static const Color inkTerDk = Color(0xFF5A5853);
+  static const Color inkTerDk = Color(0xFF7A7770);
 
   // Compatibility aliases used by the older app layer.
   static const Color primary = signalBlue;
@@ -60,6 +60,16 @@ class AppTokens {
   static const Color onSurfaceMuted = inkSecDk;
 
   static const String fontFamily = 'GoogleSans';
+
+  /// Fallback chain so text renders with a close geometric sans-serif if the
+  /// bundled GoogleSans asset is still loading or unavailable on a platform.
+  static const List<String> fontFamilyFallback = [
+    'SF Pro Display',
+    'Segoe UI',
+    'Roboto',
+    'Inter',
+    'system-ui',
+  ];
 
   static const TextStyle hero = TextStyle(
     fontFamily: fontFamily,

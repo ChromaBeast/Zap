@@ -24,7 +24,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.showDivider = false,
     this.transparent = true,
     this.centerTitle = false,
-    this.blur = false,
+    this.blur = true,
   });
 
   @override

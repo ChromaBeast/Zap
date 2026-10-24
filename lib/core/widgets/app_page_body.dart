@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'app_ambient_painter.dart';
 
@@ -45,6 +46,12 @@ class _ZapPageBodyState extends State<AppPageBody>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncAmbient();
+  }
+
+  @override
   void didUpdateWidget(covariant AppPageBody old) {
     super.didUpdateWidget(old);
     if (old.ambient != widget.ambient) {
@@ -56,8 +63,11 @@ class _ZapPageBodyState extends State<AppPageBody>
   }
 
   void _syncAmbient() {
-    if (widget.ambient == AmbientMode.none) {
-      _controller.stop();
+    final shouldRun =
+        widget.ambient != AmbientMode.none && !AppMotion.isReduced(context);
+    if (!shouldRun) {
+      if (_controller.isAnimating) _controller.stop();
+      _controller.value = 0;
       return;
     }
     if (!_controller.isAnimating) {
