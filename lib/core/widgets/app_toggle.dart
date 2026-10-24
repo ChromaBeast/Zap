@@ -21,8 +21,9 @@ class AppToggle extends StatelessWidget {
   });
 
   void _toggle() {
+    // The M3ESwitch's own onChanged already fires the selection haptic, so
+    // we must not fire one here to avoid a double-haptic on every toggle.
     if (onChanged == null) return;
-    AppHaptics.fire(AppHapticTier.selection);
     onChanged!(!value);
   }
 

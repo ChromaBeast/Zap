@@ -33,6 +33,14 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Browser database build metadata and compiler sidecars.
+/web/sqlite3.wasm
+/web/drift_worker.dart.js
+/web/drift_worker.dart.js.deps
+/web/drift_worker.dart.js.map
+/web/drift_assets.json
+/web/firebase-web-config.js
+
 # Symbolication related
 app.*.symbols
 
@@ -120,3 +128,6 @@ flutter_*.log
 !.codex/agents/
 .codex/agents/*
 !.codex/agents/zap-explorer.toml
+
+# Packaged desktop installers and update feeds.
+/artifacts/

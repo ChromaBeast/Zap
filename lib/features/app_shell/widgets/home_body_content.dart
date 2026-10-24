@@ -25,8 +25,10 @@ class HomeBodyContent extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
+  Widget build(BuildContext context) => LayoutBuilder(builder: _buildContent);
+
+  Widget _buildContent(BuildContext context, BoxConstraints constraints) {
+    final width = constraints.maxWidth;
 
     final leftPane = Column(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -43,12 +43,7 @@ extension FriendShareSenderConnection on FriendShareWorkflow {
           relativePath: desc.file.normalizedRelativePath,
           sha256: desc.checksumSha256,
           sourcePath: desc.file.path,
-          createStream: (offset) {
-            if (kIsWeb) {
-              return desc.file.file?.readAsByteStream() ?? const Stream.empty();
-            }
-            return File(desc.file.path!).openRead(offset);
-          },
+          createStream: desc.file.openRead,
         );
         if (finalization.isCompleted) {
           await _progressService.markDone(desc.transferId);

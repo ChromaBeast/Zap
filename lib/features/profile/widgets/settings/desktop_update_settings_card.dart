@@ -1,0 +1,121 @@
+import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/shared/services/system/app_update/desktop_update_copy.dart';
+import 'package:zap/shared/services/system/app_update/desktop_update_service.dart';
+import 'package:zap/shared/state/zap.dart';
+
+class DesktopUpdateSettingsCard extends StatefulWidget {
+  const DesktopUpdateSettingsCard({super.key, this.service});
+  final DesktopUpdateService? service;
+
+  @override
+  State<DesktopUpdateSettingsCard> createState() =>
+      _DesktopUpdateSettingsCardState();
+}
+
+class _DesktopUpdateSettingsCardState extends State<DesktopUpdateSettingsCard> {
+  bool _saving = false;
+
+  Future<void> _setMode(
+      DesktopUpdateService service, DesktopUpdateMode value) async {
+    setState(() => _saving = true);
+    try {
+      await service.setMode(value);
+    } catch (_) {
+      AppToast.error('Could not save update preference. Please try again.');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final service = widget.service ?? Zap.maybeFind<DesktopUpdateService>();
+    if (service == null) return const SizedBox.shrink();
+    return ListenableBuilder(
+      listenable: service,
+      builder: (context, _) => Padding(
+        padding: const EdgeInsets.only(bottom: AppTokens.space24),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          AppSectionHeader(title: DesktopUpdateCopy.title, dim: true),
+          const SizedBox(height: AppTokens.space8),
+          AppCard(
+            padding: const EdgeInsets.all(AppTokens.space16),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Zap ${service.installedVersion}',
+                  style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: AppTokens.space16),
+              DropdownButtonFormField<DesktopUpdateMode>(
+                key: ValueKey(service.mode),
+                initialValue: service.mode,
+                isExpanded: true,
+                decoration:
+                    InputDecoration(labelText: DesktopUpdateCopy.preference),
+                items: DesktopUpdateMode.values
+                    .map((mode) => DropdownMenuItem(
+                          value: mode,
+                          child: Text(DesktopUpdateCopy.mode(mode),
+                              maxLines: 2, overflow: TextOverflow.ellipsis),
+                        ))
+                    .toList(),
+                onChanged:
+                    _saving || service.status == DesktopUpdateStatus.installing
+                        ? null
+                        : (mode) {
+                            if (mode != null) _setMode(service, mode);
+                          },
+              ),
+              const SizedBox(height: AppTokens.space12),
+              Text(service.mode == DesktopUpdateMode.manual
+                  ? DesktopUpdateCopy.manualDescription
+                  : DesktopUpdateCopy.description),
+              const SizedBox(height: AppTokens.space16),
+              Semantics(
+                  liveRegion: true,
+                  child: Text(service.configured
+                      ? DesktopUpdateCopy.status(service)
+                      : DesktopUpdateCopy.unconfigured)),
+              if (service.status == DesktopUpdateStatus.downloading) ...[
+                const SizedBox(height: AppTokens.space8),
+                LinearProgressIndicator(value: service.progress),
+              ],
+              if (service.release?.notes.isNotEmpty ?? false) ...[
+                const SizedBox(height: AppTokens.space8),
+                Text(service.release!.notes,
+                    maxLines: 8, overflow: TextOverflow.ellipsis),
+              ],
+              const SizedBox(height: AppTokens.space12),
+              Wrap(
+                spacing: AppTokens.space8,
+                runSpacing: AppTokens.space8,
+                children: [
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: Text(DesktopUpdateCopy.check),
+                    onPressed: !service.configured ||
+                            service.busy ||
+                            service.status == DesktopUpdateStatus.waiting
+                        ? null
+                        : () => service.check(userInitiated: true),
+                  ),
+                  if (service.status == DesktopUpdateStatus.waiting)
+                    TextButton(
+                        onPressed: service.cancelPendingInstall,
+                        child: Text(DesktopUpdateCopy.cancel))
+                  else if (service.release != null)
+                    FilledButton.icon(
+                      icon: const Icon(Icons.system_update_alt_rounded),
+                      label: Text(DesktopUpdateCopy.install),
+                      onPressed: service.busy ? null : () => service.install(),
+                    ),
+                ],
+              ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}

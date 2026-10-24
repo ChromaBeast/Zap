@@ -1,5 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'dart:io' show Platform;
+import 'package:zap/shared/utils/platform_detector.dart';
 
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -17,7 +17,7 @@ class SupportSettingsCard extends StatelessWidget {
     final version = await _appVersion();
     final body = [
       'App version: $version',
-      'Platform: ${Platform.operatingSystem}',
+      'Platform: ${PlatformDetector.platformName}',
       'Locale: $locale',
     ].join('\n');
     final uri = Uri.parse(

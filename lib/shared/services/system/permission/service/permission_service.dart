@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:zap/shared/utils/platform_detector.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -25,21 +25,23 @@ class PermissionService extends AppResource {
 
   /// Checks if camera permission is granted.
   Future<bool> isCameraPermissionGranted() async {
-    if (AppPlatform.isWeb) return true;
-    if (!Platform.isAndroid && !Platform.isIOS) return true;
+    if (PlatformDetector.isWeb) return true;
+    if (!PlatformDetector.isAndroid && !PlatformDetector.isIOS) return true;
     final status = await Permission.camera.status;
     return status.isGranted;
   }
 
   /// Requests camera permission for QR scanning.
   Future<bool> requestCameraPermission() async {
+    if (PlatformDetector.isWeb) return true;
+    if (!PlatformDetector.isAndroid && !PlatformDetector.isIOS) return true;
     final status = await Permission.camera.request();
     return status.isGranted;
   }
 
   Future<bool> requestLocationPermission() async {
-    if (AppPlatform.isWeb) return true;
-    if (!Platform.isAndroid && !Platform.isIOS) {
+    if (PlatformDetector.isWeb) return true;
+    if (!PlatformDetector.isAndroid && !PlatformDetector.isIOS) {
       return true;
     }
     final status = await Permission.locationWhenInUse.request();
@@ -80,21 +82,24 @@ class PermissionService extends AppResource {
   }
 
   Future<bool> isLocationPermissionGranted() async {
-    if (!Platform.isAndroid && !Platform.isIOS) {
+    if (!PlatformDetector.isAndroid && !PlatformDetector.isIOS) {
       return true;
     }
     final status = await Permission.locationWhenInUse.status;
     return status.isGranted;
   }
 
-  Future<bool> openSystemSettings() async => openAppSettings();
+  Future<bool> openSystemSettings() async {
+    if (PlatformDetector.isWeb) return false;
+    return await openAppSettings();
+  }
 
   Future<bool> _requiresNotificationPermission() async {
-    if (!Platform.isAndroid && !Platform.isIOS) {
+    if (!PlatformDetector.isAndroid && !PlatformDetector.isIOS) {
       return false;
     }
 
-    if (Platform.isAndroid) {
+    if (PlatformDetector.isAndroid) {
       final androidInfo = await _deviceInfo.androidInfo;
       return androidInfo.version.sdkInt >= 33;
     }

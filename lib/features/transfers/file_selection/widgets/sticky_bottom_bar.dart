@@ -86,6 +86,7 @@ class StickyBottomBar extends StatelessWidget {
 
             return Align(
               alignment: Alignment.topCenter,
+              heightFactor: 1,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: card,

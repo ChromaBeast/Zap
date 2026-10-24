@@ -1,6 +1,35 @@
 part of 'offline_nearby_service.dart';
 
 extension OfflineNearbyTransferCancellation on OfflineNearbyService {
+  Future<void> _cancelTransferById(String transferId) async {
+    // 1. Try to find the transfer in activeTransfers and trigger its action if it has one.
+    ActiveTransfer? transfer;
+    for (final t in activeTransfers) {
+      if (t.id == transferId) {
+        transfer = t;
+        break;
+      }
+    }
+    if (transfer != null && transfer.action != null) {
+      transfer.action!();
+      return;
+    }
+
+    // 2. Fallback to incoming requests search if not in activeTransfers yet.
+    for (final entry in _acceptedRequests.entries) {
+      final accepted = entry.value;
+      final file = accepted.files[transferId];
+      if (file != null) {
+        await _cancelNearbyIncomingTransfer(
+          requestId: entry.key,
+          accepted: accepted,
+          file: file,
+        );
+        return;
+      }
+    }
+  }
+
   void _markNearbyTransferUiCancelled(
     String transferId, {
     String? detail,

@@ -2,6 +2,7 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_bottom_sheet.dart';
 import 'package:zap/core/widgets/app_button.dart';
@@ -33,6 +34,10 @@ class _ConnectionRoutingSheetState extends State<ConnectionRoutingSheet> {
   void initState() {
     super.initState();
     _routingMode = _box.read<String>('connection_routing_mode') ?? 'automatic';
+    if (_routingMode == 'local_lan' &&
+        !CapabilityDetector.hasLanTransportSupport()) {
+      _routingMode = 'automatic';
+    }
     _iceController = TextEditingController(
       text: _box.read<String>('custom_ice_servers') ?? '',
     );
@@ -69,13 +74,15 @@ class _ConnectionRoutingSheetState extends State<ConnectionRoutingSheet> {
           subtitle: AppCopy.text('uicfe7e163'),
           icon: LucideIcons.zap,
         ),
-        const SizedBox(height: AppTokens.space8),
-        _buildOption(
-          mode: 'local_lan',
-          title: AppCopy.text('ui22fab1fb'),
-          subtitle: AppCopy.text('ui1569be44'),
-          icon: LucideIcons.wifi,
-        ),
+        if (CapabilityDetector.hasLanTransportSupport()) ...[
+          const SizedBox(height: AppTokens.space8),
+          _buildOption(
+            mode: 'local_lan',
+            title: AppCopy.text('ui22fab1fb'),
+            subtitle: AppCopy.text('ui1569be44'),
+            icon: LucideIcons.wifi,
+          ),
+        ],
         const SizedBox(height: AppTokens.space8),
         _buildOption(
           mode: 'privacy_relay',

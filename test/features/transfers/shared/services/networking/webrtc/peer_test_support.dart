@@ -16,7 +16,7 @@ class RecordingChannel extends Fake implements RTCDataChannel {
   @override
   String get label => 'fileTransfer';
   @override
-  int get bufferedAmount => 0;
+  int bufferedAmount = 0;
   @override
   int? bufferedAmountLowThreshold = 0;
   @override

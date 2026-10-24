@@ -8,6 +8,7 @@ import 'package:cryptography/cryptography.dart';
 import '../models/webrtc_transfer_models.dart';
 import 'webrtc_chunk_cipher.dart';
 import 'webrtc_incremental_digest.dart';
+import 'webrtc_browser_receive_buffer.dart';
 
 class WebRTCTransferSession {
   String? activeTransferSessionId;
@@ -47,7 +48,7 @@ class WebRTCTransferSession {
   String? incomingSha256;
   String? incomingTempPath;
   bool isCompressed = false;
-  final List<int> webReceivedChunks = [];
+  final webReceivedChunks = WebRTCBrowserReceiveBuffer();
   bool endSignalPending = false;
   final List<Uint8List> bufferedIncomingChunks = [];
   String? outgoingTransferId;

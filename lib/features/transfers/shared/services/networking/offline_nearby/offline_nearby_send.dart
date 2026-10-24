@@ -1,7 +1,7 @@
 part of 'offline_nearby_service.dart';
 
 extension OfflineNearbySend on OfflineNearbyService {
-  Future<bool> sendFilesToPeer(
+  Future<NearbySendResult> sendFilesToPeerWithResult(
     OfflineNearbyPeer peer,
     List<ShareableFile> files, {
     List<String>? transferIds,
@@ -11,9 +11,13 @@ extension OfflineNearbySend on OfflineNearbyService {
     String? friendSecret,
     void Function()? onTransferStarted,
   }) async {
-    if (files.isEmpty) return false;
+    if (files.isEmpty) {
+      return const NearbySendResult(NearbySendStatus.safeFailure);
+    }
     final friendMode = friendSessionId != null && friendSecret != null;
-    if ((friendSessionId == null) != (friendSecret == null)) return false;
+    if ((friendSessionId == null) != (friendSecret == null)) {
+      return const NearbySendResult(NearbySendStatus.safeFailure);
+    }
     final requiresNearbyWindow = peer.isNearbyVisible && !friendMode;
     const expiredMessage =
         'Nearby session expired, re-open the app to reconnect.';
@@ -24,7 +28,7 @@ extension OfflineNearbySend on OfflineNearbyService {
       if (!silentFailure) {
         AppToast.error(AppCopy.text('uiaef49b77'), detail: expiredMessage);
       }
-      return false;
+      return const NearbySendResult(NearbySendStatus.safeFailure);
     }
     if (requiresNearbyWindow && !isDiscoverable.value) {
       final message = AppCopy.text('ui1172895a');
@@ -37,7 +41,7 @@ extension OfflineNearbySend on OfflineNearbyService {
           detail: message,
         );
       }
-      return false;
+      return const NearbySendResult(NearbySendStatus.safeFailure);
     }
     final requestId = 'nearby_req_${DateTime.now().microsecondsSinceEpoch}';
     final descriptors = _buildOutgoingFiles(
@@ -55,6 +59,9 @@ extension OfflineNearbySend on OfflineNearbyService {
         _auth.currentUser?.email?.split('@').first ??
         'Nearby device';
 
+    final attempt = NearbySendAttempt();
+    var awaitingReceiver = false;
+    final settledIds = <String>{};
     try {
       _rememberNearbyRecovery(peer, descriptors);
       final deferredSha256 = await _supportsDeferredSha256(peer);
@@ -78,6 +85,7 @@ extension OfflineNearbySend on OfflineNearbyService {
         );
       }
 
+      awaitingReceiver = true;
       final response = await _sendNearbyRequest(
         peer,
         requestId: requestId,
@@ -89,12 +97,6 @@ extension OfflineNearbySend on OfflineNearbyService {
         friendSessionId: friendSessionId,
         files: requestFiles,
       ).timeout(handshakeTimeout);
-      if (deferredSha256 &&
-          (!response.deferredSha256 ||
-              response.deferredSha256Proof != _confirmProof(session))) {
-        throw StateError(
-            'Receiver does not support deferred integrity verification');
-      }
       final acceptedIds = response.acceptedIds;
       if (acceptedIds.isEmpty) {
         for (final desc in descriptors) {
@@ -103,7 +105,14 @@ extension OfflineNearbySend on OfflineNearbyService {
           _scheduleTransferCleanup(desc.transferId);
         }
         AppToast.info(AppCopy.text('ui7dd1497a'));
-        return false;
+        return const NearbySendResult(NearbySendStatus.rejected);
+      }
+      attempt.receiverAccepted();
+      if (deferredSha256 &&
+          (!response.deferredSha256 ||
+              response.deferredSha256Proof != _confirmProof(session))) {
+        throw StateError(
+            'Receiver does not support deferred integrity verification');
       }
 
       for (final desc in descriptors
@@ -132,12 +141,13 @@ extension OfflineNearbySend on OfflineNearbyService {
           _clearNearbyRecovery([desc.transferId]);
           _scheduleTransferCleanup(desc.transferId);
         }
-        return false;
+        return const NearbySendResult(NearbySendStatus.cancelled);
       }
       await _confirmNearbySession(peer, session).timeout(handshakeTimeout);
 
       for (final desc in descriptors) {
         if (!acceptedIds.contains(desc.transferId)) {
+          settledIds.add(desc.transferId);
           _updateTransfer(desc.transferId, status: 'Skipped by receiver');
           _clearNearbyRecovery([desc.transferId]);
           _scheduleTransferCleanup(desc.transferId);
@@ -147,15 +157,21 @@ extension OfflineNearbySend on OfflineNearbyService {
       for (final desc in descriptors
           .where((item) => acceptedIds.contains(item.transferId))) {
         if (_isNearbyTransferCancelled(desc.transferId)) {
+          attempt.cancelled();
+          settledIds.add(desc.transferId);
           continue;
         }
         try {
+          attempt.payloadAttempted();
           onTransferStarted?.call();
           final nextChunkIndex =
               await _queryResumeChunkIndex(peer, session, desc.transferId);
           await _uploadToPeer(peer, session, desc, nextChunkIndex,
               deferredSha256: deferredSha256);
+          settledIds.add(desc.transferId);
         } on _OfflineNearbyTransferCancelledException catch (e) {
+          attempt.cancelled();
+          settledIds.add(desc.transferId);
           final cancelDetail = e.actor == 'receiver'
               ? 'Cancelled by receiver.'
               : 'Cancelled by you.';
@@ -177,14 +193,19 @@ extension OfflineNearbySend on OfflineNearbyService {
           continue;
         }
       }
-      return true;
+      return attempt.completed;
     } catch (e) {
       if (e is _OfflineNearbyTransferCancelledException) {
-        return true;
+        return const NearbySendResult(NearbySendStatus.cancelled);
       }
-      _armRetry(peer, descriptors);
+      final pending = descriptors
+          .where((item) =>
+              !settledIds.contains(item.transferId) &&
+              !_isNearbyTransferCancelled(item.transferId))
+          .toList();
+      _armRetry(peer, pending);
       _updateNearbyRecovery(
-        descriptors.map((item) => item.transferId),
+        pending.map((item) => item.transferId),
         status: 'Failed (nearby)',
         detail: AppCopy.text('ui1a22b397'),
       );
@@ -195,7 +216,8 @@ extension OfflineNearbySend on OfflineNearbyService {
           fallbackDetail: AppCopy.text('uiebb598e8'),
         );
       }
-      return false;
+      return attempt.failure(e,
+          uncertainRequest: awaitingReceiver && !isNearbyConnectionFailure(e));
     }
   }
 }

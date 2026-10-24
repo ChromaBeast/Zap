@@ -117,27 +117,27 @@ class NotificationService extends AppResource {
     bool skipPlatformInitializationForTesting = false,
   })  : _storage = storage ?? GetStorage(),
         _fcm = messaging ??
-            (skipPlatformInitializationForTesting
+            (skipPlatformInitializationForTesting || kIsWeb
                 ? null
                 : FirebaseMessaging.instance),
         _localNotifications =
             localNotifications ?? FlutterLocalNotificationsPlugin(),
         _foregroundMessages = foregroundMessages ??
-            (skipPlatformInitializationForTesting
+            (skipPlatformInitializationForTesting || kIsWeb
                 ? const Stream<RemoteMessage>.empty()
                 : FirebaseMessaging.onMessage),
         _openedAppMessages = openedAppMessages ??
-            (skipPlatformInitializationForTesting
+            (skipPlatformInitializationForTesting || kIsWeb
                 ? const Stream<RemoteMessage>.empty()
                 : FirebaseMessaging.onMessageOpenedApp),
         _tokenRefreshes = tokenRefreshes ??
-            (skipPlatformInitializationForTesting
+            (skipPlatformInitializationForTesting || kIsWeb
                 ? const Stream<String>.empty()
                 : (messaging ?? FirebaseMessaging.instance).onTokenRefresh),
         _initialMessageProvider = initialMessageProvider,
         _tokenProvider = tokenProvider,
         _backgroundMessageRegistrar = backgroundMessageRegistrar ??
-            (skipPlatformInitializationForTesting
+            (skipPlatformInitializationForTesting || kIsWeb
                 ? (_) async {}
                 : FirebaseMessaging.onBackgroundMessage),
         _tokenSyncOverride = tokenSyncOverride,

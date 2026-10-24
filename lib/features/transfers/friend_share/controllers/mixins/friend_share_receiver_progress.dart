@@ -127,17 +127,12 @@ void _watchFriendShareProgress(
       }
       controller._update(
         localTransferId,
-        progress: snapshot.progress,
+        // Sender snapshots include bytes still queued for this receiver.
+        // Only the local WebRTC callback may advance received byte progress.
+
         status: transferRuntimeStatusLabel(snapshot),
         detail: snapshot.failureReason,
-        transferredBytes: snapshot.bytesTransferred,
         totalBytes: snapshot.totalBytes,
-        etaRemaining: snapshot.progress >= 1.0
-            ? Duration.zero
-            : controller._etaRemainingForProgress(
-                localTransferId,
-                snapshot.progress,
-              ),
         phase: transferRuntimeUiPhase(snapshot),
       );
       controller._setLiveCancelAction(localTransferId);

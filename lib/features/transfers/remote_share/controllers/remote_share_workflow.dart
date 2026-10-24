@@ -56,6 +56,7 @@ import 'package:zap/features/transfers/file_selection/models/selection_models.da
 import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
 
 part 'mixins/remote_share_transfer_mixin.dart';
+part 'mixins/remote_share_runtime_mixin.dart';
 part 'mixins/remote_share_state_mixin.dart';
 part 'mixins/remote_share_recovery_mixin.dart';
 part 'mixins/remote_share_recovery_retry.dart';
@@ -98,6 +99,7 @@ class RemoteShareWorkflow extends AppFeatureState
     with
         _RemoteShareStateMixin,
         _RemoteShareTransferMixin,
+        _RemoteShareRuntimeMixin,
         _RemoteShareRecoveryMixin,
         _RemoteShareNudgeMixin,
         _RemoteShareDirectTransferMixin,
@@ -116,9 +118,15 @@ class RemoteShareWorkflow extends AppFeatureState
         _RemoteSharePickerMixin,
         _RemoteShareDialogsMixin,
         _RemoteShareExternalShareMixin
-    implements SmartTransferRemoteGateway, SmartTransferPreparedRemoteGateway {
+    implements
+        SmartTransferRemoteGateway,
+        SmartTransferPreparedRemoteGateway,
+        SmartTransferTargetedRemoteGateway {
   @override
   bool get supportsPreparedDeviceConnection => true;
+
+  @override
+  bool get supportsTargetedFriendSend => true;
 
   final AuthService _authServiceImpl;
   final DeviceService _deviceServiceImpl;

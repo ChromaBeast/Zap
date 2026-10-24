@@ -82,6 +82,45 @@ void main() {
     expect(harness.channel.sent.where((m) => m.isBinary).single.binary, [3, 4]);
   });
 
+  for (final offset in [-1, 5]) {
+    test('rejects resume offset $offset before opening the source', () async {
+      reply(offset: offset);
+      var opened = false;
+      await expectLater(
+          harness.manager.sendData(
+              name: 'file.txt',
+              size: 4,
+              transferId: 'file',
+              transferSessionId: 'session',
+              createStream: (_) {
+                opened = true;
+                return const Stream.empty();
+              }),
+          throwsStateError);
+      expect(opened, isFalse);
+    });
+  }
+
+  for (final bytes in [
+    [1, 2],
+    [1, 2, 3, 4]
+  ]) {
+    test('source length ${bytes.length} cannot finalize declared size 3',
+        () async {
+      reply();
+      await expectLater(
+          harness.manager.sendData(
+              name: 'file.txt',
+              size: 3,
+              transferId: 'file',
+              transferSessionId: 'session',
+              createStream: (_) => Stream.value(bytes)),
+          throwsStateError);
+      expect(harness.controlMessages.where((m) => m['type'] == 'end'), isEmpty);
+      expect(harness.history.rows, isEmpty);
+    });
+  }
+
   for (final status in ['failed', 'cancelled', 'skipped']) {
     test('recipient $status result controls sender history status', () async {
       reply(status: status);

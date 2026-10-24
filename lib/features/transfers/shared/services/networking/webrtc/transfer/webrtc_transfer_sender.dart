@@ -58,8 +58,7 @@ extension WebRTCTransferSender on WebRTCManager {
     int lastLoggedSent = offset;
     int lastProgressLogMs = 0;
     var firstChunkLogged = false;
-    // Throttle progress listener callbacks to ~100 ms to avoid per-chunk
-    // work in notification and RTDB paths.
+    // Throttle notification and RTDB progress callbacks.
     int lastProgressNotifyMs = 0;
     const progressNotifyIntervalMs = 100;
     // _logTransferState is not cheap — a payload build, a sanitize pass, a
@@ -101,9 +100,6 @@ extension WebRTCTransferSender on WebRTCManager {
     // frames are queued; the clamp absorbs that and the drain-loop flush below
     // delivers the exact 1.0.
     //
-    // Local listeners only. The receiver derives its own progress from
-    // receivedBytes/expectedSize, keyed on the same transferId, so forwarding
-    // this over the channel would add ~10 frames/sec of redundant traffic.
     void notifyProgress({required bool force}) {
       if (size <= 0 || progressId == null) return;
       final nowMs = DateTime.now().millisecondsSinceEpoch;
@@ -128,10 +124,6 @@ extension WebRTCTransferSender on WebRTCManager {
 
     // Encryption runs on the cipher pool's isolates, so several chunks can be
     // ciphering while earlier frames are still being handed to the channel.
-    // Previously each chunk was encrypted and sent strictly in turn, which left
-    // every core but one idle for the duration of each frame. The window is
-    // sized to the pool so all workers stay busy while the head frame is being
-    // sent; going wider only buys queued memory.
     final cipherConcurrency = session.cryptoState?.cipherPool?.concurrency ?? 1;
     final maxInFlight = cipherConcurrency + 1;
     final inFlight = <_PendingOutgoingChunk>[];
@@ -218,6 +210,7 @@ extension WebRTCTransferSender on WebRTCManager {
 
     var buffer = takeBuffer();
     var bytesInBuffer = 0;
+    var sourceBytes = offset;
 
     try {
       var lastYieldMs = DateTime.now().millisecondsSinceEpoch;
@@ -225,6 +218,10 @@ extension WebRTCTransferSender on WebRTCManager {
       await for (final chunk in stream) {
         throwIfCancelled();
 
+        sourceBytes += chunk.length;
+        if (sourceBytes > size) {
+          throw StateError('Source exceeds its declared size.');
+        }
         var chunkOffset = 0;
         while (chunkOffset < chunk.length) {
           final space = chunkSize - bytesInBuffer;
@@ -252,6 +249,9 @@ extension WebRTCTransferSender on WebRTCManager {
         }
       }
 
+      if (sourceBytes != size) {
+        throw StateError('Source length differs from its declared size.');
+      }
       if (bytesInBuffer > 0) {
         dispatchChunk(Uint8List.sublistView(buffer, 0, bytesInBuffer));
       }

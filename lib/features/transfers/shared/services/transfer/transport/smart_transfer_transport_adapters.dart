@@ -1,3 +1,4 @@
+import 'package:zap/features/transfers/shared/services/nearby_send_result.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/lan_discovery_service.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
@@ -13,11 +14,14 @@ class LanSocketTransferTransport extends TransferTransport {
   const LanSocketTransferTransport({
     required LanDirectTransportService lanTransport,
     required LanDiscoveryService? lanDiscoveryService,
+    Future<void> Function()? refreshNetworkContext,
   })  : _lanTransport = lanTransport,
-        _lanDiscoveryService = lanDiscoveryService;
+        _lanDiscoveryService = lanDiscoveryService,
+        _refreshNetworkContext = refreshNetworkContext;
 
   final LanDirectTransportService _lanTransport;
   final LanDiscoveryService? _lanDiscoveryService;
+  final Future<void> Function()? _refreshNetworkContext;
 
   @override
   String get id => SmartTransferConnectionSubtype.lanSocket;
@@ -30,17 +34,22 @@ class LanSocketTransferTransport extends TransferTransport {
     final device = target.device;
     final ownerUid = target.recipientUid;
     final discovery = _lanDiscoveryService;
-    if (device == null || ownerUid == null || discovery == null) {
+    if (device == null || ownerUid == null) {
       return _unavailable(TransportFailureReason.unsupported);
     }
-    final endpoint = discovery.cachedEndpointForDevice(ownerUid, device.id);
-    final canAttempt = _lanTransport.canAttemptDevice(
+    var canAttempt = _lanTransport.canAttemptDevice(
       device,
       sameAccount: true,
     );
-    if (!canAttempt || endpoint == null) {
+    final refreshNetworkContext = _refreshNetworkContext;
+    if (!canAttempt && refreshNetworkContext != null) {
+      await refreshNetworkContext();
+      canAttempt = _lanTransport.canAttemptDevice(device, sameAccount: true);
+    }
+    if (!canAttempt) {
       return _unavailable();
     }
+    final endpoint = discovery?.cachedEndpointForDevice(ownerUid, device.id);
     return TransportProbeResult.available(
       transportId: id,
       routeKind: SmartTransferRouteKind.lan,
@@ -59,17 +68,23 @@ class LanSocketTransferTransport extends TransferTransport {
     if (device == null) {
       throw StateError('LAN socket transfer requires a device target.');
     }
-    final sent = await _lanTransport.sendFilesToDevice(
-      device,
-      job.files,
-      endpoint: probeResult?.metadata as LanDiscoveredEndpoint?,
-      silentFailure: true,
-    );
-    return _result(started: sent);
+    try {
+      final sent = await _lanTransport.sendFilesToDevice(
+        device,
+        job.files,
+        endpoint: probeResult?.metadata as LanDiscoveredEndpoint?,
+        silentFailure: true,
+        connectTimeout: const Duration(milliseconds: 900),
+      );
+      return _result(started: sent);
+    } on LanDirectTransferStartedException catch (error) {
+      return _terminalLanFailure(error);
+    }
   }
 
   @override
-  Future<PreparedTransferRoute?> prepare(AutoTransferJob job, {
+  Future<PreparedTransferRoute?> prepare(
+    AutoTransferJob job, {
     TransportProbeResult? probeResult,
   }) async {
     final device = job.target.device;
@@ -133,24 +148,39 @@ class _PreparedLanSocketRoute extends PreparedTransferRoute {
 
   @override
   Future<TransferExecutionResult> commit() async {
-    final sent = await transport.sendFilesToDevice(
-      device,
-      job.files,
-      preparedConnection: connection,
-      silentFailure: true,
-    );
-    return TransferExecutionResult(
-      transportId: transportId,
-      started: sent,
-      routeKind: SmartTransferRouteKind.lan,
-      connectionSubtype: SmartTransferConnectionSubtype.lanSocket,
-      localLane: true,
-    );
+    try {
+      final sent = await transport.sendFilesToDevice(
+        device,
+        job.files,
+        preparedConnection: connection,
+        silentFailure: true,
+      );
+      return TransferExecutionResult(
+        transportId: transportId,
+        started: sent,
+        routeKind: SmartTransferRouteKind.lan,
+        connectionSubtype: SmartTransferConnectionSubtype.lanSocket,
+        localLane: true,
+      );
+    } on LanDirectTransferStartedException catch (error) {
+      return _terminalLanFailure(error);
+    }
   }
 
   @override
   Future<void> dispose() => connection.dispose();
 }
+
+TransferExecutionResult _terminalLanFailure(Object error) =>
+    TransferExecutionResult(
+      transportId: SmartTransferConnectionSubtype.lanSocket,
+      started: false,
+      routeKind: SmartTransferRouteKind.lan,
+      connectionSubtype: SmartTransferConnectionSubtype.lanSocket,
+      localLane: true,
+      terminalFailure: true,
+      detail: error.toString(),
+    );
 
 class NearbyNativeTransferTransport extends TransferTransport {
   const NearbyNativeTransferTransport({
@@ -168,7 +198,7 @@ class NearbyNativeTransferTransport extends TransferTransport {
   @override
   Future<TransportProbeResult> probe(AutoTransferTarget target) async {
     final peer = await _resolvePeer(target);
-    if (peer == null) return _unavailable();
+    if (peer == null || peer.isExpired) return _unavailable();
     return TransportProbeResult.available(
       transportId: id,
       routeKind: SmartTransferRouteKind.nearby,
@@ -184,14 +214,29 @@ class NearbyNativeTransferTransport extends TransferTransport {
     TransportProbeResult? probeResult,
   }) async {
     final peer =
-        probeResult?.metadata as LocalNearbyPeer? ?? await _resolvePeer(job.target);
-    if (peer == null) return _result(started: false);
-    final sent = await _nearbyNativeTransport.sendFilesToPeer(
-      peer,
-      job.files,
-      silentFailure: true,
-    );
-    return _result(started: sent);
+        probeResult?.metadata as LocalNearbyPeer? ??
+        await _resolvePeer(job.target);
+    if (peer == null || peer.isExpired) return _result(started: false);
+    try {
+      final sent = await _nearbyNativeTransport.sendFilesToPeer(
+        peer,
+        job.files,
+        silentFailure: true,
+      );
+      return _result(started: sent);
+    } on NearbySendFailure catch (error) {
+      return _result(
+        started: false,
+        terminalFailure: error.result.terminalFailure,
+        detail: error.result.detail,
+      );
+    } catch (error) {
+      return _result(
+        started: false,
+        terminalFailure: true,
+        detail: error.toString(),
+      );
+    }
   }
 
   Future<LocalNearbyPeer?> _resolvePeer(AutoTransferTarget target) {
@@ -199,12 +244,12 @@ class NearbyNativeTransferTransport extends TransferTransport {
       return Future<LocalNearbyPeer?>.value();
     }
     final peer = target.nearbyPeer;
-    if (peer != null && peer.publicKey == 'nearby-native') {
+    if (peer != null && !peer.isExpired && peer.publicKey == 'nearby-native') {
       return Future<LocalNearbyPeer?>.value(peer);
     }
     final uid = target.recipientUid;
     final deviceId = target.recipientDeviceId;
-    if (target.device != null && uid != null && deviceId != null) {
+    if (uid != null && deviceId != null) {
       return _nearbyNativeTransport.waitForDevicePeer(
         uid: uid,
         deviceId: deviceId,
@@ -224,10 +269,16 @@ class NearbyNativeTransferTransport extends TransferTransport {
     );
   }
 
-  TransferExecutionResult _result({required bool started}) {
+  TransferExecutionResult _result({
+    required bool started,
+    bool terminalFailure = false,
+    String? detail,
+  }) {
     return TransferExecutionResult(
       transportId: id,
       started: started,
+      terminalFailure: terminalFailure,
+      detail: detail,
       routeKind: SmartTransferRouteKind.nearby,
       connectionSubtype: SmartTransferConnectionSubtype.nearbyNative,
       localLane: true,

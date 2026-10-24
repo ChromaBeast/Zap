@@ -36,6 +36,16 @@ part 'lan_direct_transport_service_socket.dart';
 part 'lan_direct_transport_service_send.dart';
 part 'lan_direct_transport_service_prepare.dart';
 
+/// A batch that has begun must not be sent again on another transport.
+class LanDirectTransferStartedException implements Exception {
+  const LanDirectTransferStartedException(this.cause);
+
+  final Object cause;
+
+  @override
+  String toString() => 'LAN transfer failed after starting: $cause';
+}
+
 class LanDirectTransportService extends AppResource {
   LanDirectTransportService({
     DeviceService? deviceService,

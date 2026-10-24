@@ -60,7 +60,7 @@ class _ZapFileCardState extends State<AppFileCard> {
         curve: AppMotion.ease,
         builder: (context, removeProgress, child) {
           return AnimatedSlide(
-            offset: Offset(removed ? 1.25 : 0, lifted ? -0.035 : 0),
+            offset: Offset(removed ? 1.25 : 0, lifted ? -0.015 : 0),
             duration: AppMotion.hoverDuration,
             curve: AppMotion.ease,
             child: AnimatedScale(

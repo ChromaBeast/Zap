@@ -9,6 +9,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:zap/app/bootstrap/zap_app.dart';
+import 'package:zap/app/bootstrap/desktop_updates.dart';
 import 'package:zap/shared/services/firebase/firebase_service_manager.dart';
 import 'package:zap/shared/services/system/error/desktop_error_log_service.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -87,6 +88,7 @@ Future<void> bootstrapZapApp() async {
     await Zap.put(DesktopIntegrationService(), permanent: true).initialize();
   }
   await ForegroundServiceManager.initialize();
+  final desktopUpdates = await configureDesktopUpdates();
 
   final firebaseManager = FirebaseServiceManager();
   final firebaseInitialized = await firebaseManager.initialize();
@@ -106,6 +108,7 @@ Future<void> bootstrapZapApp() async {
     ),
   );
   WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(desktopUpdates?.start());
     unawaited(initBackgroundTransferService());
   });
 }

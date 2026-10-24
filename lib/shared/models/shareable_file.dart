@@ -1,8 +1,10 @@
 import 'dart:io' show Directory, File, FileSystemException;
+import 'dart:typed_data';
 import 'share_content_kind.dart';
 export 'share_content_kind.dart';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path/path.dart' as p;
 
 class ShareableFile {
@@ -27,6 +29,46 @@ class ShareableFile {
   PlatformFile? get file => platformFile;
   String get fileName => name;
   bool get cameFromDirectory => sourceRoot != null;
+
+  /// Opens a fresh, bounded reader. Browser handles are never local paths.
+  Stream<List<int>> openRead([int offset = 0]) {
+    if (offset < 0 || offset > size) {
+      throw RangeError.range(offset, 0, size, 'offset');
+    }
+    if (!kIsWeb && path != null && path!.isNotEmpty) {
+      return File(path!).openRead(offset);
+    }
+    final source = platformFile;
+    if (source == null) {
+      throw StateError('The selected file has no readable source.');
+    }
+    return _readPlatformSource(source, offset);
+  }
+
+  Stream<List<int>> _readPlatformSource(
+      PlatformFile source, int offset) async* {
+    var remaining = offset;
+    var read = 0;
+    await for (final chunk in source.readAsByteStream()) {
+      read += chunk.length;
+      if (read > size) throw StateError('File exceeds its declared size.');
+      if (remaining >= chunk.length) {
+        remaining -= chunk.length;
+        continue;
+      }
+      final start = remaining;
+      remaining = 0;
+      // Some in-memory handles emit the entire file as one chunk. Bound each
+      // hash/send operation without copying the existing typed byte storage.
+      for (var i = start; i < chunk.length; i += 64 * 1024) {
+        final end = (i + 64 * 1024).clamp(0, chunk.length);
+        yield Uint8List.sublistView(chunk, i, end);
+      }
+    }
+    if (read != size) {
+      throw StateError('File length differs from its metadata.');
+    }
+  }
 
   String get normalizedRelativePath {
     final parts =
@@ -61,11 +103,16 @@ class ShareableFile {
     String? relativePath,
     String? sourceRoot,
   }) async {
-    final size = await file.length();
+    // Read metadata first: a stream-only handle must not be consumed to measure
+    // it, and PlatformFile.path may throw on browser implementations.
+    final size = file.lengthSync() ?? await file.length();
+    if (size == null || size < 0) {
+      throw StateError('The selected file size is unavailable.');
+    }
     return ShareableFile(
       name: file.name,
-      size: size ?? file.lengthSync() ?? 0,
-      path: file.path,
+      size: size,
+      path: kIsWeb ? null : file.path,
       platformFile: file,
       relativePath: relativePath,
       sourceRoot: sourceRoot,
@@ -137,7 +184,9 @@ class ShareableFile {
 String shareableFileSelectionKey(ShareableFile item) {
   final path = item.path?.trim();
   if (path != null && path.isNotEmpty) {
-    return 'path:$path';
+    // Explorer and directory traversal may spell the same Windows path with
+    // different separators. Compare normalized absolute paths for deduplication.
+    return 'path:${p.normalize(p.absolute(path))}';
   }
 
   return 'fallback:${item.normalizedRelativePath}:${item.size}';

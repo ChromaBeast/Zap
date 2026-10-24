@@ -11,105 +11,107 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
 
 class SelectedFilesList extends StatelessWidget {
-  const SelectedFilesList({super.key, required this.controller});
+  const SelectedFilesList(
+      {super.key, required this.controller, this.expand = true});
 
   final RemoteShareWorkflow controller;
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: AppSignalBuilder(() {
-        final files = controller.selectedFiles;
-        if (files.isEmpty) {
-          return AppEmptyState(
-            title: AppCopy.text('ui7c773c02'),
-            subtitle: AppCopy.text('uib1bca6e'),
-          );
-        }
-
-        final dateAddedOrder = {
-          for (var i = 0; i < files.length; i++)
-            shareableFileSelectionKey(files[i]): i,
-        };
-        final sortedFiles = sortSelectionFiles(
-          files,
-          mode: controller.selectionSortMode.value,
-          dateAddedOrder: dateAddedOrder,
+    final content = AppSignalBuilder(() {
+      final files = controller.selectedFiles;
+      if (files.isEmpty) {
+        return AppEmptyState(
+          title: AppCopy.text('ui7c773c02'),
+          subtitle: AppCopy.text('uib1bca6e'),
         );
+      }
 
-        return ReorderableListView.builder(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTokens.space20,
-            vertical: AppTokens.space8,
-          ),
-          proxyDecorator: (child, index, animation) {
-            return AnimatedBuilder(
-              animation: animation,
-              builder: (context, _) {
-                return Material(
-                  color: Colors.transparent,
-                  child: Transform.scale(
-                    scale: 1 + animation.value * 0.03,
-                    child: child,
-                  ),
-                );
-              },
-            );
-          },
-          onReorderItem: (oldIndex, newIndex) {
-            final reordered = sortedFiles.toList(growable: true);
-            final moved = reordered.removeAt(oldIndex);
-            reordered.insert(newIndex, moved);
-            controller.reorderSelectedFiles(reordered);
-          },
-          itemCount: sortedFiles.length,
-          itemBuilder: (context, index) {
-            final file = sortedFiles[index];
-            final sizeLabel = FileSizeFormatter.format(file.size);
-            final key = ValueKey(shareableFileSelectionKey(file));
+      final dateAddedOrder = {
+        for (var i = 0; i < files.length; i++)
+          shareableFileSelectionKey(files[i]): i,
+      };
+      final sortedFiles = sortSelectionFiles(
+        files,
+        mode: controller.selectionSortMode.value,
+        dateAddedOrder: dateAddedOrder,
+      );
 
-            return Padding(
-              key: key,
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Dismissible(
-                key: ValueKey('dismiss-${shareableFileSelectionKey(file)}'),
-                direction: DismissDirection.endToStart,
-                onDismissed: (_) {
-                  controller.removeSelectedFile(file);
-                },
-                background: Container(
-                  alignment: Alignment.centerRight,
-                  padding: const EdgeInsets.only(right: AppTokens.space20),
-                  decoration: BoxDecoration(
-                    color: AppTokens.signalRose.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(AppTokens.r16),
-                  ),
-                  child: const Icon(
-                    LucideIcons.trash,
-                    color: AppTokens.signalRose,
-                  ),
+      return ReorderableListView.builder(
+        primary: expand ? null : true,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppTokens.space20,
+          vertical: AppTokens.space8,
+        ),
+        proxyDecorator: (child, index, animation) {
+          return AnimatedBuilder(
+            animation: animation,
+            builder: (context, _) {
+              return Material(
+                color: Colors.transparent,
+                child: Transform.scale(
+                  scale: 1 + animation.value * 0.03,
+                  child: child,
                 ),
-                child: AppFileCard(
-                  name: file.name,
-                  size: sizeLabel,
-                  type: _fileTypeLabel(file.name),
-                  date: 'Ready to send',
-                  onTap: () => _showFilePreview(context, file, sizeLabel),
-                  thumbnail: AppFileGlyph(
-                    mimeType: file.name.contains('.')
-                        ? 'image/${file.name.split('.').last}'
-                        : null,
-                    size: 40,
-                    glow: true,
-                  ),
-                  onRemove: () => controller.removeSelectedFile(file),
+              );
+            },
+          );
+        },
+        onReorderItem: (oldIndex, newIndex) {
+          final reordered = sortedFiles.toList(growable: true);
+          final moved = reordered.removeAt(oldIndex);
+          reordered.insert(newIndex, moved);
+          controller.reorderSelectedFiles(reordered);
+        },
+        itemCount: sortedFiles.length,
+        itemBuilder: (context, index) {
+          final file = sortedFiles[index];
+          final sizeLabel = FileSizeFormatter.format(file.size);
+          final key = ValueKey(shareableFileSelectionKey(file));
+
+          return Padding(
+            key: key,
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Dismissible(
+              key: ValueKey('dismiss-${shareableFileSelectionKey(file)}'),
+              direction: DismissDirection.endToStart,
+              onDismissed: (_) {
+                controller.removeSelectedFile(file);
+              },
+              background: Container(
+                alignment: Alignment.centerRight,
+                padding: const EdgeInsets.only(right: AppTokens.space20),
+                decoration: BoxDecoration(
+                  color: AppTokens.signalRose.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(AppTokens.r16),
+                ),
+                child: const Icon(
+                  LucideIcons.trash,
+                  color: AppTokens.signalRose,
                 ),
               ),
-            );
-          },
-        );
-      }),
-    );
+              child: AppFileCard(
+                name: file.name,
+                size: sizeLabel,
+                type: _fileTypeLabel(file.name),
+                date: 'Ready to send',
+                onTap: () => _showFilePreview(context, file, sizeLabel),
+                thumbnail: AppFileGlyph(
+                  mimeType: file.name.contains('.')
+                      ? 'image/${file.name.split('.').last}'
+                      : null,
+                  size: 40,
+                  glow: true,
+                ),
+                onRemove: () => controller.removeSelectedFile(file),
+              ),
+            ),
+          );
+        },
+      );
+    });
+    return expand ? Expanded(child: content) : content;
   }
 }
 

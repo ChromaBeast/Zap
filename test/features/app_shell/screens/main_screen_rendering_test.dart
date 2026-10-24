@@ -68,16 +68,62 @@ import 'package:zap/features/transfers/history/models/history_filter_models.dart
 import 'package:zap/features/app_shell/models/nav_badge_state.dart';
 
 import '../../../shared/get_storage_test_support.dart';
+import '../../../shared/responsive_screen_test_support.dart';
+import 'package:zap/features/app_shell/screens/main_screen.dart';
+import 'package:zap/features/app_shell/screens/notifications_screen.dart';
+import 'package:zap/features/friends/screens/add_friend_screen.dart';
+import 'package:zap/features/friends/models/friend_discovery_models.dart';
+import 'package:zap/features/transfers/file_selection/screens/file_selection_screen.dart';
+import 'package:zap/features/transfers/file_selection/models/selection_models.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
+import 'package:zap/shared/models/shareable_file.dart';
+import 'package:zap/features/transfers/qr_share/screens/show_qr_screen.dart';
+import 'package:zap/features/transfers/qr_share/screens/scan_screen.dart';
+import 'package:zap/features/profile/screens/account_data_screen.dart';
+import 'package:zap/features/profile/screens/privacy_policy_screen.dart';
+import 'package:zap/features/profile/screens/setup_checklist_screen.dart';
+import 'package:zap/features/profile/services/user_data_export_service.dart';
+import 'package:zap/features/profile/services/privacy_policy_repository.dart';
+import 'package:zap/features/profile/services/privacy_policy_fallback.dart';
+import 'package:zap/features/onboarding/screens/onboarding_screen.dart';
+import 'package:zap/features/auth/screens/auth_update_gate_screen.dart';
+import 'package:zap/features/auth/controllers/auth_update_gate_state.dart';
+import 'package:zap/features/transfers/history/screens/file_details_screen.dart';
+import 'package:zap/features/transfers/history/screens/file_preview_screen.dart';
+import 'package:go_router/go_router.dart';
 
 part 'main_screen_rendering_test_fakes.dart';
 part 'main_screen_rendering_test_transfer_fakes.dart';
 part 'main_screen_rendering_test_system_fakes.dart';
 part 'main_screen_rendering_test_setup.dart';
+part 'desktop_secondary_pages_test_cases.dart';
+part 'desktop_populated_pages_test_cases.dart';
 
 void main() {
+  desktopSecondaryPageTests();
+  desktopPopulatedPageTests();
   // Each test rebuilds all fakes from scratch so singletons never leak
   // between screens. Always keep this tearDown.
   tearDown(() async => Zap.reset());
+
+  for (final page in <Widget>[
+    const MainScreen(),
+    const HomeScreen(),
+    const FriendsScreen(),
+    const HistoryScreen(),
+    const NotificationsScreen(),
+    const AddFriendScreen(),
+    const FileSelectionScreen(),
+    const ShowQrScreen(),
+    const ScanScreen(),
+  ]) {
+    testWidgets('${page.runtimeType} adapts to desktop windows and text',
+        (tester) async {
+      await tester.runAsync(() => setupFakes());
+      Zap.put<QRModuleManager>(FakeQRModuleManager());
+      await checkResponsiveScreen(tester, page: page, wrap: wrapWithRiverpod);
+    });
+  }
 
   // Fixed viewport so layout tests don't depend on the host machine.
   Future<void> setTestWindow(WidgetTester tester) async {

@@ -1,0 +1,5 @@
+• Recipient-First Sharing: Pick your recipient first, preview files or text, and send seamlessly.
+• Smart Route Selection: Auto-routes between LAN, WebRTC, and nearby fallbacks for faster speeds.
+• Quick Text & Link Sharing: Send text snippets and URLs directly without creating files.
+• Hindi Support: Added comprehensive Hindi language localization.
+• Stability & Fixes: Smoother background transfers and notification settings fixes.

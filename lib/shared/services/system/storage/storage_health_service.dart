@@ -30,6 +30,11 @@ class StorageHealthService extends AppResource {
     required String directoryPath,
     required int bytesNeeded,
   }) async {
+    // Browsers own download destinations and expose no filesystem probe or
+    // disk-space guarantee. WebRTC separately enforces its receive memory cap.
+    if (kIsWeb) {
+      return const StorageHealthResult(writable: true, enoughSpace: true);
+    }
     try {
       final writable = await _ensureDirectoryWritable(directoryPath);
       if (!writable) {

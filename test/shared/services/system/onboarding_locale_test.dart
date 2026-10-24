@@ -39,17 +39,16 @@ void main() {
     service.onClose();
   });
 
-  test(
-      'locale restores supported country codes and rejects unsupported stored language',
+  test('locale normalizes country variants and restores supported Hindi',
       () async {
     await storage.write('app.locale', 'en_GB');
     var service = LocaleService(storage: storage)..onInit();
-    expect(service.locale.value, const Locale('en', 'GB'));
+    expect(service.locale.value, const Locale('en'));
     service.onClose();
     await storage.write('app.locale', 'hi_IN');
     service = LocaleService(storage: storage)..onInit();
-    expect(service.locale.value, const Locale('en'));
-    expect(service.supportedLocales, [const Locale('en')]);
+    expect(service.locale.value, const Locale('hi'));
+    expect(service.supportedLocales, [const Locale('en'), const Locale('hi')]);
     service.onClose();
   });
 
@@ -58,7 +57,7 @@ void main() {
       () async {
     final service = LocaleService(storage: storage)..onInit();
     await service.setLocale(const Locale('en', 'US'));
-    expect(storage.read<String>('app.locale'), 'en_US');
+    expect(storage.read<String>('app.locale'), 'en');
     await service.setLocale(const Locale('fr'));
     expect(storage.read<String>('app.locale'), 'en');
     expect(service.locale.value, const Locale('en'));

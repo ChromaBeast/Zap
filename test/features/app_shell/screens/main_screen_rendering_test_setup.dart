@@ -13,13 +13,15 @@ Future<void> setupFakes() async {
   Zap.put<DeviceService>(FakeDeviceService());
   Zap.put<OfflineNearbyService>(FakeOfflineNearbyService());
   Zap.put<NearbyNativeTransportService>(FakeNearbyNativeTransportService());
-  Zap.put<SendTargetPreferencesService>(FakeSendTargetPreferencesService());
+  Zap.put<SendTargetPreferencesService>(
+      SendTargetPreferencesService(storage: storage));
   Zap.put<RemoteShareWorkflow>(FakeRemoteShareWorkflow());
   Zap.put<FriendShareWorkflow>(FakeFriendShareWorkflow());
   Zap.put<HistoryFeatureState>(FakeHistoryFeatureState());
   Zap.put<HistoryService>(FakeHistoryService());
   Zap.put<TransferHistoryMetadataService>(FakeTransferHistoryMetadataService());
-  Zap.put<MainShellState>(FakeMainShellState());
+  Zap.put<MainShellState>(MainShellState());
+  Zap.put<LanDirectTransportService>(FakeLanDirectTransportService());
   Zap.put<WebRTCManager>(FakeWebRTCManager());
   Zap.put<TransferSessionService>(FakeTransferSessionService());
   Zap.put<TransferSessionReservationService>(

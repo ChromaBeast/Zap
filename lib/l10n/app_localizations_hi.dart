@@ -3483,4 +3483,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ui86e0e3ee => 'परिष्करण';
+
+  @override
+  String get uiSidebarExpand => 'साइडबार खोलें';
+
+  @override
+  String get uiSidebarCollapse => 'साइडबार छोटा करें';
 }

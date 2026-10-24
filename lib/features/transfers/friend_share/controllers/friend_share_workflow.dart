@@ -1,7 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
-import 'dart:io' show File;
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
