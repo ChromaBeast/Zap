@@ -49,7 +49,6 @@ class _Native extends NearbyNativeTransportService {
     sent.add(peer);
     return success;
   }
-
 }
 
 class _PreparedGateway extends FakeRemoteGateway
@@ -204,14 +203,55 @@ void main() {
     expect(gateway.disposed.single, same(gateway.connection));
   });
 
-  test('LAN requires a device target and a discovery provider', () async {
+  test('LAN requires a device target', () async {
     final transport = LanSocketTransferTransport(
         lanTransport: _Lan(), lanDiscoveryService: null);
     expect(transport.supportsPreparation, isTrue);
-    expect((await transport.probe(device)).failureReason,
-        TransportFailureReason.unsupported);
     expect((await transport.probe(friend)).available, isFalse);
     expect(await transport.prepare(job(friend)), isNull);
     await expectLater(transport.send(job(friend)), throwsStateError);
+  });
+
+  test('compat resolves a real LAN peer instead of using a native marker',
+      () async {
+    final local = FakeLocalGateway();
+    final transport = NearbyCompatTransferTransport(localNearbyService: local);
+    final native = LocalNearbyPeer(
+      uid: 'me',
+      displayName: 'Native',
+      deviceId: 'tablet',
+      publicKey: 'nearby-native',
+      expiresAt: DateTime(2100),
+      address: 'native-endpoint',
+      port: 0,
+      visibility: 'own_device',
+    );
+    final target = AutoTransferTarget.nearbyPeer(native);
+    expect((await transport.probe(target)).available, isFalse);
+    expect((await transport.send(job(target))).started, isFalse);
+    expect(local.sentPeers, isEmpty);
+    local.devicePeer = peer;
+    final probe = await transport.probe(target);
+    expect(probe.metadata, same(peer));
+    expect((await transport.send(job(target), probeResult: probe)).started,
+        isTrue);
+    expect(local.sentPeers.single, same(peer));
+  });
+
+  test('remote accepts nearby targets only with a matching trusted identity',
+      () async {
+    final gateway = FakeRemoteGateway();
+    final transport = RemoteSendTransferTransport(remoteGateway: gateway);
+    final trusted = AutoTransferTarget.nearbyPeer(
+      samplePeer(uid: 'me', deviceId: 'device-2'),
+      device: sampleDevice(),
+    );
+    expect((await transport.probe(trusted)).available, isTrue);
+    expect((await transport.send(job(trusted))).localLane, isFalse);
+    expect(gateway.deviceBatchCalls, 1);
+    expect(() => AutoTransferTarget.nearbyPeer(peer, device: sampleDevice()),
+        throwsArgumentError);
+    expect(() => AutoTransferTarget.nearbyPeer(peer, friend: sampleFriend()),
+        throwsArgumentError);
   });
 }

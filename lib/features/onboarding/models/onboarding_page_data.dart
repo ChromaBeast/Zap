@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:zap/shared/utils/platform_detector.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/l10n/app_localizations.dart';
 
@@ -42,9 +43,12 @@ class OnboardingPageData {
 List<OnboardingPageData> buildOnboardingData(AppLocalizations? l10n) {
   return [
     OnboardingPageData(
-      title: l10n?.onboardingDiscoverTitle ?? AppCopy.text('uif47caeb8'),
-      description:
-          l10n?.onboardingDiscoverDescription ?? AppCopy.text('ui4b7508ea'),
+      title: PlatformDetector.isWeb
+          ? 'Your devices and friends'
+          : l10n?.onboardingDiscoverTitle ?? AppCopy.text('uif47caeb8'),
+      description: PlatformDetector.isWeb
+          ? 'Sign in to find your Zap devices and friends, ready to share over the internet.'
+          : l10n?.onboardingDiscoverDescription ?? AppCopy.text('ui4b7508ea'),
       stepKind: OnboardingStepKind.discover,
       accent: AppTokens.signalBlue,
       stepNumber: 1,
@@ -56,7 +60,7 @@ List<OnboardingPageData> buildOnboardingData(AppLocalizations? l10n) {
           floatPhase: 0.0,
         ),
         OnboardingBadgeInfo(
-          label: AppCopy.text('ui3b47703b'),
+          label: PlatformDetector.isWeb ? 'Online' : AppCopy.text('ui3b47703b'),
           icon: Icons.wifi_rounded,
           alignment: Alignment(1.02, -0.62),
           floatPhase: 0.5,
@@ -109,8 +113,9 @@ List<OnboardingPageData> buildOnboardingData(AppLocalizations? l10n) {
     ),
     OnboardingPageData(
       title: l10n?.onboardingTransferTitle ?? AppCopy.text('uic6706d3a'),
-      description:
-          l10n?.onboardingTransferDescription ?? AppCopy.text('ui8dca926a'),
+      description: PlatformDetector.isWeb
+          ? 'Send files and text directly between your browser and Zap apps. Keep this tab open while sharing.'
+          : l10n?.onboardingTransferDescription ?? AppCopy.text('ui8dca926a'),
       stepKind: OnboardingStepKind.transfer,
       accent: AppTokens.signalBlue,
       stepNumber: 3,
@@ -128,7 +133,8 @@ List<OnboardingPageData> buildOnboardingData(AppLocalizations? l10n) {
           floatPhase: 0.6,
         ),
         OnboardingBadgeInfo(
-          label: AppCopy.text('uibc3af3b2'),
+          label:
+              PlatformDetector.isWeb ? 'Internet' : AppCopy.text('uibc3af3b2'),
           icon: Icons.wifi_off_rounded,
           alignment: Alignment(0.92, 0.82),
           floatPhase: 0.3,

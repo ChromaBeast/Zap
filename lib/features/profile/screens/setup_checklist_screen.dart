@@ -8,6 +8,9 @@ import 'package:zap/features/profile/widgets/checklist/checklist_more_things_car
 import 'package:zap/features/profile/widgets/checklist/checklist_skeleton.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
+import 'package:zap/shared/utils/platform_detector.dart';
+import 'package:zap/app/routes/app_routes.dart';
 
 class SetupChecklistScreen extends StatefulWidget {
   const SetupChecklistScreen({super.key});
@@ -61,32 +64,40 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
             await _refresh();
           },
         ),
-        SetupItem(
-          title: AppCopy.text('ui1684f7fd'),
-          subtitle: AppCopy.text('uibb8748ee'),
-          completedSubtitle: 'Looking official already!',
-          estimatedTime: '~ 30 sec',
-          complete: _cameraGranted,
-          icon: Icons.qr_code_scanner_rounded,
-          color: AppTokens.signalPurple,
-          action: () async {
-            await _permissions.requestCameraPermission();
-            await _refresh();
-          },
-        ),
-        SetupItem(
-          title: AppCopy.text('uied8c0511'),
-          subtitle: AppCopy.text('ui8693f92b'),
-          completedSubtitle: 'Transfer alerts enabled!',
-          estimatedTime: '~ 15 sec',
-          complete: _notificationsGranted,
-          icon: Icons.notifications_active_rounded,
-          color: AppTokens.signalGreen,
-          action: () async {
-            await _permissions.requestNotificationPermission();
-            await _refresh();
-          },
-        ),
+        if (CapabilityDetector.hasCameraSupport())
+          SetupItem(
+            title: AppCopy.text('ui1684f7fd'),
+            subtitle: AppCopy.text('uibb8748ee'),
+            completedSubtitle: PlatformDetector.isWeb
+                ? 'Your browser asks for camera access when you scan.'
+                : 'Looking official already!',
+            estimatedTime: '~ 30 sec',
+            complete: _cameraGranted,
+            icon: Icons.qr_code_scanner_rounded,
+            color: AppTokens.signalPurple,
+            action: () async {
+              if (PlatformDetector.isWeb) {
+                await Zap.toNamed(AppRoutes.scanQr);
+              } else {
+                await _permissions.requestCameraPermission();
+              }
+              await _refresh();
+            },
+          ),
+        if (CapabilityDetector.hasNotificationSupport())
+          SetupItem(
+            title: AppCopy.text('uied8c0511'),
+            subtitle: AppCopy.text('ui8693f92b'),
+            completedSubtitle: 'Transfer alerts enabled!',
+            estimatedTime: '~ 15 sec',
+            complete: _notificationsGranted,
+            icon: Icons.notifications_active_rounded,
+            color: AppTokens.signalGreen,
+            action: () async {
+              await _permissions.requestNotificationPermission();
+              await _refresh();
+            },
+          ),
       ];
 
   @override

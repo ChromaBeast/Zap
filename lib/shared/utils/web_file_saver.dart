@@ -1,6 +1,2 @@
-/// A utility to handle file downloads specifically for web.
-abstract class WebFileSaver {
-  static void saveFile(List<int> bytes, String fileName) {
-    throw UnsupportedError('Operation only supported on web platforms.');
-  }
-}
+export 'web_file_saver_io.dart'
+    if (dart.library.js_interop) 'web_file_saver_web.dart';

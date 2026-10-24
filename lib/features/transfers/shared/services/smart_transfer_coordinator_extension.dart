@@ -78,9 +78,52 @@ extension SmartTransferCoordinatorExtension on SmartTransferCoordinator {
     if (mode == TransferSendMode.remote) {
       throw StateError('Choose a device or friend to send over the internet.');
     }
+    final ownDevice = peer.uid == _authService.currentUserId
+        ? _deviceService.myDevices
+            .where((device) => device.id == peer.deviceId)
+            .firstOrNull
+        : null;
+    final friend = peer.uid != _authService.currentUserId
+        ? _friendsProvider()
+            .where((friend) =>
+                friend.userId == _authService.currentUserId &&
+                friend.friendUserId == peer.uid)
+            .firstOrNull
+        : null;
+    if (mode == TransferSendMode.auto &&
+        _storage?.read<String>('connection_routing_mode') == 'privacy_relay') {
+      if (ownDevice != null) {
+        await _remoteSendWorkflow.sendFilesToDeviceBatch(files, ownDevice);
+        return SmartTransferLane.remote;
+      }
+      if (friend != null) {
+        final gateway = _remoteSendWorkflow;
+        if (gateway is! SmartTransferTargetedRemoteGateway ||
+            !(gateway as SmartTransferTargetedRemoteGateway)
+                .supportsTargetedFriendSend) {
+          throw StateError(
+              'This remote route cannot preserve the selected friend device.');
+        }
+        await (gateway as SmartTransferTargetedRemoteGateway)
+            .sendFilesToFriendDeviceBatch(
+          files,
+          friend,
+          recipientDeviceId: peer.deviceId,
+          forceRelay: true,
+        );
+        return SmartTransferLane.remote;
+      }
+      throw StateError('Choose a device or friend to send over the internet.');
+    }
+    startDiscoveryIfNeeded();
+    unawaited(_maybeRefreshNetworkContext());
     final result = await _autoRoute().send(
       AutoTransferJob(
-        target: AutoTransferTarget.nearbyPeer(peer),
+        target: AutoTransferTarget.nearbyPeer(
+          peer,
+          device: ownDevice,
+          friend: friend,
+        ),
         files: files,
         mode: mode,
       ),
@@ -89,7 +132,9 @@ extension SmartTransferCoordinatorExtension on SmartTransferCoordinator {
       throw StateError(
           result.execution.detail ?? 'Transfer failed after starting.');
     }
-    return SmartTransferLane.local;
+    return result.localLane
+        ? SmartTransferLane.local
+        : SmartTransferLane.remote;
   }
 
   List<TransferTransport> _buildTransports() {
@@ -107,6 +152,7 @@ extension SmartTransferCoordinatorExtension on SmartTransferCoordinator {
         LanSocketTransferTransport(
           lanTransport: lanTransport,
           lanDiscoveryService: _lanDiscoveryService,
+          refreshNetworkContext: _maybeRefreshNetworkContext,
         ),
       if (nativeTransport != null)
         NearbyNativeTransferTransport(

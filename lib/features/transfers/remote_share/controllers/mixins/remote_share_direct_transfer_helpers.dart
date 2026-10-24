@@ -44,10 +44,7 @@ Stream<List<int>> _createDirectTransferStream(
   _DirectTransferBatchEntry entry,
   int offset,
 ) {
-  if (kIsWeb) {
-    return entry.file.file?.xFile.openRead(offset) ?? const Stream.empty();
-  }
-  return File(entry.file.path!).openRead(offset);
+  return entry.file.openRead(offset);
 }
 
 Future<void> _handleBatchSingleEntryFileError({

@@ -5,8 +5,14 @@ import 'dart:js_interop';
 /// Web implementation of WebFileSaver using package:web and dart:js_interop.
 class WebFileSaver {
   static void saveFile(List<int> bytes, String fileName) {
-    // Create a Blob from the bytes
-    final blob = web.Blob([Uint8List.fromList(bytes).toJS].toJS);
+    saveChunks(
+        [bytes is Uint8List ? bytes : Uint8List.fromList(bytes)], fileName);
+  }
+
+  static void saveChunks(Iterable<Uint8List> chunks, String fileName) {
+    // Blob accepts typed chunks directly, avoiding a second contiguous Dart
+    // allocation. The browser takes a snapshot before we release the chunks.
+    final blob = web.Blob(chunks.map((chunk) => chunk.toJS).toList().toJS);
 
     // Create an object URL for the Blob
     final url = web.URL.createObjectURL(blob);
@@ -15,11 +21,17 @@ class WebFileSaver {
     final anchor = web.document.createElement('a') as web.HTMLAnchorElement;
     anchor.href = url;
     anchor.download = fileName;
-    anchor.click();
-
-    // Clean up with a delay to ensure the browser has started the download
-    Future.delayed(const Duration(milliseconds: 500), () {
-      web.URL.revokeObjectURL(url);
-    });
+    anchor.style.display = 'none';
+    web.document.body!.appendChild(anchor);
+    try {
+      anchor.click();
+    } finally {
+      anchor.remove();
+      // Keep the URL alive while the browser starts the download; release it
+      // even if triggering the download throws.
+      Future.delayed(const Duration(seconds: 30), () {
+        web.URL.revokeObjectURL(url);
+      });
+    }
   }
 }

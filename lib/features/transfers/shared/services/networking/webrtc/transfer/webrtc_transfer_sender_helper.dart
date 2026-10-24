@@ -45,6 +45,7 @@ extension WebRTCTransferSenderHelper on WebRTCManager {
     required String? sourcePath,
     required bool shouldCompress,
   }) async {
+    if (size < 0) throw ArgumentError.value(size, 'size');
     if (transferSessionId != null) {
       bindOutgoingTransferToSession(
         transferSessionId: transferSessionId,
@@ -131,6 +132,9 @@ extension WebRTCTransferSenderHelper on WebRTCManager {
       throw Exception('Transfer failed or timed out: $e');
     }
     session.transferAcceptanceCompleter = null;
+    if (offset < 0 || offset > size) {
+      throw StateError('Recipient requested an invalid resume offset.');
+    }
     if (offset > 0 && transferId != null) {
       for (final listener in List.of(_senderResumeListeners)) {
         listener(transferId, offset, size);
@@ -201,6 +205,15 @@ extension WebRTCTransferSenderHelper on WebRTCManager {
       sha256: sha256,
       finalization: finalization,
     );
+    unawaited(TransferPerformanceReportingService.reportTransfer(
+      transferId: effectiveTransferId,
+      manager: this,
+      fileSizeBytes: size,
+      durationMs: session.outgoingStartedAt == null
+          ? null
+          : DateTime.now().difference(session.outgoingStartedAt!).inMilliseconds,
+      isSender: true,
+    ));
     _resetAppLayerCrypto(session, transferId: effectiveTransferId);
     return finalization;
   }

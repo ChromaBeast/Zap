@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/onboarding/models/onboarding_page_data.dart';
 import 'package:zap/features/onboarding/widgets/onboarding_hero_card.dart';
+import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_performance_reporting_service.dart';
 
 /// Single page layout: Hero Card in flexible space + Title and Subtitle.
 class OnboardingPageContent extends StatelessWidget {
@@ -71,6 +73,36 @@ class OnboardingPageContent extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (data.stepKind == OnboardingStepKind.verified) ...[
+                  const SizedBox(height: AppTokens.space12),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 320),
+                    child: StatefulBuilder(
+                      builder: (context, setToggleState) {
+                        final isEnabled =
+                            TransferPerformanceReportingService.isEnabled();
+                        return AppCard(
+                          elevated: false,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppTokens.space16,
+                            vertical: AppTokens.space12,
+                          ),
+                          child: AppToggle(
+                            value: isEnabled,
+                            onChanged: (val) {
+                              setToggleState(() {});
+                              TransferPerformanceReportingService.setEnabled(
+                                  val);
+                            },
+                            label: 'Help us improve the product',
+                            subtitle:
+                                'Share anonymous connection and performance data',
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppTokens.space12),
               ],
             ),

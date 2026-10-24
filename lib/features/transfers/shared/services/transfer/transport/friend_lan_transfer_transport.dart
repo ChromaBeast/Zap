@@ -31,11 +31,21 @@ class FriendLanTransferTransport extends TransferTransport {
   Future<TransportProbeResult> probe(AutoTransferTarget target) async {
     final uid = target.recipientUid;
     if (target.friend == null || uid == null) return _unavailable();
-    final peer = await _nearby.waitForUserPeer(
-      uid,
-      timeout: const Duration(milliseconds: 1200),
-    );
-    if (peer == null || peer.isExpired) return _unavailable();
+    final selected = target.nearbyPeer;
+    final deviceId = target.recipientDeviceId;
+    final peer = selected != null && _matches(target, selected)
+        ? selected
+        : deviceId != null
+            ? await _nearby.waitForDevicePeer(
+                uid: uid,
+                deviceId: deviceId,
+                timeout: const Duration(milliseconds: 1200),
+              )
+            : await _nearby.waitForUserPeer(
+                uid,
+                timeout: const Duration(milliseconds: 1200),
+              );
+    if (peer == null || !_matches(target, peer)) return _unavailable();
     return TransportProbeResult.available(
       transportId: id,
       routeKind: SmartTransferRouteKind.lan,
@@ -56,7 +66,7 @@ class FriendLanTransferTransport extends TransferTransport {
     if (peer == null ||
         uid == null ||
         senderDeviceId == null ||
-        peer.isExpired) {
+        !_matches(job.target, peer)) {
       return _result(false);
     }
     final session = await _sessions.createSessionResult(
@@ -66,17 +76,15 @@ class FriendLanTransferTransport extends TransferTransport {
     );
     final secret = session.sessionRecord?.lanSecret;
     if (secret == null) return _result(false);
-    var uploadStarted = false;
-    final sent = await _nearby.sendFilesToPeer(
+    final outcome = await _nearby.sendFilesToPeerWithResult(
       peer,
       job.files,
       friendSessionId: session.transferId,
       friendSecret: secret,
       silentFailure: true,
       handshakeTimeout: const Duration(seconds: 7),
-      onTransferStarted: () => uploadStarted = true,
     );
-    if (!sent && uploadStarted) {
+    if (outcome.terminalFailure) {
       return TransferExecutionResult(
         transportId: id,
         started: false,
@@ -84,11 +92,18 @@ class FriendLanTransferTransport extends TransferTransport {
         connectionSubtype: SmartTransferConnectionSubtype.nearbyCompat,
         localLane: true,
         terminalFailure: true,
-        detail: AppCopy.text('ui9dd9ee2a'),
+        detail: outcome.detail ?? AppCopy.text('ui9dd9ee2a'),
       );
     }
-    return _result(sent);
+    return _result(outcome.started);
   }
+
+  bool _matches(AutoTransferTarget target, LocalNearbyPeer peer) =>
+      !peer.isExpired &&
+      peer.publicKey != 'nearby-native' &&
+      peer.uid == target.recipientUid &&
+      (target.recipientDeviceId == null ||
+          peer.deviceId == target.recipientDeviceId);
 
   TransportProbeResult _unavailable() => TransportProbeResult.unavailable(
         transportId: id,

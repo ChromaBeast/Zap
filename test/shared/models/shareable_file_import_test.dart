@@ -44,6 +44,8 @@ void main() {
     expect(items.single.fileName, 'note.txt');
     expect(items.single.displayPath, 'note.txt');
     expect(items.single.cameFromDirectory, isFalse);
+    expect(await items.single.openRead(2).expand((chunk) => chunk).toList(),
+        'llo'.codeUnits);
     expect(shareableFileSelectionKey(items.single), isNotEmpty);
     final changed =
         items.single.copyWith(relativePath: '', sourceRoot: '/root');

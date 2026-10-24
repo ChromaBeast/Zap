@@ -12,6 +12,7 @@ import 'package:zap/shared/models/device_model.dart';
 part 'auto_transfer_orchestrator_prepared_fakes.dart';
 
 void main() {
+  registerNearbyPreparedRaceTest();
   group('AutoTransferOrchestrator', () {
     test('device race commits one prepared route and never sends twice', () async {
       final lan = _PreparedTransport(SmartTransferConnectionSubtype.lanSocket, 100);

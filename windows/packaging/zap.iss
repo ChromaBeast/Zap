@@ -91,6 +91,6 @@ end;
 function InitializeUninstall: Boolean;
 begin
   Result := not CheckForMutexes('Local\Zap-' + GetUserNameString);
-  if not Result then
+  if not Result and not WizardSilent then
     MsgBox('Close Zap from its system tray menu before uninstalling.', mbInformation, MB_OK);
 end;

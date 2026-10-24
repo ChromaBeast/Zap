@@ -17,6 +17,7 @@ import 'package:zap/shared/services/system/storage/encrypted_local_storage_servi
 import 'package:zap/shared/services/system/storage/secure_storage_service.dart';
 import 'package:zap/shared/services/system/storage/sensitive_data_cipher_service.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 
 part 'core_providers.g.dart';
 
@@ -44,15 +45,16 @@ FirebaseDatabase firebaseDatabase(Ref ref) {
 
 @Riverpod(keepAlive: true)
 SecureStorageService secureStorageService(Ref ref) {
-  final service =
-      registeredAppResource<SecureStorageService>(ref, SecureStorageService.new);
+  final service = registeredAppResource<SecureStorageService>(
+      ref, SecureStorageService.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 SensitiveDataCipherService sensitiveDataCipherService(Ref ref) {
   final service = registeredAppResource<SensitiveDataCipherService>(
-    ref, SensitiveDataCipherService.new,
+    ref,
+    SensitiveDataCipherService.new,
   );
   return service;
 }
@@ -60,7 +62,8 @@ SensitiveDataCipherService sensitiveDataCipherService(Ref ref) {
 @Riverpod(keepAlive: true)
 EncryptedLocalStorageService encryptedLocalStorageService(Ref ref) {
   final service = registeredAppResource<EncryptedLocalStorageService>(
-    ref, EncryptedLocalStorageService.new,
+    ref,
+    EncryptedLocalStorageService.new,
   );
   return service;
 }
@@ -79,7 +82,8 @@ Stream<User?> authUserChanges(Ref ref) {
 @Riverpod(keepAlive: true)
 ThemeSettingsState themeSettings(Ref ref) {
   final state = registeredAppResource<ThemeSettingsState>(
-    ref, () => ThemeSettingsState(storage: ref.watch(appStorageProvider)),
+    ref,
+    () => ThemeSettingsState(storage: ref.watch(appStorageProvider)),
   );
   return state;
 }
@@ -96,7 +100,8 @@ FeedbackSettingsState feedbackSettings(Ref ref) {
 @Riverpod(keepAlive: true)
 LocaleService localeService(Ref ref) {
   final service = registeredAppResource<LocaleService>(
-    ref, () => LocaleService(storage: ref.watch(appStorageProvider)),
+    ref,
+    () => LocaleService(storage: ref.watch(appStorageProvider)),
   );
   return service;
 }
@@ -104,7 +109,8 @@ LocaleService localeService(Ref ref) {
 @Riverpod(keepAlive: true)
 OnboardingService onboardingService(Ref ref) {
   final service = registeredAppResource<OnboardingService>(
-    ref, () => OnboardingService(storage: ref.watch(appStorageProvider)),
+    ref,
+    () => OnboardingService(storage: ref.watch(appStorageProvider)),
   );
   return service;
 }
@@ -118,22 +124,25 @@ PermissionService permissionService(Ref ref) {
 
 @Riverpod(keepAlive: true)
 ShorebirdService shorebirdService(Ref ref) {
-  final service = registeredAppResource<ShorebirdService>(ref, ShorebirdService.new);
+  final service =
+      registeredAppResource<ShorebirdService>(ref, ShorebirdService.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 AppUpdateService appUpdateService(Ref ref) {
-  final shorebird = ref.watch(shorebirdServiceProvider);
+  final nativeUpdates = CapabilityDetector.hasNativeUpdateSupport();
+  final shorebird = nativeUpdates ? ref.watch(shorebirdServiceProvider) : null;
   final service = registeredAppResource<AppUpdateService>(
     ref,
     () => AppUpdateService(
       coordinator: AppUpdateCoordinator(
-        configSource: FirebaseRemoteConfigAppUpdateConfigSource(),
+        configSource:
+            nativeUpdates ? FirebaseRemoteConfigAppUpdateConfigSource() : null,
         shorebirdService: shorebird,
-        actionExecutor: PlatformAppUpdateActionExecutor(
-          shorebirdService: shorebird,
-        ),
+        actionExecutor: shorebird == null
+            ? null
+            : PlatformAppUpdateActionExecutor(shorebirdService: shorebird),
       ),
     ),
   );
@@ -155,10 +164,10 @@ void coreServices(Ref ref) {
 
 @Riverpod(keepAlive: true)
 void deferredCoreServices(Ref ref) {
-  ref
-    ..watch(firebaseDatabaseProvider)
-    ..watch(shorebirdServiceProvider)
-    ..watch(appUpdateServiceProvider);
+  ref.watch(firebaseDatabaseProvider);
+  if (CapabilityDetector.hasNativeUpdateSupport()) {
+    ref
+      ..watch(shorebirdServiceProvider)
+      ..watch(appUpdateServiceProvider);
+  }
 }
-
-

@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/features/profile/widgets/settings/desktop_settings_card.dart';
 import 'package:zap/features/profile/widgets/settings/desktop_update_settings_card.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -37,8 +38,10 @@ class SettingsScreen extends StatelessWidget {
               ),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
-                  const DesktopSettingsCard(),
-                  const DesktopUpdateSettingsCard(),
+                  if (CapabilityDetector.hasNativeUpdateSupport()) ...[
+                    const DesktopSettingsCard(),
+                    const DesktopUpdateSettingsCard(),
+                  ],
                   AppSectionHeader(
                       title: AppCopy.text('ui58fd874f'), dim: true),
                   const SizedBox(height: AppTokens.space8),
@@ -53,11 +56,13 @@ class SettingsScreen extends StatelessWidget {
                   const SizedBox(height: AppTokens.space8),
                   const AppearanceSettingsCard(),
                   const SizedBox(height: AppTokens.space24),
-                  AppSectionHeader(
-                      title: AppCopy.text('ui381d190f'), dim: true),
-                  const SizedBox(height: AppTokens.space8),
-                  const NotificationsSettingsCard(),
-                  const SizedBox(height: AppTokens.space24),
+                  if (CapabilityDetector.hasNotificationSupport()) ...[
+                    AppSectionHeader(
+                        title: AppCopy.text('ui381d190f'), dim: true),
+                    const SizedBox(height: AppTokens.space8),
+                    const NotificationsSettingsCard(),
+                    const SizedBox(height: AppTokens.space24),
+                  ],
                   AppSectionHeader(
                     title: AppCopy.text('uida76db83'),
                     dim: true,

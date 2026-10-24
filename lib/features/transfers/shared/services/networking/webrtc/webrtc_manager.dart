@@ -1,6 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
-import 'package:zap/shared/models/share_content_kind.dart';
+import 'package:zap/shared/models/shareable_file.dart';
 import 'dart:convert';
 import 'dart:io'
     show
@@ -26,6 +26,7 @@ import 'turn/turn_credentials_service.dart';
 import 'models/webrtc_transfer_admission.dart';
 import 'models/webrtc_transfer_admission_policy.dart';
 import 'models/webrtc_transfer_admission_registry.dart';
+import 'models/webrtc_browser_receive_buffer.dart';
 import 'models/webrtc_transfer_models.dart';
 import 'models/webrtc_transfer_session.dart';
 import 'models/webrtc_transfer_session_store.dart';
@@ -57,6 +58,7 @@ import 'package:zap/features/transfers/shared/services/transfer/models/transfer_
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_diagnostics_policy.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_performance_reporting_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/utils/download_directory.dart';
 import 'package:zap/shared/utils/transfer_checksum.dart';
@@ -98,6 +100,7 @@ part 'transfer/webrtc_transfer_receiver.dart';
 part 'transfer/webrtc_transfer_receiver_control.dart';
 part 'transfer/webrtc_transfer_receiver_cancel.dart';
 part 'transfer/webrtc_transfer_receiver_disk.dart';
+part 'transfer/webrtc_transfer_receiver_web.dart';
 part 'transfer/webrtc_transfer_receiver_history.dart';
 part 'transfer/webrtc_transfer_receiver_paths.dart';
 part 'transfer/webrtc_transfer_receiver_digest.dart';

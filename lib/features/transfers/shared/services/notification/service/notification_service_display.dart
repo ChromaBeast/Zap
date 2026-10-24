@@ -84,7 +84,7 @@ Future<void> _cancelNotificationKey(
   service._notificationIdsByKey.remove(key);
   service._pendingTransferRequestKeys.remove(key);
   final id = _deterministicNotificationId(key);
-  await service._localNotifications.cancel(id: id);
+  if (!kIsWeb) await service._localNotifications.cancel(id: id);
   if (!kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.windows ||
           defaultTargetPlatform == TargetPlatform.linux ||

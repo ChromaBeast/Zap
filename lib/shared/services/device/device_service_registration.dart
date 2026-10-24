@@ -26,27 +26,27 @@ extension DeviceServiceRegistration on DeviceService {
       deviceId = storedId;
       deviceName = webInfo.browserName.name;
       os = 'web';
-    } else if (Platform.isAndroid) {
+    } else if (PlatformDetector.isAndroid) {
       final androidInfo = await _deviceInfo.androidInfo;
       deviceId = await DeviceInstallationIdentity.android.getOrCreate();
       deviceName = androidInfo.model;
       os = 'android';
-    } else if (Platform.isIOS) {
+    } else if (PlatformDetector.isIOS) {
       final iosInfo = await _deviceInfo.iosInfo;
       deviceId = iosInfo.identifierForVendor ?? 'ios-unknown';
       deviceName = iosInfo.name;
       os = 'ios';
-    } else if (Platform.isWindows) {
+    } else if (PlatformDetector.isWindows) {
       final windowsInfo = await _deviceInfo.windowsInfo;
       deviceId = windowsInfo.deviceId;
       deviceName = windowsInfo.computerName;
       os = 'windows';
-    } else if (Platform.isMacOS) {
+    } else if (PlatformDetector.isMacOS) {
       final macInfo = await _deviceInfo.macOsInfo;
       deviceId = macInfo.systemGUID ?? 'macos-unknown';
       deviceName = macInfo.computerName;
       os = 'macos';
-    } else if (Platform.isLinux) {
+    } else if (PlatformDetector.isLinux) {
       deviceId = 'linux-unknown';
       deviceName = 'Linux Device';
       os = 'linux';
@@ -66,7 +66,10 @@ extension DeviceServiceRegistration on DeviceService {
     // Get FCM Token
     String? fcmToken;
     try {
-      fcmToken = await NotificationService.to.getToken();
+      if (CapabilityDetector.hasFirebaseMessagingSupport() &&
+          Zap.isRegistered<NotificationService>()) {
+        fcmToken = await NotificationService.to.getToken();
+      }
     } catch (e) {
       Zap.log('Error getting FCM token: $e');
     }
