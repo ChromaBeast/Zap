@@ -1,0 +1,2 @@
+• Seamless Share via Zap: Fixed direct launch opening the Friends and Nearby Devices selector immediately without any route error.
+• Desktop UI Polish: Replaced floating sidebar with a native flush desktop navigation pane for macOS and Windows.
