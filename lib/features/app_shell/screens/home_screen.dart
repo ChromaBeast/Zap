@@ -106,9 +106,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               ),
               Expanded(
                 child: CustomScrollView(
-                  physics: const BouncingScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics(),
-                  ),
+                  physics: switch (Theme.of(context).platform) {
+                    TargetPlatform.iOS ||
+                    TargetPlatform.android =>
+                      const BouncingScrollPhysics(
+                        parent: AlwaysScrollableScrollPhysics(),
+                      ),
+                    _ => const ClampingScrollPhysics(
+                        parent: AlwaysScrollableScrollPhysics(),
+                      ),
+                  },
                   slivers: [
                     SliverPadding(
                       padding: const EdgeInsets.only(bottom: 112),
