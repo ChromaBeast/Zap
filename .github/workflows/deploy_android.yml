@@ -112,12 +112,6 @@ jobs:
           bundler-cache: true
           working-directory: android
 
-      - name: Warm Gradle build cache
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: |
-          cd android
-          ./gradlew :app:tasks --no-daemon
-
       - name: Create API Key
         if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         env:
