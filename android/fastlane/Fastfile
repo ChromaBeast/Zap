@@ -20,7 +20,7 @@ platform :android do
     
     upload_to_play_store(
       track: 'internal',
-      release_status: 'draft',
+      release_status: 'completed',
       aab: aab_path,
       # Use absolute path for the service account key
       json_key: File.expand_path("api-key.json", __dir__), 
