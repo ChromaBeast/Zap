@@ -1,0 +1,3 @@
+• Multi-track Rollout: Enabled automated promotion to Closed testing (Alpha) alongside Internal testing.
+• Share via Zap: Streamlined direct file sharing with instant recipient picker.
+• Desktop UI: Modern flush navigation pane for macOS and Windows.
