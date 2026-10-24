@@ -1,0 +1,3 @@
+• Performance & Stability: Incremental build caching improvements and reliable multi-track rollout.
+• Share via Zap: Instant recipient selection without routing errors.
+• Desktop UI: Native flush navigation sidebar for macOS and Windows.
