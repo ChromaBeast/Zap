@@ -27,12 +27,13 @@ GOOGLE_REPLACEMENT = '''    // Zap: retain the system login Keychain ACL on macO
 
 
 def checked_patch(path, expected_hash, original, replacement, count):
+    expected_hashes = {expected_hash} if isinstance(expected_hash, str) else set(expected_hash)
     data = Path(path).read_bytes()
     source = data.decode('utf-8')
     # Rebuilding an already patched checkout is safe; undo in memory to verify
     # the entire upstream file, so partial patches or upstream changes fail.
     restored = source.replace(replacement, original)
-    if hashlib.sha256(restored.encode('utf-8')).hexdigest() != expected_hash:
+    if hashlib.sha256(restored.encode('utf-8')).hexdigest() not in expected_hashes:
         raise ValueError(f'Unreviewed SDK source; review the Keychain patch before building: {path}')
     if restored.count(original) != count:
         raise ValueError(f'Unexpected Keychain call sites: {path}')
@@ -51,8 +52,10 @@ def checked_patch(path, expected_hash, original, replacement, count):
 
 def apply(checkouts):
     checkouts = Path(checkouts)
+    # Reviewed FirebaseAuth SDK versions: 12.19.0, 13.1.1
     checked_patch(checkouts / AUTH_PATH,
-                  '529f63df964bf3681b165c15e6920441a1ca0b2b716bf119d65be97d47966771',
+                  {'529f63df964bf3681b165c15e6920441a1ca0b2b716bf119d65be97d47966771',
+                   'f57b69f1bf760ed02af67c21175b990fdfef8194163f410a70d1f9bc80288c2b'},
                   AUTH_ORIGINAL, AUTH_REPLACEMENT, 2)
     checked_patch(checkouts / GOOGLE_PATH,
                   '9c583452edb96b11423b3cb0f642295968e896ec164cd233238f190668a653c0',
