@@ -1,7 +1,9 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/app/routes/app_shell_navigation.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:share_handler/share_handler.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
@@ -48,7 +50,14 @@ class ShareService extends AppResource {
   void _handleSharedFiles(SharedMedia media) {
     Zap.log("ShareService: Received shared media");
 
-    unawaited(ensureMainShellVisible());
+    final auth = Zap.maybeFind<AuthService>();
+    if (auth != null && auth.hasVerifiedSession) {
+      if (Zap.currentRoute != AppRoutes.navigation) {
+        unawaited(Zap.offAllNamed(AppRoutes.navigation));
+      }
+    } else {
+      unawaited(ensureMainShellVisible());
+    }
 
     // Convert attachments to File objects, with intake validation.
     // RemoteShareWorkflow expects objects with a .path property.

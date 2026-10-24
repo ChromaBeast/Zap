@@ -83,7 +83,20 @@ GoRouter appRouter(Ref ref) {
         return AppRoutes.navigation;
       }
 
+      final isKnownRoute = isAuthRoute ||
+          isProtectedRoute ||
+          matchedLocation == AppRoutes.root ||
+          matchedLocation == AppRoutes.onboarding;
+      if (!isKnownRoute) {
+        return hasSession ? AppRoutes.navigation : AppRoutes.root;
+      }
+
       return null;
+    },
+    onException: (context, state, router) {
+      Zap.log('GoRouter exception for ${state.uri}: ${state.error}');
+      final auth = ref.read(authServiceProvider);
+      router.go(auth.hasVerifiedSession ? AppRoutes.navigation : AppRoutes.root);
     },
     routes: [
       _zapRoute(
