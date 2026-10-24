@@ -89,7 +89,7 @@ android {
             // Enable resource shrinking
             isShrinkResources = true
             // ProGuard rules
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
         }
     }
 }

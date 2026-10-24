@@ -10,9 +10,9 @@ platform :android do
     # --obfuscate makes reverse engineering harder; --split-debug-info
     # saves the symbols so Crashlytics can still de-obfuscate crashes.
     if ENV['CI']
-      sh "cd #{project_root} && flutter build appbundle --release --flavor prod --obfuscate --split-debug-info=build/debug-info/prod"
+      sh "cd #{project_root} && flutter build appbundle --release --flavor prod --target-platform android-arm,android-arm64 --obfuscate --split-debug-info=build/debug-info/prod"
     else
-      sh "cd #{project_root} && flutter clean && flutter build appbundle --release --flavor prod --obfuscate --split-debug-info=build/debug-info/prod"
+      sh "cd #{project_root} && flutter clean && flutter build appbundle --release --flavor prod --target-platform android-arm,android-arm64 --obfuscate --split-debug-info=build/debug-info/prod"
     end
 
     # Use absolute path for the AAB file
