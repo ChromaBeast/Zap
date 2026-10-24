@@ -7,6 +7,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/database/database.dart';
 import '../widgets/notification_tile.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
@@ -53,38 +54,41 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           ),
         ],
       ),
-      body: StreamBuilder<List<SystemNoticesTableData>>(
-        stream: _noticesStream,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: AppProgressIndicator());
-          }
+      body: ResponsiveContent(
+          maxWidth: 840,
+          padding: EdgeInsets.zero,
+          child: StreamBuilder<List<SystemNoticesTableData>>(
+            stream: _noticesStream,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: AppProgressIndicator());
+              }
 
-          final notices = snapshot.data ?? [];
+              final notices = snapshot.data ?? [];
 
-          if (notices.isEmpty) {
-            return const Center(
-              child: AppEmptyState(
-                iconData: LucideIcons.bell_off,
-                headline: 'No notifications yet',
-                subtext:
-                    'Transfer updates and friend requests will appear here.',
-              ),
-            );
-          }
+              if (notices.isEmpty) {
+                return const Center(
+                  child: AppEmptyState(
+                    iconData: LucideIcons.bell_off,
+                    headline: 'No notifications yet',
+                    subtext:
+                        'Transfer updates and friend requests will appear here.',
+                  ),
+                );
+              }
 
-          return ListView.separated(
-            padding: const EdgeInsets.all(AppTokens.space16),
-            itemCount: notices.length,
-            separatorBuilder: (_, __) =>
-                const SizedBox(height: AppTokens.space8),
-            itemBuilder: (context, index) {
-              final notice = notices[index];
-              return NotificationTile(notice: notice);
+              return ListView.separated(
+                padding: const EdgeInsets.all(AppTokens.space16),
+                itemCount: notices.length,
+                separatorBuilder: (_, __) =>
+                    const SizedBox(height: AppTokens.space8),
+                itemBuilder: (context, index) {
+                  final notice = notices[index];
+                  return NotificationTile(notice: notice);
+                },
+              );
             },
-          );
-        },
-      ),
+          )),
     );
   }
 }

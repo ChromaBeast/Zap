@@ -1,4 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -139,41 +140,46 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
           final export = exportService.lastExport;
           final exportReady = export != null;
 
-          return CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppTokens.space16,
-                  AppTokens.space16,
-                  AppTokens.space16,
-                  AppTokens.space32,
-                ),
-                sliver: SliverList(
-                  delegate: SliverChildListDelegate([
-                    ExportCard(
-                      isBusy: _isBusy,
-                      lastExportLabel:
-                          export == null ? null : exportTimeLabel(export),
-                      onRequest:
-                          _isBusy ? null : () => _requestExport(exportService),
+          return ResponsiveContent(
+              maxWidth: 840,
+              padding: EdgeInsets.zero,
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTokens.space16,
+                      AppTokens.space16,
+                      AppTokens.space16,
+                      AppTokens.space32,
                     ),
-                    if (exportReady) ...[
-                      const SizedBox(height: AppTokens.space12),
-                      DownloadCard(
-                          onDownload: exportService.downloadLatestExport),
-                    ],
-                    const SizedBox(height: AppTokens.space24),
-                    AppSectionHeader(
-                        title: AppCopy.text('ui68ed19b4'),
-                        color: AppTokens.signalRose),
-                    const SizedBox(height: AppTokens.space8),
-                    DeleteCard(
-                        onDelete: () => _showDeleteBottomSheet(context, email)),
-                  ]),
-                ),
-              ),
-            ],
-          );
+                    sliver: SliverList(
+                      delegate: SliverChildListDelegate([
+                        ExportCard(
+                          isBusy: _isBusy,
+                          lastExportLabel:
+                              export == null ? null : exportTimeLabel(export),
+                          onRequest: _isBusy
+                              ? null
+                              : () => _requestExport(exportService),
+                        ),
+                        if (exportReady) ...[
+                          const SizedBox(height: AppTokens.space12),
+                          DownloadCard(
+                              onDownload: exportService.downloadLatestExport),
+                        ],
+                        const SizedBox(height: AppTokens.space24),
+                        AppSectionHeader(
+                            title: AppCopy.text('ui68ed19b4'),
+                            color: AppTokens.signalRose),
+                        const SizedBox(height: AppTokens.space8),
+                        DeleteCard(
+                            onDelete: () =>
+                                _showDeleteBottomSheet(context, email)),
+                      ]),
+                    ),
+                  ),
+                ],
+              ));
         }),
       ),
     );

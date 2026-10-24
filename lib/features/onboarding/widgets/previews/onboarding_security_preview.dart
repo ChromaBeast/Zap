@@ -36,14 +36,16 @@ class OnboardingSecurityPreview extends StatelessWidget {
                   children: [
                     Icon(Icons.shield_rounded, color: accentColor, size: 20),
                     const SizedBox(width: 6),
-                    Text(
+                    Flexible(
+                        child: Text(
                       AppCopy.text('uie427b7c'),
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
                         color: AppTokens.textFor(context),
                       ),
-                    ),
+                    )),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -60,14 +62,15 @@ class OnboardingSecurityPreview extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
+                      Flexible(
+                          child: Text(
                         AppCopy.text('ui959e38be'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: AppTokens.mutedTextFor(context),
                         ),
-                      ),
+                      )),
                       Text(
                         '849 201',
                         style: TextStyle(

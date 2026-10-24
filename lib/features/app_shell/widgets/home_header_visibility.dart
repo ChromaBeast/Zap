@@ -75,7 +75,8 @@ class HomeHeaderVisibility extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            Text(
+            Flexible(
+                child: Text(
               isVisible
                   ? AppCopy.text('uicb7a044f')
                   : AppCopy.text('uidbaec539'),
@@ -83,7 +84,7 @@ class HomeHeaderVisibility extends StatelessWidget {
                 color: isVisible ? mutedText : AppTokens.signalBlue,
                 fontWeight: FontWeight.w500,
               ),
-            ),
+            )),
             if (!isVisible) ...[
               const SizedBox(width: 3),
               Icon(

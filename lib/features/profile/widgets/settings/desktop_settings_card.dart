@@ -1,5 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'dart:io';
+import 'package:zap/shared/utils/platform_detector.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/services/system/desktop/desktop_integration_service.dart';
@@ -29,7 +29,7 @@ class _DesktopSettingsCardState extends State<DesktopSettingsCard> {
 
   @override
   Widget build(BuildContext context) {
-    if (!Platform.isWindows ||
+    if (!PlatformDetector.isWindows ||
         !Zap.isRegistered<DesktopIntegrationService>() &&
             widget.service == null) {
       return const SizedBox.shrink();

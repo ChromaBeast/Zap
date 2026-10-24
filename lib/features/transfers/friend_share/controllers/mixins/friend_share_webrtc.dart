@@ -85,6 +85,8 @@ extension FriendShareWebRtc on FriendShareWorkflow {
         _update(
           transferId,
           progress: progress,
+          transferredBytes:
+              t.totalBytes == null ? null : (progress * t.totalBytes!).round(),
           status: progress >= 1.0 ? 'Finalizing…' : 'Transferring…',
           etaRemaining: progress >= 1.0
               ? Duration.zero

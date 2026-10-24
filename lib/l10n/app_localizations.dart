@@ -6427,6 +6427,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finishing'**
   String get ui86e0e3ee;
+
+  /// No description provided for @uiSidebarExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand sidebar'**
+  String get uiSidebarExpand;
+
+  /// No description provided for @uiSidebarCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse sidebar'**
+  String get uiSidebarCollapse;
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/providers/feature_providers.dart';
@@ -31,7 +32,9 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
     return AppSignalBuilder(() {
       final controller = Zap.find<AuthService>();
       final appUpdate = ref.watch(appUpdateServiceProvider);
-      final shorebird = ref.watch(shorebirdServiceProvider);
+      final shorebird = CapabilityDetector.hasNativeUpdateSupport()
+          ? ref.watch(shorebirdServiceProvider)
+          : null;
 
       final mandatoryUpdateState = resolveAuthUpdateGateState(
         isVisible: appUpdate.showGate,
@@ -52,27 +55,28 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
         return AuthUpdateGateScreen(state: mandatoryUpdateState);
       }
 
-      final shorebirdRestartState = !shorebird.showRestartPrompt.value
-          ? null
-          : resolveAuthUpdateGateState(
-              isVisible: true,
-              isChecking: false,
-              isBlockingUpdate: false,
-              currentVersionLabel: appUpdate.currentVersionLabel,
-              title: AppCopy.text('ui24546606'),
-              message: shorebird.nextPatchVersion.value > 0
-                  ? AppCopy.text('ui98f5003c',
-                      [(shorebird.nextPatchVersion.value).toString()])
-                  : AppCopy.text('uic309c973'),
-              primaryActionLabel: 'Restart app',
-              canDismiss: true,
-              primaryActionEnabled: true,
-              onPrimaryAction: () {
-                unawaited(shorebird.restartApp());
-              },
-              secondaryActionLabel: 'Later',
-              onSecondaryAction: shorebird.dismissRestartPrompt,
-            );
+      final shorebirdRestartState =
+          shorebird == null || !shorebird.showRestartPrompt.value
+              ? null
+              : resolveAuthUpdateGateState(
+                  isVisible: true,
+                  isChecking: false,
+                  isBlockingUpdate: false,
+                  currentVersionLabel: appUpdate.currentVersionLabel,
+                  title: AppCopy.text('ui24546606'),
+                  message: shorebird.nextPatchVersion.value > 0
+                      ? AppCopy.text('ui98f5003c',
+                          [(shorebird.nextPatchVersion.value).toString()])
+                      : AppCopy.text('uic309c973'),
+                  primaryActionLabel: 'Restart app',
+                  canDismiss: true,
+                  primaryActionEnabled: true,
+                  onPrimaryAction: () {
+                    unawaited(shorebird.restartApp());
+                  },
+                  secondaryActionLabel: 'Later',
+                  onSecondaryAction: shorebird.dismissRestartPrompt,
+                );
       if (shorebirdRestartState != null) {
         return AuthUpdateGateScreen(state: shorebirdRestartState);
       }

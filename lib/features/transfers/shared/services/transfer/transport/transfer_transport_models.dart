@@ -53,10 +53,20 @@ class AutoTransferTarget {
     );
   }
 
-  factory AutoTransferTarget.nearbyPeer(LocalNearbyPeer peer) {
+  factory AutoTransferTarget.nearbyPeer(
+    LocalNearbyPeer peer, {
+    DeviceModel? device,
+    Friend? friend,
+  }) {
+    if ((device != null && device.id != peer.deviceId) ||
+        (friend != null && friend.friendUserId != peer.uid)) {
+      throw ArgumentError('Nearby fallback identity does not match the peer.');
+    }
     return AutoTransferTarget._(
       kind: AutoTransferTargetKind.nearbyPeer,
       nearbyPeer: peer,
+      device: device,
+      friend: friend,
       recipientUid: peer.uid,
       recipientDeviceId: peer.deviceId,
       displayName: peer.displayName,

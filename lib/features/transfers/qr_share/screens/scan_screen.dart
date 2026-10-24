@@ -118,58 +118,66 @@ class _ScanScreenState extends State<ScanScreen> {
     final screen = MediaQuery.sizeOf(context);
     final scanSide =
         math.min(screen.width, screen.height).clamp(200.0, 280.0).toDouble();
-    return Scaffold(
-      backgroundColor: AppTokens.bgDark,
-      body: Stack(
-        children: [
-          if (!_cameraSupported)
-            Positioned.fill(child: _buildManualEntryBody())
-          else ...[
-            Positioned.fill(
-              child: MobileScanner(
-                controller: _scannerController,
-                onDetect: _handleBarcode,
-              ),
-            ),
-            Positioned.fill(
-              child: CustomPaint(
-                painter: _CutoutPainter(cutoutSide: scanSide),
-              ),
-            ),
-          ],
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: AppAppBar(
-              titleText: AppCopy.text('ui7a27ff7d'),
-              leading: AppIconButton(
-                icon: LucideIcons.arrow_left,
-                onTap: () => Zap.back(result: false),
-              ),
-              actions: [
-                if (_cameraSupported)
-                  AppIconButton(
-                    icon: Icons.flash_on_rounded,
-                    onTap: () => _scannerController?.toggleTorch(),
+    return ListenableBuilder(
+      listenable: _scannerController ?? _qrManager,
+      builder: (context, _) {
+        final cameraReady =
+            _cameraSupported && _scannerController?.value.error == null;
+        return Scaffold(
+          backgroundColor: AppTokens.bgDark,
+          body: Stack(
+            children: [
+              if (!cameraReady)
+                Positioned.fill(child: _buildManualEntryBody())
+              else ...[
+                Positioned.fill(
+                  child: MobileScanner(
+                    controller: _scannerController,
+                    onDetect: _handleBarcode,
+                    errorBuilder: (context, error) => _buildManualEntryBody(),
                   ),
-                const SizedBox(width: AppTokens.space12),
+                ),
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _CutoutPainter(cutoutSide: scanSide),
+                  ),
+                ),
               ],
-            ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: AppAppBar(
+                  titleText: AppCopy.text('ui7a27ff7d'),
+                  leading: AppIconButton(
+                    icon: LucideIcons.arrow_left,
+                    onTap: () => Zap.back(result: false),
+                  ),
+                  actions: [
+                    if (cameraReady && !AppPlatform.isWeb)
+                      AppIconButton(
+                        icon: Icons.flash_on_rounded,
+                        onTap: () => _scannerController?.toggleTorch(),
+                      ),
+                    const SizedBox(width: AppTokens.space12),
+                  ],
+                ),
+              ),
+              if (cameraReady) ...[
+                Center(
+                  child: _ScanFrame(success: _success, side: scanSide),
+                ),
+                Positioned(
+                  left: AppTokens.space20,
+                  right: AppTokens.space20,
+                  bottom: AppTokens.space32,
+                  child: _buildStatusPanel(),
+                ),
+              ],
+            ],
           ),
-          if (_cameraSupported) ...[
-            Center(
-              child: _ScanFrame(success: _success, side: scanSide),
-            ),
-            Positioned(
-              left: AppTokens.space20,
-              right: AppTokens.space20,
-              bottom: AppTokens.space32,
-              child: _buildStatusPanel(),
-            ),
-          ],
-        ],
-      ),
+        );
+      },
     );
   }
 }

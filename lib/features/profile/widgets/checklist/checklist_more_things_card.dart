@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -25,11 +26,12 @@ class ChecklistMoreThingsCard extends StatelessWidget {
         title: AppCopy.text('ui829f4dad'),
         onTap: () => context.push(AppRoutes.addFriend),
       ),
-      ChecklistDiscoveryItem(
-        icon: Icons.notifications_none_rounded,
-        title: AppCopy.text('ui3c004cbe'),
-        onTap: () => context.push(AppRoutes.notifications),
-      ),
+      if (CapabilityDetector.hasNotificationSupport())
+        ChecklistDiscoveryItem(
+          icon: Icons.notifications_none_rounded,
+          title: AppCopy.text('ui3c004cbe'),
+          onTap: () => context.push(AppRoutes.notifications),
+        ),
       ChecklistDiscoveryItem(
         icon: Icons.qr_code_scanner_rounded,
         title: AppCopy.text('ui9978a05f'),

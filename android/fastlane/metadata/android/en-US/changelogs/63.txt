@@ -1,0 +1,4 @@
+• Faster connection setup: Tuned connection handshake and remote probe timings.
+• Anonymous performance metrics: Added zero-overhead connection diagnostics to help improve transfer speeds.
+• Product improvement opt-in: Transparent telemetry controls in Settings and Onboarding.
+• Desktop improvements: Universal macOS and Windows desktop reliability updates.

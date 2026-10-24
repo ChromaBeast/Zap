@@ -4,6 +4,22 @@ Paths are repository-relative. Start with one entry and its relevant tests;
 service paths are follow-up locations, not a mandatory reading list. If a path
 has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 
+## Browser support / build / persistence
+
+- Setup and limits: `docs/web_build.md`; build: `scripts/build_web.dart` and
+  `scripts/prepare_web.dart`.
+- Startup: `lib/app/bootstrap/bootstrap.dart`; Firebase options:
+  `lib/shared/services/firebase/firebase_platform_options.dart`.
+- Persistence: `lib/shared/database/connection/web.dart`, `web/drift_worker.dart`.
+- Capabilities: `lib/shared/utils/capability_detector.dart` and
+  `lib/shared/utils/platform_detector.dart`.
+- Browser transfer regression:
+  `test/features/transfers/shared/services/networking/webrtc/webrtc_browser_encrypted_workflow_test.dart`.
+- File bytes/checksums: `lib/shared/models/shareable_file.dart` and
+  `lib/shared/utils/transfer_checksum.dart`.
+- Receive preparation: `lib/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart`,
+  `lib/shared/services/system/storage/storage_health_service.dart`.
+
 ## QR sharing / scanning
 
 - Entry: `lib/features/transfers/qr_share/services/qr_module_manager.dart`.
@@ -16,6 +32,8 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 - Workflow: `lib/features/transfers/remote_share/controllers/remote_share_workflow.dart`.
 - Picker: `lib/features/transfers/remote_share/widgets/send_target_picker_sheet.dart`.
 - Transport: `lib/features/transfers/shared/services/networking/webrtc/`.
+- Runtime progress: `lib/features/transfers/remote_share/controllers/mixins/remote_share_runtime_mixin.dart`;
+  failure/recovery regressions: `docs/transfer_reliability.md`.
 - Tests: `test/features/transfers/remote_share/` or
   `test/features/transfers/shared/services/networking/webrtc/`.
 - Read same-prefix sender/receiver siblings when changing lifecycle logic.
@@ -48,6 +66,11 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 - Route selection: `lib/features/transfers/shared/services/smart_transfer_route_planner.dart`.
 - Tests: `test/features/transfers/shared/services/smart_transfer_coordinator_test.dart`,
   `test/features/transfers/shared/services/smart_transfer_route_planner_test.dart`.
+- Auto-mode regressions: `test/features/transfers/shared/services/smart_transfer_nearby_fallback_test.dart`
+  and `test/features/transfers/shared/services/transfer/transport/lan_socket_probe_test.dart`.
+- Fallback safety and selected-device regressions: `nearby_send_safety_test.dart`,
+  `nearby_native_send_safety_test.dart`, `lan_socket_send_safety_test.dart`, and
+  `recipient_device_preservation_test.dart` in the same transport test directory.
 - Follow only the chosen transport/workflow dependency.
 
 ## File selection / composer
@@ -91,6 +114,8 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 ## App shell / navigation / startup
 
 - UI: `lib/features/app_shell/screens/main_screen.dart`.
+- Desktop sidebar/resizing: `lib/features/app_shell/widgets/main_screen_navigation.dart`,
+  `test/features/app_shell/screens/main_screen_rendering_test.dart`; see `docs/desktop_layouts.md`.
 - Router: `lib/app/providers/app_router.dart`; routes: `lib/app/routes/app_routes.dart`.
 - Tests: `test/features/app_shell/`, `test/app/routes/`, `test/app/background/`.
 - Open bootstrap/providers only for startup or dependency-registration issues.
@@ -117,5 +142,15 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 
 - Cloud functions: `functions/social_nudge/`; run its `npm test`.
 - Platform work: start in `android/` or `windows/` with the named file/error.
-- Windows releases only: `docs/windows_release_checklist.md`.
+- Desktop releases: `docs/windows_release_checklist.md`, `docs/macos_build.md`.
+- Desktop updater: `lib/shared/services/system/app_update/desktop_update_*.dart`;
+  composition: `lib/app/bootstrap/desktop_updates.dart`; settings:
+  `lib/features/profile/widgets/settings/desktop_update_settings_card.dart`.
+- Desktop installer/feed: `windows/packaging/zap.iss`, `scripts/windows_release.py`,
+  `.github/workflows/deploy_windows.yml`; tests: `test/shared/services/system/app_update/`,
+  `test/scripts/windows_release_test.py`.
+- macOS runner/updater: `macos/Runner/`; Dart bridge:
+  `lib/shared/services/system/desktop/macos_desktop_service.dart`; packaging:
+  `scripts/build_macos.py`, `scripts/macos_keychain_compat.py`,
+  `scripts/package_macos_release.py`; tests: `test/scripts/macos_updater_test.py`.
 - Setup/Firebase wiring only: relevant section of `README.md`.

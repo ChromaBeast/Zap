@@ -14,6 +14,9 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
         _updateTransfer(
           id,
           progress: progress,
+          transferredBytes: transfer.totalBytes == null
+              ? null
+              : (progress * transfer.totalBytes!).round(),
           status: progress >= 1.0 ? 'Finalizing…' : 'Transferring…',
           phase: progress >= 1.0
               ? TransferUiPhase.verifying
@@ -121,8 +124,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
           .removeTransferFinalizedListener(_transferFinalizedListener!);
     }
     if (_incomingRequestHandler != null) {
-      _webRTCManager
-          .removeIncomingFileRequestHandler(_incomingRequestHandler!);
+      _webRTCManager.removeIncomingFileRequestHandler(_incomingRequestHandler!);
     }
   }
 

@@ -1,6 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/core/widgets/app_chip.dart';
@@ -47,12 +48,14 @@ class CategoryChipsRow extends StatelessWidget {
               allowedExtensions: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt'],
             ),
           ),
-          const SizedBox(width: AppTokens.space8),
-          AppChip(
-            label: AppCopy.text('ui542fed8a'),
-            icon: LucideIcons.folder,
-            onTap: controller.pickFolder,
-          ),
+          if (CapabilityDetector.hasDirectoryPickerSupport()) ...[
+            const SizedBox(width: AppTokens.space8),
+            AppChip(
+              label: AppCopy.text('ui542fed8a'),
+              icon: LucideIcons.folder,
+              onTap: controller.pickFolder,
+            ),
+          ],
         ],
       ),
     );

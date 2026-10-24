@@ -2,7 +2,7 @@ part of '../webrtc_manager.dart';
 
 extension WebRTCConnectionHandlerWait on WebRTCManager {
   /// How long ICE may sit in `checking` before we force a relay-only restart.
-  static const Duration _stalledIceWatchdogDelay = Duration(milliseconds: 4000);
+  static const Duration _stalledIceWatchdogDelay = Duration(milliseconds: 2500);
 
   /// Cadence for the fallback poller.
   static const Duration _statePollInterval = Duration(milliseconds: 250);

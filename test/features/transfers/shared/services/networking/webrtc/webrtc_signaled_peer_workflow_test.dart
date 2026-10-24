@@ -119,6 +119,87 @@ void main() {
     expect(peer.channel.sent.last.text, contains('reject'));
   });
 
+  for (final negotiated in [false, true]) {
+    test(
+        'ICE restart preserves the open ${negotiated ? 'negotiated' : 'in-band'} channel',
+        () async {
+      validSession();
+      signal('offer', extra: {
+        'sdp': 'initial-offer',
+        'sdpType': 'offer',
+        'supportsNegotiatedDc': negotiated
+      });
+      await waitFor('answer_sent');
+      final peer = harness.peers.single;
+      if (!negotiated) peer.onDataChannel!(peer.channel);
+      peer.channel.open();
+      final callback = peer.channel.onMessage;
+      final answerCount =
+          peer.descriptions.where((d) => d.type == 'answer').length;
+      signal('offer', extra: {
+        'sdp': 'restart-offer',
+        'sdpType': 'offer',
+        'supportsNegotiatedDc': negotiated
+      });
+      for (var i = 0;
+          i < 200 &&
+              peer.descriptions.where((d) => d.type == 'answer').length ==
+                  answerCount;
+          i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(peer.remoteDescription!.sdp, 'restart-offer');
+      expect(peer.descriptions.where((d) => d.type == 'answer').length,
+          answerCount + 1);
+      expect(harness.peers, hasLength(1));
+      expect(peer.closeCalls, 0);
+      expect(peer.channel.closeCalls, 0);
+      expect(peer.channel.state, RTCDataChannelState.RTCDataChannelOpen);
+      expect(peer.channel.onMessage, same(callback));
+    });
+  }
+
+  test('an open channel ignores a restart from another device', () async {
+    validSession();
+    signal('offer', extra: {
+      'sdp': 'initial-offer',
+      'sdpType': 'offer',
+      'supportsNegotiatedDc': true
+    });
+    await waitFor('answer_sent');
+    final peer = harness.peers.single;
+    peer.channel.open();
+    signal('offer', extra: {
+      'sdp': 'spoofed-offer',
+      'sdpType': 'offer',
+      'senderDeviceId': 'another-device'
+    });
+    await waitFor('offer_ignored_peer_mismatch');
+    expect(peer.remoteDescription!.sdp, 'initial-offer');
+    expect(peer.channel.closeCalls, 0);
+    expect(peer.closeCalls, 0);
+  });
+
+  test('an invalid restart cannot reset the active data channel', () async {
+    validSession();
+    signal('offer', extra: {
+      'sdp': 'initial-offer',
+      'sdpType': 'offer',
+      'supportsNegotiatedDc': true
+    });
+    await waitFor('answer_sent');
+    final peer = harness.peers.single;
+    peer.channel.open();
+    validSession(recipient: 'another-user');
+    signal('offer', extra: {'sdp': 'invalid-restart', 'sdpType': 'offer'});
+    await waitFor('offer_rejected_invalid_session');
+    await flushPeerCallbacks();
+    expect(peer.remoteDescription!.sdp, 'initial-offer');
+    expect(peer.descriptions.where((d) => d.type == 'answer'), hasLength(1));
+    expect(peer.channel.closeCalls, 0);
+    expect(peer.closeCalls, 0);
+  });
+
   for (final invalid in ['recipient', 'device', 'sender', 'expired']) {
     test('invalid $invalid session cannot send an answer', () async {
       validSession(

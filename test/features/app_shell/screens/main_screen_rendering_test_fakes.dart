@@ -69,6 +69,14 @@ class FakeFriendsFeatureState extends Fake
   bool get isLoading => false;
   @override
   final listQuery = ''.signal;
+  @override
+  final emailController = TextEditingController();
+  @override
+  final searchResults = <FriendSearchResult>[].signal;
+  @override
+  final isSearching = false.signal;
+  @override
+  final searchMessage = 'Find a friend by their handle'.signal;
 }
 
 class FakeDeviceService extends Fake
@@ -121,6 +129,12 @@ class FakeRemoteShareWorkflow extends Fake
     implements RemoteShareWorkflow {
   @override
   final activeRemoteTransfers = <ActiveTransfer>[];
+  @override
+  final selectedFiles = <ShareableFile>[].signal;
+  @override
+  final selectionSortMode = SelectionSortMode.dateAdded.signal;
+  @override
+  final sendMode = TransferSendMode.auto.signal;
 }
 
 class FakeFriendShareWorkflow extends Fake
@@ -146,6 +160,7 @@ class FakeHistoryFeatureState extends Fake
 
   @override
   List<TransferHistoryTableData> get filteredHistory => [];
+
 
   @override
   HistoryAnalyticsSnapshot get analytics => const HistoryAnalyticsSnapshot(
@@ -175,7 +190,10 @@ class FakeHistoryService extends Fake
 
 class FakeTransferHistoryMetadataService extends Fake
     with ListenableFake
-    implements TransferHistoryMetadataService {}
+    implements TransferHistoryMetadataService {
+  @override
+  TransferHistoryMetadata? metadataForHistory(String id) => null;
+}
 
 class FakeMainShellState extends Fake
     with ListenableFake

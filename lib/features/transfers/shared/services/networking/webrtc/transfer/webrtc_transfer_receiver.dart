@@ -38,27 +38,16 @@ extension WebRTCTransferReceiver on WebRTCManager {
           'compressed': session.isCompressed
         });
 
-    if (session.expectedSize > _maxFileSizeBytes) {
-      Zap.log(
-          'WebRTC: Rejecting transfer because size ${session.expectedSize} exceeds cap $_maxFileSizeBytes');
-      _logTransferState('receive_rejected_size_limit',
-          transferId: session.incomingTransferId,
-          data: {'fileSize': session.expectedSize});
-      if (session.dataChannel?.state ==
-          RTCDataChannelState.RTCDataChannelOpen) {
-        session.dataChannel!
-            .send(RTCDataChannelMessage(jsonEncode({'type': 'reject'})));
-      }
-      session.incomingFileName = null;
-      session.expectedSize = 0;
-      session.bufferedIncomingChunks.clear();
-      return;
-    }
+    if (_rejectInvalidIncomingMetadata(session)) return;
 
     int partialSize = 0;
     // The resolution is the authority on the expected checksum: it may come from
     // a planned batch entry rather than from this message.
     String? expectedSha256 = session.incomingSha256;
+    if (kIsWeb) {
+      expectedSha256 = _expectedBrowserChecksum(session);
+      session.incomingSha256 = expectedSha256;
+    }
     if (!kIsWeb) {
       try {
         final resolution = await _resolveIncomingReceiveResolution(
@@ -181,7 +170,10 @@ extension WebRTCTransferReceiver on WebRTCManager {
       return;
     }
     if (kIsWeb) {
-      session.webReceivedChunks.addAll(chunk);
+      if (session.receivedBytes + chunk.length > session.expectedSize) {
+        throw StateError('Received more bytes than declared by the sender.');
+      }
+      session.webReceivedChunks.add(chunk);
     } else {
       session.decryptedWriteBuffer.add(chunk);
       if (session.decryptedWriteBuffer.length >= 1024 * 1024) {

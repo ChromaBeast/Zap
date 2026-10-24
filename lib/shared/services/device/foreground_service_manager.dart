@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'dart:io';
+import 'package:zap/shared/utils/platform_detector.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/shared/services/system/desktop/desktop_integration_service.dart';
@@ -12,11 +13,23 @@ class ForegroundServiceManager {
   static Future<void> _operations = Future.value();
   static String? _iosTaskId;
   static bool _nativeRunning = false;
+  static bool _appUpdatePending = false;
   static bool get isRunning => _leases.isNotEmpty;
   static Set<String> get activeTransferIds => Set.unmodifiable(_leases.keys);
 
+  /// Reserve the idle interval until the updater exits this process.
+  static bool tryBeginAppUpdate() {
+    if (isRunning || _appUpdatePending) return false;
+    _appUpdatePending = true;
+    return true;
+  }
+
+  static void cancelAppUpdate() => _appUpdatePending = false;
+
   static Future<void> initialize() async {
-    if (!Platform.isAndroid && !Platform.isIOS) return;
+    if (kIsWeb || (!PlatformDetector.isAndroid && !PlatformDetector.isIOS)) {
+      return;
+    }
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'onExpired' || call.method == 'onTimeout') {
         handleInterruption('background_service_timeout');
@@ -27,6 +40,9 @@ class ForegroundServiceManager {
 
   static Future<void> start(
       {String transferId = 'legacy', void Function(String)? onInterrupted}) {
+    if (_appUpdatePending) {
+      throw StateError('Zap is restarting to install an update.');
+    }
     _leases.putIfAbsent(transferId, () => onInterrupted);
     return _synchronize();
   }
@@ -38,11 +54,17 @@ class ForegroundServiceManager {
 
   static Future<void> _synchronize() {
     return _operations = _operations.then((_) async {
-      if (Platform.isWindows) {
+      if (kIsWeb) return;
+      if (PlatformDetector.isWindows) {
         await Zap.maybeFind<DesktopIntegrationService>()?.setActive(isRunning);
         return;
       }
-      if (!Platform.isAndroid && !Platform.isIOS) return;
+      if (PlatformDetector.isMacOS) {
+        await const MethodChannel('zap/macos')
+            .invokeMethod<void>('setTransferActive', {'active': isRunning});
+        return;
+      }
+      if (!PlatformDetector.isAndroid && !PlatformDetector.isIOS) return;
       try {
         if (isRunning && !_nativeRunning) {
           final hi = GetStorage().read<String>('app.locale') == 'hi';
@@ -52,9 +74,9 @@ class ForegroundServiceManager {
                 ? 'ज़ैप बैकग्राउंड में ट्रांसफर जारी रख रहा है'
                 : 'Zap is keeping your transfer active in the background',
           });
-          if (Platform.isIOS) _iosTaskId = result as String?;
+          if (PlatformDetector.isIOS) _iosTaskId = result as String?;
           _nativeRunning =
-              Platform.isAndroid ? result == true : _iosTaskId != null;
+              PlatformDetector.isAndroid ? result == true : _iosTaskId != null;
           if (!_nativeRunning) {
             throw PlatformException(code: 'background_service_start_failed');
           }

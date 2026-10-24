@@ -12,7 +12,9 @@ import 'package:zap/shared/services/system/cloud_functions/zap_callable_exceptio
 import 'package:zap/shared/state/zap.dart';
 
 class HandleSetupScreen extends StatefulWidget {
-  const HandleSetupScreen({super.key});
+  const HandleSetupScreen({super.key, this.handleService});
+
+  final AccountHandleOperations? handleService;
 
   @override
   State<HandleSetupScreen> createState() => _HandleSetupScreenState();
@@ -21,7 +23,7 @@ class HandleSetupScreen extends StatefulWidget {
 class _HandleSetupScreenState extends State<HandleSetupScreen> {
   final _handleController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
-  final _service = AccountHandleService();
+  late final _service = widget.handleService ?? AccountHandleService();
   bool _handleAvailable = false;
   bool _handleSearchEnabled = true;
   bool _isSaving = false;

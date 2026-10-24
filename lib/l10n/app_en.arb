@@ -1712,5 +1712,7 @@
   "ui5290260f": "Transfer stopped",
   "uid95075eb": "Transfer update",
   "ui9e437c74": "Queued",
-  "ui86e0e3ee": "Finishing"
+  "ui86e0e3ee": "Finishing",
+  "uiSidebarExpand": "Expand sidebar",
+  "uiSidebarCollapse": "Collapse sidebar"
 }

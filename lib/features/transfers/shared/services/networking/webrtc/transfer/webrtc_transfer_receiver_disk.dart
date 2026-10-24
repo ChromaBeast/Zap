@@ -99,21 +99,21 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
         });
 
     if (kIsWeb) {
-      final finalData = session.isCompressed
-          ? CompressionUtils.decompress(session.webReceivedChunks)
-          : session.webReceivedChunks;
-      WebFileSaver.saveFile(finalData, session.incomingFileName ?? 'file');
-      session.webReceivedChunks.clear();
-      session.fileSink = null;
-      for (final listener in List.of(_fileReceivedListeners)) {
-        listener(session.incomingTransferId ?? '', 'Browser Downloads');
-      }
-      savedPath = 'Browser Downloads';
-      _logTransferState('receive_finalize_web_saved',
-          transferId: session.incomingTransferId,
-          data: {
-            'path': savedPath,
-          });
+      final result = await _saveBrowserDownload(session);
+      // Browser download destinations are chosen outside the app. Keep history
+      // and acknowledgements pathless rather than inventing a filesystem path.
+      savedPath = null;
+      status = result.saved ? 'completed' : 'failed';
+      detail = result.saved
+          ? null
+          : result.verified
+              ? 'Recipient could not start the browser download.'
+              : 'The file failed integrity verification.';
+      checksumState = !result.verified
+          ? TransferVerificationState.failed
+          : session.incomingSha256 == null
+              ? TransferVerificationState.none
+              : TransferVerificationState.verified;
     } else {
       final sink = session.fileSink;
       if (sink is RandomAccessFile) {
@@ -245,6 +245,15 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
       session: session,
     );
     if (finalization != null) {
+      unawaited(TransferPerformanceReportingService.reportTransfer(
+        transferId: transferId ?? session.incomingTransferId ?? 'unknown',
+        manager: this,
+        fileSizeBytes: session.expectedSize,
+        durationMs: session.incomingFirstByteAt == null
+            ? null
+            : DateTime.now().difference(session.incomingFirstByteAt!).inMilliseconds,
+        isSender: false,
+      ));
       for (final listener in List.of(_transferFinalizedListeners)) {
         listener(finalization);
       }

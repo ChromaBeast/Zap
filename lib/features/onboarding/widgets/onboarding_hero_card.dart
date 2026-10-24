@@ -21,13 +21,17 @@ class OnboardingHeroCard extends StatelessWidget {
   Widget _buildPreview() {
     switch (data.stepKind) {
       case OnboardingStepKind.discover:
-        return OnboardingDiscoveryPreview(accentColor: data.accent, progress: animationProgress);
+        return OnboardingDiscoveryPreview(
+            accentColor: data.accent, progress: animationProgress);
       case OnboardingStepKind.files:
-        return OnboardingFilesPreview(accentColor: data.accent, progress: animationProgress);
+        return OnboardingFilesPreview(
+            accentColor: data.accent, progress: animationProgress);
       case OnboardingStepKind.transfer:
-        return OnboardingTransferPreview(accentColor: data.accent, progress: animationProgress);
+        return OnboardingTransferPreview(
+            accentColor: data.accent, progress: animationProgress);
       case OnboardingStepKind.verified:
-        return OnboardingSecurityPreview(accentColor: data.accent, progress: animationProgress);
+        return OnboardingSecurityPreview(
+            accentColor: data.accent, progress: animationProgress);
     }
   }
 
@@ -65,7 +69,11 @@ class OnboardingHeroCard extends StatelessWidget {
                 ],
               ),
               child: Center(
-                child: _buildPreview(),
+                child: FittedBox(
+                  fit: BoxFit.contain,
+                  child:
+                      SizedBox(width: 320, height: 240, child: _buildPreview()),
+                ),
               ),
             ),
             // Floating badge pills and emoji stickers

@@ -28,12 +28,8 @@ class AuthButton extends StatelessWidget {
     final enabled = onTap != null && !isLoading;
     final primaryColor = backgroundColor ?? AppTokens.signalBlue;
 
-    final bg = isOutlined
-        ? AppTokens.elevatedFor(context)
-        : primaryColor;
-    final fg = isOutlined
-        ? AppTokens.textFor(context)
-        : Colors.white;
+    final bg = isOutlined ? AppTokens.elevatedFor(context) : primaryColor;
+    final fg = isOutlined ? AppTokens.textFor(context) : Colors.white;
     final border = isOutlined
         ? Border.all(
             color: AppTokens.borderFor(context),
@@ -43,10 +39,12 @@ class AuthButton extends StatelessWidget {
 
     return AppPressable(
       onTap: enabled ? onTap : null,
-      builder: (context, {required hovered, required pressed, required focused}) {
+      builder: (context,
+          {required hovered, required pressed, required focused}) {
         return AnimatedContainer(
           duration: AppMotion.quick,
-          height: 52,
+          constraints: const BoxConstraints(minHeight: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
             color: enabled ? bg : bg.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(16),
@@ -54,7 +52,8 @@ class AuthButton extends StatelessWidget {
             boxShadow: !isOutlined && enabled
                 ? [
                     BoxShadow(
-                      color: primaryColor.withValues(alpha: pressed ? 0.20 : 0.12),
+                      color:
+                          primaryColor.withValues(alpha: pressed ? 0.20 : 0.12),
                       blurRadius: pressed ? 8 : 12,
                       offset: const Offset(0, 4),
                     ),
@@ -80,14 +79,16 @@ class AuthButton extends StatelessWidget {
                         icon!,
                         const SizedBox(width: AppTokens.space8),
                       ],
-                      Text(
+                      Flexible(
+                          child: Text(
                         label,
+                        textAlign: TextAlign.center,
                         style: AppTokens.body.copyWith(
                           color: fg,
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
                         ),
-                      ),
+                      )),
                     ],
                   ),
           ),

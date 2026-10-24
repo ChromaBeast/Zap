@@ -8,7 +8,9 @@ fallback); see `docs/ios_build.md` for build and device-setup requirements.
 
 Flutter P2P file sharing: Firebase-signaled WebRTC, friend request/session
 sharing, and offline LAN/hotspot sharing. Primary targets: Android + Windows.
-Web app support is dropped. Stack: Riverpod, custom Zap locator, GoRouter,
+Web supports sign-in, friends and file sharing; native nearby discovery and
+background transfers remain platform-specific. See `docs/web_build.md`.
+Stack: Riverpod, custom Zap locator, GoRouter,
 Drift/GetStorage, flutter_webrtc, nsd, Firebase, Shorebird.
 
 ## Start with the task

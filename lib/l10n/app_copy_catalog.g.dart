@@ -1021,6 +1021,8 @@ String _appCopy(String key, List<String> arguments, AppLocalizations locale) => 
   'uid95075eb' => locale.uid95075eb,
   'ui9e437c74' => locale.ui9e437c74,
   'ui86e0e3ee' => locale.ui86e0e3ee,
+  'uiSidebarExpand' => locale.uiSidebarExpand,
+  'uiSidebarCollapse' => locale.uiSidebarCollapse,
   _ => key,
 };
 const _appCopySourceKeys = <String, String>{
@@ -1959,4 +1961,6 @@ const _appCopySourceKeys = <String, String>{
   "Transfer update": 'uid95075eb',
   "Queued": 'ui9e437c74',
   "Finishing": 'ui86e0e3ee',
+  "Expand sidebar": 'uiSidebarExpand',
+  "Collapse sidebar": 'uiSidebarCollapse',
 };

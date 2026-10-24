@@ -25,7 +25,7 @@ class AppIconButton extends StatefulWidget {
     this.semanticLabel,
     this.badgeCount = 0,
     this.showBadgeDot = false,
-    this.size = 44,
+    this.size = 48,
     this.glow = false,
     this.color,
     this.backgroundColor,
@@ -131,9 +131,6 @@ class _ZapIconButtonState extends State<AppIconButton> {
       result = Tooltip(message: widget.tooltip!, child: result);
     }
 
-    return Padding(
-      padding: const EdgeInsets.all(AppTokens.space4),
-      child: result,
-    );
+    return result;
   }
 }

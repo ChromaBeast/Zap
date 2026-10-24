@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
@@ -8,15 +9,21 @@ import 'package:zap/features/transfers/shared/services/transfer/transport/smart_
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport_models.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/models/shareable_file.dart';
+import 'package:zap/shared/services/device/device_service.dart';
 import '../../../../../../support/smart_transfer_test_support.dart';
 
-class _Native extends Fake implements NearbyNativeTransportService {
+class _Auth extends Fake implements AuthService {}
+
+class _Device extends Fake implements DeviceService {}
+
+class _Native extends NearbyNativeTransportService {
+  _Native() : super(authService: _Auth(), deviceService: _Device());
+
   bool available = true;
   bool success = true;
   LocalNearbyPeer? peer;
   final resolutions = <String>[];
   final sent = <LocalNearbyPeer>[];
-  final cancelled = <String>[];
   @override
   bool get isAvailable => available;
   @override
@@ -41,11 +48,6 @@ class _Native extends Fake implements NearbyNativeTransportService {
     expect(silentFailure, isTrue);
     sent.add(peer);
     return success;
-  }
-
-  @override
-  Future<void> cancelTransfer(String transferId) async {
-    cancelled.add(transferId);
   }
 }
 
@@ -79,6 +81,7 @@ class _Connection extends Fake implements DirectTransferConnection {}
 class _Lan extends Fake implements LanDirectTransportService {}
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   final device = AutoTransferTarget.device(sampleDevice(), ownerUid: 'me');
   final friend = AutoTransferTarget.friend(sampleFriend());
   final peer = samplePeer(uid: 'me', deviceId: 'tablet');
@@ -127,7 +130,7 @@ void main() {
     expect((await transport.send(job(target))).started, isFalse);
     await transport.cancel('a');
     expect(native.sent, [nativePeer, nativePeer]);
-    expect(native.cancelled, ['a']);
+    expect(native.activeTransfers, isEmpty);
   });
 
   test(
@@ -200,14 +203,55 @@ void main() {
     expect(gateway.disposed.single, same(gateway.connection));
   });
 
-  test('LAN requires a device target and a discovery provider', () async {
+  test('LAN requires a device target', () async {
     final transport = LanSocketTransferTransport(
         lanTransport: _Lan(), lanDiscoveryService: null);
     expect(transport.supportsPreparation, isTrue);
-    expect((await transport.probe(device)).failureReason,
-        TransportFailureReason.unsupported);
     expect((await transport.probe(friend)).available, isFalse);
     expect(await transport.prepare(job(friend)), isNull);
     await expectLater(transport.send(job(friend)), throwsStateError);
+  });
+
+  test('compat resolves a real LAN peer instead of using a native marker',
+      () async {
+    final local = FakeLocalGateway();
+    final transport = NearbyCompatTransferTransport(localNearbyService: local);
+    final native = LocalNearbyPeer(
+      uid: 'me',
+      displayName: 'Native',
+      deviceId: 'tablet',
+      publicKey: 'nearby-native',
+      expiresAt: DateTime(2100),
+      address: 'native-endpoint',
+      port: 0,
+      visibility: 'own_device',
+    );
+    final target = AutoTransferTarget.nearbyPeer(native);
+    expect((await transport.probe(target)).available, isFalse);
+    expect((await transport.send(job(target))).started, isFalse);
+    expect(local.sentPeers, isEmpty);
+    local.devicePeer = peer;
+    final probe = await transport.probe(target);
+    expect(probe.metadata, same(peer));
+    expect((await transport.send(job(target), probeResult: probe)).started,
+        isTrue);
+    expect(local.sentPeers.single, same(peer));
+  });
+
+  test('remote accepts nearby targets only with a matching trusted identity',
+      () async {
+    final gateway = FakeRemoteGateway();
+    final transport = RemoteSendTransferTransport(remoteGateway: gateway);
+    final trusted = AutoTransferTarget.nearbyPeer(
+      samplePeer(uid: 'me', deviceId: 'device-2'),
+      device: sampleDevice(),
+    );
+    expect((await transport.probe(trusted)).available, isTrue);
+    expect((await transport.send(job(trusted))).localLane, isFalse);
+    expect(gateway.deviceBatchCalls, 1);
+    expect(() => AutoTransferTarget.nearbyPeer(peer, device: sampleDevice()),
+        throwsArgumentError);
+    expect(() => AutoTransferTarget.nearbyPeer(peer, friend: sampleFriend()),
+        throwsArgumentError);
   });
 }

@@ -186,9 +186,15 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
           }
         }
       }
+      if (started) throw LanDirectTransferStartedException(error);
       rethrow;
     } finally {
-      await prepared.dispose();
+      try {
+        await prepared.dispose();
+      } catch (error) {
+        if (started) throw LanDirectTransferStartedException(error);
+        rethrow;
+      }
     }
   }
 

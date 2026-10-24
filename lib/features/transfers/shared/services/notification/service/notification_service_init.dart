@@ -2,7 +2,7 @@ part of '../notification_service.dart';
 
 extension NotificationServiceInit on NotificationService {
   Future<NotificationService> init() async {
-    if (_isInitialized) return this;
+    if (_isInitialized || kIsWeb) return this;
 
     final initializing = _initializing;
     if (initializing != null) {
@@ -83,8 +83,7 @@ extension NotificationServiceInit on NotificationService {
     // Listen to foreground messages and token refresh after initialization.
     if (kIsWeb ||
         (defaultTargetPlatform == TargetPlatform.android ||
-            defaultTargetPlatform == TargetPlatform.iOS ||
-            defaultTargetPlatform == TargetPlatform.macOS)) {
+            defaultTargetPlatform == TargetPlatform.iOS)) {
       _foregroundMessageSubscription =
           _foregroundMessages.listen((RemoteMessage message) {
         Zap.log('Got a message whilst in the foreground!');
@@ -158,7 +157,7 @@ extension NotificationServiceInit on NotificationService {
         _syncToken(currentToken);
       }
     } else {
-      Zap.log('Skipping FCM listeners on Desktop (Windows/Linux)');
+      Zap.log('Skipping FCM listeners on Desktop');
     }
 
     _isInitialized = true;
