@@ -51,27 +51,20 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
       if (channel.state == RTCDataChannelState.RTCDataChannelOpen &&
           session.hostedFile != null) {
         final fileToUpload = session.hostedFile!;
-        final fileSize =
-            await fileToUpload.length() ?? fileToUpload.lengthSync() ?? 0;
         Zap.log('Data channel open, sending hosted file: ${fileToUpload.name}');
         _logTransferState('hosted_file_send_start',
             transferId: transferSessionId,
             data: {
               'fileName': fileToUpload.name,
-              'fileSize': fileSize,
             });
         try {
+          final source = await ShareableFile.fromPlatformFile(fileToUpload);
           await sendData(
             name: fileToUpload.name,
-            size: fileSize,
+            size: source.size,
+            sha256: await TransferChecksum.sha256ForShareableFile(source),
             transferSessionId: transferSessionId,
-            createStream: (offset) {
-              if (kIsWeb) {
-                return fileToUpload.readAsByteStream();
-              } else {
-                return File(fileToUpload.path!).openRead(offset);
-              }
-            },
+            createStream: source.openRead,
           );
           session.hostedFile = null;
           _logTransferState('hosted_file_send_complete',

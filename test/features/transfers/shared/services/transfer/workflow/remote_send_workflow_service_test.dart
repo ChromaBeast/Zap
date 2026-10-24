@@ -38,6 +38,20 @@ void main() {
       expect(runtime.lastFriendFiles, files);
       expect(runtime.lastFriend, friend);
     });
+
+    test('legacy runtime cannot silently use a friend-wide targeted send',
+        () async {
+      expect(service.supportsTargetedFriendSend, false);
+      await expectLater(
+          Future.sync(() => service.sendFilesToFriendDeviceBatch(
+                [sampleFile()],
+                sampleFriend(),
+                recipientDeviceId: 'selected-device',
+              )),
+          throwsStateError);
+      expect(runtime.ensureReadyCalls, 0);
+      expect(runtime.friendBatchCalls, 0);
+    });
   });
 }
 

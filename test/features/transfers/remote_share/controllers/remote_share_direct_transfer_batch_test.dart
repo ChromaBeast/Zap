@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
@@ -32,6 +33,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/transfer_checksum.dart';
 
 part 'remote_share_direct_transfer_batch_test_fakes.dart';
+part 'remote_share_recipient_device_tests.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -146,6 +148,8 @@ void main() {
     Zap.reset();
   });
 
+  _registerRecipientDeviceTests(
+      () => controller, () => directService, makeFile, () => device);
   test('runs a two-file batch to the data channel with metadata and checksums',
       () async {
     final files = [await makeFile('a.txt'), await makeFile('b.txt')];
@@ -289,12 +293,5 @@ void main() {
       expect(statuses.where((s) => s == 'Waiting for peer…'), hasLength(1));
       expect(statuses.where((s) => s == 'Connected'), hasLength(1));
     }
-  });
-
-  test('empty batch is a no-op', () async {
-    await controller.sendFilesToDeviceBatch(const [], device);
-
-    expect(controller.activeRemoteTransfers, isEmpty);
-    expect(directService.connectCount, 0);
   });
 }

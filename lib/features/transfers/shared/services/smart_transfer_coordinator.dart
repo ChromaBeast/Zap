@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:zap/shared/state/zap.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
+import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/shared/services/lan_discovery_service.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
@@ -38,9 +39,11 @@ class SmartTransferCoordinator extends AppResource {
   final LanDirectTransportService? _lanDirectTransportService;
   final NearbyNativeTransportService? _nearbyNativeTransportService;
   final GetStorage? _storage;
+  final List<Friend> Function() _friendsProvider;
   TransferRouteQualityCache? _routeQualityCache;
   AutoTransferOrchestrator? _autoTransferOrchestrator;
   DateTime? _lastNetworkRefresh;
+  Future<void>? _networkRefresh;
   DateTime? _lastDiscoveryStart;
   DateTime? _lastFallbackToastAt;
   final AppSignalInt _routeDiagnosticsRevision = 0.signal;
@@ -80,6 +83,7 @@ class SmartTransferCoordinator extends AppResource {
     LanDirectTransportService? lanDirectTransportService,
     NearbyNativeTransportService? nearbyNativeTransportService,
     GetStorage? storage,
+    List<Friend> Function()? friendsProvider,
   })  : _authService = authService,
         _deviceService = deviceService,
         _localNearbyService = localNearbyService,
@@ -97,6 +101,10 @@ class SmartTransferCoordinator extends AppResource {
                 ? Zap.find<NearbyNativeTransportService>()
                 : null),
         _storage = storage,
+        _friendsProvider = friendsProvider ??
+            (() => Zap.isRegistered<FriendsService>()
+                ? Zap.find<FriendsService>().friends.toList()
+                : []),
         _autoTransferOrchestrator = autoTransferOrchestrator;
 
   int get routeDiagnosticsRevision => _routeDiagnosticsRevision.value;
@@ -181,13 +189,21 @@ class SmartTransferCoordinator extends AppResource {
 
   /// Refreshes the network context at most once every 30 seconds to avoid
   /// redundant DNS/network probes when the user sends multiple files rapidly.
-  void _maybeRefreshNetworkContext() {
+  Future<void> _maybeRefreshNetworkContext() {
+    final pending = _networkRefresh;
+    if (pending != null) return pending;
     final now = DateTime.now();
     final last = _lastNetworkRefresh;
     if (last == null || now.difference(last) > const Duration(seconds: 30)) {
       _lastNetworkRefresh = now;
-      unawaited(_deviceService.refreshNetworkContext(syncToDatabase: false));
+      return _networkRefresh = _deviceService
+          .refreshNetworkContext(syncToDatabase: false)
+          .catchError((Object error) {
+        _lastNetworkRefresh = null;
+        Zap.log('SmartTransferCoordinator: network refresh failed: $error');
+      }).whenComplete(() => _networkRefresh = null);
     }
+    return Future<void>.value();
   }
 
   void startDiscoveryIfNeeded() {

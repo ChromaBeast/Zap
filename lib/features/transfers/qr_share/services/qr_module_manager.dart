@@ -5,6 +5,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
+import 'package:zap/shared/utils/platform_detector.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
@@ -47,6 +48,10 @@ class QRModuleManager extends AppResource {
   Future<String?> scanQRCode() async {
     if (!canScan) {
       return await _showAlternativeConnectionMethod();
+    }
+
+    if (PlatformDetector.isWeb) {
+      return await _performScan();
     }
 
     final currentStatus = await Permission.camera.status;

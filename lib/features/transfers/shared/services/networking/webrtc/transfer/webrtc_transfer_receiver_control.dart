@@ -1,6 +1,35 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCTransferReceiverControl on WebRTCManager {
+  bool _rejectInvalidIncomingMetadata(WebRTCTransferSession session) {
+    if (session.expectedSize < 0 ||
+        session.expectedSize > _maxFileSizeBytes ||
+        (kIsWeb && session.isCompressed)) {
+      final compressedOnWeb = kIsWeb && session.isCompressed;
+      Zap.log('WebRTC: Rejecting unsupported incoming metadata');
+      _logTransferState(
+          compressedOnWeb
+              ? 'receive_rejected_browser_compression'
+              : 'receive_rejected_size_limit',
+          transferId: session.incomingTransferId,
+          data: {'fileSize': session.expectedSize, 'limit': _maxFileSizeBytes});
+      if (session.dataChannel?.state ==
+          RTCDataChannelState.RTCDataChannelOpen) {
+        session.dataChannel!
+            .send(RTCDataChannelMessage(jsonEncode({'type': 'reject'})));
+      }
+      session.incomingFileName = null;
+      session.expectedSize = 0;
+      session.bufferedIncomingChunks.clear();
+      session.webReceivedChunks.clear();
+      session.incomingDigest?.dispose();
+      session.incomingDigest = null;
+      return true;
+    }
+
+    return false;
+  }
+
   void bindOutgoingTransferToSession({
     required String transferSessionId,
     required String transferId,
@@ -85,6 +114,7 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
     session.incomingTempPath = null;
     session.bufferedIncomingChunks.clear();
     session.decryptedWriteBuffer.clear();
+    session.webReceivedChunks.clear();
     session.incomingDigest?.dispose();
     session.incomingDigest = null;
 

@@ -1,6 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'package:zap/shared/utils/download_directory.dart';
 
@@ -83,6 +84,7 @@ class ReceivePreferencesService extends AppResource {
   }
 
   Future<String> initialDirectory() async {
+    if (kIsWeb) return 'Browser Downloads';
     final stored = defaultDirectory;
     if (stored != null && stored.isNotEmpty) {
       return stored;

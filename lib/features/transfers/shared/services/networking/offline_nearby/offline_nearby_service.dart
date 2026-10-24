@@ -1,3 +1,4 @@
+import 'package:zap/features/transfers/shared/services/nearby_send_result.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'package:zap/shared/services/device/foreground_service_manager.dart';
@@ -93,7 +94,7 @@ part 'offline_nearby_recovery.dart';
 
 class LocalNearbyService extends AppResource
     with WidgetsBindingObserver
-    implements SmartTransferLocalGateway {
+    implements SmartTransferLocalGateway, SmartTransferLocalResultGateway {
   static const _windowMinutes = 15;
   static const _windowDuration = Duration(minutes: _windowMinutes);
   static const _broadcastInterval = Duration(seconds: 2);
@@ -193,8 +194,8 @@ class LocalNearbyService extends AppResource
     String? friendSessionId,
     String? friendSecret,
     void Function()? onTransferStarted,
-  }) =>
-      OfflineNearbySend(this).sendFilesToPeer(
+  }) async =>
+      (await OfflineNearbySend(this).sendFilesToPeerWithResult(
         peer,
         files,
         transferIds: transferIds,
@@ -203,6 +204,25 @@ class LocalNearbyService extends AppResource
         friendSessionId: friendSessionId,
         friendSecret: friendSecret,
         onTransferStarted: onTransferStarted,
+      ))
+          .started;
+
+  @override
+  Future<NearbySendResult> sendFilesToPeerWithResult(
+    LocalNearbyPeer peer,
+    List<ShareableFile> files, {
+    bool silentFailure = false,
+    Duration handshakeTimeout = const Duration(seconds: 4),
+    String? friendSessionId,
+    String? friendSecret,
+  }) =>
+      OfflineNearbySend(this).sendFilesToPeerWithResult(
+        peer,
+        files,
+        silentFailure: silentFailure,
+        handshakeTimeout: handshakeTimeout,
+        friendSessionId: friendSessionId,
+        friendSecret: friendSecret,
       );
 
   @override
@@ -246,32 +266,7 @@ class LocalNearbyService extends AppResource
 
   @override
   Future<void> cancelTransfer(String transferId) async {
-    // 1. Try to find the transfer in activeTransfers and trigger its action if it has one.
-    ActiveTransfer? transfer;
-    for (final t in activeTransfers) {
-      if (t.id == transferId) {
-        transfer = t;
-        break;
-      }
-    }
-    if (transfer != null && transfer.action != null) {
-      transfer.action!();
-      return;
-    }
-
-    // 2. Fallback to incoming requests search if not in activeTransfers yet.
-    for (final entry in _acceptedRequests.entries) {
-      final accepted = entry.value;
-      final file = accepted.files[transferId];
-      if (file != null) {
-        await _cancelNearbyIncomingTransfer(
-          requestId: entry.key,
-          accepted: accepted,
-          file: file,
-        );
-        return;
-      }
-    }
+    await _cancelTransferById(transferId);
   }
 
   @override

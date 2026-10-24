@@ -4,6 +4,22 @@ Paths are repository-relative. Start with one entry and its relevant tests;
 service paths are follow-up locations, not a mandatory reading list. If a path
 has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 
+## Browser support / build / persistence
+
+- Setup and limits: `docs/web_build.md`; build: `scripts/build_web.dart` and
+  `scripts/prepare_web.dart`.
+- Startup: `lib/app/bootstrap/bootstrap.dart`; Firebase options:
+  `lib/shared/services/firebase/firebase_platform_options.dart`.
+- Persistence: `lib/shared/database/connection/web.dart`, `web/drift_worker.dart`.
+- Capabilities: `lib/shared/utils/capability_detector.dart` and
+  `lib/shared/utils/platform_detector.dart`.
+- Browser transfer regression:
+  `test/features/transfers/shared/services/networking/webrtc/webrtc_browser_encrypted_workflow_test.dart`.
+- File bytes/checksums: `lib/shared/models/shareable_file.dart` and
+  `lib/shared/utils/transfer_checksum.dart`.
+- Receive preparation: `lib/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart`,
+  `lib/shared/services/system/storage/storage_health_service.dart`.
+
 ## QR sharing / scanning
 
 - Entry: `lib/features/transfers/qr_share/services/qr_module_manager.dart`.
@@ -50,6 +66,11 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 - Route selection: `lib/features/transfers/shared/services/smart_transfer_route_planner.dart`.
 - Tests: `test/features/transfers/shared/services/smart_transfer_coordinator_test.dart`,
   `test/features/transfers/shared/services/smart_transfer_route_planner_test.dart`.
+- Auto-mode regressions: `test/features/transfers/shared/services/smart_transfer_nearby_fallback_test.dart`
+  and `test/features/transfers/shared/services/transfer/transport/lan_socket_probe_test.dart`.
+- Fallback safety and selected-device regressions: `nearby_send_safety_test.dart`,
+  `nearby_native_send_safety_test.dart`, `lan_socket_send_safety_test.dart`, and
+  `recipient_device_preservation_test.dart` in the same transport test directory.
 - Follow only the chosen transport/workflow dependency.
 
 ## File selection / composer

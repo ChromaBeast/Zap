@@ -9,6 +9,7 @@ import 'package:zap/features/transfers/shared/services/transfer/requests/transfe
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/workflow/incoming_transfer_workflow_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/workflow/remote_send_workflow_service.dart';
+import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 
@@ -53,8 +54,10 @@ RemoteSendWorkflowService buildAuthenticatedRemoteSendWorkflowService() {
           Zap.find<RemoteShareWorkflow>().prepareDeviceConnection(device),
       sendPreparedFilesToDeviceBatch: (files, device, connection) =>
           Zap.find<RemoteShareWorkflow>().sendPreparedFilesToDeviceBatch(
-            files, device, connection,
-          ),
+        files,
+        device,
+        connection,
+      ),
       disposePreparedConnection: (connection) =>
           Zap.find<RemoteShareWorkflow>().disposePreparedConnection(connection),
       sendFilesToFriendBatch: (files, friend) {
@@ -63,6 +66,14 @@ RemoteSendWorkflowService buildAuthenticatedRemoteSendWorkflowService() {
           friend,
         );
       },
+      sendFilesToFriendDeviceBatch: (files, friend,
+              {required recipientDeviceId, forceRelay = false}) =>
+          Zap.find<RemoteShareWorkflow>().sendFilesToFriendDeviceBatch(
+        files,
+        friend,
+        recipientDeviceId: recipientDeviceId,
+        forceRelay: forceRelay,
+      ),
       cancelTransfer: (transferId) {
         return Zap.find<RemoteShareWorkflow>().cancelTransfer(transferId);
       },
@@ -132,7 +143,10 @@ class AuthenticatedIncomingTransferRuntimeAdapter
 }
 
 class AuthenticatedRemoteSendRuntimeAdapter
-    implements RemoteSendRuntime, PreparedRemoteSendRuntime {
+    implements
+        RemoteSendRuntime,
+        PreparedRemoteSendRuntime,
+        SmartTransferTargetedRemoteGateway {
   const AuthenticatedRemoteSendRuntimeAdapter({
     required void Function() ensureReady,
     required Future<void> Function(List<ShareableFile>, DeviceModel)
@@ -142,13 +156,18 @@ class AuthenticatedRemoteSendRuntimeAdapter
     required Future<void> Function(String) cancelTransfer,
     required Future<DirectTransferConnection?> Function(DeviceModel)
         prepareDeviceConnection,
-    required Future<void> Function(List<ShareableFile>, DeviceModel,
-            DirectTransferConnection) sendPreparedFilesToDeviceBatch,
+    required Future<void> Function(
+            List<ShareableFile>, DeviceModel, DirectTransferConnection)
+        sendPreparedFilesToDeviceBatch,
     required Future<void> Function(DirectTransferConnection)
         disposePreparedConnection,
+    Future<void> Function(List<ShareableFile>, Friend,
+            {required String recipientDeviceId, bool forceRelay})?
+        sendFilesToFriendDeviceBatch,
   })  : _ensureReady = ensureReady,
         _sendFilesToDeviceBatch = sendFilesToDeviceBatch,
         _sendFilesToFriendBatch = sendFilesToFriendBatch,
+        _sendFilesToFriendDeviceBatch = sendFilesToFriendDeviceBatch,
         _cancelTransfer = cancelTransfer,
         _prepareDeviceConnection = prepareDeviceConnection,
         _sendPreparedFilesToDeviceBatch = sendPreparedFilesToDeviceBatch,
@@ -159,16 +178,21 @@ class AuthenticatedRemoteSendRuntimeAdapter
       _sendFilesToDeviceBatch;
   final Future<void> Function(List<ShareableFile>, Friend)
       _sendFilesToFriendBatch;
+  final Future<void> Function(List<ShareableFile>, Friend,
+      {required String recipientDeviceId,
+      bool forceRelay})? _sendFilesToFriendDeviceBatch;
   final Future<void> Function(String) _cancelTransfer;
   final Future<DirectTransferConnection?> Function(DeviceModel)
       _prepareDeviceConnection;
-  final Future<void> Function(List<ShareableFile>, DeviceModel,
-      DirectTransferConnection) _sendPreparedFilesToDeviceBatch;
+  final Future<void> Function(
+          List<ShareableFile>, DeviceModel, DirectTransferConnection)
+      _sendPreparedFilesToDeviceBatch;
   final Future<void> Function(DirectTransferConnection)
       _disposePreparedConnection;
 
   @override
-  Future<DirectTransferConnection?> prepareDeviceConnection(DeviceModel device) =>
+  Future<DirectTransferConnection?> prepareDeviceConnection(
+          DeviceModel device) =>
       _prepareDeviceConnection(device);
 
   @override
@@ -182,6 +206,24 @@ class AuthenticatedRemoteSendRuntimeAdapter
 
   @override
   void ensureReady() => _ensureReady();
+
+  @override
+  bool get supportsTargetedFriendSend => _sendFilesToFriendDeviceBatch != null;
+
+  @override
+  Future<void> sendFilesToFriendDeviceBatch(
+    List<ShareableFile> files,
+    Friend friend, {
+    required String recipientDeviceId,
+    bool forceRelay = false,
+  }) {
+    final send = _sendFilesToFriendDeviceBatch;
+    if (send == null) {
+      throw StateError('Targeted friend send is unavailable.');
+    }
+    return send(files, friend,
+        recipientDeviceId: recipientDeviceId, forceRelay: forceRelay);
+  }
 
   @override
   Future<void> sendFilesToDeviceBatch(

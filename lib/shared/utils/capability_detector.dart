@@ -1,12 +1,15 @@
 import 'platform_detector.dart';
+import 'browser_camera_capability_stub.dart'
+    if (dart.library.js_interop) 'browser_camera_capability_web.dart';
 
 /// Capability detection utility for determining platform-specific
 /// feature support and availability.
 class CapabilityDetector {
   /// Returns true if the platform supports camera access for QR scanning
   static bool hasCameraSupport() {
-    // Camera support is available on mobile platforms (Android and iOS)
-    return PlatformDetector.isMobile;
+    // The scanner requests permission and reports missing cameras itself.
+    return PlatformDetector.isMobile ||
+        (PlatformDetector.isWeb && browserCameraAvailable);
   }
 
   /// Returns true if the platform supports local and push notifications
@@ -30,6 +33,13 @@ class CapabilityDetector {
   static bool hasFirebaseCrashlyticsSupport() {
     // Crashlytics is officially supported on Android and iOS in Flutter
     return PlatformDetector.isAndroid || PlatformDetector.isIOS;
+  }
+
+  /// Returns true if the platform supports Firebase Performance Monitoring
+  static bool hasFirebasePerformanceSupport() {
+    return PlatformDetector.isAndroid ||
+        PlatformDetector.isIOS ||
+        PlatformDetector.isWeb;
   }
 
   /// Returns true if the platform supports Firebase Realtime Database persistence
@@ -61,6 +71,12 @@ class CapabilityDetector {
     // File picker is supported on all platforms
     return true;
   }
+
+  /// Folder selection requires a native file-system picker.
+  static bool hasDirectoryPickerSupport() => !PlatformDetector.isWeb;
+
+  /// Native installers and code-push updaters do not run in browsers.
+  static bool hasNativeUpdateSupport() => !PlatformDetector.isWeb;
 
   /// Returns true if the platform supports share handler functionality
   static bool hasShareHandlerSupport() {

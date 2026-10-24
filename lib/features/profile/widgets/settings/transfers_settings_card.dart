@@ -1,5 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'dart:io' show Platform;
+import 'package:zap/shared/utils/platform_detector.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -28,7 +28,8 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
     super.initState();
     _receivePreferences = ref.read(receivePreferencesServiceProvider);
     _directory = _receivePreferences.defaultDirectory;
-    if (_directory == null || _directory!.isEmpty) {
+    if (!PlatformDetector.isWeb &&
+        (_directory == null || _directory!.isEmpty)) {
       _receivePreferences.initialDirectory().then((value) {
         if (mounted) setState(() => _directory = value);
       });
@@ -36,13 +37,17 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
   }
 
   bool get _supportsDirectoryPicker =>
-      !kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
+      !kIsWeb &&
+      (PlatformDetector.isWindows ||
+          PlatformDetector.isMacOS ||
+          PlatformDetector.isLinux);
 
   /// Android and iOS both manage the destination for the app; the row shows
   /// an explanatory subtitle instead of a dead Change button.
-  bool get _isManagedSave => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+  bool get _isManagedSave =>
+      !kIsWeb && (PlatformDetector.isAndroid || PlatformDetector.isIOS);
 
-  String get _managedSubtitle => Platform.isIOS
+  String get _managedSubtitle => PlatformDetector.isIOS
       ? 'Saving to the app documents folder (managed by iOS)'
       : 'Saving to Downloads/Zap (managed by Android)';
 
@@ -67,7 +72,7 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
   Widget build(BuildContext context) {
     final policy = _receivePreferences.duplicatePolicy;
     final autoAccept = _receivePreferences.silentReceiveTrusted;
-    final managedSave = _isManagedSave;
+    final managedSave = _isManagedSave || PlatformDetector.isWeb;
 
     return AppCard(
       elevated: true,
@@ -78,9 +83,11 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
             leading: const Icon(Icons.folder_open_rounded,
                 color: AppTokens.signalBlue),
             title: AppCopy.text('ui9ccbf986'),
-            subtitle: managedSave
-                ? _managedSubtitle
-                : (_directory ?? AppCopy.text('uic4e2f181')),
+            subtitle: PlatformDetector.isWeb
+                ? 'Downloads are saved by your browser.'
+                : managedSave
+                    ? _managedSubtitle
+                    : (_directory ?? AppCopy.text('uic4e2f181')),
             trailing: managedSave
                 ? null
                 : AppButton(
@@ -92,31 +99,33 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
                     size: AppButtonSize.sm,
                   ),
           ),
-          const SettingsHairlineDivider(),
-          AppListTile(
-            leading: const Icon(Icons.file_copy_rounded,
-                color: AppTokens.signalBlue),
-            title: AppCopy.text('uie1eb1c2f'),
-            subtitle: AppCopy.text('uib10902e'),
-            trailing: DropdownButtonHideUnderline(
-              child: DropdownButton<DuplicateNamePolicy>(
-                value: policy,
-                dropdownColor: AppTokens.cardFor(context),
-                style: AppTokens.bodyMd
-                    .copyWith(color: AppTokens.textFor(context)),
-                items: DuplicateNamePolicy.values.map((p) {
-                  return DropdownMenuItem(value: p, child: Text(p.label));
-                }).toList(),
-                onChanged: (newPolicy) {
-                  if (newPolicy != null) {
-                    _receivePreferences.updateDefaults(
-                        duplicatePolicy: newPolicy);
-                    setState(() {});
-                  }
-                },
+          if (!PlatformDetector.isWeb) ...[
+            const SettingsHairlineDivider(),
+            AppListTile(
+              leading: const Icon(Icons.file_copy_rounded,
+                  color: AppTokens.signalBlue),
+              title: AppCopy.text('uie1eb1c2f'),
+              subtitle: AppCopy.text('uib10902e'),
+              trailing: DropdownButtonHideUnderline(
+                child: DropdownButton<DuplicateNamePolicy>(
+                  value: policy,
+                  dropdownColor: AppTokens.cardFor(context),
+                  style: AppTokens.bodyMd
+                      .copyWith(color: AppTokens.textFor(context)),
+                  items: DuplicateNamePolicy.values.map((p) {
+                    return DropdownMenuItem(value: p, child: Text(p.label));
+                  }).toList(),
+                  onChanged: (newPolicy) {
+                    if (newPolicy != null) {
+                      _receivePreferences.updateDefaults(
+                          duplicatePolicy: newPolicy);
+                      setState(() {});
+                    }
+                  },
+                ),
               ),
             ),
-          ),
+          ],
           const SettingsHairlineDivider(),
           Padding(
             padding: const EdgeInsets.symmetric(

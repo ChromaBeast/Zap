@@ -6,13 +6,12 @@ import 'package:zap/shared/services/system/shorebird/app_restart.dart';
 import 'package:zap/shared/services/system/shorebird/shorebird_update_result.dart';
 
 class ShorebirdService extends AppResource {
-  ShorebirdService({ShorebirdUpdater? updater})
-      : _updater = updater ?? ShorebirdUpdater();
+  ShorebirdService({ShorebirdUpdater? updater}) : _updaterInstance = updater;
   static ShorebirdService get to => Zap.find();
-  static const MethodChannel _restartChannel =
-      MethodChannel('zap/restart');
+  static const MethodChannel _restartChannel = MethodChannel('zap/restart');
 
-  final ShorebirdUpdater _updater;
+  ShorebirdUpdater? _updaterInstance;
+  ShorebirdUpdater get _updater => _updaterInstance ??= ShorebirdUpdater();
 
   final isChecking = false.signal;
   final isUpdateAvailable = false.signal;
@@ -25,12 +24,12 @@ class ShorebirdService extends AppResource {
   @override
   void onInit() {
     super.onInit();
-    _initShorebird();
+    if (!AppPlatform.isWeb) _initShorebird();
   }
 
   Future<void> _initShorebird() async {
     try {
-      if (!_updater.isAvailable) {
+      if (AppPlatform.isWeb || !_updater.isAvailable) {
         Zap.log('Shorebird updater is not available in this environment.');
         return;
       }
@@ -51,7 +50,7 @@ class ShorebirdService extends AppResource {
   Future<ShorebirdUpdateResult> refreshStatus({
     bool showLoadingState = true,
   }) async {
-    if (!_updater.isAvailable) {
+    if (AppPlatform.isWeb || !_updater.isAvailable) {
       return ShorebirdUpdateResult.unavailable();
     }
 
@@ -111,7 +110,7 @@ class ShorebirdService extends AppResource {
   }
 
   Future<ShorebirdUpdateResult> downloadUpdate() async {
-    if (!_updater.isAvailable) {
+    if (AppPlatform.isWeb || !_updater.isAvailable) {
       return ShorebirdUpdateResult.unavailable();
     }
 
@@ -170,6 +169,7 @@ class ShorebirdService extends AppResource {
   }
 
   Future<void> restartApp() async {
+    if (AppPlatform.isWeb) return;
     try {
       if (AppPlatform.isAndroid) {
         await _restartChannel.invokeMethod<void>('restartApp');

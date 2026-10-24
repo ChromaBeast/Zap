@@ -19,22 +19,7 @@ extension NotificationServiceToken on NotificationService {
   }
 
   Future<String?> getToken() async {
-    if (kIsWeb) {
-      // IMPORTANT: Need VAPID key for Web Push
-      // Format: _fcm.getToken(vapidKey: "YOUR_VAPID_KEY");
-      // Using a placeholder - user should update this in Firebase Console
-      final fcm = _fcm;
-      if (fcm == null) return null;
-      try {
-        return await fcm.getToken(
-          vapidKey:
-              "BPwQP0XC4jtvW-PZtjUk8fMiSU5M1dk-y30ddtgWi0Sg6FQ7J1kN36_HL6oVYugsOS7t2dt1oxo0tJKkbWCRMMY", // Placeholder
-        );
-      } catch (e) {
-        Zap.log('Web getToken failed: $e');
-        return null;
-      }
-    }
+    if (kIsWeb) return null;
     if (!kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.windows ||
             defaultTargetPlatform == TargetPlatform.linux ||

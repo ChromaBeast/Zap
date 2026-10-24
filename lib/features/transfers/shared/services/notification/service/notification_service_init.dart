@@ -2,7 +2,7 @@ part of '../notification_service.dart';
 
 extension NotificationServiceInit on NotificationService {
   Future<NotificationService> init() async {
-    if (_isInitialized) return this;
+    if (_isInitialized || kIsWeb) return this;
 
     final initializing = _initializing;
     if (initializing != null) {

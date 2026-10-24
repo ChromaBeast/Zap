@@ -187,6 +187,34 @@ mixin _RemoteSharePickerTargetFlowMixin
     );
   }
 
+  Future<void> sendFilesToFriendDeviceBatch(
+    List<ShareableFile> files,
+    Friend friend, {
+    required String recipientDeviceId,
+    bool forceRelay = false,
+  }) async {
+    final uid = _authService.currentUser?.uid;
+    if (uid == null || friend.userId != uid || recipientDeviceId.isEmpty) {
+      throw StateError(
+          'A current friendship and selected device are required.');
+    }
+    // Direct sessions authorize the friend and bind signaling to this device;
+    // the friend-wide request flow may instead be accepted by another device.
+    await _sendDirectFilesToTargetBatch(
+      this,
+      files: files,
+      targetUid: friend.friendUserId,
+      targetDeviceId: recipientDeviceId,
+      displayName: friend.friendDisplayName.isNotEmpty
+          ? friend.friendDisplayName
+          : friend.friendEmail,
+      telemetryType: 'remote_friend_send',
+      preference: forceRelay
+          ? DirectTransferPreference.preferRelay
+          : DirectTransferPreference.auto,
+    );
+  }
+
   Future<bool> _sendSelectedFilesToDirectTarget({
     required String targetUid,
     required String targetDeviceId,

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get_storage/get_storage.dart';
 import 'package:local_notifier/local_notifier.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -16,7 +17,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'desktop_update_installers.dart';
 
 Future<DesktopUpdateService?> configureDesktopUpdates() async {
-  if (!Platform.isWindows && !Platform.isMacOS) return null;
+  if (kIsWeb || (!Platform.isWindows && !Platform.isMacOS)) return null;
   if (Platform.isMacOS) {
     Zap.put(MacOSDesktopService(prepareToQuit: flushDesktopState),
             permanent: true)

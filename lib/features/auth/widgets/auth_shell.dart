@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/features/auth/widgets/auth_aura_background.dart';
+import 'package:zap/features/auth/widgets/auth_background.dart';
 import 'package:zap/features/auth/widgets/auth_header.dart';
 import 'package:zap/features/auth/widgets/auth_legal_footer.dart';
 
 /// Clean, seamless page shell for all auth screens.
 ///
-/// Faithfully reproduces the Qareer inspiration: top-left brand wordmark,
-/// bold left-aligned headlines, soft aurora star backdrop, and fluid layout.
+/// Top-left branding, bold left-aligned headlines, a cropped background
+/// wordmark, and a fluid layout.
 class AuthShell extends StatefulWidget {
   final String title;
   final String subtitle;
@@ -74,7 +74,9 @@ class _AuthShellState extends State<AuthShell>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const AuthAuraBackground(),
+          AuthBackground(
+            keyboardVisible: MediaQuery.viewInsetsOf(context).bottom > 0,
+          ),
           SafeArea(
             child: Align(
               alignment: Alignment.topCenter,

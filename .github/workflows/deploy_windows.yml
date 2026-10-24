@@ -178,6 +178,7 @@ jobs:
           if (!$app) { throw 'Zap did not stay running after the update relaunched it' }
           $app | Stop-Process -Force
           $app | Wait-Process -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 2
           $uninstall = Start-Process (Join-Path $destination 'unins000.exe') -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -PassThru
           if (!$uninstall.WaitForExit(180000)) { throw 'Uninstall process did not exit within three minutes' }
           if ($uninstall.ExitCode -ne 0) { throw "Uninstall failed: $($uninstall.ExitCode)" }

@@ -1,3 +1,4 @@
+import 'package:zap/features/transfers/shared/services/nearby_send_result.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart';
@@ -43,6 +44,15 @@ abstract interface class SmartTransferLocalGateway {
   Future<void> cancelTransfer(String transferId);
 }
 
+/// Optional detailed API; legacy gateways retain their bool contract.
+abstract interface class SmartTransferLocalResultGateway {
+  Future<NearbySendResult> sendFilesToPeerWithResult(
+    LocalNearbyPeer peer,
+    List<ShareableFile> files, {
+    bool silentFailure = false,
+  });
+}
+
 abstract interface class SmartTransferRemoteGateway {
   Future<void> sendFilesToDeviceBatch(
     List<ShareableFile> files,
@@ -66,4 +76,15 @@ abstract interface class SmartTransferPreparedRemoteGateway {
     DirectTransferConnection connection,
   );
   Future<void> disposePreparedConnection(DirectTransferConnection connection);
+}
+
+/// A friend-wide request cannot preserve a selected recipient device.
+abstract interface class SmartTransferTargetedRemoteGateway {
+  bool get supportsTargetedFriendSend;
+  Future<void> sendFilesToFriendDeviceBatch(
+    List<ShareableFile> files,
+    Friend friend, {
+    required String recipientDeviceId,
+    bool forceRelay = false,
+  });
 }

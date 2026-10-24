@@ -7,7 +7,8 @@ import 'package:zap/features/transfers/shared/services/transfer/direct/direct_tr
 
 abstract class RemoteSendRuntime {
   void ensureReady();
-  Future<void> sendFilesToDeviceBatch(List<ShareableFile> files, DeviceModel device);
+  Future<void> sendFilesToDeviceBatch(
+      List<ShareableFile> files, DeviceModel device);
   Future<void> sendFilesToFriendBatch(List<ShareableFile> files, Friend friend);
   Future<void> cancelTransfer(String transferId);
 }
@@ -23,7 +24,10 @@ abstract interface class PreparedRemoteSendRuntime {
 }
 
 class RemoteSendWorkflowService extends AppResource
-    implements SmartTransferRemoteGateway, SmartTransferPreparedRemoteGateway {
+    implements
+        SmartTransferRemoteGateway,
+        SmartTransferPreparedRemoteGateway,
+        SmartTransferTargetedRemoteGateway {
   final RemoteSendRuntime _runtime;
 
   RemoteSendWorkflowService({required RemoteSendRuntime runtime})
@@ -32,15 +36,44 @@ class RemoteSendWorkflowService extends AppResource
   void ensureRuntimeReady() => _runtime.ensureReady();
 
   @override
+  bool get supportsTargetedFriendSend =>
+      _runtime is SmartTransferTargetedRemoteGateway &&
+      (_runtime as SmartTransferTargetedRemoteGateway)
+          .supportsTargetedFriendSend;
+
+  @override
+  Future<void> sendFilesToFriendDeviceBatch(
+    List<ShareableFile> files,
+    Friend friend, {
+    required String recipientDeviceId,
+    bool forceRelay = false,
+  }) {
+    if (!supportsTargetedFriendSend) {
+      throw StateError(
+          'This remote route cannot preserve the selected friend device.');
+    }
+    ensureRuntimeReady();
+    return (_runtime as SmartTransferTargetedRemoteGateway)
+        .sendFilesToFriendDeviceBatch(
+      files,
+      friend,
+      recipientDeviceId: recipientDeviceId,
+      forceRelay: forceRelay,
+    );
+  }
+
+  @override
   bool get supportsPreparedDeviceConnection =>
       _runtime is PreparedRemoteSendRuntime;
 
   @override
-  Future<DirectTransferConnection?> prepareDeviceConnection(DeviceModel device) {
+  Future<DirectTransferConnection?> prepareDeviceConnection(
+      DeviceModel device) {
     ensureRuntimeReady();
     final runtime = _runtime;
     if (runtime is! PreparedRemoteSendRuntime) return Future.value();
-    return (runtime as PreparedRemoteSendRuntime).prepareDeviceConnection(device);
+    return (runtime as PreparedRemoteSendRuntime)
+        .prepareDeviceConnection(device);
   }
 
   @override

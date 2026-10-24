@@ -1,3 +1,4 @@
+import 'package:zap/features/transfers/shared/services/nearby_send_result.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -41,15 +42,17 @@ class NearbyNativeTransportService extends AppResource {
   NearbyNativeTransportService({
     AuthService? authService,
     DeviceService? deviceService,
+    Nearby? nearby,
   })  : _authService = authService ?? Zap.find<AuthService>(),
-        _deviceService = deviceService ?? Zap.find<DeviceService>();
+        _deviceService = deviceService ?? Zap.find<DeviceService>(),
+        _nearby = nearby ?? Nearby();
 
   static const _serviceId = 'com.sheersh.zap.nearby';
   static const Strategy _strategy = Strategy.P2P_CLUSTER;
 
   final AuthService _authService;
   final DeviceService _deviceService;
-  final Nearby _nearby = Nearby();
+  final Nearby _nearby;
 
   final activeTransfers = <ActiveTransfer>[].signal;
   final nearbyPeers = <LocalNearbyPeer>[].signal;
@@ -196,72 +199,79 @@ class NearbyNativeTransportService extends AppResource {
     List<ShareableFile> files, {
     bool silentFailure = false,
   }) async {
-    final myUid = _authService.currentUser?.uid;
-    if (!isSupportedPlatform || myUid == null) {
-      return false;
+    final attempt = NearbySendAttempt();
+    try {
+      final myUid = _authService.currentUser?.uid;
+      if (!isSupportedPlatform || myUid == null) {
+        return false;
+      }
+      if (!await _ensureConnected(peer)) {
+        return false;
+      }
+      var started = false;
+      for (var index = 0; index < files.length; index += 1) {
+        final file = files[index];
+        final filePath = file.path;
+        if (filePath == null || filePath.isEmpty) continue;
+        // Compute checksum BEFORE starting the payload send so we don't
+        // read the disk concurrently with an active Nearby transfer.
+        final checksum = await TransferChecksum.sha256ForShareableFile(file);
+        // Submission may send bytes even if the platform call later throws.
+        attempt.payloadAttempted();
+        final payloadId = await _nearby.sendFilePayload(peer.address, filePath);
+        final transferId =
+            'nearby_native_${DateTime.now().microsecondsSinceEpoch}_$index';
+        _outgoingTransfers[payloadId] = _OutgoingNearbyTransfer(
+          transferId: transferId,
+          payloadId: payloadId,
+          file: file,
+          targetLabel: peer.displayName,
+        );
+        TransportTransferSupport.stageContent(transferId, file.contentKind);
+        _putTransfer(ActiveTransfer(
+          routeLabel: 'Nearby',
+          id: transferId,
+          fileName: file.name,
+          status: 'Sending nearby transferâ¦',
+          progress: 0,
+          isDownload: false,
+          phase: TransferUiPhase.transferring,
+          targetLabel: peer.displayName,
+          batchIndex: index + 1,
+          batchCount: files.length,
+          detail: AppCopy.text('ui9dadb872'),
+        ));
+        started = true;
+        await _notifyStart(
+          transferId: transferId,
+          fileName: file.name,
+          isDownload: false,
+          detail: AppCopy.text('ui9dadb872'),
+        );
+        final payloadMeta = jsonEncode({
+          'type': 'file_meta',
+          'payloadId': payloadId,
+          'transferId': transferId,
+          'fileName': file.name,
+          'relativePath': file.normalizedRelativePath,
+          if (file.contentKind != ShareContentKind.file)
+            'contentKind': file.contentKind.name,
+          'size': file.size,
+          'sha256': checksum,
+          'senderUid': myUid,
+          'senderDeviceId': _deviceService.currentDeviceId,
+        });
+        await _nearby.sendBytesPayload(
+          peer.address,
+          utf8.encode(payloadMeta),
+        );
+      }
+      if (!started && !silentFailure) {
+        Zap.log('NearbyNativeTransport: no readable files to send');
+      }
+      return started;
+    } catch (error) {
+      throw NearbySendFailure(attempt.failure(error));
     }
-    if (!await _ensureConnected(peer)) {
-      return false;
-    }
-    var started = false;
-    for (var index = 0; index < files.length; index += 1) {
-      final file = files[index];
-      final filePath = file.path;
-      if (filePath == null || filePath.isEmpty) continue;
-      // Compute checksum BEFORE starting the payload send so we don't
-      // read the disk concurrently with an active Nearby transfer.
-      final checksum = await TransferChecksum.sha256ForShareableFile(file);
-      final payloadId = await _nearby.sendFilePayload(peer.address, filePath);
-      final transferId =
-          'nearby_native_${DateTime.now().microsecondsSinceEpoch}_$index';
-      _outgoingTransfers[payloadId] = _OutgoingNearbyTransfer(
-        transferId: transferId,
-        payloadId: payloadId,
-        file: file,
-        targetLabel: peer.displayName,
-      );
-      TransportTransferSupport.stageContent(transferId, file.contentKind);
-      _putTransfer(ActiveTransfer(
-        routeLabel: 'Nearby',
-        id: transferId,
-        fileName: file.name,
-        status: 'Sending nearby transferâ¦',
-        progress: 0,
-        isDownload: false,
-        phase: TransferUiPhase.transferring,
-        targetLabel: peer.displayName,
-        batchIndex: index + 1,
-        batchCount: files.length,
-        detail: AppCopy.text('ui9dadb872'),
-      ));
-      started = true;
-      await _notifyStart(
-        transferId: transferId,
-        fileName: file.name,
-        isDownload: false,
-        detail: AppCopy.text('ui9dadb872'),
-      );
-      final payloadMeta = jsonEncode({
-        'type': 'file_meta',
-        'payloadId': payloadId,
-        'transferId': transferId,
-        'fileName': file.name,
-        'relativePath': file.normalizedRelativePath,
-        if (file.contentKind != ShareContentKind.file)
-          'contentKind': file.contentKind.name,
-        'size': file.size,
-        'sha256': checksum,
-        'senderUid': myUid,
-        'senderDeviceId': _deviceService.currentDeviceId,
-      });
-      await _nearby.sendBytesPayload(
-        peer.address,
-        utf8.encode(payloadMeta),
-      );
-    }
-    if (!started && !silentFailure) {
-      Zap.log('NearbyNativeTransport: no readable files to send');
-    }
-    return started;
   }
 }

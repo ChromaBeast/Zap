@@ -1,5 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'package:flutter/foundation.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/features/transfers/shared/widgets/text_share_composer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -64,7 +64,7 @@ class QuickActionsSheet extends ConsumerWidget {
                 Zap.toNamed(AppRoutes.showQr);
               },
             ),
-            if (!kIsWeb)
+            if (CapabilityDetector.hasCameraSupport())
               _QuickActionCard(
                 icon: Icons.qr_code_scanner_rounded,
                 title: AppCopy.text('ui334aaf1b'),

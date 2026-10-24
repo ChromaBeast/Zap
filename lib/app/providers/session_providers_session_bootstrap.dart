@@ -58,19 +58,26 @@ void authenticatedSessionServices(Ref ref) {
 void _scheduleSessionDeferredTasks(Ref ref) {
   WidgetsBinding.instance.addPostFrameCallback((_) {
     Future<void>.delayed(const Duration(milliseconds: 800), () {
-      final logFile = ref.read(transferLogFileServiceProvider);
-      unawaited(logFile.init().catchError((Object error) {
-        Zap.log('TransferLogFileService init error: $error');
-        return logFile;
-      }));
+      if (!ref.mounted) return;
+      if (CapabilityDetector.hasNativeUpdateSupport()) {
+        final logFile = ref.read(transferLogFileServiceProvider);
+        unawaited(logFile.init().catchError((Object error) {
+          Zap.log('TransferLogFileService init error: $error');
+          return logFile;
+        }));
+      }
 
-      final notificationService = ref.read(notificationServiceProvider);
-      unawaited(notificationService.init().catchError((Object error) {
-        Zap.log('NotificationService init error: $error');
-        return notificationService;
-      }));
+      if (CapabilityDetector.hasNotificationSupport()) {
+        final notificationService = ref.read(notificationServiceProvider);
+        unawaited(notificationService.init().catchError((Object error) {
+          Zap.log('NotificationService init error: $error');
+          return notificationService;
+        }));
+      }
 
-      ref.read(shareServiceProvider);
+      if (CapabilityDetector.hasShareHandlerSupport()) {
+        ref.read(shareServiceProvider);
+      }
     });
   });
 }

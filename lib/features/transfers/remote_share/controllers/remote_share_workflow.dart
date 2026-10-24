@@ -118,9 +118,15 @@ class RemoteShareWorkflow extends AppFeatureState
         _RemoteSharePickerMixin,
         _RemoteShareDialogsMixin,
         _RemoteShareExternalShareMixin
-    implements SmartTransferRemoteGateway, SmartTransferPreparedRemoteGateway {
+    implements
+        SmartTransferRemoteGateway,
+        SmartTransferPreparedRemoteGateway,
+        SmartTransferTargetedRemoteGateway {
   @override
   bool get supportsPreparedDeviceConnection => true;
+
+  @override
+  bool get supportsTargetedFriendSend => true;
 
   final AuthService _authServiceImpl;
   final DeviceService _deviceServiceImpl;

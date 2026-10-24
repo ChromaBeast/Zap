@@ -170,14 +170,16 @@ class AuthenticatedSessionBinding extends AppModule {
     _deferredTasksScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future<void>.delayed(const Duration(milliseconds: 800), () {
-        if (Zap.isRegistered<TransferLogFileService>()) {
+        if (CapabilityDetector.hasNativeUpdateSupport() &&
+            Zap.isRegistered<TransferLogFileService>()) {
           unawaited(Zap.find<TransferLogFileService>().init().catchError((e) {
             Zap.log('TransferLogFileService init error: $e');
             return Zap.find<TransferLogFileService>();
           }));
         }
 
-        if (Zap.isRegistered<NotificationService>()) {
+        if (CapabilityDetector.hasNotificationSupport() &&
+            Zap.isRegistered<NotificationService>()) {
           final notificationService = Zap.find<NotificationService>();
           unawaited(notificationService.init().catchError((e) {
             Zap.log('NotificationService init error: $e');
@@ -185,7 +187,8 @@ class AuthenticatedSessionBinding extends AppModule {
           }));
         }
 
-        if (Zap.isRegistered<ShareService>()) {
+        if (CapabilityDetector.hasShareHandlerSupport() &&
+            Zap.isRegistered<ShareService>()) {
           Zap.find<ShareService>();
         }
       });
