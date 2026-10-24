@@ -1,7 +1,7 @@
 default_platform(:android)
 
 platform :android do
-  desc "Deploy to the internal track on Google Play"
+  desc "Deploy to internal and closed testing (alpha) tracks on Google Play"
   lane :internal do
     # Get the absolute path to the project root
     project_root = File.expand_path('../..', __dir__)
@@ -17,13 +17,43 @@ platform :android do
 
     # Use absolute path for the AAB file
     aab_path = File.join(project_root, 'build', 'app', 'outputs', 'bundle', 'prodRelease', 'app-prod-release.aab')
-    
+    api_key_path = File.expand_path("api-key.json", __dir__)
+
+    # 1. Upload to Internal testing track
     upload_to_play_store(
       track: 'internal',
       release_status: 'completed',
       aab: aab_path,
-      # Use absolute path for the service account key
-      json_key: File.expand_path("api-key.json", __dir__), 
+      json_key: api_key_path,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+
+    # 2. Promote build to Closed testing (alpha track)
+    upload_to_play_store(
+      track: 'internal',
+      track_promote_to: 'alpha',
+      track_promote_release_status: 'completed',
+      json_key: api_key_path,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+
+  desc "Promote latest internal release to closed testing (alpha)"
+  lane :promote_to_alpha do
+    api_key_path = File.expand_path("api-key.json", __dir__)
+    upload_to_play_store(
+      track: 'internal',
+      track_promote_to: 'alpha',
+      track_promote_release_status: 'completed',
+      json_key: api_key_path,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
       skip_upload_metadata: true,
       skip_upload_images: true,
       skip_upload_screenshots: true
