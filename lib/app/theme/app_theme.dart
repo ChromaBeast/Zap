@@ -126,6 +126,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       fontFamily: AppTokens.fontFamily,
+      fontFamilyFallback: AppTokens.fontFamilyFallback,
       brightness: brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: bg,
@@ -192,7 +193,7 @@ class AppTheme {
         backgroundColor: accentSurface,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppTokens.r32)),
         ),
       ),
       chipTheme: _buildChipTheme(

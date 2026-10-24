@@ -1,0 +1,3 @@
+• Transfer reliability: Fixed channel reset on ICE restart and eliminated warm-connection idle timeouts.
+• Accurate progress: Prioritized local byte stream progress over cloud echoes.
+• Performance & stability: Faster transfer startup, optimized build pipelines, and general reliability enhancements.

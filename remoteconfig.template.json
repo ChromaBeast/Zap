@@ -4,7 +4,7 @@
       "defaultValue": {
         "value": ""
       },
-      "description": "Minimum version required on Android (e.g. 1.0.52+63). Older builds trigger immediate Play Store in-app update.",
+      "description": "Minimum version required on Android (e.g. 1.0.53+64). Older builds trigger immediate Play Store in-app update.",
       "valueType": "STRING"
     },
     "android_store_url": {

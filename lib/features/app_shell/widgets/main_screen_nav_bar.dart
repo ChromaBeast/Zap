@@ -58,7 +58,7 @@ class MainScreenNavBar extends StatelessWidget {
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
               child: Container(
-                height: 54,
+                height: 60,
                 decoration: BoxDecoration(
                   color: cardColor,
                   borderRadius: BorderRadius.circular(AppTokens.r28),
@@ -72,7 +72,7 @@ class MainScreenNavBar extends StatelessWidget {
                     ),
                   ],
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: List.generate(items.length, (index) {
@@ -186,8 +186,8 @@ class _NavBarQuickActionButton extends StatelessWidget {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
             child: Container(
-              width: 54,
-              height: 54,
+              width: 60,
+              height: 60,
               decoration: BoxDecoration(
                 color: AppTokens.signalBlue.withValues(alpha: 0.90),
                 shape: BoxShape.circle,

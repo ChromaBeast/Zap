@@ -130,22 +130,28 @@ class AppBottomSheet extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  title!,
-                  style: AppTokens.titleLg.copyWith(
-                    color: AppTokens.textFor(context),
+                Expanded(
+                  child: Text(
+                    title!,
+                    style: AppTokens.titleLg.copyWith(
+                      color: AppTokens.textFor(context),
+                    ),
                   ),
                 ),
-                IconButton(
-                  tooltip: AppCopy.text('uicd86acc3'),
-                  icon: const Icon(LucideIcons.x, size: 20),
-                  color: AppTokens.mutedTextFor(context),
-                  constraints: const BoxConstraints(
-                    minWidth: 44,
-                    minHeight: 44,
+                SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: IconButton(
+                    tooltip: AppCopy.text('uicd86acc3'),
+                    icon: const Icon(LucideIcons.x, size: 20),
+                    color: AppTokens.mutedTextFor(context),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
+                    ),
+                    onPressed: () => Navigator.pop(context),
                   ),
-                  padding: EdgeInsets.zero,
-                  onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),

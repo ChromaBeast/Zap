@@ -46,8 +46,10 @@ class MainScreenNavRail extends StatelessWidget {
       ),
     ];
     final foreground = Theme.of(context).colorScheme.onSurface;
+    final isWindows = Theme.of(context).platform == TargetPlatform.windows;
+    final rightInset = isWindows ? AppTokens.space8 : 0.0;
     return SafeArea(
-      minimum: const EdgeInsets.fromLTRB(16, 16, 0, 16),
+      minimum: EdgeInsets.fromLTRB(16, 16, rightInset, 16),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppTokens.r24),
         child: BackdropFilter(
