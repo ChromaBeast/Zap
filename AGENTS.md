@@ -64,7 +64,7 @@ For Dart changes, run `flutter analyze lib` (never bare `flutter analyze`) and
 `dart run scripts/check_dart_file_lengths.dart`.
 Before committing app changes, run the full suite once. CI order:
 file lengths → `flutter analyze lib` → `flutter test --coverage` →
-`dart run scripts/check_coverage.dart`. CI uses Flutter 3.47.5.
+`dart run scripts/check_coverage.dart`. CI uses Flutter 3.47.7.
 Cloud function changes: run `npm test` in `functions/social_nudge`.
 Use `flutter pub get` only when dependency/setup work requires it; regenerate
 code with `dart run build_runner build --delete-conflicting-outputs` as needed.
