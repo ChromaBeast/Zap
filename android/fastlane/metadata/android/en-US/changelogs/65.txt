@@ -1,0 +1,2 @@
+• UI polish: Fixed vertical padding in Recent Activity grid card.
+• Transfer reliability: Improved connection stability and accurate progress tracking.
