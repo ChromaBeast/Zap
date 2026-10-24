@@ -10,6 +10,7 @@ class AppSearchBar extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final VoidCallback? onClear;
   final bool autoFocus;
+  final TextInputAction textInputAction;
 
   const AppSearchBar({
     super.key,
@@ -18,6 +19,7 @@ class AppSearchBar extends StatefulWidget {
     this.onChanged,
     this.onClear,
     this.autoFocus = false,
+    this.textInputAction = TextInputAction.search,
   });
 
   @override
@@ -90,6 +92,7 @@ class _ZapSearchBarState extends State<AppSearchBar> {
           controller: _controller,
           focusNode: _focusNode,
           autofocus: widget.autoFocus,
+          textInputAction: widget.textInputAction,
           onChanged: widget.onChanged,
           style: AppTokens.bodyMd.copyWith(color: AppTokens.textFor(context)),
           decoration: InputDecoration(
