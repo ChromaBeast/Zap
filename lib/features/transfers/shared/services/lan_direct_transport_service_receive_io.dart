@@ -6,6 +6,11 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
     required int size,
     required int offset,
   }) async {
+    try {
+      if (!await tempFile.parent.exists()) {
+        await tempFile.parent.create(recursive: true);
+      }
+    } catch (_) {}
     if (offset > 0) {
       return tempFile.open(mode: FileMode.append);
     }
@@ -74,9 +79,28 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
     );
     final basePath =
         p.join(destinationDirectory, p.joinAll(p.posix.split(safeRelative)));
+    var tempDirPath = p.join(destinationDirectory, '.zap-temp');
+    try {
+      final dir = Directory(tempDirPath);
+      if (!await dir.exists()) {
+        await dir.create(recursive: true);
+      }
+    } catch (_) {
+      tempDirPath = p.join(destinationDirectory, 'zap_temp');
+      try {
+        final dir = Directory(tempDirPath);
+        if (!await dir.exists()) {
+          await dir.create(recursive: true);
+        }
+      } catch (_) {
+        tempDirPath = p.join(Directory.systemTemp.path, 'zap_temp');
+        await Directory(tempDirPath)
+            .create(recursive: true)
+            .catchError((_) => Directory(tempDirPath));
+      }
+    }
     final tempPath = p.join(
-      destinationDirectory,
-      '.zap-temp',
+      tempDirPath,
       '${TransferStringUtils.sanitizeFilename(transferId)}.part',
     );
     if (!await File(basePath).exists()) {

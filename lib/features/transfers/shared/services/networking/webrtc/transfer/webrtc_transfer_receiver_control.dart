@@ -77,7 +77,11 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
           session: session,
         );
         final file = File(resolution.tempPath);
-        await file.parent.create(recursive: true);
+        try {
+          if (!await file.parent.exists()) {
+            await file.parent.create(recursive: true);
+          }
+        } catch (_) {}
         session.incomingTempPath = resolution.tempPath;
         session.fileSink = await file.open(
             mode: session.receivedBytes > 0 ? FileMode.append : FileMode.write);

@@ -60,11 +60,20 @@ def package(app, output, identity='-', notary_profile=None, universal=True):
         run('/usr/bin/ditto', app, staging / 'Zap.app')
         (staging / 'Applications').symlink_to('/Applications')
         (staging / 'Install Zap.txt').write_text(
-            'Drag Zap.app into Applications, then open it from there.\n'
-            'A free build is ad-hoc signed, not Apple notarized. macOS may require\n'
-            'your approval in System Settings > Privacy & Security before opening.\n'
-            'Updates can be manual, notify at startup, or automatic in Settings.\n'
-            'Automatic installation requires a writable Applications folder.\n', encoding='utf-8')
+            '=== How to Install and Run Zap on macOS ===\n\n'
+            '1. DRAG Zap.app into the Applications shortcut.\n'
+            '   IMPORTANT: Do not run Zap directly from this disk image, or macOS\n'
+            '   will ask for your password on every single launch.\n\n'
+            '2. FIRST LAUNCH (Gatekeeper Approval):\n'
+            '   If macOS warns that Zap cannot be opened because it is from an\n'
+            '   unidentified developer:\n'
+            '   - Right-click Zap.app in Applications -> select Open -> click Open.\n'
+            '   - Or open System Settings > Privacy & Security and click "Open Anyway".\n\n'
+            '3. KEYCHAIN ACCESS (Session Storage):\n'
+            '   When macOS asks for your password to store login session credentials:\n'
+            '   - Enter your Mac account password and click "ALWAYS ALLOW" (NOT just "Allow").\n'
+            '   - Clicking "Always Allow" authorizes Zap permanently so you are\n'
+            '     never prompted again on subsequent launches.\n', encoding='utf-8')
         dmg.unlink(missing_ok=True)
         run('/usr/bin/hdiutil', 'create', '-volname', 'Zap', '-srcfolder', staging,
             '-format', 'UDZO', '-ov', dmg)

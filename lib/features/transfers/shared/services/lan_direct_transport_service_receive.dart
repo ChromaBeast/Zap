@@ -114,7 +114,9 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       }
       final tempFile = File(resolved.tempPath);
       final progressFile = File('${resolved.tempPath}.progress');
-      await tempFile.parent.create(recursive: true);
+      try {
+        await tempFile.parent.create(recursive: true);
+      } catch (_) {}
       final storedProgress = await _readReceiveProgress(progressFile);
       final existing = storedProgress ??
           (await tempFile.exists() ? await tempFile.length() : 0);

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show InternetAddressType, NetworkInterface;
 import 'package:zap/shared/utils/platform_detector.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:flutter/widgets.dart';

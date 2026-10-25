@@ -1,3 +1,4 @@
+import 'dart:io' show Directory, File, Platform;
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:get_storage/get_storage.dart';
@@ -87,7 +88,18 @@ class ReceivePreferencesService extends AppResource {
     if (kIsWeb) return 'Browser Downloads';
     final stored = defaultDirectory;
     if (stored != null && stored.isNotEmpty) {
-      return stored;
+      try {
+        final dir = Directory(stored);
+        if (await dir.exists()) {
+          final probe =
+              File('${dir.path}${Platform.pathSeparator}zap_probe.tmp');
+          await probe.writeAsString('ok', flush: true);
+          await probe.delete();
+          return stored;
+        }
+      } catch (_) {
+        // Stored directory is not writable, fall back to default
+      }
     }
     final defaultDir = await getZapDownloadDirectory();
     return defaultDir.path;

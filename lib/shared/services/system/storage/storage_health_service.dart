@@ -83,11 +83,21 @@ class StorageHealthService extends AppResource {
     }
 
     final probe = File('${directory.path}${Platform.pathSeparator}.zap_probe');
-    await probe.writeAsString('ok', flush: true);
-    if (await probe.exists()) {
-      await probe.delete();
+    try {
+      await probe.writeAsString('ok', flush: true);
+      if (await probe.exists()) {
+        await probe.delete();
+      }
+      return true;
+    } catch (_) {
+      final fallbackProbe =
+          File('${directory.path}${Platform.pathSeparator}zap_probe.tmp');
+      await fallbackProbe.writeAsString('ok', flush: true);
+      if (await fallbackProbe.exists()) {
+        await fallbackProbe.delete();
+      }
+      return true;
     }
-    return true;
   }
 
   Future<int?> _availableBytes(String directoryPath) async {
