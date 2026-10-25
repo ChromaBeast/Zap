@@ -27,6 +27,7 @@ import 'package:zap/features/transfers/history/screens/file_preview_screen.dart'
 import 'package:zap/features/transfers/history/screens/file_details_screen.dart';
 import 'package:zap/features/transfers/qr_share/screens/scan_screen.dart';
 import 'package:zap/features/transfers/qr_share/screens/show_qr_screen.dart';
+import 'package:zap/shared/services/system/analytics/analytics_service.dart';
 import 'package:zap/shared/state/zap.dart';
 
 part 'app_router.g.dart';
@@ -38,6 +39,11 @@ GoRouter appRouter(Ref ref) {
     navigatorKey: appRootNavigatorKey,
     initialLocation: AppRoutes.root,
     refreshListenable: authService,
+    observers: [
+      if (Zap.isRegistered<AnalyticsService>() &&
+          AnalyticsService.to.navigationObserver != null)
+        AnalyticsService.to.navigationObserver!,
+    ],
     redirect: (context, state) async {
       final matchedLocation = state.uri.path;
 

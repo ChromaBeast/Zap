@@ -4,6 +4,8 @@ import 'package:zap/features/profile/widgets/settings/settings_hairline_divider.
 import 'package:zap/features/profile/widgets/sheets/privacy_discovery_sheet.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_performance_reporting_service.dart';
 import 'package:zap/l10n/app_copy.dart';
+import 'package:zap/shared/services/system/analytics/analytics_service.dart';
+import 'package:zap/shared/state/zap.dart';
 
 class PrivacySettingsCard extends StatefulWidget {
   const PrivacySettingsCard({super.key});
@@ -39,6 +41,9 @@ class _PrivacySettingsCardState extends State<PrivacySettingsCard> {
               onChanged: (val) {
                 setState(() => _helpImprove = val);
                 TransferPerformanceReportingService.setEnabled(val);
+                if (Zap.isRegistered<AnalyticsService>()) {
+                  AnalyticsService.to.setCollectionEnabled(val);
+                }
               },
             ),
           ),

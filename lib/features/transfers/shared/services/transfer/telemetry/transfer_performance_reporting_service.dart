@@ -6,6 +6,7 @@ import 'package:firebase_performance/firebase_performance.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:zap/shared/services/system/analytics/analytics_service.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
 
@@ -147,6 +148,12 @@ class TransferPerformanceReportingService {
         if (cryptoHandshakeMs > 0) {
           trace.setMetric('crypto_ms', cryptoHandshakeMs);
         }
+        final throughputKbps = (fileSizeBytes != null &&
+                durationMs != null &&
+                durationMs > 0)
+            ? ((fileSizeBytes * 8.0) / (durationMs / 1000.0) / 1000.0).round()
+            : 0;
+
         if (timeToFirstByteMs > 0) {
           trace.setMetric('ttfb_ms', timeToFirstByteMs);
         }
@@ -156,10 +163,113 @@ class TransferPerformanceReportingService {
         if (fileSizeBytes != null && fileSizeBytes > 0) {
           trace.setMetric('size_kb', fileSizeBytes ~/ 1024);
         }
+        if (throughputKbps > 0) {
+          trace.setMetric('throughput_kbps', throughputKbps);
+        }
         await trace.stop();
+      }
+
+      if (Zap.isRegistered<AnalyticsService>()) {
+        final mbps = (fileSizeBytes != null &&
+                durationMs != null &&
+                durationMs > 0)
+            ? (fileSizeBytes * 8.0) / (durationMs / 1000.0) / 1000000.0
+            : 0.0;
+        unawaited(AnalyticsService.to.logTransferCompleted(
+          transferType: 'webrtc',
+          fileCount: 1,
+          totalBytes: fileSizeBytes ?? 0,
+          duration: Duration(milliseconds: durationMs ?? 0),
+          throughputMbps: mbps,
+          transport: relayDetected ? 'relay' : 'direct',
+        ));
       }
     } catch (e) {
       Zap.log('TransferPerformanceReportingService: failed to report: $e');
+    }
+  }
+
+  /// Reports LAN direct transfer metrics.
+  static Future<void> reportLanTransfer({
+    required String transferId,
+    required int fileSizeBytes,
+    required int durationMs,
+    required bool isSender,
+    bool isSuccess = true,
+  }) async {
+    if (!isEnabled()) return;
+    try {
+      final throughputMbps = durationMs > 0
+          ? (fileSizeBytes * 8.0) / (durationMs / 1000.0) / 1000000.0
+          : 0.0;
+      if (CapabilityDetector.hasFirebasePerformanceSupport() &&
+          Firebase.apps.isNotEmpty) {
+        final trace =
+            FirebasePerformance.instance.newTrace('lan_direct_transfer');
+        await trace.start();
+        trace.putAttribute('role', isSender ? 'sender' : 'receiver');
+        trace.putAttribute('status', isSuccess ? 'success' : 'failed');
+        if (durationMs > 0) trace.setMetric('duration_ms', durationMs);
+        if (fileSizeBytes > 0) trace.setMetric('size_kb', fileSizeBytes ~/ 1024);
+        if (throughputMbps > 0) {
+          trace.setMetric('throughput_kbps', (throughputMbps * 1000).round());
+        }
+        await trace.stop();
+      }
+      if (Zap.isRegistered<AnalyticsService>()) {
+        unawaited(AnalyticsService.to.logTransferCompleted(
+          transferType: 'lan_direct',
+          fileCount: 1,
+          totalBytes: fileSizeBytes,
+          duration: Duration(milliseconds: durationMs),
+          throughputMbps: throughputMbps,
+          transport: 'lan_http',
+        ));
+      }
+    } catch (e) {
+      Zap.log('TransferPerformanceReportingService: failed to report LAN: $e');
+    }
+  }
+
+  /// Reports Nearby offline transfer metrics.
+  static Future<void> reportNearbyTransfer({
+    required String transferId,
+    required int fileSizeBytes,
+    required int durationMs,
+    required bool isSender,
+    bool isSuccess = true,
+  }) async {
+    if (!isEnabled()) return;
+    try {
+      final throughputMbps = durationMs > 0
+          ? (fileSizeBytes * 8.0) / (durationMs / 1000.0) / 1000000.0
+          : 0.0;
+      if (CapabilityDetector.hasFirebasePerformanceSupport() &&
+          Firebase.apps.isNotEmpty) {
+        final trace =
+            FirebasePerformance.instance.newTrace('nearby_offline_transfer');
+        await trace.start();
+        trace.putAttribute('role', isSender ? 'sender' : 'receiver');
+        trace.putAttribute('status', isSuccess ? 'success' : 'failed');
+        if (durationMs > 0) trace.setMetric('duration_ms', durationMs);
+        if (fileSizeBytes > 0) trace.setMetric('size_kb', fileSizeBytes ~/ 1024);
+        if (throughputMbps > 0) {
+          trace.setMetric('throughput_kbps', (throughputMbps * 1000).round());
+        }
+        await trace.stop();
+      }
+      if (Zap.isRegistered<AnalyticsService>()) {
+        unawaited(AnalyticsService.to.logTransferCompleted(
+          transferType: 'nearby_offline',
+          fileCount: 1,
+          totalBytes: fileSizeBytes,
+          duration: Duration(milliseconds: durationMs),
+          throughputMbps: throughputMbps,
+          transport: 'nearby_connections',
+        ));
+      }
+    } catch (e) {
+      Zap.log('TransferPerformanceReportingService: failed to report Nearby: $e');
     }
   }
 }

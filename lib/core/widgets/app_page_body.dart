@@ -42,7 +42,6 @@ class _ZapPageBodyState extends State<AppPageBody>
           ? const Duration(seconds: 2)
           : const Duration(seconds: 8),
     );
-    _syncAmbient();
   }
 
   @override

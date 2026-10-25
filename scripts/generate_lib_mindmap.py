@@ -72,7 +72,8 @@ if '.' in grouped:
         lines.append(f"- `lib/{f}` — {desc}")
 
 for top in keys:
-    lines.append(f'\n## **{top.replace("/", "\\/")}/**\n')
+    top_escaped = top.replace("/", "\\/")
+    lines.append(f'\n## **{top_escaped}/**\n')
     # collect subdirs under this top
     items = []
     for rel_dir, files in grouped[top]:
