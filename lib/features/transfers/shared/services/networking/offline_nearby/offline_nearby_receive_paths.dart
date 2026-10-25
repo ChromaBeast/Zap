@@ -13,7 +13,22 @@ extension OfflineNearbyReceivePaths on OfflineNearbyService {
       relativePath: file.relativePath,
       fileName: file.fileName,
     );
-    final tempDir = Directory(p.join(destinationDirectory, '.zap-temp'));
+    var tempDir = Directory(p.join(destinationDirectory, '.zap-temp'));
+    try {
+      if (!await tempDir.exists()) {
+        await tempDir.create(recursive: true);
+      }
+    } catch (_) {
+      tempDir = Directory(p.join(destinationDirectory, 'zap_temp'));
+      try {
+        if (!await tempDir.exists()) {
+          await tempDir.create(recursive: true);
+        }
+      } catch (_) {
+        tempDir = Directory(p.join(Directory.systemTemp.path, 'zap_temp'));
+        await tempDir.create(recursive: true).catchError((_) => tempDir);
+      }
+    }
     final tempName =
         TransferStringUtils.sanitizeFilename('${file.transferId}.part');
     return _OfflineNearbyReceiveResolution(

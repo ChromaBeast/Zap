@@ -1,0 +1,3 @@
+• Cross-Platform Transfers: Fixed sending files from Windows and macOS to Android devices.
+• Network Discovery: Improved local network detection on desktop platforms for high-speed LAN Direct transfers.
+• Storage Resilience: Enhanced Android scoped storage compatibility and download directory fallback.

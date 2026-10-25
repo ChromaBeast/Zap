@@ -126,6 +126,7 @@ Future<void> _handleRemoteShareAcceptDialog(
       senderId: senderId,
       size: size,
       transferId: transferId,
+      remoteUserId: remoteUserId,
       relativePath: relativePath,
       sha256: sha256,
     ));
