@@ -1,8 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
-import 'package:flutter/foundation.dart'
-    show defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:zap/shared/state/zap.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:zap/shared/services/system/app_update/app_update_models.dart';
@@ -62,6 +61,7 @@ class AppUpdateCoordinator extends AppResource {
 
   Future<AppUpdateConfigSnapshot> loadConfig({
     bool refreshRemote = true,
+    bool forceRefresh = false,
   }) async {
     final source = _configSource;
     if (source == null) {
@@ -69,9 +69,11 @@ class AppUpdateCoordinator extends AppResource {
       currentConfig.value = empty;
       return empty;
     }
-    final config = await source.loadConfig(refreshRemote: refreshRemote);
-    currentConfig.value = config;
-    return config;
+    final config = await source.loadConfig(
+      refreshRemote: refreshRemote,
+      forceRefresh: forceRefresh,
+    );
+    return currentConfig.value = config;
   }
 
   Future<ShorebirdUpdateResult?> refreshShorebirdStatus({
@@ -81,9 +83,7 @@ class AppUpdateCoordinator extends AppResource {
     if (service == null) return null;
     try {
       final result = await service
-          .refreshStatus(
-            showLoadingState: showLoadingState,
-          )
+          .refreshStatus(showLoadingState: showLoadingState)
           .timeout(
             const Duration(seconds: 4),
             onTimeout: () =>
@@ -100,6 +100,7 @@ class AppUpdateCoordinator extends AppResource {
   Future<AppUpdateEvaluation> refresh({
     bool refreshShorebird = true,
     bool refreshRemoteConfig = true,
+    bool forceRefresh = false,
   }) async {
     if (isChecking.value) {
       return currentEvaluation.value ?? _fallbackEvaluation();
@@ -108,7 +109,10 @@ class AppUpdateCoordinator extends AppResource {
     isChecking.value = true;
     try {
       final appInfo = await loadAppInfo();
-      final config = await loadConfig(refreshRemote: refreshRemoteConfig);
+      final config = await loadConfig(
+        refreshRemote: refreshRemoteConfig,
+        forceRefresh: forceRefresh,
+      );
       final shorebird = refreshShorebird
           ? await refreshShorebirdStatus(showLoadingState: false)
           : lastShorebirdResult.value;

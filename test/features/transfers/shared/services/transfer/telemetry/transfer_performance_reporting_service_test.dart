@@ -143,5 +143,55 @@ void main() {
         completes,
       );
     });
+
+    test('reportLanTransfer and reportNearbyTransfer execute safely when enabled', () async {
+      TransferPerformanceReportingService.setEnabled(true);
+
+      await expectLater(
+        TransferPerformanceReportingService.reportLanTransfer(
+          transferId: 'lan-1',
+          fileSizeBytes: 2048000,
+          durationMs: 500,
+          isSender: true,
+          isSuccess: true,
+        ),
+        completes,
+      );
+
+      await expectLater(
+        TransferPerformanceReportingService.reportNearbyTransfer(
+          transferId: 'nearby-1',
+          fileSizeBytes: 1024000,
+          durationMs: 400,
+          isSender: false,
+          isSuccess: true,
+        ),
+        completes,
+      );
+    });
+
+    test('reportLanTransfer and reportNearbyTransfer do nothing when disabled', () async {
+      TransferPerformanceReportingService.setEnabled(false);
+
+      await expectLater(
+        TransferPerformanceReportingService.reportLanTransfer(
+          transferId: 'lan-disabled',
+          fileSizeBytes: 2048000,
+          durationMs: 500,
+          isSender: true,
+        ),
+        completes,
+      );
+
+      await expectLater(
+        TransferPerformanceReportingService.reportNearbyTransfer(
+          transferId: 'nearby-disabled',
+          fileSizeBytes: 1024000,
+          durationMs: 400,
+          isSender: false,
+        ),
+        completes,
+      );
+    });
   });
 }

@@ -42,6 +42,13 @@ class CapabilityDetector {
         PlatformDetector.isWeb;
   }
 
+  /// Returns true if the platform supports Firebase Analytics
+  static bool hasFirebaseAnalyticsSupport() {
+    return PlatformDetector.isAndroid ||
+        PlatformDetector.isIOS ||
+        PlatformDetector.isWeb;
+  }
+
   /// Returns true if the platform supports Firebase Realtime Database persistence
   static bool hasFirebasePersistenceSupport() {
     // Firebase persistence is supported on Android and iOS

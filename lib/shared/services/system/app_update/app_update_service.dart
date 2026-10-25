@@ -105,13 +105,13 @@ class AppUpdateService extends AppResource with WidgetsBindingObserver {
 
     _resumeRefreshTimer?.cancel();
     _resumeRefreshTimer = Timer(_resumeRefreshDebounce, () {
-      unawaited(refresh());
+      unawaited(refresh(forceRefresh: false));
     });
   }
 
-  Future<void> refresh() async {
+  Future<void> refresh({bool forceRefresh = false}) async {
     try {
-      await _coordinator.refresh();
+      await _coordinator.refresh(forceRefresh: forceRefresh);
       hasCompletedInitialCheck.value = true;
       lastActionError.value = null;
       if (isBlockingUpdateRequired) {
@@ -123,6 +123,8 @@ class AppUpdateService extends AppResource with WidgetsBindingObserver {
       Zap.log('AppUpdate: refresh failed: $e');
     }
   }
+
+  Future<void> checkNow() => refresh(forceRefresh: true);
 
   Future<void> _runInitialCheck() async {
     try {

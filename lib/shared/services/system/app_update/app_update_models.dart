@@ -100,6 +100,19 @@ class AppUpdateConfigSnapshot {
     );
   }
 
+  Map<String, String> toMap() {
+    return {
+      AppUpdateRemoteConfigKeys.androidMinimumVersion:
+          androidMinimumVersion?.toString() ?? '',
+      AppUpdateRemoteConfigKeys.iosMinimumVersion:
+          iosMinimumVersion?.toString() ?? '',
+      AppUpdateRemoteConfigKeys.androidStoreUrl:
+          androidStoreUrl?.toString() ?? '',
+      AppUpdateRemoteConfigKeys.iosStoreUrl:
+          iosStoreUrl?.toString() ?? '',
+    };
+  }
+
   static AppVersion? _parseVersion(Object? value) {
     final raw = value?.toString().trim() ?? '';
     if (raw.isEmpty) return null;
@@ -114,7 +127,10 @@ class AppUpdateConfigSnapshot {
 }
 
 abstract interface class AppUpdateConfigSource {
-  Future<AppUpdateConfigSnapshot> loadConfig({bool refreshRemote = true});
+  Future<AppUpdateConfigSnapshot> loadConfig({
+    bool refreshRemote = true,
+    bool forceRefresh = false,
+  });
 }
 
 class MapAppUpdateConfigSource implements AppUpdateConfigSource {
@@ -123,7 +139,10 @@ class MapAppUpdateConfigSource implements AppUpdateConfigSource {
   final Map<String, Object?> values;
 
   @override
-  Future<AppUpdateConfigSnapshot> loadConfig({bool refreshRemote = true}) async {
+  Future<AppUpdateConfigSnapshot> loadConfig({
+    bool refreshRemote = true,
+    bool forceRefresh = false,
+  }) async {
     return AppUpdateConfigSnapshot.fromMap(values);
   }
 }

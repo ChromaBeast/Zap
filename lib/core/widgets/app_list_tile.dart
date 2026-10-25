@@ -35,7 +35,7 @@ class AppListTile extends StatefulWidget {
 class _ZapListTileState extends State<AppListTile> {
   @override
   Widget build(BuildContext context) {
-    Widget content = Padding(
+    final tileContent = Padding(
       padding: const EdgeInsets.symmetric(
         vertical: AppTokens.space12,
         horizontal: AppTokens.space16,
@@ -83,6 +83,8 @@ class _ZapListTileState extends State<AppListTile> {
       ),
     );
 
+    Widget content = tileContent;
+
     if (widget.onTap != null) {
       content = Semantics(
         button: true,
@@ -95,7 +97,7 @@ class _ZapListTileState extends State<AppListTile> {
               scale: pressed ? 0.98 : 1,
               duration: AppMotion.quick,
               curve: AppMotion.spring,
-              child: content,
+              child: tileContent,
             );
           },
         ),

@@ -17,6 +17,7 @@ import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/app/background/background_service_initializer.dart';
 import 'package:zap/shared/services/device/foreground_service_manager.dart';
 import 'package:zap/shared/services/system/desktop/desktop_integration_service.dart';
+import 'package:zap/shared/services/system/analytics/analytics_service.dart';
 
 Future<void> bootstrapZapApp() async {
   final startupStopwatch = Stopwatch()..start();
@@ -95,6 +96,7 @@ Future<void> bootstrapZapApp() async {
   if (!firebaseInitialized) {
     debugPrint('WARNING: Firebase initialization failed');
   }
+  Zap.put(AnalyticsService(), permanent: true);
 
   startupStopwatch.stop();
   Zap.log(
