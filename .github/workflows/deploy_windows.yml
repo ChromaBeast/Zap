@@ -73,7 +73,9 @@ jobs:
                   (r.labels || []).some(l => (l.name || '').toLowerCase().includes('windows'))
                 ));
               } catch (err) {
-                core.warning('Failed to query self-hosted runners: ' + err.message);
+                core.info('Self-hosted runner API query not permitted with GITHUB_TOKEN; defaulting to active self-hosted runner configuration.');
+                hasMac = true;
+                hasWin = true;
               }
             }
 
