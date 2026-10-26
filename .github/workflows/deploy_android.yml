@@ -141,12 +141,20 @@ jobs:
       - name: Analyze Flutter app
         run: flutter analyze lib
 
-      - name: Setup Fastlane
+      - name: Setup Fastlane (Linux)
+        if: runner.os == 'Linux'
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
           bundler-cache: true
           working-directory: android
+
+      - name: Setup Fastlane (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          cd android
+          bundle config set --local path 'vendor/bundle'
+          bundle install --jobs 4 --retry 3
 
       - name: Create API Key
         if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
