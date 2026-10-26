@@ -10,18 +10,9 @@ on:
         description: Publish this version to the public release repository
         type: boolean
         default: false
-      runner_preference:
-        description: Runner preference (auto, self-hosted, github-hosted)
-        type: choice
-        options:
-          - auto
-          - self-hosted
-          - github-hosted
-        default: auto
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: desktop-deploy-${{ github.ref }}
@@ -32,64 +23,9 @@ env:
   RELEASE_REPOSITORY: ${{ vars.WINDOWS_RELEASE_REPOSITORY || 'ChromaBeast/Zap-releases' }}
 
 jobs:
-  detect_runners:
-    name: Detect Active Runners
-    runs-on: [self-hosted]
-    outputs:
-      macos_runner: ${{ steps.detect.outputs.macos_runner }}
-      windows_runner: ${{ steps.detect.outputs.windows_runner }}
-      has_windows: ${{ steps.detect.outputs.has_windows }}
-      has_macos: ${{ steps.detect.outputs.has_macos }}
-    steps:
-      - name: Detect Available Runners
-        id: detect
-        uses: actions/github-script@v7
-        env:
-          PREFERENCE: ${{ github.event.inputs.runner_preference || 'auto' }}
-        with:
-          script: |
-            const pref = (process.env.PREFERENCE || 'auto').trim().toLowerCase();
-            let hasMac = false;
-            let hasWin = false;
-
-            if (pref === 'github-hosted') {
-              hasMac = false;
-              hasWin = false;
-            } else if (pref === 'self-hosted') {
-              hasMac = true;
-              hasWin = true;
-            } else {
-              try {
-                const { data } = await github.rest.actions.listSelfHostedRunnersForRepo({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                });
-                const runners = data.runners || [];
-                hasMac = runners.some(r => r.status === 'online' && (
-                  (r.os || '').toLowerCase().includes('macos') ||
-                  (r.labels || []).some(l => (l.name || '').toLowerCase().includes('macos'))
-                ));
-                hasWin = runners.some(r => r.status === 'online' && (
-                  (r.os || '').toLowerCase().includes('windows') ||
-                  (r.labels || []).some(l => (l.name || '').toLowerCase().includes('windows'))
-                ));
-              } catch (err) {
-                core.info('Self-hosted runner API query not permitted with GITHUB_TOKEN; defaulting to active self-hosted runner configuration.');
-                hasMac = true;
-                hasWin = true;
-              }
-            }
-
-            core.setOutput('macos_runner', hasMac ? '["self-hosted", "macOS"]' : '["macos-latest"]');
-            core.setOutput('windows_runner', hasWin ? '["self-hosted", "Windows"]' : '["windows-latest"]');
-            core.setOutput('has_windows', hasWin ? 'true' : 'false');
-            core.setOutput('has_macos', hasMac ? 'true' : 'false');
-            console.log('Runner detection: macOS=' + hasMac + ', Windows=' + hasWin);
-
   validate:
     name: Validate Codebase
-    needs: detect_runners
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS]
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -110,8 +46,7 @@ jobs:
 
   build:
     name: Build Windows Installer and Signed Update Feed
-    needs: detect_runners
-    runs-on: ${{ fromJSON(needs.detect_runners.outputs.windows_runner) }}
+    runs-on: [self-hosted, Windows]
     defaults:
       run:
         shell: powershell -ExecutionPolicy Bypass -Command ". '{0}'"
@@ -213,7 +148,7 @@ jobs:
           try {
             [IO.File]::WriteAllBytes($certificate, [Convert]::FromBase64String($env:WINDOWS_PFX_BASE64))
             $signtool = Get-ChildItem "${env:ProgramFiles(x86)}/Windows Kits/10/bin" -Recurse -Filter signtool.exe |
-              Where-Object { $_.FullName -match '[\\\/]x64[\\\/]' } | Select-Object -First 1 -ExpandProperty FullName
+              Where-Object { $_.FullName -match '[\\/]x64[\\/]' } | Select-Object -First 1 -ExpandProperty FullName
             if (!$signtool) { throw 'signtool not found' }
             & $signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f $certificate /p $env:WINDOWS_PFX_PASSWORD artifacts/Zap-windows-x64-Setup.exe
             if ($LASTEXITCODE -ne 0) { throw 'Authenticode signing failed' }
@@ -266,8 +201,7 @@ jobs:
 
   build_macos:
     name: Build Universal macOS DMG and Signed Update Feed
-    needs: detect_runners
-    runs-on: ${{ fromJSON(needs.detect_runners.outputs.macos_runner) }}
+    runs-on: [self-hosted, macOS]
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -333,7 +267,7 @@ jobs:
     name: Publish Public Desktop Update
     needs: [validate, build, build_macos]
     if: startsWith(github.ref, 'refs/tags/') || inputs.publish == true
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS]
     environment: windows-release
     steps:
       - uses: actions/download-artifact@v4
