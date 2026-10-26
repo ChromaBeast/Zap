@@ -89,11 +89,11 @@ jobs:
     name: Validate Codebase
     needs: detect_runners
     runs-on: ${{ fromJSON(needs.detect_runners.outputs.windows_runner) }}
-    env:
-      USERPROFILE: ${{ runner.temp }}
-      HOME: ${{ runner.temp }}
     steps:
       - uses: actions/checkout@v4
+        env:
+          USERPROFILE: ${{ runner.temp }}
+          HOME: ${{ runner.temp }}
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.47.7
@@ -128,13 +128,13 @@ jobs:
     name: Build Windows Installer and Signed Update Feed
     needs: detect_runners
     runs-on: ${{ fromJSON(needs.detect_runners.outputs.windows_runner) }}
-    env:
-      USERPROFILE: ${{ runner.temp }}
-      HOME: ${{ runner.temp }}
     outputs:
       tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        env:
+          USERPROFILE: ${{ runner.temp }}
+          HOME: ${{ runner.temp }}
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.47.7
