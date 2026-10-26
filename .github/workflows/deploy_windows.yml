@@ -10,9 +10,18 @@ on:
         description: Publish this version to the public release repository
         type: boolean
         default: false
+      runner_preference:
+        description: Runner preference (auto, self-hosted, github-hosted)
+        type: choice
+        options:
+          - auto
+          - self-hosted
+          - github-hosted
+        default: auto
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: desktop-deploy-${{ github.ref }}
@@ -22,9 +31,67 @@ env:
   RELEASE_REPOSITORY: ${{ vars.WINDOWS_RELEASE_REPOSITORY || 'ChromaBeast/Zap-releases' }}
 
 jobs:
+  detect_runners:
+    name: Detect Active Runners
+    runs-on: [self-hosted]
+    outputs:
+      macos_runner: ${{ steps.detect.outputs.macos_runner }}
+      windows_runner: ${{ steps.detect.outputs.windows_runner }}
+      has_windows: ${{ steps.detect.outputs.has_windows }}
+      has_macos: ${{ steps.detect.outputs.has_macos }}
+    steps:
+      - name: Detect Available Runners
+        id: detect
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PREFERENCE: ${{ github.event.inputs.runner_preference || 'auto' }}
+        run: |
+          set -euo pipefail
+
+          if [ "$PREFERENCE" = "github-hosted" ]; then
+            echo "macos_runner=[\"macos-latest\"]" >> "$GITHUB_OUTPUT"
+            echo "windows_runner=[\"windows-latest\"]" >> "$GITHUB_OUTPUT"
+            echo "has_windows=false" >> "$GITHUB_OUTPUT"
+            echo "has_macos=false" >> "$GITHUB_OUTPUT"
+            echo "Selected runners: macOS=macos-latest, Windows=windows-latest"
+            exit 0
+          fi
+
+          if [ "$PREFERENCE" = "self-hosted" ]; then
+            echo "macos_runner=[\"self-hosted\", \"macOS\"]" >> "$GITHUB_OUTPUT"
+            echo "windows_runner=[\"self-hosted\", \"Windows\"]" >> "$GITHUB_OUTPUT"
+            echo "has_windows=true" >> "$GITHUB_OUTPUT"
+            echo "has_macos=true" >> "$GITHUB_OUTPUT"
+            echo "Selected runners: macOS=self-hosted, Windows=self-hosted"
+            exit 0
+          fi
+
+          HAS_WINDOWS=$(gh api "repos/${{ github.repository }}/actions/runners" --jq 'any(.runners[]; .status == "online" and ((.os | ascii_downcase) == "windows" or ([.labels[].name | ascii_downcase] | contains(["windows"]))))' 2>/dev/null) || HAS_WINDOWS=false
+          HAS_MACOS=$(gh api "repos/${{ github.repository }}/actions/runners" --jq 'any(.runners[]; .status == "online" and ((.os | ascii_downcase) == "macos" or ([.labels[].name | ascii_downcase] | contains(["macos"]))))' 2>/dev/null) || HAS_MACOS=false
+
+          if [ "$HAS_WINDOWS" = "true" ]; then
+            WINDOWS_RUNNER='["self-hosted", "Windows"]'
+          else
+            WINDOWS_RUNNER='["windows-latest"]'
+          fi
+
+          if [ "$HAS_MACOS" = "true" ]; then
+            MACOS_RUNNER='["self-hosted", "macOS"]'
+          else
+            MACOS_RUNNER='["macos-latest"]'
+          fi
+
+          echo "macos_runner=$MACOS_RUNNER" >> "$GITHUB_OUTPUT"
+          echo "windows_runner=$WINDOWS_RUNNER" >> "$GITHUB_OUTPUT"
+          echo "has_windows=$HAS_WINDOWS" >> "$GITHUB_OUTPUT"
+          echo "has_macos=$HAS_MACOS" >> "$GITHUB_OUTPUT"
+          echo "Runner Status: Windows online=$HAS_WINDOWS ($WINDOWS_RUNNER), macOS online=$HAS_MACOS ($MACOS_RUNNER)"
+
   validate:
     name: Validate Codebase
-    runs-on: windows-latest
+    needs: detect_runners
+    runs-on: ${{ fromJSON(needs.detect_runners.outputs.windows_runner) }}
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -41,16 +108,26 @@ jobs:
         with:
           python-version: '3.12'
       - name: Ensure OpenSSL is available
-        shell: pwsh
+        shell: bash
         run: |
-          if (!(Get-Command openssl -ErrorAction SilentlyContinue)) {
-            "$env:ProgramFiles/Git/usr/bin" >> $env:GITHUB_PATH
-          }
-      - run: python -m unittest discover -s test/scripts -p '*_test.py'
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            if ! command -v openssl >/dev/null 2>&1; then
+              echo "$PROGRAMFILES/Git/usr/bin" >> "$GITHUB_PATH"
+            fi
+          fi
+      - name: Run script unit tests
+        shell: bash
+        run: |
+          if command -v python3 >/dev/null 2>&1; then
+            python3 -m unittest discover -s test/scripts -p '*_test.py'
+          else
+            python -m unittest discover -s test/scripts -p '*_test.py'
+          fi
 
   build:
     name: Build Windows Installer and Signed Update Feed
-    runs-on: windows-latest
+    needs: detect_runners
+    runs-on: ${{ fromJSON(needs.detect_runners.outputs.windows_runner) }}
     outputs:
       tag: ${{ steps.version.outputs.tag }}
     steps:
@@ -190,7 +267,8 @@ jobs:
 
   build_macos:
     name: Build Universal macOS DMG and Signed Update Feed
-    runs-on: macos-latest
+    needs: detect_runners
+    runs-on: ${{ fromJSON(needs.detect_runners.outputs.macos_runner) }}
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -245,9 +323,9 @@ jobs:
 
   publish:
     name: Publish Public Desktop Update
-    needs: [validate, build, build_macos]
+    needs: [detect_runners, validate, build, build_macos]
     if: startsWith(github.ref, 'refs/tags/') || inputs.publish == true
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(needs.detect_runners.outputs.macos_runner) }}
     environment: windows-release
     steps:
       - uses: actions/download-artifact@v4
