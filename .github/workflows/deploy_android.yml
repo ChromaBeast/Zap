@@ -28,17 +28,40 @@ concurrency:
 jobs:
   detect_runners:
     name: Select Build Runner
-    runs-on: [self-hosted]
+    runs-on: [self-hosted, macOS]
     outputs:
       runner: ${{ steps.detect.outputs.android_runner }}
     steps:
-      - uses: actions/checkout@v4
       - name: Detect Available Runner
         id: detect
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PREFERENCE: ${{ github.event.inputs.runner_preference || 'auto' }}
-        run: python3 scripts/detect_runners.py || python scripts/detect_runners.py
+        run: |
+          set -euo pipefail
+
+          if [ "$PREFERENCE" = "github-hosted" ]; then
+            echo "android_runner=[\"ubuntu-latest\"]" >> "$GITHUB_OUTPUT"
+            echo "Selected Android runner: [\"ubuntu-latest\"]"
+            exit 0
+          fi
+
+          if [ "$PREFERENCE" = "self-hosted" ]; then
+            echo "android_runner=[\"self-hosted\", \"macOS\"]" >> "$GITHUB_OUTPUT"
+            echo "Selected Android runner: [\"self-hosted\", \"macOS\"]"
+            exit 0
+          fi
+
+          STATUS=$(curl -s -f -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/runners" 2>/dev/null) || STATUS="{}"
+
+          if echo "$STATUS" | grep -qi '"macOS"'; then
+            echo "android_runner=[\"self-hosted\", \"macOS\"]" >> "$GITHUB_OUTPUT"
+          else
+            echo "android_runner=[\"ubuntu-latest\"]" >> "$GITHUB_OUTPUT"
+          fi
 
   deploy:
     name: Build & Deploy to Internal Track

@@ -40,18 +40,58 @@ jobs:
       has_windows: ${{ steps.detect.outputs.has_windows }}
       has_macos: ${{ steps.detect.outputs.has_macos }}
     steps:
-      - uses: actions/checkout@v4
       - name: Detect Available Runners
         id: detect
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PREFERENCE: ${{ github.event.inputs.runner_preference || 'auto' }}
-        run: python3 scripts/detect_runners.py || python scripts/detect_runners.py
+        run: |
+          set -euo pipefail
+
+          if [ "$PREFERENCE" = "github-hosted" ]; then
+            echo "macos_runner=[\"macos-latest\"]" >> "$GITHUB_OUTPUT"
+            echo "windows_runner=[\"windows-latest\"]" >> "$GITHUB_OUTPUT"
+            echo "has_windows=false" >> "$GITHUB_OUTPUT"
+            echo "has_macos=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$PREFERENCE" = "self-hosted" ]; then
+            echo "macos_runner=[\"self-hosted\", \"macOS\"]" >> "$GITHUB_OUTPUT"
+            echo "windows_runner=[\"self-hosted\", \"Windows\"]" >> "$GITHUB_OUTPUT"
+            echo "has_windows=true" >> "$GITHUB_OUTPUT"
+            echo "has_macos=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          STATUS=$(curl -s -f -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/runners" 2>/dev/null) || STATUS="{}"
+
+          if echo "$STATUS" | grep -qi '"macOS"'; then
+            echo "macos_runner=[\"self-hosted\", \"macOS\"]" >> "$GITHUB_OUTPUT"
+            echo "has_macos=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "macos_runner=[\"macos-latest\"]" >> "$GITHUB_OUTPUT"
+            echo "has_macos=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if echo "$STATUS" | grep -qi '"Windows"'; then
+            echo "windows_runner=[\"self-hosted\", \"Windows\"]" >> "$GITHUB_OUTPUT"
+            echo "has_windows=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "windows_runner=[\"windows-latest\"]" >> "$GITHUB_OUTPUT"
+            echo "has_windows=false" >> "$GITHUB_OUTPUT"
+          fi
 
   validate:
     name: Validate Codebase
     needs: detect_runners
     runs-on: ${{ fromJSON(needs.detect_runners.outputs.windows_runner) }}
+    env:
+      USERPROFILE: ${{ runner.temp }}
+      HOME: ${{ runner.temp }}
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -88,6 +128,9 @@ jobs:
     name: Build Windows Installer and Signed Update Feed
     needs: detect_runners
     runs-on: ${{ fromJSON(needs.detect_runners.outputs.windows_runner) }}
+    env:
+      USERPROFILE: ${{ runner.temp }}
+      HOME: ${{ runner.temp }}
     outputs:
       tag: ${{ steps.version.outputs.tag }}
     steps:
