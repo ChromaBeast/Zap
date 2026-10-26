@@ -95,7 +95,7 @@ jobs:
           USERPROFILE: ${{ runner.temp }}
           HOME: ${{ runner.temp }}
       - name: Ensure Git Bash is preferred over WSL bash
-        shell: pwsh
+        shell: powershell
         run: |
           foreach ($p in @("C:\Program Files\Git\bin", "C:\Program Files\Git\usr\bin")) {
             if (Test-Path $p) {
@@ -144,7 +144,7 @@ jobs:
           USERPROFILE: ${{ runner.temp }}
           HOME: ${{ runner.temp }}
       - name: Ensure Git Bash is preferred over WSL bash
-        shell: pwsh
+        shell: powershell
         run: |
           foreach ($p in @("C:\Program Files\Git\bin", "C:\Program Files\Git\usr\bin")) {
             if (Test-Path $p) {
@@ -160,14 +160,14 @@ jobs:
         with:
           python-version: '3.12'
       - name: Ensure OpenSSL is available
-        shell: pwsh
+        shell: powershell
         run: |
           if (!(Get-Command openssl -ErrorAction SilentlyContinue)) {
             "$env:ProgramFiles/Git/usr/bin" >> $env:GITHUB_PATH
           }
       - name: Read and validate release version
         id: version
-        shell: pwsh
+        shell: powershell
         env:
           SIGNING_KEY: ${{ secrets.WINDOWS_UPDATE_SIGNING_KEY }}
         run: |
@@ -190,14 +190,14 @@ jobs:
           "full=$version+$build" >> $env:GITHUB_OUTPUT
       - run: flutter pub get
       - name: Build Windows release with update verification
-        shell: pwsh
+        shell: powershell
         run: |
           $publicKey = (Get-Content windows/packaging/update-public-key.txt -Raw).Trim()
           $feed = "https://github.com/$env:RELEASE_REPOSITORY/releases/latest/download/windows-update.json"
           flutter build windows --release "--dart-define=WINDOWS_UPDATE_FEED=$feed" "--dart-define=WINDOWS_UPDATE_PUBLIC_KEY=$publicKey"
           if ($LASTEXITCODE -ne 0) { throw 'Windows build failed' }
       - name: Bundle Visual C++ runtime
-        shell: pwsh
+        shell: powershell
         run: |
           $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
           $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
@@ -208,7 +208,7 @@ jobs:
           if (!$crt) { throw 'Visual C++ runtime DLLs not found' }
           Copy-Item "$($crt.FullName)/*.dll" build/windows/x64/runner/Release/
       - name: Build per-user installer
-        shell: pwsh
+        shell: powershell
         env:
           APP_VERSION: ${{ steps.version.outputs.version }}
           BUILD_NUMBER: ${{ steps.version.outputs.build }}
@@ -228,7 +228,7 @@ jobs:
           & $compiler "/DAppVersion=$env:APP_VERSION" "/DBuildNumber=$env:BUILD_NUMBER" windows/packaging/zap.iss
           if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed' }
       - name: Authenticode sign installer when certificate is configured
-        shell: pwsh
+        shell: powershell
         env:
           WINDOWS_PFX_BASE64: ${{ secrets.WINDOWS_PFX_BASE64 }}
           WINDOWS_PFX_PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
@@ -249,7 +249,7 @@ jobs:
             Remove-Item $certificate -Force -ErrorAction SilentlyContinue
           }
       - name: Sign update feed
-        shell: pwsh
+        shell: powershell
         env:
           SIGNING_KEY: ${{ secrets.WINDOWS_UPDATE_SIGNING_KEY }}
           FULL_VERSION: ${{ steps.version.outputs.full }}
@@ -264,7 +264,7 @@ jobs:
             Remove-Item $key -Force -ErrorAction SilentlyContinue
           }
       - name: Smoke test installation and update handoff
-        shell: pwsh
+        shell: powershell
         run: |
           $destination = Join-Path $env:RUNNER_TEMP 'Zap Installer Smoke Test'
           $setup = (Resolve-Path artifacts/Zap-windows-x64-Setup.exe).Path
@@ -274,7 +274,7 @@ jobs:
           foreach ($file in @('zap.exe', 'flutter_windows.dll', 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll')) {
             if (!(Test-Path (Join-Path $destination $file))) { throw "Missing installed dependency: $file" }
           }
-          $parent = Start-Process pwsh -ArgumentList @('-NoProfile', '-Command', 'Start-Sleep -Seconds 2') -PassThru
+          $parent = Start-Process powershell -ArgumentList @('-NoProfile', '-Command', 'Start-Sleep -Seconds 2') -PassThru
           $update = Start-Process $setup -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/ZAPUPDATE=1', "/ZAPPID=$($parent.Id)", "/DIR=`"$destination`"") -PassThru
           # Wait only for setup; Start-Process -Wait also waits for its relaunched Zap child.
           if (!$update.WaitForExit(180000)) { throw 'Update process did not exit within three minutes' }
