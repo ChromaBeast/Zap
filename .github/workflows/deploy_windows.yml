@@ -67,8 +67,29 @@ jobs:
             exit 0
           fi
 
-          HAS_WINDOWS=$(gh api "repos/${{ github.repository }}/actions/runners" --jq 'any(.runners[]; .status == "online" and ((.os | ascii_downcase) == "windows" or ([.labels[].name | ascii_downcase] | contains(["windows"]))))' 2>/dev/null) || HAS_WINDOWS=false
-          HAS_MACOS=$(gh api "repos/${{ github.repository }}/actions/runners" --jq 'any(.runners[]; .status == "online" and ((.os | ascii_downcase) == "macos" or ([.labels[].name | ascii_downcase] | contains(["macos"]))))' 2>/dev/null) || HAS_MACOS=false
+          STATUS=$(python3 -c "
+import urllib.request, json, os
+token = os.environ.get('GH_TOKEN', '')
+repo = '${{ github.repository }}'
+req = urllib.request.Request(
+    f'https://api.github.com/repos/{repo}/actions/runners',
+    headers={'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json'}
+)
+try:
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        data = json.load(resp)
+    runners = data.get('runners', [])
+    has_mac = any(r.get('status') == 'online' and 'macos' in (r.get('os') or '').lower() for r in runners)
+    has_win = any(r.get('status') == 'online' and 'windows' in (r.get('os') or '').lower() for r in runners)
+    print(f'has_macos={\"true\" if has_mac else \"false\"}')
+    print(f'has_windows={\"true\" if has_win else \"false\"}')
+except Exception:
+    print('has_macos=false')
+    print('has_windows=false')
+")
+
+          HAS_WINDOWS=$(echo "$STATUS" | grep '^has_windows=' | cut -d= -f2)
+          HAS_MACOS=$(echo "$STATUS" | grep '^has_macos=' | cut -d= -f2)
 
           if [ "$HAS_WINDOWS" = "true" ]; then
             WINDOWS_RUNNER='["self-hosted", "Windows"]'
