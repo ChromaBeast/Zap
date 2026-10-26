@@ -40,74 +40,13 @@ jobs:
       has_windows: ${{ steps.detect.outputs.has_windows }}
       has_macos: ${{ steps.detect.outputs.has_macos }}
     steps:
+      - uses: actions/checkout@v4
       - name: Detect Available Runners
         id: detect
-        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PREFERENCE: ${{ github.event.inputs.runner_preference || 'auto' }}
-        run: |
-          set -euo pipefail
-
-          if [ "$PREFERENCE" = "github-hosted" ]; then
-            echo "macos_runner=[\"macos-latest\"]" >> "$GITHUB_OUTPUT"
-            echo "windows_runner=[\"windows-latest\"]" >> "$GITHUB_OUTPUT"
-            echo "has_windows=false" >> "$GITHUB_OUTPUT"
-            echo "has_macos=false" >> "$GITHUB_OUTPUT"
-            echo "Selected runners: macOS=macos-latest, Windows=windows-latest"
-            exit 0
-          fi
-
-          if [ "$PREFERENCE" = "self-hosted" ]; then
-            echo "macos_runner=[\"self-hosted\", \"macOS\"]" >> "$GITHUB_OUTPUT"
-            echo "windows_runner=[\"self-hosted\", \"Windows\"]" >> "$GITHUB_OUTPUT"
-            echo "has_windows=true" >> "$GITHUB_OUTPUT"
-            echo "has_macos=true" >> "$GITHUB_OUTPUT"
-            echo "Selected runners: macOS=self-hosted, Windows=self-hosted"
-            exit 0
-          fi
-
-          STATUS=$(python3 -c "
-import urllib.request, json, os
-token = os.environ.get('GH_TOKEN', '')
-repo = '${{ github.repository }}'
-req = urllib.request.Request(
-    f'https://api.github.com/repos/{repo}/actions/runners',
-    headers={'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json'}
-)
-try:
-    with urllib.request.urlopen(req, timeout=10) as resp:
-        data = json.load(resp)
-    runners = data.get('runners', [])
-    has_mac = any(r.get('status') == 'online' and 'macos' in (r.get('os') or '').lower() for r in runners)
-    has_win = any(r.get('status') == 'online' and 'windows' in (r.get('os') or '').lower() for r in runners)
-    print(f'has_macos={\"true\" if has_mac else \"false\"}')
-    print(f'has_windows={\"true\" if has_win else \"false\"}')
-except Exception:
-    print('has_macos=false')
-    print('has_windows=false')
-")
-
-          HAS_WINDOWS=$(echo "$STATUS" | grep '^has_windows=' | cut -d= -f2)
-          HAS_MACOS=$(echo "$STATUS" | grep '^has_macos=' | cut -d= -f2)
-
-          if [ "$HAS_WINDOWS" = "true" ]; then
-            WINDOWS_RUNNER='["self-hosted", "Windows"]'
-          else
-            WINDOWS_RUNNER='["windows-latest"]'
-          fi
-
-          if [ "$HAS_MACOS" = "true" ]; then
-            MACOS_RUNNER='["self-hosted", "macOS"]'
-          else
-            MACOS_RUNNER='["macos-latest"]'
-          fi
-
-          echo "macos_runner=$MACOS_RUNNER" >> "$GITHUB_OUTPUT"
-          echo "windows_runner=$WINDOWS_RUNNER" >> "$GITHUB_OUTPUT"
-          echo "has_windows=$HAS_WINDOWS" >> "$GITHUB_OUTPUT"
-          echo "has_macos=$HAS_MACOS" >> "$GITHUB_OUTPUT"
-          echo "Runner Status: Windows online=$HAS_WINDOWS ($WINDOWS_RUNNER), macOS online=$HAS_MACOS ($MACOS_RUNNER)"
+        run: python3 scripts/detect_runners.py || python scripts/detect_runners.py
 
   validate:
     name: Validate Codebase
