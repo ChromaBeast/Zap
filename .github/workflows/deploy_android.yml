@@ -30,55 +30,15 @@ jobs:
     name: Select Build Runner
     runs-on: [self-hosted]
     outputs:
-      runner: ${{ steps.detect.outputs.runner }}
+      runner: ${{ steps.detect.outputs.android_runner }}
     steps:
+      - uses: actions/checkout@v4
       - name: Detect Available Runner
         id: detect
-        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PREFERENCE: ${{ github.event.inputs.runner_preference || 'auto' }}
-        run: |
-          set -euo pipefail
-
-          if [ "$PREFERENCE" = "github-hosted" ]; then
-            echo "runner=[\"ubuntu-latest\"]" >> "$GITHUB_OUTPUT"
-            echo "Selected Android runner: [\"ubuntu-latest\"]"
-            exit 0
-          fi
-
-          if [ "$PREFERENCE" = "self-hosted" ]; then
-            echo "runner=[\"self-hosted\", \"macOS\"]" >> "$GITHUB_OUTPUT"
-            echo "Selected Android runner: [\"self-hosted\", \"macOS\"]"
-            exit 0
-          fi
-
-          HAS_MACOS=$(python3 -c "
-import urllib.request, json, os
-token = os.environ.get('GH_TOKEN', '')
-repo = '${{ github.repository }}'
-req = urllib.request.Request(
-    f'https://api.github.com/repos/{repo}/actions/runners',
-    headers={'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json'}
-)
-try:
-    with urllib.request.urlopen(req, timeout=10) as resp:
-        data = json.load(resp)
-    runners = data.get('runners', [])
-    has_mac = any(r.get('status') == 'online' and 'macos' in (r.get('os') or '').lower() for r in runners)
-    print('true' if has_mac else 'false')
-except Exception:
-    print('false')
-")
-
-          if [ "$HAS_MACOS" = "true" ]; then
-            RUNNER='["self-hosted", "macOS"]'
-          else
-            RUNNER='["ubuntu-latest"]'
-          fi
-
-          echo "runner=$RUNNER" >> "$GITHUB_OUTPUT"
-          echo "Selected Android runner: $RUNNER"
+        run: python3 scripts/detect_runners.py || python scripts/detect_runners.py
 
   deploy:
     name: Build & Deploy to Internal Track
