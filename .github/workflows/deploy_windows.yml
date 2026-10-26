@@ -154,8 +154,18 @@ jobs:
           APP_VERSION: ${{ steps.version.outputs.version }}
           BUILD_NUMBER: ${{ steps.version.outputs.build }}
         run: |
-          $compiler = "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe"
-          if (!(Test-Path $compiler)) { choco install innosetup --yes --no-progress }
+          $compiler = @(
+            "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe",
+            "${env:ProgramFiles}/Inno Setup 6/ISCC.exe",
+            "${env:LOCALAPPDATA}/Programs/Inno Setup 6/ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (!$compiler -and (Get-Command ISCC.exe -ErrorAction SilentlyContinue)) {
+            $compiler = (Get-Command ISCC.exe).Source
+          }
+          if (!$compiler) {
+            choco install innosetup --yes --no-progress
+            $compiler = "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe"
+          }
           & $compiler "/DAppVersion=$env:APP_VERSION" "/DBuildNumber=$env:BUILD_NUMBER" windows/packaging/zap.iss
           if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed' }
       - name: Authenticode sign installer when certificate is configured
