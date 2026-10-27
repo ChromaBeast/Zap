@@ -143,6 +143,14 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         size: size,
         offset: offset,
       );
+      final digest = expectedSha256 == null || expectedSha256.isEmpty
+          ? null
+          : _LanDigestAccumulator();
+      if (digest != null && offset > 0) {
+        await for (final prefix in tempFile.openRead(0, offset)) {
+          digest.add(prefix);
+        }
+      }
       var written = offset;
       var lastProgressMs = DateTime.now().millisecondsSinceEpoch;
       var lastProgressWrite = offset;
@@ -161,6 +169,7 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
           if (chunk.isEmpty) {
             throw StateError('Socket closed before all bytes were received.');
           }
+          digest?.add(chunk);
           await output.writeFrom(chunk);
           written += chunk.length;
           if (written == size || written - lastProgressWrite >= 1024 * 1024) {
@@ -194,6 +203,7 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         final savedPath = await _finalizeIncoming(
           resolved: resolved,
           expectedSha256: expectedSha256,
+          actualSha256: digest?.close(),
         );
         await _completeReceive(
           transferId: transferId,
