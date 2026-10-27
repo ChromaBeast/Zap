@@ -19,12 +19,16 @@ class _PendingRead {
 }
 
 class _SocketReader {
+  static const _maxBufferedBytes = 8 * 1024 * 1024;
+  static const _resumeBufferedBytes = 2 * 1024 * 1024;
+
   _SocketReader(Socket socket) {
     _subscription = socket.listen((List<int> data) {
       final bytes = data is Uint8List ? data : Uint8List.fromList(data);
       _chunks.addLast(bytes);
       _chunksTotal += bytes.length;
       _checkBuffer();
+      _pauseIfBufferIsFull();
     }, onDone: () {
       _closed = true;
       _checkBuffer();
@@ -41,6 +45,7 @@ class _SocketReader {
   Object? _error;
   int _chunksTotal = 0;
   int _frontOffset = 0;
+  bool _subscriptionPaused = false;
 
   void _checkBuffer() {
     while (_pendingReads.isNotEmpty) {
@@ -85,6 +90,25 @@ class _SocketReader {
         break;
       }
     }
+    _resumeIfBufferedDataDrained();
+  }
+
+  void _pauseIfBufferIsFull() {
+    if (_subscriptionPaused || _closed || _chunksTotal < _maxBufferedBytes) {
+      return;
+    }
+    _subscriptionPaused = true;
+    _subscription.pause();
+  }
+
+  void _resumeIfBufferedDataDrained() {
+    if (!_subscriptionPaused ||
+        _closed ||
+        _chunksTotal > _resumeBufferedBytes) {
+      return;
+    }
+    _subscriptionPaused = false;
+    _subscription.resume();
   }
 
   Future<LanSocketFrame> readFrame({

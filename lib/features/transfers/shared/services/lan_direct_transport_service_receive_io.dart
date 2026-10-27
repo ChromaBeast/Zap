@@ -122,6 +122,7 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
   Future<String> _finalizeIncoming({
     required _ResolvedIncoming resolved,
     required String? expectedSha256,
+    String? actualSha256,
   }) async {
     final tempFile = File(resolved.tempPath);
     final finalFile = File(resolved.finalPath);
@@ -134,7 +135,8 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
       if (await tempFile.exists()) await tempFile.delete();
     }
     if (expectedSha256 != null && expectedSha256.isNotEmpty) {
-      final actual = await TransferChecksum.sha256ForFilePath(finalFile.path);
+      final actual = actualSha256 ??
+          await TransferChecksum.sha256ForFilePath(finalFile.path);
       if (actual?.toLowerCase() != expectedSha256.toLowerCase()) {
         if (await finalFile.exists()) await finalFile.delete();
         throw StateError('Checksum verification failed after saving.');
@@ -219,4 +221,30 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
       detail: detail,
     );
   }
+}
+
+class _LanDigestAccumulator {
+  _LanDigestAccumulator() {
+    _input = sha256.startChunkedConversion(_sink);
+  }
+
+  final _LanDigestSink _sink = _LanDigestSink();
+  late final Sink<List<int>> _input;
+
+  void add(List<int> bytes) => _input.add(bytes);
+
+  String? close() {
+    _input.close();
+    return _sink.value?.toString();
+  }
+}
+
+class _LanDigestSink implements Sink<Digest> {
+  Digest? value;
+
+  @override
+  void add(Digest digest) => value = digest;
+
+  @override
+  void close() {}
 }
