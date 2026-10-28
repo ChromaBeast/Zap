@@ -48,6 +48,7 @@ export const AcceptFriendRequest = onCall(
 
     const [
       recipientRecord,
+      requesterRecord,
       recipientDoc,
       requesterDoc,
       incomingDoc,
@@ -56,6 +57,7 @@ export const AcceptFriendRequest = onCall(
       requesterFriendDoc,
     ] = await Promise.all([
       admin.auth().getUser(recipientUid),
+      admin.auth().getUser(requesterUid),
       recipientRef.get(),
       requesterRef.get(),
       incomingRef.get(),
@@ -96,10 +98,9 @@ export const AcceptFriendRequest = onCall(
     const requesterData = (requesterDoc.data() ?? {}) as Record<string, unknown>;
     const recipientData = (recipientDoc.data() ?? {}) as Record<string, unknown>;
 
-    const requesterEmail =
-      readTrimmedString(requesterData, "email") ||
-      readTrimmedString(incomingData, "fromEmail") ||
-      readTrimmedString(outgoingData, "fromEmail");
+    // Only the Auth record is trusted: the profile doc and request edges were
+    // client-writable, so a requester could have planted another address there.
+    const requesterEmail = requesterRecord.email?.trim();
     if (!requesterEmail) {
       throw new HttpsError(
         "failed-precondition",
@@ -108,8 +109,8 @@ export const AcceptFriendRequest = onCall(
     }
 
     const recipientEmail =
-      readTrimmedString(recipientData, "email") ||
       recipientRecord.email?.trim() ||
+      readTrimmedString(recipientData, "email") ||
       readTrimmedString(incomingData, "toEmail") ||
       readTrimmedString(outgoingData, "toEmail");
     if (!recipientEmail) {

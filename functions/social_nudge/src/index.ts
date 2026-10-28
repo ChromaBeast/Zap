@@ -6,6 +6,7 @@ import {
   KeepTransferSessionAlive,
 } from "./transfer_session_callable";
 import { GetTurnCredentials } from "./turn_credentials_callable";
+import { GetNetworkHint } from "./network_hint_callable";
 import { CreateTransferRequest } from "./transfer_request_create";
 import { RespondTransferRequest } from "./transfer_request_respond";
 import { RemoveFriend } from "./friend_remove_callable";
@@ -26,6 +27,7 @@ export {
   KeepTransferSessionAlive,
   CancelTransferSession,
   GetTurnCredentials,
+  GetNetworkHint,
   CreateTransferRequest,
   RespondTransferRequest,
   RemoveFriend,

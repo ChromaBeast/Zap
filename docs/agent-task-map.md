@@ -59,6 +59,7 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
   `test/features/transfers/shared/services/lan_direct_hosting_test.dart`.
 - Security changes: first read `docs/security_audit_nearby_transport.md`.
   Discovery diagnosis: `docs/lan_nsd_verification.md`.
+  Cloud Nearby bucket/authorization: `docs/nearby_network_hint.md`.
 
 ## Transport choice / shared transfer orchestration
 

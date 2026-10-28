@@ -1,9 +1,8 @@
-import { createHash } from "crypto";
-
 import * as admin from "firebase-admin";
 import { HttpsError } from "firebase-functions/v2/https";
 
 import { areMutualFriends, assertNotBlockedEitherWay } from "./friend_access";
+import { deriveNetworkHint, normalizeLocalNetworkPrefix } from "./network_hint";
 
 export const TransferAuthorizationMode = {
   self: "self",
@@ -24,6 +23,8 @@ interface ResolveTransferAuthorizationOptions {
   recipientUid: string;
   recipientDeviceId?: string;
   senderDeviceId?: string;
+  /** From clientNetworkScope(request.rawRequest); required for nearby. */
+  senderNetworkScope?: string | null;
   requireRecipientDevice?: boolean;
 }
 
@@ -35,6 +36,7 @@ export async function resolveTransferAuthorization(
     recipientUid,
     recipientDeviceId,
     senderDeviceId,
+    senderNetworkScope,
     requireRecipientDevice = false,
   } = options;
 
@@ -89,7 +91,8 @@ export async function resolveTransferAuthorization(
   const networkHintHash = await resolveSenderNetworkHintHash(
     db,
     senderId,
-    normalizedSenderDeviceId
+    normalizedSenderDeviceId,
+    senderNetworkScope ?? null
   );
   await assertActiveDiscoveryWindow(
     db,
@@ -104,14 +107,11 @@ export async function resolveTransferAuthorization(
   };
 }
 
-export function hashNetworkHint(localNetworkPrefix: string): string {
-  return createHash("sha256").update(localNetworkPrefix).digest("hex");
-}
-
 async function resolveSenderNetworkHintHash(
   db: admin.database.Database,
   senderId: string,
-  senderDeviceId: string
+  senderDeviceId: string,
+  senderNetworkScope: string | null
 ): Promise<string> {
   const senderDeviceSnap = await db
     .ref(`users/${senderId}/devices/${senderDeviceId}`)
@@ -123,18 +123,19 @@ async function resolveSenderNetworkHintHash(
     );
   }
 
-  const localNetworkPrefix = senderDeviceSnap
-    .child("private")
-    .child("localNetworkPrefix")
-    .val() as string | null;
-  if (!localNetworkPrefix || !localNetworkPrefix.trim()) {
+  const localNetworkPrefix = normalizeLocalNetworkPrefix(
+    senderDeviceSnap.child("private").child("localNetworkPrefix").val()
+  );
+  if (!localNetworkPrefix || !senderNetworkScope) {
     throw new HttpsError(
       "failed-precondition",
       "Nearby transfers require a local network connection"
     );
   }
 
-  return hashNetworkHint(localNetworkPrefix.trim());
+  // The prefix is client-written, so it only narrows the bucket; the
+  // server-observed public address is what ties the sender to the network.
+  return deriveNetworkHint(senderNetworkScope, localNetworkPrefix);
 }
 
 async function assertDeviceExists(
