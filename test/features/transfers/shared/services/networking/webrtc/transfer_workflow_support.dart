@@ -33,7 +33,7 @@ class TransferHarness {
   late RecordingChannel channel;
   WebRTCManager get manager => peerHarness.manager;
 
-  Future<void> init() async {
+  Future<void> init({String? targetUserId}) async {
     final storage = await initTestStorage('webrtc_transfer_workflow');
     await GetStorage.init();
     directory = await Directory.systemTemp.createTemp('zap_receive_workflow');
@@ -44,7 +44,8 @@ class TransferHarness {
     );
     Zap.put<ReceivePreferencesService>(preferences);
     Zap.put<HistoryService>(history);
-    channel = (await peerHarness.connect()).channel;
+    channel =
+        (await peerHarness.connect(targetUserId: targetUserId)).channel;
     channel.open();
   }
 

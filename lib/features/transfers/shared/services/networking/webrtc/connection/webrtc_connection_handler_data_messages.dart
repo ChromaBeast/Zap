@@ -43,6 +43,10 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
         } else if (messageType == 'crypto_ready') {
           await _handleIncomingCryptoReady(session, data);
         } else if (messageType == 'metadata') {
+          if (_rejectUnencryptedIncomingMetadata(session,
+              transferId: messageTransferId)) {
+            return;
+          }
           final metadata = IncomingTransferMetadata.fromMap(data);
           await _handleIncomingMetadata(metadata,
               transferSessionId: transferSessionId);

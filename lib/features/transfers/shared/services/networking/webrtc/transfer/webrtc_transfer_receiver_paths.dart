@@ -44,7 +44,7 @@ Future<_IncomingReceiveResolution> _resolveIncomingReceiveResolution(
   final duplicatePolicy =
       pendingPlan?.duplicatePolicy ?? receivePrefs.duplicatePolicy;
   final fallbackFileName = targetSession.incomingFileName ?? 'incoming_file';
-  final relativePath = _sanitizeIncomingRelativePath(
+  final relativePath = TransferStringUtils.sanitizeRelativePath(
     plannedFile?.relativePath ?? targetSession.incomingRelativePath,
     fallbackFileName: fallbackFileName,
   );
@@ -75,21 +75,6 @@ Future<_IncomingReceiveResolution> _resolveIncomingReceiveResolution(
     tempPath: p.join(tempDir.path, tempName),
     expectedSha256: plannedFile?.sha256 ?? targetSession.incomingSha256,
   );
-}
-
-String _sanitizeIncomingRelativePath(
-  String? relativePath, {
-  required String fallbackFileName,
-}) {
-  final segments = p.posix
-      .split(relativePath ?? '')
-      .map(TransferStringUtils.sanitizeFilename)
-      .where((part) => part.isNotEmpty && part != '.' && part != '..')
-      .toList();
-  if (segments.isEmpty) {
-    return TransferStringUtils.sanitizeFilename(fallbackFileName);
-  }
-  return p.joinAll(segments);
 }
 
 Future<_IncomingFinalizeDecision> _resolveIncomingFinalizeDecision(

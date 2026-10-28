@@ -209,4 +209,20 @@ void main() {
             .where((e) => e.stage == 'data_channel_message_malformed'),
         hasLength(2));
   });
+
+  test('plaintext metadata from another account is rejected', () async {
+    final crossAccount = TransferHarness();
+    await crossAccount.init(targetUserId: 'someone-else');
+    addTearDown(crossAccount.dispose);
+    crossAccount.plan();
+    crossAccount.metadata();
+    expect(await crossAccount.waitForMessage('reject'), isNotNull);
+    expect(
+        crossAccount.controlMessages.where((m) => m['type'] == 'accept'),
+        isEmpty);
+    expect(
+        crossAccount.manager.debugEvents
+            .where((e) => e.stage == 'receive_rejected_unencrypted'),
+        hasLength(1));
+  });
 }

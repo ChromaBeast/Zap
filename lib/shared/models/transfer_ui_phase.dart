@@ -67,18 +67,29 @@ extension TransferUiPhasePresentation on TransferUiPhase {
 TransferUiPhase inferTransferUiPhase(String status) {
   final normalized = status.trim().toLowerCase();
   if (normalized.startsWith('completed') ||
+      normalized.startsWith('skipped') ||
       normalized == 'done' ||
       normalized.contains('saved')) {
     return TransferUiPhase.completed;
   }
-  if (normalized.startsWith('cancelled') || normalized.startsWith('canceled')) {
+  if (normalized.contains('cancelled') || normalized.contains('canceled')) {
     return TransferUiPhase.cancelled;
   }
-  if (normalized.startsWith('failed') ||
-      normalized.startsWith('rejected') ||
-      normalized.startsWith('transfer unavailable') ||
-      normalized.contains('timed out') ||
-      normalized.contains('rate limited')) {
+  // "Cancelling…" and "Cancel failed" describe a transfer that is still live.
+  final isCancelAttempt = normalized.startsWith('cancel');
+  // Matched anywhere, not just as a prefix: statuses such as "Transfer
+  // failed", "No response" or "Request unavailable" otherwise fell through to
+  // `preparing`, so ended rows looked in progress and late events revived them.
+  if (!isCancelAttempt &&
+      (normalized.startsWith('rejected') ||
+          normalized.contains('failed') ||
+          normalized.contains('unavailable') ||
+          normalized.contains('no response') ||
+          normalized.contains('expired') ||
+          normalized.contains('could not') ||
+          normalized.contains('unreadable') ||
+          normalized.contains('timed out') ||
+          normalized.contains('rate limited'))) {
     return TransferUiPhase.failed;
   }
   if (normalized.contains('verify') ||

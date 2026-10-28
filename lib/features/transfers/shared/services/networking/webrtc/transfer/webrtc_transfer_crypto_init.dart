@@ -109,6 +109,12 @@ extension WebRTCTransferCryptoInit on WebRTCManager {
     if (cryptoState == null ||
         transferId == null ||
         cryptoState.transferId != transferId) {
+      // Passing the frame through is only correct when no key is expected;
+      // otherwise it is plaintext from a peer that skipped the handshake, or
+      // ciphertext we cannot decrypt, and neither may reach the file.
+      if (_shouldUseAppLayerEncryption(session)) {
+        throw StateError('Unencrypted chunk from another account refused.');
+      }
       return binaryMessage;
     }
     // Assigned synchronously so the caller may dispatch decryption on arrival

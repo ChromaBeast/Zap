@@ -1,3 +1,6 @@
+import 'package:path/path.dart' as p;
+import 'package:zap/shared/models/transfer_ui_phase.dart';
+
 class TransferStringUtils {
   /// Converts an absolute path to a short user-friendly label.
   /// '/storage/emulated/0/Download/Zap/f.jpg' -> 'Download/Zap/f.jpg'
@@ -15,26 +18,50 @@ class TransferStringUtils {
     return path;
   }
 
+  static final _unsafeFilenameChars = RegExp(r'[/\\<>:"|?*\x00-\x1F\x7F]');
+  static final _trailingDotsAndSpaces = RegExp(r'[. ]+$');
+  static final _windowsReservedName =
+      RegExp(r'^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$', caseSensitive: false);
+
   /// Sanitizes a filename to prevent path traversal and remove illegal characters.
+  ///
+  /// Only separators, characters Windows reserves and control characters are
+  /// replaced; letters in any script are kept, so `照片.jpg` survives intact.
   static String sanitizeFilename(String name) {
-    var sanitized = name.replaceAll('/', '_').replaceAll('\\', '_');
-    sanitized = sanitized.replaceAll('..', '');
-    sanitized = sanitized.replaceAll(RegExp(r'[^a-zA-Z0-9._\- ]'), '_');
+    var sanitized = name.replaceAll(_unsafeFilenameChars, '_');
+    // Windows silently drops trailing dots and spaces, which would make
+    // `a.` and `a` the same file. Stripping them also turns `.` and `..` empty.
+    sanitized = sanitized.replaceAll(_trailingDotsAndSpaces, '');
     if (sanitized.trim().isEmpty) {
-      sanitized = 'unnamed_file_${DateTime.now().millisecondsSinceEpoch}';
+      return 'unnamed_file_${DateTime.now().millisecondsSinceEpoch}';
+    }
+    if (_windowsReservedName.hasMatch(sanitized)) {
+      sanitized = '_$sanitized';
     }
     return sanitized;
   }
 
-  /// Determines if a file transfer status indicates a terminal state.
-  static bool isTerminalStatus(String status) {
-    final lower = status.toLowerCase();
-    return lower.startsWith('completed') ||
-        lower.startsWith('cancelled') ||
-        lower.startsWith('failed') ||
-        lower.startsWith('rejected') ||
-        lower.startsWith('no response') ||
-        lower.startsWith('rate limited') ||
-        lower.contains('timed out');
+  /// Turns a sender-supplied relative path into a safe one under the receive
+  /// directory. Traversal segments are dropped before sanitizing, so `..`
+  /// never becomes a junk folder, and both separators are honoured so a path
+  /// built on Windows keeps its folders.
+  static String sanitizeRelativePath(
+    String? relativePath, {
+    required String fallbackFileName,
+  }) {
+    final segments = (relativePath ?? '')
+        .split(RegExp(r'[/\\]'))
+        .where((part) => part.trim().isNotEmpty && part != '.' && part != '..')
+        .map(sanitizeFilename)
+        .toList(growable: false);
+    if (segments.isEmpty) return sanitizeFilename(fallbackFileName);
+    return p.joinAll(segments);
   }
+
+  /// Determines if a file transfer status indicates a terminal state.
+  ///
+  /// Delegates to [inferTransferUiPhase] so that guards and row phases can no
+  /// longer disagree about whether a status has ended.
+  static bool isTerminalStatus(String status) =>
+      inferTransferUiPhase(status).isTerminal;
 }
