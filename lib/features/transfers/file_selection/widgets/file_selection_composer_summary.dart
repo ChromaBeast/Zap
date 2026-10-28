@@ -7,6 +7,7 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
+import 'package:zap/shared/utils/transfer_time_estimate.dart';
 
 class FileSelectionSummary {
   const FileSelectionSummary({
@@ -25,18 +26,9 @@ class FileSelectionSummary {
   int get validCount => fileCount - invalidCount;
   String get countLabel => fileCount == 1 ? '1 file' : '$fileCount files';
   String get sizeLabel => FileSizeFormatter.format(totalBytes);
-  String get estimatedTimeLabel {
-    if (!hasFiles) return '--';
-    const estimatedBytesPerSecond = 24 * 1024 * 1024;
-    final seconds =
-        (totalBytes / estimatedBytesPerSecond).ceil().clamp(1, 3599);
-    if (seconds < 60) return '${seconds}s';
-    final minutes = seconds ~/ 60;
-    final remainingSeconds = seconds % 60;
-    return remainingSeconds == 0
-        ? '${minutes}m'
-        : '${minutes}m ${remainingSeconds}s';
-  }
+  String get estimatedTimeLabel =>
+      hasFiles ? TransferTimeEstimate.rangeLabel(totalBytes) : '--';
+  bool get showsTimeRange => estimatedTimeLabel.contains('–');
 }
 
 FileSelectionSummary summarizeSelectedFiles(Iterable<ShareableFile> files) {
@@ -144,6 +136,15 @@ class FileSelectionComposerSummary extends StatelessWidget {
                 ),
               ],
             ),
+            if (summary.showsTimeRange) ...[
+              const SizedBox(height: AppTokens.space8),
+              Text(
+                AppCopy.text('ui48d3f4c1'),
+                style: AppTokens.label.copyWith(
+                  color: AppTokens.mutedTextFor(context),
+                ),
+              ),
+            ],
             if (summary.hasInvalidFiles) ...[
               const SizedBox(height: AppTokens.space12),
               AppCard(

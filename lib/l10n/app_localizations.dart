@@ -2726,6 +2726,12 @@ abstract class AppLocalizations {
   /// **'Estimated'**
   String get ui7914d749;
 
+  /// No description provided for @ui48d3f4c1.
+  ///
+  /// In en, this message translates to:
+  /// **'Faster on the same Wi-Fi, slower over the internet.'**
+  String get ui48d3f4c1;
+
   /// No description provided for @uif99fb30d.
   ///
   /// In en, this message translates to:

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zap/shared/utils/transfer_time_estimate.dart';
 import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/models/shareable_file.dart';
@@ -114,22 +115,36 @@ void main() {
     expect(find.text('Build your send queue'), findsOneWidget);
   });
 
-  test('estimated time label covers seconds, minutes, and empty queues', () {
-    const bytesPerSecond = 24 * 1024 * 1024;
+  test('estimated time spans the local-network and internet cases', () {
     FileSelectionSummary summary(int totalBytes) => FileSelectionSummary(
           fileCount: 1,
           totalBytes: totalBytes,
           invalidCount: 0,
         );
+    const mb = 1024 * 1024;
 
-    expect(summary(bytesPerSecond ~/ 2).estimatedTimeLabel, '1s');
-    expect(summary(120 * bytesPerSecond).estimatedTimeLabel, '2m');
-    expect(summary(125 * bytesPerSecond).estimatedTimeLabel, '2m 5s');
+    // 12 MB: 1s on Wi-Fi, 6s over the internet.
+    expect(summary(12 * mb).estimatedTimeLabel, '1s–6s');
+    // 1.4 GB: about a minute locally, about 12 minutes over the internet.
+    expect(summary(1434 * mb).estimatedTimeLabel, '1m–12m');
+    // 10 GB crosses into hours on the slow end.
+    expect(summary(10240 * mb).estimatedTimeLabel, '8m–1h 26m');
+    // Tiny and empty files collapse to a single value, with no range note.
+    expect(summary(0).estimatedTimeLabel, '1s');
+    expect(summary(0).showsTimeRange, isFalse);
+    expect(summary(12 * mb).showsTimeRange, isTrue);
     expect(
       const FileSelectionSummary(fileCount: 0, totalBytes: 0, invalidCount: 0)
           .estimatedTimeLabel,
       '--',
     );
+  });
+
+  test('duration format stays compact', () {
+    expect(TransferTimeEstimate.formatSeconds(59), '59s');
+    expect(TransferTimeEstimate.formatSeconds(61), '2m');
+    expect(TransferTimeEstimate.formatSeconds(3600), '1h');
+    expect(TransferTimeEstimate.formatSeconds(3601), '1h 1m');
   });
 }
 
