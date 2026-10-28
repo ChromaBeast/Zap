@@ -32,7 +32,8 @@ service cloud.firestore {
       let data = request.resource.data;
       return (!('email' in data) || data.email == email) &&
         (!('searchableEmail' in data) ||
-          data.searchableEmail == (email == null ? null : email.lower()));
+          (email == null && data.searchableEmail == null) ||
+          (email != null && data.searchableEmail == email.lower()));
     }
 
     function emailFieldsUnchangedOrMatchAuth() {
