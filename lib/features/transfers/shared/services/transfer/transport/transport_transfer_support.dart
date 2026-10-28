@@ -202,15 +202,10 @@ class TransportTransferSupport {
     required String fileName,
     String? relativePath,
   }) {
-    final parts = p.posix
-        .split(relativePath ?? '')
-        .map(TransferStringUtils.sanitizeFilename)
-        .where((part) => part.isNotEmpty && part != '.' && part != '..')
-        .toList(growable: false);
-    if (parts.isEmpty) {
-      return TransferStringUtils.sanitizeFilename(fileName);
-    }
-    return p.joinAll(parts);
+    return TransferStringUtils.sanitizeRelativePath(
+      relativePath,
+      fallbackFileName: fileName,
+    );
   }
 
   static Future<String> resolveAvailablePath(String basePath) async {

@@ -30,6 +30,22 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
     return false;
   }
 
+  /// A cross-account peer always encrypts metadata, so a plaintext one is a
+  /// peer trying to skip the app-layer key exchange; refuse it outright.
+  bool _rejectUnencryptedIncomingMetadata(
+    WebRTCTransferSession session, {
+    required String? transferId,
+  }) {
+    if (!_shouldUseAppLayerEncryption(session)) return false;
+    Zap.log('WebRTC: Rejecting unencrypted metadata from another account');
+    _logTransferState('receive_rejected_unencrypted', transferId: transferId);
+    if (session.dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
+      session.dataChannel!
+          .send(RTCDataChannelMessage(jsonEncode({'type': 'reject'})));
+    }
+    return true;
+  }
+
   void bindOutgoingTransferToSession({
     required String transferSessionId,
     required String transferId,
