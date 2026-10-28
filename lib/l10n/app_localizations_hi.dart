@@ -3124,7 +3124,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String uid7a29917(String p0) {
-    return '$p0 फ़ाइल में पथ गुम है या शून्य बाइट्स हैं। भेजने से पहले उन्हें हटा दें या बदल दें.';
+    return '$p0 फ़ाइल में पथ गुम है। भेजने से पहले उन्हें हटा दें या बदल दें.';
   }
 
   @override

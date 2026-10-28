@@ -82,7 +82,7 @@ void main() {
     expect(find.text('2 files'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
     expect(
-      find.textContaining('file(s) are missing a path or are zero bytes'),
+      find.textContaining('file(s) are missing a path'),
       findsOneWidget,
     );
     expect(find.text('Remove invalid files'), findsOneWidget);

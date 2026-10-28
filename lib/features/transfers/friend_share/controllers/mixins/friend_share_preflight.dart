@@ -3,7 +3,7 @@ part of '../friend_share_workflow.dart';
 extension FriendSharePreflight on FriendShareWorkflow {
   Future<bool> _preflightSend(ShareableFile file, String friendUid,
       {String? friendName}) async {
-    if (file.size <= 0) {
+    if (file.size < 0) {
       AppToast.error(AppCopy.text('uiee58d1e6'),
           detail: AppCopy.text('uic554a193'));
       return false;
@@ -56,7 +56,7 @@ extension FriendSharePreflight on FriendShareWorkflow {
     if (files.isEmpty) return false;
     var totalSize = 0;
     for (final file in files) {
-      if (file.size <= 0) {
+      if (file.size < 0) {
         AppToast.error(AppCopy.text('uiee58d1e6'),
             detail: AppCopy.text('uic554a193'));
         return false;

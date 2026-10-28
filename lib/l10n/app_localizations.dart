@@ -5795,7 +5795,7 @@ abstract class AppLocalizations {
   /// No description provided for @uid7a29917.
   ///
   /// In en, this message translates to:
-  /// **'{p0} file(s) are missing a path or are zero bytes. Remove them or replace them before sending.'**
+  /// **'{p0} file(s) are missing a path. Remove them or replace them before sending.'**
   String uid7a29917(String p0);
 
   /// No description provided for @ui13d0aec.

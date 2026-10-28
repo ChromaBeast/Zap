@@ -5,7 +5,7 @@ mixin _RemoteSharePreflightMixin on _RemoteShareStateMixin {
 
   Future<bool> _preflightFriendTransfer(
       ShareableFile file, String targetUid) async {
-    if (file.size <= 0) {
+    if (file.size < 0) {
       AppToast.error(AppCopy.text('uiee58d1e6'),
           detail: AppCopy.text('uic554a193'));
       return false;

@@ -3088,7 +3088,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String uid7a29917(String p0) {
-    return '$p0 file(s) are missing a path or are zero bytes. Remove them or replace them before sending.';
+    return '$p0 file(s) are missing a path. Remove them or replace them before sending.';
   }
 
   @override
