@@ -251,7 +251,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uic60cabbb =>
-      'iOS allows up to ~30 seconds â keep the app open for large files.';
+      'iOS allows up to ~30 seconds — keep the app open for large files.';
 
   @override
   String get uid3c61db7 => 'Notification center';
@@ -2407,7 +2407,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not open the app in time. Please try sharing again.';
 
   @override
-  String get uic5e1f8b => 'Wi-Fi direct unavailable â using internet route';
+  String get uic5e1f8b => 'Wi-Fi direct unavailable — using internet route';
 
   @override
   String get ui126befb6 => 'Auto';
@@ -2874,7 +2874,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ui27e1123 => 'Share copied text';
 
   @override
-  String get ui4b0fd830 => 'Tap Ã to dismiss';
+  String get ui4b0fd830 => 'Tap × to dismiss';
 
   @override
   String get uibbd12f21 => 'Direct device-to-device sharing';
@@ -3132,7 +3132,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String uiece34790(String p0, String p1) {
-    return '$p0 Ã¢Â€Â¢ $p1 File';
+    return '$p0 • $p1 File';
   }
 
   @override

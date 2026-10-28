@@ -557,7 +557,7 @@ abstract class AppLocalizations {
   /// No description provided for @uic60cabbb.
   ///
   /// In en, this message translates to:
-  /// **'iOS allows up to ~30 seconds â keep the app open for large files.'**
+  /// **'iOS allows up to ~30 seconds — keep the app open for large files.'**
   String get uic60cabbb;
 
   /// No description provided for @uid3c61db7.
@@ -4541,7 +4541,7 @@ abstract class AppLocalizations {
   /// No description provided for @uic5e1f8b.
   ///
   /// In en, this message translates to:
-  /// **'Wi-Fi direct unavailable â using internet route'**
+  /// **'Wi-Fi direct unavailable — using internet route'**
   String get uic5e1f8b;
 
   /// No description provided for @ui126befb6.
@@ -5405,7 +5405,7 @@ abstract class AppLocalizations {
   /// No description provided for @ui4b0fd830.
   ///
   /// In en, this message translates to:
-  /// **'Tap Ã to dismiss'**
+  /// **'Tap × to dismiss'**
   String get ui4b0fd830;
 
   /// No description provided for @uibbd12f21.
@@ -5867,7 +5867,7 @@ abstract class AppLocalizations {
   /// No description provided for @uiece34790.
   ///
   /// In en, this message translates to:
-  /// **'{p0} Ã¢Â€Â¢ {p1} File'**
+  /// **'{p0} • {p1} File'**
   String uiece34790(String p0, String p1);
 
   /// No description provided for @ui8300979f.

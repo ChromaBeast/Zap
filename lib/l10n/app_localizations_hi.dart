@@ -3168,7 +3168,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String uiece34790(String p0, String p1) {
-    return '$p0 Ã¢Â€Â¢ $p1 फ़ाइल';
+    return '$p0 • $p1 फ़ाइल';
   }
 
   @override

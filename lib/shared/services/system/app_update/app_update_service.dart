@@ -66,15 +66,15 @@ class AppUpdateService extends AppResource with WidgetsBindingObserver {
   }
 
   String get primaryActionLabel {
-    if (isRunningPrimaryAction.value) return 'Starting updateâ¦';
-    if (!hasCompletedInitialCheck.value) return 'Checkingâ¦';
+    if (isRunningPrimaryAction.value) return 'Starting update…';
+    if (!hasCompletedInitialCheck.value) return 'Checking…';
 
     return switch (evaluation?.actionIntent?.kind) {
       AppUpdateActionKind.androidImmediateUpdate => 'Update now',
       AppUpdateActionKind.openStore => 'Update now',
       AppUpdateActionKind.restartApp => 'Restart app',
       AppUpdateActionKind.downloadShorebirdPatch => 'Download update',
-      _ when !hasCompletedInitialCheck.value && isChecking => 'Checkingâ¦',
+      _ when !hasCompletedInitialCheck.value && isChecking => 'Checking…',
       _ => 'Retry',
     };
   }

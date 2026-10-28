@@ -27,13 +27,13 @@ class ClipboardSendCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    // Lighter opacity than FirstTransferCard (0.45/0.65) â signals transience.
+    // Lighter opacity than FirstTransferCard (0.45/0.65) — signals transience.
     return AppGlassCard(
       opacity: isDark ? 0.28 : 0.45,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Dashed accent line â visual cue that this is a suggestion, not a
+          // Dashed accent line — visual cue that this is a suggestion, not a
           // persistent card.
           _DashedAccentLine(),
           const SizedBox(height: AppTokens.space12),
@@ -128,7 +128,7 @@ class ClipboardSendCard extends StatelessWidget {
   }
 }
 
-/// A short dashed horizontal line in brand cyan â marks this card as a
+/// A short dashed horizontal line in brand cyan — marks this card as a
 /// transient suggestion rather than a structural onboarding element.
 class _DashedAccentLine extends StatelessWidget {
   @override
