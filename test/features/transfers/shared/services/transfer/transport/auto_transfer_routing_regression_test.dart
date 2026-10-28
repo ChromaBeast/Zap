@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
@@ -7,6 +9,7 @@ import 'package:zap/features/transfers/shared/services/transfer/transport/transf
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport_models.dart';
+import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 
 class _Transport extends TransferTransport {
@@ -65,6 +68,59 @@ AutoTransferJob _job({
       mode: mode,
     );
 
+/// A route that is ready at once and fails its commit after starting.
+class _TerminalPrepared extends _Transport {
+  _TerminalPrepared(super.id, super.score);
+  @override
+  bool get supportsPreparation => true;
+  @override
+  Future<PreparedTransferRoute?> prepare(AutoTransferJob job,
+          {TransportProbeResult? probeResult}) async =>
+      _TerminalRoute(id);
+}
+
+class _TerminalRoute extends PreparedTransferRoute {
+  _TerminalRoute(this.transportId);
+  @override
+  final String transportId;
+  @override
+  Future<TransferExecutionResult> commit() async => TransferExecutionResult(
+        transportId: transportId,
+        started: false,
+        terminalFailure: true,
+        routeKind: SmartTransferRouteKind.lan,
+        connectionSubtype: transportId,
+        localLane: true,
+      );
+  @override
+  Future<void> dispose() async {}
+}
+
+/// Remote route that never becomes ready, so the LAN preparation wins.
+class _SlowPrepared extends _Transport {
+  _SlowPrepared(super.id, super.score);
+  @override
+  bool get supportsPreparation => true;
+  @override
+  Future<PreparedTransferRoute?> prepare(AutoTransferJob job,
+          {TransportProbeResult? probeResult}) =>
+      Completer<PreparedTransferRoute?>().future;
+}
+
+AutoTransferJob _deviceJob() => AutoTransferJob(
+      target: AutoTransferTarget.device(
+        DeviceModel(
+          id: 'laptop',
+          name: 'Laptop',
+          os: 'macos',
+          lastSeen: DateTime.now(),
+          isOnline: true,
+        ),
+        ownerUid: 'owner',
+      ),
+      files: [ShareableFile(name: 'a.txt', size: 1, path: '/tmp/a.txt')],
+    );
+
 void main() {
   test('Local mode can send to a Nearby Native peer', () async {
     final native = _Transport(SmartTransferConnectionSubtype.nearbyNative, 82);
@@ -118,5 +174,31 @@ void main() {
         const Duration(minutes: 5));
     expect(LanDirectTransportService.resultTimeoutFor(20 * gib),
         greaterThan(const Duration(minutes: 20)));
+  });
+
+  test('a prepared LAN route failing after it started never goes remote',
+      () async {
+    final lan =
+        _TerminalPrepared(SmartTransferConnectionSubtype.lanSocket, 100);
+    final remote =
+        _SlowPrepared(SmartTransferConnectionSubtype.webrtcDirect, 25);
+
+    final result =
+        await AutoTransferOrchestrator(transports: [lan, remote]).send(
+      _deviceJob(),
+    );
+
+    expect(result.execution.terminalFailure, isTrue);
+    expect(remote.sendCalls, 0);
+  });
+
+  test('Local mode with no reachable route explains how to fix it', () async {
+    await expectLater(
+      AutoTransferOrchestrator(transports: const []).send(
+        _job(publicKey: 'nearby', mode: TransferSendMode.local),
+      ),
+      throwsA(isA<StateError>().having(
+          (e) => e.message, 'message', contains('same Wi-Fi or hotspot'))),
+    );
   });
 }

@@ -85,7 +85,7 @@ void main(List<String> args) async {
   stdout.writeln(
       'Computed code coverage: ${coveragePercent.toStringAsFixed(2)}%');
 
-  const minCoverage = 60.0;
+  const minCoverage = 64.0;
   if (coveragePercent < minCoverage) {
     stderr.writeln(
         'Error: Code coverage (${coveragePercent.toStringAsFixed(2)}%) is below the minimum threshold of $minCoverage%.');
