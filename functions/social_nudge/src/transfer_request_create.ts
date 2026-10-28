@@ -51,7 +51,7 @@ export const CreateTransferRequest = onCall(
       fileList,
       hasFiles,
     );
-    const summary = summarizeFiles(fileName, fileSize ?? 0, fileList, hasFiles);
+    const summary = summarizeFiles(fileName, fileSize, fileList, hasFiles);
     if (senderId === recipientUid) {
       if (!recipientDeviceId?.trim()) {
         throw new HttpsError(
@@ -125,7 +125,10 @@ function validateRequestPayload(
   }>,
   hasFiles: boolean,
 ): void {
-  if (!recipientUid || (!hasFiles && (!fileName || !fileSize))) {
+  if (
+    !recipientUid ||
+    (!hasFiles && (!fileName || typeof fileSize !== "number"))
+  ) {
     throw new HttpsError(
       "invalid-argument",
       "Missing required fields: recipientUid, fileName, fileSize",
@@ -135,7 +138,7 @@ function validateRequestPayload(
 
 function summarizeFiles(
   fileName: string | undefined,
-  fileSize: number,
+  fileSize: number | undefined,
   fileList: Array<{
     fileName: string;
     fileSize: number;
@@ -146,7 +149,7 @@ function summarizeFiles(
   hasFiles: boolean,
 ): { name: string; size: number; total: number } {
   if (!hasFiles) {
-    if (!fileSize || fileSize <= 0 || fileSize > MAX_TOTAL_BYTES) {
+    if (!isValidFileSize(fileSize)) {
       throw new HttpsError("invalid-argument", "Invalid fileSize");
     }
     return { name: fileName ?? "file", size: fileSize, total: fileSize };
@@ -160,7 +163,8 @@ function summarizeFiles(
   }
 
   const total = fileList.reduce((sum, file) => {
-    if (!file.fileName || !file.fileSize || file.fileSize > MAX_TOTAL_BYTES) {
+    // Empty files are valid (e.g. .gitkeep inside a shared folder).
+    if (!file.fileName || !isValidFileSize(file.fileSize)) {
       throw new HttpsError("invalid-argument", "Invalid files payload");
     }
     if (
@@ -175,7 +179,7 @@ function summarizeFiles(
     return sum + file.fileSize;
   }, 0);
 
-  if (total <= 0 || total > MAX_TOTAL_BYTES) {
+  if (total > MAX_TOTAL_BYTES) {
     throw new HttpsError("invalid-argument", "Invalid total file size");
   }
 
@@ -184,6 +188,15 @@ function summarizeFiles(
     size: total,
     total,
   };
+}
+
+function isValidFileSize(size: unknown): size is number {
+  return (
+    typeof size === "number" &&
+    Number.isInteger(size) &&
+    size >= 0 &&
+    size <= MAX_TOTAL_BYTES
+  );
 }
 
 async function enforceRateLimit(

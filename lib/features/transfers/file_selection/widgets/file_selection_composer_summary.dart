@@ -59,7 +59,8 @@ FileSelectionSummary summarizeSelectedFiles(Iterable<ShareableFile> files) {
 
 bool isInvalidSelectionFile(ShareableFile file) {
   final path = file.path?.trim();
-  return path == null || path.isEmpty || file.size <= 0;
+  // Zero bytes is a real file (e.g. .gitkeep); only a negative size is bogus.
+  return path == null || path.isEmpty || file.size < 0;
 }
 
 class FileSelectionComposerSummary extends StatelessWidget {

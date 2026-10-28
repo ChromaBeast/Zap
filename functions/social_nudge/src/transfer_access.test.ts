@@ -495,6 +495,43 @@ describe("transfer access contract", () => {
     });
   });
 
+  test("CreateTransferRequest accepts empty files, rejects negative sizes", async () => {
+    addFriendEdge("alice", "bob");
+    addFriendEdge("bob", "alice");
+    const context = { auth: { uid: "alice", token: { name: "Alice" } } };
+
+    const result = await CreateTransferRequest(
+      {
+        recipientUid: "bob",
+        files: [
+          { fileName: "src/main.py", fileSize: 40 },
+          { fileName: "src/__init__.py", fileSize: 0 },
+        ],
+      },
+      context,
+    );
+    expect(
+      getRtdbValue(`users/bob/transfer_requests/${result.requestId}`),
+    ).toMatchObject({ fileCount: 2, fileSize: 40 });
+
+    await expect(
+      CreateTransferRequest(
+        { recipientUid: "bob", fileName: ".gitkeep", fileSize: 0 },
+        context,
+      ),
+    ).resolves.toMatchObject({ requestId: expect.any(String) });
+
+    await expect(
+      CreateTransferRequest(
+        {
+          recipientUid: "bob",
+          files: [{ fileName: "bad.bin", fileSize: -1 }],
+        },
+        context,
+      ),
+    ).rejects.toMatchObject({ code: "invalid-argument" });
+  });
+
   test("SocialNudge multicasts to all friend devices", async () => {
     addFriendEdge("alice", "bob");
     addFriendEdge("bob", "alice");

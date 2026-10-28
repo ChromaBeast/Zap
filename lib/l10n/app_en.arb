@@ -1487,7 +1487,7 @@
   "ui43efba47": "Choose photos, videos, documents, or archives",
   "uif4acc73a": "Ready for target selection",
   "ui74a0ae7": "Build your send queue",
-  "uid7a29917": "{p0} file(s) are missing a path or are zero bytes. Remove them or replace them before sending.",
+  "uid7a29917": "{p0} file(s) are missing a path. Remove them or replace them before sending.",
   "@uid7a29917": {
     "placeholders": {
       "p0": {
