@@ -12,6 +12,7 @@ class _RecordingDatabase extends Fake implements FirebaseDatabase {
 
 class _RecordingRef implements DatabaseReference {
   final _events = StreamController<DatabaseEvent>.broadcast(sync: true);
+  final updates = <Map<String, Object?>>[];
 
   void emit(Map<String, dynamic> value) =>
       _events.add(RequestEvent(RequestSnapshot(value)));
@@ -26,7 +27,7 @@ class _RecordingRef implements DatabaseReference {
   Future<void> set(Object? value) async {}
 
   @override
-  Future<void> update(Map<String, Object?> value) async {}
+  Future<void> update(Map<String, Object?> value) async => updates.add(value);
 
   @override
   Future<void> remove() async {}

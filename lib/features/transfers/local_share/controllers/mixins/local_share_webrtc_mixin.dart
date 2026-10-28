@@ -84,7 +84,10 @@ mixin _LocalShareWebRTCMixin
   void _bindWebRTCCallbacks() {
     _progressListener = (transferId, progress) {
       final transfer = _transfers[transferId];
-      if (transfer == null) return;
+      // The sender can emit one more progress event after a cancel lands
+      // (between its last cancel check and channel.send returning); it must
+      // not revive the row or re-post an ongoing notification.
+      if (transfer == null || transfer.phase.isTerminal) return;
       final isTerminalProgress = progress >= 1.0;
       final displayProgress = isTerminalProgress ? 0.99 : progress;
       _update(

@@ -15,7 +15,8 @@ mixin _RemoteShareFriendSendFailureMixin
     String? toastDetail,
     bool infoToast = false,
   }) {
-    _updateTransfer(transferId, status: status, detail: detail);
+    _updateTransfer(transferId,
+        status: status, detail: detail, phase: TransferUiPhase.failed);
     _updateRemoteRecovery([transferId], status: status, detail: detail);
     _scheduleRemoteFriendRetry(
       file: file,

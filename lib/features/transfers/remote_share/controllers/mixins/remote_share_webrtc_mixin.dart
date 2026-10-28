@@ -10,20 +10,22 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
       final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
       if (idx == -1) return;
       final transfer = _activeRemoteTransfers[idx];
-      if (!transfer.phase.isTerminal) {
-        _updateTransfer(
-          id,
-          progress: progress,
-          transferredBytes: transfer.totalBytes == null
-              ? null
-              : (progress * transfer.totalBytes!).round(),
-          status: progress >= 1.0 ? 'Finalizing…' : 'Transferring…',
-          phase: progress >= 1.0
-              ? TransferUiPhase.verifying
-              : TransferUiPhase.transferring,
-        );
-        _setLiveCancelAction(id);
-      }
+      // The sender can emit one more progress event after a cancel lands
+      // (between its last cancel check and channel.send returning); it must
+      // not revive the row or re-post an ongoing notification.
+      if (transfer.phase.isTerminal) return;
+      _updateTransfer(
+        id,
+        progress: progress,
+        transferredBytes: transfer.totalBytes == null
+            ? null
+            : (progress * transfer.totalBytes!).round(),
+        status: progress >= 1.0 ? 'Finalizing…' : 'Transferring…',
+        phase: progress >= 1.0
+            ? TransferUiPhase.verifying
+            : TransferUiPhase.transferring,
+      );
+      _setLiveCancelAction(id);
       final runtimeOwner = _transferRuntimeOwners[id];
       if (!transfer.isDownload) {
         unawaited(_progressService.updateProgress(id, progress));

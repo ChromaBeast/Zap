@@ -80,23 +80,24 @@ extension FriendShareWebRtc on FriendShareWorkflow {
   void _bindWebRTCCallbacks() {
     _progressListener = (transferId, progress) {
       final t = _transfers[transferId];
-      if (t == null) return;
-      if (!t.phase.isTerminal) {
-        _update(
-          transferId,
-          progress: progress,
-          transferredBytes:
-              t.totalBytes == null ? null : (progress * t.totalBytes!).round(),
-          status: progress >= 1.0 ? 'Finalizing…' : 'Transferring…',
-          etaRemaining: progress >= 1.0
-              ? Duration.zero
-              : _etaRemainingForProgress(transferId, progress),
-          phase: progress >= 1.0
-              ? TransferUiPhase.verifying
-              : TransferUiPhase.transferring,
-        );
-        _setLiveCancelAction(transferId);
-      }
+      // The sender can emit one more progress event after a cancel lands
+      // (between its last cancel check and channel.send returning); it must
+      // not revive the row or re-post an ongoing notification.
+      if (t == null || t.phase.isTerminal) return;
+      _update(
+        transferId,
+        progress: progress,
+        transferredBytes:
+            t.totalBytes == null ? null : (progress * t.totalBytes!).round(),
+        status: progress >= 1.0 ? 'Finalizing…' : 'Transferring…',
+        etaRemaining: progress >= 1.0
+            ? Duration.zero
+            : _etaRemainingForProgress(transferId, progress),
+        phase: progress >= 1.0
+            ? TransferUiPhase.verifying
+            : TransferUiPhase.transferring,
+      );
+      _setLiveCancelAction(transferId);
       final runtimeOwner = _transferRuntimeOwners[transferId];
       if (runtimeOwner != null && t.isDownload) {
         unawaited(_progressService.markReceiverReceiving(

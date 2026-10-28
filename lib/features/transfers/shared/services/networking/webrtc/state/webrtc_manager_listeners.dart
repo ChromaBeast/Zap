@@ -9,6 +9,15 @@ extension WebRTCManagerListeners on WebRTCManager {
           void Function(String transferId, double progress) listener) =>
       _progressListeners.remove(listener);
 
+  /// Delivers a progress event as the transfer loops would, including one that
+  /// lands after the transfer already ended.
+  @visibleForTesting
+  void debugNotifyProgress(String transferId, double progress) {
+    for (final listener in List.of(_progressListeners)) {
+      listener(transferId, progress);
+    }
+  }
+
   void addResumeListener(
           void Function(String transferId, int receivedBytes, int totalBytes)
               listener) =>
