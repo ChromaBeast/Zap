@@ -141,7 +141,7 @@ void main() {
         id: 'phone',
         name: 'Pixel',
         os: 'Android',
-        lastSeen: DateTime(2026),
+        lastSeen: DateTime.now(),
         isOnline: false));
     Zap.put<FriendsService>(friends);
     Zap.put<DeviceService>(devices);

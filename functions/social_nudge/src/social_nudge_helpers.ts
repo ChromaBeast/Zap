@@ -78,8 +78,13 @@ export async function cleanupStaleTokens(
     }
 
     logger.warn(`Stale token for device ${deviceId} - clearing`);
+    // An unregistered token means the app was uninstalled; the client hides
+    // the device from "My devices" until that installation registers again.
     cleanupTasks.push(
-      db.ref(`users/${recipientUid}/devices/${deviceId}/private/fcmToken`).remove()
+      db.ref(`users/${recipientUid}/devices/${deviceId}/private`).update({
+        fcmToken: null,
+        appRemovedAt: admin.database.ServerValue.TIMESTAMP,
+      })
     );
     cleanupTasks.push(
       db.ref(`users/${recipientUid}/devices/${deviceId}/fcmToken`).remove()

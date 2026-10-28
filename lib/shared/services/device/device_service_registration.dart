@@ -88,6 +88,8 @@ extension DeviceServiceRegistration on DeviceService {
       'ipAddress': ipAddress,
       'localNetworkPrefix': localNetworkPrefix,
       'fcmToken': fcmToken,
+      // This installation is alive; drop any uninstall mark from the backend.
+      'appRemovedAt': null,
     });
 
     // Minimal public presence (used for friends online status). Stays false

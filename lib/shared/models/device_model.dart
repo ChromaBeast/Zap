@@ -12,8 +12,18 @@ class DeviceModel {
   final int? lanDirectPort;
   final int? lanDirectVersion;
 
+  /// Set by the backend when FCM reports this installation's token as
+  /// unregistered (the app was uninstalled); cleared on re-registration.
+  final DateTime? appRemovedAt;
+
   /// Devices are considered stale after 60 seconds without updates
   static const staleTTLSeconds = 60;
+
+  /// Installations not seen for this long are treated as gone: reinstalls
+  /// mint a new device ID and leave the old entry behind.
+  static const installedTTL = Duration(days: 30);
+
+  static const _appPlatforms = {'android', 'ios', 'windows', 'macos', 'linux'};
 
   DeviceModel({
     required this.id,
@@ -28,7 +38,18 @@ class DeviceModel {
     this.lanDirectEnabled = false,
     this.lanDirectPort,
     this.lanDirectVersion,
+    this.appRemovedAt,
   });
+
+  /// Whether this entry is a real device that still has the app installed.
+  /// Browser sessions are not installations, so they only count while open.
+  bool get isInstalledAppDevice {
+    if (appRemovedAt != null) return false;
+    final platform = os.toLowerCase();
+    if (platform == 'web') return isOnline;
+    if (!_appPlatforms.contains(platform)) return false;
+    return DateTime.now().difference(lastSeen) < installedTTL;
+  }
 
   /// Returns true if device is online AND was seen within the TTL window.
   /// This handles edge cases where devices crash without setting isOnline=false.
@@ -77,8 +98,12 @@ class DeviceModel {
           false,
       lanDirectPort:
           priv?['lanDirectPort'] as int? ?? json['lanDirectPort'] as int?,
-      lanDirectVersion: priv?['lanDirectVersion'] as int? ??
-          json['lanDirectVersion'] as int?,
+      lanDirectVersion:
+          priv?['lanDirectVersion'] as int? ?? json['lanDirectVersion'] as int?,
+      appRemovedAt: switch (priv?['appRemovedAt']) {
+        final int ms => DateTime.fromMillisecondsSinceEpoch(ms),
+        _ => null,
+      },
     );
   }
 
