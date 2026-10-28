@@ -652,7 +652,6 @@ String _appCopy(String key, List<String> arguments, AppLocalizations locale) => 
   'uid740be84' => locale.uid740be84,
   'ui44cad7a6' => locale.ui44cad7a6,
   'uif9663874' => locale.uif9663874,
-  'ui60345894' => locale.ui60345894,
   'ui2b5d3fd5' => locale.ui2b5d3fd5,
   'ui32ab404a' => locale.ui32ab404a(arguments.length > 0 ? arguments[0] : ''),
   'ui927195cc' => locale.ui927195cc(arguments.length > 0 ? arguments[0] : ''),
@@ -1023,6 +1022,9 @@ String _appCopy(String key, List<String> arguments, AppLocalizations locale) => 
   'ui86e0e3ee' => locale.ui86e0e3ee,
   'uiSidebarExpand' => locale.uiSidebarExpand,
   'uiSidebarCollapse' => locale.uiSidebarCollapse,
+  'uiManageSavedDevice' => locale.uiManageSavedDevice,
+  'uiRemoveSavedDevice' => locale.uiRemoveSavedDevice,
+  'uiQueuePosition' => locale.uiQueuePosition(arguments.length > 0 ? arguments[0] : ''),
   _ => key,
 };
 const _appCopySourceKeys = <String, String>{
@@ -1626,7 +1628,6 @@ const _appCopySourceKeys = <String, String>{
   "Route: LAN socket": 'uid740be84',
   "Saved on this device over LAN.": 'ui44cad7a6',
   "Skipped because the file already exists.": 'uif9663874',
-  "detail": 'ui60345894',
   "Saved on recipient device over LAN.": 'ui2b5d3fd5',
   "Route: Nearby native": 'ui9dadb872',
   "Saved on this device over nearby native.": 'ui5e6f1bf1',
@@ -1963,4 +1964,6 @@ const _appCopySourceKeys = <String, String>{
   "Finishing": 'ui86e0e3ee',
   "Expand sidebar": 'uiSidebarExpand',
   "Collapse sidebar": 'uiSidebarCollapse',
+  "Manage saved device": 'uiManageSavedDevice',
+  "Remove saved device": 'uiRemoveSavedDevice',
 };

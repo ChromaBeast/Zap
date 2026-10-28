@@ -1,4 +1,3 @@
-import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'package:zap/shared/models/share_content_kind.dart';
 

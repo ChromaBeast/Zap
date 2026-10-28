@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -70,12 +71,12 @@ class CircularTargetCard extends StatelessWidget {
               !target.isOnline &&
               target.onRemoveTap != null)
             PopupMenuButton<String>(
-              tooltip: 'Manage saved device',
+              tooltip: AppCopy.text('uiManageSavedDevice'),
               onSelected: (_) => target.onRemoveTap!(),
-              itemBuilder: (_) => const [
+              itemBuilder: (_) => [
                 PopupMenuItem(
                   value: 'remove',
-                  child: Text('Remove saved device'),
+                  child: Text(AppCopy.text('uiRemoveSavedDevice')),
                 ),
               ],
             )

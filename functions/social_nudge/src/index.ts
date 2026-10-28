@@ -1,6 +1,7 @@
 import * as admin from "firebase-admin";
 import { SocialNudge } from "./social_nudge_callable";
 import {
+  CancelTransferSession,
   CreateTransferSession,
   KeepTransferSessionAlive,
 } from "./transfer_session_callable";
@@ -23,6 +24,7 @@ export {
   SocialNudge,
   CreateTransferSession,
   KeepTransferSessionAlive,
+  CancelTransferSession,
   GetTurnCredentials,
   CreateTransferRequest,
   RespondTransferRequest,

@@ -1,5 +1,7 @@
 part of 'auto_transfer_orchestrator.dart';
 
+const _friendLanTransportId = 'friend_lan_secure';
+
 List<TransferTransport> _transportsForMode(
   List<TransferTransport> transports,
   TransferSendMode mode,
@@ -11,8 +13,9 @@ List<TransferTransport> _transportsForMode(
                 transport.id == SmartTransferConnectionSubtype.webrtcDirect,
               TransferSendMode.local => {
                   SmartTransferConnectionSubtype.lanSocket,
+                  SmartTransferConnectionSubtype.nearbyNative,
                   SmartTransferConnectionSubtype.nearbyCompat,
-                  'friend_lan_secure',
+                  _friendLanTransportId,
                 }.contains(transport.id),
             })
         .toList();

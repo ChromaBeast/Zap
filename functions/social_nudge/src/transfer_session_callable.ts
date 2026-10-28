@@ -24,6 +24,10 @@ interface KeepTransferSessionAliveRequest {
   transferId: string;
 }
 
+interface CancelTransferSessionRequest {
+  transferId: string;
+}
+
 const SESSION_TTL_MS = 2 * 60 * 60 * 1000;
 const SESSION_EXTENSION_THRESHOLD_MS = 30 * 60 * 1000;
 const NEARBY_SESSION_WINDOW_MS = 60 * 1000;
@@ -188,5 +192,34 @@ export const KeepTransferSessionAlive = onCall(
       transferId,
       expiresAt: nextExpiresAt,
     };
+  },
+);
+
+/**
+ * Removes one of the caller's own sessions, e.g. after a friend LAN attempt
+ * failed before sending anything. The path is scoped to the caller's uid, so
+ * nobody can cancel another sender's session. Idempotent: a missing or
+ * already-expired session is reported as not cancelled rather than an error.
+ */
+export const CancelTransferSession = onCall(
+  async (request: CallableRequest<CancelTransferSessionRequest>) => {
+    const senderId = requireVerifiedUser(request);
+    const transferId = request.data?.transferId?.trim();
+    if (!transferId) {
+      throw new HttpsError(
+        "invalid-argument",
+        "Missing required field: transferId",
+      );
+    }
+
+    const transferRef = admin
+      .database()
+      .ref(`transfer_sessions/${senderId}/${transferId}`);
+    const snapshot = await transferRef.get();
+    if (!snapshot.exists() || snapshot.val() == null) {
+      return { transferId, cancelled: false };
+    }
+    await transferRef.remove();
+    return { transferId, cancelled: true };
   },
 );
