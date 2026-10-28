@@ -11,7 +11,8 @@ import 'dart:io'
         FileMode,
         FileSystemException,
         RandomAccessFile;
-import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
+import 'package:flutter/foundation.dart'
+    show kDebugMode, kIsWeb, visibleForTesting;
 import 'package:flutter/widgets.dart' show WidgetsBinding, AppLifecycleState;
 import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';

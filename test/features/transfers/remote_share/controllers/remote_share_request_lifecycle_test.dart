@@ -149,6 +149,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(
           navigatorKey: appRootNavigatorKey,
           home: const Scaffold(body: SizedBox.shrink())));
+      controller.onInit();
       await controller.initiateUserTransfer(
           ShareableFile(name: 'a', size: 10), 'friend-1',
           transferId: 'a');
@@ -173,6 +174,14 @@ void main() {
         _ => 'Failed (request)',
       };
       expect(controller.activeRemoteTransfers.single.status, expected);
+      // A late progress event must neither revive the row nor publish
+      // "transferring" to the RTDB node other devices watch.
+      final progressRef = db.ref('transfers/sender-1/a') as _RecordingRef;
+      final writesBefore = progressRef.updates.length;
+      webRTCManager.debugNotifyProgress('a', 0.5);
+      await tester.pump();
+      expect(controller.activeRemoteTransfers.single.status, expected);
+      expect(progressRef.updates, hasLength(writesBefore));
       expect(controller.activeRemoteTransfers.single.action, isNotNull);
       expect(recovery.jobs.single.status, expected);
       controller.activeRemoteTransfers.single.secondaryAction!();

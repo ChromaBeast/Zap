@@ -103,6 +103,9 @@ void main() {
       expect(_eventsFor(webRTCManager, 'transfer_admission_released'), isEmpty);
       await tester.pump(const Duration(seconds: 1));
       expect(controller.transfers.single.status, 'Transfer unavailable');
+      // A late progress event must not revive the ended row.
+      webRTCManager.debugNotifyProgress(request.senderTransferId!, 0.5);
+      expect(controller.transfers.single.status, 'Transfer unavailable');
       final releases = _eventsFor(webRTCManager, 'transfer_admission_released');
       expect(releases, hasLength(1));
       expect(releases.single.data['previousContext'], 'friend_receive:${request.id}');

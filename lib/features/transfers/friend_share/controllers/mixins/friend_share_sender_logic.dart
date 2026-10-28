@@ -129,7 +129,11 @@ extension FriendShareSenderLogic on FriendShareWorkflow {
       _orchestration.markRequestResolved(requestId);
     } catch (e) {
       for (final id in transferIds) {
-        _update(id, status: 'Cancel failed', detail: e.toString());
+        // The request is still pending, so keep the row live and cancellable.
+        _update(id,
+            status: 'Cancel failed',
+            detail: e.toString(),
+            phase: TransferUiPhase.waiting);
         _setAction(id);
       }
       ErrorFeedbackMapper.showToast(
