@@ -10,6 +10,9 @@ permissions:
 jobs:
   verify:
     name: Analyze, Test, and Guardrails
+    # A hung step would otherwise hold the single self-hosted runner for
+    # GitHub's 6-hour default.
+    timeout-minutes: 30
     # GitHub-hosted runners are blocked by Actions billing; run on the
     # self-hosted Mac like the deploy workflows. The repo is private, so
     # fork PRs cannot reach this runner.
@@ -43,6 +46,8 @@ jobs:
 
   browser:
     name: Browser transfers and compilation
+    # flutter test hangs instead of exiting when Chrome fails to launch.
+    timeout-minutes: 20
     # GitHub-hosted runners are blocked by Actions billing; run on the
     # self-hosted Mac like the deploy workflows. The repo is private, so
     # fork PRs cannot reach this runner.
