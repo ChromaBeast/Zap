@@ -1401,6 +1401,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ui7914d749 => 'Estimated';
 
   @override
+  String get ui48d3f4c1 =>
+      'Faster on the same Wi-Fi, slower over the internet.';
+
+  @override
   String get uif99fb30d => 'Remove invalid files';
 
   @override

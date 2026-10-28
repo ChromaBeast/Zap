@@ -1409,6 +1409,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ui7914d749 => 'अनुमानित';
 
   @override
+  String get ui48d3f4c1 => 'एक ही वाई-फ़ाई पर तेज़, इंटरनेट पर धीमा।';
+
+  @override
   String get uif99fb30d => 'अमान्य फ़ाइलें हटाएँ';
 
   @override
