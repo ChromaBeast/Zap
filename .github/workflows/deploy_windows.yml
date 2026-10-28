@@ -71,11 +71,25 @@ jobs:
               $p | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
             }
           }
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: false
+      # Use the SDK already installed on the Windows runner. The tool-cache
+      # copy from flutter-action is owned by NETWORK SERVICE, which git rejects
+      # as "dubious ownership" now that the runner runs as the signed-in user.
+      - name: Use the runner's Flutter SDK
+        env:
+          FLUTTER_ROOT_DIR: C:\Dev\flutter
+        run: |
+          $bin = Join-Path $env:FLUTTER_ROOT_DIR 'bin'
+          if (-not (Test-Path (Join-Path $bin 'flutter.bat'))) {
+            throw "Flutter not found at $env:FLUTTER_ROOT_DIR on this runner."
+          }
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          # Flutter may print setup messages before its JSON; parse from the brace.
+          $raw = (& (Join-Path $bin 'flutter.bat') --version --machine) -join "`n"
+          $info = $raw.Substring($raw.IndexOf('{')) | ConvertFrom-Json
+          if ($info.frameworkVersion -ne $env:FLUTTER_VERSION) {
+            throw "Runner Flutter is $($info.frameworkVersion); CI expects $env:FLUTTER_VERSION. Update C:\Dev\flutter."
+          }
+          Write-Host "Using Flutter $($info.frameworkVersion) from $env:FLUTTER_ROOT_DIR"
       - uses: actions/setup-python@v5
         env:
           # On self-hosted runners setup-python otherwise installs into
