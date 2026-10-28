@@ -10,7 +10,10 @@ permissions:
 jobs:
   verify:
     name: Analyze, Test, and Guardrails
-    runs-on: ubuntu-latest
+    # GitHub-hosted runners are blocked by Actions billing; run on the
+    # self-hosted Mac like the deploy workflows. The repo is private, so
+    # fork PRs cannot reach this runner.
+    runs-on: [self-hosted, macOS]
 
     steps:
       - name: Checkout
@@ -40,7 +43,10 @@ jobs:
 
   browser:
     name: Browser transfers and compilation
-    runs-on: ubuntu-latest
+    # GitHub-hosted runners are blocked by Actions billing; run on the
+    # self-hosted Mac like the deploy workflows. The repo is private, so
+    # fork PRs cannot reach this runner.
+    runs-on: [self-hosted, macOS]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -58,9 +64,15 @@ jobs:
       - name: Prepare browser database assets
         run: dart run scripts/prepare_web.dart
 
+      - name: Set up Chrome
+        id: chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
       - name: Test browser files and encrypted transfers
         env:
-          CHROME_EXECUTABLE: /usr/bin/google-chrome
+          CHROME_EXECUTABLE: ${{ steps.chrome.outputs.chrome-path }}
         run: >-
           flutter test --platform chrome
           test/shared/models/shareable_file_browser_test.dart
