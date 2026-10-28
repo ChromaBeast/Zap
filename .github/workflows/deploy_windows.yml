@@ -36,6 +36,10 @@ jobs:
           # Self-hosted runners keep the Flutter SDK and pub cache between runs.
           cache: false
       - uses: actions/setup-python@v5
+        env:
+          # On self-hosted runners setup-python otherwise installs into
+          # GitHub's /Users/runner/hostedtoolcache, which does not exist here.
+          AGENT_TOOLSDIRECTORY: ${{ runner.tool_cache }}
         with:
           python-version: '3.12'
       - run: flutter pub get
@@ -73,6 +77,10 @@ jobs:
           channel: stable
           cache: false
       - uses: actions/setup-python@v5
+        env:
+          # On self-hosted runners setup-python otherwise installs into
+          # GitHub's /Users/runner/hostedtoolcache, which does not exist here.
+          AGENT_TOOLSDIRECTORY: ${{ runner.tool_cache }}
         with:
           python-version: '3.12'
       - name: Read and validate release version
@@ -209,6 +217,10 @@ jobs:
           channel: stable
           cache: false
       - uses: actions/setup-python@v5
+        env:
+          # On self-hosted runners setup-python otherwise installs into
+          # GitHub's /Users/runner/hostedtoolcache, which does not exist here.
+          AGENT_TOOLSDIRECTORY: ${{ runner.tool_cache }}
         with:
           python-version: '3.12'
       - run: flutter pub get
