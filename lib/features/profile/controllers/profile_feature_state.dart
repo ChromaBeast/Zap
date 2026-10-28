@@ -35,7 +35,10 @@ class ProfileFeatureState extends AppFeatureState {
 
   int get deviceCount {
     if (!Zap.isRegistered<DeviceService>()) return 0;
-    return Zap.find<DeviceService>().myDevices.length;
+    return Zap.find<DeviceService>()
+        .myDevices
+        .where((device) => device.isInstalledAppDevice)
+        .length;
   }
 
   // Lifecycle.

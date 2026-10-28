@@ -121,7 +121,7 @@ void main() {
         id: 'other',
         name: 'Phone',
         os: 'ios',
-        lastSeen: DateTime(2026),
+        lastSeen: DateTime.now(),
         isOnline: false));
     Zap.put<DeviceService>(devices);
     Zap.put<FriendsService>(ProfileFriends());

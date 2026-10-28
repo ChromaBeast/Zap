@@ -64,7 +64,8 @@ class DevicePickerSection extends StatelessWidget {
       final mode = remoteWorkflow.sendMode.value;
       final devices = _orderedDevices(
         deviceService.myDevices
-            .where((d) => d.id != deviceService.currentDeviceId)
+            .where((d) =>
+                d.id != deviceService.currentDeviceId && d.isInstalledAppDevice)
             .toList(),
         ownerUid: currentUser?.uid,
         targetPrefs: targetPrefs,

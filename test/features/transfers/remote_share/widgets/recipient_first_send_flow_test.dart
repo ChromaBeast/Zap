@@ -57,7 +57,7 @@ Future<_Workflow> _mount(WidgetTester tester,
       id: 'device',
       name: 'Test device',
       os: 'Windows',
-      lastSeen: DateTime(2026),
+      lastSeen: DateTime.now(),
       isOnline: false,
     ));
   }

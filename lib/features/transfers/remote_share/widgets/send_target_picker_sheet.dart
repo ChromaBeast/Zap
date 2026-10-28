@@ -118,7 +118,8 @@ Future<void> showSendTargetPickerSheet(
                         controller.deviceService.myDevices
                             .where((device) =>
                                 device.id !=
-                                controller.deviceService.currentDeviceId)
+                                    controller.deviceService.currentDeviceId &&
+                                device.isInstalledAppDevice)
                             .toList(),
                         ownerUid: currentUid,
                       );

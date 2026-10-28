@@ -121,8 +121,10 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
   void _showDeviceOverridesSheet(BuildContext context) {
     final service =
         Zap.isRegistered<DeviceService>() ? Zap.find<DeviceService>() : null;
-    final devices =
-        service?.myDevices.toList(growable: false) ?? const <DeviceModel>[];
+    final devices = service?.myDevices
+            .where((device) => device.isInstalledAppDevice)
+            .toList(growable: false) ??
+        const <DeviceModel>[];
 
     _showOverridesSheet(
       context,
