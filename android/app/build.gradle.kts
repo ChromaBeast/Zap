@@ -88,8 +88,8 @@ android {
             isMinifyEnabled = true
             // Enable resource shrinking
             isShrinkResources = true
-            // ProGuard rules
-            proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
+            // The optimize variant omits -dontoptimize so R8 can optimise DEX code.
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }
