@@ -169,10 +169,12 @@ extension WebRTCTransferReceiver on WebRTCManager {
         )) {
       return;
     }
+    // Bound every platform, not just web: an oversized stream would otherwise
+    // be written to disk before finalize notices the size mismatch.
+    if (session.receivedBytes + chunk.length > session.expectedSize) {
+      throw StateError('Received more bytes than declared by the sender.');
+    }
     if (kIsWeb) {
-      if (session.receivedBytes + chunk.length > session.expectedSize) {
-        throw StateError('Received more bytes than declared by the sender.');
-      }
       session.webReceivedChunks.add(chunk);
     } else {
       session.decryptedWriteBuffer.add(chunk);

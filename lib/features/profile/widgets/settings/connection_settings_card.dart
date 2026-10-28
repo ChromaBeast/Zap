@@ -23,7 +23,6 @@ class ConnectionSettingsCard extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return AppGlassCard(
-      blur: 20,
       opacity: isDark ? 0.45 : 0.65,
       padding: EdgeInsets.zero,
       child: AppSettingsTile(

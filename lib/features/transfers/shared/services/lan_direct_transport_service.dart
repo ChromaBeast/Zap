@@ -17,6 +17,7 @@ import 'package:zap/features/transfers/shared/services/transfer/admission/transf
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/verified_file_replace.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transport_transfer_support.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/models/device_model.dart';
@@ -63,6 +64,14 @@ class LanDirectTransportService extends AppResource {
   static const _throughputUpgradeThresholdBps = 100 * 1024 * 1024;
   static const maxConcurrentIncoming = 3;
   static const _frameTimeout = Duration(seconds: 5);
+  static const _maxUnflushedBytes = 8 * 1024 * 1024;
+
+  /// The receiver verifies the whole file before acknowledging it, so the
+  /// wait has to grow with size (budgeting a slow 20 MB/s disk) or very large
+  /// files are reported failed on the sender after they were saved.
+  static Duration resultTimeoutFor(int fileSize) =>
+      const Duration(minutes: 5) +
+      Duration(seconds: fileSize ~/ (20 * 1024 * 1024));
 
   final DeviceService _deviceService;
   final AuthService _authService;

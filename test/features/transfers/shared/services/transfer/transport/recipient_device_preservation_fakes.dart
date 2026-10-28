@@ -70,6 +70,12 @@ class RecipientNearbyService extends Fake implements LocalNearbyService {
 
 class RecipientSessions extends Fake implements TransferSessionService {
   final recipients = <(String, String)>[];
+  final cancelled = <String>[];
+  @override
+  Future<void> cancelSession(String transferId) async {
+    cancelled.add(transferId);
+  }
+
   @override
   Future<TransferSessionCreateResult> createSessionResult({
     required String recipientUid,

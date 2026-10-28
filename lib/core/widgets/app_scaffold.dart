@@ -112,15 +112,18 @@ class _ZapScaffoldState extends State<AppScaffold>
           decoration: BoxDecoration(color: AppTokens.backgroundFor(context)),
         ),
         if (widget.ambient != AmbientMode.none)
-          IgnorePointer(
-            child: AnimatedBuilder(
-              animation: _ambientController,
-              builder: (context, _) => CustomPaint(
-                painter: AppAmbientPainter(
-                  mode: widget.ambient,
-                  progress: _ambientController.value,
-                  isDark: Theme.of(context).brightness == Brightness.dark,
-                  baseColor: baseColor,
+          // Isolated so the looping wash repaints alone, not the screen above.
+          RepaintBoundary(
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _ambientController,
+                builder: (context, _) => CustomPaint(
+                  painter: AppAmbientPainter(
+                    mode: widget.ambient,
+                    progress: _ambientController.value,
+                    isDark: Theme.of(context).brightness == Brightness.dark,
+                    baseColor: baseColor,
+                  ),
                 ),
               ),
             ),

@@ -41,11 +41,17 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       await _acquireIncomingSlot();
       try {
         while (true) {
-          final frame =
-              await reader.readFrame(timeout: const Duration(minutes: 10));
+          final frame = await reader.readFrame(
+            timeout: const Duration(minutes: 10),
+          );
           if (frame['type'] == 'batch_complete') break;
           if (frame['type'] != 'file_offer') break;
-          await _receiveFile(socket, reader, frame);
+          await _receiveFile(
+            socket,
+            reader,
+            frame,
+            senderDeviceId: hello['senderDeviceId'] as String?,
+          );
         }
       } finally {
         _releaseIncomingSlot();
@@ -62,8 +68,10 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
   Future<void> _receiveFile(
     Socket socket,
     _SocketReader reader,
-    LanSocketFrame frame,
-  ) async {
+    LanSocketFrame frame, {
+    String? senderDeviceId,
+  }) async {
+    final senderLabel = senderDeviceId ?? 'My Device';
     final transferId = frame.transferId ?? const Uuid().v4();
     _activeSockets[transferId] = socket;
     try {
@@ -71,18 +79,17 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       if ((frame.raw['fileSize'] as num? ?? frame.raw['size'] as num? ?? 0) <=
           65536) {
         TransportTransferSupport.stageContent(
-            transferId, frame.raw['contentKind']);
+          transferId,
+          frame.raw['contentKind'],
+        );
       }
       final relativePath = frame.raw['relativePath'] as String?;
       final size = (frame.raw['size'] as num?)?.toInt() ?? frame.fileSize ?? 0;
       final expectedSha256 = frame.raw['sha256'] as String?;
       final prefs = Zap.find<ReceivePreferencesService>();
       final destination = await prefs.initialDirectory();
-      final storage =
-          await Zap.find<StorageHealthService>().checkIncomingCapacity(
-        directoryPath: destination,
-        bytesNeeded: size,
-      );
+      final storage = await Zap.find<StorageHealthService>()
+          .checkIncomingCapacity(directoryPath: destination, bytesNeeded: size);
       if (!storage.writable || !storage.enoughSpace) {
         await _writeFrame(socket, {
           'action': 'reject',
@@ -109,6 +116,7 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
           fileSize: size,
           savedPath: resolved.finalPath,
           status: 'skipped',
+          senderLabel: senderLabel,
         );
         return;
       }
@@ -118,27 +126,30 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         await tempFile.parent.create(recursive: true);
       } catch (_) {}
       final storedProgress = await _readReceiveProgress(progressFile);
-      final existing = storedProgress ??
+      final existing =
+          storedProgress ??
           (await tempFile.exists() ? await tempFile.length() : 0);
       final offset = existing > size ? 0 : existing;
       if (existing > size && await tempFile.exists()) {
         await tempFile.delete();
         if (await progressFile.exists()) await progressFile.delete();
       }
-      _putTransfer(ActiveTransfer(
-        routeLabel: 'LAN Direct',
-        id: transferId,
-        fileName: fileName,
-        status: 'Receiving over local network…',
-        progress: size == 0 ? 0 : offset / size,
-        isDownload: true,
-        phase: TransferUiPhase.transferring,
-        detail: AppCopy.text('uid740be84'),
-      ));
+      _putTransfer(
+        ActiveTransfer(
+          routeLabel: 'LAN Direct',
+          id: transferId,
+          fileName: fileName,
+          status: 'Receiving over local network…',
+          progress: size == 0 ? 0 : offset / size,
+          isDownload: true,
+          phase: TransferUiPhase.transferring,
+          detail: AppCopy.text('uid740be84'),
+        ),
+      );
       await _notifyStart(transferId, fileName, true, 'Route: LAN socket');
       await _writeFrame(socket, {'action': 'receive', 'offset': offset});
       final startedAt = DateTime.now();
-      final output = await _openPreallocatedReceiveFile(
+      final output = await _openReceiveFile(
         tempFile: tempFile,
         size: size,
         offset: offset,
@@ -154,7 +165,6 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       var written = offset;
       var lastProgressMs = DateTime.now().millisecondsSinceEpoch;
       var lastProgressWrite = offset;
-      var receiveCompleted = false;
       try {
         await output.setPosition(written);
         while (written < size) {
@@ -189,46 +199,58 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
             );
           }
         }
-        receiveCompleted = true;
-      } finally {
-        if (!receiveCompleted && written < size) {
-          try {
-            await output.truncate(written);
-            await _writeReceiveProgress(progressFile, written);
-          } catch (_) {}
-        }
-        await output.close();
-      }
-      try {
-        final savedPath = await _finalizeIncoming(
-          resolved: resolved,
-          expectedSha256: expectedSha256,
-          actualSha256: digest?.close(),
-        );
-        await _completeReceive(
-          transferId: transferId,
-          fileName: fileName,
-          fileSize: size,
-          savedPath: savedPath,
-          status: 'completed',
-        );
-        if (await progressFile.exists()) await progressFile.delete();
-        await _writeFrame(socket, {
-          'status': 'completed',
-          'detail': 'Saved on this device over LAN.',
-        });
       } catch (error) {
+        // A dropped socket mid-file must still end the card, history and
+        // notification; otherwise it stays "Receiving…" forever.
+        await output.close();
+        await _discardPartial(tempFile, progressFile);
         await _failReceive(
           transferId: transferId,
           fileName: fileName,
           fileSize: size,
           detail: error.toString(),
+          senderLabel: senderLabel,
+        );
+        rethrow;
+      }
+      await output.close();
+      final String savedPath;
+      try {
+        savedPath = await _finalizeIncoming(
+          resolved: resolved,
+          expectedSha256: expectedSha256,
+          actualSha256: digest?.close(),
+        );
+      } catch (error) {
+        await _discardPartial(tempFile, progressFile);
+        await _failReceive(
+          transferId: transferId,
+          fileName: fileName,
+          fileSize: size,
+          detail: error.toString(),
+          senderLabel: senderLabel,
         );
         await _writeFrame(socket, {
           'status': 'failed',
           'detail': error.toString(),
         });
+        return;
       }
+      if (await progressFile.exists()) await progressFile.delete();
+      // Acknowledge before history, notifications and auto-open so slow
+      // post-processing cannot push the sender past its result timeout.
+      await _writeFrame(socket, {
+        'status': 'completed',
+        'detail': 'Saved on this device over LAN.',
+      });
+      await _completeReceive(
+        transferId: transferId,
+        fileName: fileName,
+        fileSize: size,
+        savedPath: savedPath,
+        status: 'completed',
+        senderLabel: senderLabel,
+      );
     } finally {
       _activeSockets.remove(transferId);
     }

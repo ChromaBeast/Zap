@@ -42,7 +42,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      ambient: AmbientMode.breathe,
+      ambient: AmbientMode.none,
       ambientColor: AppTokens.signalPurple,
       padding: EdgeInsets.zero,
       safeArea: false,

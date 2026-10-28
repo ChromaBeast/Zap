@@ -171,9 +171,9 @@ class SmartTransferCoordinator extends AppResource {
         routeQualityCache: _routeQualityCache ??=
             TransferRouteQualityCache(storage: _storage),
         networkHintProvider: () => _deviceService.currentLocalNetworkPrefix,
-        onDecisionRecorded: (_) {
+        onDecisionRecorded: (diagnostics) {
           _routeDiagnosticsRevision.value += 1;
-          _maybeNotifyRouteFallback(_autoTransferOrchestrator!.lastDecision);
+          _maybeNotifyRouteFallback(diagnostics);
         },
       );
       _lastOrchestratorNetworkPrefix = currentPrefix;

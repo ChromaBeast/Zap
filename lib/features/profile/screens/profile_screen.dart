@@ -37,7 +37,7 @@ class ProfileScreen extends ConsumerWidget {
     final profileCtrl = ref.watch(profileStateProvider);
 
     return AppScaffold(
-      ambient: AmbientMode.breathe,
+      ambient: AmbientMode.none,
       ambientColor: AppTokens.signalPurple,
       padding: EdgeInsets.zero,
       appBar: AppAppBar(

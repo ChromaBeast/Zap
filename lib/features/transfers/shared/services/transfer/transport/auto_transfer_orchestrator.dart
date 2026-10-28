@@ -12,6 +12,7 @@ import 'package:zap/features/transfers/shared/services/transfer/transport/auto_t
 
 part 'auto_transfer_orchestrator_diagnostics.dart';
 part 'auto_transfer_mode_policy.dart';
+part 'auto_transfer_probe_run.dart';
 
 class AutoTransferOrchestrator {
   AutoTransferOrchestrator({
@@ -50,59 +51,19 @@ class AutoTransferOrchestrator {
 
     final transports = _transportsForMode(_transports, job.mode);
     final networkHint = _networkHintProvider?.call();
-    final effectiveProbeTimeout = (job.target.device == null && job.target.nearbyPeer == null) ? const Duration(milliseconds: 800) : probeTimeout; // trim probe wait for remote-only peers
+    final effectiveProbeTimeout =
+        (job.target.device == null && job.target.nearbyPeer == null)
+            ? const Duration(milliseconds: 800)
+            : probeTimeout; // trim probe wait for remote-only peers
     final targetKey = job.target.cacheKey(networkHint: networkHint);
-    final allProbesCompleter = Completer<List<TransportProbeResult>>();
-    final allProbes = <TransportProbeResult>[];
-    final fastCompleter = Completer<List<TransportProbeResult>>();
-    final activeProbesCount = transports.length;
-    final peer = job.target.nearbyPeer;
-    final nearbyId = peer == null
-        ? null
-        : peer.publicKey == 'nearby-native'
-            ? SmartTransferConnectionSubtype.nearbyNative
-            : SmartTransferConnectionSubtype.nearbyCompat;
-    final waitForNearby = transports.any((t) => t.id == nearbyId);
-
-    void recordCompletion(TransportProbeResult result) {
-      allProbes.add(result);
-      if (!fastCompleter.isCompleted &&
-          (!waitForNearby || allProbes.any((p) => p.transportId == nearbyId)) &&
-          allProbes
-              .any((p) => p.available && p.score >= earlyExitScoreThreshold)) {
-        fastCompleter.complete(List.of(allProbes));
-      }
-      if (allProbes.length == activeProbesCount) {
-        if (!fastCompleter.isCompleted) {
-          fastCompleter.complete(List.of(allProbes));
-        }
-        if (!allProbesCompleter.isCompleted) {
-          allProbesCompleter.complete(List.of(allProbes));
-        }
-      }
-    }
-
-    if (transports.isEmpty) {
-      fastCompleter.complete([]);
-      allProbesCompleter.complete([]);
-    } else {
-      for (final transport in transports) {
-        safeTransferProbe(transport, job.target, effectiveProbeTimeout).then(
-          recordCompletion,
-          onError: (Object error) {
-            recordCompletion(TransportProbeResult.unavailable(
-              transportId: transport.id,
-              routeKind: 'unknown',
-              connectionSubtype: 'unknown',
-              failureReason: TransportFailureReason.failed,
-              detail: error.toString(),
-            ));
-          },
-        );
-      }
-    }
-
-    var probes = await fastCompleter.future;
+    final probeRun = _startProbes(
+      transports,
+      job.target,
+      effectiveProbeTimeout,
+    );
+    final allProbesCompleter = probeRun.all;
+    final nearbyId = probeRun.nearbyId;
+    var probes = await probeRun.fast;
     if (job.target.device != null &&
         probes.any((p) =>
             p.transportId == SmartTransferConnectionSubtype.lanSocket &&
@@ -111,7 +72,7 @@ class AutoTransferOrchestrator {
             p.transportId == SmartTransferConnectionSubtype.webrtcDirect)) {
       probes = await allProbesCompleter.future.timeout(
         const Duration(milliseconds: 20),
-        onTimeout: () => List.of(allProbes),
+        onTimeout: () => List.of(probeRun.completed),
       );
     }
 
@@ -146,10 +107,19 @@ class AutoTransferOrchestrator {
               ? await transport.send(job, probeResult: probe)
               : await prepared.commit();
           if (result.started || result.terminalFailure) {
-            _routeQualityCache.recordSuccess(
-              targetKey: targetKey,
-              transportId: result.transportId,
-            );
+            // A terminal failure still ends routing (the batch must not be
+            // resent), but it is not evidence that the route is good.
+            if (result.started) {
+              _routeQualityCache.recordSuccess(
+                targetKey: targetKey,
+                transportId: result.transportId,
+              );
+            } else {
+              _routeQualityCache.recordFailure(
+                targetKey: targetKey,
+                transportId: result.transportId,
+              );
+            }
             selectedTransportId = result.transportId;
             _recordDecision(
               target: job.target,
@@ -205,6 +175,15 @@ class AutoTransferOrchestrator {
         remoteProbe == null ? null : _transportById(remoteProbe.transportId);
     final nearbyProbe =
         initialRanked.where((p) => p.transportId == nearbyId).firstOrNull;
+    // The secure friend LAN route outranks the generic nearby route for the
+    // same peer, so it must not be skipped by the nearby-first branch below.
+    final friendLanProbe = initialRanked
+        .where((p) => p.transportId == _friendLanTransportId)
+        .firstOrNull;
+    if (nearbyProbe != null && friendLanProbe != null) {
+      final result = await tryRanked([friendLanProbe]);
+      if (result != null) return result;
+    }
     if (nearbyProbe != null) {
       // Give LAN its usual head start, then try the selected local peer before
       // preparing an internet route. Dispose a LAN connection that arrives late.
