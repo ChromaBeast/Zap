@@ -8,8 +8,10 @@ import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_
 import 'package:zap/shared/models/realtime_presence_models.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
 
 part 'discovery_service_nearby.dart';
+part 'discovery_service_network_hint.dart';
 
 /// A single nearby device that has an active discovery window.
 class DiscoveryPeer {
@@ -56,16 +58,22 @@ class DiscoveryPeer {
 class DiscoveryService extends AppResource {
   static const _windowMinutes = 15;
   static const _windowDuration = Duration(minutes: _windowMinutes);
+  static const _serverNetworkHintTtl = Duration(minutes: 5);
 
   final FirebaseDatabase _db;
   final AuthService _auth;
+  final Future<String?> Function(String deviceId) _fetchNetworkHint;
 
   StreamSubscription? _authSub;
   StreamSubscription<DatabaseEvent>? _nearbySub;
 
-  DiscoveryService({FirebaseDatabase? db, AuthService? auth})
-      : _db = db ?? FirebaseDatabase.instance,
-        _auth = auth ?? Zap.find<AuthService>();
+  DiscoveryService({
+    FirebaseDatabase? db,
+    AuthService? auth,
+    Future<String?> Function(String deviceId)? fetchNetworkHint,
+  })  : _db = db ?? FirebaseDatabase.instance,
+        _auth = auth ?? Zap.find<AuthService>(),
+        _fetchNetworkHint = fetchNetworkHint ?? _fetchNetworkHintFromServer;
 
   final isDiscoverable = false.signal;
   final remainingSeconds = 0.signal;
@@ -76,13 +84,17 @@ class DiscoveryService extends AppResource {
   DatabaseReference? _myRef;
   String? _activeNearbyNetworkHintHash;
   bool _shouldWatchNearby = false;
+  int _nearbyWatchGeneration = 0;
+  String? _serverNetworkHint;
+  String? _serverNetworkHintLocalKey;
+  DateTime? _serverNetworkHintFetchedAt;
 
   @override
   void onInit() {
     super.onInit();
     _authSub = _auth.userChanges.listen((user) {
       if (user != null && _shouldWatchNearby) {
-        _startWatchingNearbyInternal();
+        unawaited(_startWatchingNearbyInternal());
       } else {
         stopWatchingNearby(clearPeers: false);
         _clearNearbyPeersSafely();
@@ -98,7 +110,7 @@ class DiscoveryService extends AppResource {
 
     final deviceService = Zap.find<DeviceService>();
     final deviceId = deviceService.currentDeviceId;
-    final networkHintHash = deviceService.currentNetworkHintHash;
+    final networkHintHash = await _resolveDiscoveryNetworkHint();
     if (deviceId == null ||
         deviceId.isEmpty ||
         networkHintHash == null ||
@@ -171,7 +183,7 @@ class DiscoveryService extends AppResource {
 
   void startWatchingNearby() {
     _shouldWatchNearby = true;
-    _startWatchingNearbyInternal();
+    unawaited(_startWatchingNearbyInternal());
   }
 
   @override

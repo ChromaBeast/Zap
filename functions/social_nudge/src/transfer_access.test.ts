@@ -7,9 +7,17 @@ import {
   mockGetUser,
   mockSendEachForMulticast,
   resetHarness,
+  setSecretValue,
 } from "./test_harness";
 
-const { hashNetworkHint } = require("./transfer_access");
+const { deriveNetworkHint } = require("./network_hint");
+const SENDER_IP = "203.0.113.7";
+// The first entry is caller-supplied; only the appended last hop counts.
+const SENDER_NETWORK = {
+  rawRequest: { headers: { "x-forwarded-for": `198.51.100.9, ${SENDER_IP}` } },
+};
+const hashNetworkHint = (prefix: string) =>
+  deriveNetworkHint(`4:${SENDER_IP}`, prefix);
 const indexModule = require("./index");
 const CreateTransferSession = indexModule.CreateTransferSession.handler;
 const KeepTransferSessionAlive = indexModule.KeepTransferSessionAlive.handler;
@@ -20,6 +28,7 @@ const SocialNudge = indexModule.SocialNudge.handler;
 describe("transfer access contract", () => {
   beforeEach(() => {
     resetHarness();
+    setSecretValue("ZAP_NETWORK_HINT_SECRET", "test-network-hint-secret");
     mockGetUser.mockResolvedValue({
       uid: "sender-uid",
       displayName: "Test Sender",
@@ -160,6 +169,7 @@ describe("transfer access contract", () => {
         senderDeviceId: "phone",
       },
       {
+        ...SENDER_NETWORK,
         auth: {
           uid: "alice",
           token: {},
@@ -192,6 +202,43 @@ describe("transfer access contract", () => {
           senderDeviceId: "phone",
         },
         {
+          ...SENDER_NETWORK,
+          auth: {
+            uid: "alice",
+            token: {},
+          },
+        },
+      ),
+    ).rejects.toMatchObject({
+      code: "permission-denied",
+    });
+  });
+
+  test("CreateTransferSession rejects nearby claims from a different public network", async () => {
+    addDevice("alice", "phone", {
+      localNetworkPrefix: "192.168.1",
+    });
+    addDevice("bob", "laptop");
+    addDiscoveryWindow(hashNetworkHint, {
+      uid: "bob",
+      deviceId: "laptop",
+      displayName: "Bob Laptop",
+      localNetworkPrefix: "192.168.1",
+      expiresAt: Date.now() + 10 * 60 * 1000,
+    });
+
+    await expect(
+      CreateTransferSession(
+        {
+          recipientUid: "bob",
+          recipientDeviceId: "laptop",
+          senderDeviceId: "phone",
+        },
+        {
+          // Spoofing the victim's address as the first hop must not help.
+          rawRequest: {
+            headers: { "x-forwarded-for": `${SENDER_IP}, 192.0.2.44` },
+          },
           auth: {
             uid: "alice",
             token: {},
@@ -215,6 +262,7 @@ describe("transfer access contract", () => {
           senderDeviceId: "phone",
         },
         {
+          ...SENDER_NETWORK,
           auth: {
             uid: "alice",
             token: {},
@@ -240,6 +288,7 @@ describe("transfer access contract", () => {
     });
 
     const context = {
+      ...SENDER_NETWORK,
       auth: {
         uid: "alice",
         token: {},
@@ -514,6 +563,7 @@ describe("transfer access contract", () => {
           filename: "hello.txt",
         },
         {
+          ...SENDER_NETWORK,
           auth: {
             uid: "alice",
             token: {},

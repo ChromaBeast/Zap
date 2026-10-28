@@ -11,6 +11,7 @@ import {
   writeNearbyAudit,
 } from "./nearby_limits";
 import { resolveTransferAuthorization } from "./transfer_access";
+import { NETWORK_HINT_SECRET, clientNetworkScope } from "./network_hint";
 
 interface TransferSessionRequest {
   recipientUid: string;
@@ -34,6 +35,7 @@ const NEARBY_SESSION_WINDOW_MS = 60 * 1000;
 const MAX_NEARBY_SESSIONS_PER_MINUTE = 6;
 
 export const CreateTransferSession = onCall(
+  { secrets: [NETWORK_HINT_SECRET] },
   async (request: CallableRequest<TransferSessionRequest>) => {
     const data = request.data;
     const senderId = requireVerifiedUser(request);
@@ -52,6 +54,7 @@ export const CreateTransferSession = onCall(
       recipientUid,
       recipientDeviceId,
       senderDeviceId,
+      senderNetworkScope: clientNetworkScope(request.rawRequest),
       requireRecipientDevice: true,
     });
     let acceptedTransferIds: string[] | null = null;

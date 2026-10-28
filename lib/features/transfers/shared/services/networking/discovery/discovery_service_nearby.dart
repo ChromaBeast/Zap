@@ -1,10 +1,17 @@
 part of 'discovery_service.dart';
 
 extension DiscoveryServiceNearby on DiscoveryService {
-  void _startWatchingNearbyInternal() {
+  Future<void> _startWatchingNearbyInternal() async {
     if (_auth.currentUser == null) return;
 
-    final networkHintHash = Zap.find<DeviceService>().currentNetworkHintHash;
+    final generation = ++_nearbyWatchGeneration;
+    final networkHintHash = await _resolveDiscoveryNetworkHint();
+    // A stop or a newer start ran while the hint was being fetched.
+    if (generation != _nearbyWatchGeneration ||
+        !_shouldWatchNearby ||
+        _auth.currentUser == null) {
+      return;
+    }
     if (networkHintHash == null || networkHintHash.isEmpty) {
       _nearbySub?.cancel();
       _nearbySub = null;
@@ -66,6 +73,7 @@ extension DiscoveryServiceNearby on DiscoveryService {
 
   void stopWatchingNearby({bool clearPeers = true}) {
     _shouldWatchNearby = false;
+    _nearbyWatchGeneration++;
     _nearbySub?.cancel();
     _nearbySub = null;
     _activeNearbyNetworkHintHash = null;

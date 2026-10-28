@@ -24,6 +24,12 @@ describe("accept friend request callable", () => {
           displayName: "Bob",
         };
       }
+      if (uid === "alice") {
+        return {
+          email: "alice@example.com",
+          displayName: "Alice",
+        };
+      }
 
       return {
         email: "",
@@ -89,6 +95,35 @@ describe("accept friend request callable", () => {
       email: "bob@example.com",
       displayName: "Bob",
       isFavorite: false,
+    });
+  });
+
+  test("records the requester's Auth email, not a planted profile email", async () => {
+    addUserProfile("alice", {
+      email: "ceo@example.com",
+      displayName: "Alice",
+    });
+    addUserProfile("bob", {
+      email: "bob@example.com",
+      displayName: "Bob",
+    });
+    const edge = {
+      fromUserId: "alice",
+      fromEmail: "ceo@example.com",
+      fromDisplayName: "Alice",
+      toUserId: "bob",
+      toEmail: "bob@example.com",
+    };
+    addIncomingRequestEdge("bob", "alice", edge);
+    addOutgoingRequestEdge("alice", "bob", edge);
+
+    await AcceptFriendRequest(
+      { requesterUid: "alice" },
+      { auth: { uid: "bob" } }
+    );
+
+    expect(getFirestoreValue("users/bob/friends/alice")).toMatchObject({
+      email: "alice@example.com",
     });
   });
 

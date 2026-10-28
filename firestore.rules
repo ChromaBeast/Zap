@@ -25,25 +25,25 @@ service cloud.firestore {
       ]);
     }
 
-    function userExists(userId) {
-      return exists(/databases/$(database)/documents/users/$(userId));
+    // Email fields feed friend requests and people lookup, so they must match
+    // the signed-in identity rather than whatever the client chose to write.
+    function emailFieldsMatchAuth() {
+      let email = request.auth.token.get('email', null);
+      let data = request.resource.data;
+      return (!('email' in data) || data.email == email) &&
+        (!('searchableEmail' in data) ||
+          data.searchableEmail == (email == null ? null : email.lower()));
     }
 
-    function userEmail(userId) {
-      return get(/databases/$(database)/documents/users/$(userId)).data.email;
-    }
-
-    function userDisplayName(userId) {
-      return get(/databases/$(database)/documents/users/$(userId)).data.displayName;
+    function emailFieldsUnchangedOrMatchAuth() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+        'email',
+        'searchableEmail'
+      ]) || emailFieldsMatchAuth();
     }
 
     function userVisibility(userId) {
       return get(/databases/$(database)/documents/users/$(userId)).data.visibility;
-    }
-
-    function userAcceptsInvites(userId) {
-      let value = get(/databases/$(database)/documents/users/$(userId)).data.acceptsInvites;
-      return value == true || value == null;
     }
 
     function isBlocked(ownerId, targetId) {
@@ -78,30 +78,12 @@ service cloud.firestore {
         outgoingRequestExists(fromUserId, toUserId);
     }
 
-    function validFriendRequest(fromUserId, toUserId) {
-      return userExists(fromUserId) &&
-        userExists(toUserId) &&
-        !isBlockedEitherWay(fromUserId, toUserId) &&
-        userAcceptsInvites(toUserId) &&
-        request.resource.data.fromUserId == fromUserId &&
-        request.resource.data.toUserId == toUserId &&
-        request.resource.data.fromEmail == userEmail(fromUserId) &&
-        request.resource.data.fromDisplayName == userDisplayName(fromUserId) &&
-        request.resource.data.toEmail == userEmail(toUserId);
-    }
-
-    function validFriendDirectoryEntry(userId, friendId) {
-      return userExists(friendId) &&
-        !isBlockedEitherWay(userId, friendId) &&
-        request.resource.data.userId == friendId &&
-        request.resource.data.email == userEmail(friendId) &&
-        request.resource.data.displayName == userDisplayName(friendId);
-    }
-
     match /users/{userId} {
       allow read, delete: if isOwner(userId);
-      allow create: if isOwner(userId) && hasNoHandleIdentity();
-      allow update: if isOwner(userId) && handleIdentityUnchanged();
+      allow create: if isOwner(userId) && hasNoHandleIdentity() &&
+        emailFieldsMatchAuth();
+      allow update: if isOwner(userId) && handleIdentityUnchanged() &&
+        emailFieldsUnchangedOrMatchAuth();
 
       match /public/{doc} {
         allow read: if doc == 'profile' &&
@@ -118,24 +100,22 @@ service cloud.firestore {
               )
             )
           );
-        allow create: if isOwner(userId) && doc == 'profile' && hasNoHandleIdentity();
-        allow update: if isOwner(userId) && doc == 'profile' && handleIdentityUnchanged();
+        allow create: if isOwner(userId) && doc == 'profile' &&
+          hasNoHandleIdentity() && emailFieldsMatchAuth();
+        allow update: if isOwner(userId) && doc == 'profile' &&
+          handleIdentityUnchanged() && emailFieldsUnchangedOrMatchAuth();
       }
 
       match /friends/{friendId} {
-        allow read, update: if isOwner(userId);
+        allow read: if isOwner(userId);
+        // Entries are created by AcceptFriendRequest. Owners may star them and
+        // refresh the cached profile fields, which only they ever see.
+        allow update: if isOwner(userId) &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['isFavorite', 'displayName', 'email']);
         allow delete: if isOwner(userId) ||
-          (isAuthenticated() &&
-           (request.auth.uid == friendId ||
-            request.auth.uid == resource.data.userId));
-        allow create: if
-          (isOwner(userId) &&
-           validFriendDirectoryEntry(userId, friendId) &&
-           hasPendingFriendRequest(friendId, userId)) ||
-          (isAuthenticated() &&
-           request.auth.uid == friendId &&
-           validFriendDirectoryEntry(userId, friendId) &&
-           hasPendingFriendRequest(userId, friendId));
+          (isAuthenticated() && request.auth.uid == friendId);
+        allow create: if false;
       }
 
       match /blockedUsers/{blockedUid} {
@@ -150,19 +130,15 @@ service cloud.firestore {
         allow read: if isOwner(userId);
         allow delete: if isOwner(userId) ||
           (isAuthenticated() && request.auth.uid == fromUserId);
-        allow create: if isAuthenticated() &&
-          request.auth.uid == fromUserId &&
-          validFriendRequest(fromUserId, userId);
-        allow update: if false;
+        // Created only by SendFriendRequest, which checks discoverability.
+        allow create, update: if false;
       }
 
       match /outgoingRequests/{toUserId} {
         allow read: if isOwner(userId);
         allow delete: if isOwner(userId) ||
           (isAuthenticated() && request.auth.uid == toUserId);
-        allow create: if isOwner(userId) &&
-          validFriendRequest(userId, toUserId);
-        allow update: if false;
+        allow create, update: if false;
       }
     }
 

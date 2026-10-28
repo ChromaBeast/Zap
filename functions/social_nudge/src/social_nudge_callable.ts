@@ -6,6 +6,7 @@ import {
   TransferAuthorizationMode,
   resolveTransferAuthorization,
 } from "./transfer_access";
+import { NETWORK_HINT_SECRET, clientNetworkScope } from "./network_hint";
 import {
   cleanupStaleTokens,
   collectTokens,
@@ -23,6 +24,7 @@ interface SocialNudgeRequest {
 }
 
 export const SocialNudge = onCall(
+  { secrets: [NETWORK_HINT_SECRET] },
   async (request: CallableRequest<SocialNudgeRequest>) => {
     const data = request.data;
     const authenticatedUid = requireVerifiedUser(request);
@@ -54,6 +56,7 @@ export const SocialNudge = onCall(
       senderDeviceId,
       recipientUid,
       recipientDeviceId,
+      senderNetworkScope: clientNetworkScope(request.rawRequest),
       requireRecipientDevice: senderId === recipientUid,
     });
 
