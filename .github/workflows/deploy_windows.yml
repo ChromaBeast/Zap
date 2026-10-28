@@ -26,13 +26,15 @@ jobs:
   validate:
     name: Validate Codebase
     runs-on: [self-hosted, macOS]
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
-          cache: true
+          # Self-hosted runners keep the Flutter SDK and pub cache between runs.
+          cache: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -47,6 +49,7 @@ jobs:
   build:
     name: Build Windows Installer and Signed Update Feed
     runs-on: [self-hosted, Windows]
+    timeout-minutes: 60
     defaults:
       run:
         shell: powershell -ExecutionPolicy Bypass -Command ". '{0}'"
@@ -68,15 +71,10 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
-          cache: true
+          cache: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Ensure OpenSSL is available
-        run: |
-          if (!(Get-Command openssl -ErrorAction SilentlyContinue)) {
-            "$env:ProgramFiles/Git/usr/bin" >> $env:GITHUB_PATH
-          }
       - name: Read and validate release version
         id: version
         env:
@@ -202,25 +200,17 @@ jobs:
   build_macos:
     name: Build Universal macOS DMG and Signed Update Feed
     runs-on: [self-hosted, macOS]
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
-          cache: true
+          cache: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Cache pub packages
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.pub-cache
-            .dart_tool
-          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
-          restore-keys: |
-            pub-${{ runner.os }}-
       - run: flutter pub get
       - name: Build macOS release with update verification
         shell: bash
@@ -268,6 +258,7 @@ jobs:
     needs: [validate, build, build_macos]
     if: startsWith(github.ref, 'refs/tags/') || inputs.publish == true
     runs-on: [self-hosted, macOS]
+    timeout-minutes: 15
     environment: windows-release
     steps:
       - uses: actions/download-artifact@v4

@@ -6,6 +6,10 @@ on:
       - 'v*'
     branches:
       - main
+    # Ignored for tag pushes, so releases always run.
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   workflow_dispatch:
 
 permissions:
@@ -13,7 +17,8 @@ permissions:
 
 concurrency:
   group: play-deploy-${{ github.ref }}
-  cancel-in-progress: false
+  # Superseded main-branch lint runs are cancelled; releases never are.
+  cancel-in-progress: ${{ github.ref_type == 'branch' && github.event_name == 'push' }}
 
 env:
   FLUTTER_VERSION: '3.47.7'
@@ -22,15 +27,19 @@ jobs:
   deploy:
     name: Build & Deploy to Internal Track
     runs-on: [self-hosted, macOS]
+    timeout-minutes: 60
     env:
       LC_ALL: en_US.UTF-8
       LANG: en_US.UTF-8
+      # Main-branch pushes only lint; the Android toolchain is release-only.
+      RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Configure Android SDK
+        if: env.RELEASE == 'true'
         run: |
           if [ -d "/Volumes/ExtSSD/Developer/AndroidSDK" ]; then
             echo "ANDROID_HOME=/Volumes/ExtSSD/Developer/AndroidSDK" >> "$GITHUB_ENV"
@@ -41,7 +50,7 @@ jobs:
           fi
 
       - name: Validate release secrets present
-        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        if: env.RELEASE == 'true'
         env:
           GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -56,28 +65,25 @@ jobs:
           test -n "$ANDROID_KEY_ALIAS"
 
       - name: Set up Java
+        if: env.RELEASE == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Setup Gradle
+        if: env.RELEASE == 'true'
         uses: gradle/actions/setup-gradle@v4
+        with:
+          # ~/.gradle persists on the self-hosted runner.
+          cache-disabled: true
 
       - name: Accept Android licenses
+        if: env.RELEASE == 'true'
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
-      - name: Cache NDK and CMake
-        uses: actions/cache@v4
-        with:
-          path: |
-            ${{ env.ANDROID_HOME }}/ndk/29.0.14206865
-            ${{ env.ANDROID_HOME }}/cmake/3.22.1
-          key: ndk-cmake-29.0.14206865-3.22.1
-          restore-keys: |
-            ndk-cmake-
-
       - name: Install NDK and CMake
+        if: env.RELEASE == 'true'
         run: |
           if [ ! -d "$ANDROID_HOME/ndk/29.0.14206865" ] || [ ! -d "$ANDROID_HOME/cmake/3.22.1" ]; then
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" "cmake;3.22.1"
@@ -88,22 +94,14 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
-          cache: true
-
-      - name: Cache pub packages
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.pub-cache
-            .dart_tool
-          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
-          restore-keys: |
-            pub-${{ runner.os }}-
+          # The SDK and pub cache persist in the self-hosted runner's tool cache.
+          cache: false
 
       - name: Install dependencies
         run: flutter pub get
 
       - name: Precache Flutter Android artifacts
+        if: env.RELEASE == 'true'
         run: flutter precache --android
 
       - name: Check handwritten Dart file lengths
@@ -113,13 +111,14 @@ jobs:
         run: flutter analyze lib
 
       - name: Setup Fastlane
+        if: env.RELEASE == 'true'
         run: |
           cd android
           bundle config set --local path 'vendor/bundle'
           bundle install --jobs 4 --retry 3
 
       - name: Create and validate Google Play API key
-        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        if: env.RELEASE == 'true'
         env:
           GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON }}
         run: |
@@ -129,18 +128,18 @@ jobs:
           echo "Google Play service account JSON is valid"
 
       - name: Validate Google Play credentials
-        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        if: env.RELEASE == 'true'
         working-directory: android
         run: bundle exec fastlane run validate_play_store_json_key json_key:"$(pwd)/fastlane/api-key.json"
 
       - name: Decode Keystore
-        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        if: env.RELEASE == 'true'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
 
       - name: Create key.properties
-        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        if: env.RELEASE == 'true'
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -152,7 +151,7 @@ jobs:
           echo "storeFile=upload-keystore.jks" >> android/key.properties
 
       - name: Build and Deploy with Fastlane
-        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        if: env.RELEASE == 'true'
         working-directory: android
         run: bundle exec fastlane internal
 
