@@ -154,8 +154,20 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
     required String senderLabel,
   }) async {
     _lastNotificationMs.remove(transferId);
+    // A skipped file is decided before the receive row is created, so build it
+    // here; force-unwrapping crashed the socket and dropped the rest of the batch.
+    final transfer = _find(transferId) ??
+        ActiveTransfer(
+          routeLabel: 'LAN Direct',
+          id: transferId,
+          fileName: fileName,
+          status: 'Skipped',
+          progress: 1,
+          isDownload: true,
+          phase: TransferUiPhase.completed,
+        );
     _putTransfer(
-      _find(transferId)!.copyWith(
+      transfer.copyWith(
         status: status == 'completed' ? 'Completed' : 'Skipped',
         progress: 1,
         phase: TransferUiPhase.completed,

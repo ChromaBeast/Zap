@@ -64,18 +64,28 @@ void main() {
       expect(File('${lan.inbox}/photo.jpg.zap-backup').existsSync(), isFalse);
     });
 
-    test('skip policy leaves the existing file untouched', () async {
+    test('skip policy leaves the existing file and keeps the batch going',
+        () async {
       lan.prefs.policy = DuplicateNamePolicy.skip;
       await File('${lan.inbox}/photo.jpg').create(recursive: true);
       await File('${lan.inbox}/photo.jpg').writeAsString('old');
 
       final sent = await lan.sender.sendFilesToDevice(
         lan.target,
-        [await outgoing('photo.jpg', 'new'.codeUnits)],
+        [
+          await outgoing('photo.jpg', 'new'.codeUnits),
+          await outgoing('notes.txt', 'next'.codeUnits),
+        ],
       );
 
       expect(sent, isTrue);
       expect(await File('${lan.inbox}/photo.jpg').readAsString(), 'old');
+      // The receiver used to crash on the skip and drop every later file.
+      expect(await File('${lan.inbox}/notes.txt').readAsString(), 'next');
+      expect(
+        lan.receiver.activeTransfers.map((t) => (t.fileName, t.status)),
+        contains(('photo.jpg', 'Skipped')),
+      );
     });
 
     test('a full disk fails the started batch even in silent mode', () async {
