@@ -99,7 +99,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
             throw checksumErrors[index]!;
           }
 
-          await _writeFrame(socket, {
+          await prepared.guard(_writeFrame(socket, {
             'type': 'file_offer',
             'transferId': transferId,
             'fileName': file.name,
@@ -108,7 +108,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
               'contentKind': file.contentKind.name,
             'size': file.size,
             'sha256': checksum,
-          });
+          }));
           final decision = await reader.readFrame(
               timeout: LanDirectTransportService._frameTimeout);
           final action = decision['action'] as String?;
@@ -138,7 +138,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
           final offset = (decision['offset'] as num?)?.toInt() ?? 0;
           final startedAt = DateTime.now();
           await _sendFileBytesPipelined(
-            socket: socket,
+            connection: prepared,
             filePath: file.path!,
             fileSize: file.size,
             offset: offset,
@@ -175,7 +175,8 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
           _activeSockets.remove(transferId);
         }
       }
-      await _writeFrame(socket, const {'type': 'batch_complete'});
+      await prepared
+          .guard(_writeFrame(socket, const {'type': 'batch_complete'}));
       return started;
     } catch (error) {
       Zap.log('LanDirectTransport: sendFilesToDevice failed: $error');
@@ -209,7 +210,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
   }
 
   Future<void> _sendFileBytesPipelined({
-    required Socket socket,
+    required PreparedLanConnection connection,
     required String filePath,
     required int fileSize,
     required int offset,
@@ -217,6 +218,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
     required String fileName,
     required DateTime startedAt,
   }) async {
+    final socket = connection.socket;
     final file = File(filePath);
     final reader = await file.open();
     var chunkSize = LanDirectTransportService._defaultChunkSize;
@@ -242,7 +244,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
         sent += chunk.length;
         unflushed += chunk.length;
         if (unflushed >= LanDirectTransportService._maxUnflushedBytes) {
-          await socket.flush();
+          await connection.guard(socket.flush());
           unflushed = 0;
         }
 
@@ -266,7 +268,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
         }
       }
 
-      await socket.flush();
+      await connection.guard(socket.flush());
     } finally {
       await reader.close();
     }
