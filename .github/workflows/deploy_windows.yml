@@ -35,13 +35,23 @@ jobs:
           channel: stable
           # Self-hosted runners keep the Flutter SDK and pub cache between runs.
           cache: false
-      - uses: actions/setup-python@v5
-        env:
-          # On self-hosted runners setup-python otherwise installs into
-          # GitHub's /Users/runner/hostedtoolcache, which does not exist here.
-          AGENT_TOOLSDIRECTORY: ${{ runner.tool_cache }}
-        with:
-          python-version: '3.12'
+      # setup-python's macOS builds are compiled to live under
+      # /Users/runner/hostedtoolcache, which cannot exist on this Mac whatever
+      # AGENT_TOOLSDIRECTORY says. The release scripts only need the standard
+      # library, so use the Mac's Homebrew Python as python3/python.
+      - name: Use the runner's Python
+        run: |
+          py=/opt/homebrew/bin/python3.11
+          if [ ! -x "$py" ]; then
+            echo "::error::$py not found on this runner (brew install python@3.11)."
+            exit 1
+          fi
+          shim="$RUNNER_TEMP/python-bin"
+          mkdir -p "$shim"
+          ln -sf "$py" "$shim/python3"
+          ln -sf "$py" "$shim/python"
+          echo "$shim" >> "$GITHUB_PATH"
+          "$py" --version
       - run: flutter pub get
       - run: dart run scripts/check_dart_file_lengths.dart
       - run: flutter analyze lib
@@ -230,13 +240,23 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: false
-      - uses: actions/setup-python@v5
-        env:
-          # On self-hosted runners setup-python otherwise installs into
-          # GitHub's /Users/runner/hostedtoolcache, which does not exist here.
-          AGENT_TOOLSDIRECTORY: ${{ runner.tool_cache }}
-        with:
-          python-version: '3.12'
+      # setup-python's macOS builds are compiled to live under
+      # /Users/runner/hostedtoolcache, which cannot exist on this Mac whatever
+      # AGENT_TOOLSDIRECTORY says. The release scripts only need the standard
+      # library, so use the Mac's Homebrew Python as python3/python.
+      - name: Use the runner's Python
+        run: |
+          py=/opt/homebrew/bin/python3.11
+          if [ ! -x "$py" ]; then
+            echo "::error::$py not found on this runner (brew install python@3.11)."
+            exit 1
+          fi
+          shim="$RUNNER_TEMP/python-bin"
+          mkdir -p "$shim"
+          ln -sf "$py" "$shim/python3"
+          ln -sf "$py" "$shim/python"
+          echo "$shim" >> "$GITHUB_PATH"
+          "$py" --version
       - run: flutter pub get
       - name: Build macOS release with update verification
         shell: bash
