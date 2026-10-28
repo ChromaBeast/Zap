@@ -232,7 +232,7 @@ class NearbyNativeTransportService extends AppResource {
           routeLabel: 'Nearby',
           id: transferId,
           fileName: file.name,
-          status: 'Sending nearby transferâ¦',
+          status: 'Sending nearby transfer…',
           progress: 0,
           isDownload: false,
           phase: TransferUiPhase.transferring,

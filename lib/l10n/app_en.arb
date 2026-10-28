@@ -93,7 +93,7 @@
   "ui4e570d50": "Friend sync",
   "ui327af582": "Loading friends and shared targets",
   "uiba669c74": "Transfer running in background",
-  "uic60cabbb": "iOS allows up to ~30 seconds â keep the app open for large files.",
+  "uic60cabbb": "iOS allows up to ~30 seconds — keep the app open for large files.",
   "uid3c61db7": "Notification center",
   "ui6d267c97": "Mark all as read",
   "ui797a9445": "Clear all",
@@ -1189,7 +1189,7 @@
   "ui183bdd3": "Open Zap to continue accepting this transfer.",
   "ui85d95242": "Open Zap to finish declining this request.",
   "uicc29904e": "Could not open the app in time. Please try sharing again.",
-  "uic5e1f8b": "Wi-Fi direct unavailable â using internet route",
+  "uic5e1f8b": "Wi-Fi direct unavailable — using internet route",
   "ui126befb6": "Auto",
   "ui8570d5": "Force direct",
   "uid8ab261d": "Force relay",
@@ -1381,7 +1381,7 @@
   "ui14515e31": "Unknown device",
   "uicc810ae4": "Share copied link",
   "ui27e1123": "Share copied text",
-  "ui4b0fd830": "Tap Ã to dismiss",
+  "ui4b0fd830": "Tap × to dismiss",
   "uibbd12f21": "Direct device-to-device sharing",
   "uib71d4612": "Select photos, videos, or folders to send directly to nearby devices or friends.",
   "uicb7a044f": "Visible to friends",
@@ -1530,7 +1530,7 @@
   },
   "uibba2a3f0": "Reveal",
   "uiade3b28d": "Delete file and history",
-  "uiece34790": "{p0} Ã¢Â€Â¢ {p1} File",
+  "uiece34790": "{p0} • {p1} File",
   "@uiece34790": {
     "placeholders": {
       "p0": {
