@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+env:
+  FLUTTER_VERSION: '3.47.7'
+  FLUTTER_HOME_DIR: /Users/sheersh/develop/flutter
+
 # A newer push to the same PR supersedes any run still in progress.
 concurrency:
   group: pr-checks-${{ github.event.pull_request.number || github.ref }}
@@ -30,12 +34,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: 3.47.7
-          channel: stable
-          cache: true
+      # The runner Mac already has this Flutter installed; flutter-action's
+      # cache round-trip through GitHub took 10-12 minutes per job.
+      - name: Use the runner's Flutter SDK
+        run: |
+          bin="$FLUTTER_HOME_DIR/bin"
+          if [ ! -x "$bin/flutter" ]; then
+            echo "::error::Flutter not found at $FLUTTER_HOME_DIR on this runner."
+            exit 1
+          fi
+          echo "$bin" >> "$GITHUB_PATH"
+          actual=$("$bin/flutter" --version --machine |
+            sed -n 's/.*"frameworkVersion": *"\([^"]*\)".*/\1/p')
+          if [ "$actual" != "$FLUTTER_VERSION" ]; then
+            echo "::error::Runner Flutter is ${actual:-unknown}; CI expects $FLUTTER_VERSION."
+            exit 1
+          fi
+          echo "Using Flutter $actual from $FLUTTER_HOME_DIR"
 
       - name: Install dependencies
         run: flutter pub get
@@ -64,12 +79,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: 3.47.7
-          channel: stable
-          cache: true
+      # The runner Mac already has this Flutter installed; flutter-action's
+      # cache round-trip through GitHub took 10-12 minutes per job.
+      - name: Use the runner's Flutter SDK
+        run: |
+          bin="$FLUTTER_HOME_DIR/bin"
+          if [ ! -x "$bin/flutter" ]; then
+            echo "::error::Flutter not found at $FLUTTER_HOME_DIR on this runner."
+            exit 1
+          fi
+          echo "$bin" >> "$GITHUB_PATH"
+          actual=$("$bin/flutter" --version --machine |
+            sed -n 's/.*"frameworkVersion": *"\([^"]*\)".*/\1/p')
+          if [ "$actual" != "$FLUTTER_VERSION" ]; then
+            echo "::error::Runner Flutter is ${actual:-unknown}; CI expects $FLUTTER_VERSION."
+            exit 1
+          fi
+          echo "Using Flutter $actual from $FLUTTER_HOME_DIR"
 
       - name: Install dependencies
         run: flutter pub get
