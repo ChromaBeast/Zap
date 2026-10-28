@@ -129,7 +129,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
     final email = auth.currentUser?.email ?? '';
 
     return AppScaffold(
-      ambient: AmbientMode.breathe,
+      ambient: AmbientMode.none,
       ambientColor: AppTokens.signalPurple,
       padding: EdgeInsets.zero,
       safeArea: false,

@@ -183,7 +183,7 @@ class TransferHistoryMetadata {
             ),
       authorizationMode: json['authorizationMode'] as String?,
       status: json['status'] as String?,
-      detail: json[AppCopy.text('ui60345894')] as String?,
+      detail: json['detail'] as String?,
     );
   }
 }

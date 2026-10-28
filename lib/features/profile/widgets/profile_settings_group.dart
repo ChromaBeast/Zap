@@ -26,7 +26,6 @@ class ProfileSettingsGroup extends StatelessWidget {
     }
 
     return AppGlassCard(
-      blur: 20,
       opacity: isDark ? 0.45 : 0.65,
       padding: EdgeInsets.zero,
       child: Column(

@@ -2225,9 +2225,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uif9663874 => 'Skipped because the file already exists.';
 
   @override
-  String get ui60345894 => 'detail';
-
-  @override
   String get ui2b5d3fd5 => 'Saved on recipient device over LAN.';
 
   @override
@@ -3451,4 +3448,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uiSidebarCollapse => 'Collapse sidebar';
+
+  @override
+  String get uiManageSavedDevice => 'Manage saved device';
+
+  @override
+  String get uiRemoveSavedDevice => 'Remove saved device';
+
+  @override
+  String uiQueuePosition(String p0) {
+    return 'Queue #$p0';
+  }
 }

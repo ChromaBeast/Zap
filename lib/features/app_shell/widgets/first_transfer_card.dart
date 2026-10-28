@@ -30,7 +30,6 @@ class FirstTransferCard extends StatelessWidget {
         boxShadow: AppTokens.shadowSm,
       ),
       child: AppGlassCard(
-        blur: 24,
         opacity: isDark ? 0.30 : 0.50,
         padding: const EdgeInsets.all(AppTokens.space20),
         child: Column(

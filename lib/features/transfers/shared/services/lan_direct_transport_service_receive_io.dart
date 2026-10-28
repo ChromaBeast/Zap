@@ -1,7 +1,7 @@
 part of 'lan_direct_transport_service.dart';
 
 extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
-  Future<RandomAccessFile> _openPreallocatedReceiveFile({
+  Future<RandomAccessFile> _openReceiveFile({
     required File tempFile,
     required int size,
     required int offset,
@@ -14,9 +14,17 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
     if (offset > 0) {
       return tempFile.open(mode: FileMode.append);
     }
-    final output = await tempFile.open(mode: FileMode.write);
-    await output.setPosition(offset);
-    return output;
+    return tempFile.open(mode: FileMode.write);
+  }
+
+  /// Sender transfer IDs are fresh per attempt, so a partial file can never be
+  /// resumed; keeping it would only leak storage in `.zap-temp`.
+  Future<void> _discardPartial(File tempFile, File progressFile) async {
+    for (final file in [tempFile, progressFile]) {
+      try {
+        if (await file.exists()) await file.delete();
+      } catch (_) {}
+    }
   }
 
   Future<int?> _readReceiveProgress(File progressFile) async {
@@ -77,8 +85,10 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
       fileName: fileName,
       relativePath: relativePath,
     );
-    final basePath =
-        p.join(destinationDirectory, p.joinAll(p.posix.split(safeRelative)));
+    final basePath = p.join(
+      destinationDirectory,
+      p.joinAll(p.posix.split(safeRelative)),
+    );
     var tempDirPath = p.join(destinationDirectory, '.zap-temp');
     try {
       final dir = Directory(tempDirPath);
@@ -108,7 +118,10 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
     }
     if (duplicatePolicy == DuplicateNamePolicy.skip) {
       return _ResolvedIncoming(
-          finalPath: basePath, tempPath: tempPath, skip: true);
+        finalPath: basePath,
+        tempPath: tempPath,
+        skip: true,
+      );
     }
     if (duplicatePolicy == DuplicateNamePolicy.replace) {
       return _ResolvedIncoming(finalPath: basePath, tempPath: tempPath);
@@ -124,25 +137,12 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
     required String? expectedSha256,
     String? actualSha256,
   }) async {
-    final tempFile = File(resolved.tempPath);
-    final finalFile = File(resolved.finalPath);
-    await finalFile.parent.create(recursive: true);
-    if (await finalFile.exists()) await finalFile.delete();
-    try {
-      await tempFile.rename(finalFile.path);
-    } on FileSystemException {
-      await tempFile.copy(finalFile.path);
-      if (await tempFile.exists()) await tempFile.delete();
-    }
-    if (expectedSha256 != null && expectedSha256.isNotEmpty) {
-      final actual = actualSha256 ??
-          await TransferChecksum.sha256ForFilePath(finalFile.path);
-      if (actual?.toLowerCase() != expectedSha256.toLowerCase()) {
-        if (await finalFile.exists()) await finalFile.delete();
-        throw StateError('Checksum verification failed after saving.');
-      }
-    }
-    return finalFile.path;
+    return replaceWithVerifiedFile(
+      tempPath: resolved.tempPath,
+      finalPath: resolved.finalPath,
+      expectedSha256: expectedSha256,
+      actualSha256: actualSha256,
+    );
   }
 
   Future<void> _completeReceive({
@@ -151,22 +151,25 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
     required int fileSize,
     required String savedPath,
     required String status,
+    required String senderLabel,
   }) async {
     _lastNotificationMs.remove(transferId);
-    _putTransfer(_find(transferId)!.copyWith(
-      status: status == 'completed' ? 'Completed' : 'Skipped',
-      progress: 1,
-      phase: TransferUiPhase.completed,
-      detail: status == "completed"
-          ? AppCopy.text('ui44cad7a6')
-          : AppCopy.text('uif9663874'),
-    ));
+    _putTransfer(
+      _find(transferId)!.copyWith(
+        status: status == 'completed' ? 'Completed' : 'Skipped',
+        progress: 1,
+        phase: TransferUiPhase.completed,
+        detail: status == "completed"
+            ? AppCopy.text('ui44cad7a6')
+            : AppCopy.text('uif9663874'),
+      ),
+    );
     _progressSamplers.remove(transferId);
     await _writeHistory(
       transferId: transferId,
       fileName: fileName,
       fileSize: fileSize,
-      userOrDeviceName: 'My Device',
+      userOrDeviceName: senderLabel,
       isSender: false,
       status: status,
       filePath: savedPath,
@@ -197,19 +200,22 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
     required String fileName,
     required int fileSize,
     required String detail,
+    required String senderLabel,
   }) async {
     _lastNotificationMs.remove(transferId);
-    _putTransfer(_find(transferId)!.copyWith(
-      status: 'Failed',
-      phase: TransferUiPhase.failed,
-      detail: detail,
-    ));
+    _putTransfer(
+      _find(transferId)!.copyWith(
+        status: 'Failed',
+        phase: TransferUiPhase.failed,
+        detail: detail,
+      ),
+    );
     _progressSamplers.remove(transferId);
     await _writeHistory(
       transferId: transferId,
       fileName: fileName,
       fileSize: fileSize,
-      userOrDeviceName: 'My Device',
+      userOrDeviceName: senderLabel,
       isSender: false,
       status: 'failed',
     );

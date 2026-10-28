@@ -87,7 +87,9 @@ class _TransferProgressItemMetrics extends StatelessWidget {
             if (transfer.phase == TransferUiPhase.waiting &&
                 transfer.queuePosition != null &&
                 transfer.queuePosition! > 0)
-              _metricText('Queue #${transfer.queuePosition}',
+              _metricText(
+                  AppCopy.text(
+                      'uiQueuePosition', ['${transfer.queuePosition}']),
                   colorScheme.onSurfaceVariant),
           ],
         ),

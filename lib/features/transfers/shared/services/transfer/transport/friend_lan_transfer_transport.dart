@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_gateways.dart';
@@ -75,7 +77,10 @@ class FriendLanTransferTransport extends TransferTransport {
       senderDeviceId: senderDeviceId,
     );
     final secret = session.sessionRecord?.lanSecret;
-    if (secret == null) return _result(false);
+    if (secret == null) {
+      unawaited(_sessions.cancelSession(session.transferId));
+      return _result(false);
+    }
     final outcome = await _nearby.sendFilesToPeerWithResult(
       peer,
       job.files,
@@ -84,6 +89,11 @@ class FriendLanTransferTransport extends TransferTransport {
       silentFailure: true,
       handshakeTimeout: const Duration(seconds: 7),
     );
+    if (!outcome.started && !outcome.terminalFailure) {
+      // Nothing reached the recipient, so the session is unused; drop it
+      // instead of leaving its LAN secret valid for the full TTL.
+      unawaited(_sessions.cancelSession(session.transferId));
+    }
     if (outcome.terminalFailure) {
       return TransferExecutionResult(
         transportId: id,

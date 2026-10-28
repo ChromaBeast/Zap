@@ -76,7 +76,7 @@ class OnboardingHeroCard extends StatelessWidget {
                 ),
               ),
             ),
-            // Floating badge pills and emoji stickers
+            // Floating badge pills
             ...data.badges.map(
               (badge) => Align(
                 alignment: badge.alignment,

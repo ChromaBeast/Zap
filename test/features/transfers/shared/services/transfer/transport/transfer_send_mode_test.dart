@@ -19,7 +19,9 @@ void main() {
       expect(allowed.sends, 1);
       expect(excluded.probes, 0);
       expect(excluded.sends, 0);
-      expect(native.probes, 0);
+      // Nearby Native is a local route: Local may probe it, Remote never does.
+      if (mode == TransferSendMode.remote) expect(native.probes, 0);
+      expect(native.sends, 0);
     });
     test('${mode.name} failure does not fall back to the other mode', () async {
       final local = _Route('lan_socket', starts: mode != TransferSendMode.local);

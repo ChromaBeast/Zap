@@ -107,6 +107,26 @@ void main() {
 
       expect(functions.calls, isEmpty);
     });
+
+    test('cancels a session and swallows backend failures', () async {
+      final functions = _FakeFirebaseFunctions()
+        ..enqueueResult({'transferId': 'session-1', 'cancelled': true})
+        ..enqueueError(
+          FirebaseFunctionsException(code: 'internal', message: 'down'),
+        );
+      final service = TransferSessionService(
+        functions: functions,
+        authService: _FakeAuthService(),
+        authGuard: ({bool requireVerifiedEmail = false}) async {},
+      );
+
+      await service.cancelSession('session-1');
+      await service.cancelSession('session-2');
+
+      expect(functions.calls.map((call) => call.name),
+          ['CancelTransferSession', 'CancelTransferSession']);
+      expect(functions.calls.first.parameters, {'transferId': 'session-1'});
+    });
   });
 }
 
