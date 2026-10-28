@@ -23,6 +23,13 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
       for (final f in files)
         if (f.path != null && f.path!.isNotEmpty) f,
     ];
+    if (validFiles.length != files.length) {
+      // Path-less files (content URIs, web bytes) cannot be streamed from disk.
+      // Decline the whole batch before anything starts so another transport
+      // can carry it instead of silently dropping files.
+      await preparedConnection?.dispose();
+      return false;
+    }
     final checksumErrors = <int, Object>{};
     Future<String?> startChecksum(int index) async {
       try {
@@ -92,7 +99,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
             throw checksumErrors[index]!;
           }
 
-          await _writeFrame(socket, {
+          await prepared.guard(_writeFrame(socket, {
             'type': 'file_offer',
             'transferId': transferId,
             'fileName': file.name,
@@ -101,7 +108,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
               'contentKind': file.contentKind.name,
             'size': file.size,
             'sha256': checksum,
-          });
+          }));
           final decision = await reader.readFrame(
               timeout: LanDirectTransportService._frameTimeout);
           final action = decision['action'] as String?;
@@ -111,8 +118,8 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
               file: file,
               targetLabel: device.name,
               status: 'skipped',
-              detail: decision[AppCopy.text('ui60345894')] as String? ??
-                  AppCopy.text('uif9663874'),
+              detail:
+                  decision['detail'] as String? ?? AppCopy.text('uif9663874'),
             );
             continue;
           }
@@ -131,7 +138,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
           final offset = (decision['offset'] as num?)?.toInt() ?? 0;
           final startedAt = DateTime.now();
           await _sendFileBytesPipelined(
-            socket: socket,
+            connection: prepared,
             filePath: file.path!,
             fileSize: file.size,
             offset: offset,
@@ -139,8 +146,8 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
             fileName: file.name,
             startedAt: startedAt,
           );
-          final result =
-              await reader.readFrame(timeout: const Duration(minutes: 5));
+          final result = await reader.readFrame(
+              timeout: LanDirectTransportService.resultTimeoutFor(file.size));
           final status = result['status'] as String? ?? 'failed';
           final detail = result['detail'] as String?;
           if (status == 'completed' || status == 'skipped') {
@@ -168,11 +175,15 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
           _activeSockets.remove(transferId);
         }
       }
-      await _writeFrame(socket, const {'type': 'batch_complete'});
+      await prepared
+          .guard(_writeFrame(socket, const {'type': 'batch_complete'}));
       return started;
     } catch (error) {
       Zap.log('LanDirectTransport: sendFilesToDevice failed: $error');
-      if (!silentFailure && started) {
+      // silentFailure only hides failures that happen before anything started,
+      // so another transport can take over. A started batch is terminal and
+      // must not leave its cards stuck in a sending state.
+      if (started) {
         // Only mark transfers that belong to THIS batch as failed.
         for (final item in activeTransfers
             .where((t) => batchTransferIds.contains(t.id))
@@ -199,7 +210,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
   }
 
   Future<void> _sendFileBytesPipelined({
-    required Socket socket,
+    required PreparedLanConnection connection,
     required String filePath,
     required int fileSize,
     required int offset,
@@ -207,12 +218,14 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
     required String fileName,
     required DateTime startedAt,
   }) async {
+    final socket = connection.socket;
     final file = File(filePath);
     final reader = await file.open();
     var chunkSize = LanDirectTransportService._defaultChunkSize;
     var sent = offset;
     // Throttle: track when we last updated progress to avoid per-chunk async stalls.
     var lastProgressMs = DateTime.now().millisecondsSinceEpoch;
+    var unflushed = 0;
 
     try {
       await reader.setPosition(offset);
@@ -224,10 +237,16 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
           throw StateError('File ended before all bytes were sent.');
         }
 
-        // Queue chunk into the kernel TCP buffer without flushing — the OS
-        // handles pacing. No flush or yield inside the hot loop.
+        // socket.add only queues in Dart memory; disk reads outrun Wi-Fi, so
+        // without a periodic flush the whole file piles up in RAM and progress
+        // races ahead of the wire. Flushing every few MB bounds that backlog.
         socket.add(chunk);
         sent += chunk.length;
+        unflushed += chunk.length;
+        if (unflushed >= LanDirectTransportService._maxUnflushedBytes) {
+          await connection.guard(socket.flush());
+          unflushed = 0;
+        }
 
         // Only update progress at most every 100 ms (or on final byte) to avoid
         // serialising every chunk write through the notification system.
@@ -249,8 +268,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
         }
       }
 
-      // Single flush at end — ensures all buffered data reaches the OS.
-      await socket.flush();
+      await connection.guard(socket.flush());
     } finally {
       await reader.close();
     }

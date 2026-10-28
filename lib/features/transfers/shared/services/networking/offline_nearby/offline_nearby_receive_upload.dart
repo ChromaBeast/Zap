@@ -111,7 +111,7 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
                   .convert(utf8.encode('sha256:$transferId:$digest'))
                   .bytes)
           : null;
-      if (!validDigest || proof != expectedProof) {
+      if (!validDigest || !_constantTimeEquals(proof, expectedProof)) {
         await _writeJson(request.response, HttpStatus.forbidden,
             {'ok': false, 'error': 'missing-integrity-proof'});
         return;
@@ -237,4 +237,14 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
       {'ok': false, 'error': 'cancelled'},
     );
   }
+}
+
+/// Compares MAC strings without exiting at the first differing character.
+bool _constantTimeEquals(String? a, String? b) {
+  if (a == null || b == null || a.length != b.length) return false;
+  var diff = 0;
+  for (var i = 0; i < a.length; i++) {
+    diff |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
+  }
+  return diff == 0;
 }

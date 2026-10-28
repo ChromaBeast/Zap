@@ -2242,9 +2242,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get uif9663874 => 'छोड़ दिया गया क्योंकि फ़ाइल पहले से मौजूद है।';
 
   @override
-  String get ui60345894 => 'विवरण';
-
-  @override
   String get ui2b5d3fd5 => 'LAN पर प्राप्तकर्ता डिवाइस पर सहेजा गया।';
 
   @override
@@ -3489,4 +3486,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get uiSidebarCollapse => 'साइडबार छोटा करें';
+
+  @override
+  String get uiManageSavedDevice => 'सहेजा गया डिवाइस प्रबंधित करें';
+
+  @override
+  String get uiRemoveSavedDevice => 'सहेजा गया डिवाइस हटाएं';
+
+  @override
+  String uiQueuePosition(String p0) {
+    return 'कतार #$p0';
+  }
 }

@@ -63,9 +63,8 @@ class TransferSessionService extends AppResource {
     if (sessionId == null || sessionId.isEmpty) {
       throw Exception('Failed to create transfer session');
     }
-    final authorizationMode =
-        (data?['authorizationMode'] as String?) ??
-            TransferAuthorizationMode.unknown;
+    final authorizationMode = (data?['authorizationMode'] as String?) ??
+        TransferAuthorizationMode.unknown;
     final networkHintHash = data?['networkHintHash'] as String?;
     final expiresAt = (data?['expiresAt'] as num?)?.toInt();
     final lanSecret = data?['lanSecret'] as String?;
@@ -119,6 +118,23 @@ class TransferSessionService extends AppResource {
       // Log the error only: the transferId is PII-adjacent and would
       // end up in Crashlytics breadcrumbs on every user's device.
       Zap.log('TransferSessionService keepalive failed: $error');
+    }
+  }
+
+  /// Best-effort removal of a session that was never used, so its LAN secret
+  /// does not stay valid until expiry. Failures are logged, never thrown: the
+  /// session still expires on its own.
+  Future<void> cancelSession(String transferId) async {
+    if (transferId.isEmpty) return;
+    _lastKeepAliveAt.remove(transferId);
+    try {
+      await _authGuard(requireVerifiedEmail: true);
+      await _callWithAuthRetry(() {
+        return zapInvokeFunction(
+            _functions, 'CancelTransferSession', {'transferId': transferId});
+      });
+    } catch (error) {
+      Zap.log('TransferSessionService cancel failed: $error');
     }
   }
 

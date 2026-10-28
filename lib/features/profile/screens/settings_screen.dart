@@ -21,7 +21,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      ambient: AmbientMode.breathe,
+      ambient: AmbientMode.none,
       ambientColor: AppTokens.signalBlue,
       padding: EdgeInsets.zero,
       appBar: AppAppBar(

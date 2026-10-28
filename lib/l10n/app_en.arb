@@ -1073,7 +1073,6 @@
   "uid740be84": "Route: LAN socket",
   "ui44cad7a6": "Saved on this device over LAN.",
   "uif9663874": "Skipped because the file already exists.",
-  "ui60345894": "detail",
   "ui2b5d3fd5": "Saved on recipient device over LAN.",
   "ui32ab404a": "LAN transfer failed: {p0}",
   "@ui32ab404a": {
@@ -1714,5 +1713,15 @@
   "ui9e437c74": "Queued",
   "ui86e0e3ee": "Finishing",
   "uiSidebarExpand": "Expand sidebar",
-  "uiSidebarCollapse": "Collapse sidebar"
+  "uiSidebarCollapse": "Collapse sidebar",
+  "uiManageSavedDevice": "Manage saved device",
+  "uiRemoveSavedDevice": "Remove saved device",
+  "uiQueuePosition": "Queue #{p0}",
+  "@uiQueuePosition": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  }
 }

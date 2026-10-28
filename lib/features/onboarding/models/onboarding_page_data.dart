@@ -9,14 +9,12 @@ enum OnboardingStepKind { discover, files, transfer, verified }
 class OnboardingBadgeInfo {
   final String? label;
   final IconData? icon;
-  final String? emoji;
   final Alignment alignment;
   final double floatPhase;
 
   const OnboardingBadgeInfo({
     this.label,
     this.icon,
-    this.emoji,
     required this.alignment,
     this.floatPhase = 0.0,
   });
@@ -60,7 +58,9 @@ List<OnboardingPageData> buildOnboardingData(AppLocalizations? l10n) {
           floatPhase: 0.0,
         ),
         OnboardingBadgeInfo(
-          label: PlatformDetector.isWeb ? 'Online' : AppCopy.text('ui3b47703b'),
+          label: PlatformDetector.isWeb
+              ? AppCopy.text('uibc3b88aa')
+              : AppCopy.text('ui3b47703b'),
           icon: Icons.wifi_rounded,
           alignment: Alignment(1.02, -0.62),
           floatPhase: 0.5,
@@ -70,11 +70,6 @@ List<OnboardingPageData> buildOnboardingData(AppLocalizations? l10n) {
           icon: Icons.devices_rounded,
           alignment: Alignment(0.92, 0.82),
           floatPhase: 0.25,
-        ),
-        OnboardingBadgeInfo(
-          emoji: '⚡',
-          alignment: Alignment(-0.92, 0.72),
-          floatPhase: 0.75,
         ),
       ],
     ),
@@ -103,11 +98,6 @@ List<OnboardingPageData> buildOnboardingData(AppLocalizations? l10n) {
           icon: Icons.folder_zip_rounded,
           alignment: Alignment(0.92, 0.82),
           floatPhase: 0.4,
-        ),
-        OnboardingBadgeInfo(
-          emoji: '📁',
-          alignment: Alignment(-0.92, 0.72),
-          floatPhase: 0.9,
         ),
       ],
     ),
@@ -139,11 +129,6 @@ List<OnboardingPageData> buildOnboardingData(AppLocalizations? l10n) {
           alignment: Alignment(0.92, 0.82),
           floatPhase: 0.3,
         ),
-        OnboardingBadgeInfo(
-          emoji: '🚀',
-          alignment: Alignment(-0.92, 0.72),
-          floatPhase: 0.8,
-        ),
       ],
     ),
     OnboardingPageData(
@@ -171,11 +156,6 @@ List<OnboardingPageData> buildOnboardingData(AppLocalizations? l10n) {
           icon: Icons.link_rounded,
           alignment: Alignment(0.92, 0.82),
           floatPhase: 0.1,
-        ),
-        OnboardingBadgeInfo(
-          emoji: '🛡️',
-          alignment: Alignment(-0.92, 0.72),
-          floatPhase: 0.6,
         ),
       ],
     ),

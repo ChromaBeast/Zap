@@ -1,19 +1,41 @@
 part of 'lan_direct_transport_service.dart';
 
 class PreparedLanConnection {
-  PreparedLanConnection._(this.deviceId, this.socket, this._reader);
+  PreparedLanConnection._(this.deviceId, this.socket, this._reader) {
+    // A write to a peer that has gone away fails only on `done`, and flush()
+    // then never completes. Observe it so sends fail instead of hanging.
+    socket.done.then((_) {}, onError: (Object error) {
+      _broken = true;
+      if (!_failure.isCompleted) _failure.completeError(error);
+    });
+    _failure.future.ignore();
+  }
 
   final String deviceId;
   final Socket socket;
   final _SocketReader _reader;
+  final _failure = Completer<void>();
+  bool _broken = false;
   bool _disposed = false;
+
+  /// Waits for [operation], failing as soon as the connection breaks.
+  Future<void> guard(Future<void> operation) =>
+      Future.any([operation, _failure.future]);
 
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
     _reader.close();
-    await socket.flush();
-    await socket.close();
+    if (_broken) {
+      socket.destroy();
+      return;
+    }
+    try {
+      await guard(socket.flush());
+      await guard(socket.close());
+    } catch (_) {
+      socket.destroy();
+    }
   }
 }
 

@@ -29,7 +29,6 @@ class ClipboardSendCard extends StatelessWidget {
 
     // Lighter opacity than FirstTransferCard (0.45/0.65) â signals transience.
     return AppGlassCard(
-      blur: 14,
       opacity: isDark ? 0.28 : 0.45,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

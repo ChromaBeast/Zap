@@ -49,7 +49,6 @@ class _PastActivitySectionState extends State<PastActivitySection> {
       final displayFiles = files.take(6).toList();
 
       return AppGlassCard(
-        blur: 20,
         opacity: isDark ? 0.45 : 0.65,
         padding: const EdgeInsets.all(AppTokens.space16),
         child: Column(

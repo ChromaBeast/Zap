@@ -168,7 +168,6 @@ class AppMarkdownView extends StatelessWidget {
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return AppGlassCard(
-      blur: 16,
       opacity: isDark ? 0.4 : 0.6,
       padding: const EdgeInsets.all(AppTokens.space12),
       child: Column(

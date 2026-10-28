@@ -1,11 +1,11 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
+/// A translucent card surface. It deliberately has no backdrop blur: the
+/// screens behind it animate an ambient wash, so a BackdropFilter re-blurred
+/// every frame and cost real jank on low-end Android, Windows and web.
 class AppGlassCard extends StatelessWidget {
   final Widget child;
-  final double blur;
   final double opacity;
   final EdgeInsetsGeometry? padding;
 
@@ -19,7 +19,6 @@ class AppGlassCard extends StatelessWidget {
   const AppGlassCard({
     super.key,
     required this.child,
-    this.blur = 18,
     this.opacity = 0.72,
     this.padding,
     this.borderRadius,
@@ -38,24 +37,21 @@ class AppGlassCard extends StatelessWidget {
     );
     return ClipRRect(
       borderRadius: radius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-        child: Container(
-          padding: padding ?? const EdgeInsets.all(AppTokens.space16),
-          decoration: BoxDecoration(
-            color: AppTokens.cardFor(context).withValues(alpha: opacity),
-            borderRadius: radius,
-            border: accentBorderTop == null
-                ? Border.fromBorderSide(edge)
-                : Border(
-                    top: BorderSide(color: accentBorderTop!, width: 2),
-                    left: edge,
-                    right: edge,
-                    bottom: edge,
-                  ),
-          ),
-          child: child,
+      child: Container(
+        padding: padding ?? const EdgeInsets.all(AppTokens.space16),
+        decoration: BoxDecoration(
+          color: AppTokens.cardFor(context).withValues(alpha: opacity),
+          borderRadius: radius,
+          border: accentBorderTop == null
+              ? Border.fromBorderSide(edge)
+              : Border(
+                  top: BorderSide(color: accentBorderTop!, width: 2),
+                  left: edge,
+                  right: edge,
+                  bottom: edge,
+                ),
         ),
+        child: child,
       ),
     );
   }

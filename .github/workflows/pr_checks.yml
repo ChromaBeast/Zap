@@ -10,7 +10,13 @@ permissions:
 jobs:
   verify:
     name: Analyze, Test, and Guardrails
-    runs-on: ubuntu-latest
+    # A hung step would otherwise hold the single self-hosted runner for
+    # GitHub's 6-hour default.
+    timeout-minutes: 30
+    # GitHub-hosted runners are blocked by Actions billing; run on the
+    # self-hosted Mac like the deploy workflows. The repo is private, so
+    # fork PRs cannot reach this runner.
+    runs-on: [self-hosted, macOS]
 
     steps:
       - name: Checkout
@@ -40,7 +46,12 @@ jobs:
 
   browser:
     name: Browser transfers and compilation
-    runs-on: ubuntu-latest
+    # flutter test hangs instead of exiting when Chrome fails to launch.
+    timeout-minutes: 20
+    # GitHub-hosted runners are blocked by Actions billing; run on the
+    # self-hosted Mac like the deploy workflows. The repo is private, so
+    # fork PRs cannot reach this runner.
+    runs-on: [self-hosted, macOS]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -60,7 +71,8 @@ jobs:
 
       - name: Test browser files and encrypted transfers
         env:
-          CHROME_EXECUTABLE: /usr/bin/google-chrome
+          # Installed once on the self-hosted Mac (brew install --cask google-chrome).
+          CHROME_EXECUTABLE: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
         run: >-
           flutter test --platform chrome
           test/shared/models/shareable_file_browser_test.dart

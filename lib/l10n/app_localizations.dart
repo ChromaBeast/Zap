@@ -4214,12 +4214,6 @@ abstract class AppLocalizations {
   /// **'Skipped because the file already exists.'**
   String get uif9663874;
 
-  /// No description provided for @ui60345894.
-  ///
-  /// In en, this message translates to:
-  /// **'detail'**
-  String get ui60345894;
-
   /// No description provided for @ui2b5d3fd5.
   ///
   /// In en, this message translates to:
@@ -6439,6 +6433,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Collapse sidebar'**
   String get uiSidebarCollapse;
+
+  /// No description provided for @uiManageSavedDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage saved device'**
+  String get uiManageSavedDevice;
+
+  /// No description provided for @uiRemoveSavedDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove saved device'**
+  String get uiRemoveSavedDevice;
+
+  /// No description provided for @uiQueuePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue #{p0}'**
+  String uiQueuePosition(String p0);
 }
 
 class _AppLocalizationsDelegate

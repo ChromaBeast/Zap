@@ -25,7 +25,6 @@ class StorageCard extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return AppGlassCard(
-      blur: 20,
       opacity: isDark ? 0.45 : 0.65,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
