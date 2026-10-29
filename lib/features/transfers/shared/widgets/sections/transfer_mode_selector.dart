@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
@@ -25,20 +26,13 @@ class TransferModeSelector extends StatelessWidget {
     return Material(
         type: MaterialType.transparency,
         child: ExpansionTile(
-          title: Text(AppCopy.text('uiaff0c27f')),
-          subtitle: Text(mode == TransferSendMode.auto
-              ? AppCopy.text('ui1b4eb2a')
-              : mode.description),
+          title: Text(AppCopy.text('ui62fda38d')),
+          subtitle: Text('${mode.label} · ${mode.description}'),
           initiallyExpanded: mode != TransferSendMode.auto,
           children: [
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppCopy.text('ui9ea4ff9'),
-                    style: AppTokens.titleMd.copyWith(
-                      color: AppTokens.textFor(context),
-                    )),
-                const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
                   child: SegmentedButton<TransferSendMode>(
@@ -62,13 +56,13 @@ class TransferModeSelector extends StatelessWidget {
                     segments: [
                       ButtonSegment(
                           value: TransferSendMode.auto,
-                          label: Text(AppCopy.text('ui126befb6'))),
+                          label: Text(TransferSendMode.auto.label)),
                       ButtonSegment(
                           value: TransferSendMode.local,
-                          label: Text(AppCopy.text('ui28b223a8'))),
+                          label: Text(TransferSendMode.local.label)),
                       ButtonSegment(
                           value: TransferSendMode.remote,
-                          label: Text(AppCopy.text('uida0f373'))),
+                          label: Text(TransferSendMode.remote.label)),
                     ],
                     selected: {mode},
                     showSelectedIcon: false,
@@ -76,23 +70,17 @@ class TransferModeSelector extends StatelessWidget {
                         onChanged(selection.single),
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(mode.description,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.4,
-                      color: AppTokens.mutedTextFor(context),
-                    )),
+                const SizedBox(height: AppTokens.space8),
                 if (mode == TransferSendMode.local)
                   Wrap(spacing: 8, children: [
                     if (onRetryDiscovery != null)
                       TextButton.icon(
                           onPressed: onRetryDiscovery,
-                          icon: const Icon(Icons.refresh_rounded),
+                          icon: const Icon(LucideIcons.refresh_cw),
                           label: Text(AppCopy.text('uiafa6c0a3'))),
                     TextButton(
                         onPressed: () => onChanged(TransferSendMode.remote),
-                        child: Text(AppCopy.text('ui37c9f0fa'))),
+                        child: Text(AppCopy.text('ui4b91d34b'))),
                   ]),
               ],
             )

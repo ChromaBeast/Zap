@@ -17,6 +17,7 @@ class MainScreenNavigation extends StatefulWidget {
     required this.badges,
     required this.child,
     this.storage,
+    this.bottomAccessory,
   });
 
   final int selectedIndex;
@@ -25,6 +26,9 @@ class MainScreenNavigation extends StatefulWidget {
   final NavBadgeState badges;
   final Widget child;
   final GetStorage? storage;
+
+  /// Docked above the phone nav bar, or at the bottom of the desktop window.
+  final Widget? bottomAccessory;
 
   @override
   State<MainScreenNavigation> createState() => _MainScreenNavigationState();
@@ -76,13 +80,16 @@ class _MainScreenNavigationState extends State<MainScreenNavigation> {
           ),
         ]),
         bottomNavigationBar: sideNavigation
-            ? null
-            : MainScreenNavBar(
-                selectedIndex: widget.selectedIndex,
-                onTabSelected: widget.onTabSelected,
-                onQuickActions: widget.onQuickActions,
-                badges: widget.badges,
-              ),
+            ? widget.bottomAccessory
+            : Column(mainAxisSize: MainAxisSize.min, children: [
+                if (widget.bottomAccessory != null) widget.bottomAccessory!,
+                MainScreenNavBar(
+                  selectedIndex: widget.selectedIndex,
+                  onTabSelected: widget.onTabSelected,
+                  onQuickActions: widget.onQuickActions,
+                  badges: widget.badges,
+                ),
+              ]),
       );
     });
   }

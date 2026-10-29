@@ -7,13 +7,13 @@ enum TransferSendMode {
 
   String get label => switch (this) {
         auto => AppCopy.text('ui126befb6'),
-        local => AppCopy.text('ui28b223a8'),
-        remote => AppCopy.text('uida0f373'),
+        local => AppCopy.text('ui301a1bca'),
+        remote => AppCopy.text('uiaf34335c'),
       };
 
   String get description => switch (this) {
-        auto => AppCopy.text('ui96668938'),
-        local => AppCopy.text('ui328845a1'),
-        remote => AppCopy.text('ui2ea7ce3d'),
+        auto => AppCopy.text('uic5f1f3fb'),
+        local => AppCopy.text('ui982b5338'),
+        remote => AppCopy.text('ui1b5b590f'),
       };
 }

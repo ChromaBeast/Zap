@@ -120,7 +120,7 @@ void main() {
         findsOneWidget);
     expect(find.textContaining('My device · Open Zap on this device'),
         findsOneWidget);
-    await tester.tap(find.text('Remote'));
+    await tester.tap(find.text('Internet'));
     await tester.pump();
     expect(workflow.sendMode.value, TransferSendMode.remote);
   });

@@ -3463,4 +3463,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String uiQueuePosition(String p0) {
     return 'Queue #$p0';
   }
+
+  @override
+  String get uiaf34335c => 'Internet';
+
+  @override
+  String get ui62fda38d => 'How it connects';
+
+  @override
+  String get ui4b91d34b => 'Use internet instead';
+
+  @override
+  String get uic5f1f3fb => 'Nearby when possible, otherwise over the internet.';
+
+  @override
+  String get ui982b5338 => 'Same Wi-Fi or hotspot only. No internet needed.';
+
+  @override
+  String get ui1b5b590f => 'Works anywhere both devices are online.';
+
+  @override
+  String get uie99bd022 => 'Looking for devices…';
+
+  @override
+  String get uie3f24339 => 'Open Zap on your other device, or add a friend.';
+
+  @override
+  String get uife31b3f8 => 'Open Zap on a device on the same Wi-Fi or hotspot.';
+
+  @override
+  String get ui13820c38 => 'Add a friend or scan their QR code to connect.';
+
+  @override
+  String get uifd8a0849 => 'Anything you send or receive shows up here.';
+
+  @override
+  String uif61870e7(String p0) {
+    return '$p0 transfers in progress';
+  }
+
+  @override
+  String get ui502b7d7a => 'Keep Zap open until this finishes';
+
+  @override
+  String get ui1aed6aaa =>
+      'iOS pauses transfers about 30 seconds after you leave the app.';
 }

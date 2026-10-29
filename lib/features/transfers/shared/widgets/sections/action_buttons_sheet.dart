@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
@@ -50,7 +51,7 @@ Future<void> showSendOptionsSheet(RemoteShareWorkflow controller) {
             ),
             const SizedBox(height: 20),
             ActionOptionTile(
-              icon: Icons.devices_other_rounded,
+              icon: LucideIcons.monitor_smartphone,
               title: AppCopy.text('ui17b9f9c'),
               subtitle: AppCopy.text('ui3dd0a1d9'),
               onTap: () async {
@@ -65,7 +66,7 @@ Future<void> showSendOptionsSheet(RemoteShareWorkflow controller) {
             ),
             const SizedBox(height: 12),
             ActionOptionTile(
-              icon: Icons.qr_code_scanner_rounded,
+              icon: LucideIcons.scan_line,
               title: AppCopy.text('ui334aaf1b'),
               subtitle: AppCopy.text('uie13c6bd0'),
               onTap: () async {
@@ -75,7 +76,7 @@ Future<void> showSendOptionsSheet(RemoteShareWorkflow controller) {
             ),
             const SizedBox(height: 12),
             ActionOptionTile(
-              icon: Icons.people_alt_rounded,
+              icon: LucideIcons.users,
               title: AppCopy.text('ui63cc7b7a'),
               subtitle: AppCopy.text('uic0a8e29e'),
               onTap: () async {
@@ -137,7 +138,7 @@ Future<void> showReceiveOptionsSheet(OfflineNearbyService discovery) {
             ),
             const SizedBox(height: 20),
             ActionOptionTile(
-              icon: Icons.qr_code_rounded,
+              icon: LucideIcons.qr_code,
               title: AppCopy.text('ui31c91431'),
               subtitle: AppCopy.text('ui2fce5efe'),
               onTap: () {

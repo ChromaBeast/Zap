@@ -67,6 +67,12 @@ class HomeHeader extends ConsumerWidget {
                 ],
               ),
             ),
+            AppIconButton(
+              icon: LucideIcons.settings,
+              tooltip: AppCopy.text('ui4b058728'),
+              onTap: () => Zap.toNamed(AppRoutes.settings),
+            ),
+            const SizedBox(width: AppTokens.space4),
             Stack(
               clipBehavior: Clip.none,
               children: [

@@ -6457,6 +6457,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Queue #{p0}'**
   String uiQueuePosition(String p0);
+
+  /// No description provided for @uiaf34335c.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet'**
+  String get uiaf34335c;
+
+  /// No description provided for @ui62fda38d.
+  ///
+  /// In en, this message translates to:
+  /// **'How it connects'**
+  String get ui62fda38d;
+
+  /// No description provided for @ui4b91d34b.
+  ///
+  /// In en, this message translates to:
+  /// **'Use internet instead'**
+  String get ui4b91d34b;
+
+  /// No description provided for @uic5f1f3fb.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby when possible, otherwise over the internet.'**
+  String get uic5f1f3fb;
+
+  /// No description provided for @ui982b5338.
+  ///
+  /// In en, this message translates to:
+  /// **'Same Wi-Fi or hotspot only. No internet needed.'**
+  String get ui982b5338;
+
+  /// No description provided for @ui1b5b590f.
+  ///
+  /// In en, this message translates to:
+  /// **'Works anywhere both devices are online.'**
+  String get ui1b5b590f;
+
+  /// No description provided for @uie99bd022.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for devices…'**
+  String get uie99bd022;
+
+  /// No description provided for @uie3f24339.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Zap on your other device, or add a friend.'**
+  String get uie3f24339;
+
+  /// No description provided for @uife31b3f8.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Zap on a device on the same Wi-Fi or hotspot.'**
+  String get uife31b3f8;
+
+  /// No description provided for @ui13820c38.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a friend or scan their QR code to connect.'**
+  String get ui13820c38;
+
+  /// No description provided for @uifd8a0849.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything you send or receive shows up here.'**
+  String get uifd8a0849;
+
+  /// No description provided for @uif61870e7.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0} transfers in progress'**
+  String uif61870e7(String p0);
+
+  /// No description provided for @ui502b7d7a.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Zap open until this finishes'**
+  String get ui502b7d7a;
+
+  /// No description provided for @ui1aed6aaa.
+  ///
+  /// In en, this message translates to:
+  /// **'iOS pauses transfers about 30 seconds after you leave the app.'**
+  String get ui1aed6aaa;
 }
 
 class _AppLocalizationsDelegate

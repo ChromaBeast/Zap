@@ -3,13 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
-import 'package:zap/features/transfers/friend_share/controllers/friend_share_workflow.dart';
-import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
-import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
-import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
-import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/widgets/promoted_notifications_banner.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_loading_section.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_source.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_desktop_split.dart';
 import 'package:zap/features/transfers/shared/widgets/transfer/transfer_progress_item.dart';
 import 'package:zap/shared/models/active_transfer.dart';
@@ -52,17 +48,7 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
     }
     if (!_isActivated) return const SizedBox.shrink();
 
-    final remote = Zap.maybeFind<RemoteShareWorkflow>();
-    final friend = Zap.maybeFind<FriendShareWorkflow>();
-    final offline = Zap.maybeFind<OfflineNearbyService>();
-    final lan = Zap.maybeFind<LanDirectTransportService>();
-    final native = Zap.maybeFind<NearbyNativeTransportService>();
-
-    if (remote == null ||
-        friend == null ||
-        offline == null ||
-        lan == null ||
-        native == null) {
+    if (!activeTransferSourcesReady()) {
       return const Column(
         children: [
           ActiveTransfersLoadingSection(),
@@ -72,13 +58,7 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
     }
 
     return AppSignalBuilder(() {
-      final combined = <ActiveTransfer>[
-        ...remote.activeRemoteTransfers,
-        ...friend.transfers,
-        ...lan.activeTransfers,
-        ...native.activeTransfers,
-        ...offline.activeTransfers,
-      ];
+      final combined = collectActiveTransfers() ?? const <ActiveTransfer>[];
 
       if (combined.isEmpty) return const SizedBox.shrink();
 

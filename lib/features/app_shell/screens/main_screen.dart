@@ -11,6 +11,8 @@ import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/app_shell/screens/home_screen.dart';
+import 'package:zap/features/app_shell/widgets/active_transfer_strip.dart';
+import 'package:zap/features/app_shell/widgets/lazy_tab_stack.dart';
 import 'package:zap/features/app_shell/widgets/main_screen_navigation.dart';
 import 'package:zap/features/app_shell/widgets/quick_actions_sheet.dart';
 import 'package:zap/features/friends/screens/friends_screen.dart';
@@ -134,7 +136,14 @@ class _MainScreenState extends ConsumerState<MainScreen>
             onTabSelected: controller.changeIndex,
             onQuickActions: () => QuickActionsSheet.show(context),
             badges: controller.navBadges.value,
-            child: pages[controller.selectedIndex],
+            bottomAccessory: ActiveTransferStrip(
+              visible: controller.selectedIndex != MainShellState.homeIndex,
+              onOpen: controller.showHome,
+            ),
+            child: LazyTabStack(
+              index: controller.selectedIndex,
+              children: pages,
+            ),
           ),
         );
       },

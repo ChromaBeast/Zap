@@ -63,7 +63,7 @@ void main() {
           lessThan(expandedWidth));
       expect(find.byTooltip('Expand sidebar'), findsOneWidget);
       expect(find.byType(Badge), findsWidgets);
-      await tester.tap(find.byTooltip('Quick actions'));
+      await tester.tap(find.byTooltip('Share'));
       await tester.pumpAndSettle();
       expect(quickActions, 1);
       await tester.pumpWidget(const SizedBox.shrink());

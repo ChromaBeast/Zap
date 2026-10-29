@@ -1,6 +1,8 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/share/share_content_service.dart';
@@ -31,6 +33,25 @@ class _TextShareComposerState extends State<TextShareComposer> {
   void dispose() {
     _text.dispose();
     super.dispose();
+  }
+
+  Future<void> _paste() async {
+    try {
+      final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+      if (text == null || text.trim().isEmpty) {
+        AppToast.info(AppCopy.text('ui545ead3e'));
+        return;
+      }
+      if (!mounted) return;
+      setState(() {
+        _text.text = text;
+        _error = null;
+        if (ShareContentService.isWebLink(text)) _kind = ShareContentKind.link;
+      });
+    } catch (e) {
+      Zap.log('Clipboard paste in composer failed: $e');
+      AppToast.error(AppCopy.text('uicdff6b87'));
+    }
   }
 
   Future<void> _send() async {
@@ -112,7 +133,11 @@ class _TextShareComposerState extends State<TextShareComposer> {
                   enabled: !_sending,
                   decoration: InputDecoration(
                       labelText: AppCopy.text('ui8cffd9d1'),
-                      errorText: _error)),
+                      errorText: _error,
+                      suffixIcon: IconButton(
+                          tooltip: AppCopy.text('ui27ad7c16'),
+                          onPressed: _sending ? null : _paste,
+                          icon: const Icon(LucideIcons.clipboard_paste)))),
               const SizedBox(height: 16),
               FilledButton(
                   onPressed: _sending ? null : _send,
