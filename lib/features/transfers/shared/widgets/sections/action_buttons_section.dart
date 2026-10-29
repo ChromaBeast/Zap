@@ -113,7 +113,7 @@ class _HeroSendCard extends StatelessWidget {
                       style: AppTokens.titleLg.copyWith(
                         color: AppTokens.textFor(context),
                         fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
+                        letterSpacing: AppTokens.trackingTight,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -121,7 +121,6 @@ class _HeroSendCard extends StatelessWidget {
                       AppCopy.text('ui4da23db0'),
                       style: AppTokens.bodyMd.copyWith(
                         color: AppTokens.mutedTextFor(context),
-                        fontSize: 14,
                       ),
                     ),
                   ],
@@ -129,7 +128,7 @@ class _HeroSendCard extends StatelessWidget {
               ),
               const SizedBox(width: AppTokens.space8),
               const Icon(
-                Icons.chevron_right_rounded,
+                LucideIcons.chevron_right,
                 color: AppTokens.signalBlue,
                 size: 22,
               ),
@@ -205,7 +204,7 @@ class _SecondaryActionCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppTokens.label.copyWith(
                         color: AppTokens.mutedTextFor(context),
-                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],

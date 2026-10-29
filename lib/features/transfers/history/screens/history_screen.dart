@@ -1,8 +1,10 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_confirm_sheet.dart';
@@ -83,8 +85,17 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                         return ResponsiveContent(
                           child: AppEmptyState(
                             title: AppCopy.text('uie7409664'),
-                            subtitle: AppCopy.text('uie7ed6381'),
-                            iconData: Icons.history_toggle_off_rounded,
+                            subtitle: AppCopy.text('uifd8a0849'),
+                            iconData: LucideIcons.rotate_ccw_clock,
+                            // Only a truly empty history gets the send nudge;
+                            // an empty filter result needs no call to action.
+                            actionLabel: controller.history.isEmpty
+                                ? AppCopy.text('ui34f48578')
+                                : null,
+                            onAction: controller.history.isEmpty
+                                ? () => Zap.maybeFind<RemoteShareWorkflow>()
+                                    ?.beginUnifiedSendFlow()
+                                : null,
                           ),
                         );
                       }

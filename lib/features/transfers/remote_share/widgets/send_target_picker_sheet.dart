@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
@@ -80,7 +81,7 @@ Future<void> showSendTargetPickerSheet(
                           children: [
                             if (allowChangeFiles)
                               _HeaderActionChip(
-                                icon: Icons.add_rounded,
+                                icon: LucideIcons.plus,
                                 label: AppCopy.text('uic627bfbe'),
                                 onTap: () async {
                                   await controller.pickFilesForSend(
@@ -90,7 +91,7 @@ Future<void> showSendTargetPickerSheet(
                                 },
                               ),
                             _HeaderActionChip(
-                              icon: Icons.qr_code_scanner_rounded,
+                              icon: LucideIcons.scan_line,
                               label: AppCopy.text('ui334aaf1b'),
                               onTap: () {
                                 Zap.back();
@@ -104,7 +105,7 @@ Future<void> showSendTargetPickerSheet(
                           onChanged: (value) => query.value = value,
                           decoration: InputDecoration(
                             labelText: AppCopy.text('ui95bc003f'),
-                            prefixIcon: const Icon(Icons.search_rounded),
+                            prefixIcon: const Icon(LucideIcons.search),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),

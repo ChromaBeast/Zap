@@ -46,7 +46,7 @@ class _NearbyReceiveRecoveryCard extends StatelessWidget {
                     ),
                     alignment: Alignment.center,
                     child: Icon(
-                      Icons.wifi_tethering_rounded,
+                      LucideIcons.radio_tower,
                       color: Zap.theme.colorScheme.primary,
                       size: 22,
                     ),

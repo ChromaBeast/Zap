@@ -3500,4 +3500,52 @@ class AppLocalizationsHi extends AppLocalizations {
   String uiQueuePosition(String p0) {
     return 'कतार #$p0';
   }
+
+  @override
+  String get uiaf34335c => 'इंटरनेट';
+
+  @override
+  String get ui62fda38d => 'कनेक्शन कैसे होगा';
+
+  @override
+  String get ui4b91d34b => 'इसके बजाय इंटरनेट इस्तेमाल करें';
+
+  @override
+  String get uic5f1f3fb => 'जब संभव हो पास से, नहीं तो इंटरनेट से।';
+
+  @override
+  String get ui982b5338 =>
+      'केवल एक ही वाई-फ़ाई या हॉटस्पॉट। इंटरनेट की ज़रूरत नहीं।';
+
+  @override
+  String get ui1b5b590f => 'जहाँ भी दोनों डिवाइस ऑनलाइन हों, काम करता है।';
+
+  @override
+  String get uie99bd022 => 'डिवाइस खोजे जा रहे हैं…';
+
+  @override
+  String get uie3f24339 =>
+      'अपने दूसरे डिवाइस पर Zap खोलें, या कोई मित्र जोड़ें।';
+
+  @override
+  String get uife31b3f8 => 'उसी वाई-फ़ाई या हॉटस्पॉट वाले डिवाइस पर Zap खोलें।';
+
+  @override
+  String get ui13820c38 =>
+      'जुड़ने के लिए कोई मित्र जोड़ें या उनका QR कोड स्कैन करें।';
+
+  @override
+  String get uifd8a0849 => 'आप जो भी भेजते या पाते हैं, वह यहाँ दिखेगा।';
+
+  @override
+  String uif61870e7(String p0) {
+    return '$p0 ट्रांसफ़र जारी हैं';
+  }
+
+  @override
+  String get ui502b7d7a => 'पूरा होने तक Zap खुला रखें';
+
+  @override
+  String get ui1aed6aaa =>
+      'ऐप छोड़ने के लगभग 30 सेकंड बाद iOS ट्रांसफ़र रोक देता है।';
 }

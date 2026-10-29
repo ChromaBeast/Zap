@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 
@@ -41,8 +42,8 @@ class CircularTargetCard extends StatelessWidget {
               height: 40,
               child: Icon(
                   target.type == 'laptop'
-                      ? Icons.laptop_rounded
-                      : Icons.phone_android_rounded,
+                      ? LucideIcons.laptop
+                      : LucideIcons.smartphone,
                   size: 28,
                   color: statusColor),
             ),
@@ -54,16 +55,12 @@ class CircularTargetCard extends StatelessWidget {
               Text(target.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: AppTokens.textFor(context))),
+                  style: AppTokens.titleMd
+                      .copyWith(color: AppTokens.textFor(context))),
               const SizedBox(height: 4),
               Text(subtitle,
-                  style: TextStyle(
-                      fontSize: 13,
-                      height: 1.4,
-                      color: AppTokens.mutedTextFor(context))),
+                  style: AppTokens.bodyMd
+                      .copyWith(color: AppTokens.mutedTextFor(context))),
             ],
           )),
           const SizedBox(width: 8),
@@ -81,7 +78,7 @@ class CircularTargetCard extends StatelessWidget {
               ],
             )
           else
-            const Icon(Icons.chevron_right_rounded, size: 20),
+            const Icon(LucideIcons.chevron_right, size: 20),
         ]),
       ),
     );

@@ -140,15 +140,18 @@ class DevicePickerSection extends StatelessWidget {
                 mode: mode,
                 onRetryDiscovery: discovery?.startWatchingNearby,
                 onChanged: (value) => remoteWorkflow.sendMode.value = value),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppTokens.space20),
             if (allTargets.isEmpty)
-              DevicePickerEmptyCard(mode: mode)
+              DevicePickerEmptyCard(
+                  mode: mode,
+                  onUseRemote: () =>
+                      remoteWorkflow.sendMode.value = TransferSendMode.remote)
             else ...[
               Text(AppCopy.text('ui7a1a59cc'),
                   style: AppTokens.titleMd.copyWith(
                       color: AppTokens.textFor(context),
                       fontWeight: FontWeight.w600)),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppTokens.space12),
               LayoutBuilder(builder: (context, constraints) {
                 final columns = constraints.maxWidth >= 640 ? 2 : 1;
                 final rowWidth =

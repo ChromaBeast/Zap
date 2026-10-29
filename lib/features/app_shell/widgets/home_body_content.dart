@@ -1,9 +1,7 @@
-import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/app_shell/screens/home_screen_warmup_placeholders.dart';
-import 'package:zap/features/app_shell/widgets/clipboard_send_card.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/action_buttons_section.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_section.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/device_picker_section.dart';
@@ -12,16 +10,10 @@ import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class HomeBodyContent extends StatelessWidget {
   final bool warmupReady;
-  final String? clipboardText;
-  final VoidCallback onDismissClipboard;
-  final VoidCallback onPasteClipboard;
 
   const HomeBodyContent({
     super.key,
     required this.warmupReady,
-    required this.clipboardText,
-    required this.onDismissClipboard,
-    required this.onPasteClipboard,
   });
 
   @override
@@ -33,37 +25,16 @@ class HomeBodyContent extends StatelessWidget {
     final leftPane = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const AppEntranceStagger(
-          delay: Duration(milliseconds: 50),
-          child: ActionButtonsSection(),
-        ),
-        const SizedBox(height: AppTokens.space16),
-        if (clipboardText != null) ...[
-          AppEntranceStagger(
-            delay: const Duration(milliseconds: 50),
-            child: ClipboardSendCard(
-              text: clipboardText!,
-              onDismiss: onDismissClipboard,
-            ),
-          ),
-          const SizedBox(height: AppTokens.space16),
-        ] else ...[
-          Align(
-            alignment: Alignment.centerRight,
-            child: AppButton(
-              onTap: onPasteClipboard,
-              icon: Icons.content_paste_go_rounded,
-              label: AppCopy.text('ui27ad7c16'),
-              variant: AppButtonVariant.ghost,
-              size: AppButtonSize.sm,
-            ),
-          ),
-        ],
-        const SizedBox(height: AppTokens.space20),
+        // Running transfers lead on phones so progress is never below the fold.
         if (!appUsesTwoPaneLayout(width))
           warmupReady
               ? const ActiveTransfersSection()
               : const ActiveTransfersSection(isLoading: true),
+        const AppEntranceStagger(
+          delay: Duration(milliseconds: 50),
+          child: ActionButtonsSection(),
+        ),
+        const SizedBox(height: AppTokens.space20),
         if (warmupReady) ...[
           const AppEntranceStagger(
             delay: Duration(milliseconds: 150),

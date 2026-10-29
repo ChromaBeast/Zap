@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -37,8 +38,8 @@ void main() {
     expect(find.textContaining('Available'), findsNothing);
     expect(find.text('My device · Open Zap on this device'), findsOneWidget);
     expect(find.text('My device · Internet'), findsOneWidget);
-    final laptop = tester.widget<Icon>(find.byIcon(Icons.laptop_rounded));
-    final phone = tester.widget<Icon>(find.byIcon(Icons.phone_android_rounded));
+    final laptop = tester.widget<Icon>(find.byIcon(LucideIcons.laptop));
+    final phone = tester.widget<Icon>(find.byIcon(LucideIcons.smartphone));
     expect(laptop.color, AppTokens.signalGreen);
     expect(phone.color, isNot(AppTokens.signalGreen));
     expect(tester.takeException(), isNull);
@@ -74,8 +75,8 @@ void main() {
         ]),
       ),
     ));
-    expect(find.byIcon(Icons.laptop_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.phone_android_rounded), findsOneWidget);
+    expect(find.byIcon(LucideIcons.laptop), findsOneWidget);
+    expect(find.byIcon(LucideIcons.smartphone), findsOneWidget);
     expect(find.byType(AppAvatar), findsOneWidget);
     expect(find.text('Me'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -120,7 +121,7 @@ void main() {
                   onRetryDiscovery: () {}))),
     )));
     expect(tester.takeException(), isNull);
-    expect(find.text('Remote'), findsOneWidget);
+    expect(find.text('Internet'), findsOneWidget);
   });
   testWidgets(
       'mode changes update explanation and recipient retains long names',
@@ -148,12 +149,13 @@ void main() {
         ]),
       ),
     ))));
-    await tester.tap(find.text('Connection options'));
+    await tester.tap(find.text('How it connects'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Local'));
+    await tester.tap(find.text('Nearby'));
     await tester.pumpAndSettle();
     expect(mode, TransferSendMode.local);
-    expect(find.text(TransferSendMode.local.description), findsWidgets);
+    expect(
+        find.textContaining(TransferSendMode.local.description), findsWidgets);
     expect(
         find.text('Family Windows laptop in the living room'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -175,7 +177,8 @@ void main() {
     expect(sends, 2);
   });
 
-  testWidgets('Local empty state offers explicit Remote switch at large text',
+  testWidgets(
+      'Nearby empty state offers explicit internet switch at large text',
       (tester) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
@@ -193,7 +196,7 @@ void main() {
             mode: TransferSendMode.local, onUseRemote: () => switches++),
       ))),
     )));
-    await tester.tap(find.text('Use Remote'));
+    await tester.tap(find.text('Use internet instead'));
     expect(switches, 1);
     expect(tester.takeException(), isNull);
   });

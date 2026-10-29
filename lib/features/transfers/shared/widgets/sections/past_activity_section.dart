@@ -151,7 +151,7 @@ class _GridFilePreview extends StatelessWidget {
         color: Colors.black.withValues(alpha: 0.4),
         child: Center(
           child: Icon(
-            Icons.play_circle_fill_rounded,
+            LucideIcons.circle_play,
             color: Colors.white.withValues(alpha: 0.85),
             size: 32,
           ),

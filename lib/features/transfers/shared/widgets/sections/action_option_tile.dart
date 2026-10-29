@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class ActionOptionTile extends StatelessWidget {
   final IconData icon;
@@ -76,7 +77,7 @@ class ActionOptionTile extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: Icon(
-                  Icons.arrow_forward_rounded,
+                  LucideIcons.arrow_right,
                   size: 18,
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
                 ),

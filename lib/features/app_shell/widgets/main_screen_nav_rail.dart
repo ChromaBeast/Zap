@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/app_shell/models/nav_badge_state.dart';
+import 'package:zap/features/app_shell/widgets/main_screen_destinations.dart';
 import 'package:zap/l10n/app_copy.dart';
 
 /// Native flush desktop sidebar for macOS and Windows.
@@ -27,28 +28,10 @@ class MainScreenNavRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = AppTokens.isDark(context);
     final foreground = Theme.of(context).colorScheme.onSurface;
-    final destinations = [
-      (
-        icon: LucideIcons.house,
-        label: AppCopy.text('ui52f50eae'),
-        count: badges.attentionTransfers,
-      ),
-      (
-        icon: LucideIcons.users,
-        label: AppCopy.text('ui63cc7b7a'),
-        count: badges.friendsTabBadge,
-      ),
-      (
-        icon: LucideIcons.rotate_ccw_clock,
-        label: AppCopy.text('ui7d96597f'),
-        count: badges.historyTabBadge,
-      ),
-    ];
+    final destinations = mainScreenDestinations(badges);
 
     final borderColor = foreground.withValues(alpha: isDark ? 0.08 : 0.07);
-    final sidebarBg = isDark
-        ? const Color(0xFF14171E)
-        : const Color(0xFFF7F8FA);
+    final sidebarBg = isDark ? AppTokens.surfaceDark : AppTokens.surface;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -93,7 +76,9 @@ class MainScreenNavRail extends StatelessWidget {
                 tooltip: AppCopy.text(
                     expanded ? 'uiSidebarCollapse' : 'uiSidebarExpand'),
                 onPressed: onToggleExpanded,
-                icon: Icon(expanded ? Icons.menu_open : Icons.menu),
+                icon: Icon(expanded
+                    ? LucideIcons.panel_left_close
+                    : LucideIcons.panel_left_open),
               ),
             ],
           ),
@@ -106,13 +91,10 @@ class MainScreenNavRail extends StatelessWidget {
           color: isDark ? AppTokens.inkSecDk : AppTokens.inkSecondary,
           size: 20,
         ),
-        selectedLabelTextStyle: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
+        selectedLabelTextStyle: AppTokens.titleMd.copyWith(
           color: isDark ? AppTokens.inkPrimaryDk : AppTokens.signalBlue,
         ),
-        unselectedLabelTextStyle: TextStyle(
-          fontSize: 14,
+        unselectedLabelTextStyle: AppTokens.titleMd.copyWith(
           fontWeight: FontWeight.w500,
           color: isDark ? AppTokens.inkSecDk : AppTokens.inkSecondary,
         ),
@@ -135,8 +117,8 @@ class MainScreenNavRail extends StatelessWidget {
                 child: expanded
                     ? SizedBox(
                         width: 212,
-                        child: TextButton.icon(
-                          style: TextButton.styleFrom(
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(
                             alignment: Alignment.centerLeft,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 14,
@@ -147,25 +129,18 @@ class MainScreenNavRail extends StatelessWidget {
                             ),
                           ),
                           onPressed: onQuickActions,
-                          icon: const Icon(LucideIcons.ellipsis, size: 18),
+                          icon: const Icon(LucideIcons.plus, size: 18),
                           label: Text(
-                            AppCopy.text('uie9ec213f'),
+                            mainScreenShareLabel,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: isDark
-                                  ? AppTokens.inkSecDk
-                                  : AppTokens.inkSecondary,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                            ),
                           ),
                         ),
                       )
-                    : IconButton(
-                        tooltip: AppCopy.text('uie9ec213f'),
+                    : IconButton.filled(
+                        tooltip: mainScreenShareLabel,
                         onPressed: onQuickActions,
-                        icon: const Icon(LucideIcons.ellipsis, size: 18),
+                        icon: const Icon(LucideIcons.plus, size: 18),
                       ),
               ),
       ),
@@ -173,8 +148,7 @@ class MainScreenNavRail extends StatelessWidget {
   }
 }
 
-Widget _destinationIcon(
-    ({IconData icon, String label, int count}) destination) {
+Widget _destinationIcon(MainScreenDestination destination) {
   final icon = Icon(destination.icon, size: 20);
   if (destination.count <= 0) return icon;
   return Badge(

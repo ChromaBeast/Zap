@@ -1,10 +1,7 @@
-import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/features/app_shell/widgets/home_body_content.dart';
 import 'package:zap/features/app_shell/widgets/home_header.dart';
@@ -29,7 +26,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     with WidgetsBindingObserver {
   late final TransferWorkflowWarmupService _warmupService;
   late bool _warmupReady;
-  String? _clipboardText;
 
   @override
   void initState() {
@@ -63,21 +59,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     unawaited(_warmupService.warmControllers().whenComplete(() {
       if (mounted) setState(() => _warmupReady = true);
     }));
-  }
-
-  Future<void> _pasteClipboard() async {
-    try {
-      final data = await Clipboard.getData(Clipboard.kTextPlain);
-      final text = data?.text;
-      if (text != null && text.trim().isNotEmpty) {
-        if (mounted) setState(() => _clipboardText = text);
-      } else {
-        AppToast.info(AppCopy.text('ui545ead3e'));
-      }
-    } catch (e) {
-      Zap.log('Clipboard paste action failed: $e');
-      AppToast.error(AppCopy.text('uicdff6b87'));
-    }
   }
 
   void _logCriticalHomeDependencies() {
@@ -121,16 +102,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       padding: const EdgeInsets.only(bottom: 112),
                       sliver: SliverToBoxAdapter(
                         child: ResponsiveContent(
-                          child: HomeBodyContent(
-                            warmupReady: _warmupReady,
-                            clipboardText: _clipboardText,
-                            onDismissClipboard: () {
-                              setState(() {
-                                _clipboardText = null;
-                              });
-                            },
-                            onPasteClipboard: _pasteClipboard,
-                          ),
+                          child: HomeBodyContent(warmupReady: _warmupReady),
                         ),
                       ),
                     ),

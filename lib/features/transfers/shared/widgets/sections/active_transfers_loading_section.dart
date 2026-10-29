@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
 class ActiveTransfersLoadingSection extends StatelessWidget {
@@ -21,7 +22,7 @@ class ActiveTransfersLoadingSection extends StatelessWidget {
           child: Row(
             children: [
               const Icon(
-                Icons.swap_calls_rounded,
+                LucideIcons.arrow_left_right,
                 color: AppTokens.signalBlue,
                 size: 20,
               ),
