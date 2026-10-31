@@ -36,9 +36,11 @@ The design borrows structural discipline from systems like Vercel: near-black ba
 
 ## 3. Typography Rules
 
-System stack for Apple-quality rendering on Apple devices, with fallbacks:
+- Display: Bricolage Grotesque (headings, sentence case, tight tracking)
+- Body and UI: Geist
+- Labels and code: Geist Mono, used sparingly
 
-- `"SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif`
+No all-caps display type, no emoji as icons.
 
 ## 4. Layout & Narrative
 
@@ -62,4 +64,5 @@ The site explains Zap in this sequence:
 - ✅ Use `#f59e0b` sparingly for labels and captions
 - ❌ Never use `linear-gradient` or `radial-gradient` anywhere
 - ❌ Never use a blue secondary accent — `--zap-blue` (#2684ff) has been removed from the design system entirely as it was only used in gradients
-- ❌ Never fake product copy — every section must reference real Zap features from the README
+- ❌ Never fake product copy: no invented speeds, file sizes, user counts or "100%" claims. Every statement must match what the app does.
+- ❌ No marquees, tilted cards, glows or decorative shadows

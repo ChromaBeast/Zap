@@ -1,82 +1,157 @@
+import Image from "next/image";
 import Link from "next/link";
-import { TickerMarquee } from "@/components/ticker-marquee";
-import { HeroTransferCards } from "@/components/hero-transfer-cards";
-import { StatsGrid } from "@/components/stats-grid";
-import { ModesShowcase } from "@/components/modes-showcase";
-import { MediaShowcase } from "@/components/media-showcase";
-import { StepsSection } from "@/components/steps-section";
-import { FeaturesBento } from "@/components/features-bento";
-import { DownloadCta } from "@/components/download-cta";
+import { AlphaSignup } from "@/components/alpha-signup";
+import { details, links, routes, screenshots, security, steps } from "./content";
 
 export default function HomePage() {
   return (
-    <main className="page-root">
-      {/* 1. Mega High-Impact Hero Section */}
-      <section className="hero-section">
-        {/* Subtle Radial Glow */}
-        <div className="hero-glow-orb" />
-
-        <div className="hero-content-box">
-          {/* Mega Display Typography */}
-          <h1 className="hero-mega-headline">
-            SEND ANYTHING. <br />
-            <span className="text-signal-blue hero-underline">
-              NO LIMITS.
-            </span>{" "}
-            INSTANTLY.
-          </h1>
-
-          {/* Subtitle */}
-          <p className="hero-subtext">
-            Direct device-to-device file transfer between Android and Windows. Zero cloud uploads, no file size caps, and 100% private.
+    <main>
+      <section className="hero container" id="top">
+        <div className="hero-copy">
+          <p className="kicker">File transfer for Android and Windows</p>
+          <h1>Send files straight to the other device.</h1>
+          <p className="lede">
+            Zap connects two devices directly, so there is no upload step and
+            no link left behind. Send to your own devices, to friends, or to
+            someone in the same room, with or without internet.
           </p>
-
-          {/* Call to Actions */}
-          <div className="hero-cta-row">
-            <Link href="#download" className="btn-hero-primary">
-              <span>Download Free</span>
-              <span className="arrow-icon">↗</span>
+          <div className="actions">
+            <Link href="#download" className="btn btn-primary">
+              Download Zap
             </Link>
-
-            <Link
-              href="https://github.com/ChromaBeast/Zap"
-              target="_blank"
-              rel="noreferrer"
-              className="btn-hero-secondary"
-            >
-              <span>GitHub Source</span>
-              <span className="arrow-icon">↗</span>
+            <Link href={links.repo} target="_blank" rel="noopener noreferrer" className="btn btn-quiet">
+              View source
             </Link>
           </div>
-
-          {/* Floating Tilted Transfer Cards */}
-          <HeroTransferCards />
+        </div>
+        <div className="hero-shots" aria-hidden="false">
+          <Image
+            className="shot shot-back"
+            src={screenshots[1].src}
+            alt={screenshots[1].alt}
+            width={1080}
+            height={1920}
+            sizes="(max-width: 900px) 40vw, 260px"
+            priority
+          />
+          <Image
+            className="shot shot-front"
+            src={screenshots[0].src}
+            alt={screenshots[0].alt}
+            width={1080}
+            height={1920}
+            sizes="(max-width: 900px) 48vw, 300px"
+            priority
+          />
         </div>
       </section>
 
-      {/* 2. Kinetic Signal Blue Marquee Strip */}
-      <TickerMarquee theme="signal-blue" />
+      <section className="section container" id="routes">
+        <h2>Three ways to reach someone</h2>
+        <p className="section-lede">On Auto, Zap picks the route. You can also choose one.</p>
+        <ol className="columns">
+          {routes.map((route) => (
+            <li key={route.name}>
+              <span className="label">{route.name}</span>
+              <h3>{route.title}</h3>
+              <p>{route.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-      {/* 3. 3-Column Stats & Engineering Proof Points */}
-      <StatsGrid />
+      <section className="section band" id="app">
+        <div className="container">
+          <h2>The app</h2>
+          <p className="section-lede">A short walkthrough, then the screens.</p>
+          <div className="video-frame">
+            <video
+              controls
+              playsInline
+              preload="metadata"
+              poster="/media/zap-promo-poster.webp"
+              width={1280}
+              height={720}
+              aria-label="Zap product demonstration"
+            >
+              <source src="/media/zap-promo-720p.mp4" type="video/mp4" />
+              Your browser does not support embedded video.{" "}
+              <a href="/media/zap-promo-720p.mp4">Open the demonstration</a>.
+            </video>
+          </div>
+          <ul className="gallery" aria-label="Zap screenshots">
+            {screenshots.map((shot) => (
+              <li key={shot.src}>
+                <figure>
+                  <Image src={shot.src} alt={shot.alt} width={1080} height={1920} sizes="(max-width: 700px) 44vw, 200px" />
+                  <figcaption>{shot.title}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-      {/* 4. Transfer Modes Showcase */}
-      <ModesShowcase />
+      <section className="section container" id="how-it-works">
+        <h2>How a transfer goes</h2>
+        <ol className="columns numbered">
+          {steps.map((step) => (
+            <li key={step.title}>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-      {/* 5. Product Video and Screenshots */}
-      <MediaShowcase />
+      <section className="section container" id="details">
+        <h2>Small things that matter</h2>
+        <dl className="detail-list">
+          {details.map((item) => (
+            <div key={item.title}>
+              <dt>{item.title}</dt>
+              <dd>{item.body}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-      {/* 6. 3-Step Experience */}
-      <StepsSection />
+      <section className="section band" id="security">
+        <div className="container">
+          <h2>Security</h2>
+          <p className="section-lede">
+            What protects a transfer, and where your files do and do not go.
+            Read the full <Link href="/privacy">privacy policy</Link>.
+          </p>
+          <ul className="columns">
+            {security.map((item) => (
+              <li key={item.title}>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-      {/* 7. Deep Features & Security Bento */}
-      <FeaturesBento />
+      <section className="section container download" id="download">
+        <h2>Get Zap</h2>
+        <p className="section-lede">
+          Android 9 and up, and Windows 10 or 11. Zap is open source under the
+          MIT license. You sign in with an account to use friends and remote
+          transfers.
+        </p>
+        <div className="actions">
+          <Link href={links.releases} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+            Android APK and Windows installer
+          </Link>
+          <Link href="#alpha" className="btn btn-quiet">
+            Join the Google Play alpha
+          </Link>
+        </div>
+      </section>
 
-      {/* 8. Download Callout Section */}
-      <DownloadCta />
-
-      {/* 9. Dark Reverse Marquee before Footer */}
-      <TickerMarquee theme="dark" reverse />
+      <AlphaSignup />
     </main>
   );
 }
