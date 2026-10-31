@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { links } from "@/app/content";
 
-const ENDPOINT = "https://us-central1-zap-by-sheersh.cloudfunctions.net/alphaSignup";
+const ENDPOINT = "/api/alpha-signup";
 
 type Status = "idle" | "sending" | "done";
 
@@ -42,7 +42,7 @@ export function AlphaSignup() {
       <div className="container">
         <h2>Join the Android alpha</h2>
         <p className="section-lede">
-          Zap is in closed testing on Google Play. Enter the email of the
+          Zap for Android is in closed testing on Google Play. Enter the email of the
           Google account you use on your Android device.
         </p>
 

@@ -25,7 +25,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Zap: send files straight to the other device",
   description:
-    "Zap is a direct file transfer app for Android and Windows. Send to your devices, friends or people nearby with no upload step and no public link.",
+    "Zap is a direct file transfer app for Windows, macOS and Android. Send to your devices, friends or people nearby with no upload step and no public link.",
 };
 
 export default function RootLayout({

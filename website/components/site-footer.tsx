@@ -6,11 +6,11 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="container footer-inner">
         <p>
-          <strong>Zap</strong> &middot; Direct file transfer for Android and
-          Windows. MIT licensed.
+          <strong>Zap</strong> &middot; Direct file transfer for Windows, macOS
+          and Android.
         </p>
         <nav aria-label="Footer">
-          <Link href={links.repo} target="_blank" rel="noopener noreferrer">GitHub</Link>
+          <Link href={links.releases} target="_blank" rel="noopener noreferrer">Releases</Link>
           <Link href={links.issues} target="_blank" rel="noopener noreferrer">Report an issue</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href={links.email}>Contact</Link>
