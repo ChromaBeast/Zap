@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { LinkButton } from "@/components/link-button";
 
 export function SiteHeader() {
   return (
@@ -16,9 +17,9 @@ export function SiteHeader() {
           <Link href="/#alpha">Alpha</Link>
           <Link href="/privacy">Privacy</Link>
         </nav>
-        <Link href="/#download" className="btn btn-small btn-primary">
+        <LinkButton href="/#download" small>
           Download
-        </Link>
+        </LinkButton>
       </div>
     </header>
   );
