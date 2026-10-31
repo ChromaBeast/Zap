@@ -38,7 +38,6 @@ export default async function HomePage() {
     <main>
       <section className="hero container" id="top">
         <div className={`hero-copy ${enter} duration-700`}>
-          <p className="kicker">File transfer for Windows, macOS and Android</p>
           <h1>Send files straight to the other device.</h1>
           <p className="lede">
             Zap connects two devices directly, so there is no upload step and

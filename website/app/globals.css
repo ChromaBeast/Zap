@@ -97,8 +97,7 @@ h3 { font-size: 1.25rem; line-height: 1.25; letter-spacing: -0.02em; }
 /* Hero */
 .hero { display: grid; gap: 56px; align-items: center; padding: 72px 0 88px; }
 @media (min-width: 900px) { .hero { grid-template-columns: 1.1fr 0.9fr; padding: 96px 0 112px; } }
-.kicker, .label { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--signal-blue); }
-.kicker { margin-bottom: 20px; }
+.label { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--signal-blue); }
 .lede { max-width: 46ch; margin-top: 24px; font-size: 1.2rem; color: var(--text-secondary); }
 .hero-shots { position: relative; display: flex; justify-content: center; min-height: 460px; }
 .shot { width: min(48%, 300px); height: auto; border: 1px solid var(--border-subtle); border-radius: 26px; background: var(--bg-surface); }
