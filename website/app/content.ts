@@ -41,33 +41,6 @@ export const steps = [
   },
 ];
 
-export const details = [
-  {
-    title: "Folders stay folders",
-    body: "Relative paths are preserved across Windows, macOS and Android.",
-  },
-  {
-    title: "Duplicate handling",
-    body: "Choose to overwrite, rename or skip before an incoming file is written.",
-  },
-  {
-    title: "QR pairing",
-    body: "Scan to pair with someone who is not in your friends list.",
-  },
-  {
-    title: "Transfer history",
-    body: "Past transfers are kept on your device, not on a server.",
-  },
-  {
-    title: "Alerts you control",
-    body: "Pick which notifications reach you, with quiet hours and per-friend overrides.",
-  },
-  {
-    title: "Three themes",
-    body: "Daylight, Eclipse and Midnight.",
-  },
-];
-
 export const security = [
   {
     title: "Files skip the server",
