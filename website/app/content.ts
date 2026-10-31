@@ -1,7 +1,8 @@
 export const links = {
-  repo: "https://github.com/ChromaBeast/Zap",
-  releases: "https://github.com/ChromaBeast/Zap/releases",
-  issues: "https://github.com/ChromaBeast/Zap/issues",
+  releases: "https://github.com/ChromaBeast/Zap-releases/releases/latest",
+  windows: "https://github.com/ChromaBeast/Zap-releases/releases/latest/download/Zap-windows-x64-Setup.exe",
+  macos: "https://github.com/ChromaBeast/Zap-releases/releases/latest/download/Zap-macos-universal.dmg",
+  issues: "https://github.com/ChromaBeast/Zap-releases/issues",
   group: "https://groups.google.com/g/zap-alpha",
   optIn: "https://play.google.com/apps/testing/com.sheersh.zap",
   email: "mailto:hello@sheershjaiswal.in",
@@ -11,7 +12,7 @@ export const routes = [
   {
     name: "Remote",
     title: "Anywhere with internet",
-    body: "Devices connect over WebRTC. Firebase only helps them find each other; the file itself goes straight across, with an optional TURN relay for hard networks.",
+    body: "The two devices connect directly over the internet. The file goes straight across, and a relay option is there for networks that block direct connections.",
   },
   {
     name: "Friends",
@@ -32,7 +33,7 @@ export const steps = [
   },
   {
     title: "Confirm the connection",
-    body: "Nearby sessions pair with a QR scan or verification code. Remote ones negotiate over WebRTC. The receiver gets a request to accept.",
+    body: "Nearby sessions pair with a QR scan or verification code. Remote ones connect automatically. The receiver gets a request to accept.",
   },
   {
     title: "Send and check",
@@ -43,7 +44,7 @@ export const steps = [
 export const details = [
   {
     title: "Folders stay folders",
-    body: "Relative paths are preserved across Android and Windows.",
+    body: "Relative paths are preserved across Windows, macOS and Android.",
   },
   {
     title: "Duplicate handling",
@@ -70,7 +71,7 @@ export const details = [
 export const security = [
   {
     title: "Files skip the server",
-    body: "Payloads go device to device. Cloud services handle sign-in and signaling, not file contents.",
+    body: "Files go device to device. Our servers handle sign-in and helping devices find each other, never file contents.",
   },
   {
     title: "Encrypted nearby sessions",
@@ -78,7 +79,7 @@ export const security = [
   },
   {
     title: "Encrypted remote channels",
-    body: "Remote transfers run over DTLS-encrypted WebRTC data channels, with an optional TURN relay that hides IP addresses.",
+    body: "Remote transfers are encrypted in transit, with an optional relay mode that hides your IP address from the other side.",
   },
 ];
 

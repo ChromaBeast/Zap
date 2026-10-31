@@ -8,7 +8,7 @@ export default function HomePage() {
     <main>
       <section className="hero container" id="top">
         <div className="hero-copy">
-          <p className="kicker">File transfer for Android and Windows</p>
+          <p className="kicker">File transfer for Windows, macOS and Android</p>
           <h1>Send files straight to the other device.</h1>
           <p className="lede">
             Zap connects two devices directly, so there is no upload step and
@@ -19,8 +19,8 @@ export default function HomePage() {
             <Link href="#download" className="btn btn-primary">
               Download Zap
             </Link>
-            <Link href={links.repo} target="_blank" rel="noopener noreferrer" className="btn btn-quiet">
-              View source
+            <Link href="#alpha" className="btn btn-quiet">
+              Join the Android alpha
             </Link>
           </div>
         </div>
@@ -137,16 +137,19 @@ export default function HomePage() {
       <section className="section container download" id="download">
         <h2>Get Zap</h2>
         <p className="section-lede">
-          Android 9 and up, and Windows 10 or 11. Zap is open source under the
-          MIT license. You sign in with an account to use friends and remote
-          transfers.
+          Windows 10 or 11 (64-bit), macOS 12 or later, and Android 9 or later
+          through the Google Play alpha. You sign in with an account to use
+          friends and remote transfers.
         </p>
         <div className="actions">
-          <Link href={links.releases} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-            Android APK and Windows installer
+          <Link href={links.windows} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+            Download for Windows
+          </Link>
+          <Link href={links.macos} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+            Download for macOS
           </Link>
           <Link href="#alpha" className="btn btn-quiet">
-            Join the Google Play alpha
+            Get the Android alpha
           </Link>
         </div>
       </section>
