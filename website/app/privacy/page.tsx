@@ -7,17 +7,17 @@ const sections = [
   {
     title: "1. Account and profile data",
     body:
-      "When you create an account, Zap processes your email address, Firebase Auth account identifier, and profile or display information you provide. Friend, blocking, request, device, and session data may be processed for sharing and discovery.",
+      "When you create an account, Zap processes your email address, account identifier, and profile or display information you provide. Friend, blocking, request, device, and session data may be processed for sharing and discovery.",
   },
   {
-    title: "2. Firebase services",
+    title: "2. Cloud services",
     body:
-      "Firebase Authentication supports sign-in and account management. Cloud Firestore and Realtime Database support profiles, friends, requests, signaling, discovery, and transfer operations. Cloud Functions support server operations such as account deletion and alpha tester signup. Firebase Cloud Messaging supports notifications. Firebase Crashlytics may receive crash reports, diagnostic information, device or app information, identifiers, and event metadata.",
+      "Zap runs on Google cloud services. They provide sign-in and account management, storage for profiles, friends, requests, discovery and connection setup, server operations such as account deletion and alpha tester signup, push notifications, and crash reporting. Crash reports may include diagnostic information, device or app information, identifiers, and event metadata.",
   },
   {
     title: "3. Transfers and files",
     body:
-      "Files are intended to transfer peer-to-peer over WebRTC or a nearby local connection. Zap does not intentionally upload file contents to Firebase, but signaling, transfer requests, file names, sizes, peer or device identifiers, status, timestamps, and related metadata may be processed. Transfer history and received files may remain on your device until you remove them.",
+      "Files are intended to transfer peer-to-peer directly over the internet or a nearby local connection. Zap does not intentionally upload file contents to its servers, but connection setup, transfer requests, file names, sizes, peer or device identifiers, status, timestamps, and related metadata may be processed. Transfer history and received files may remain on your device until you remove them.",
   },
   {
     title: "4. Permissions and local storage",
@@ -35,9 +35,9 @@ const sections = [
       "If you request access to the Google Play alpha on this website, we store the email address you enter so it can be added to the tester group. It is used only for that purpose. To have it removed, email the address below.",
   },
   {
-    title: "7. Third parties",
+    title: "7. Service providers",
     body:
-      "Firebase and related infrastructure are third-party processors used to operate Zap and have their own terms and privacy documentation.",
+      "Google provides the cloud infrastructure used to operate Zap and has its own terms and privacy documentation.",
   },
   {
     title: "8. Policy updates",
@@ -71,14 +71,6 @@ export default function PrivacyPage() {
           <div className="privacy-actions-row">
             <Link href="/" className="btn-privacy-action">
               Back to home
-            </Link>
-            <Link
-              href="https://github.com/ChromaBeast/Zap"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-privacy-action"
-            >
-              GitHub source
             </Link>
           </div>
         </div>
