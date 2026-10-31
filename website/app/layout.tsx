@@ -22,10 +22,24 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const description =
+  "Zap is a direct file transfer app for Windows, macOS and Android. Send to your devices, friends or people nearby with no upload step and no public link.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://zap-website.vercel.app"),
   title: "Zap: send files straight to the other device",
-  description:
-    "Zap is a direct file transfer app for Windows, macOS and Android. Send to your devices, friends or people nearby with no upload step and no public link.",
+  description,
+  openGraph: {
+    title: "Zap: send files straight to the other device",
+    description,
+    type: "website",
+    siteName: "Zap",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Zap: send files straight to the other device",
+    description,
+  },
 };
 
 export default function RootLayout({
