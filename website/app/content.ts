@@ -83,3 +83,74 @@ export const screenshots = [
     title: "Themes",
   },
 ];
+
+export const comparison = [
+  {
+    topic: "Getting started",
+    cloud: "Upload first, then send a link once it finishes.",
+    zap: "Starts as soon as the receiver accepts.",
+  },
+  {
+    topic: "Where the file sits",
+    cloud: "On someone else's server until the link expires.",
+    zap: "Only on the two devices involved.",
+  },
+  {
+    topic: "Who can open it",
+    cloud: "Usually anyone who gets the link.",
+    zap: "The person you picked, after they accept.",
+  },
+  {
+    topic: "Without internet",
+    cloud: "Needs a connection to upload and to download.",
+    zap: "Works over the same Wi-Fi or a phone hotspot.",
+  },
+];
+
+export const faq = [
+  {
+    q: "Where do my files go?",
+    a: "Straight from your device to the other one. Our servers handle sign-in and help the two devices find each other, but file contents do not pass through them.",
+  },
+  {
+    q: "Does it work without internet?",
+    a: "Yes, for nearby transfers. If both devices are on the same Wi-Fi network or one is sharing a hotspot, Zap finds the other device locally and sends over that connection.",
+  },
+  {
+    q: "Do I need an account?",
+    a: "You sign in to use friends and remote transfers. Pairing with a QR code is for people who are not in your friends list.",
+  },
+  {
+    q: "What happens if the connection drops?",
+    a: "Each file is checked when it arrives, and your history shows what was received and what was not, so you know what to send again.",
+  },
+  {
+    q: "Is there an iPhone version?",
+    a: "Not yet. Zap runs on Windows, macOS and Android, with Android currently in closed testing.",
+  },
+  {
+    q: "How do I get the Android app?",
+    a: "Request access in the Android alpha section below. Add your Google account email, join the tester group, then opt in on Google Play.",
+  },
+];
+
+export const platforms = [
+  {
+    name: "Windows",
+    requirement: "Windows 10 or 11, 64-bit",
+    cta: "Download for Windows",
+    href: "windows",
+  },
+  {
+    name: "macOS",
+    requirement: "macOS 12 or later, Apple silicon and Intel",
+    cta: "Download for macOS",
+    href: "macos",
+  },
+  {
+    name: "Android",
+    requirement: "Android 9 or later, closed alpha on Google Play",
+    cta: "Request alpha access",
+    href: "alpha",
+  },
+] as const;

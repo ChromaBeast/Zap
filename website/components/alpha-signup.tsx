@@ -41,7 +41,7 @@ export function AlphaSignup() {
   }
 
   return (
-    <section className="section band" id="alpha">
+    <section className="section" id="alpha">
       <div className="container">
         <Reveal>
           <h2>Join the Android alpha</h2>

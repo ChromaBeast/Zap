@@ -79,6 +79,18 @@ h3 { font-size: 1.25rem; line-height: 1.25; letter-spacing: -0.02em; }
 .nav a:hover { color: var(--text-primary); }
 @media (min-width: 720px) { .nav { display: flex; } }
 
+/* Comparison table */
+.compare { margin-top: 40px; border: 1px solid var(--border-subtle); border-radius: 14px; overflow: hidden; }
+.compare-row { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 18px 20px; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); }
+.compare-row:first-child { border-top: 0; }
+.compare-head { display: none; background: var(--bg-surface); font-family: var(--font-mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.compare-topic { font-weight: 600; color: var(--text-primary); }
+.compare-zap { color: var(--text-primary); }
+@media (min-width: 760px) {
+  .compare-row { grid-template-columns: 200px 1fr 1fr; gap: 24px; align-items: start; }
+  .compare-head { display: grid; }
+}
+
 /* Layout helpers */
 .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
 
