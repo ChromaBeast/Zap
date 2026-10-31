@@ -5,8 +5,8 @@
     "website"
   ],
   "scripts": {
-    "dev:website": "bun --cwd website run dev",
-    "build:website": "bun --cwd website run build",
-    "start:website": "bun --cwd website run start"
+    "dev:website": "cd website && bun run dev",
+    "build:website": "cd website && bun run build",
+    "start:website": "cd website && bun run start"
   }
 }
