@@ -1,13 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AlphaSignup } from "@/components/alpha-signup";
-import { details, links, routes, screenshots, security, steps } from "./content";
+import { LinkButton } from "@/components/link-button";
+import { Reveal } from "@/components/reveal";
+import { Card, CardContent } from "@/components/ui/card";
+import { links, routes, screenshots, security, steps } from "./content";
+
+const lift =
+  "transition duration-300 motion-safe:hover:-translate-y-1 hover:ring-primary/40";
+const enter =
+  "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:fill-mode-both";
 
 export default function HomePage() {
   return (
     <main>
       <section className="hero container" id="top">
-        <div className="hero-copy">
+        <div className={`hero-copy ${enter} duration-700`}>
           <p className="kicker">File transfer for Windows, macOS and Android</p>
           <h1>Send files straight to the other device.</h1>
           <p className="lede">
@@ -16,17 +24,15 @@ export default function HomePage() {
             someone in the same room, with or without internet.
           </p>
           <div className="actions">
-            <Link href="#download" className="btn btn-primary">
-              Download Zap
-            </Link>
-            <Link href="#alpha" className="btn btn-quiet">
+            <LinkButton href="#download">Download Zap</LinkButton>
+            <LinkButton href="#alpha" variant="outline">
               Join the Android alpha
-            </Link>
+            </LinkButton>
           </div>
         </div>
-        <div className="hero-shots" aria-hidden="false">
+        <div className="hero-shots">
           <Image
-            className="shot shot-back"
+            className={`shot shot-back ${enter} delay-300 duration-1000`}
             src={screenshots[1].src}
             alt={screenshots[1].alt}
             width={1080}
@@ -35,7 +41,7 @@ export default function HomePage() {
             priority
           />
           <Image
-            className="shot shot-front"
+            className={`shot shot-front ${enter} delay-150 duration-1000`}
             src={screenshots[0].src}
             alt={screenshots[0].alt}
             width={1080}
@@ -47,14 +53,22 @@ export default function HomePage() {
       </section>
 
       <section className="section container" id="routes">
-        <h2>Three ways to reach someone</h2>
-        <p className="section-lede">On Auto, Zap picks the route. You can also choose one.</p>
+        <Reveal>
+          <h2>Three ways to reach someone</h2>
+          <p className="section-lede">On Auto, Zap picks the route. You can also choose one.</p>
+        </Reveal>
         <ol className="columns">
-          {routes.map((route) => (
+          {routes.map((route, i) => (
             <li key={route.name}>
-              <span className="label">{route.name}</span>
-              <h3>{route.title}</h3>
-              <p>{route.body}</p>
+              <Reveal delay={i * 100} className="h-full">
+                <Card className={`h-full p-1 ${lift}`}>
+                  <CardContent className="pt-3">
+                    <span className="label">{route.name}</span>
+                    <h3>{route.title}</h3>
+                    <p>{route.body}</p>
+                  </CardContent>
+                </Card>
+              </Reveal>
             </li>
           ))}
         </ol>
@@ -62,30 +76,43 @@ export default function HomePage() {
 
       <section className="section band" id="app">
         <div className="container">
-          <h2>The app</h2>
-          <p className="section-lede">A short walkthrough, then the screens.</p>
-          <div className="video-frame">
-            <video
-              controls
-              playsInline
-              preload="metadata"
-              poster="/media/zap-promo-poster.webp"
-              width={1280}
-              height={720}
-              aria-label="Zap product demonstration"
-            >
-              <source src="/media/zap-promo-720p.mp4" type="video/mp4" />
-              Your browser does not support embedded video.{" "}
-              <a href="/media/zap-promo-720p.mp4">Open the demonstration</a>.
-            </video>
-          </div>
+          <Reveal>
+            <h2>The app</h2>
+            <p className="section-lede">A short walkthrough, then the screens.</p>
+          </Reveal>
+          <Reveal>
+            <div className="video-frame">
+              <video
+                controls
+                playsInline
+                preload="metadata"
+                poster="/media/zap-promo-poster.webp"
+                width={1280}
+                height={720}
+                aria-label="Zap product demonstration"
+              >
+                <source src="/media/zap-promo-720p.mp4" type="video/mp4" />
+                Your browser does not support embedded video.{" "}
+                <a href="/media/zap-promo-720p.mp4">Open the demonstration</a>.
+              </video>
+            </div>
+          </Reveal>
           <ul className="gallery" aria-label="Zap screenshots">
-            {screenshots.map((shot) => (
+            {screenshots.map((shot, i) => (
               <li key={shot.src}>
-                <figure>
-                  <Image src={shot.src} alt={shot.alt} width={1080} height={1920} sizes="(max-width: 700px) 44vw, 200px" />
-                  <figcaption>{shot.title}</figcaption>
-                </figure>
+                <Reveal delay={i * 80}>
+                  <figure className="group">
+                    <Image
+                      src={shot.src}
+                      alt={shot.alt}
+                      width={1080}
+                      height={1920}
+                      sizes="(max-width: 700px) 44vw, 200px"
+                      className="transition duration-300 motion-safe:group-hover:-translate-y-1 group-hover:border-primary/60"
+                    />
+                    <figcaption>{shot.title}</figcaption>
+                  </figure>
+                </Reveal>
               </li>
             ))}
           </ul>
@@ -93,41 +120,41 @@ export default function HomePage() {
       </section>
 
       <section className="section container" id="how-it-works">
-        <h2>How a transfer goes</h2>
+        <Reveal>
+          <h2>How a transfer goes</h2>
+        </Reveal>
         <ol className="columns numbered">
-          {steps.map((step) => (
+          {steps.map((step, i) => (
             <li key={step.title}>
-              <h3>{step.title}</h3>
-              <p>{step.body}</p>
+              <Reveal delay={i * 100}>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </Reveal>
             </li>
           ))}
         </ol>
       </section>
 
-      <section className="section container" id="details">
-        <h2>Small things that matter</h2>
-        <dl className="detail-list">
-          {details.map((item) => (
-            <div key={item.title}>
-              <dt>{item.title}</dt>
-              <dd>{item.body}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
       <section className="section band" id="security">
         <div className="container">
-          <h2>Security</h2>
-          <p className="section-lede">
-            What protects a transfer, and where your files do and do not go.
-            Read the full <Link href="/privacy">privacy policy</Link>.
-          </p>
+          <Reveal>
+            <h2>Security</h2>
+            <p className="section-lede">
+              What protects a transfer, and where your files do and do not go.
+              Read the full <Link href="/privacy">privacy policy</Link>.
+            </p>
+          </Reveal>
           <ul className="columns">
-            {security.map((item) => (
+            {security.map((item, i) => (
               <li key={item.title}>
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
+                <Reveal delay={i * 100} className="h-full">
+                  <Card className={`h-full p-1 ${lift}`}>
+                    <CardContent className="pt-3">
+                      <h3>{item.title}</h3>
+                      <p>{item.body}</p>
+                    </CardContent>
+                  </Card>
+                </Reveal>
               </li>
             ))}
           </ul>
@@ -135,23 +162,25 @@ export default function HomePage() {
       </section>
 
       <section className="section container download" id="download">
-        <h2>Get Zap</h2>
-        <p className="section-lede">
-          Windows 10 or 11 (64-bit), macOS 12 or later, and Android 9 or later
-          through the Google Play alpha. You sign in with an account to use
-          friends and remote transfers.
-        </p>
-        <div className="actions">
-          <Link href={links.windows} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-            Download for Windows
-          </Link>
-          <Link href={links.macos} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-            Download for macOS
-          </Link>
-          <Link href="#alpha" className="btn btn-quiet">
-            Get the Android alpha
-          </Link>
-        </div>
+        <Reveal>
+          <h2>Get Zap</h2>
+          <p className="section-lede">
+            Windows 10 or 11 (64-bit), macOS 12 or later, and Android 9 or later
+            through the Google Play alpha. You sign in with an account to use
+            friends and remote transfers.
+          </p>
+          <div className="actions">
+            <LinkButton href={links.windows} external>
+              Download for Windows
+            </LinkButton>
+            <LinkButton href={links.macos} external>
+              Download for macOS
+            </LinkButton>
+            <LinkButton href="#alpha" variant="outline">
+              Get the Android alpha
+            </LinkButton>
+          </div>
+        </Reveal>
       </section>
 
       <AlphaSignup />

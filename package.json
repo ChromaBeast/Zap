@@ -5,8 +5,8 @@
     "website"
   ],
   "scripts": {
-    "dev:website": "npm --workspace website run dev",
-    "build:website": "npm --workspace website run build",
-    "start:website": "npm --workspace website run start"
+    "dev:website": "bun --cwd website run dev",
+    "build:website": "bun --cwd website run build",
+    "start:website": "bun --cwd website run start"
   }
 }
