@@ -1,107 +1,111 @@
-export const modes = [
+export const links = {
+  repo: "https://github.com/ChromaBeast/Zap",
+  releases: "https://github.com/ChromaBeast/Zap/releases",
+  issues: "https://github.com/ChromaBeast/Zap/issues",
+  group: "https://groups.google.com/g/zap-alpha",
+  optIn: "https://play.google.com/apps/testing/com.sheersh.zap",
+  email: "mailto:hello@sheershjaiswal.in",
+};
+
+export const routes = [
   {
-    icon: "⚡",
-    title: "Remote transfer",
-    body:
-      "Direct device-to-device streaming over WebRTC data channels with Firebase-signaled connection negotiation and optional TURN relay.",
+    name: "Remote",
+    title: "Anywhere with internet",
+    body: "Devices connect over WebRTC. Firebase only helps them find each other; the file itself goes straight across, with an optional TURN relay for hard networks.",
   },
   {
-    icon: "👥",
-    title: "Friend sessions",
-    body:
-      "Persistent identity pairing and mutual friend requests. Initiate direct transfers to trusted devices without recurring QR scans.",
+    name: "Friends",
+    title: "People you already trust",
+    body: "Add a friend once by their exact email. After they accept, you can send to them without scanning a code every time, and you can block anyone.",
   },
   {
-    icon: "📡",
-    title: "Offline nearby",
-    body:
-      "Local Wi-Fi and hotspot transfers using UDP presence and Network Service Discovery (NSD) — zero internet connectivity required.",
+    name: "Nearby",
+    title: "No internet needed",
+    body: "On the same Wi-Fi or a phone hotspot, devices find each other locally and transfer without leaving the network.",
   },
 ];
 
-export const proofPoints = [
+export const steps = [
   {
-    label: "Transfer routes",
-    value: "3",
-    detail: "WebRTC · Direct LAN · Offline hotspot",
+    title: "Pick who, then what",
+    body: "Choose a device, a friend or a nearby receiver, then select files or whole folders. Auto picks the route; you can force Local or Remote.",
   },
   {
-    label: "Payload encryption",
-    value: "AES-256-GCM",
-    detail: "X25519 ECDH key exchange & per-packet nonces",
+    title: "Confirm the connection",
+    body: "Nearby sessions pair with a QR scan or verification code. Remote ones negotiate over WebRTC. The receiver gets a request to accept.",
   },
   {
-    label: "Data integrity",
-    value: "SHA-256",
-    detail: "Cryptographic hash verification on every file",
+    title: "Send and check",
+    body: "Files stream directly between the devices and each one is checksummed on arrival. The result stays in your history.",
   },
 ];
 
-export const features = [
+export const details = [
   {
-    icon: "📁",
-    title: "Directory Tree Preservation",
-    body: "Transfer entire folder hierarchies across Android and Windows with relative paths preserved.",
+    title: "Folders stay folders",
+    body: "Relative paths are preserved across Android and Windows.",
   },
   {
-    icon: "⚡",
-    title: "Resumable Chunk Streaming",
-    body: "Fault-tolerant socket protocol with automatic resume capability on interrupted connections.",
+    title: "Duplicate handling",
+    body: "Choose to overwrite, rename or skip before an incoming file is written.",
   },
   {
-    icon: "🛡️",
-    title: "Smart Duplicate Resolution",
-    body: "Explicit overwrite, rename, or skip prompts before writing incoming files to protect your data.",
+    title: "QR pairing",
+    body: "Scan to pair with someone who is not in your friends list.",
   },
   {
-    icon: "💾",
-    title: "Target Disk Preflight",
-    body: "Verifies available destination storage before socket streaming begins to prevent partial writes.",
+    title: "Transfer history",
+    body: "Past transfers are kept on your device, not on a server.",
   },
   {
-    icon: "📷",
-    title: "Camera QR Safety Pairing",
-    body: "Instant out-of-band identity key and cryptographic fingerprint validation via camera scan.",
+    title: "Alerts you control",
+    body: "Pick which notifications reach you, with quiet hours and per-friend overrides.",
   },
   {
-    icon: "🗄️",
-    title: "Local SQLite Audit Trail",
-    body: "Drift-backed local persistence for session logs, checksum audits, and complete transfer history.",
+    title: "Three themes",
+    body: "Daylight, Eclipse and Midnight.",
   },
 ];
 
-export const howItWorks = [
+export const security = [
   {
-    step: "01",
-    title: "Select route & payload",
-    body: "Pick files or folders and select Remote (WebRTC), Friends, or Local Nearby discovery.",
+    title: "Files skip the server",
+    body: "Payloads go device to device. Cloud services handle sign-in and signaling, not file contents.",
   },
   {
-    step: "02",
-    title: "Verify session handshake",
-    body: "Perform X25519 key exchange or WebRTC SDP negotiation with fingerprint verification.",
+    title: "Encrypted nearby sessions",
+    body: "Nearby transfers use X25519 key exchange and AES-GCM encryption, paired with a verification code.",
   },
   {
-    step: "03",
-    title: "Stream & verify checksum",
-    body: "Payload streams directly between devices. SHA-256 digests validate integrity on arrival.",
+    title: "Encrypted remote channels",
+    body: "Remote transfers run over DTLS-encrypted WebRTC data channels, with an optional TURN relay that hides IP addresses.",
   },
 ];
 
-export const securityPoints = [
+export const screenshots = [
   {
-    tag: "01 · Storage Architecture",
-    title: "Zero Server-Side Storage",
-    body: "File payloads stream strictly device-to-device and never touch central servers. Cloud services handle only authentication and signaling.",
+    src: "/screenshots/01-share-anywhere.webp",
+    alt: "Zap home screen with a Send files action, Receive and Scan QR shortcuts, and a connection selector.",
+    title: "Home",
   },
   {
-    tag: "02 · Cryptographic Core",
-    title: "AES-256-GCM & X25519 ECDH",
-    body: "Nearby transfers use ephemeral X25519 ECDH key exchange with AES-256-GCM encryption and per-chunk nonces to prevent replay attacks.",
+    src: "/screenshots/02-recipient-first.webp",
+    alt: "Zap recipient picker with Auto, Local and Remote connection options and a Pixel device row.",
+    title: "Choose a recipient",
   },
   {
-    tag: "03 · Transport Security",
-    title: "DTLS-Encrypted Channels",
-    body: "Remote transfers run over DTLS-encrypted WebRTC channels with optional TURN privacy relay to mask IP addresses on public networks.",
+    src: "/screenshots/03-choose-files.webp",
+    alt: "Android file picker with three files selected to send in Zap.",
+    title: "Choose files",
+  },
+  {
+    src: "/screenshots/04-transfer-preferences.webp",
+    alt: "Zap notification settings with switches for transfer completions and requests.",
+    title: "Alerts",
+  },
+  {
+    src: "/screenshots/05-choose-your-theme.webp",
+    alt: "Zap appearance settings listing the Daylight, Eclipse and Midnight themes.",
+    title: "Themes",
   },
 ];
