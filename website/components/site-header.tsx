@@ -7,7 +7,7 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="container header-inner">
         <Link href="/" className="brand" aria-label="Zap home">
-          <Image src="/zap-logo.png" alt="" width={28} height={28} />
+          <Image src="/zap-mark.png" alt="" width={30} height={30} />
           <span>Zap</span>
         </Link>
         <nav aria-label="Primary" className="nav">
