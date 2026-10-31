@@ -1,10 +1,15 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt = "Zap: send files straight to the other device";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpengraphImage() {
+export default async function OpengraphImage() {
+  const mark = await readFile(join(process.cwd(), "public", "zap-mark.png"));
+  const markSrc = `data:image/png;base64,${mark.toString("base64")}`;
+
   return new ImageResponse(
     (
       <div
@@ -19,7 +24,11 @@ export default function OpengraphImage() {
           padding: 80,
         }}
       >
-        <div style={{ fontSize: 44, fontWeight: 700, color: "#4a95ff" }}>Zap</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 20, fontSize: 52, fontWeight: 700 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={markSrc} width={72} height={72} alt="" />
+          Zap
+        </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 88, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>
             Send files straight to the other device.
