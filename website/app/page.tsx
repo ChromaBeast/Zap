@@ -3,15 +3,37 @@ import Link from "next/link";
 import { AlphaSignup } from "@/components/alpha-signup";
 import { LinkButton } from "@/components/link-button";
 import { Reveal } from "@/components/reveal";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { links, routes, screenshots, security, steps } from "./content";
+import { getLatestRelease } from "@/lib/release";
+import {
+  comparison,
+  faq,
+  links,
+  platforms,
+  routes,
+  screenshots,
+  security,
+  steps,
+} from "./content";
+
+export const revalidate = 3600;
 
 const lift =
   "transition duration-300 motion-safe:hover:-translate-y-1 hover:ring-primary/40";
 const enter =
   "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:fill-mode-both";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const release = await getLatestRelease();
+  const hrefs = { windows: links.windows, macos: links.macos, alpha: "#alpha" };
+
   return (
     <main>
       <section className="hero container" id="top">
@@ -24,9 +46,9 @@ export default function HomePage() {
             someone in the same room, with or without internet.
           </p>
           <div className="actions">
-            <LinkButton href="#download">Download Zap</LinkButton>
-            <LinkButton href="#alpha" variant="outline">
-              Join the Android alpha
+            <LinkButton href="#download">Get Zap</LinkButton>
+            <LinkButton href="#app" variant="outline">
+              See the app
             </LinkButton>
           </div>
         </div>
@@ -50,6 +72,34 @@ export default function HomePage() {
             priority
           />
         </div>
+      </section>
+
+      <section className="section container" id="why">
+        <Reveal>
+          <h2>Why send it directly</h2>
+          <p className="section-lede">
+            A cloud link makes you upload first and leaves a copy behind. Zap
+            skips both.
+          </p>
+        </Reveal>
+        <Reveal>
+          <div className="compare" role="table" aria-label="Cloud link compared with Zap">
+            <div className="compare-row compare-head" role="row">
+              <span role="columnheader" />
+              <span role="columnheader">Cloud link</span>
+              <span role="columnheader" className="text-primary">
+                Zap
+              </span>
+            </div>
+            {comparison.map((row) => (
+              <div className="compare-row" role="row" key={row.topic}>
+                <span role="rowheader" className="compare-topic">{row.topic}</span>
+                <span role="cell">{row.cloud}</span>
+                <span role="cell" className="compare-zap">{row.zap}</span>
+              </div>
+            ))}
+          </div>
+        </Reveal>
       </section>
 
       <section className="section container" id="routes">
@@ -161,26 +211,63 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section container download" id="download">
+      <section className="section container" id="faq">
         <Reveal>
-          <h2>Get Zap</h2>
-          <p className="section-lede">
-            Windows 10 or 11 (64-bit), macOS 12 or later, and Android 9 or later
-            through the Google Play alpha. You sign in with an account to use
-            friends and remote transfers.
-          </p>
-          <div className="actions">
-            <LinkButton href={links.windows} external>
-              Download for Windows
-            </LinkButton>
-            <LinkButton href={links.macos} external>
-              Download for macOS
-            </LinkButton>
-            <LinkButton href="#alpha" variant="outline">
-              Get the Android alpha
-            </LinkButton>
-          </div>
+          <h2>Questions</h2>
         </Reveal>
+        <Reveal>
+          <Accordion className="mt-8 max-w-[760px]">
+            {faq.map((item) => (
+              <AccordionItem key={item.q} value={item.q}>
+                <AccordionTrigger>{item.q}</AccordionTrigger>
+                <AccordionContent>{item.a}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </Reveal>
+      </section>
+
+      <section className="section band download" id="download">
+        <div className="container">
+          <Reveal>
+            <div className="flex flex-wrap items-center gap-3">
+              <h2>Get Zap</h2>
+              {release ? (
+                <Badge variant="outline" className="font-mono">
+                  {release.tag} &middot; {release.date}
+                </Badge>
+              ) : null}
+            </div>
+            <p className="section-lede">
+              Pick your platform. You sign in with an account to use friends and
+              remote transfers.
+            </p>
+          </Reveal>
+          <ul className="columns">
+            {platforms.map((platform, i) => (
+              <li key={platform.name}>
+                <Reveal delay={i * 100} className="h-full">
+                  <Card className={`h-full p-1 ${lift}`}>
+                    <CardContent className="flex h-full flex-col gap-4 pt-3">
+                      <div>
+                        <h3>{platform.name}</h3>
+                        <p>{platform.requirement}</p>
+                      </div>
+                      <LinkButton
+                        href={hrefs[platform.href]}
+                        external={platform.href !== "alpha"}
+                        variant={platform.href === "alpha" ? "outline" : "default"}
+                        className="mt-auto w-full"
+                      >
+                        {platform.cta}
+                      </LinkButton>
+                    </CardContent>
+                  </Card>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <AlphaSignup />
