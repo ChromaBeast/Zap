@@ -4,6 +4,9 @@
   "workspaces": {
     "": {
       "name": "zap-monorepo",
+      "dependencies": {
+        "next": "^16.2.0",
+      },
     },
     "website": {
       "name": "@zap/website",
