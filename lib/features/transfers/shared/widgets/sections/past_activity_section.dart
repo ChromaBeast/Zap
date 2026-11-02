@@ -129,22 +129,51 @@ class _GridFilePreview extends StatelessWidget {
     final primaryColor = theme.colorScheme.primary;
 
     final path = file.filePath;
-    final fileExists =
-        path != null && path.isNotEmpty && File(path).existsSync();
+    final hasPath = path != null && path.isNotEmpty;
     final ext = file.fileName.split('.').last.toLowerCase();
 
     final isImage = ['jpg', 'jpeg', 'png', 'webp', 'gif'].contains(ext);
     final isVideo = ['mp4', 'mov', 'mkv', 'avi', 'webm'].contains(ext);
     final isPdf = ext == 'pdf';
 
+    // Generic tile, also shown when an image file is missing or unreadable.
+    final Widget fallbackContent = Container(
+          color: primaryColor.withValues(alpha: 0.08),
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  LucideIcons.file,
+                  color: primaryColor.withValues(alpha: 0.7),
+                  size: 24,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  ext.toUpperCase(),
+                  style: AppTokens.label.copyWith(
+                    color: primaryColor,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 9,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+
     Widget previewContent;
 
-    if (isImage && fileExists) {
+    if (isImage && hasPath) {
+      // Decode at tile size rather than full photo resolution; a missing file
+      // falls back via errorBuilder instead of a blocking existsSync().
       previewContent = Image.file(
         File(path),
         fit: BoxFit.cover,
         width: double.infinity,
         height: double.infinity,
+        cacheWidth: 400,
+        errorBuilder: (_, __, ___) => fallbackContent,
       );
     } else if (isVideo) {
       previewContent = Container(
@@ -169,31 +198,7 @@ class _GridFilePreview extends StatelessWidget {
         ),
       );
     } else {
-      // Fallback for other file types
-      previewContent = Container(
-        color: primaryColor.withValues(alpha: 0.08),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                LucideIcons.file,
-                color: primaryColor.withValues(alpha: 0.7),
-                size: 24,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                ext.toUpperCase(),
-                style: AppTokens.label.copyWith(
-                  color: primaryColor,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 9,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
+      previewContent = fallbackContent;
     }
 
     return GestureDetector(
