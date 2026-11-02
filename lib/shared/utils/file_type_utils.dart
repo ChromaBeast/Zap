@@ -37,16 +37,24 @@ class FileTypeUtils {
     return isImage(fileName) || isVideo(fileName) || isGif(fileName) || isAudio(fileName);
   }
 
-  static void handleTap(TransferHistoryTableData item, HistoryFeatureState controller) {
+  static Future<void> handleTap(
+      TransferHistoryTableData item, HistoryFeatureState controller) async {
     final path = item.filePath;
-    final fileExists = path != null && path.isNotEmpty && File(path).existsSync();
+    final fileExists =
+        path != null && path.isNotEmpty && await File(path).exists();
 
     if (fileExists) {
       if (isMedia(item.fileName)) {
-        final localMediaList = controller.filteredHistory.where((entry) {
+        final mediaEntries = controller.filteredHistory.where((entry) {
           final p = entry.filePath;
-          return p != null && p.isNotEmpty && File(p).existsSync() && isMedia(entry.fileName);
+          return p != null && p.isNotEmpty && isMedia(entry.fileName);
         }).toList();
+        final present = await Future.wait(
+            mediaEntries.map((entry) => File(entry.filePath!).exists()));
+        final localMediaList = <TransferHistoryTableData>[
+          for (var i = 0; i < mediaEntries.length; i++)
+            if (present[i]) mediaEntries[i],
+        ];
 
         Zap.toNamed(
           AppRoutes.filePreview,
