@@ -102,9 +102,13 @@ export default function PrivacyPage() {
             ))}
 
             <article className="privacy-article-card">
-              <h3 className="privacy-article-title">9. Contact</h3>
+              <h3 className="privacy-article-title">9. Contact & Account Deletion</h3>
               <p className="privacy-article-body">
-                For privacy questions or an account-deletion request when in-app deletion is unavailable, email{" "}
+                For privacy questions or to request account deletion online, visit our{" "}
+                <Link href="/delete-account" className="privacy-contact-link font-semibold">
+                  Account Deletion Request Page
+                </Link>{" "}
+                or email{" "}
                 <Link href="mailto:hello@sheershjaiswal.in" className="privacy-contact-link">
                   hello@sheershjaiswal.in
                 </Link>
