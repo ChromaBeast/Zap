@@ -52,34 +52,12 @@ export function AlphaSignup() {
         </Reveal>
 
         {status === "done" ? (
-          <div className="mt-8 max-w-[560px] duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95">
-            <h3>You are on the list. Two more steps:</h3>
-            <ol className="my-4 list-decimal space-y-1.5 pl-5 text-[var(--text-secondary)]">
-              <li>
-                <Link
-                  href={links.group}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary underline underline-offset-4"
-                >
-                  Join the zap-alpha group
-                </Link>{" "}
-                with that Google account.
-              </li>
-              <li>
-                <Link
-                  href={links.optIn}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary underline underline-offset-4"
-                >
-                  Opt in as a tester on Google Play
-                </Link>
-                , then install Zap.
-              </li>
-            </ol>
-            <p className="text-[0.95rem] text-[var(--text-secondary)]">
-              Access is added by hand, so it can take a little while to show up.
+          <div className="mt-8 max-w-[560px] duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 rounded-xl border border-primary/30 bg-card/60 p-5">
+            <h3 className="text-base font-semibold text-foreground">
+              Request received for <span className="font-mono text-primary">{email}</span>
+            </h3>
+            <p className="mt-2 text-sm text-[var(--text-secondary)] leading-relaxed">
+              We review and whitelist tester accounts daily. As soon as your Google account is added to the Closed Testing track, we will email your direct Google Play installation steps to your inbox.
             </p>
           </div>
         ) : (
