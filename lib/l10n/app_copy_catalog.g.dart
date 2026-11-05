@@ -1040,6 +1040,7 @@ String _appCopy(String key, List<String> arguments, AppLocalizations locale) => 
   'uif61870e7' => locale.uif61870e7(arguments.length > 0 ? arguments[0] : ''),
   'ui502b7d7a' => locale.ui502b7d7a,
   'ui1aed6aaa' => locale.ui1aed6aaa,
+  'ui5d0f1e01' => locale.ui5d0f1e01,
   _ => key,
 };
 const _appCopySourceKeys = <String, String>{
@@ -1995,4 +1996,5 @@ const _appCopySourceKeys = <String, String>{
   "Anything you send or receive shows up here.": 'uifd8a0849',
   "Keep Zap open until this finishes": 'ui502b7d7a',
   "iOS pauses transfers about 30 seconds after you leave the app.": 'ui1aed6aaa',
+  "Drop files to send": 'ui5d0f1e01',
 };
