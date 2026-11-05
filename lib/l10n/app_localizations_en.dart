@@ -3508,4 +3508,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ui1aed6aaa =>
       'iOS pauses transfers about 30 seconds after you leave the app.';
+
+  @override
+  String get ui5d0f1e01 => 'Drop files to send';
 }
