@@ -112,7 +112,7 @@ jobs:
             throw "Runner Flutter is $($info.frameworkVersion); CI expects $env:FLUTTER_VERSION. Update C:\Dev\flutter."
           }
           Write-Host "Using Flutter $($info.frameworkVersion) from $env:FLUTTER_ROOT_DIR"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         env:
           # On self-hosted runners setup-python otherwise installs into
           # GitHub's /Users/runner/hostedtoolcache, which does not exist here.
