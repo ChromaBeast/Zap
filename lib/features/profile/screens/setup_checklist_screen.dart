@@ -6,7 +6,9 @@ import 'package:zap/features/profile/models/setup_item.dart';
 import 'package:zap/features/profile/widgets/checklist/checklist_first_setup_card.dart';
 import 'package:zap/features/profile/widgets/checklist/checklist_more_things_card.dart';
 import 'package:zap/features/profile/widgets/checklist/checklist_skeleton.dart';
+import 'package:zap/shared/services/system/permission/service/nearby_permissions.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/shared/utils/platform_detector.dart';
@@ -25,6 +27,7 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
   bool _storageGranted = false;
   bool _cameraGranted = false;
   bool _notificationsGranted = false;
+  NearbyBlocker _nearbyBlocker = NearbyBlocker.none;
 
   @override
   void initState() {
@@ -37,6 +40,9 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
         await _permissions.getNotificationPermissionState();
     final storageGranted = await _permissions.isStoragePermissionGranted();
     final cameraGranted = await _permissions.isCameraPermissionGranted();
+    final nearbyBlocker = PlatformDetector.isAndroid
+        ? await const NearbyPermissions().check()
+        : NearbyBlocker.none;
     final notificationsGranted =
         notificationState == NotificationPermissionState.granted ||
             notificationState == NotificationPermissionState.notRequired;
@@ -46,8 +52,22 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
       _storageGranted = storageGranted;
       _cameraGranted = cameraGranted;
       _notificationsGranted = notificationsGranted;
+      _nearbyBlocker = nearbyBlocker;
       _loading = false;
     });
+  }
+
+  Future<void> _fixNearby() async {
+    if (_nearbyBlocker == NearbyBlocker.permissionPermanentlyDenied) {
+      await _permissions.openSystemSettings();
+    } else {
+      final blocker = await const NearbyPermissions().request();
+      if (blocker == NearbyBlocker.bluetoothOff ||
+          blocker == NearbyBlocker.locationOff) {
+        AppToast.info(NearbyPermissions.describe(blocker));
+      }
+    }
+    await _refresh();
   }
 
   List<SetupItem> _buildItems() => [
@@ -83,6 +103,17 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
               }
               await _refresh();
             },
+          ),
+        if (PlatformDetector.isAndroid)
+          SetupItem(
+            title: 'Nearby sharing',
+            subtitle: NearbyPermissions.describe(_nearbyBlocker),
+            completedSubtitle: 'Zap can find phones around you.',
+            estimatedTime: '~ 20 sec',
+            complete: _nearbyBlocker == NearbyBlocker.none,
+            icon: Icons.bluetooth_searching_rounded,
+            color: AppTokens.signalBlue,
+            action: _fixNearby,
           ),
         if (CapabilityDetector.hasNotificationSupport())
           SetupItem(

@@ -6,12 +6,14 @@ class _OutgoingNearbyTransfer {
     required this.payloadId,
     required this.file,
     required this.targetLabel,
+    required this.endpointId,
   });
 
   final String transferId;
   final int payloadId;
   final ShareableFile file;
   final String targetLabel;
+  final String endpointId;
 }
 
 class _IncomingNearbyMeta {
@@ -42,10 +44,15 @@ class _ResolvedIncomingPath {
   const _ResolvedIncomingPath({
     required this.finalPath,
     this.skipped = false,
+    this.replacesExisting = false,
   });
 
   final String finalPath;
   final bool skipped;
+
+  /// True when [finalPath] already exists and must only be overwritten after
+  /// the new copy has been verified.
+  final bool replacesExisting;
 }
 
 class _AcceptedIncomingNearbyTransfer {
