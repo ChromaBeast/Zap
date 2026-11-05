@@ -103,6 +103,53 @@ class AppDelegate: FlutterAppDelegate {
       guard call.method == "relaunchApp" else { result(FlutterMethodNotImplemented); return }
       self?.relaunch(result: result)
     }
+    installZapMenus()
+  }
+
+  // Menu-bar commands; they only forward to Flutter, which owns navigation.
+  private func installZapMenus() {
+    guard let main = NSApp.mainMenu else { return }
+    if let prefs = main.items.first?.submenu?.items.first(where: { $0.keyEquivalent == "," }) {
+      prefs.target = self
+      prefs.action = #selector(menuOpenSettings)
+    }
+    func item(_ title: String, _ action: Selector, _ key: String) -> NSMenuItem {
+      let entry = NSMenuItem(title: title, action: action, keyEquivalent: key)
+      entry.target = self
+      return entry
+    }
+    let file = NSMenu(title: "File")
+    file.addItem(item("Send Files…", #selector(menuSendFiles), "o"))
+    file.addItem(.separator())
+    file.addItem(NSMenuItem(title: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w"))
+    let go = NSMenu(title: "Go")
+    for (index, title) in ["Home", "Friends", "History"].enumerated() {
+      let entry = item(title, #selector(menuNavigate(_:)), String(index + 1))
+      entry.tag = index
+      go.addItem(entry)
+    }
+    // Sit before the Window menu, after Edit and View, as macOS apps do.
+    let windowIndex = main.items.firstIndex { $0.submenu === NSApp.windowsMenu } ?? main.items.count
+    for menu in [file, go].reversed() {
+      let holder = NSMenuItem(title: menu.title, action: nil, keyEquivalent: "")
+      holder.submenu = menu
+      main.insertItem(holder, at: menu === file ? 1 : windowIndex)
+    }
+  }
+
+  @objc private func menuNavigate(_ sender: NSMenuItem) {
+    showWindow()
+    desktopChannel?.invokeMethod("navigate", arguments: ["index": sender.tag])
+  }
+
+  @objc private func menuSendFiles() {
+    showWindow()
+    desktopChannel?.invokeMethod("sendFiles", arguments: nil)
+  }
+
+  @objc private func menuOpenSettings() {
+    showWindow()
+    desktopChannel?.invokeMethod("openSettings", arguments: nil)
   }
 
   private func showWindow() {
