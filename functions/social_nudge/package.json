@@ -11,7 +11,8 @@
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log",
     "test": "jest --runInBand",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "test:rules": "firebase emulators:exec --only firestore,database --project demo-zap-rules \"jest -c jest.rules.config.js --runInBand\""
   },
   "engines": {
     "node": "22"
@@ -21,6 +22,7 @@
     "firebase-functions": "^7.2.2"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
     "@types/jest": "^29.5.0",
     "@types/node": "^20.0.0",
     "fast-check": "^3.15.0",

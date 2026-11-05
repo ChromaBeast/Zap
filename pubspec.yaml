@@ -1,7 +1,7 @@
 name: zap
 description: A hybrid P2P file sharing app.
 publish_to: "none"
-version: 1.0.69+80
+version: 1.0.70+81
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
@@ -70,6 +70,7 @@ dependencies:
   cached_network_image: ^4.0.2
   firebase_performance: ^0.11.6
   desktop_drop: ^0.8.0
+  firebase_app_check: ^0.4.8
 
 dev_dependencies:
   flutter_test:
