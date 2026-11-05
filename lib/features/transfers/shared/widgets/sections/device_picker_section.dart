@@ -15,6 +15,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 import 'transfer_mode_selector.dart';
 import 'device_picker_card.dart';
+import 'saved_device_removal.dart';
 import 'device_picker_targets.dart';
 import 'device_picker_empty_card.dart';
 
@@ -113,6 +114,11 @@ class DevicePickerSection extends StatelessWidget {
               mode != TransferSendMode.remote &&
               deviceService.isLikelySameLocalNetwork(device),
           onTap: () => remoteWorkflow.pickAndSendToDevice(device),
+          onRemoveTap: () => confirmSavedDeviceRemoval(
+            context,
+            device: device,
+            remove: () => deviceService.removeDeviceById(device.id),
+          ),
         ));
       }
       for (final friend in friends) {
