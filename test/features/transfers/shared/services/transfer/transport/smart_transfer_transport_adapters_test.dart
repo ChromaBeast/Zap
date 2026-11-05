@@ -30,7 +30,7 @@ class _Native extends NearbyNativeTransportService {
   Future<LocalNearbyPeer?> waitForDevicePeer(
       {required String uid,
       required String deviceId,
-      Duration timeout = const Duration(milliseconds: 2500)}) async {
+      Duration? timeout}) async {
     resolutions.add('$uid:$deviceId');
     return peer;
   }

@@ -116,7 +116,7 @@ class _FakeNearbyNativeTransportService extends Fake
   Future<LocalNearbyPeer?> waitForDevicePeer({
     required String uid,
     required String deviceId,
-    Duration timeout = const Duration(milliseconds: 1200),
+    Duration? timeout,
   }) async {
     devicePeerLookups += 1;
     if (devicePeerDelay > Duration.zero) {

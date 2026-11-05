@@ -74,7 +74,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
           bytesDone: update.bytesTransferred,
           totalBytes: update.totalBytes,
         ));
-      } else if (update.status == PayloadStatus.FAILURE) {
+      } else if (_payloadEnded(update.status)) {
         _outgoingTransfers.remove(update.id);
         unawaited(_failOutgoing(outgoing, 'Nearby native transfer failed.'));
       }
@@ -90,13 +90,39 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
         totalBytes: update.totalBytes,
       ));
     }
+    if (_payloadEnded(update.status) && outgoing == null) {
+      unawaited(_abandonIncoming(
+          update.id, 'The transfer was interrupted before it finished.'));
+    }
     if (update.status == PayloadStatus.SUCCESS) {
       _incomingCompletedPayloads.add(update.id);
       unawaited(_tryFinalizeIncoming(update.id));
     }
   }
 
+  bool _payloadEnded(PayloadStatus status) =>
+      status == PayloadStatus.FAILURE || status == PayloadStatus.CANCELED;
+
+  /// Drops everything held for an incoming payload that will never finish.
+  Future<void> _abandonIncoming(int payloadId, String detail) async {
+    final meta = _incomingMetas.remove(payloadId);
+    final uri = _incomingUris.remove(payloadId);
+    _incomingCompletedPayloads.remove(payloadId);
+    if (uri != null) await _discardIncomingUri(uri);
+    if (meta != null) await _failIncoming(meta, detail);
+  }
+
+  /// Events for one payload arrive separately; only one may finalize it.
   Future<void> _tryFinalizeIncoming(int payloadId) async {
+    if (!_finalizingPayloads.add(payloadId)) return;
+    try {
+      await _finalizeIncoming(payloadId);
+    } finally {
+      _finalizingPayloads.remove(payloadId);
+    }
+  }
+
+  Future<void> _finalizeIncoming(int payloadId) async {
     final meta = _incomingMetas[payloadId];
     final uri = _incomingUris[payloadId];
     if (meta == null ||
@@ -157,18 +183,21 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       isDownload: true,
       detail: AppCopy.text('ui9dadb872'),
     );
+    // A file being replaced is written beside it, then swapped in once verified.
+    final writePath = resolved.replacesExisting
+        ? '${resolved.finalPath}.zap-part'
+        : resolved.finalPath;
     try {
       await Directory(p.dirname(resolved.finalPath)).create(recursive: true);
-      await _nearby.copyFileAndDeleteOriginal(uri, resolved.finalPath);
+      await _nearby.copyFileAndDeleteOriginal(uri, writePath);
       if (meta.sha256 != null && meta.sha256!.isNotEmpty) {
-        final actual =
-            await TransferChecksum.sha256ForFilePath(resolved.finalPath);
+        final actual = await TransferChecksum.sha256ForFilePath(writePath);
         if (actual != meta.sha256) {
-          if (await File(resolved.finalPath).exists()) {
-            await File(resolved.finalPath).delete();
-          }
           throw StateError('Checksum verification failed after saving.');
         }
+      }
+      if (resolved.replacesExisting) {
+        await File(writePath).rename(resolved.finalPath);
       }
       await _sendResult(
         meta.endpointId,
@@ -181,6 +210,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
         await HistoryFileActionsService().openPath(resolved.finalPath);
       }
     } catch (error) {
+      if (await File(writePath).exists()) await File(writePath).delete();
       await _sendResult(
         meta.endpointId,
         payloadId,
