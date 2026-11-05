@@ -103,7 +103,7 @@ val firebaseSdkVersion = firebaseCoreProject.properties["FirebaseSDKVersion"] as
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
-    implementation("androidx.core:core-ktx:1.17.0")
+    implementation("androidx.core:core-ktx:1.19.1")
     implementation(platform("com.google.firebase:firebase-bom:$firebaseSdkVersion"))
     implementation("com.google.firebase:firebase-database")
 }
