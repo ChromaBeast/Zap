@@ -1,7 +1,9 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'package:get_storage/get_storage.dart';
+import 'package:zap/features/app_shell/controllers/desktop_drop_handler.dart';
 import 'package:zap/features/app_shell/controllers/desktop_shell_controller.dart';
+import 'package:zap/features/app_shell/widgets/desktop_drop_target.dart';
 import 'package:zap/shared/services/system/desktop/desktop_integration_service.dart';
 import 'package:zap/shared/services/device/foreground_service_manager.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +36,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
     with WidgetsBindingObserver {
   Timer? _lifecycleDebounce;
   DesktopShellController? _desktop;
+  late final DesktopDropHandler _drops = DesktopDropHandler(() => context);
   AppLifecycleState? _pendingState;
 
   @override
@@ -128,21 +131,26 @@ class _MainScreenState extends ConsumerState<MainScreen>
     return ListenableBuilder(
       listenable: themeState,
       builder: (context, _) {
-        return AppSignalBuilder(
-          () => MainScreenNavigation(
-            storage:
-                Zap.isRegistered<GetStorage>() ? Zap.find<GetStorage>() : null,
-            selectedIndex: controller.selectedIndex,
-            onTabSelected: controller.changeIndex,
-            onQuickActions: () => QuickActionsSheet.show(context),
-            badges: controller.navBadges.value,
-            bottomAccessory: ActiveTransferStrip(
-              visible: controller.selectedIndex != MainShellState.homeIndex,
-              onOpen: controller.showHome,
-            ),
-            child: LazyTabStack(
-              index: controller.selectedIndex,
-              children: pages,
+        return DesktopDropTarget(
+          onPaths: (paths) => unawaited(_drops.handle(paths)),
+          label: AppCopy.text('ui5d0f1e01'),
+          child: AppSignalBuilder(
+            () => MainScreenNavigation(
+              storage: Zap.isRegistered<GetStorage>()
+                  ? Zap.find<GetStorage>()
+                  : null,
+              selectedIndex: controller.selectedIndex,
+              onTabSelected: controller.changeIndex,
+              onQuickActions: () => QuickActionsSheet.show(context),
+              badges: controller.navBadges.value,
+              bottomAccessory: ActiveTransferStrip(
+                visible: controller.selectedIndex != MainShellState.homeIndex,
+                onOpen: controller.showHome,
+              ),
+              child: LazyTabStack(
+                index: controller.selectedIndex,
+                children: pages,
+              ),
             ),
           ),
         );

@@ -43,7 +43,7 @@ class ZapApp extends ConsumerWidget {
             children: [
               if (child != null)
                 // Desktop users expect to select and copy on-screen text.
-                isDesktopTarget ? SelectionArea(child: child) : child,
+                isDesktopTarget ? _SelectableShell(child: child) : child,
               _DeferredStartupBootstrap(ref: ref),
             ],
           ),
@@ -88,4 +88,39 @@ class _DeferredStartupBootstrapState extends State<_DeferredStartupBootstrap> {
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// SelectionArea needs an Overlay ancestor, and MaterialApp.builder runs above
+/// the Navigator's own Overlay, so it gets one of its own.
+class _SelectableShell extends StatefulWidget {
+  const _SelectableShell({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SelectableShell> createState() => _SelectableShellState();
+}
+
+class _SelectableShellState extends State<_SelectableShell> {
+  late final OverlayEntry _entry = OverlayEntry(
+    builder: (_) => SelectionArea(child: widget.child),
+  );
+
+  @override
+  void didUpdateWidget(covariant _SelectableShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The entry's builder reads widget.child; rebuild it when that changes.
+    _entry.markNeedsBuild();
+  }
+
+  @override
+  void dispose() {
+    _entry
+      ..remove()
+      ..dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Overlay(initialEntries: [_entry]);
 }

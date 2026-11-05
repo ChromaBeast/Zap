@@ -3548,4 +3548,7 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get ui1aed6aaa =>
       'ऐप छोड़ने के लगभग 30 सेकंड बाद iOS ट्रांसफ़र रोक देता है।';
+
+  @override
+  String get ui5d0f1e01 => 'भेजने के लिए फ़ाइलें यहाँ छोड़ें';
 }
