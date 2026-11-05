@@ -1,6 +1,7 @@
 part of 'nearby_native_transport_service.dart';
 
-extension NearbyNativeTransportServiceConnection on NearbyNativeTransportService {
+extension NearbyNativeTransportServiceConnection
+    on NearbyNativeTransportService {
   void _onEndpointFound(String id, String endpointName, String serviceId) {
     final peer = _peerFromEndpoint(id, endpointName);
     if (peer == null) {
@@ -47,8 +48,24 @@ extension NearbyNativeTransportServiceConnection on NearbyNativeTransportService
 
   void _onDisconnected(String id) {
     _connectedEndpoints.remove(id);
+    // Transfers that were still in flight on this endpoint can no longer finish.
+    for (final entry in _outgoingTransfers.entries
+        .where((entry) => entry.value.endpointId == id)
+        .toList()) {
+      _outgoingTransfers.remove(entry.key);
+      unawaited(_failOutgoing(
+          entry.value, 'The connection to the other device was lost.'));
+    }
+    // A fully received file may still be waiting for the user to accept it.
+    for (final meta in _incomingMetas.values
+        .where((meta) =>
+            meta.endpointId == id &&
+            !_incomingCompletedPayloads.contains(meta.payloadId))
+        .toList()) {
+      unawaited(_abandonIncoming(
+          meta.payloadId, 'The connection to the other device was lost.'));
+    }
   }
-
 
   Future<bool> _ensureConnected(LocalNearbyPeer peer) async {
     if (_connectedEndpoints.contains(peer.address)) {
@@ -86,26 +103,11 @@ extension NearbyNativeTransportServiceConnection on NearbyNativeTransportService
 
   Future<bool> _ensurePermissions() async {
     if (!Platform.isAndroid) return false;
-    final sdk = (await DeviceInfoPlugin().androidInfo).version.sdkInt;
-    final locationGranted = sdk >= 33 ||
-        (await Permission.locationWhenInUse.request()).isGranted;
-    final bluetoothPermissions = sdk >= 31
-        ? <Permission>[
-            Permission.bluetoothAdvertise,
-            Permission.bluetoothConnect,
-            Permission.bluetoothScan,
-          ]
-        : <Permission>[Permission.bluetooth];
-    final bluetoothResults = await bluetoothPermissions.request();
-    final nearbyWifiGranted = sdk < 32 ||
-        (await Permission.nearbyWifiDevices.request()).isGranted;
-    final locationEnabled = sdk >= 33 ||
-        await Permission.location.serviceStatus.isEnabled;
-    final bluetoothEnabled = await Permission.bluetooth.serviceStatus.isEnabled;
-    return locationGranted &&
-        bluetoothResults.values.every((status) => status.isGranted) &&
-        nearbyWifiGranted &&
-        locationEnabled &&
-        bluetoothEnabled;
+    final blocker = await const NearbyPermissions().request();
+    lastBlocker = blocker;
+    if (blocker != NearbyBlocker.none) {
+      Zap.log('NearbyNativeTransport: not starting, $blocker');
+    }
+    return blocker == NearbyBlocker.none;
   }
 }
