@@ -1,11 +1,20 @@
 part of '../friend_share_workflow.dart';
 
 extension FriendShareSenderLogic on FriendShareWorkflow {
+  /// After this long without an answer the sender is told the recipient may
+  /// not have seen the request, and the notification is sent again.
+  static const _slowAcceptanceHint = Duration(seconds: 12);
+
   Future<_AcceptanceResult> _waitForAcceptance(
-      String friendUid, String requestId, String effectiveId) async {
+    String friendUid,
+    String requestId,
+    String effectiveId, {
+    Future<void> Function()? resendNotification,
+  }) async {
     final completer = Completer<_AcceptanceResult>();
     StreamSubscription<TransferRequest?>? sub;
     Timer? timeout;
+    Timer? slowHint;
 
     sub = _requestService.watchRequest(friendUid, requestId).listen((event) {
       if (event == null) return;
@@ -14,18 +23,21 @@ extension FriendShareSenderLogic on FriendShareWorkflow {
         final deviceId = event.acceptedDeviceId;
         sub?.cancel();
         timeout?.cancel();
+        slowHint?.cancel();
         if (!completer.isCompleted) {
           completer.complete(_AcceptanceResult.accepted(deviceId, event));
         }
       } else if (status == TransferRequestStatus.rejected) {
         sub?.cancel();
         timeout?.cancel();
+        slowHint?.cancel();
         if (!completer.isCompleted) {
           completer.complete(const _AcceptanceResult.rejected());
         }
       } else if (status == TransferRequestStatus.cancelled) {
         sub?.cancel();
         timeout?.cancel();
+        slowHint?.cancel();
         if (!completer.isCompleted) {
           completer.complete(const _AcceptanceResult.cancelled());
         }
@@ -33,6 +45,7 @@ extension FriendShareSenderLogic on FriendShareWorkflow {
     }, onError: (Object error) {
       sub?.cancel();
       timeout?.cancel();
+      slowHint?.cancel();
       if (completer.isCompleted) {
         return;
       }
@@ -43,7 +56,17 @@ extension FriendShareSenderLogic on FriendShareWorkflow {
       completer.completeError(error);
     });
 
+    slowHint = Timer(_slowAcceptanceHint, () {
+      if (completer.isCompleted) return;
+      _update(
+        effectiveId,
+        detail: 'Still waiting. Ask them to open Zap, then it will continue.',
+      );
+      if (resendNotification != null) unawaited(resendNotification());
+    });
+
     timeout = Timer(const Duration(seconds: 60), () {
+      slowHint?.cancel();
       sub?.cancel();
       if (!completer.isCompleted) {
         completer.complete(const _AcceptanceResult.timedOut());

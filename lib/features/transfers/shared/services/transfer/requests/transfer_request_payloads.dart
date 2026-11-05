@@ -35,8 +35,13 @@ class CreateTransferRequestPayload {
 class CreateTransferRequestResult {
   final String requestId;
 
+  /// True when the server already pushed a notification to the recipient.
+  /// False for older servers that do not report it, so callers still nudge.
+  final bool serverNotified;
+
   const CreateTransferRequestResult({
     required this.requestId,
+    this.serverNotified = false,
   });
 
   factory CreateTransferRequestResult.fromCallableResult(dynamic raw) {
@@ -45,7 +50,10 @@ class CreateTransferRequestResult {
     if (requestId == null || requestId.isEmpty) {
       throw Exception('Failed to create transfer request');
     }
-    return CreateTransferRequestResult(requestId: requestId);
+    return CreateTransferRequestResult(
+      requestId: requestId,
+      serverNotified: data?['notified'] == true,
+    );
   }
 }
 

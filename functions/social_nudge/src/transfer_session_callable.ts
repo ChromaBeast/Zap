@@ -6,6 +6,7 @@ import {
   type CallableRequest,
 } from "firebase-functions/v2/https";
 import { requireVerifiedUser } from "./auth_guard";
+import { isWarmupRequest, WARMUP_RESPONSE } from "./warmup";
 import {
   enforceNearbyDeviceRateLimit,
   writeNearbyAudit,
@@ -37,6 +38,7 @@ const MAX_NEARBY_SESSIONS_PER_MINUTE = 6;
 export const CreateTransferSession = onCall(
   { secrets: [NETWORK_HINT_SECRET] },
   async (request: CallableRequest<TransferSessionRequest>) => {
+    if (isWarmupRequest(request.data)) return WARMUP_RESPONSE;
     const data = request.data;
     const senderId = requireVerifiedUser(request);
     const { recipientUid, recipientDeviceId, senderDeviceId, transferId, friendRequestId } =
