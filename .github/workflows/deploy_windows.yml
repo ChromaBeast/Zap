@@ -333,11 +333,11 @@ jobs:
     timeout-minutes: 15
     environment: windows-release
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: Zap-windows-x64
           path: artifacts
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: Zap-macos-universal
           path: artifacts
