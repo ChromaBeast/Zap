@@ -249,7 +249,7 @@ jobs:
           $uninstall = Start-Process (Join-Path $destination 'unins000.exe') -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -PassThru
           if (!$uninstall.WaitForExit(180000)) { throw 'Uninstall process did not exit within three minutes' }
           if ($uninstall.ExitCode -ne 0) { throw "Uninstall failed: $($uninstall.ExitCode)" }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Zap-windows-x64
           path: artifacts/*
@@ -319,7 +319,7 @@ jobs:
           open -n build/macos/Build/Products/Release/Zap.app
           sleep 10
           pgrep -x Zap
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Zap-macos-universal
           path: artifacts/*
