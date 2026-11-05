@@ -12,7 +12,9 @@ permissions:
 
 env:
   FLUTTER_VERSION: '3.47.7'
-  FLUTTER_HOME_DIR: /Users/sheersh/develop/flutter
+  # Override with the FLUTTER_HOME_DIR Actions variable when the runner
+  # machine or its Flutter install location changes.
+  FLUTTER_HOME_DIR: ${{ vars.FLUTTER_HOME_DIR || '/Users/sheersh/develop/flutter' }}
 
 # A newer push to the same PR supersedes any run still in progress.
 concurrency:
@@ -118,3 +120,33 @@ jobs:
 
       - name: Compile Flutter web app
         run: flutter build web --no-pub
+
+  functions:
+    name: Cloud Functions and Security Rules
+    timeout-minutes: 20
+    runs-on: [self-hosted, macOS]
+    defaults:
+      run:
+        working-directory: functions/social_nudge
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check and unit test functions
+        run: |
+          npm run build
+          npm test
+
+      # The Firebase emulators need JDK 21+. Install once on the runner
+      # (brew install openjdk@21) and expose it via the JAVA_HOME variable
+      # in the repository's Actions variables.
+      - name: Test Firestore and RTDB security rules
+        env:
+          JAVA_HOME: ${{ vars.JAVA_HOME_21 }}
+        run: |
+          if [ -n "$JAVA_HOME" ]; then export PATH="$JAVA_HOME/bin:$PATH"; fi
+          npm run test:rules
