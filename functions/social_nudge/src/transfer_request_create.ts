@@ -6,6 +6,8 @@ import {
 } from "firebase-functions/v2/https";
 import { requireVerifiedUser } from "./auth_guard";
 import { assertMutualFriends } from "./friend_access";
+import { sendTransferRequestPush } from "./transfer_request_push";
+import { isWarmupRequest, WARMUP_RESPONSE } from "./warmup";
 
 interface TransferRequestCreate {
   recipientUid: string;
@@ -30,6 +32,7 @@ const MAX_TOTAL_BYTES = 2 * 1024 * 1024 * 1024;
 
 export const CreateTransferRequest = onCall(
   async (request: CallableRequest<TransferRequestCreate>) => {
+    if (isWarmupRequest(request.data)) return WARMUP_RESPONSE;
     const data = request.data;
     const senderId = requireVerifiedUser(request);
     const {
@@ -99,16 +102,34 @@ export const CreateTransferRequest = onCall(
       notificationGroupId: requestId,
     });
 
-    await db
-      .ref(`transfer_request_audit/${recipientUid}/${requestId}`)
-      .push()
-      .set({
-        event: "created",
-        actorUid: senderId,
-        timestamp: admin.database.ServerValue.TIMESTAMP,
-      });
+    // The audit write and the recipient push are independent, so run them
+    // together. The push is best-effort and never fails the request.
+    const [, push] = await Promise.all([
+      db
+        .ref(`transfer_request_audit/${recipientUid}/${requestId}`)
+        .push()
+        .set({
+          event: "created",
+          actorUid: senderId,
+          timestamp: admin.database.ServerValue.TIMESTAMP,
+        }),
+      sendTransferRequestPush(db, {
+        senderId,
+        senderName,
+        senderDeviceId,
+        recipientUid,
+        recipientDeviceId:
+          senderId === recipientUid ? recipientDeviceId : undefined,
+        requestId,
+        filename: summary.name,
+      }),
+    ]);
 
-    return { requestId };
+    return {
+      requestId,
+      notified: push.sent > 0,
+      noRecipientTokens: push.noTokens,
+    };
   },
 );
 

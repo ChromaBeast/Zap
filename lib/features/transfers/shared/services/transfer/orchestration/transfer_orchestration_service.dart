@@ -129,7 +129,7 @@ class TransferOrchestrationService extends AppResource {
       );
     }
 
-    final requestId = await _requestService.sendRequest(
+    final created = await _requestService.sendRequestDetailed(
       recipientUid: recipientUid,
       fileName: fileName,
       fileSize: fileSize,
@@ -137,6 +137,7 @@ class TransferOrchestrationService extends AppResource {
       files: files,
       senderDeviceId: _deviceService?.currentDeviceId,
     );
+    final requestId = created.requestId;
     _requestService.recordRequestSent(recipientUid);
     _pendingRequests[key] = _PendingOutgoingRequest(
       requestId: requestId,
@@ -144,7 +145,11 @@ class TransferOrchestrationService extends AppResource {
     );
     _requestKeysById[requestId] = key;
     _savePendingRequests();
-    if (_shouldSendNudge('friend:$recipientUid')) {
+    // Current servers push the notification from CreateTransferRequest, so a
+    // separate nudge is only needed for older servers.
+    if (created.serverNotified) {
+      _lastNudges['friend:$recipientUid'] = DateTime.now();
+    } else if (_shouldSendNudge('friend:$recipientUid')) {
       _lastNudges['friend:$recipientUid'] = DateTime.now();
       unawaited(sendNudge(requestId));
     }

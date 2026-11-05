@@ -2,6 +2,7 @@ import * as admin from "firebase-admin";
 import { logger } from "firebase-functions/v2";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import { requireVerifiedUser } from "./auth_guard";
+import { isWarmupRequest, WARMUP_RESPONSE } from "./warmup";
 import {
   TransferAuthorizationMode,
   resolveTransferAuthorization,
@@ -26,6 +27,7 @@ interface SocialNudgeRequest {
 export const SocialNudge = onCall(
   { secrets: [NETWORK_HINT_SECRET] },
   async (request: CallableRequest<SocialNudgeRequest>) => {
+    if (isWarmupRequest(request.data)) return WARMUP_RESPONSE;
     const data = request.data;
     const authenticatedUid = requireVerifiedUser(request);
     const {

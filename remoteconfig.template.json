@@ -27,6 +27,13 @@
       },
       "description": "App Store URL for Zap fallback.",
       "valueType": "STRING"
+    },
+    "disabled_transfer_routes": {
+      "defaultValue": {
+        "value": ""
+      },
+      "description": "Kill switch: comma-separated transport ids to skip in automatic routing (lan_socket, nearby_native, nearby_compat, webrtc_direct). Fails open if it would disable every route.",
+      "valueType": "STRING"
     }
   }
 }

@@ -9,6 +9,7 @@ import 'package:zap/features/transfers/shared/services/transfer/transport/transf
 import 'package:zap/features/transfers/shared/services/transfer/transport/prepared_transfer_race.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_route_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/auto_transfer_probe.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_route_kill_switch.dart';
 
 part 'auto_transfer_orchestrator_diagnostics.dart';
 part 'auto_transfer_mode_policy.dart';
@@ -19,6 +20,7 @@ class AutoTransferOrchestrator {
     required List<TransferTransport> transports,
     TransferRouteQualityCache? routeQualityCache,
     String? Function()? networkHintProvider,
+    Set<String> Function()? disabledRoutesProvider,
     void Function(AutoTransferDecisionDiagnostics diagnostics)?
         onDecisionRecorded,
     this.probeTimeout = const Duration(milliseconds: 1800),
@@ -30,11 +32,13 @@ class AutoTransferOrchestrator {
   })  : _transports = transports,
         _routeQualityCache = routeQualityCache ?? TransferRouteQualityCache(),
         _networkHintProvider = networkHintProvider,
+        _disabledRoutesProvider = disabledRoutesProvider,
         _onDecisionRecorded = onDecisionRecorded;
 
   final List<TransferTransport> _transports;
   final TransferRouteQualityCache _routeQualityCache;
   final String? Function()? _networkHintProvider;
+  final Set<String> Function()? _disabledRoutesProvider;
   final void Function(AutoTransferDecisionDiagnostics diagnostics)?
       _onDecisionRecorded;
   final Duration probeTimeout;
@@ -49,7 +53,11 @@ class AutoTransferOrchestrator {
   Future<AutoTransferResult> send(AutoTransferJob job) async {
     if (job.files.isEmpty) throw StateError('No files selected.');
 
-    final transports = _transportsForMode(_transports, job.mode);
+    final transports = withoutDisabledRoutes(
+      _transportsForMode(_transports, job.mode),
+      _disabledRoutesProvider?.call() ?? const <String>{},
+      (transport) => transport.id,
+    );
     final networkHint = _networkHintProvider?.call();
     final effectiveProbeTimeout =
         (job.target.device == null && job.target.nearbyPeer == null)

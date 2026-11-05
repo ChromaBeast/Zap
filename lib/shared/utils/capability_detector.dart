@@ -26,7 +26,8 @@ class CapabilityDetector {
 
   /// Returns true if the platform supports Firebase App Check
   static bool hasFirebaseAppCheckSupport() {
-    return false;
+    // Production attestation providers exist only for Android and iOS.
+    return PlatformDetector.isMobile;
   }
 
   /// Returns true if the platform supports Firebase Crashlytics

@@ -178,6 +178,25 @@ extension FriendSharePreflight on FriendShareWorkflow {
     return '${minutes}m';
   }
 
+  /// Re-sends the request notification, bypassing the client debounce. Used
+  /// when the recipient has not responded after a short wait.
+  Future<void> _resendNudge(
+    String friendUid,
+    String filename, {
+    String? requestId,
+    int? fileCount,
+    int? totalSize,
+  }) {
+    _lastNudgeTimes.remove(friendUid);
+    return _nudgeFriend(
+      friendUid,
+      filename,
+      requestId: requestId,
+      fileCount: fileCount,
+      totalSize: totalSize,
+    );
+  }
+
   Future<void> _nudgeFriend(
     String friendUid,
     String filename, {

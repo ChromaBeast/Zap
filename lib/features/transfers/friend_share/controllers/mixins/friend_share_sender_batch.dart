@@ -56,7 +56,17 @@ extension FriendShareSenderBatch on FriendShareWorkflow {
       AppToast.loading(AppCopy.text('ui34a5f472'));
 
       final result = await _waitForAcceptance(
-          friendUid, requestId, descriptors.first.transferId);
+        friendUid,
+        requestId,
+        descriptors.first.transferId,
+        resendNotification: () => _resendNudge(
+          friendUid,
+          '${descriptors.length} files',
+          requestId: requestId,
+          fileCount: descriptors.length,
+          totalSize: descriptors.fold<int>(0, (sum, d) => sum + d.file.size),
+        ),
+      );
       for (final desc in descriptors) {
         _setAction(desc.transferId);
       }
