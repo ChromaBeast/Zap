@@ -111,6 +111,7 @@ class _HistoryFileIconState extends State<HistoryFileIcon> {
         fit: BoxFit.cover,
         width: 44,
         height: 44,
+        cacheWidth: 132,
       );
     } else if (isVideo) {
       iconWidget = Container(

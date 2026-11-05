@@ -53,10 +53,42 @@ class HistoryFeatureState extends AppFeatureState {
   final filterState = const HistoryFilterState().signal;
   final bulkState = const HistoryBulkSelectionState().signal;
 
+  // The getter is read several times per build and per tap; reuse the last
+  // result while its inputs are unchanged. The route filter also depends on
+  // metadata that is not tracked here, so it is never cached.
+  List<TransferHistoryTableData>? _filteredCache;
+  List<TransferHistoryTableData>? _filteredSource;
+  String? _filteredQuery;
+  HistoryFilterState? _filteredFilters;
+
   List<TransferHistoryTableData> get filteredHistory {
     final q = searchQuery.value.trim().toLowerCase();
     final filters = filterState.value;
-    return history.where((entry) {
+    final source = history.value;
+    final cache = _filteredCache;
+    if (cache != null &&
+        identical(source, _filteredSource) &&
+        q == _filteredQuery &&
+        identical(filters, _filteredFilters)) {
+      return cache;
+    }
+    final result = _computeFilteredHistory(source, q, filters);
+    if (filters.route.trim().isEmpty) {
+      _filteredCache = result;
+      _filteredSource = source;
+      _filteredQuery = q;
+      _filteredFilters = filters;
+    } else {
+      _filteredCache = null;
+    }
+    return result;
+  }
+
+  List<TransferHistoryTableData> _computeFilteredHistory(
+      List<TransferHistoryTableData> source,
+      String q,
+      HistoryFilterState filters) {
+    return source.where((entry) {
       if (q.isNotEmpty &&
           !entry.fileName.toLowerCase().contains(q) &&
           !entry.userOrDeviceName.toLowerCase().contains(q)) {
