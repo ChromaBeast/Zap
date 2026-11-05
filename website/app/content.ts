@@ -1,107 +1,156 @@
-export const modes = [
+export const links = {
+  releases: "https://github.com/ChromaBeast/Zap-releases/releases/latest",
+  windows: "https://github.com/ChromaBeast/Zap-releases/releases/latest/download/Zap-windows-x64-Setup.exe",
+  macos: "https://github.com/ChromaBeast/Zap-releases/releases/latest/download/Zap-macos-universal.dmg",
+  issues: "https://github.com/ChromaBeast/Zap-releases/issues",
+  group: "https://groups.google.com/g/zap-alpha",
+  optIn: "https://play.google.com/apps/testing/com.sheersh.zap",
+  email: "mailto:hello@sheershjaiswal.in",
+};
+
+export const routes = [
   {
-    icon: "⚡",
-    title: "Remote transfer",
-    body:
-      "Direct device-to-device streaming over WebRTC data channels with Firebase-signaled connection negotiation and optional TURN relay.",
+    name: "Remote",
+    title: "Anywhere with internet",
+    body: "The two devices connect directly over the internet. The file goes straight across, and a relay option is there for networks that block direct connections.",
   },
   {
-    icon: "👥",
-    title: "Friend sessions",
-    body:
-      "Persistent identity pairing and mutual friend requests. Initiate direct transfers to trusted devices without recurring QR scans.",
+    name: "Friends",
+    title: "People you already trust",
+    body: "Add a friend once by their exact email. After they accept, you can send to them without scanning a code every time, and you can block anyone.",
   },
   {
-    icon: "📡",
-    title: "Offline nearby",
-    body:
-      "Local Wi-Fi and hotspot transfers using UDP presence and Network Service Discovery (NSD) — zero internet connectivity required.",
+    name: "Nearby",
+    title: "No internet needed",
+    body: "On the same Wi-Fi or a phone hotspot, devices find each other locally and transfer without leaving the network.",
   },
 ];
 
-export const proofPoints = [
+export const steps = [
   {
-    label: "Transfer routes",
-    value: "3",
-    detail: "WebRTC · Direct LAN · Offline hotspot",
+    title: "Pick who, then what",
+    body: "Choose a device, a friend or a nearby receiver, then select files or whole folders. Auto picks the route; you can force Local or Remote.",
   },
   {
-    label: "Payload encryption",
-    value: "AES-256-GCM",
-    detail: "X25519 ECDH key exchange & per-packet nonces",
+    title: "Confirm the connection",
+    body: "Nearby sessions pair with a QR scan or verification code. Remote ones connect automatically. The receiver gets a request to accept.",
   },
   {
-    label: "Data integrity",
-    value: "SHA-256",
-    detail: "Cryptographic hash verification on every file",
+    title: "Send and check",
+    body: "Files stream directly between the devices and each one is checksummed on arrival. The result stays in your history.",
   },
 ];
 
-export const features = [
+export const security = [
   {
-    icon: "📁",
-    title: "Directory Tree Preservation",
-    body: "Transfer entire folder hierarchies across Android and Windows with relative paths preserved.",
+    title: "Files skip the server",
+    body: "Files go device to device. Our servers handle sign-in and helping devices find each other, never file contents.",
   },
   {
-    icon: "⚡",
-    title: "Resumable Chunk Streaming",
-    body: "Fault-tolerant socket protocol with automatic resume capability on interrupted connections.",
+    title: "Encrypted nearby sessions",
+    body: "Nearby transfers use X25519 key exchange and AES-GCM encryption, paired with a verification code.",
   },
   {
-    icon: "🛡️",
-    title: "Smart Duplicate Resolution",
-    body: "Explicit overwrite, rename, or skip prompts before writing incoming files to protect your data.",
-  },
-  {
-    icon: "💾",
-    title: "Target Disk Preflight",
-    body: "Verifies available destination storage before socket streaming begins to prevent partial writes.",
-  },
-  {
-    icon: "📷",
-    title: "Camera QR Safety Pairing",
-    body: "Instant out-of-band identity key and cryptographic fingerprint validation via camera scan.",
-  },
-  {
-    icon: "🗄️",
-    title: "Local SQLite Audit Trail",
-    body: "Drift-backed local persistence for session logs, checksum audits, and complete transfer history.",
+    title: "Encrypted remote channels",
+    body: "Remote transfers are encrypted in transit, with an optional relay mode that hides your IP address from the other side.",
   },
 ];
 
-export const howItWorks = [
+export const screenshots = [
   {
-    step: "01",
-    title: "Select route & payload",
-    body: "Pick files or folders and select Remote (WebRTC), Friends, or Local Nearby discovery.",
+    src: "/screenshots/01-share-anywhere.webp",
+    alt: "Zap home screen with a Send files action, Receive and Scan QR shortcuts, and a connection selector.",
+    title: "Home",
   },
   {
-    step: "02",
-    title: "Verify session handshake",
-    body: "Perform X25519 key exchange or WebRTC SDP negotiation with fingerprint verification.",
+    src: "/screenshots/02-recipient-first.webp",
+    alt: "Zap recipient picker with Auto, Local and Remote connection options and a Pixel device row.",
+    title: "Choose a recipient",
   },
   {
-    step: "03",
-    title: "Stream & verify checksum",
-    body: "Payload streams directly between devices. SHA-256 digests validate integrity on arrival.",
+    src: "/screenshots/03-choose-files.webp",
+    alt: "Android file picker with three files selected to send in Zap.",
+    title: "Choose files",
+  },
+  {
+    src: "/screenshots/04-transfer-preferences.webp",
+    alt: "Zap notification settings with switches for transfer completions and requests.",
+    title: "Alerts",
+  },
+  {
+    src: "/screenshots/05-choose-your-theme.webp",
+    alt: "Zap appearance settings listing the Daylight, Eclipse and Midnight themes.",
+    title: "Themes",
   },
 ];
 
-export const securityPoints = [
+export const comparison = [
   {
-    tag: "01 · Storage Architecture",
-    title: "Zero Server-Side Storage",
-    body: "File payloads stream strictly device-to-device and never touch central servers. Cloud services handle only authentication and signaling.",
+    topic: "Getting started",
+    cloud: "Upload first, then send a link once it finishes.",
+    zap: "Starts as soon as the receiver accepts.",
   },
   {
-    tag: "02 · Cryptographic Core",
-    title: "AES-256-GCM & X25519 ECDH",
-    body: "Nearby transfers use ephemeral X25519 ECDH key exchange with AES-256-GCM encryption and per-chunk nonces to prevent replay attacks.",
+    topic: "Where the file sits",
+    cloud: "On someone else's server until the link expires.",
+    zap: "Only on the two devices involved.",
   },
   {
-    tag: "03 · Transport Security",
-    title: "DTLS-Encrypted Channels",
-    body: "Remote transfers run over DTLS-encrypted WebRTC channels with optional TURN privacy relay to mask IP addresses on public networks.",
+    topic: "Who can open it",
+    cloud: "Usually anyone who gets the link.",
+    zap: "The person you picked, after they accept.",
+  },
+  {
+    topic: "Without internet",
+    cloud: "Needs a connection to upload and to download.",
+    zap: "Works over the same Wi-Fi or a phone hotspot.",
   },
 ];
+
+export const faq = [
+  {
+    q: "Where do my files go?",
+    a: "Straight from your device to the other one. Our servers handle sign-in and help the two devices find each other, but file contents do not pass through them.",
+  },
+  {
+    q: "Does it work without internet?",
+    a: "Yes, for nearby transfers. If both devices are on the same Wi-Fi network or one is sharing a hotspot, Zap finds the other device locally and sends over that connection.",
+  },
+  {
+    q: "Do I need an account?",
+    a: "You sign in to use friends and remote transfers. Pairing with a QR code is for people who are not in your friends list.",
+  },
+  {
+    q: "What happens if the connection drops?",
+    a: "Each file is checked when it arrives, and your history shows what was received and what was not, so you know what to send again.",
+  },
+  {
+    q: "Is there an iPhone version?",
+    a: "Not yet. Zap runs on Windows, macOS and Android, with Android currently in closed testing.",
+  },
+  {
+    q: "How do I get the Android app?",
+    a: "Request access in the Android alpha section below. Add your Google account email, join the tester group, then opt in on Google Play.",
+  },
+];
+
+export const platforms = [
+  {
+    name: "Windows",
+    requirement: "Windows 10 or 11, 64-bit",
+    cta: "Download for Windows",
+    href: "windows",
+  },
+  {
+    name: "macOS",
+    requirement: "macOS 12 or later, Apple silicon and Intel",
+    cta: "Download for macOS",
+    href: "macos",
+  },
+  {
+    name: "Android",
+    requirement: "Android 9 or later, closed alpha on Google Play",
+    cta: "Request alpha access",
+    href: "alpha",
+  },
+] as const;
