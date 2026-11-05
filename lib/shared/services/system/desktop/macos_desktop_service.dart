@@ -8,11 +8,27 @@ class MacOSDesktopService extends AppResource {
   final Future<void> Function() prepareToQuit;
   final MethodChannel _channel;
 
+  /// Menu-bar commands; set by the main screen while it is mounted.
+  ValueChanged<int>? onNavigate;
+  VoidCallback? onSendFiles;
+  VoidCallback? onSettings;
+
   void initialize() {
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'prepareToQuit') {
         await prepareToQuit();
         return true;
+      }
+      switch (call.method) {
+        case 'navigate':
+          onNavigate?.call((call.arguments as Map)['index'] as int);
+          return null;
+        case 'sendFiles':
+          onSendFiles?.call();
+          return null;
+        case 'openSettings':
+          onSettings?.call();
+          return null;
       }
       throw MissingPluginException();
     });
