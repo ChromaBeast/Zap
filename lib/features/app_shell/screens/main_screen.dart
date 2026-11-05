@@ -5,6 +5,9 @@ import 'package:zap/features/app_shell/controllers/desktop_drop_handler.dart';
 import 'package:zap/features/app_shell/controllers/desktop_shell_controller.dart';
 import 'package:zap/features/app_shell/widgets/desktop_drop_target.dart';
 import 'package:zap/shared/services/system/desktop/desktop_integration_service.dart';
+import 'package:zap/shared/services/system/desktop/macos_desktop_service.dart';
+import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/services/device/foreground_service_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,6 +39,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
     with WidgetsBindingObserver {
   Timer? _lifecycleDebounce;
   DesktopShellController? _desktop;
+  MacOSDesktopService? _mac;
   late final DesktopDropHandler _drops = DesktopDropHandler(() => context);
   AppLifecycleState? _pendingState;
 
@@ -43,6 +47,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (AppPlatform.isMacOS) _attachMacMenu();
     if (AppPlatform.isWindows &&
         Zap.isRegistered<DesktopIntegrationService>()) {
       _desktop = DesktopShellController(
@@ -56,8 +61,24 @@ class _MainScreenState extends ConsumerState<MainScreen>
     }
   }
 
+  void _attachMacMenu() {
+    final mac = Zap.maybeFind<MacOSDesktopService>();
+    if (mac == null) return;
+    mac.onNavigate = ref.read(mainShellStateProvider).changeIndex;
+    mac.onSendFiles = () {
+      final workflow = Zap.maybeFind<RemoteShareWorkflow>();
+      if (workflow != null) unawaited(workflow.beginUnifiedSendFlow());
+    };
+    mac.onSettings = () => Zap.toNamed(AppRoutes.settings);
+    _mac = mac;
+  }
+
   @override
   void dispose() {
+    _mac
+      ?..onNavigate = null
+      ..onSendFiles = null
+      ..onSettings = null;
     _lifecycleDebounce?.cancel();
     _desktop?.dispose();
     WidgetsBinding.instance.removeObserver(this);
