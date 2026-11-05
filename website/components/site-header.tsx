@@ -1,35 +1,25 @@
+import Image from "next/image";
 import Link from "next/link";
+import { LinkButton } from "@/components/link-button";
 
 export function SiteHeader() {
   return (
-    <header className="header-wrapper">
-      <div className="pill-navbar">
-        {/* Brand */}
-        <Link href="/" className="brand-link" aria-label="Zap Home">
-          <span className="brand-dot-pulse" />
-          <strong className="brand-text">ZAP</strong>
+    <header className="site-header">
+      <div className="container header-inner">
+        <Link href="/" className="brand" aria-label="Zap home">
+          <Image src="/zap-mark.png" alt="" width={30} height={30} />
+          <span>Zap</span>
         </Link>
-
-        {/* Nav Links */}
-        <nav className="nav-links" aria-label="Primary">
-          <Link href="/#overview">Overview</Link>
-          <Link href="/#modes">Routes</Link>
-          <Link href="/#how-it-works">How It Works</Link>
-          <Link href="/#features">Security</Link>
+        <nav aria-label="Primary" className="nav">
+          <Link href="/#routes">Routes</Link>
+          <Link href="/#app">App</Link>
+          <Link href="/#security">Security</Link>
+          <Link href="/#alpha">Alpha</Link>
+          <Link href="/privacy">Privacy</Link>
         </nav>
-
-        {/* Action Button */}
-        <div className="nav-action">
-          <Link
-            href="https://github.com/ChromaBeast/Zap/releases"
-            target="_blank"
-            rel="noreferrer"
-            className="btn-pill-action"
-          >
-            <span>Get App</span>
-            <span className="arrow-icon">↗</span>
-          </Link>
-        </div>
+        <LinkButton href="/#download" small>
+          Download
+        </LinkButton>
       </div>
     </header>
   );
