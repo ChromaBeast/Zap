@@ -213,6 +213,18 @@ jobs:
           } finally {
             Remove-Item $key -Force -ErrorAction SilentlyContinue
           }
+      - name: Stop any running Zap before the installer smoke test
+        # The installer refuses to run while Zap holds its per-user mutex
+        # (exit code 7), e.g. a copy that auto-started on this runner.
+        run: |
+          $running = Get-Process zap -ErrorAction SilentlyContinue
+          if ($running) {
+            Write-Host "Stopping running Zap: $(($running | ForEach-Object { "$($_.Id) $($_.Path)" }) -join '; ')"
+            $running | Stop-Process -Force
+            $running | Wait-Process -Timeout 30 -ErrorAction SilentlyContinue
+          } else {
+            Write-Host 'No Zap process was running.'
+          }
       - name: Smoke test installation and update handoff
         run: |
           $destination = Join-Path $env:RUNNER_TEMP 'Zap Installer Smoke Test'

@@ -49,10 +49,8 @@ extension NearbyNativeTransportServicePersistence
       return _ResolvedIncomingPath(finalPath: basePath, skipped: true);
     }
     if (duplicatePolicy == DuplicateNamePolicy.replace) {
-      if (await baseFile.exists()) {
-        await baseFile.delete();
-      }
-      return _ResolvedIncomingPath(finalPath: basePath);
+      // The existing file is replaced only after the new copy is verified.
+      return _ResolvedIncomingPath(finalPath: basePath, replacesExisting: true);
     }
     final candidate = await TransportTransferSupport.resolveAvailablePath(
       basePath,

@@ -56,8 +56,17 @@ class SmartTransferRoutePlanner extends AppResource {
       if (sameLocalNetwork) 'same_local_network',
     ];
 
+    final canUseLan = _lanDiscoveryService != null &&
+        _lanDirectTransportService.canAttemptDevice(
+          device,
+          sameAccount: sameAccount,
+        );
+    final canUseNearby = _nearbyNativeTransportService.isAvailable;
+    // Count every racer before starting any: a racer can miss synchronously,
+    // and an incomplete count would end the race before the others begin.
+    final pending = (canUseLan ? 1 : 0) + (canUseNearby ? 1 : 0);
+
     final completer = Completer<SmartTransferRouteResult?>();
-    var pending = 0;
     var finished = 0;
 
     void complete(SmartTransferRouteResult? result) {
@@ -72,13 +81,7 @@ class SmartTransferRoutePlanner extends AppResource {
       }
     }
 
-    final canUseLan = _lanDiscoveryService != null &&
-        _lanDirectTransportService.canAttemptDevice(
-          device,
-          sameAccount: sameAccount,
-        );
     if (canUseLan) {
-      pending += 1;
       unawaited(() async {
         try {
           final endpoint = _lanDiscoveryService!
@@ -117,8 +120,7 @@ class SmartTransferRoutePlanner extends AppResource {
       }());
     }
 
-    if (_nearbyNativeTransportService.isAvailable) {
-      pending += 1;
+    if (canUseNearby) {
       unawaited(() async {
         try {
           final peer = await _nearbyNativeTransportService.waitForDevicePeer(
