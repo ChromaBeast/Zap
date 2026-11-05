@@ -23,6 +23,17 @@ This document provides a comprehensive analysis of the Zap file transfer archite
 
 ## 2. Critical Issues & Jank Areas
 
+> **Status check (2026-11-05):** the code samples below are from the original
+> analysis and are historical. Verified against current code:
+> - 2.1 fixed: `lib/shared/utils/transfer_checksum.dart` hashes files of 10MB
+>   or more in a background isolate and reports progress.
+> - 2.2 still open for Nearby Native: `nearby_native_transport_service.dart`
+>   still computes each file's checksum inside the per-file loop, so
+>   preparation is not pipelined with the previous file's transfer.
+> - 2.3 partly changed: RTDB progress writes are now throttled to 1500ms
+>   (`_minTimeBetweenWritesMs` in `transfer_progress_helpers.dart`), not 500ms.
+> - 2.4-2.8 not re-verified.
+
 ### 2.1 **CRITICAL: SHA256 Checksum Blocks Main Thread**
 
 **Location:** `transfer_checksum.dart:27-31`
