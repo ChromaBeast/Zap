@@ -11,16 +11,16 @@ FONT = ROOT / 'assets/fonts'
 OUT.mkdir(parents=True, exist_ok=True)
 
 shots = [
-    ('01-share-anywhere', ROOT / 'brag-output/home-corrected.png',
+    ('01-share-anywhere', RAW / 'home-corrected.png',
      (40, 345, 1040, 1850), ['Your files.', 'Anywhere.'],
      'Send, receive, and connect in Zap.', 'Nearby or over the internet.'),
-    ('02-recipient-first', ROOT / 'brag-output/composition/assets/recipient-controls.png',
+    ('02-recipient-first', RAW / 'recipient-controls.png',
      None, ['Recipient first.', 'Files next.'],
      'Choose a friend, device, or nearby receiver.', 'Friends. Devices. Nearby.'),
     ('03-choose-files', RAW / 'files-fixed-selected.png',
      (0, 90, 1080, 1270), ['Choose what', 'travels.'],
      'Photos, documents, and more.', 'Multiple files. One selection.'),
-    ('04-transfer-preferences', ROOT / 'brag-output/store-scrolled.png',
+    ('04-transfer-preferences', RAW / 'store-scrolled.png',
      (35, 335, 1045, 1375), ['Stay in', 'the loop.'],
      'Choose which transfer alerts reach you.', 'Notifications on your terms.'),
     ('05-choose-your-theme', RAW / 'store-theme-blue.png',
