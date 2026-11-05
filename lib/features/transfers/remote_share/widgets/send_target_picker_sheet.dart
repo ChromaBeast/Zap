@@ -11,6 +11,8 @@ import 'package:zap/features/transfers/shared/services/networking/offline_nearby
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/device_picker_card.dart';
+import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/saved_device_removal.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/device_picker_targets.dart';
 import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
