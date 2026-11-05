@@ -6,6 +6,7 @@ import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/app/providers/app_router.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/core/theme/desktop_platform.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/core/widgets/app_scroll_behavior.dart';
@@ -40,7 +41,9 @@ class ZapApp extends ConsumerWidget {
         builder: (context, child) => AppTextScaleLimiter(
           child: Stack(
             children: [
-              if (child != null) child,
+              if (child != null)
+                // Desktop users expect to select and copy on-screen text.
+                isDesktopTarget ? _SelectableShell(child: child) : child,
               _DeferredStartupBootstrap(ref: ref),
             ],
           ),
@@ -85,4 +88,39 @@ class _DeferredStartupBootstrapState extends State<_DeferredStartupBootstrap> {
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// SelectionArea needs an Overlay ancestor, and MaterialApp.builder runs above
+/// the Navigator's own Overlay, so it gets one of its own.
+class _SelectableShell extends StatefulWidget {
+  const _SelectableShell({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SelectableShell> createState() => _SelectableShellState();
+}
+
+class _SelectableShellState extends State<_SelectableShell> {
+  late final OverlayEntry _entry = OverlayEntry(
+    builder: (_) => SelectionArea(child: widget.child),
+  );
+
+  @override
+  void didUpdateWidget(covariant _SelectableShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The entry's builder reads widget.child; rebuild it when that changes.
+    _entry.markNeedsBuild();
+  }
+
+  @override
+  void dispose() {
+    _entry
+      ..remove()
+      ..dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Overlay(initialEntries: [_entry]);
 }
