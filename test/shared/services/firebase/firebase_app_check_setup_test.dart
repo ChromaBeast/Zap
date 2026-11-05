@@ -1,6 +1,5 @@
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
 import 'package:zap/shared/services/firebase/firebase_app_check_setup.dart';
 
 class _FakeAppCheck extends Fake implements FirebaseAppCheck {
