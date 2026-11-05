@@ -11,6 +11,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:zap/app/bootstrap/zap_app.dart';
 import 'package:zap/app/bootstrap/desktop_updates.dart';
 import 'package:zap/shared/services/firebase/firebase_service_manager.dart';
+import 'package:zap/shared/services/system/app_update/desktop_update_service.dart';
 import 'package:zap/shared/services/system/error/desktop_error_log_service.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
@@ -85,14 +86,19 @@ Future<void> bootstrapZapApp() async {
   };
 
   await GetStorage.init();
-  if (AppPlatform.isWindows) {
-    await Zap.put(DesktopIntegrationService(), permanent: true).initialize();
-  }
-  await ForegroundServiceManager.initialize();
-  final desktopUpdates = await configureDesktopUpdates();
 
+  // These only depend on GetStorage, so run them concurrently instead of
+  // serially; Firebase is the slowest and no longer waits behind the rest.
   final firebaseManager = FirebaseServiceManager();
-  final firebaseInitialized = await firebaseManager.initialize();
+  final results = await Future.wait<Object?>([
+    if (AppPlatform.isWindows)
+      Zap.put(DesktopIntegrationService(), permanent: true).initialize(),
+    ForegroundServiceManager.initialize(),
+    firebaseManager.initialize(),
+    configureDesktopUpdates(),
+  ]);
+  final firebaseInitialized = results[results.length - 2] as bool;
+  final desktopUpdates = results.last as DesktopUpdateService?;
   if (!firebaseInitialized) {
     debugPrint('WARNING: Firebase initialization failed');
   }

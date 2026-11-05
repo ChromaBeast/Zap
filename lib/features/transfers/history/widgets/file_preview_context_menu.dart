@@ -76,7 +76,8 @@ class FilePreviewContextMenu extends StatelessWidget {
                       SizedBox(
                         height: 180,
                         width: double.infinity,
-                        child: Image.file(File(path), fit: BoxFit.cover),
+                        child: Image.file(File(path),
+                            fit: BoxFit.cover, cacheHeight: 540),
                       )
                     else
                       Container(
