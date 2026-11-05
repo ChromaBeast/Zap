@@ -5,8 +5,12 @@
     "website"
   ],
   "scripts": {
-    "dev:website": "npm --workspace website run dev",
-    "build:website": "npm --workspace website run build",
-    "start:website": "npm --workspace website run start"
+    "dev:website": "cd website && bun run dev",
+    "build:website": "cd website && bun run build",
+    "start:website": "cd website && bun run start",
+    "invite": "bun scripts/invite_testers.mjs"
+  },
+  "dependencies": {
+    "next": "^16.2.0"
   }
 }

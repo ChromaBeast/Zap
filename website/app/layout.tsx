@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { Bebas_Neue, Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
-const bebasNeue = Bebas_Neue({
-  weight: "400",
-  variable: "--font-bebas",
+const display = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
   display: "swap",
 });
@@ -23,10 +22,24 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const description =
+  "Zap is a direct file transfer app for Windows, macOS and Android. Send to your devices, friends or people nearby with no upload step and no public link.";
+
 export const metadata: Metadata = {
-  title: "Zap — Send Anything. No Limits. Instantly.",
-  description:
-    "High-speed direct peer-to-peer file transfer engine for Android and Windows. Zero cloud servers, zero file size limits, 100% private.",
+  metadataBase: new URL("https://zap.sheershjaiswal.in"),
+  title: "Zap: send files straight to the other device",
+  description,
+  openGraph: {
+    title: "Zap: send files straight to the other device",
+    description,
+    type: "website",
+    siteName: "Zap",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Zap: send files straight to the other device",
+    description,
+  },
 };
 
 export default function RootLayout({
@@ -37,9 +50,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bebasNeue.variable} ${geistSans.variable} ${geistMono.variable}`}
+      className={`${display.variable} ${geistSans.variable} ${geistMono.variable}`}
     >
-      <body className="antialiased font-sans">
+      <body>
         <SiteHeader />
         {children}
         <SiteFooter />

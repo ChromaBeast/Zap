@@ -18,11 +18,13 @@ import { BlockUser } from "./block_user_callable";
 import { account_delete_v1 } from "./account_delete_callable";
 import { user_data_export_v1 } from "./user_data_export_callable";
 import { notification_prefs_upsert_v1 } from "./notification_prefs_upsert_callable";
+import { alphaSignup } from "./alpha_signup_callable";
 
 admin.initializeApp();
 
 export {
   SocialNudge,
+  alphaSignup,
   CreateTransferSession,
   KeepTransferSessionAlive,
   CancelTransferSession,
