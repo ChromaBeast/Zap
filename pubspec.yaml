@@ -70,6 +70,7 @@ dependencies:
   cached_network_image: ^4.0.2
   firebase_performance: ^0.11.6
   desktop_drop: ^0.8.0
+  firebase_app_check: ^0.4.8
 
 dev_dependencies:
   flutter_test:
