@@ -22,6 +22,19 @@ std::string Text(const M& map, const char* key, const char* fallback) {
   return it != map.end() && std::holds_alternative<std::string>(it->second)
       ? std::get<std::string>(it->second) : fallback;
 }
+// The tray follows the taskbar theme: a light tile reads as a bright square on
+// a dark taskbar, so dark taskbars get the dark-tile icon.
+bool TaskbarUsesLightTheme() {
+  DWORD value = 1, size = sizeof(value);
+  RegGetValueW(HKEY_CURRENT_USER,
+      L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+      L"SystemUsesLightTheme", RRF_RT_REG_DWORD, nullptr, &value, &size);
+  return value != 0;
+}
+HICON TrayIcon() {
+  return LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(
+      TaskbarUsesLightTheme() ? IDI_APP_ICON : IDI_APP_ICON_DARK));
+}
 }
 DesktopIntegration::DesktopIntegration(HWND window, flutter::BinaryMessenger* messenger)
     : window_(window), taskbar_created_(RegisterWindowMessageW(L"TaskbarCreated")) {
@@ -57,7 +70,7 @@ bool DesktopIntegration::AddTray() {
   icon_.cbSize = sizeof(icon_); icon_.hWnd = window_; icon_.uID = 1;
   icon_.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
   icon_.uCallbackMessage = kTrayMessage;
-  icon_.hIcon = LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDI_APP_ICON));
+  icon_.hIcon = TrayIcon();
   if (!icon_.szTip[0]) wcscpy_s(icon_.szTip, L"Zap");
   tray_ = Shell_NotifyIconW(NIM_ADD, &icon_) != FALSE;
   return tray_;
@@ -99,6 +112,14 @@ void DesktopIntegration::Launch(const std::vector<std::string>& args) {
 std::optional<LRESULT> DesktopIntegration::Handle(UINT message, WPARAM wparam, LPARAM lparam) {
   if (message == taskbar_created_) {
     tray_ = false; if (!AddTray()) Show(); return 0;
+  }
+  if (message == WM_SETTINGCHANGE && lparam &&
+      wcscmp(reinterpret_cast<const wchar_t*>(lparam), L"ImmersiveColorSet") == 0) {
+    if (tray_) {
+      icon_.uFlags = NIF_ICON; icon_.hIcon = TrayIcon();
+      Shell_NotifyIconW(NIM_MODIFY, &icon_);
+    }
+    return std::nullopt;
   }
   if (message == WM_COPYDATA) {
     const auto* data = reinterpret_cast<const COPYDATASTRUCT*>(lparam);
