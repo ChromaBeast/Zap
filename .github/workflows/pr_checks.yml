@@ -34,7 +34,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # The runner Mac already has this Flutter installed; flutter-action's
       # cache round-trip through GitHub took 10-12 minutes per job.
@@ -82,7 +82,7 @@ jobs:
     runs-on: [self-hosted, macOS]
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # The runner Mac already has this Flutter installed; flutter-action's
       # cache round-trip through GitHub took 10-12 minutes per job.
@@ -134,7 +134,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install dependencies
         run: npm ci
