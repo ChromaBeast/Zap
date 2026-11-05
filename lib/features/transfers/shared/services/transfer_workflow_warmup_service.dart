@@ -8,16 +8,20 @@ import 'package:zap/features/transfers/shared/services/nearby_native_transport_s
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/shared/services/system/cloud_functions/cloud_functions_warmup.dart';
 
 class TransferWorkflowWarmupService {
   TransferWorkflowWarmupService({
     DeviceService? deviceService,
     Future<void> Function()? prewarmConnectionResources,
+    CloudFunctionsWarmup? functionsWarmup,
   })  : _deviceService = deviceService,
-        _prewarmConnectionResources = prewarmConnectionResources;
+        _prewarmConnectionResources = prewarmConnectionResources,
+        _functionsWarmup = functionsWarmup ?? CloudFunctionsWarmup();
 
   final DeviceService? _deviceService;
   final Future<void> Function()? _prewarmConnectionResources;
+  final CloudFunctionsWarmup _functionsWarmup;
   Future<void>? _controllerWarmupFuture;
   Future<void>? _connectivityWarmupFuture;
 
@@ -65,6 +69,7 @@ class TransferWorkflowWarmupService {
         () => deviceService.refreshNetworkContext(syncToDatabase: false),
       ),
       _bestEffort('prewarmConnectionResources', prewarmConnectionResources),
+      _bestEffort('cloudFunctionsWarmup', _functionsWarmup.warm),
       _bestEffort('lanDiscoveryProbe', () async {
         final discovery = _resolveRegistered<LanDiscoveryService>();
         await discovery?.probeNow();
