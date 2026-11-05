@@ -8,8 +8,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:nearby_connections/nearby_connections.dart';
 import 'package:path/path.dart' as p;
-import 'package:permission_handler/permission_handler.dart';
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:uuid/uuid.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_payload_message.dart';
@@ -23,6 +21,7 @@ import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
+import 'package:zap/shared/services/system/permission/service/nearby_permissions.dart';
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';
 import 'package:zap/shared/utils/transfer_checksum.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
@@ -64,9 +63,13 @@ class NearbyNativeTransportService extends AppResource {
   final Map<int, _IncomingNearbyMeta> _incomingMetas = {};
   final Map<int, String> _incomingUris = {};
   final Set<int> _incomingCompletedPayloads = <int>{};
+  final Set<int> _finalizingPayloads = <int>{};
 
   StreamSubscription<User?>? _authSub;
   bool _started = false;
+
+  /// Why the last start attempt could not run; [NearbyBlocker.none] when it can.
+  NearbyBlocker lastBlocker = NearbyBlocker.none;
   // Guards against concurrent start() invocations racing through
   // _ensurePermissions and issuing duplicate Nearby Connections start calls.
   bool _starting = false;
@@ -154,44 +157,45 @@ class NearbyNativeTransportService extends AppResource {
     nearbyPeers.clear();
   }
 
+  /// Resolves a discovered peer for [deviceId], waiting up to [timeout].
+  /// Without an explicit [timeout] this only peeks briefly (300 ms), so a
+  /// send to a peer that is not in range falls through to the next transport
+  /// without stalling.
   Future<LocalNearbyPeer?> waitForDevicePeer({
     required String uid,
     required String deviceId,
-    Duration timeout = const Duration(milliseconds: 2500),
-  }) async {
-    final existing = _findPeerForDevice(uid: uid, deviceId: deviceId);
-    if (existing != null) return existing;
-    // Tier-1: give Nearby a short window to surface an already-visible peer.
-    // If the peer isn't in range yet, return null immediately so the
-    // orchestrator can fall through to the next transport without burning the
-    // full 2.5 s timeout (which would stall every non-Nearby send).
-    const tier1 = Duration(milliseconds: 300);
-    final effectiveDuration = timeout < tier1 ? timeout : tier1;
-    try {
-      await nearbyPeers.stream
-          .firstWhere(
-            (peers) => peers.any(
-              (peer) => peer.uid == uid && peer.deviceId == deviceId,
-            ),
-          )
-          .timeout(effectiveDuration);
-    } catch (_) {}
-    return _findPeerForDevice(uid: uid, deviceId: deviceId);
+    Duration? timeout,
+  }) {
+    return _waitForPeer(
+      () => _findPeerForDevice(uid: uid, deviceId: deviceId),
+      timeout ?? const Duration(milliseconds: 300),
+    );
   }
 
   Future<LocalNearbyPeer?> waitForUserPeer(
     String uid, {
     Duration timeout = const Duration(milliseconds: 2500),
-  }) async {
-    final existing = _findPeerForUser(uid);
-    if (existing != null) return existing;
+  }) {
+    return _waitForPeer(() => _findPeerForUser(uid), timeout);
+  }
+
+  Future<LocalNearbyPeer?> _waitForPeer(
+    LocalNearbyPeer? Function() find,
+    Duration timeout,
+  ) async {
+    final found = Completer<void>();
+    // Subscribe before checking, so a peer discovered in between is not missed.
+    final subscription = nearbyPeers.stream.listen((_) {
+      if (!found.isCompleted && find() != null) found.complete();
+    });
     try {
-      await nearbyPeers.stream
-          .firstWhere(
-              (peers) => peers.where((peer) => peer.uid == uid).isNotEmpty)
-          .timeout(timeout);
-    } catch (_) {}
-    return _findPeerForUser(uid);
+      if (find() == null) {
+        await found.future.timeout(timeout, onTimeout: () {});
+      }
+    } finally {
+      await subscription.cancel();
+    }
+    return find();
   }
 
   Future<bool> sendFilesToPeer(
@@ -209,10 +213,14 @@ class NearbyNativeTransportService extends AppResource {
         return false;
       }
       var started = false;
+      var unreadable = 0;
       for (var index = 0; index < files.length; index += 1) {
         final file = files[index];
         final filePath = file.path;
-        if (filePath == null || filePath.isEmpty) continue;
+        if (filePath == null || filePath.isEmpty) {
+          unreadable += 1;
+          continue;
+        }
         // Compute checksum BEFORE starting the payload send so we don't
         // read the disk concurrently with an active Nearby transfer.
         final checksum = await TransferChecksum.sha256ForShareableFile(file);
@@ -226,6 +234,7 @@ class NearbyNativeTransportService extends AppResource {
           payloadId: payloadId,
           file: file,
           targetLabel: peer.displayName,
+          endpointId: peer.address,
         );
         TransportTransferSupport.stageContent(transferId, file.contentKind);
         _putTransfer(ActiveTransfer(
@@ -264,6 +273,12 @@ class NearbyNativeTransportService extends AppResource {
         await _nearby.sendBytesPayload(
           peer.address,
           utf8.encode(payloadMeta),
+        );
+      }
+      if (started && unreadable > 0) {
+        AppToast.error(
+          'Some files were not sent',
+          detail: '$unreadable file(s) could not be read from this device.',
         );
       }
       if (!started && !silentFailure) {
