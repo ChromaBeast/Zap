@@ -60,6 +60,9 @@ jobs:
       - name: Check handwritten Dart file lengths
         run: dart run scripts/check_dart_file_lengths.dart
 
+      - name: Check Zap locator does not grow
+        run: dart run scripts/check_zap_locator_usage.dart
+
       - name: Analyze Flutter app
         run: flutter analyze lib
 
