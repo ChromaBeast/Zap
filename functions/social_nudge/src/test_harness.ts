@@ -467,6 +467,8 @@ jest.mock("firebase-functions/v2/https", () => ({
         },
     };
   },
+  onRequest: (optsOrHandler: any, maybeHandler?: any) =>
+    typeof optsOrHandler === "function" ? optsOrHandler : maybeHandler,
   HttpsError: MockHttpsError,
 }));
 
