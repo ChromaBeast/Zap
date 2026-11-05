@@ -68,7 +68,17 @@ extension FriendShareSenderSingle on FriendShareWorkflow {
       AppToast.loading(AppCopy.text('ui34a5f472'));
 
       final result =
-          await _waitForAcceptance(friendUid, requestId, effectiveId);
+          await _waitForAcceptance(
+        friendUid,
+        requestId,
+        effectiveId,
+        resendNotification: () => _resendNudge(
+          friendUid,
+          file.name,
+          requestId: requestId,
+          totalSize: file.size,
+        ),
+      );
       _setAction(effectiveId);
 
       if (result.decision == _AcceptanceDecision.cancelled) return;

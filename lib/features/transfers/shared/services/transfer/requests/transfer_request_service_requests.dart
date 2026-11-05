@@ -98,6 +98,29 @@ extension TransferRequestServiceRequests on TransferRequestService {
     String? senderDeviceId,
     String? recipientDeviceId,
   }) async {
+    final result = await sendRequestDetailed(
+      recipientUid: recipientUid,
+      fileName: fileName,
+      fileSize: fileSize,
+      senderTransferId: senderTransferId,
+      files: files,
+      senderDeviceId: senderDeviceId,
+      recipientDeviceId: recipientDeviceId,
+    );
+    return result.requestId;
+  }
+
+  /// Like [sendRequest] but also reports whether the server already notified
+  /// the recipient, so the caller can skip a redundant nudge.
+  Future<CreateTransferRequestResult> sendRequestDetailed({
+    required String recipientUid,
+    required String fileName,
+    required int fileSize,
+    String? senderTransferId,
+    List<TransferRequestFile>? files,
+    String? senderDeviceId,
+    String? recipientDeviceId,
+  }) async {
     final sender = _authService.currentUser;
     if (sender == null) throw Exception('Not authenticated');
     await _authGuard(requireVerifiedEmail: true);
@@ -116,7 +139,7 @@ extension TransferRequestServiceRequests on TransferRequestService {
           _functions, 'CreateTransferRequest', payload.toJson());
     });
 
-    return CreateTransferRequestResult.fromCallableResult(result).requestId;
+    return CreateTransferRequestResult.fromCallableResult(result);
   }
 
   Future<void> acceptRequest(
