@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'firebase_app_check_setup.dart';
 import 'firebase_platform_options.dart';
 
 import '../../utils/capability_detector.dart';
@@ -36,6 +37,10 @@ class FirebaseServiceManager {
       } else {
         Zap.log('Firebase already initialized (hot restart)');
       }
+
+      // App Check must be active before the first RTDB/Firestore/Functions
+      // request so every call carries a token. It is idempotent.
+      await activateFirebaseAppCheck();
 
       // Persistence must be set before any RTDB usage — skip if already live
       if (!alreadyInitialized &&

@@ -16,6 +16,7 @@ import 'package:zap/features/transfers/shared/services/transfer/transport/transf
 import 'package:zap/features/transfers/shared/services/transfer/transport/smart_transfer_transport_adapters.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/friend_lan_transfer_transport.dart';
 import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_route_kill_switch.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_transport_models.dart';
 import 'package:zap/shared/models/device_model.dart';
@@ -171,6 +172,7 @@ class SmartTransferCoordinator extends AppResource {
         routeQualityCache: _routeQualityCache ??=
             TransferRouteQualityCache(storage: _storage),
         networkHintProvider: () => _deviceService.currentLocalNetworkPrefix,
+        disabledRoutesProvider: activeDisabledTransferRoutes,
         onDecisionRecorded: (diagnostics) {
           _routeDiagnosticsRevision.value += 1;
           _maybeNotifyRouteFallback(diagnostics);
