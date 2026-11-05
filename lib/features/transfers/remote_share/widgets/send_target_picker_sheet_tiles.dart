@@ -165,6 +165,11 @@ class _RemoteDeviceRow extends StatelessWidget {
           controller,
           () => controller.sendFilesToDeviceAndRemember(device),
         ),
+        onRemoveTap: () => confirmSavedDeviceRemoval(
+          context,
+          device: device,
+          remove: () => controller.deviceService.removeDeviceById(device.id),
+        ),
       ),
     );
   }

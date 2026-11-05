@@ -26,6 +26,7 @@ abstract final class DevicePickerTargets {
     required TransferSendMode mode,
     required bool sameLocalNetwork,
     required VoidCallback onTap,
+    VoidCallback? onRemoveTap,
   }) {
     return PickerTarget(
       name: device.name,
@@ -41,6 +42,7 @@ abstract final class DevicePickerTargets {
                   ? 'Local connection needs discovery'
                   : 'Internet',
       onTap: onTap,
+      onRemoveTap: onRemoveTap,
     );
   }
 
