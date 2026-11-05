@@ -6,6 +6,7 @@ import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/app/providers/app_router.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/core/theme/desktop_platform.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/core/widgets/app_scroll_behavior.dart';
@@ -40,7 +41,9 @@ class ZapApp extends ConsumerWidget {
         builder: (context, child) => AppTextScaleLimiter(
           child: Stack(
             children: [
-              if (child != null) child,
+              if (child != null)
+                // Desktop users expect to select and copy on-screen text.
+                isDesktopTarget ? SelectionArea(child: child) : child,
               _DeferredStartupBootstrap(ref: ref),
             ],
           ),
