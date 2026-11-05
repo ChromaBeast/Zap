@@ -9,6 +9,7 @@ class AppDelegate: FlutterAppDelegate {
   private var restartChannel: FlutterMethodChannel?
   private var transferActivity: NSObjectProtocol?
   private var updateHandoff = false
+  private var appearanceObservation: NSKeyValueObservation?
   private var quitting = false
 
   private static var instanceLock: Int32 = -1
@@ -104,6 +105,21 @@ class AppDelegate: FlutterAppDelegate {
       self?.relaunch(result: result)
     }
     installZapMenus()
+    installDockIconTheme()
+  }
+
+  // The bundled icon is a light tile; while Zap runs in a dark appearance the
+  // Dock shows the dark-tile variant instead (nil restores the bundle icon).
+  private func installDockIconTheme() {
+    updateDockIcon()
+    appearanceObservation = NSApp.observe(\.effectiveAppearance) { [weak self] _, _ in
+      self?.updateDockIcon()
+    }
+  }
+
+  private func updateDockIcon() {
+    let dark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+    NSApp.applicationIconImage = dark ? NSImage(named: "AppIconDark") : nil
   }
 
   // Menu-bar commands; they only forward to Flutter, which owns navigation.
