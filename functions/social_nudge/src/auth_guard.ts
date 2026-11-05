@@ -52,8 +52,37 @@ export function requireAuthenticatedUser<T>(request: CallableRequest<T>): string
   return request.auth.uid;
 }
 
+export type AppCheckMode = "off" | "monitor" | "enforce";
+
+/**
+ * Rollout switch for App Check, read from the APP_CHECK_MODE env var:
+ * - off (default): no checks.
+ * - monitor: log callers that arrive without a valid App Check token.
+ * - enforce: reject callers without a valid token.
+ *
+ * Windows, macOS and web clients cannot attest yet, so only move to
+ * `enforce` once those clients are exempted or have a provider.
+ */
+export function appCheckMode(): AppCheckMode {
+  const raw = (process.env.APP_CHECK_MODE ?? "off").trim().toLowerCase();
+  return raw === "monitor" || raw === "enforce" ? raw : "off";
+}
+
 export function requireAppCheckWhenEnforced<T>(
   request: CallableRequest<T> & AppCheckContext
 ): void {
-  // App Check is disabled/removed
+  const mode = appCheckMode();
+  if (mode === "off" || request.app?.appId) {
+    return;
+  }
+
+  if (mode === "monitor") {
+    console.warn("app_check_missing", { uid: request.auth?.uid ?? null });
+    return;
+  }
+
+  throw new HttpsError(
+    "failed-precondition",
+    "App verification failed. Please update the app and try again."
+  );
 }
