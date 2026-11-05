@@ -237,6 +237,31 @@ void main() {
       expect(route.notes, contains('nearby_native_handshake_won'));
     });
 
+    test('raceLocal still picks nearby when LAN has no endpoint to try',
+        () async {
+      final device = _sampleOwnDevice();
+      deviceService.sameLocalNetwork = true;
+      lanDirectTransportService.canAttempt = true;
+      lanDiscoveryService.endpoint = null;
+      nearbyNativeTransportService.available = true;
+      nearbyNativeTransportService.devicePeer = _samplePeer(
+        uid: 'me',
+        deviceId: device.id,
+        publicKey: 'nearby-native',
+      );
+      nearbyNativeTransportService.devicePeerDelay =
+          const Duration(milliseconds: 20);
+
+      final route = await planner.raceLocal(
+        device,
+        timeout: const Duration(milliseconds: 200),
+      );
+
+      expect(route, isNotNull);
+      expect(route!.selectedRoute, SmartTransferRouteKind.nearby);
+      expect(route.notes, contains('nearby_native_handshake_won'));
+    });
+
     test(
         'does not select LAN when same local network hint is false even if NSD resolves',
         () async {
