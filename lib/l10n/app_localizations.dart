@@ -6541,6 +6541,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'iOS pauses transfers about 30 seconds after you leave the app.'**
   String get ui1aed6aaa;
+
+  /// No description provided for @ui5d0f1e01.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop files to send'**
+  String get ui5d0f1e01;
 }
 
 class _AppLocalizationsDelegate
