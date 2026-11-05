@@ -1,3 +1,4 @@
+import 'package:zap/core/theme/desktop_platform.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
@@ -135,6 +136,13 @@ class AppTheme {
       canvasColor: bg,
       shadowColor: Colors.black.withValues(alpha: isDark ? 0.28 : 0.08),
       splashFactory: InkSparkle.splashFactory,
+      // Pointer-driven platforms get tighter controls and quicker tooltips;
+      // touch platforms keep the standard Material sizing.
+      visualDensity:
+          isDesktopTarget ? VisualDensity.compact : VisualDensity.standard,
+      tooltipTheme: isDesktopTarget
+          ? const TooltipThemeData(waitDuration: Duration(milliseconds: 500))
+          : null,
       textTheme: bodyTextTheme(
         isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme,
       ).apply(bodyColor: body, displayColor: body),
