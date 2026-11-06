@@ -150,12 +150,12 @@ jobs:
           npm run build
           npm test
 
-      # The Firebase emulators need JDK 21+. Install once on the runner
-      # (brew install openjdk@21) and expose it via the JAVA_HOME variable
-      # in the repository's Actions variables.
+      # The Firebase emulators need JDK 21+. The "Set up Java 21" step above
+      # exports JAVA_HOME; the optional JAVA_HOME_21 Actions variable can still
+      # override it with a JDK pre-installed on the runner.
       - name: Test Firestore and RTDB security rules
-        env:
-          JAVA_HOME: ${{ vars.JAVA_HOME_21 }}
         run: |
-          if [ -n "$JAVA_HOME" ]; then export PATH="$JAVA_HOME/bin:$PATH"; fi
+          if [ -n "${{ vars.JAVA_HOME_21 }}" ]; then export JAVA_HOME="${{ vars.JAVA_HOME_21 }}"; fi
+          export PATH="$JAVA_HOME/bin:$PATH"
+          java -version
           npm run test:rules
