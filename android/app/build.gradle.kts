@@ -22,10 +22,6 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.sheersh.zap"
@@ -35,7 +31,10 @@ android {
         targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        multiDexEnabled = true
+    }
+
+    buildFeatures {
+        resValues = true
     }
 
     flavorDimensions.add("environment")
@@ -94,16 +93,22 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
 flutter {
     source = "../.."
 }
 
 val firebaseCoreProject = project(":firebase_core")
-val firebaseSdkVersion = firebaseCoreProject.properties["FirebaseSDKVersion"] as String
+val firebaseSdkVersion = firebaseCoreProject.findProperty("FirebaseSDKVersion") as String
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
-    implementation("androidx.core:core-ktx:1.17.0")
+    implementation("androidx.core:core-ktx:1.19.1")
     implementation(platform("com.google.firebase:firebase-bom:$firebaseSdkVersion"))
     implementation("com.google.firebase:firebase-database")
 }
