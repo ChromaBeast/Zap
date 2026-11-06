@@ -2,8 +2,8 @@
 
 Auto-generated per-file mind map for the `lib/` folder. Descriptions are inferred from filenames and directory context; verify by opening the file for details.
 
-Regenerated: 2026-11-05 07:38:13Z
-Scanned: 757 files under `lib/`
+Regenerated: 2026-11-05 13:40:57Z
+Scanned: 730 files under `lib/`
 
 
 ## **(root)/**
@@ -29,7 +29,6 @@ Scanned: 757 files under `lib/`
 - `lib/app/providers/session_providers.dart` — Provider / dependency provider
 - `lib/app/providers/session_providers.g.dart` — Generated file (build artifacts)
 - `lib/app/providers/session_providers_session_bootstrap.dart` — Provider / dependency provider
-- `lib/app/theme/app_color.dart` — Theme / styling definitions
 - `lib/app/theme/app_theme.dart` — Theme / styling definitions
 - `lib/app/theme/app_theme_button_styles.dart` — Theme / styling definitions
 - `lib/app/theme/app_theme_components.dart` — Theme / styling definitions
@@ -104,7 +103,6 @@ Scanned: 757 files under `lib/`
 - `lib/core/widgets/app_version_label.dart` — UI Widget(s)
 - `lib/core/widgets/app_waveform.dart` — UI Widget(s)
 - `lib/core/widgets/widgets.dart` — UI Widget(s)
-- `lib/core/widgets/device_card/app_incoming_particles.dart` — UI Widget(s)
 
 ## **features/**
 
@@ -124,15 +122,12 @@ Scanned: 757 files under `lib/`
 - `lib/features/auth/services/auth/auth_service_session_invalidation.dart` — Service: business logic or system integration
 - `lib/features/auth/widgets/auth_background.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_button.dart` — UI Widget(s)
-- `lib/features/auth/widgets/auth_card.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_checkbox.dart` — UI Widget(s)
-- `lib/features/auth/widgets/auth_divider.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_footer_link.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_header.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_inline_link.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_legal_footer.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_shell.dart` — UI Widget(s)
-- `lib/features/auth/widgets/auth_shell_wordmark.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_text_field.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_wrapper.dart` — UI Widget(s)
 - `lib/features/auth/widgets/handle_availability_field.dart` — UI Widget(s)
@@ -149,7 +144,6 @@ Scanned: 757 files under `lib/`
 - `lib/features/transfers/file_selection/widgets/file_selection_composer_summary.dart` — UI Widget(s)
 - `lib/features/transfers/file_selection/widgets/selected_files_list.dart` — UI Widget(s)
 - `lib/features/transfers/file_selection/widgets/sticky_bottom_bar.dart` — UI Widget(s)
-- `lib/features/transfers/file_selection/widgets/transfer_action_buttons.dart` — UI Widget(s)
 - `lib/features/transfers/qr_share/screens/scan_screen.dart` — Screen / Page UI
 - `lib/features/transfers/qr_share/screens/scan_screen_frame.dart` — Screen / Page UI
 - `lib/features/transfers/qr_share/screens/scan_screen_manual_entry.dart` — Screen / Page UI
@@ -225,9 +219,6 @@ Scanned: 757 files under `lib/`
 - `lib/features/transfers/shared/services/notification/service/notification_service_transfer_request_actions.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/notification/service/notification_service_transfer_wrappers.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/notification/service/notification_transfer_actions.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/discovery/discovery_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/discovery/discovery_service_nearby.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/discovery/discovery_service_network_hint.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_availability.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_cipher_pool.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_discovery.dart` — Service: business logic or system integration
@@ -296,7 +287,6 @@ Scanned: 757 files under `lib/`
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_sender_tuning.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_browser_receive_buffer.dart` — Data model (plain data structures)
 - `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_chunk_cipher.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_connection_models.dart` — Data model (plain data structures)
 - `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_incremental_digest.dart` — Data model (plain data structures)
 - `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_admission.dart` — Data model (plain data structures)
 - `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_admission_policy.dart` — Data model (plain data structures)
@@ -327,7 +317,6 @@ Scanned: 757 files under `lib/`
 - `lib/features/transfers/shared/services/transfer/transfer_feature_flags_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transfer_feature_flags_snapshot.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/background/background_transfer_job_store.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/pipeline/transfer_pipeline.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/auto_transfer_mode_policy.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/auto_transfer_orchestrator.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/auto_transfer_orchestrator_diagnostics.dart` — Service: business logic or system integration
@@ -337,6 +326,7 @@ Scanned: 757 files under `lib/`
 - `lib/features/transfers/shared/services/transfer/transport/prepared_transfer_race.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/smart_transfer_transport_adapters.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/smart_transfer_transport_remote.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/transport/transfer_route_kill_switch.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/transfer_route_quality_cache.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/transfer_transport.dart` — Service: business logic or system integration
@@ -405,9 +395,6 @@ Scanned: 757 files under `lib/`
 - `lib/features/transfers/shared/widgets/share_content_preview.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/text_share_composer.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/action_buttons_section.dart` — UI Widget(s)
-- `lib/features/transfers/shared/widgets/sections/action_buttons_sheet.dart` — UI Widget(s)
-- `lib/features/transfers/shared/widgets/sections/action_buttons_sheet_recovery.dart` — UI Widget(s)
-- `lib/features/transfers/shared/widgets/sections/action_option_tile.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/active_transfers_desktop_split.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/active_transfers_loading_section.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/active_transfers_section.dart` — UI Widget(s)
@@ -443,10 +430,8 @@ Scanned: 757 files under `lib/`
 - `lib/features/transfers/history/controllers/history_feature_state_autoresume.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/history/controllers/history_feature_state_bulk.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/history/controllers/history_feature_state_resend.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/history/widgets/analytics_card.dart` — UI Widget(s)
 - `lib/features/transfers/history/widgets/bulk_action_bar.dart` — UI Widget(s)
 - `lib/features/transfers/history/widgets/file_preview_context_menu.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/history_analytics_chart.dart` — UI Widget(s)
 - `lib/features/transfers/history/widgets/history_batch_item_widget.dart` — UI Widget(s)
 - `lib/features/transfers/history/widgets/history_category_chips.dart` — UI Widget(s)
 - `lib/features/transfers/history/widgets/history_file_icon.dart` — UI Widget(s)
@@ -458,7 +443,6 @@ Scanned: 757 files under `lib/`
 - `lib/features/transfers/history/widgets/history_timeline_list_rows.dart` — UI Widget(s)
 - `lib/features/transfers/history/widgets/open_in_sheet.dart` — UI Widget(s)
 - `lib/features/transfers/history/widgets/transfer_proof_sheet.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/transfer_proof_sheet_components.dart` — UI Widget(s)
 - `lib/features/transfers/friend_share/utils/friend_share_helpers.dart` — Implementation file (Dart)
 - `lib/features/transfers/friend_share/models/friend_share_models.dart` — Data model (plain data structures)
 - `lib/features/transfers/friend_share/screens/.gitkeep` — Screen / Page UI
@@ -537,9 +521,7 @@ Scanned: 757 files under `lib/`
 - `lib/features/app_shell/controllers/desktop_drop_handler.dart` — Controller: manages feature state and actions
 - `lib/features/app_shell/controllers/desktop_shell_controller.dart` — Controller: manages feature state and actions
 - `lib/features/app_shell/controllers/main_shell_state.dart` — Controller: manages feature state and actions
-- `lib/features/app_shell/widgets/active_transfer_item.dart` — UI Widget(s)
 - `lib/features/app_shell/widgets/active_transfer_strip.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/active_transfers_list.dart` — UI Widget(s)
 - `lib/features/app_shell/widgets/desktop_drop_target.dart` — UI Widget(s)
 - `lib/features/app_shell/widgets/desktop_tab_shortcuts.dart` — UI Widget(s)
 - `lib/features/app_shell/widgets/first_transfer_card.dart` — UI Widget(s)
@@ -554,7 +536,6 @@ Scanned: 757 files under `lib/`
 - `lib/features/app_shell/widgets/main_screen_navigation.dart` — UI Widget(s)
 - `lib/features/app_shell/widgets/notification_tile.dart` — UI Widget(s)
 - `lib/features/app_shell/widgets/quick_actions_sheet.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/recent_activity.dart` — UI Widget(s)
 - `lib/features/profile/utils/support_actions.dart` — Implementation file (Dart)
 - `lib/features/profile/models/setup_item.dart` — Data model (plain data structures)
 - `lib/features/profile/models/user_data_export_result.dart` — Data model (plain data structures)
@@ -569,12 +550,8 @@ Scanned: 757 files under `lib/`
 - `lib/features/profile/services/privacy_policy_fallback.dart` — Service: business logic or system integration
 - `lib/features/profile/services/privacy_policy_repository.dart` — Service: business logic or system integration
 - `lib/features/profile/services/user_data_export_service.dart` — Service: business logic or system integration
-- `lib/features/profile/widgets/account_data_widgets.dart` — UI Widget(s)
-- `lib/features/profile/widgets/checklist_card.dart` — UI Widget(s)
 - `lib/features/profile/widgets/profile_settings_group.dart` — UI Widget(s)
 - `lib/features/profile/widgets/profile_settings_tile.dart` — UI Widget(s)
-- `lib/features/profile/widgets/profile_widgets.dart` — UI Widget(s)
-- `lib/features/profile/widgets/progress_hero.dart` — UI Widget(s)
 - `lib/features/profile/widgets/user_profile_card.dart` — UI Widget(s)
 - `lib/features/profile/widgets/settings/account_settings_card.dart` — UI Widget(s)
 - `lib/features/profile/widgets/settings/appearance_pickers.dart` — UI Widget(s)
@@ -598,9 +575,7 @@ Scanned: 757 files under `lib/`
 - `lib/features/profile/widgets/sheets/notification_settings_sheet_widgets.dart` — UI Widget(s)
 - `lib/features/profile/widgets/sheets/privacy_discovery_sheet.dart` — UI Widget(s)
 - `lib/features/profile/widgets/sheets/privacy_discovery_sheet_tiles.dart` — UI Widget(s)
-- `lib/features/profile/widgets/sheets/profile_sheet_action_tile.dart` — UI Widget(s)
 - `lib/features/profile/widgets/sheets/profile_sheet_scaffold.dart` — UI Widget(s)
-- `lib/features/profile/widgets/display/profile_header.dart` — UI Widget(s)
 - `lib/features/profile/widgets/display/profile_stats_row.dart` — UI Widget(s)
 - `lib/features/profile/widgets/display/storage_card.dart` — UI Widget(s)
 - `lib/features/profile/widgets/checklist/checklist_completed_tile.dart` — UI Widget(s)
@@ -647,7 +622,6 @@ Scanned: 757 files under `lib/`
 - `lib/features/friends/widgets/tiles/friend_request_tile.dart` — UI Widget(s)
 - `lib/features/friends/widgets/tiles/friend_tile_components.dart` — UI Widget(s)
 - `lib/features/friends/widgets/tiles/outgoing_request_tile.dart` — UI Widget(s)
-- `lib/features/friends/widgets/states/friends_empty_state.dart` — UI Widget(s)
 - `lib/features/onboarding/models/onboarding_page_data.dart` — Data model (plain data structures)
 - `lib/features/onboarding/screens/onboarding_screen.dart` — Screen / Page UI
 - `lib/features/onboarding/widgets/onboarding_badge_pill.dart` — UI Widget(s)
@@ -676,7 +650,6 @@ Scanned: 757 files under `lib/`
 - `lib/shared/database/database.dart` — Database layer / table definitions
 - `lib/shared/database/database.g.dart` — Generated file (build artifacts)
 - `lib/shared/database/tables/friend_tables.dart` — Database layer / table definitions
-- `lib/shared/database/tables/lan_discovery_tables.dart` — Database layer / table definitions
 - `lib/shared/database/tables/notification_tables.dart` — Database layer / table definitions
 - `lib/shared/database/connection/connection.dart` — Database layer / table definitions
 - `lib/shared/database/connection/native.dart` — Database layer / table definitions
@@ -691,7 +664,6 @@ Scanned: 757 files under `lib/`
 - `lib/shared/utils/file_size_formatter.dart` — Implementation file (Dart)
 - `lib/shared/utils/file_type_utils.dart` — Implementation file (Dart)
 - `lib/shared/utils/platform_detector.dart` — Implementation file (Dart)
-- `lib/shared/utils/platform_file_dedupe.dart` — Implementation file (Dart)
 - `lib/shared/utils/transfer_checksum.dart` — Implementation file (Dart)
 - `lib/shared/utils/transfer_checksum_cache.dart` — Implementation file (Dart)
 - `lib/shared/utils/transfer_string_utils.dart` — Implementation file (Dart)
@@ -699,7 +671,6 @@ Scanned: 757 files under `lib/`
 - `lib/shared/utils/web_file_saver.dart` — Implementation file (Dart)
 - `lib/shared/utils/web_file_saver_io.dart` — Implementation file (Dart)
 - `lib/shared/utils/web_file_saver_web.dart` — Implementation file (Dart)
-- `lib/shared/repositories/device_repository.dart` — Implementation file (Dart)
 - `lib/shared/models/active_transfer.dart` — Data model (plain data structures)
 - `lib/shared/models/device_model.dart` — Data model (plain data structures)
 - `lib/shared/models/realtime_presence_models.dart` — Data model (plain data structures)
@@ -741,11 +712,13 @@ Scanned: 757 files under `lib/`
 - `lib/shared/services/system/history/history_presentation.dart` — Service: business logic or system integration
 - `lib/shared/services/system/history/history_service.dart` — Service: business logic or system integration
 - `lib/shared/services/system/history/history_service_crypto.dart` — Service: business logic or system integration
+- `lib/shared/services/system/cloud_functions/cloud_functions_warmup.dart` — Service: business logic or system integration
 - `lib/shared/services/system/cloud_functions/zap_callable_exception.dart` — Service: business logic or system integration
 - `lib/shared/services/system/cloud_functions/zap_function_calls.dart` — Service: business logic or system integration
 - `lib/shared/services/system/cloud_functions/zap_function_calls_gateway_io.dart` — Service: business logic or system integration
 - `lib/shared/services/system/cloud_functions/zap_function_calls_gateway_stub.dart` — Service: business logic or system integration
 - `lib/shared/services/system/cloud_functions/zap_function_calls_response.dart` — Service: business logic or system integration
+- `lib/shared/services/system/permission/service/nearby_permissions.dart` — Service: business logic or system integration
 - `lib/shared/services/system/permission/service/permission_service.dart` — Service: business logic or system integration
 - `lib/shared/services/system/error/desktop_error_log_io.dart` — Service: business logic or system integration
 - `lib/shared/services/system/error/desktop_error_log_service.dart` — Service: business logic or system integration
@@ -753,6 +726,7 @@ Scanned: 757 files under `lib/`
 - `lib/shared/services/system/error/error_feedback.dart` — Service: business logic or system integration
 - `lib/shared/services/system/onboarding/onboarding_service.dart` — Service: business logic or system integration
 - `lib/shared/services/system/analytics/analytics_service.dart` — Service: business logic or system integration
+- `lib/shared/services/firebase/firebase_app_check_setup.dart` — Service: business logic or system integration
 - `lib/shared/services/firebase/firebase_platform_options.dart` — Service: business logic or system integration
 - `lib/shared/services/firebase/firebase_service_manager.dart` — Service: business logic or system integration
 - `lib/shared/services/firebase/functions_auth_guard.dart` — Service: business logic or system integration
@@ -779,4 +753,3 @@ Scanned: 757 files under `lib/`
 - `lib/shared/widgets/surfaces/app_screen_background.dart` — UI Widget(s)
 - `lib/shared/widgets/surfaces/bottom_sheet_drag_handle.dart` — UI Widget(s)
 - `lib/shared/widgets/surfaces/responsive_content.dart` — UI Widget(s)
-- `lib/shared/widgets/accessibility/accessible_icon_button.dart` — UI Widget(s)
