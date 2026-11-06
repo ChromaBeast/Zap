@@ -19,8 +19,30 @@ extension WebRTCConnectionHandlerUtils on WebRTCManager {
       }
     } catch (error) {
       if (forceRelay || routingMode == 'privacy_relay') rethrow;
+      if (error is TimeoutException) {
+        _logTransferState('turn_deadline_missed');
+      }
       Zap.log('WebRTC: TURN not ready; continuing ICE setup: $error');
     }
+  }
+
+  /// Sends one anonymous timing report for this connect attempt.
+  void _reportConnectTiming(
+    String? transferSessionId,
+    ConnectionTimingOutcome outcome,
+  ) {
+    final rawId = transferSessionId ?? _activeTransferSessionId;
+    final publicId = TransferDiagnosticsPolicy.publicId(rawId);
+    final all = debugEvents;
+    final scoped = all
+        .where((e) => e.transferId == rawId || e.transferId == publicId)
+        .toList(growable: false);
+    ConnectionTimingReporter.report(
+      sessionKey: rawId ?? DateTime.now().microsecondsSinceEpoch.toString(),
+      events: scoped.isEmpty ? all : scoped,
+      outcome: outcome,
+      relayed: currentConnectionRoute == WebRTCConnectionRoute.relayed,
+    );
   }
 
   Future<void> prewarmConnectionResources({bool force = false}) async {
