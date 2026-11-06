@@ -133,6 +133,9 @@ class NotificationService extends AppResource {
         _tokenRefreshes = tokenRefreshes ??
             (skipPlatformInitializationForTesting || kIsWeb
                 ? const Stream<String>.empty()
+                // TODO: migrate to onRegistered (FID-based) together with the
+                // cloud function that sends by token.
+                // ignore: deprecated_member_use
                 : (messaging ?? FirebaseMessaging.instance).onTokenRefresh),
         _initialMessageProvider = initialMessageProvider,
         _tokenProvider = tokenProvider,
