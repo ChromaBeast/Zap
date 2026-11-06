@@ -60,6 +60,8 @@ import 'package:zap/features/transfers/shared/services/transfer/telemetry/transf
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_performance_reporting_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/telemetry/connection_timing_report.dart';
+import 'package:zap/features/transfers/shared/services/transfer/telemetry/connection_timing_reporter.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/utils/download_directory.dart';
 import 'package:zap/shared/utils/transfer_checksum.dart';

@@ -6,6 +6,7 @@ import {
   KeepTransferSessionAlive,
 } from "./transfer_session_callable";
 import { GetTurnCredentials } from "./turn_credentials_callable";
+import { ReportConnectionTiming } from "./connection_timing_callable";
 import { GetNetworkHint } from "./network_hint_callable";
 import { CreateTransferRequest } from "./transfer_request_create";
 import { RespondTransferRequest } from "./transfer_request_respond";
@@ -29,6 +30,7 @@ export {
   KeepTransferSessionAlive,
   CancelTransferSession,
   GetTurnCredentials,
+  ReportConnectionTiming,
   GetNetworkHint,
   CreateTransferRequest,
   RespondTransferRequest,
