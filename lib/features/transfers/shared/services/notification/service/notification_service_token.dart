@@ -29,6 +29,8 @@ extension NotificationServiceToken on NotificationService {
     }
     final fcm = _fcm;
     if (fcm == null) return null;
+    // TODO: migrate to register()/onRegistered with the token-sending backend.
+    // ignore: deprecated_member_use
     return await fcm.getToken();
   }
 

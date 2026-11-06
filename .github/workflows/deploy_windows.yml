@@ -28,7 +28,7 @@ jobs:
     runs-on: [self-hosted, macOS]
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -78,7 +78,7 @@ jobs:
       GIT_CONFIG_KEY_0: safe.directory
       GIT_CONFIG_VALUE_0: C:/Dev/flutter
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         env:
           USERPROFILE: ${{ runner.temp }}
           HOME: ${{ runner.temp }}
@@ -112,7 +112,7 @@ jobs:
             throw "Runner Flutter is $($info.frameworkVersion); CI expects $env:FLUTTER_VERSION. Update C:\Dev\flutter."
           }
           Write-Host "Using Flutter $($info.frameworkVersion) from $env:FLUTTER_ROOT_DIR"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         env:
           # On self-hosted runners setup-python otherwise installs into
           # GitHub's /Users/runner/hostedtoolcache, which does not exist here.
@@ -249,7 +249,7 @@ jobs:
           $uninstall = Start-Process (Join-Path $destination 'unins000.exe') -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -PassThru
           if (!$uninstall.WaitForExit(180000)) { throw 'Uninstall process did not exit within three minutes' }
           if ($uninstall.ExitCode -ne 0) { throw "Uninstall failed: $($uninstall.ExitCode)" }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Zap-windows-x64
           path: artifacts/*
@@ -260,7 +260,7 @@ jobs:
     runs-on: [self-hosted, macOS]
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -319,7 +319,7 @@ jobs:
           open -n build/macos/Build/Products/Release/Zap.app
           sleep 10
           pgrep -x Zap
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Zap-macos-universal
           path: artifacts/*
@@ -333,11 +333,11 @@ jobs:
     timeout-minutes: 15
     environment: windows-release
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: Zap-windows-x64
           path: artifacts
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: Zap-macos-universal
           path: artifacts
